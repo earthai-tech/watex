@@ -292,3 +292,26 @@ def test_plot():
     names = [t.get_text() for t in ax.get_legend().get_texts()]
     assert {"Measured", "Layers", "Ohmic area"} <= set(names)
     plt.close("all")
+
+
+@pytest.mark.parametrize(
+    ("values", "limits"),
+    [
+        ([35, 936], (10, 1000)),
+        ([95, 1100], (50, 2000)),
+        ([40, 90], (10, 100)),
+        ([3, 4000], (1, 10_000)),
+    ],
+)
+def test_resistivity_axis_fits_the_values(values, limits):
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    from watex.plotting import fit_log_axis
+
+    _, ax = plt.subplots()
+    fit_log_axis(ax.yaxis, values)
+    assert ax.get_ylim() == pytest.approx(limits)
+    ax.figure.canvas.draw()
+    names = {t.get_text() for t in ax.get_yticklabels(minor=True)}
+    assert ("20" in names) == (limits[1] / limits[0] <= 1000)
+    plt.close("all")

@@ -4,7 +4,14 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ...plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ...plotting import (
+    DATA,
+    FORBIDDEN,
+    MARK,
+    fit_log_axis,
+    new_axes,
+    tidy,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -18,7 +25,6 @@ def plot_sounding(
     """Draw a fitted sounding."""
     ax = new_axes(ax, (8, 5.5))
     ax.set_xscale(xscale)
-    ax.set_yscale("log")
     spacing = model._curve.index.to_numpy()
     curve = model._curve.to_numpy()
 
@@ -51,6 +57,7 @@ def plot_sounding(
         linewidth=2,
         label="Layers",
     )
+    values = [curve, model.predict(smooth), model.resistivity_]
     if np.isfinite(model.ohmic_ratio_):
         start = model.search_depth
         x = np.geomspace(start, spacing[-1], 100)
@@ -58,6 +65,7 @@ def plot_sounding(
             np.interp(np.log(x), np.log(spacing), np.log(curve))
         )
         line = y[0] * x / start
+        values.append(line)
         ax.plot(
             x,
             line,
@@ -84,5 +92,5 @@ def plot_sounding(
     title = f"{len(model.resistivity_)} layers"
     if np.isfinite(model.ohmic_ratio_):
         title += f", ohmic ratio {model.ohmic_ratio_:.2f}"
-    ax.yaxis.set_major_formatter("{x:g}")
+    fit_log_axis(ax.yaxis, np.concatenate(values))
     return tidy(ax, title, below=-0.27, full=True)

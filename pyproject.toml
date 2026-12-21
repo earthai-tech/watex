@@ -51,7 +51,7 @@ filterwarnings = [
     # Announcement printed by pandas 2.2.0 only.
     'ignore:\nPyarrow will become:DeprecationWarning',
     # Matplotlib 3.8 with a recent pyparsing.
-    "ignore::DeprecationWarning:matplotlib",
+    "ignore:.*deprecated.* use '.*_.*':DeprecationWarning",
 ]
 
 [tool.ruff]

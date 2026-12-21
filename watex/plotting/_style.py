@@ -3,11 +3,23 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib import ticker
+
+from ..api.typing import ArrayLike
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.axis import Axis
 
-__all__ = ["DATA", "FORBIDDEN", "MARK", "new_axes", "tidy"]
+__all__ = [
+    "DATA",
+    "FORBIDDEN",
+    "MARK",
+    "fit_log_axis",
+    "new_axes",
+    "tidy",
+]
 
 DATA = "#257de0"
 MARK = "#f47230"
@@ -25,6 +37,48 @@ def new_axes(
     return ax
 
 
+def fit_log_axis(axis: Axis, values: ArrayLike) -> None:
+    """Fit a logarithmic axis to its values, with readable ticks.
+
+    The axis ends at a power of ten when one is near, or else at 2 or
+    5 times a power of ten. Powers of ten are labelled, and so are 20,
+    50, 200 and 500 when there is room.
+    """
+    values = np.asarray(values, dtype=float)
+    low = _log_end(values.min() / 1.05, down=True)
+    high = _log_end(values.max() * 1.05, down=False)
+    axis.axes.set(**{f"{axis.axis_name}scale": "log"})
+    axis.axes.set(**{f"{axis.axis_name}lim": (low, high)})
+    axis.set_major_locator(ticker.LogLocator(base=10, numticks=20))
+    axis.set_major_formatter(ticker.LogFormatterMathtext())
+    axis.set_minor_locator(
+        ticker.LogLocator(base=10, subs=range(2, 10), numticks=20)
+    )
+    decades = np.log10(high / low)
+
+    def label(value: float, _: int) -> str:
+        first = round(value / 10 ** np.floor(np.log10(value) + 1e-9))
+        return f"{value:g}" if first in (2, 5) else ""
+
+    axis.set_minor_formatter(
+        ticker.FuncFormatter(label)
+        if decades <= 3
+        else ticker.NullFormatter()
+    )
+    axis.set_tick_params(which="minor", labelsize="small")
+
+
+def _log_end(value: float, *, down: bool) -> float:
+    exponent = np.log10(value)
+    power = np.floor(exponent) if down else np.ceil(exponent)
+    if abs(power - exponent) <= 0.7:
+        return float(10**power)
+    steps = 10 ** np.floor(exponent) * np.array([1, 2, 5, 10])
+    if down:
+        return float(steps[steps <= value].max())
+    return float(steps[steps >= value].min())
+
+
 def tidy(
     ax: Axes, title: str, *, below: float = -0.32, full: bool = False
 ) -> Axes:
@@ -34,7 +88,9 @@ def tidy(
     """
     ax.set_title(title, loc="left")
     if full:
-        ax.minorticks_on()
+        for axis in (ax.xaxis, ax.yaxis):
+            if axis.get_scale() == "linear":
+                axis.set_minor_locator(ticker.AutoMinorLocator())
         ax.grid(which="major", color=_GRID_FULL, linewidth=0.9)
         ax.grid(which="minor", color=_GRID, linewidth=0.5)
     else:
