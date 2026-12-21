@@ -9,7 +9,7 @@ Hydrogeophysics and groundwater exploration, with one simple pattern: create, `f
 ```python
 import watex as wx
 
-profile = wx.read_erp("line1.csv")                    # or an Excel file
+profile = wx.read_erp("line1.csv")  # or an Excel file
 sounding = wx.read_ves("soundings.xlsx", sounding="SE1")
 example = wx.datasets.load_gbalo(line=1)
 ```
