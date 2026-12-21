@@ -2,7 +2,7 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES) and pumping tests work. Prediction models follow.
+**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests and prediction models work.
 
 ## Read field data
 
@@ -50,6 +50,27 @@ steps.efficiency(4)
 ```
 
 `PumpingTest(method=...)` accepts `"theis"`, `"cooper_jacob"` and `"recovery"`.
+
+## Predict at new sites
+
+```python
+X, flow = wx.datasets.load_bagoue(return_X_y=True)
+X, flow = X[flow > 0], flow[flow > 0]
+
+model = wx.GroundwaterClassifier()  # or GroundwaterRegressor
+model.fit(X, wx.flow_classes(flow))
+model.predict(X_new)
+
+wx.validate_spatially(
+    model,
+    X,
+    wx.flow_classes(flow),
+    places=X[["easting", "northing"]],
+    block_size=10_000,
+)
+```
+
+The last table compares the model with a simple guess, at random sites and in new areas.
 
 ## Work on the code
 

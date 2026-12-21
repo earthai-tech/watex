@@ -164,7 +164,7 @@ def load_semien(*, sounding: str | None = "SE1") -> pd.DataFrame:
 
 def load_bagoue(
     *,
-    return_X_y: bool = False,  # noqa: N803
+    return_X_y: bool = False,
 ) -> pd.DataFrame | tuple[pd.DataFrame, pd.Series]:
     """Load the 431 boreholes of the Bagoue region and their flow.
 
@@ -189,6 +189,11 @@ def load_bagoue(
     The 431 boreholes stand on 294 different places only. Boreholes of
     one place must stay on the same side of a train and test split.
     Otherwise the score is too good.
+
+    ``sfi`` is exactly 0 for 60 of the 61 dry boreholes, and for no
+    other borehole. This value looks filled in after drilling, so a
+    model that uses it learns the answer. Leave out the dry boreholes,
+    or ``sfi`` and ``ohmic_area``, until it is explained.
 
     ``ohmic_area`` is missing for 7 boreholes and ``lwi`` for 14.
     ``lwi`` is known only after drilling, so do not use it to choose a

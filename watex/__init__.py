@@ -12,11 +12,16 @@ __version__ = "2.0.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
+    "GroundwaterClassifier": "learning",
+    "GroundwaterRegressor": "learning",
     "PumpingTest": "hydrogeology",
     "ResistivityProfiling": "geophysics.erp",
+    "SpatialBlockKFold": "model_selection",
     "StepDrawdownTest": "hydrogeology",
     "VerticalSounding": "geophysics.ves",
     "cite": "api.registry",
+    "collect_features": "learning",
+    "flow_classes": "learning",
     "get_options": "api.options",
     "option_context": "api.options",
     "read_erp": "io",
@@ -26,6 +31,7 @@ _PUBLIC = {
     "set_options": "api.options",
     "show_methods": "api.registry",
     "specific_capacity": "hydrogeology",
+    "validate_spatially": "model_selection",
 }
 
 # Subpackages available as ``wx.datasets`` without another import.
