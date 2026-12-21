@@ -19,7 +19,13 @@ from ._table import read_table
 
 # Full spacing: half spacing used by WATex.
 _FULL = {"ab": "ab2", "mn": "mn2"}
-_NOT_SOUNDINGS = ["station", "easting", "northing", "longitude", "latitude"]
+_NOT_SOUNDINGS = [
+    "station",
+    "easting",
+    "northing",
+    "longitude",
+    "latitude",
+]
 
 
 @with_docs(SHARED_DOCS)
@@ -36,18 +42,19 @@ def read_ves(
     ----------
     %(data_survey)s
     sounding : str, optional
-        Column to read when the file holds several soundings, such as ``"SE1"``.
+        Column to read when the file holds several soundings, such as
+        ``"SE1"``.
     %(columns)s
-        If your spacings are the full AB and MN, use ``{"AB": "ab", "MN": "mn"}``
-        and WATex divides them by two.
+        If your spacings are the full AB and MN, use ``{"AB": "ab",
+        "MN": "mn"}`` and WATex divides them by two.
     %(sheet)s
 
     Returns
     -------
     DataFrame
-        ``ab2`` (m), ``mn2`` (m, when it is in the file) and ``resistivity``
-        (ohm.m), in the order of the file. What WATex decided is listed in
-        ``frame.attrs["log"]``.
+        ``ab2`` (m), ``mn2`` (m, when it is in the file) and
+        ``resistivity`` (ohm.m), in the order of the file. What WATex
+        decided is listed in ``frame.attrs["log"]``.
 
     See Also
     --------
@@ -57,7 +64,9 @@ def read_ves(
     --------
     >>> import pandas as pd
     >>> from watex.io import read_ves
-    >>> field = pd.DataFrame({"AB/2": [1, 2], "SE1": [94, 118], "SE2": [29, 50]})
+    >>> field = pd.DataFrame(
+    ...     {"AB/2": [1, 2], "SE1": [94, 118], "SE2": [29, 50]}
+    ... )
     >>> read_ves(field, sounding="SE2")
        ab2  resistivity
     0  1.0         29.0
@@ -65,13 +74,16 @@ def read_ves(
     """
     soundings = read_soundings(data, columns=columns, sheet=sheet)
     if sounding is not None:
-        return soundings[check_option(sounding, list(soundings), "sounding")]
+        return soundings[
+            check_option(sounding, list(soundings), "sounding")
+        ]
     if len(soundings) > 1:
         names = list(soundings)
         raise SurveyError(
             f"This table holds {len(names)} soundings: "
             f"{', '.join(map(repr, names))}. Choose one with "
-            f"sounding={names[0]!r}, or read them all with read_soundings."
+            f"sounding={names[0]!r}, or read them all with "
+            "read_soundings."
         )
     return next(iter(soundings.values()))
 
@@ -100,7 +112,9 @@ def read_soundings(
     --------
     >>> import pandas as pd
     >>> from watex.io import read_soundings
-    >>> field = pd.DataFrame({"AB/2": [1, 2], "SE1": [94, 118], "SE2": [29, 50]})
+    >>> field = pd.DataFrame(
+    ...     {"AB/2": [1, 2], "SE1": [94, 118], "SE2": [29, 50]}
+    ... )
     >>> list(read_soundings(field))
     ['SE1', 'SE2']
     """
@@ -119,7 +133,8 @@ def read_soundings(
         values = {
             str(name): table[name]
             for name in table
-            if name not in used and pd.api.types.is_numeric_dtype(table[name])
+            if name not in used
+            and pd.api.types.is_numeric_dtype(table[name])
         }
     if not values:
         raise SurveyError(
@@ -127,60 +142,78 @@ def read_soundings(
             f"{', '.join(map(str, table.columns))}. "
             "Name it with columns={'your column': 'resistivity'}."
         )
-    spacings = pd.DataFrame({n: table[found[n]] for n in ("ab2", "mn2") if n in found})
-    return {name: _sounding(name, spacings, v, log) for name, v in values.items()}
+    spacings = pd.DataFrame(
+        {n: table[found[n]] for n in ("ab2", "mn2") if n in found}
+    )
+    return {
+        name: _sounding(name, spacings, v, log)
+        for name, v in values.items()
+    }
 
 
 def _halve(
     table: pd.DataFrame, columns: dict[str, str], log: list[str]
 ) -> tuple[pd.DataFrame, dict[str, str]]:
-    """Convert full spacings, and refuse to guess when the name is not clear."""
+    """Convert full spacings. Do not guess when a name is not clear."""
     for full, half in _FULL.items():
         given = [c for c, name in columns.items() if name == full]
         if given:
             name = given[0]
             if name not in table:
                 raise SurveyError(
-                    f"Column {name!r} not found. "
-                    f"Columns are: {', '.join(map(str, table.columns))}."
+                    f"Column {name!r} not found. Columns are: "
+                    f"{', '.join(map(str, table.columns))}."
                 )
             table[name] = check_series(table[name], str(name)) / 2
             columns[name] = half
-            log.append(f"Column {name!r} was divided by two to get {half!r}.")
+            log.append(
+                f"Column {name!r} was divided by two to get {half!r}."
+            )
             continue
         if half in columns.values():
             continue
         for name in table:
             if normalize_name(name) == full and name not in columns:
                 raise SurveyError(
-                    f"Column {name!r} can be the full spacing or half of it. "
-                    f"Use columns={{{name!r}: {full!r}}} for the full spacing, "
-                    f"or columns={{{name!r}: {half!r}}} for half."
+                    f"Column {name!r} can be the full spacing or "
+                    f"half of it. Use columns={{{name!r}: {full!r}}} "
+                    "for the full spacing, or "
+                    f"columns={{{name!r}: {half!r}}} for half."
                 )
     return table, columns
 
 
 def _sounding(
-    name: str, spacings: pd.DataFrame, values: pd.Series, log: list[str]
+    name: str,
+    spacings: pd.DataFrame,
+    values: pd.Series,
+    log: list[str],
 ) -> pd.DataFrame:
     log = list(log)
     measured = values.notna()
     if not measured.all():
-        log.append(f"{(~measured).sum()} row(s) without resistivity were removed.")
+        log.append(
+            f"{(~measured).sum()} row(s) without resistivity were "
+            "removed."
+        )
     out = pd.DataFrame(
         {
-            column: check_series(spacings[column][measured], column, positive=True)
+            column: check_series(
+                spacings[column][measured], column, positive=True
+            )
             for column in spacings
         }
     )
-    out["resistivity"] = check_series(values[measured], name, positive=True)
+    out["resistivity"] = check_series(
+        values[measured], name, positive=True
+    )
     if "mn2" in out:
         wrong = np.flatnonzero(out["mn2"] >= out["ab2"])
         if wrong.size:
             i = wrong[0]
             raise SurveyError(
-                f"MN must be smaller than AB. At AB/2 = {out['ab2'][i]:g} m, "
-                f"MN/2 is {out['mn2'][i]:g} m."
+                "MN must be smaller than AB. At AB/2 = "
+                f"{out['ab2'][i]:g} m, MN/2 is {out['mn2'][i]:g} m."
             )
     out.attrs["log"] = log
     return out

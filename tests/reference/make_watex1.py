@@ -1,8 +1,9 @@
-"""Write ``watex1.json``: what WATex 0.3.3 computes on the field datasets.
+"""Write ``watex1.json``, the results of WATex 0.3.3 on field data.
 
-The 2.0 options named ``"watex1"`` must give these numbers. The file was made
-once and does not change. To make it again, use Python 3.10 with
-``watex==0.3.3``, ``scikit-learn==1.2.1`` and ``requests``, then run::
+The 2.0 options named ``"watex1"`` must give these numbers. The file
+was made once and does not change. To make it again, use Python 3.10
+with ``watex==0.3.3``, ``scikit-learn==1.2.1`` and ``requests``, then
+run::
 
     python make_watex1.py
 """
@@ -15,9 +16,9 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from watex.methods import ResistivityProfiling, VerticalSounding  # noqa: E402
+from watex.methods import ResistivityProfiling, VerticalSounding
 
-from watex.datasets import (  # noqa: E402
+from watex.datasets import (
     load_boundiali,
     load_gbalo,
     load_semien,
@@ -36,7 +37,15 @@ def plain(value):
 def profile(frame, station=None):
     model = ResistivityProfiling(station=station, auto=station is None)
     model.fit(frame)
-    names = ("sves", "power", "magnitude", "shape", "type", "sfi", "conductive_zone")
+    names = (
+        "sves",
+        "power",
+        "magnitude",
+        "shape",
+        "type",
+        "sfi",
+        "conductive_zone",
+    )
     return {n: plain(getattr(model, f"{n}_")) for n in names}
 
 
@@ -55,7 +64,8 @@ result = {
     "ohmic_area": {
         name: {
             f"SE{i + 1}": {
-                str(d): sounding(loader, i, d, **options) for d in SEARCH_DEPTHS
+                str(d): sounding(loader, i, d, **options)
+                for d in SEARCH_DEPTHS
             }
             for i in range(count)
         }

@@ -22,7 +22,8 @@ class Result(Mapping):
     kind : str
         What the result describes, for example ``"Vertical sounding"``.
     values : mapping
-        Result names and values: numbers, text or one-dimensional arrays.
+        Result names and values: numbers, text or one-dimensional
+        arrays.
     units : mapping, optional
         SI unit of each value. Names without a unit can be left out.
     metadata : mapping, optional
@@ -50,7 +51,9 @@ class Result(Mapping):
         units = dict(units or {})
         unknown = set(units) - set(values)
         if unknown:
-            raise ValueError(f"Units given for unknown values: {sorted(unknown)}")
+            raise ValueError(
+                f"Units given for unknown values: {sorted(unknown)}"
+            )
         self.kind = kind
         self._values = {name: _frozen(v) for name, v in values.items()}
         self.units = MappingProxyType(units)
@@ -66,16 +69,24 @@ class Result(Mapping):
         return len(self._values)
 
     def __getattr__(self, name: str) -> Any:
-        # Private names must fail normally, or copy and pickle would recurse.
+        # Private names must fail normally, or copy and pickle would
+        # recurse.
         if not name.startswith("_") and name in self._values:
             return self._values[name]
-        raise AttributeError(f"{type(self).__name__} has no value {name!r}")
+        raise AttributeError(
+            f"{type(self).__name__} has no value {name!r}"
+        )
 
     def __dir__(self) -> list[str]:
         return sorted({*super().__dir__(), *self._values})
 
     def __reduce__(self):
-        args = (self.kind, self._values, dict(self.units), dict(self.metadata))
+        args = (
+            self.kind,
+            self._values,
+            dict(self.units),
+            dict(self.metadata),
+        )
         return _rebuild, args
 
     def to_dict(self) -> dict[str, Any]:
@@ -83,7 +94,7 @@ class Result(Mapping):
         return dict(self._values)
 
     def to_frame(self) -> pd.DataFrame:
-        """Return one row per value, with columns name, item, value and unit.
+        """Return one row per value: name, item, value and unit.
 
         Arrays take one row per item, numbered from 1.
         """
@@ -91,18 +102,28 @@ class Result(Mapping):
         for name, value in self._values.items():
             unit = self.units.get(name, "")
             if isinstance(value, np.ndarray):
-                rows += [(name, i, v, unit) for i, v in enumerate(value.flat, 1)]
+                rows += [
+                    (name, i, v, unit)
+                    for i, v in enumerate(value.flat, 1)
+                ]
             else:
                 rows.append((name, 1, value, unit))
-        return pd.DataFrame(rows, columns=["name", "item", "value", "unit"])
+        return pd.DataFrame(
+            rows, columns=["name", "item", "value", "unit"]
+        )
 
     def __repr__(self) -> str:
         width = max(map(len, self._values), default=0)
         lines = [self.kind]
         for name, value in self._values.items():
             unit = self.units.get(name, "")
-            lines.append(f"  {name:<{width}}  {_text(value)} {unit}".rstrip())
-        lines += [f"  ({name}: {value})" for name, value in self.metadata.items()]
+            lines.append(
+                f"  {name:<{width}}  {_text(value)} {unit}".rstrip()
+            )
+        lines += [
+            f"  ({name}: {value})"
+            for name, value in self.metadata.items()
+        ]
         return "\n".join(lines)
 
 

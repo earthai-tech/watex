@@ -1,4 +1,4 @@
-"""Keep an old name working. Adapted from ``pycsamt.compat.aliases``."""
+"""Keep old names working. Adapted from ``pycsamt.compat.aliases``."""
 
 from __future__ import annotations
 
@@ -22,12 +22,12 @@ def make_alias(
 ) -> Callable[..., Any]:
     """Return ``obj`` under an old name, with a deprecation warning.
 
-    For a class, the alias is a subclass, so ``isinstance``, subclassing and
-    scikit-learn's ``clone`` keep working.
+    For a class, the alias is a subclass, so ``isinstance``,
+    subclassing and scikit-learn's ``clone`` keep working.
     """
     message = (
-        f"`{old_name}` is deprecated and will be removed in WATex {removed_in}. "
-        f"Use `{new_name}`."
+        f"`{old_name}` is deprecated and will be removed in WATex "
+        f"{removed_in}. Use `{new_name}`."
     )
     target = obj.__init__ if inspect.isclass(obj) else obj
 

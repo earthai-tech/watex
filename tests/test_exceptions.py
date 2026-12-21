@@ -8,7 +8,9 @@ from watex import exceptions as ex
 
 def test_all_classes_have_a_watex_parent():
     for name in ex.__all__:
-        assert issubclass(getattr(ex, name), (ex.WatexError, ex.WatexWarning))
+        assert issubclass(
+            getattr(ex, name), (ex.WatexError, ex.WatexWarning)
+        )
 
 
 @pytest.mark.parametrize(

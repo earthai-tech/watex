@@ -1,7 +1,7 @@
 """Registry of scientific methods and their references.
 
-An algorithm taken from a publication is registered next to its code, so its
-authors can be cited and its assumptions are easy to find.
+An algorithm taken from a publication is registered next to its code,
+so its authors can be cited and its assumptions are easy to find.
 """
 
 from __future__ import annotations
@@ -43,12 +43,16 @@ class Reference:
             "pages": self.pages,
             "doi": self.doi,
         }
-        body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields.items() if v)
+        body = ",\n".join(
+            f"  {k} = {{{v}}}" for k, v in fields.items() if v
+        )
         return f"@article{{{key},\n{body}\n}}"
 
     def to_text(self) -> str:
         """Return a readable one-line reference."""
-        where = ", ".join(x for x in (self.journal, self.volume, self.pages) if x)
+        where = ", ".join(
+            x for x in (self.journal, self.volume, self.pages) if x
+        )
         return (
             f"{'; '.join(self.authors)} ({self.year}). {self.title}. "
             f"{where}. https://doi.org/{self.doi}"
@@ -103,14 +107,22 @@ def register(
     """
     domain, dot, method = name.partition(".")
     if not (domain and dot and method):
-        raise ValidationError(f"Method name must be 'domain.method', got {name!r}.")
+        raise ValidationError(
+            f"Method name must be 'domain.method', got {name!r}."
+        )
     if status not in _STATUSES:
-        raise ValidationError(f"Status must be one of {_STATUSES}, got {status!r}.")
+        raise ValidationError(
+            f"Status must be one of {_STATUSES}, got {status!r}."
+        )
     if name in _METHODS:
-        raise ValidationError(f"Method {name!r} is already registered.")
+        raise ValidationError(
+            f"Method {name!r} is already registered."
+        )
 
     def decorate(obj: T) -> T:
-        _METHODS[name] = _Method(name, domain, summary, status, assumptions, reference)
+        _METHODS[name] = _Method(
+            name, domain, summary, status, assumptions, reference
+        )
         return obj
 
     return decorate
@@ -149,16 +161,24 @@ def cite(name: str = "watex", *, format: str = "text") -> str:
     Kouadio, Kouao Laurent; Liu, Jianxin; Liu, Rong (2023). watex: ...
     """
     if format not in ("text", "bibtex"):
-        raise ValidationError(f"Format must be 'text' or 'bibtex', got {format!r}.")
+        raise ValidationError(
+            f"Format must be 'text' or 'bibtex', got {format!r}."
+        )
     if name == "watex":
         reference = _SOFTWARE
     elif name not in _METHODS:
-        raise ValidationError(f"Unknown method {name!r}. See show_methods().")
+        raise ValidationError(
+            f"Unknown method {name!r}. See show_methods()."
+        )
     elif (found := _METHODS[name].reference) is None:
-        raise ValidationError(f"Method {name!r} has no publication to cite.")
+        raise ValidationError(
+            f"Method {name!r} has no publication to cite."
+        )
     else:
         reference = found
     if format == "text":
         return reference.to_text()
-    family = reference.authors[0].partition(",")[0].lower().replace(" ", "")
+    family = (
+        reference.authors[0].partition(",")[0].lower().replace(" ", "")
+    )
     return reference.to_bibtex(f"{family}{reference.year}")

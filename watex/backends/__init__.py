@@ -1,7 +1,8 @@
 """Array backends.
 
-Numerical kernels ask for ``get_backend().xp`` instead of importing NumPy
-directly, so another array library can be used later without changing them.
+Numerical kernels ask for ``get_backend().xp`` instead of importing
+NumPy directly, so another array library can be used later without
+changing them.
 """
 
 from __future__ import annotations
@@ -25,15 +26,19 @@ __all__ = [
 
 _factories: dict[str, Callable[[], Backend]] = {"numpy": numpy_backend}
 _loaded: dict[str, Backend] = {}
-# The session choice is seen by all threads, a block choice only by its own.
+# The session choice is seen by all threads, a block choice only by its
+# own.
 _session = "numpy"
-_block: ContextVar[str | None] = ContextVar("watex_backend", default=None)
+_block: ContextVar[str | None] = ContextVar(
+    "watex_backend", default=None
+)
 
 
 def _load(name: str) -> Backend:
     if name not in _factories:
         raise ValidationError(
-            f"Unknown backend {name!r}. Available: {', '.join(list_backends())}."
+            f"Unknown backend {name!r}. Available: "
+            f"{', '.join(list_backends())}."
         )
     if name not in _loaded:
         _loaded[name] = _factories[name]()
@@ -45,10 +50,14 @@ def list_backends() -> list[str]:
     return sorted(_factories)
 
 
-def register_backend(name: str, factory: Callable[[], Backend]) -> None:
-    """Add a backend. ``factory`` runs only when the backend is first used."""
+def register_backend(
+    name: str, factory: Callable[[], Backend]
+) -> None:
+    """Add a backend. ``factory`` runs only at the first use."""
     if name in _factories:
-        raise ValidationError(f"Backend {name!r} is already registered.")
+        raise ValidationError(
+            f"Backend {name!r} is already registered."
+        )
     _factories[name] = factory
 
 

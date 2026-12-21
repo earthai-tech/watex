@@ -37,15 +37,15 @@ def read_erp(
     Returns
     -------
     DataFrame
-        ``station`` (m) and ``resistivity`` (ohm.m), sorted by station, then the
-        coordinates found in the file. What WATex decided, such as a renamed
-        column, is listed in ``frame.attrs["log"]``.
+        ``station`` (m) and ``resistivity`` (ohm.m), sorted by station,
+        then the coordinates found in the file. What WATex decided,
+        such as a renamed column, is listed in ``frame.attrs["log"]``.
 
     Warns
     -----
     WatexWarning
-        If the coordinates jump, which means that the file joins several lines
-        or that a coordinate is wrong.
+        If the coordinates jump, which means that the file joins
+        several lines or that a coordinate is wrong.
 
     Notes
     -----
@@ -65,14 +65,23 @@ def read_erp(
     """
     table, log = read_table(data, sheet=sheet)
     frame, renamed = match_columns(
-        table, ["resistivity"], ["station", *_COORDINATES], columns=columns
+        table,
+        ["resistivity"],
+        ["station", *_COORDINATES],
+        columns=columns,
     )
     log += renamed
-    for first, second in (("easting", "northing"), ("longitude", "latitude")):
+    for first, second in (
+        ("easting", "northing"),
+        ("longitude", "latitude"),
+    ):
         alone = {first, second} & set(frame)
         if len(alone) == 1:
             name = alone.pop()
-            log.append(f"{name!r} was ignored, because the other coordinate is absent.")
+            log.append(
+                f"{name!r} was ignored, because the other coordinate "
+                "is absent."
+            )
             frame = frame.drop(columns=name)
     if "station" not in frame:
         frame.insert(0, "station", _stations(frame, table))
@@ -80,7 +89,9 @@ def read_erp(
 
     out = pd.DataFrame(
         {
-            name: check_series(frame[name], name, positive=name == "resistivity")
+            name: check_series(
+                frame[name], name, positive=name == "resistivity"
+            )
             for name in ("station", "resistivity", *_COORDINATES)
             if name in frame
         }
@@ -88,8 +99,9 @@ def read_erp(
     repeated = out["station"].duplicated()
     if repeated.any():
         raise SurveyError(
-            f"Station {out['station'][repeated].iloc[0]:g} appears more than once. "
-            "Keep one line per file, and one reading per station."
+            f"Station {out['station'][repeated].iloc[0]:g} appears "
+            "more than once. Keep one line per file, and one reading "
+            "per station."
         )
     if not out["station"].is_monotonic_increasing:
         out = out.sort_values("station", ignore_index=True)
@@ -111,25 +123,28 @@ def _stations(frame: pd.DataFrame, table: pd.DataFrame) -> np.ndarray:
         )
     else:
         raise SurveyError(
-            "Column 'station' not found, and there are no coordinates to compute it. "
-            f"Columns are: {', '.join(map(str, table.columns))}. "
-            "Name it with columns={'your column': 'station'}."
+            "Column 'station' not found, and there are no "
+            "coordinates to compute it. Columns are: "
+            f"{', '.join(map(str, table.columns))}. Name it with "
+            "columns={'your column': 'station'}."
         )
     return distance_along(x, y)
 
 
 def _warn_about_jumps(frame: pd.DataFrame) -> None:
     spacing = np.diff(frame["station"])
-    steps = np.diff(distance_along(frame["easting"], frame["northing"]))
+    steps = np.diff(
+        distance_along(frame["easting"], frame["northing"])
+    )
     jumps = np.flatnonzero(steps > _JUMP * spacing)
     if jumps.size:
         i = jumps[0]
         a, b = frame["station"].iloc[[i, i + 1]]
         warnings.warn(
-            f"The coordinates jump {jumps.size} time(s). The first jump is "
-            f"{steps[i]:.0f} m between stations {a:g} and {b:g}. If the file joins "
-            "several lines, read them one by one. An anomaly that crosses a jump "
-            "is not real.",
+            f"The coordinates jump {jumps.size} time(s). The first "
+            f"jump is {steps[i]:.0f} m between stations {a:g} and "
+            f"{b:g}. If the file joins several lines, read them one "
+            "by one. An anomaly that crosses a jump is not real.",
             WatexWarning,
             stacklevel=3,
         )

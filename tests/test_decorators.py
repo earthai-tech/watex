@@ -1,6 +1,11 @@
 import pytest
 
-from watex.decorators import deprecated, renamed_parameter, requires, with_docs
+from watex.decorators import (
+    deprecated,
+    renamed_parameter,
+    requires,
+    with_docs,
+)
 from watex.exceptions import DependencyError, WatexDeprecationWarning
 
 
@@ -9,7 +14,9 @@ def test_deprecated_warns_at_the_call_site():
     def old(x):
         return x + 1
 
-    with pytest.warns(WatexDeprecationWarning, match="Use `new`") as record:
+    with pytest.warns(
+        WatexDeprecationWarning, match="Use `new`"
+    ) as record:
         assert old(1) == 2
     assert record[0].filename == __file__
 
@@ -20,7 +27,9 @@ def test_renamed_parameter():
         return resistivity
 
     assert f(resistivity=3) == 3
-    with pytest.warns(WatexDeprecationWarning, match="renamed `resistivity`"):
+    with pytest.warns(
+        WatexDeprecationWarning, match="renamed `resistivity`"
+    ):
         assert f(rho=5) == 5
     with pytest.raises(TypeError, match="old name"):
         f(rho=1, resistivity=2)
@@ -36,7 +45,9 @@ def test_requires():
     def f():
         return 1
 
-    with pytest.raises(DependencyError, match="pip install watex_missing_package"):
+    with pytest.raises(
+        DependencyError, match="pip install watex_missing_package"
+    ):
         f()
 
 

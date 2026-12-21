@@ -7,7 +7,13 @@ import pandas as pd
 import pytest
 
 import watex as wx
-from watex.api import Reference, Result, WatexObject, register, registry
+from watex.api import (
+    Reference,
+    Result,
+    WatexObject,
+    register,
+    registry,
+)
 from watex.exceptions import ValidationError
 
 
@@ -15,7 +21,11 @@ from watex.exceptions import ValidationError
 def result():
     return Result(
         "Sounding",
-        {"thickness": [2.0, 10.123456], "misfit": np.float64(0.0123456), "ok": True},
+        {
+            "thickness": [2.0, 10.123456],
+            "misfit": np.float64(0.0123456),
+            "ok": True,
+        },
         units={"thickness": "m"},
         metadata={"solver": "test"},
     )
@@ -42,7 +52,12 @@ def test_result_is_read_only_and_detached_from_input():
 
 def test_result_to_frame(result):
     frame = result.to_frame()
-    assert frame["name"].tolist() == ["thickness", "thickness", "misfit", "ok"]
+    assert frame["name"].tolist() == [
+        "thickness",
+        "thickness",
+        "misfit",
+        "ok",
+    ]
     assert frame["item"].tolist() == [1, 2, 1, 1]
     assert frame.loc[1, "value"] == 10.123456
     assert frame["unit"].tolist() == ["m", "m", "", ""]
@@ -56,7 +71,12 @@ def test_result_text_follows_precision(result):
 
 
 @pytest.mark.parametrize(
-    "clone", [copy.copy, copy.deepcopy, lambda r: pickle.loads(pickle.dumps(r))]
+    "clone",
+    [
+        copy.copy,
+        copy.deepcopy,
+        lambda r: pickle.loads(pickle.dumps(r)),
+    ],
 )
 def test_result_copies(result, clone):
     other = clone(result)
@@ -79,8 +99,8 @@ def test_object_repr_is_short():
 
     text = repr(Thing())
     assert text == (
-        "Thing(name='S1', values=ndarray(shape=(1000,), dtype=float64), "
-        "table=DataFrame(shape=(1, 1)))"
+        "Thing(name='S1', values=ndarray(shape=(1000,), "
+        "dtype=float64), table=DataFrame(shape=(1, 1)))"
     )
 
 
@@ -97,9 +117,15 @@ def test_options_are_checked():
 def test_options_nested_blocks_and_errors():
     with wx.option_context(precision=2):
         with wx.option_context(verbose=True):
-            assert wx.get_options() == {"precision": 2, "verbose": True}
+            assert wx.get_options() == {
+                "precision": 2,
+                "verbose": True,
+            }
         assert not wx.get_options()["verbose"]
-        with pytest.raises(RuntimeError), wx.option_context(precision=9):
+        with (
+            pytest.raises(RuntimeError),
+            wx.option_context(precision=9),
+        ):
             raise RuntimeError
         assert wx.get_options()["precision"] == 2
     assert wx.get_options()["precision"] == 4
@@ -109,7 +135,9 @@ def test_session_options_reach_other_threads():
     seen = []
     wx.set_options(precision=6)
     try:
-        t = threading.Thread(target=lambda: seen.append(wx.get_options()))
+        t = threading.Thread(
+            target=lambda: seen.append(wx.get_options())
+        )
         t.start()
         t.join()
     finally:
@@ -122,18 +150,27 @@ def clean_registry(monkeypatch):
     monkeypatch.setattr(registry, "_METHODS", {})
 
 
-REF = Reference(("Theis, Charles V.",), 1935, "A title", "A journal", "10.1/x")
+REF = Reference(
+    ("Theis, Charles V.",), 1935, "A title", "A journal", "10.1/x"
+)
 
 
 def test_registry(clean_registry):
-    @register("pumping.theis", summary="Confined aquifer", reference=REF)
+    @register(
+        "pumping.theis", summary="Confined aquifer", reference=REF
+    )
     def theis():
         pass
 
     register("erp.sfi", summary="Index")(theis)
-    assert wx.show_methods()["name"].tolist() == ["erp.sfi", "pumping.theis"]
+    assert wx.show_methods()["name"].tolist() == [
+        "erp.sfi",
+        "pumping.theis",
+    ]
     assert wx.show_methods("pumping")["doi"].tolist() == ["10.1/x"]
-    assert wx.cite("pumping.theis", format="bibtex").startswith("@article{theis1935,")
+    assert wx.cite("pumping.theis", format="bibtex").startswith(
+        "@article{theis1935,"
+    )
     with pytest.raises(ValidationError, match="no publication"):
         wx.cite("erp.sfi")
     with pytest.raises(ValidationError, match="already registered"):
@@ -152,4 +189,6 @@ def test_registry_rejects_bad_input(clean_registry):
 
 def test_cite_watex():
     assert "10.1016/j.softx.2023.101367" in wx.cite()
-    assert "Kouadio, Kouao Laurent and Liu, Jianxin" in wx.cite(format="bibtex")
+    assert "Kouadio, Kouao Laurent and Liu, Jianxin" in wx.cite(
+        format="bibtex"
+    )

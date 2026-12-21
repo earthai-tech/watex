@@ -16,15 +16,22 @@ _DEFAULTS: dict[str, Any] = {"precision": 4, "verbose": False}
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "precision": (
-        lambda v: isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 15,
+        lambda v: (
+            isinstance(v, int)
+            and not isinstance(v, bool)
+            and 1 <= v <= 15
+        ),
         "an integer from 1 to 15",
     ),
     "verbose": (lambda v: isinstance(v, bool), "True or False"),
 }
 
-# Session values are seen by all threads, block values only by their own.
+# Session values are seen by all threads, block values only by their
+# own.
 _session: dict[str, Any] = dict(_DEFAULTS)
-_block: ContextVar[dict[str, Any] | None] = ContextVar("watex_options", default=None)
+_block: ContextVar[dict[str, Any] | None] = ContextVar(
+    "watex_options", default=None
+)
 
 
 def get_options() -> dict[str, Any]:
@@ -36,15 +43,20 @@ def _check(options: dict[str, Any]) -> None:
     for name, value in options.items():
         if name not in _CHECKS:
             raise ValidationError(
-                f"Unknown option {name!r}. Options are: {', '.join(_DEFAULTS)}."
+                f"Unknown option {name!r}. Options are: "
+                f"{', '.join(_DEFAULTS)}."
             )
         valid, expected = _CHECKS[name]
         if not valid(value):
-            raise ValidationError(f"Option {name!r} must be {expected}, got {value!r}.")
+            raise ValidationError(
+                f"Option {name!r} must be {expected}, got {value!r}."
+            )
 
 
 def _apply_logging() -> None:
-    level = logging.INFO if get_options()["verbose"] else logging.WARNING
+    level = (
+        logging.INFO if get_options()["verbose"] else logging.WARNING
+    )
     logging.getLogger("watex").setLevel(level)
 
 
@@ -54,9 +66,11 @@ def set_options(**options: Any) -> None:
     Parameters
     ----------
     precision : int
-        Significant digits shown in summaries. Stored values are not rounded.
+        Significant digits shown in summaries. Stored values are not
+        rounded.
     verbose : bool
-        Send information messages, such as detected columns, to ``logging``.
+        Send information messages, such as detected columns, to
+        ``logging``.
 
     Examples
     --------

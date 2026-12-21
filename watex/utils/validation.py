@@ -1,7 +1,7 @@
 """Checks on field data and parameters.
 
-Generic array checks come from scikit-learn. This module adds what is specific
-to surveys. Each message says how to fix the problem.
+Generic array checks come from scikit-learn. This module adds what is
+specific to surveys. Each message says how to fix the problem.
 """
 
 from __future__ import annotations
@@ -47,14 +47,19 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
 }
 
 
-def check_option(value: Any, options: Collection[Any], name: str) -> Any:
+def check_option(
+    value: Any, options: Collection[Any], name: str
+) -> Any:
     """Return ``value`` if it is one of ``options``."""
     if isinstance(value, Hashable) and value in options:
         return value
-    close = difflib.get_close_matches(str(value), map(str, options), n=1)
+    close = difflib.get_close_matches(
+        str(value), map(str, options), n=1
+    )
     hint = f" Did you mean {close[0]!r}?" if close else ""
     raise ValidationError(
-        f"`{name}` must be one of {', '.join(map(repr, options))}, got {value!r}.{hint}"
+        f"`{name}` must be one of {', '.join(map(repr, options))}, "
+        f"got {value!r}.{hint}"
     )
 
 
@@ -84,20 +89,34 @@ def check_series(
     try:
         out = np.array(values, dtype=np.float64)
     except (TypeError, ValueError) as error:
-        raise SurveyError(f"`{name}` must contain numbers only. {error}") from error
+        raise SurveyError(
+            f"`{name}` must contain numbers only. {error}"
+        ) from error
     if out.ndim != 1:
-        raise SurveyError(f"`{name}` must have one dimension, got {out.ndim}.")
+        raise SurveyError(
+            f"`{name}` must have one dimension, got {out.ndim}."
+        )
     if out.size < min_size:
-        raise SurveyError(f"`{name}` needs at least {min_size} values, got {out.size}.")
+        raise SurveyError(
+            f"`{name}` needs at least {min_size} values, got "
+            f"{out.size}."
+        )
     _reject(~np.isfinite(out), out, name, "missing or infinite")
     if positive:
         _reject(out <= 0, out, name, "zero or negative")
     if increasing:
-        _reject(np.diff(out, prepend=-np.inf) <= 0, out, name, "not increasing")
+        _reject(
+            np.diff(out, prepend=-np.inf) <= 0,
+            out,
+            name,
+            "not increasing",
+        )
     return out
 
 
-def _reject(bad: NDArray, values: NDArray, name: str, problem: str) -> None:
+def _reject(
+    bad: NDArray, values: NDArray, name: str, problem: str
+) -> None:
     where = np.flatnonzero(bad)
     if where.size:
         i = where[0]
@@ -108,7 +127,9 @@ def _reject(bad: NDArray, values: NDArray, name: str, problem: str) -> None:
 
 
 def normalize_name(name: Any) -> str:
-    """Return a column name in lower case, without unit, spaces or punctuation.
+    """Return a column name in lower case, letters and digits only.
+
+    The unit in brackets is removed. A slash is kept, as in "ab/2".
 
     Examples
     --------
@@ -145,8 +166,12 @@ def match_columns(
     log : list of str
         One sentence for each column that was renamed automatically.
     """
-    found, log = find_columns(frame, required, optional, columns=columns)
-    return pd.DataFrame({n: frame[c] for n, c in found.items()}).copy(), log
+    found, log = find_columns(
+        frame, required, optional, columns=columns
+    )
+    return pd.DataFrame(
+        {n: frame[c] for n, c in found.items()}
+    ).copy(), log
 
 
 def find_columns(
@@ -156,7 +181,7 @@ def find_columns(
     *,
     columns: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
-    """Return ``{WATex name: your name}`` and the log of :func:`match_columns`."""
+    """Return ``{WATex name: your name}`` and a log."""
     wanted = [*required, *optional]
     available = ", ".join(map(str, frame.columns)) or "none"
     found: dict[str, Any] = {}
@@ -165,7 +190,10 @@ def find_columns(
     for given, name in (columns or {}).items():
         check_option(name, wanted, "columns")
         if given not in frame.columns:
-            raise SurveyError(f"Column {given!r} not found. Columns are: {available}.")
+            raise SurveyError(
+                f"Column {given!r} not found. Columns are: "
+                f"{available}."
+            )
         if name in found:
             raise SurveyError(f"Two columns are given for {name!r}.")
         found[name] = given
@@ -177,23 +205,29 @@ def find_columns(
         if name in frame.columns:
             found[name] = name
             continue
-        spellings = {normalize_name(name), *COLUMN_ALIASES.get(name, ())}
+        spellings = {
+            normalize_name(name),
+            *COLUMN_ALIASES.get(name, ()),
+        }
         matches = [
-            c for c in frame.columns if c not in used and normalize_name(c) in spellings
+            c
+            for c in frame.columns
+            if c not in used and normalize_name(c) in spellings
         ]
         if len(matches) > 1:
             raise SurveyError(
                 f"Several columns could be {name!r}: "
-                f"{', '.join(map(str, matches))}. "
-                f"Choose one with columns={{{matches[0]!r}: {name!r}}}."
+                f"{', '.join(map(str, matches))}. Choose one with "
+                f"columns={{{matches[0]!r}: {name!r}}}."
             )
         if matches:
             found[name] = matches[0]
             log.append(f"Column {matches[0]!r} was read as {name!r}.")
         elif name in required:
             raise SurveyError(
-                f"Column {name!r} not found. Columns are: {available}. "
-                f"Name it with columns={{'your column': {name!r}}}."
+                f"Column {name!r} not found. Columns are: "
+                f"{available}. Name it with "
+                f"columns={{'your column': {name!r}}}."
             )
 
     return {n: found[n] for n in wanted if n in found}, log

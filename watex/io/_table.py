@@ -19,9 +19,9 @@ def read_table(
 ) -> tuple[pd.DataFrame, list[str]]:
     """Return the table and a log of what was decided.
 
-    Text files may use a comma, semicolon, tab or spaces between columns, and a
-    decimal comma. The first line that is not empty holds the column names.
-    A DataFrame is copied.
+    Text files may use a comma, semicolon, tab or spaces between
+    columns, and a decimal comma. The first line that is not empty
+    holds the column names. A DataFrame is copied.
     """
     log: list[str] = []
     if isinstance(source, pd.DataFrame):
@@ -37,12 +37,17 @@ def read_table(
         if path.suffix.lower() in _EXCEL:
             frame = _read_excel(path, sheet, log)
         elif sheet is not None:
-            raise SurveyError(f"`sheet` is for Excel files. {path.name!r} is not one.")
+            raise SurveyError(
+                f"`sheet` is for Excel files. {path.name!r} is not "
+                "one."
+            )
         else:
             frame = _read_text(path)
 
     unnamed = [c for c in frame if str(c).startswith("Unnamed:")]
-    frame = frame.drop(columns=[c for c in unnamed if frame[c].isna().all()])
+    frame = frame.drop(
+        columns=[c for c in unnamed if frame[c].isna().all()]
+    )
     empty = frame.isna().all(axis=1)
     if empty.any():
         log.append(f"{empty.sum()} empty row(s) were removed.")
@@ -52,28 +57,38 @@ def read_table(
     return frame.reset_index(drop=True), log
 
 
-def _read_excel(path: Path, sheet: str | int | None, log: list[str]) -> pd.DataFrame:
+def _read_excel(
+    path: Path, sheet: str | int | None, log: list[str]
+) -> pd.DataFrame:
     if path.suffix.lower() == ".xls":
-        import_optional("xlrd", purpose="Reading an old Excel file (.xls)")
+        import_optional(
+            "xlrd", purpose="Reading an old Excel file (.xls)"
+        )
     with pd.ExcelFile(path) as book:
         names = book.sheet_names
         if sheet is None:
             sheet = 0
             if len(names) > 1:
                 log.append(
-                    f"Sheet {names[0]!r} was read. The file also has: "
-                    f"{', '.join(map(repr, names[1:]))}. Choose with `sheet`."
+                    f"Sheet {names[0]!r} was read. The file also "
+                    f"has: {', '.join(map(repr, names[1:]))}. Choose "
+                    "with `sheet`."
                 )
         elif sheet not in names and sheet not in range(len(names)):
             raise SurveyError(
-                f"Sheet {sheet!r} not found. Sheets are: {', '.join(map(repr, names))}."
+                f"Sheet {sheet!r} not found. Sheets are: "
+                f"{', '.join(map(repr, names))}."
             )
         return pd.read_excel(book, sheet_name=sheet)
 
 
 def _read_text(path: Path) -> pd.DataFrame:
     raw = path.read_bytes()
-    encoding = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    encoding = (
+        "utf-16"
+        if raw[:2] in (b"\xff\xfe", b"\xfe\xff")
+        else "utf-8-sig"
+    )
     try:
         text = raw.decode(encoding)
     except UnicodeDecodeError:
@@ -84,7 +99,10 @@ def _read_text(path: Path) -> pd.DataFrame:
     if not rows:
         raise SurveyError(f"{path.name!r} is empty.")
     separator = next((s for s in ";\t," if s in rows[0]), None)
-    cells = [[c.strip().strip('"') for c in row.split(separator)] for row in rows]
+    cells = [
+        [c.strip().strip('"') for c in row.split(separator)]
+        for row in rows
+    ]
     header, body = cells[0], cells[1:]
     if all(_is_number(name) for name in header if name):
         raise SurveyError(
@@ -95,8 +113,8 @@ def _read_text(path: Path) -> pd.DataFrame:
     for number, row in enumerate(body, start=1):
         if len(row) > width and any(row[width:]):
             raise SurveyError(
-                f"Data row {number} of {path.name!r} has {len(row)} values "
-                f"for {width} columns."
+                f"Data row {number} of {path.name!r} has {len(row)} "
+                f"values for {width} columns."
             )
     header = [name or f"Unnamed: {i}" for i, name in enumerate(header)]
     body = [(row + [""] * width)[:width] for row in body]
@@ -105,16 +123,24 @@ def _read_text(path: Path) -> pd.DataFrame:
 
 
 def _is_number(cell: str) -> bool:
-    return bool(re.fullmatch(r"[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?", cell))
+    return bool(
+        re.fullmatch(
+            r"[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?", cell
+        )
+    )
 
 
 def _to_numbers(column: pd.Series) -> pd.Series:
-    """Convert a text column when each of its cells is a number or empty."""
-    if not all(_is_number(c) for c in column if c and c.lower() != "nan"):
+    """Convert a text column if all its cells are numbers or empty."""
+    if not all(
+        _is_number(c) for c in column if c and c.lower() != "nan"
+    ):
         return column.where(column != "")
     return pd.Series(
         [
-            float(c.replace(",", ".")) if c and c.lower() != "nan" else float("nan")
+            float(c.replace(",", "."))
+            if c and c.lower() != "nan"
+            else float("nan")
             for c in column
         ],
         index=column.index,

@@ -50,12 +50,18 @@ filterwarnings = [
     "error",
     # Announcement printed by pandas 2.2.0 only.
     'ignore:\nPyarrow will become:DeprecationWarning',
+    # Matplotlib 3.8 with a recent pyparsing.
+    "ignore::DeprecationWarning:matplotlib",
 ]
 
 [tool.ruff]
-line-length = 88
+line-length = 71
 target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N"]
 ignore = ["UP007", "UP040"]
+
+[tool.ruff.lint.per-file-ignores]
+# Warnings are silenced before WATex 0.3.3 is imported.
+"tests/reference/*.py" = ["E402"]

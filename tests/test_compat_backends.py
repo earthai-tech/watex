@@ -18,7 +18,9 @@ def test_function_alias():
         return x + y
 
     old = make_alias(new, "watex.utils.old", "watex.new")
-    with pytest.warns(WatexDeprecationWarning, match="Use `watex.new`") as record:
+    with pytest.warns(
+        WatexDeprecationWarning, match="Use `watex.new`"
+    ) as record:
         assert old(1, y=2) == 3
     assert record[0].filename == __file__
     assert old.__doc__ == "Doc."
@@ -63,7 +65,9 @@ def fake_backend(monkeypatch):
         calls.append(1)
         return backends.Backend("fake", np, np.asarray, np.asarray)
 
-    monkeypatch.setattr(backends, "_factories", dict(backends._factories))
+    monkeypatch.setattr(
+        backends, "_factories", dict(backends._factories)
+    )
     monkeypatch.setattr(backends, "_loaded", {})
     backends.register_backend("fake", factory)
     yield calls
@@ -79,14 +83,18 @@ def test_backend_choice(fake_backend):
     assert backends.get_backend().name == "numpy"
     backends.set_backend("fake")
     seen = []
-    t = threading.Thread(target=lambda: seen.append(backends.get_backend().name))
+    t = threading.Thread(
+        target=lambda: seen.append(backends.get_backend().name)
+    )
     t.start()
     t.join()
     assert seen == ["fake"] and fake_backend == [1]
 
 
 def test_backend_errors(fake_backend):
-    with pytest.raises(ValidationError, match="Available: fake, numpy"):
+    with pytest.raises(
+        ValidationError, match="Available: fake, numpy"
+    ):
         backends.set_backend("jax")
     with pytest.raises(ValidationError, match="already registered"):
         backends.register_backend("numpy", lambda: None)

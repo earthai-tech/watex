@@ -22,7 +22,9 @@ class Mean(BaseSurveyModel):
     def fit(self, data):
         self.mean_ = float(np.mean(data)) * self.scale
         self.count_ = len(data)
-        return self._finish(["Column 'rho' was read as 'resistivity'."])
+        return self._finish(
+            ["Column 'rho' was read as 'resistivity'."]
+        )
 
 
 def test_parameters_and_clone():
@@ -44,7 +46,9 @@ def test_not_fitted():
     ):
         with pytest.raises(SklearnNotFittedError):
             action()
-    with pytest.raises(NotFittedError, match="`mean_` is available after `fit`"):
+    with pytest.raises(
+        NotFittedError, match="`mean_` is available after `fit`"
+    ):
         model.mean_  # noqa: B018
     assert not hasattr(model, "mean_")
     with pytest.raises(AttributeError, match="no attribute 'median_'"):
@@ -57,7 +61,9 @@ def test_results():
     summary = model.summary()
     assert summary.mean == 3 and summary.units["mean"] == "ohm.m"
     assert "read as 'resistivity'" in str(summary)
-    assert model.to_frame().to_dict("records") == [{"mean": 3.0, "count": 3}]
+    assert model.to_frame().to_dict("records") == [
+        {"mean": 3.0, "count": 3}
+    ]
 
 
 def test_pickle():
@@ -77,6 +83,9 @@ def test_fit_must_set_every_result():
 def test_messages_are_silent_unless_verbose(caplog):
     Mean().fit([1])
     assert not caplog.records
-    with wx.option_context(verbose=True), caplog.at_level(logging.INFO, "watex"):
+    with (
+        wx.option_context(verbose=True),
+        caplog.at_level(logging.INFO, "watex"),
+    ):
         Mean().fit([1])
     assert "read as" in caplog.text

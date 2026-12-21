@@ -1,4 +1,4 @@
-"""What users see: display, results, options, documentation and citations."""
+"""What users see: display, results, options, docs and citations."""
 
 from .options import get_options, option_context, set_options
 from .property import WatexObject

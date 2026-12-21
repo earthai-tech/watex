@@ -38,7 +38,9 @@ SAME_LAYER = {("utils", "api")}
 # ``requires`` loads its helper only when the decorated function runs.
 ON_USE = {("decorators", "utils")}
 
-MODULES = [m.name for m in pkgutil.walk_packages([str(ROOT)], "watex.")]
+MODULES = [
+    m.name for m in pkgutil.walk_packages([str(ROOT)], "watex.")
+]
 
 
 def imports_of(path):
@@ -47,7 +49,11 @@ def imports_of(path):
         if isinstance(node, ast.Import):
             targets = [a.name for a in node.names]
         elif isinstance(node, ast.ImportFrom):
-            base = package[: len(package) - node.level + 1] if node.level else []
+            base = (
+                package[: len(package) - node.level + 1]
+                if node.level
+                else []
+            )
             targets = [".".join([*base, *filter(None, [node.module])])]
         else:
             continue
@@ -70,7 +76,9 @@ def test_import_direction():
                 or (part, target) in SAME_LAYER | ON_USE
             )
             if not allowed:
-                wrong.append(f"{path.relative_to(ROOT)} imports {target}")
+                wrong.append(
+                    f"{path.relative_to(ROOT)} imports {target}"
+                )
     assert not wrong
 
 
@@ -80,7 +88,9 @@ def test_public_names_exist_and_are_documented(name):
     for public in getattr(module, "__all__", []):
         obj = getattr(module, public)
         if inspect.isclass(obj) or inspect.isfunction(obj):
-            assert inspect.getdoc(obj), f"{name}.{public} has no docstring"
+            assert inspect.getdoc(obj), (
+                f"{name}.{public} has no docstring"
+            )
 
 
 def test_lazy_names():
@@ -100,7 +110,10 @@ import watex
 after = (dict(os.environ), list(sys.path), list(warnings.filters),
          list(logging.getLogger().handlers))
 assert before == after
-heavy = {"numpy", "pandas", "sklearn", "matplotlib", "scipy"} & set(sys.modules)
+heavy = {"numpy", "pandas", "sklearn", "matplotlib", "scipy"}
+heavy &= set(sys.modules)
 assert not heavy, heavy
 """
-    subprocess.run([sys.executable, "-c", code], check=True, cwd=ROOT.parent)
+    subprocess.run(
+        [sys.executable, "-c", code], check=True, cwd=ROOT.parent
+    )

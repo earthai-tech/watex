@@ -10,11 +10,13 @@ from ..utils.validation import check_option
 _DOCS = {
     "line": """
         line : int, optional
-            Return this line only. By default, all of them, one after the other.
+            Return this line only. By default, all of them, one after
+            the other.
         """,
     "sounding": """
         sounding : str or None, default="SE1"
-            Sounding to return. With None, all of them, one column for each.
+            Sounding to return. With None, all of them, one column for
+            each.
         """,
     "erp_returns": """
         DataFrame
@@ -45,13 +47,22 @@ def _soundings(name: str, sounding: str | None) -> pd.DataFrame:
     frame = _read(name)
     if sounding is None:
         return frame
-    check_option(sounding, [c for c in frame if c not in ("ab2", "mn2")], "sounding")
-    return frame[["ab2", "mn2", sounding]].rename(columns={sounding: "resistivity"})
+    check_option(
+        sounding,
+        [c for c in frame if c not in ("ab2", "mn2")],
+        "sounding",
+    )
+    return frame[["ab2", "mn2", sounding]].rename(
+        columns={sounding: "resistivity"}
+    )
 
 
 @with_docs(_DOCS)
 def load_gbalo(
-    kind: str = "erp", *, line: int | None = None, sounding: str | None = "SE1"
+    kind: str = "erp",
+    *,
+    line: int | None = None,
+    sounding: str | None = "SE1",
 ) -> pd.DataFrame:
     """Load the resistivity profiles or the soundings of Gbalo.
 
@@ -67,15 +78,15 @@ def load_gbalo(
     Returns
     -------
     DataFrame
-        For ``"erp"``: ``station`` (m), ``easting`` and ``northing`` (m),
-        ``resistivity`` (ohm.m) and ``line``. For ``"ves"``: ``ab2`` (m), ``mn2``
-        (m) and ``resistivity`` (ohm.m).
+        For ``"erp"``: ``station`` (m), ``easting`` and ``northing``
+        (m), ``resistivity`` (ohm.m) and ``line``. For ``"ves"``:
+        ``ab2`` (m), ``mn2`` (m) and ``resistivity`` (ohm.m).
 
     Notes
     -----
-    The profile table joins three lines, and the first is 530 m away from the
-    second. Schlumberger array. Measured for the National Drinking Water
-    Supply Program of Ivory Coast (PNAEP), 2012-2014.
+    The profile table joins three lines, and the first is 530 m away
+    from the second. Schlumberger array. Measured for the National
+    Drinking Water Supply Program of Ivory Coast (PNAEP), 2012-2014.
 
     Examples
     --------
@@ -107,9 +118,10 @@ def load_tankesse(*, line: int | None = None) -> pd.DataFrame:
 
     Notes
     -----
-    The table joins several lines. ``line`` changes where the coordinates jump by
-    more than 100 m. The northing of station 980 is 1000 m away from its
-    neighbours, probably a typing error. It is kept as published.
+    The table joins several lines. ``line`` changes where the
+    coordinates jump by more than 100 m. The northing of station 980 is
+    1000 m away from its neighbours, probably a typing error. It is
+    kept as published.
 
     Examples
     --------
@@ -154,7 +166,7 @@ def load_bagoue(
     *,
     return_X_y: bool = False,  # noqa: N803
 ) -> pd.DataFrame | tuple[pd.DataFrame, pd.Series]:
-    """Load the 431 boreholes of the Bagoue region, with their flow rate.
+    """Load the 431 boreholes of the Bagoue region and their flow.
 
     Parameters
     ----------
@@ -164,25 +176,28 @@ def load_bagoue(
     Returns
     -------
     DataFrame, or (DataFrame, Series) if ``return_X_y`` is True
-        ``borehole``; ``easting`` and ``northing`` (m, UTM zone 29N); ``power`` (m),
-        ``magnitude`` (ohm.m), ``shape``, ``type`` and ``sfi`` of the anomaly;
-        ``ohmic_area`` (ohm.m2); ``lwi``, the level of water inrush (m);
-        ``geology``; ``flow``, the flow rate (m3/h).
+        ``borehole``; ``easting`` and ``northing`` (m, UTM zone 29N);
+        ``power`` (m), ``magnitude`` (ohm.m), ``shape``, ``type`` and
+        ``sfi`` of the anomaly; ``ohmic_area`` (ohm.m2); ``lwi``, the
+        level of water inrush (m); ``geology``; ``flow``, the flow rate
+        (m3/h).
 
     Notes
     -----
     ``sfi`` and ``ohmic_area`` were computed as in WATex 0.x.
 
-    The 431 boreholes stand on 294 different places only. Boreholes of one place
-    must stay on the same side of a train and test split. Otherwise the score is
-    too good.
+    The 431 boreholes stand on 294 different places only. Boreholes of
+    one place must stay on the same side of a train and test split.
+    Otherwise the score is too good.
 
-    ``ohmic_area`` is missing for 7 boreholes and ``lwi`` for 14. ``lwi`` is known
-    only after drilling, so do not use it to choose a drilling site.
+    ``ohmic_area`` is missing for 7 boreholes and ``lwi`` for 14.
+    ``lwi`` is known only after drilling, so do not use it to choose a
+    drilling site.
 
     References
     ----------
-    Kouadio et al. (2022), Water Resources Research, doi:10.1029/2021WR031623
+    Kouadio et al. (2022), Water Resources Research,
+    doi:10.1029/2021WR031623
 
     Examples
     --------

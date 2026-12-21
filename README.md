@@ -2,7 +2,7 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** The foundation, the file readers and the field datasets exist. ERP, VES, pumping tests and prediction models follow.
+**Status: in development.** The file readers, the field datasets and resistivity profiling (ERP) work. VES, pumping tests and prediction models follow.
 
 ## Read field data
 
@@ -15,6 +15,15 @@ example = wx.datasets.load_gbalo(line=1)
 ```
 
 Common column names are recognized. `profile.attrs["log"]` lists what WATex decided.
+
+## Find where to drill on a profile
+
+```python
+erp = wx.ResistivityProfiling(constraints={360: "waste site"})
+erp.fit("line1.csv")
+print(erp.summary())
+erp.plot()
+```
 
 ## Work on the code
 

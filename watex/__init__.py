@@ -12,6 +12,7 @@ __version__ = "2.0.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
+    "ResistivityProfiling": "geophysics.erp",
     "cite": "api.registry",
     "get_options": "api.options",
     "option_context": "api.options",
@@ -32,8 +33,12 @@ def __getattr__(name: str) -> Any:
     if name in _SUBPACKAGES:
         return importlib.import_module(f".{name}", __name__)
     if name not in _PUBLIC:
-        raise AttributeError(f"module 'watex' has no attribute {name!r}")
-    value = getattr(importlib.import_module(f".{_PUBLIC[name]}", __name__), name)
+        raise AttributeError(
+            f"module 'watex' has no attribute {name!r}"
+        )
+    value = getattr(
+        importlib.import_module(f".{_PUBLIC[name]}", __name__), name
+    )
     globals()[name] = value
     return value
 

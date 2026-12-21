@@ -15,11 +15,13 @@ SHARED_DOCS: dict[str, str] = {
     "columns": """
         columns : dict, optional
             Your column names and the WATex names, for example
-            ``{"rho": "resistivity"}``. Common names are found automatically.
+            ``{"rho": "resistivity"}``. Common names are found
+            automatically.
         """,
     "sheet": """
         sheet : str or int, optional
-            Name or position of the Excel sheet. The first one by default.
+            Name or position of the Excel sheet. The first one by
+            default.
         """,
     "random_state": """
         random_state : int, RandomState instance or None, default=None

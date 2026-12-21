@@ -17,7 +17,9 @@ T = TypeVar("T")
 F = TypeVar("F", bound=Callable[..., Any])
 
 
-def deprecated(reason: str, *, removed_in: str = "3.0") -> Callable[[F], F]:
+def deprecated(
+    reason: str, *, removed_in: str = "3.0"
+) -> Callable[[F], F]:
     """Warn each time the decorated function is called.
 
     Parameters
@@ -30,13 +32,15 @@ def deprecated(reason: str, *, removed_in: str = "3.0") -> Callable[[F], F]:
 
     def decorate(func: F) -> F:
         message = (
-            f"`{func.__qualname__}` is deprecated and will be removed in "
-            f"WATex {removed_in}. {reason}"
+            f"`{func.__qualname__}` is deprecated and will be "
+            f"removed in WATex {removed_in}. {reason}"
         )
 
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
-            warnings.warn(message, WatexDeprecationWarning, stacklevel=2)
+            warnings.warn(
+                message, WatexDeprecationWarning, stacklevel=2
+            )
             return func(*args, **kwargs)
 
         return wrapper  # type: ignore[return-value]
@@ -51,16 +55,20 @@ def renamed_parameter(
 
     def decorate(func: F) -> F:
         if new not in inspect.signature(func).parameters:
-            raise TypeError(f"{func.__qualname__} has no parameter {new!r}")
+            raise TypeError(
+                f"{func.__qualname__} has no parameter {new!r}"
+            )
 
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             if old in kwargs:
                 if new in kwargs:
-                    raise TypeError(f"Use `{new}` only. `{old}` is its old name.")
+                    raise TypeError(
+                        f"Use `{new}` only. `{old}` is its old name."
+                    )
                 warnings.warn(
-                    f"`{old}` was renamed `{new}`. The old name will be "
-                    f"removed in WATex {removed_in}.",
+                    f"`{old}` was renamed `{new}`. The old name will "
+                    f"be removed in WATex {removed_in}.",
                     WatexDeprecationWarning,
                     stacklevel=2,
                 )
@@ -73,7 +81,7 @@ def renamed_parameter(
 
 
 def requires(*packages: str) -> Callable[[F], F]:
-    """Check that optional packages are installed when the function runs."""
+    """Check for optional packages when the function runs."""
 
     def decorate(func: F) -> F:
         @functools.wraps(func)
@@ -92,8 +100,9 @@ def requires(*packages: str) -> Callable[[F], F]:
 def with_docs(parts: Mapping[str, str]) -> Callable[[T], T]:
     """Fill ``%(name)s`` in a docstring with shared text.
 
-    The inserted text follows the indentation of the placeholder. An unknown
-    name raises ``KeyError`` at import, so a mistake is found immediately.
+    The inserted text follows the indentation of the placeholder. An
+    unknown name raises ``KeyError`` at import, so a mistake is found
+    immediately.
     """
     pattern = re.compile(r"^([ \t]*)%\((\w+)\)s", flags=re.MULTILINE)
 

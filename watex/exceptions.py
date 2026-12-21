@@ -1,7 +1,7 @@
 """Errors and warnings raised by WATex.
 
-Every error derives from :class:`WatexError`, and from the matching standard
-class, so ``except ValueError`` keeps working.
+Every error derives from :class:`WatexError`, and from the matching
+standard class, so ``except ValueError`` keeps working.
 """
 
 from __future__ import annotations

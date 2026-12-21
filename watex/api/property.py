@@ -25,7 +25,10 @@ def short_repr(value: Any, *, max_string: int = 48) -> str:
         return f"{type(value).__name__}(shape={value.shape})"
     if isinstance(value, Mapping) and len(value) > 3:
         return f"{type(value).__name__}(len={len(value)})"
-    if isinstance(value, (list, tuple, set, frozenset)) and len(value) > 6:
+    if (
+        isinstance(value, (list, tuple, set, frozenset))
+        and len(value) > 6
+    ):
         return f"{type(value).__name__}(len={len(value)})"
     return repr(value)
 
@@ -33,8 +36,8 @@ def short_repr(value: Any, *, max_string: int = 48) -> str:
 class WatexObject:
     """Root of WATex objects that are not estimators.
 
-    ``_repr_names`` lists the attributes to show. Without it, all public
-    instance attributes are shown.
+    ``_repr_names`` lists the attributes to show. Without it, all
+    public instance attributes are shown.
     """
 
     _repr_names: ClassVar[tuple[str, ...] | None] = None
@@ -42,6 +45,10 @@ class WatexObject:
     def __repr__(self) -> str:
         names = self._repr_names
         if names is None:
-            names = tuple(n for n in vars(self) if not n.startswith("_"))
-        items = ", ".join(f"{n}={short_repr(getattr(self, n))}" for n in names)
+            names = tuple(
+                n for n in vars(self) if not n.startswith("_")
+            )
+        items = ", ".join(
+            f"{n}={short_repr(getattr(self, n))}" for n in names
+        )
         return f"{type(self).__name__}({items})"

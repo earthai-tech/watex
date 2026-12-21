@@ -18,7 +18,8 @@ class BaseSurveyModel(BaseEstimator):
     """Base of methods that read one survey: ERP, VES, pumping test.
 
     A subclass sets ``_kind`` and ``_results``, stores its constructor
-    arguments unchanged, and ends ``fit`` with ``return self._finish(log)``.
+    arguments unchanged, and ends ``fit`` with ``return
+    self._finish(log)``.
 
     Attributes
     ----------
@@ -32,9 +33,13 @@ class BaseSurveyModel(BaseEstimator):
 
     def _finish(self, log: list[str]):
         """Mark the object as fitted and publish its log."""
-        missing = [n for n in self._results if not hasattr(self, f"{n}_")]
+        missing = [
+            n for n in self._results if not hasattr(self, f"{n}_")
+        ]
         if missing:
-            raise RuntimeError(f"{type(self).__name__}.fit did not set {missing}")
+            raise RuntimeError(
+                f"{type(self).__name__}.fit did not set {missing}"
+            )
         self.fit_log_ = list(log)
         for message in log:
             logger.info("%s: %s", type(self).__name__, message)
@@ -64,7 +69,9 @@ class BaseSurveyModel(BaseEstimator):
     def summary(self) -> Result:
         """Return the results with their units."""
         self._check_fitted()
-        notes = {"note": " ".join(self.fit_log_)} if self.fit_log_ else {}
+        notes = (
+            {"note": " ".join(self.fit_log_)} if self.fit_log_ else {}
+        )
         return Result(
             self._kind or type(self).__name__,
             {n: getattr(self, f"{n}_") for n in self._results},
@@ -73,6 +80,8 @@ class BaseSurveyModel(BaseEstimator):
         )
 
     def to_frame(self) -> pd.DataFrame:
-        """Return the results as one row, ready to join with other sites."""
+        """Return the results as one row, to join with other sites."""
         self._check_fitted()
-        return pd.DataFrame([{n: getattr(self, f"{n}_") for n in self._results}])
+        return pd.DataFrame(
+            [{n: getattr(self, f"{n}_") for n in self._results}]
+        )
