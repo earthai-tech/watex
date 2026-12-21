@@ -13,6 +13,7 @@ __version__ = "2.0.0.dev0"
 # Public name: submodule that defines it.
 _PUBLIC = {
     "ResistivityProfiling": "geophysics.erp",
+    "VerticalSounding": "geophysics.ves",
     "cite": "api.registry",
     "get_options": "api.options",
     "option_context": "api.options",

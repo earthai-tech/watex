@@ -2,7 +2,7 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** The file readers, the field datasets and resistivity profiling (ERP) work. VES, pumping tests and prediction models follow.
+**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP) and vertical sounding (VES) work. Pumping tests and prediction models follow.
 
 ## Read field data
 
@@ -23,6 +23,16 @@ erp = wx.ResistivityProfiling(constraints={360: "waste site"})
 erp.fit("line1.csv")
 print(erp.summary())
 erp.plot()
+```
+
+## Find the layers under a point
+
+```python
+ves = wx.VerticalSounding(n_layers=3)
+ves.fit("soundings.xlsx", sounding="SE1")
+ves.resistivity_, ves.thickness_
+print(ves.summary())  # with 95 percent intervals
+ves.plot()
 ```
 
 ## Work on the code

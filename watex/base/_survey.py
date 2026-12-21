@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any, ClassVar
 
+import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator
 
@@ -80,8 +81,19 @@ class BaseSurveyModel(BaseEstimator):
         )
 
     def to_frame(self) -> pd.DataFrame:
-        """Return the results as one row, to join with other sites."""
+        """Return the results as one row, to join with other sites.
+
+        A result with one value for each layer takes one column for
+        each, such as ``resistivity_1``.
+        """
         self._check_fitted()
-        return pd.DataFrame(
-            [{n: getattr(self, f"{n}_") for n in self._results}]
-        )
+        row = {}
+        for name in self._results:
+            value = getattr(self, f"{name}_")
+            if isinstance(value, np.ndarray):
+                row |= {
+                    f"{name}_{i}": v for i, v in enumerate(value, 1)
+                }
+            else:
+                row[name] = value
+        return pd.DataFrame([row])
