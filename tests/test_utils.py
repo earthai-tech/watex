@@ -1,178 +1,133 @@
-# -*- coding: utf-8 -*-
-"""
-    Module to test all utilities 
-Created on Wed Apr 27 13:18:23 2022
+import sys
 
-@author: @Daniel03
-"""
-import os
-# import datetime
-import  unittest 
-# import pytest
-import copy 
-import numpy as np 
-import pandas as pd 
+import numpy as np
+import pandas as pd
+import pytest
 
-from tests import (
-    ORIGINAL_DATA, 
-    DATA_UNSAFE_XLS, 
-    DATA_UNSAFE, 
-    DATA_SAFE, 
-    DATA_SAFE_XLS,
-    DATA_EXTRA ,
-    PREFIX, 
+from watex.exceptions import DependencyError, SurveyError, ValidationError
+from watex.utils import geo
+from watex.utils.optional import import_optional
+from watex.utils.units import to_si
+from watex.utils.validation import check_option, check_series, match_columns
+
+
+def test_check_series_returns_a_copy():
+    source = np.array([1.0, 2.0])
+    out = check_series(source, "x")
+    out[0] = 9
+    assert source[0] == 1
+
+
+@pytest.mark.parametrize(
+    "values, options, message",
+    [
+        (["a"], {}, "numbers only"),
+        ([[1.0]], {}, "one dimension"),
+        ([1.0], {"min_size": 3}, "at least 3 values, got 1"),
+        ([1.0, np.nan], {}, "missing or infinite.*row 2"),
+        ([1.0, 0.0], {"positive": True}, "zero or negative.*is 0, at row 2"),
+        ([1.0, 3.0, 3.0], {"increasing": True}, "not increasing.*row 3"),
+    ],
 )
-from tests.random_sample import (
-    array1D , 
-    array2D, 
-    array2DX, 
-    extraarray2D, 
+def test_check_series_messages(values, options, message):
+    with pytest.raises(SurveyError, match=message):
+        check_series(values, "x", **options)
+
+
+def test_check_option():
+    assert check_option("theis", ["theis", "cooper_jacob"], "method") == "theis"
+    with pytest.raises(ValidationError, match="Did you mean 'theis'"):
+        check_option("thies", ["theis", "cooper_jacob"], "method")
+    with pytest.raises(ValidationError):
+        check_option(["theis"], ["theis"], "method")
+
+
+def test_match_columns_reads_real_headers():
+    # Headers of the Gbalo files of WATex 0.3.3, one with a byte order mark.
+    erp = pd.DataFrame(
+        [[0, 1.0, 2.0, 3]],
+        columns=["\ufeffstation", "easting(m)", "northing(m)", "rho"],
+    )
+    out, log = match_columns(
+        erp, ["resistivity"], ["station", "easting", "northing", "latitude"]
+    )
+    assert list(out) == ["resistivity", "station", "easting", "northing"]
+    assert "Column 'rho' was read as 'resistivity'." in log
+    ves, _ = match_columns(pd.DataFrame({"AB/2": [1], "MN/2": [0.4]}), ["ab2", "mn2"])
+    assert list(ves) == ["ab2", "mn2"]
+
+
+def test_match_columns_does_not_change_input():
+    frame = pd.DataFrame({"resistivity": [1.0]})
+    out, log = match_columns(frame, ["resistivity"])
+    out.loc[0, "resistivity"] = 9
+    assert frame.loc[0, "resistivity"] == 1 and log == []
+
+
+def test_match_columns_explicit_names_win():
+    frame = pd.DataFrame({"rho": [1], "SE1": [2]})
+    out, log = match_columns(frame, ["resistivity"], columns={"SE1": "resistivity"})
+    assert out["resistivity"].tolist() == [2] and log == []
+
+
+@pytest.mark.parametrize(
+    "columns, given, message",
+    [
+        (["a", "b"], None, "'resistivity' not found. Columns are: a, b"),
+        (["rho", "rhoa"], None, "Several columns could be 'resistivity'"),
+        (["a"], {"z": "resistivity"}, "'z' not found"),
+        (["a"], {"a": "resistivty"}, "Did you mean 'resistivity'"),
+        (["a", "b"], {"a": "resistivity", "b": "resistivity"}, "Two columns"),
+    ],
 )
-from watex.utils.coreutils import  ( 
-    erpSelector
-    ) 
-
-from watex.utils.mlutils import ( 
-    exporttarget , 
-    correlatedfeatures
-    ) 
-from watex.utils.funcutils import ( 
-    shrunkformat )
+def test_match_columns_messages(columns, given, message):
+    frame = pd.DataFrame([[1] * len(columns)], columns=columns)
+    with pytest.raises(ValidationError, match=message):
+        match_columns(frame, ["resistivity"], columns=given)
 
 
-class TestTools(unittest.TestCase):
-    """
-    Test electrical resistivity profile  and compute geo-lectrical features 
-    as followings : 
-        - type 
-        - shape 
-        - sfi 
-        - power 
-        - magnitude
-        - anr
-        - select_best_point
-        - select_best_value
-    """
-    data_collections = ( DATA_UNSAFE_XLS, DATA_UNSAFE, DATA_SAFE,
-                        DATA_SAFE_XLS, DATA_EXTRA, 
-        array1D , array2D, array2D [:, :2],  array2DX, extraarray2D
-        
-        )
-    df = copy.deepcopy(ORIGINAL_DATA.get ('data=dfy1')) 
-    
-    def test_skrunkformat (self): 
-        """ shortcut text by adding  ellipsis """
-        arr = np.arange(30)
-        text =" I'm a long text and I will be shrunked and replace by ellipsis."
-        
-        ftext = shrunkformat (text, insert_at ='end')
-        # print(ftext)
-        self.assertEqual('Im a long ... ', ftext)
-        ftext2 = shrunkformat (arr, insert_at ='begin')
-        self.assertEqual(' ...  26 27 28 29', ftext2)
-        
-    def test_correlated_columns (self): 
-        """ assert the correlated columns """
-        try: 
-            df_corr = correlatedfeatures (self.df , corr='spearman', 
-                                         fmt=None, threshold='80')
-        except ValueError : 
-            self.assertRaises(ValueError)
-        df_corr = correlatedfeatures (self.df , corr='spearman', 
-                                     fmt=None, threshold='80%')
-        self.assertEqual(0, len(df_corr))
-        
-    def test_exporttarget (self): 
-        """ Assert the target exportation, modified or not the retur values """
-
-        #df = copy.deepcopy(ORIGINAL_DATA.get ('data=dfy1')) 
-        data0 = copy.deepcopy(self.df) 
-        
-        # no modification 
-        # tname = 'flow'
-        target, data_no = exporttarget (data0 , 'flow', False )
-        self.assertEqual(len(data_no.columns ) , len(data0.columns ) )
-        explen = len(self.df.columns)  -1   
-        # modified in place 
-        target, data= exporttarget (data0 , 'flow')
-        self.assertEqual ( len(data.columns ) , len(data0.columns ) ) 
-        # expect to get a length minum 01 ( target columns )
-        self.assertEqual(explen, len(data.columns ))
-   
-
-    def test_erpSelector  (self) :
-        """ Test the capability of the  func to  read and fetch data 
-        straigthly from `csv` and `xlsx` and sanitize data to fit the 
-        corresponding ``PREFIX``. """
-
-        for i, f in enumerate(self.data_collections[:4]):
-            print('i=', i)
-            df =  erpSelector( f, force=True)
-            col = list(df.columns) if isinstance(
-                df, pd.DataFrame) else [df.name] # for Series
-            print(df.head(2))
-            if os.path.isfile (f): 
-                print(os.path.basename(
-                    os.path.splitext(f)[0].lower()) )
-                if os.path.basename(
-                        os.path.splitext(f)[0].lower()) in (
-                        'testunsafedata', 'testunsafedata_extra'): 
-                    print('PASSED')
-                    print('col ==', col)
-                    self.assertListEqual(col , PREFIX)
-                    
-                elif os.path.basename(
-                        os.path.splitext(f)[0].lower()) =='testsafedata': 
-                    self.assertEqual(len(col), len(PREFIX),
-                        f'The length of data columns={col}  is '
-                        f' different from the expected length ={len(PREFIX)}.')
-
-# if __name__=='__main__': 
-
-#     TestTools().test_erpSelector () 
-
-    
+def test_units():
+    np.testing.assert_allclose(to_si([1, 2], "min"), [60, 120])
+    assert to_si(1, "L/s") == 1e-3
+    assert isinstance(to_si(1, "h"), float)
+    with pytest.raises(ValidationError, match="Did you mean 'm3/h'"):
+        to_si(1, "m3/hr")
 
 
+def test_missing_optional_package(monkeypatch):
+    monkeypatch.setitem(sys.modules, "pyproj", None)
+    with pytest.raises(DependencyError, match=r'pip install "watex\[geo\]"'):
+        geo.to_utm([9.0], [-6.0])
 
 
+def test_broken_package_is_not_reported_as_missing(tmp_path, monkeypatch):
+    (tmp_path / "watex_broken.py").write_text("import watex_not_there")
+    monkeypatch.syspath_prepend(tmp_path)
+    with pytest.raises(ModuleNotFoundError) as info:
+        import_optional("watex_broken", purpose="Test")
+    assert not isinstance(info.value, DependencyError)
 
 
+def test_utm_zone():
+    assert geo.utm_epsg(-33.9, 18.4) == 32734
+    assert geo.utm_epsg(0, 180) == 32660
+    with pytest.raises(ValidationError, match="swapped"):
+        geo.utm_epsg(120, 5)
 
 
+def test_utm_round_trip():
+    pytest.importorskip("pyproj")
+    lat, lon = [9.50, 9.51], [-6.49, -6.48]
+    easting, northing, epsg = geo.to_utm(lat, lon)
+    assert epsg == 32629
+    # One hundredth of a degree is about 1.1 km in both directions here.
+    assert 1500 < geo.distance_along(easting, northing)[-1] < 1600
+    np.testing.assert_allclose(geo.to_latlon(easting, northing, epsg=epsg), [lat, lon])
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+def test_distance_and_bearing():
+    np.testing.assert_allclose(geo.distance_along([0, 3, 3], [0, 4, 5]), [0, 5, 6])
+    assert geo.bearing([0, 1], [0, 0]) == 90
+    assert geo.bearing([0, -1], [0, 0]) == 270
+    with pytest.raises(ValidationError):
+        geo.bearing([1, 1], [2, 2])

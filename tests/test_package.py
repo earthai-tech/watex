@@ -1,0 +1,106 @@
+"""Rules that hold for the whole package."""
+
+import ast
+import importlib
+import inspect
+import pkgutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import watex
+
+ROOT = Path(watex.__file__).parent
+
+# A module may import only from lower layers, or from its own part.
+LAYERS = {
+    "exceptions": 1,
+    "compat": 2,
+    "backends": 2,
+    "decorators": 2,
+    "api": 3,
+    "utils": 3,
+    "base": 4,
+    "io": 5,
+    "datasets": 5,
+    "forward": 5,
+    "inversion": 5,
+    "plotting": 5,
+    "geophysics": 6,
+    "hydrogeology": 6,
+    "learning": 6,
+    "model_selection": 6,
+}
+# ``utils`` uses the type names of ``api``, never the opposite.
+SAME_LAYER = {("utils", "api")}
+# ``requires`` loads its helper only when the decorated function runs.
+ON_USE = {("decorators", "utils")}
+
+MODULES = [m.name for m in pkgutil.walk_packages([str(ROOT)], "watex.")]
+
+
+def imports_of(path):
+    package = ["watex", *path.relative_to(ROOT).parent.parts]
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf8"))):
+        if isinstance(node, ast.Import):
+            targets = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = package[: len(package) - node.level + 1] if node.level else []
+            targets = [".".join([*base, *filter(None, [node.module])])]
+        else:
+            continue
+        for target in targets:
+            parts = target.split(".")
+            if parts[0] == "watex" and len(parts) > 1:
+                yield parts[1]
+
+
+def test_import_direction():
+    wrong = []
+    for path in ROOT.rglob("*.py"):
+        part = path.relative_to(ROOT).parts[0].removesuffix(".py")
+        if part == "__init__":
+            continue
+        for target in imports_of(path):
+            allowed = (
+                target == part
+                or LAYERS[target] < LAYERS[part]
+                or (part, target) in SAME_LAYER | ON_USE
+            )
+            if not allowed:
+                wrong.append(f"{path.relative_to(ROOT)} imports {target}")
+    assert not wrong
+
+
+@pytest.mark.parametrize("name", MODULES)
+def test_public_names_exist_and_are_documented(name):
+    module = importlib.import_module(name)
+    for public in getattr(module, "__all__", []):
+        obj = getattr(module, public)
+        if inspect.isclass(obj) or inspect.isfunction(obj):
+            assert inspect.getdoc(obj), f"{name}.{public} has no docstring"
+
+
+def test_lazy_names():
+    assert set(watex.__all__) <= set(dir(watex))
+    for name in watex.__all__:
+        assert getattr(watex, name) is not None
+    with pytest.raises(AttributeError, match="no attribute 'EMAP'"):
+        watex.EMAP  # noqa: B018
+
+
+def test_import_is_light_and_has_no_side_effects():
+    code = """
+import os, sys, warnings, logging
+before = (dict(os.environ), list(sys.path), list(warnings.filters),
+          list(logging.getLogger().handlers))
+import watex
+after = (dict(os.environ), list(sys.path), list(warnings.filters),
+         list(logging.getLogger().handlers))
+assert before == after
+heavy = {"numpy", "pandas", "sklearn", "matplotlib", "scipy"} & set(sys.modules)
+assert not heavy, heavy
+"""
+    subprocess.run([sys.executable, "-c", code], check=True, cwd=ROOT.parent)
