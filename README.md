@@ -2,7 +2,7 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP) and vertical sounding (VES) work. Pumping tests and prediction models follow.
+**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES) and pumping tests work. Prediction models follow.
 
 ## Read field data
 
@@ -34,6 +34,22 @@ ves.resistivity_, ves.thickness_
 print(ves.summary())  # with 95 percent intervals
 ves.plot()
 ```
+
+## Measure the performance of a borehole
+
+```python
+wx.specific_capacity(5, static_level=10, dynamic_level=[12, 20, 35])
+
+test = wx.PumpingTest()  # minutes and m3/h by default
+test.fit("test.csv", pumping_rate=6)
+print(test.summary())
+test.long_term_yield(available_drawdown=8, years=10)
+
+steps = wx.StepDrawdownTest().fit("steps.csv")
+steps.efficiency(4)
+```
+
+`PumpingTest(method=...)` accepts `"theis"`, `"cooper_jacob"` and `"recovery"`.
 
 ## Work on the code
 

@@ -23,6 +23,11 @@ SHARED_DOCS: dict[str, str] = {
             Name or position of the Excel sheet. The first one by
             default.
         """,
+    "flow_unit": """
+        flow_unit : str, default="m3/h"
+            Unit of all the flow rates you give and get: ``"m3/s"``,
+            ``"m3/h"``, ``"m3/day"``, ``"L/s"`` or ``"L/min"``.
+        """,
     "random_state": """
         random_state : int, RandomState instance or None, default=None
             Fix it to get the same result at each run.

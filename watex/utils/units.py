@@ -9,7 +9,10 @@ import numpy as np
 from ..api.typing import ArrayLike
 from .validation import check_option
 
-__all__ = ["to_si"]
+__all__ = ["FLOW_UNITS", "TIME_UNITS", "to_si"]
+
+TIME_UNITS = ("s", "min", "h", "day")
+FLOW_UNITS = ("m3/s", "m3/h", "m3/day", "L/s", "L/min")
 
 _FACTORS = {
     # time, to s

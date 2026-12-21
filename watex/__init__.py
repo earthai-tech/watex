@@ -12,16 +12,20 @@ __version__ = "2.0.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
+    "PumpingTest": "hydrogeology",
     "ResistivityProfiling": "geophysics.erp",
+    "StepDrawdownTest": "hydrogeology",
     "VerticalSounding": "geophysics.ves",
     "cite": "api.registry",
     "get_options": "api.options",
     "option_context": "api.options",
     "read_erp": "io",
+    "read_pumping": "io",
     "read_soundings": "io",
     "read_ves": "io",
     "set_options": "api.options",
     "show_methods": "api.registry",
+    "specific_capacity": "hydrogeology",
 }
 
 # Subpackages available as ``wx.datasets`` without another import.
