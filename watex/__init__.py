@@ -15,14 +15,22 @@ _PUBLIC = {
     "cite": "api.registry",
     "get_options": "api.options",
     "option_context": "api.options",
+    "read_erp": "io",
+    "read_soundings": "io",
+    "read_ves": "io",
     "set_options": "api.options",
     "show_methods": "api.registry",
 }
 
-__all__ = ["__version__", *_PUBLIC]
+# Subpackages available as ``wx.datasets`` without another import.
+_SUBPACKAGES = ("datasets", "io")
+
+__all__ = ["__version__", *_PUBLIC, *_SUBPACKAGES]
 
 
 def __getattr__(name: str) -> Any:
+    if name in _SUBPACKAGES:
+        return importlib.import_module(f".{name}", __name__)
     if name not in _PUBLIC:
         raise AttributeError(f"module 'watex' has no attribute {name!r}")
     value = getattr(importlib.import_module(f".{_PUBLIC[name]}", __name__), name)
@@ -31,4 +39,4 @@ def __getattr__(name: str) -> Any:
 
 
 def __dir__() -> list[str]:
-    return sorted({*globals(), *_PUBLIC})
+    return sorted({*globals(), *__all__})

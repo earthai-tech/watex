@@ -32,7 +32,7 @@ geo = ["pyproj>=3.6"]
 dev = ["pytest>=8", "ruff>=0.6", "pyproj>=3.6"]
 
 [project.urls]
-Homepage = "https://github.com/WEgeophysics/watex"
+Homepage = "https://github.com/earthai-tech/watex"
 
 [tool.setuptools.dynamic]
 version = { attr = "watex.__version__" }
@@ -41,11 +41,11 @@ version = { attr = "watex.__version__" }
 include = ["watex*"]
 
 [tool.setuptools.package-data]
-watex = ["py.typed"]
+watex = ["py.typed", "datasets/data/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "watex"]
-addopts = "--doctest-modules"
+addopts = "--doctest-modules --ignore=tests/reference"
 filterwarnings = [
     "error",
     # Announcement printed by pandas 2.2.0 only.

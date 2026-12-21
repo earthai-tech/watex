@@ -2,7 +2,19 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** Only the foundation exists. ERP, VES, pumping tests and prediction models follow.
+**Status: in development.** The foundation, the file readers and the field datasets exist. ERP, VES, pumping tests and prediction models follow.
+
+## Read field data
+
+```python
+import watex as wx
+
+profile = wx.read_erp("line1.csv")                    # or an Excel file
+sounding = wx.read_ves("soundings.xlsx", sounding="SE1")
+example = wx.datasets.load_gbalo(line=1)
+```
+
+Common column names are recognized. `profile.attrs["log"]` lists what WATex decided.
 
 ## Work on the code
 

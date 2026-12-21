@@ -17,7 +17,13 @@ import pandas as pd
 from ..api.typing import ArrayLike, NDArray
 from ..exceptions import SurveyError, ValidationError
 
-__all__ = ["check_option", "check_series", "match_columns"]
+__all__ = [
+    "check_option",
+    "check_series",
+    "find_columns",
+    "match_columns",
+    "normalize_name",
+]
 
 # WATex name: other spellings found in field files, already normalized.
 COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
@@ -25,13 +31,15 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "resistivity": (
         "rho",
         "rhoa",
+        "resapprho",
         "res",
         "appres",
         "appresistivity",
         "apparentresistivity",
     ),
-    "ab2": ("ab", "ab/2"),
-    "mn2": ("mn", "mn/2"),
+    # "AB" alone is not here: it can mean the full or the half spacing.
+    "ab2": ("ab/2",),
+    "mn2": ("mn/2",),
     "easting": ("east", "x", "utmx"),
     "northing": ("north", "y", "utmy"),
     "longitude": ("lon", "long"),
@@ -99,7 +107,15 @@ def _reject(bad: NDArray, values: NDArray, name: str, problem: str) -> None:
         )
 
 
-def _normalized(name: Any) -> str:
+def normalize_name(name: Any) -> str:
+    """Return a column name in lower case, without unit, spaces or punctuation.
+
+    Examples
+    --------
+    >>> from watex.utils.validation import normalize_name
+    >>> normalize_name("Easting (m)")
+    'easting'
+    """
     text = re.sub(r"\(.*?\)|\[.*?\]", "", str(name)).lower()
     return re.sub(r"[\s_.\-\ufeff]", "", text)
 
@@ -129,6 +145,18 @@ def match_columns(
     log : list of str
         One sentence for each column that was renamed automatically.
     """
+    found, log = find_columns(frame, required, optional, columns=columns)
+    return pd.DataFrame({n: frame[c] for n, c in found.items()}).copy(), log
+
+
+def find_columns(
+    frame: pd.DataFrame,
+    required: Sequence[str],
+    optional: Sequence[str] = (),
+    *,
+    columns: Mapping[str, str] | None = None,
+) -> tuple[dict[str, Any], list[str]]:
+    """Return ``{WATex name: your name}`` and the log of :func:`match_columns`."""
     wanted = [*required, *optional]
     available = ", ".join(map(str, frame.columns)) or "none"
     found: dict[str, Any] = {}
@@ -149,9 +177,9 @@ def match_columns(
         if name in frame.columns:
             found[name] = name
             continue
-        spellings = {_normalized(name), *COLUMN_ALIASES.get(name, ())}
+        spellings = {normalize_name(name), *COLUMN_ALIASES.get(name, ())}
         matches = [
-            c for c in frame.columns if c not in used and _normalized(c) in spellings
+            c for c in frame.columns if c not in used and normalize_name(c) in spellings
         ]
         if len(matches) > 1:
             raise SurveyError(
@@ -168,5 +196,4 @@ def match_columns(
                 f"Name it with columns={{'your column': {name!r}}}."
             )
 
-    selected = pd.DataFrame({n: frame[found[n]] for n in wanted if n in found})
-    return selected.copy(), log
+    return {n: found[n] for n in wanted if n in found}, log

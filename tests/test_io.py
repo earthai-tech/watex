@@ -1,0 +1,169 @@
+import warnings
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from watex.exceptions import SurveyError, ValidationError, WatexWarning
+from watex.io import read_erp, read_soundings, read_ves
+
+
+@pytest.fixture
+def write(tmp_path):
+    def _write(text, name="line.csv", encoding="utf8"):
+        path = tmp_path / name
+        path.write_bytes(text.encode(encoding))
+        return path
+
+    return _write
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "pk,x,y,rho\n0,0,0,120.5\n10,6,8,80\n",
+        "pk;x;y;rho\r\n0;0;0;120,5\r\n10;6;8;80\r\n\r\n",
+        "pk\tx\ty\trho\n0\t0\t0\t120,5\n10\t6\t8\t80\n",
+        "\n  pk  x  y  rho\n  0  0  0  120.5\n  10  6  8  80\n",
+        '"pk","x","y","rho"\n"0","0","0","120.5"\n"10","6","8","80"\n',
+        "pk,x,y,rho,\n0,0,0,120.5,\n10,6,8,80,\n",
+    ],
+    ids=["comma", "french", "tab", "spaces", "quotes", "trailing"],
+)
+def test_text_formats(write, text):
+    frame = read_erp(write(text))
+    assert frame.columns.tolist() == ["station", "resistivity", "easting", "northing"]
+    assert frame["resistivity"].tolist() == [120.5, 80]
+    assert frame["northing"].tolist() == [0, 8]
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "cp1252", "utf-16"])
+def test_encodings(write, encoding):
+    text = "station,résistivité\n0,5\n10,6\n"
+    frame = read_erp(
+        write(text, encoding=encoding), columns={"résistivité": "resistivity"}
+    )
+    assert frame["resistivity"].tolist() == [5, 6]
+
+
+def test_excel_sheets(tmp_path):
+    path = tmp_path / "survey.xlsx"
+    with pd.ExcelWriter(path) as book:
+        for name, rho in (("l1", 100), ("l2", 200)):
+            table = pd.DataFrame({"PK": [0, 10], "Rho": [rho, rho]})
+            table.to_excel(book, sheet_name=name, index=False)
+    first = read_erp(path)
+    assert first["resistivity"].iloc[0] == 100
+    assert "'l2'" in first.attrs["log"][0]
+    assert read_erp(path, sheet="l2")["resistivity"].iloc[0] == 200
+    assert read_erp(path, sheet=1)["resistivity"].iloc[0] == 200
+    with pytest.raises(SurveyError, match="Sheets are: 'l1', 'l2'"):
+        read_erp(path, sheet="l3")
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("", "is empty"),
+        ("station,rho\n", "no data rows"),
+        ("0,120\n10,80\n", "no column names"),
+        ("station,rho\n0,120,5\n", "Data row 1 .* has 3 values"),
+        ("station,rho\n0,120\n10,dry\n", "numbers only"),
+        ("station,rho\n0,120\n10,\n", "missing or infinite"),
+        ("station,rho\n0,120\n10,-4\n", "zero or negative"),
+        ("station,rho\n0,120\n0,130\n", "Station 0 appears more than once"),
+        ("name,rho\na,120\n", "'station' not found, and there are no coordinates"),
+        ("station,value\n0,120\n", "'resistivity' not found"),
+    ],
+)
+def test_erp_errors_explain(write, text, message):
+    with pytest.raises(SurveyError, match=message):
+        read_erp(write(text))
+
+
+def test_wrong_source(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        read_erp(tmp_path / "absent.csv")
+    with pytest.raises(SurveyError, match="type list"):
+        read_erp([1, 2])
+
+
+def test_erp_sorts_and_logs_without_changing_the_input():
+    field = pd.DataFrame({"pk": [10, 0], "rho": [80, 120]})
+    before = field.copy()
+    frame = read_erp(field)
+    assert frame["station"].tolist() == [0, 10]
+    assert frame["resistivity"].tolist() == [120, 80]
+    assert any("sorted" in line for line in frame.attrs["log"])
+    pd.testing.assert_frame_equal(field, before)
+
+
+def test_stations_from_coordinates():
+    metres = pd.DataFrame({"x": [0, 6, 12], "y": [0, 8, 16], "rho": [1, 2, 3]})
+    assert read_erp(metres)["station"].tolist() == [0, 10, 20]
+    pytest.importorskip("pyproj")
+    degrees = pd.DataFrame({"lon": [-6.5, -6.5], "lat": [9.5, 9.501], "rho": [1, 2]})
+    np.testing.assert_allclose(read_erp(degrees)["station"], [0, 110.6], atol=0.5)
+
+
+def test_one_coordinate_alone_is_ignored():
+    frame = read_erp(pd.DataFrame({"pk": [0, 10], "x": [5, 6], "rho": [1, 2]}))
+    assert "easting" not in frame
+    assert any("ignored" in line for line in frame.attrs["log"])
+
+
+def test_jump_in_coordinates_warns_at_the_call():
+    field = pd.DataFrame(
+        {"pk": [0, 10, 20], "x": [0, 10, 500], "y": [0, 0, 0], "rho": [1, 2, 3]}
+    )
+    with pytest.warns(WatexWarning, match="490 m between stations 10 and 20") as seen:
+        read_erp(field)
+    assert seen[0].filename == __file__
+
+
+def test_ves_one_and_several(write):
+    path = write("AB/2,MN/2,SE1,SE2\n1,0.4,94,29\n2,0.4,118,50\n3,1,120,\n")
+    with pytest.raises(SurveyError, match="'SE1', 'SE2'.*sounding='SE1'"):
+        read_ves(path)
+    second = read_ves(path, sounding="SE2")
+    assert second.columns.tolist() == ["ab2", "mn2", "resistivity"]
+    assert second["resistivity"].tolist() == [29, 50]
+    assert "1 row(s) without resistivity" in second.attrs["log"][-1]
+    assert len(read_soundings(path)["SE1"]) == 3
+    with pytest.raises(ValidationError, match="Did you mean 'SE2'"):
+        read_ves(path, sounding="SE22")
+
+
+def test_identical_soundings_and_coordinates():
+    field = pd.DataFrame(
+        {"AB/2": [1, 2], "x": [7, 7], "SE1": [1, 2], "SE2": [1, 2], "note": ["", "wet"]}
+    )
+    assert list(read_soundings(field)) == ["SE1", "SE2"]
+
+
+def test_full_spacing_is_never_guessed():
+    field = pd.DataFrame({"AB": [2, 4], "MN": [0.8, 0.8], "rho": [90, 80]})
+    with pytest.raises(SurveyError, match="full spacing or half"):
+        read_ves(field)
+    full = read_ves(field, columns={"AB": "ab", "MN": "mn"})
+    assert full["ab2"].tolist() == [1, 2]
+    assert full["mn2"].tolist() == [0.4, 0.4]
+    half = read_ves(field, columns={"AB": "ab2", "MN": "mn2"})
+    assert half["ab2"].tolist() == [2, 4]
+    assert field["AB"].tolist() == [2, 4]
+
+
+def test_ves_errors_explain():
+    with pytest.raises(SurveyError, match="MN must be smaller than AB"):
+        read_ves(pd.DataFrame({"ab2": [1, 2], "mn2": [0.4, 5], "rho": [1, 2]}))
+    with pytest.raises(SurveyError, match="No resistivity column"):
+        read_ves(pd.DataFrame({"ab2": [1, 2], "mn2": [0.4, 0.5]}))
+    with pytest.raises(SurveyError, match="'ab2' not found"):
+        read_ves(pd.DataFrame({"rho": [1, 2]}))
+
+
+def test_clean_file_has_no_warning(write):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        frame = read_erp(write("station,resistivity\n0,1\n10,2\n"))
+    assert frame.attrs["log"] == []
