@@ -283,7 +283,12 @@ def test_behaves_like_scikit_learn(tmp_path):
 def test_plot():
     plt = pytest.importorskip("matplotlib.pyplot")
     plt.switch_backend("agg")
-    ax = wx.VerticalSounding().fit(wx.datasets.load_semien()).plot()
+    ves = wx.VerticalSounding().fit(wx.datasets.load_semien())
+    ax = ves.plot()
+    assert (ax.get_xscale(), ax.get_yscale()) == ("linear", "log")
+    assert ves.plot(xscale="log").get_xscale() == "log"
+    with pytest.raises(ValidationError, match="`xscale`"):
+        ves.plot(xscale="logs")
     names = [t.get_text() for t in ax.get_legend().get_texts()]
     assert {"Measured", "Layers", "Ohmic area"} <= set(names)
     plt.close("all")

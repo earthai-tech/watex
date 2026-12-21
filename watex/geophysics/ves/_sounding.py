@@ -280,13 +280,18 @@ class VerticalSounding(BaseSurveyModel):
             metadata={**ranges, **result.metadata},
         )
 
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(
+        self, ax: Axes | None = None, *, xscale: str = "linear"
+    ) -> Axes:
         """Draw the sounding, the layers and the ohmic area.
 
         Parameters
         ----------
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.
+        xscale : {"linear", "log"}, default="linear"
+            Scale of AB/2. The resistivity is always logarithmic. On
+            ``"log"``, the basement line is straight, at 45 degrees.
 
         Returns
         -------
@@ -295,7 +300,8 @@ class VerticalSounding(BaseSurveyModel):
         from ._plot import plot_sounding
 
         self._check_fitted()
-        return plot_sounding(self, ax)
+        check_option(xscale, ("linear", "log"), "xscale")
+        return plot_sounding(self, ax, xscale)
 
     def _check_options(self) -> None:
         check_option(self.array, _ARRAYS, "array")

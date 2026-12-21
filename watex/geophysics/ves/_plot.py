@@ -12,10 +12,12 @@ if TYPE_CHECKING:
     from ._sounding import VerticalSounding
 
 
-def plot_sounding(model: VerticalSounding, ax: Axes | None) -> Axes:
+def plot_sounding(
+    model: VerticalSounding, ax: Axes | None, xscale: str
+) -> Axes:
     """Draw a fitted sounding."""
     ax = new_axes(ax, (8, 5.5))
-    ax.set_xscale("log")
+    ax.set_xscale(xscale)
     ax.set_yscale("log")
     spacing = model._curve.index.to_numpy()
     curve = model._curve.to_numpy()
@@ -38,8 +40,9 @@ def plot_sounding(model: VerticalSounding, ax: Axes | None) -> Axes:
         label=f"Model, {model.misfit_:.1f}% misfit",
     )
     # The layers, with depth on the same axis as AB/2.
-    edges = [spacing[0] / 2, *model.depth_, spacing[-1] * 1.5]
-    shown = [max(e, edges[0]) for e in edges]
+    top = spacing[0] / 2 if xscale == "log" else 0.0
+    edges = [top, *model.depth_, spacing[-1] * 1.1]
+    shown = [max(e, top) for e in edges]
     ax.stairs(
         model.resistivity_,
         shown,
@@ -74,9 +77,12 @@ def plot_sounding(model: VerticalSounding, ax: Axes | None) -> Axes:
             linewidth=0,
             label="Ohmic area",
         )
+    if xscale == "linear":
+        ax.set_xlim(left=0)
     ax.set_xlabel("AB/2, or depth of the layers (m)")
     ax.set_ylabel("Resistivity (ohm.m)")
     title = f"{len(model.resistivity_)} layers"
     if np.isfinite(model.ohmic_ratio_):
         title += f", ohmic ratio {model.ohmic_ratio_:.2f}"
-    return tidy(ax, title, below=-0.27)
+    ax.yaxis.set_major_formatter("{x:g}")
+    return tidy(ax, title, below=-0.27, full=True)
