@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QTableView,
     QTabWidget,
@@ -508,8 +509,6 @@ class MainWindow(QMainWindow):
             None,
             (self.do_section, "Section"),
             (self.do_ground, "Topography"),
-            None,
-            (self.do_help, "Help"),
         ):
             if entry is None:
                 tools.addSeparator()
@@ -517,6 +516,14 @@ class MainWindow(QMainWindow):
             action, short = entry
             action.setIconText(short)
             tools.addAction(action)
+        # The help is alone at the right end, whatever the width.
+        space = QWidget()
+        space.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
+        tools.addWidget(space)
+        self.do_help.setIconText("Help")
+        tools.addAction(self.do_help)
 
     def _make_status(self) -> None:
         bar = self.statusBar()
