@@ -1,308 +1,388 @@
-# WATex 2.0: water exploration in Python
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/banner-dark.webp"/>
+    <img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/banner-light.webp" alt="WATex: water exploration in Python" width="100%"/>
+  </picture>
+  <br/>
+  <a href="https://github.com/earthai-tech/watex/actions/workflows/tests.yml?query=branch%3Av2"><img alt="Tests" src="https://github.com/earthai-tech/watex/actions/workflows/tests.yml/badge.svg?branch=v2"/></a>
+  <img alt="Version 2.0 in development" src="https://img.shields.io/badge/v2.0-in%20development-orange"/>
+  <a href="https://github.com/earthai-tech/watex/blob/v2/LICENSE"><img alt="License BSD-3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-blue"/></a>
+  <a href="https://doi.org/10.1016/j.softx.2023.101367"><img alt="Paper in SoftwareX" src="https://img.shields.io/badge/paper-SoftwareX%202023-0b7285"/></a>
+  <a href="https://doi.org/10.5281/zenodo.7744732"><img alt="Zenodo DOI" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.7744732-blue"/></a>
+  <br/>
+  <img alt="Python 3.11 or later" src="https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white"/>
+  <img alt="Linux, macOS and Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey"/>
+  <a href="https://scikit-learn.org"><img alt="Works like scikit-learn" src="https://img.shields.io/badge/API-scikit--learn%20style-F7931E?logo=scikitlearn&logoColor=white"/></a>
+  <a href="https://github.com/astral-sh/ruff"><img alt="Code style: ruff" src="https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black"/></a>
+  <br/>
+  <a href="https://github.com/earthai-tech/watex/commits/v2"><img alt="Last commit" src="https://img.shields.io/github/last-commit/earthai-tech/watex/v2"/></a>
+  <a href="https://github.com/earthai-tech/watex/issues"><img alt="Issues" src="https://img.shields.io/github/issues/earthai-tech/watex"/></a>
+  <a href="https://github.com/earthai-tech/watex/pulls"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen"/></a>
+  <a href="https://github.com/earthai-tech/watex/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/earthai-tech/watex?style=flat&color=yellow"/></a>
+</div>
 
-Geophysics, machine learning and hydrogeology, from field data to decisions, with their uncertainty. Every method follows one pattern: create, `fit`, read the results.
+---
 
-**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests, prediction models, the ranking of new sites and the simulation of electrical sections work.
+**WATex** is a Python toolkit for groundwater. It images the ground from electrical surveys, predicts what a site can give, and follows the water from the pumping test to the village. Every method works like scikit-learn: create it, `fit` it, read the results. The answers come with their uncertainty.
 
-## Read field data
+<div align="center">
+
+[**Quick start**](https://github.com/earthai-tech/watex/blob/v2/docs/source/getting_started/quickstart.rst) ·
+[User guide](https://github.com/earthai-tech/watex/tree/v2/docs/source/user_guide) ·
+[Examples](https://github.com/earthai-tech/watex/tree/v2/docs/source/examples) ·
+[Theory](https://github.com/earthai-tech/watex/tree/v2/docs/source/theory) ·
+[Changelog](https://github.com/earthai-tech/watex/blob/v2/docs/source/release_notes/changelog.rst)
+
+</div>
+
+> [!NOTE]
+> Version 2.0 is a complete rewrite, still in development. Its functions can change before the release. The published version is 0.3: see [Coming from version 0.3](#coming-from-03).
+
+## ✨ Highlights
+
+- ⚡ **Electrical imaging**: profiles (ERP), soundings (VES) and 2D sections (ERT) with topography, from Res2dinv files, Excel or CSV.
+- 🧲 **Polarization**: IP to separate clay from water, SIP over several frequencies, SSIP from the raw signals of the instrument, and natural voltages (SP).
+- 🧠 **Machine learning**: flow classes, expected flow and permeability, scored in areas that the model never saw.
+- 🎯 **Uncertainty**: intervals for layers, sections, flows and yields, and the chance that a site gives enough water.
+- 💧 **Hydrogeology**: specific capacity, pumping and step tests, long-term yield, water quality against the WHO limits, and possible treatments.
+- 🏘️ **Water supply**: villages that will lack water, and which ones to help first.
+- 🧪 **Planning**: simulate a survey before going to the field, to see whether it can find your target.
+- 🔗 **Pipelines and plug-ins**: chain the steps from field files to a model, and add your own methods.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/examples/water_or_clay.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/examples/hill_water_or_clay.png" alt="Resistivity and chargeability sections under a hill"/></a>
+      <p align="center"><b>Water or clay?</b> Two zones conduct the current. Only the right one is polarized: it is clay.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/examples/map_of_sites.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/examples/bagoue_map.png" alt="Map of fifty sites and intervals of the ten best ones"/></a>
+      <p align="center"><b>Where first?</b> Fifty sites of Bagoue ranked by their expected flow. The crosses are the measured flows.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/pumping.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/user_guide/pumping_and_step_tests.png" alt="A pumping test and a step test with their models"/></a>
+      <p align="center"><b>How much, and for how long?</b> A pumping test for the aquifer, a step test for the borehole.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/water_quality.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/user_guide/water_piper_and_limits.png" alt="Piper diagram and each value against its limit"/></a>
+      <p align="center"><b>Good to drink?</b> Piper diagram, and each substance against its limit.</p>
+    </td>
+  </tr>
+</table>
+
+## 🚀 Installation
+
+```bash
+pip install "git+https://github.com/earthai-tech/watex@v2"
+```
+
+It needs **Python 3.11 or later** and [Git](https://git-scm.com). `pip install watex` alone gives version 0.3.
+
+<details>
+<summary><b>With conda, optional packages, and installation from the source</b></summary>
+
+If your Python is older, conda makes an environment with a new one:
+
+```bash
+conda create -n watex python=3.12
+conda activate watex
+pip install "git+https://github.com/earthai-tech/watex@v2"
+```
+
+WATex works without these packages:
+
+| Command | What it adds |
+| --- | --- |
+| `pip install pyproj` | Changes of coordinates, such as UTM to longitude and latitude |
+| `pip install pygimli` | A second solver, to check a section |
+| `pip install simpeg` | A third solver (Python 3.12 or later) |
+
+To change the code:
+
+```bash
+git clone -b v2 https://github.com/earthai-tech/watex.git
+cd watex
+pip install -e ".[dev,docs]"
+```
+
+The [installation page](https://github.com/earthai-tech/watex/blob/v2/docs/source/install/installation.rst) lists the common problems.
+
+</details>
+
+## ⚡ Quick start
+
+These examples run as they are, with data that come with WATex.
+
+**Find the best station of a profile.** Give your own file instead, such as `"line1.csv"`, and exclude the places where nobody can drill:
 
 ```python
 import watex as wx
 
-profile = wx.read_erp("line1.csv")  # or an Excel file
-sounding = wx.read_ves("soundings.xlsx", sounding="SE1")
-example = wx.datasets.load_gbalo(line=1)
-```
-
-Common column names are recognized. `profile.attrs["log"]` lists what WATex decided.
-
-## Find where to drill on a profile
-
-```python
+profile = wx.datasets.load_gbalo(line=3)
 erp = wx.ResistivityProfiling(constraints={360: "waste site"})
-erp.fit("line1.csv")
+erp.fit(profile)
+
 print(erp.summary())
 erp.plot()
 ```
 
-## Find the layers under a point
+**Image the ground under a line.** Here the line is simulated, with a wet fracture and a pocket of clay. For yours, write `wx.IP().fit("line.dat")`:
 
 ```python
-ves = wx.VerticalSounding(n_layers=3)
-ves.fit("soundings.xlsx", sounding="SE1")
-ves.resistivity_, ves.thickness_
+plan = wx.make_survey("dipole_dipole", n_electrodes=32, spacing=5)
+mesh = wx.Mesh2D.from_survey(plan)
+rho, charge = mesh.fill(700), mesh.fill(4)
+rho[mesh.box(x=(40, 52), depth=(4, 40))] = 45  # wet fracture
+clay = mesh.box(x=(95, 120), depth=(4, 15))
+rho[clay], charge[clay] = 40, 70
+ground = wx.Ground2D(mesh, rho, chargeability=charge)
+line = ground.simulate(plan, noise=0.02, random_state=0)
+
+ip = wx.IP().fit(line)
+ip.plot(["section", "ip"])  # resistivity over chargeability
+```
+
+**Rank new sites.** The model learns from known boreholes, then gives each site its expected flow and its chance to pass a minimum:
+
+```python
+known = wx.datasets.load_bagoue().query("flow > 0")
+learn = known.sample(320, random_state=0)
+new = known.drop(learn.index).drop(columns="flow")
+
+study = wx.GroundwaterExploration(
+    features=["power", "magnitude", "shape", "type", "geology"],
+    minimum_flow=1.0,  # m3/h
+    random_state=0,
+)
+study.fit(learn)
+
+sites = study.predict(new)  # the best site first
+study.plot(sites.head(10))
+```
+
+<details>
+<summary><b>Layers under a sounding, and the intervals of a section</b></summary>
+
+```python
+sounding = wx.datasets.load_boundiali()
+ves = wx.VerticalSounding(n_layers=3).fit(sounding)
 print(ves.summary())  # with 95 percent intervals
 ves.plot()
 ```
 
-## Measure the performance of a borehole
+An ERT section can say how sure it is. The usual section is one answer among many that explain the data, and `explore` looks for the others, in about a minute:
+
+```python
+ert = wx.ERT().fit(line)
+ert.explore(random_state=0)
+ert.zone(x=(40, 52), depth=(5, 12))  # low, median, high
+ert.plot(["low", "high"])
+ert.plot_chance(below=100)
+```
+
+</details>
+
+<details>
+<summary><b>Pumping tests and long-term yield</b></summary>
+
+Three boreholes give 5 m3/h, but they are not equal:
 
 ```python
 wx.specific_capacity(5, static_level=10, dynamic_level=[12, 20, 35])
-
-test = wx.PumpingTest()  # minutes and m3/h by default
-test.fit("test.csv", pumping_rate=6)
-print(test.summary())
-test.long_term_yield(available_drawdown=8, years=10)
-
-steps = wx.StepDrawdownTest().fit("steps.csv")
-steps.efficiency(4)
+# 2.5, 0.5 and 0.2 m3/h for each metre of drawdown
 ```
 
-`PumpingTest(method=...)` accepts `"theis"`, `"cooper_jacob"` and `"recovery"`.
-
-## Read or simulate an electrical section
-
 ```python
-survey = wx.read_ert("L22.dat", topography="elevation.csv")
-survey.plot()  # or survey.plot("phase")
+import pandas as pd
 
-plan = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
-mesh = wx.Mesh2D.from_survey(plan)
-rho = mesh.fill(800)
-rho[mesh.box(x=(140, 160), depth=(2, 50))] = 60  # a fracture zone
-wx.Ground2D(mesh, rho).simulate(plan, noise=0.03).plot()
+field = pd.DataFrame(
+    {
+        "time": [1, 3, 10, 30, 100, 300, 1000, 2880],  # minutes
+        "drawdown": [3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5, 5.9],
+    }
+)
+test = wx.PumpingTest()  # or method="cooper_jacob", "recovery"
+test.fit(field, pumping_rate=6)
+test.long_term_yield(available_drawdown=7, years=10)  # 4.9 m3/h
 ```
 
-Simulate before you go to the field: it shows if a survey can see your target.
+</details>
 
-## Find the resistivity section (ERT)
-
-```python
-ert = wx.ERT().fit("line1.dat")  # Res2dinv file, .WDA file or table
-print(ert.summary())
-ert.plot()  # the section
-ert.plot("all")  # measured, calculated and section
-ert.plot("measured")  # or "calculated", alone
-ert.plot(["measured", "section"])  # the views you want
-ert.plot("misfit")  # find the bad measurements
-ert.section_.to_csv("line1_section.csv")
-```
-
-Add `topography="elevation.csv"` for hills, and `style="blocky"` for sharp limits.
-
-Hills show the distances on the ground surface. Write names there instead with `ert.plot(stations=True)` for S1, S2 and so on, or `ert.plot(stations={"BH1": 120, "BH2": 240})`.
-
-## Separate clay from salt water (IP)
+<details>
+<summary><b>Water quality and treatments</b></summary>
 
 ```python
-ip = wx.IP().fit("line1.dat")  # with chargeability or phase
-ip.plot("all")
-ip.plot(["section", "ip"])  # resistivity over chargeability
-ip.plot("normalized")
-```
-
-Clay and salt water both have a low resistivity, but only clay is clearly polarized.
-
-## Follow the polarization with the frequency (SIP)
-
-```python
-sip = wx.SIP().fit("L22_F*.dat")  # one file for each frequency
-sip.plot(["section", "phase"])  # or one view, or "all"
-sip.plot("phase", frequency=1.0)
-sip.plot("relaxation_time")  # only where the data give it
-sip.plot_spectrum(x=55, depth=8)
-```
-
-A relaxation time needs a wide band, usually more than two decades of frequency. Plan it first with `wx.SpectralGround2D`.
-
-## Start from the raw signals (SSIP)
-
-```python
-ssip = wx.SSIP().fit("L22/*.SRS", topography="elevation.csv")
-ssip.processor_.table_  # resistance and phase, with their errors
-ssip.plot_signal(a=540, m=860)  # the ground and the cables
-ssip.plot(["section", "phase"])
-```
-
-WATex removes the coupling between the cables, and takes the errors from the repeats of the signal.
-
-## Follow the water with natural voltages (SP)
-
-```python
-sp = wx.SelfPotential().fit("sp.csv")  # simple sources
-sp.sources_  # position, depth, shape
-
-flow = wx.SPSection().fit("sp.csv", resistivity=ert)  # a fitted ERT
-flow.zones_  # where the water leaves and arrives
-flow.plot()
-```
-
-Several shapes often explain the same profile, so `sp.alternatives_` gives the depth for each one.
-
-## Check the water
-
-```python
-water = wx.WaterQuality().fit("analyses.xlsx")  # one row per sample
-print(water.summary())  # balance, water type, hardness, status
+analyses = pd.DataFrame(
+    {
+        "site": ["Well", "Spring"],
+        "Ca": [62, 18],  # mg/L
+        "Mg": [14, 5],
+        "Na": [35, 9],
+        "HCO3": [180, 80],
+        "Cl": [30, 7],
+        "SO4": [25, 5],
+        "NO3": [75, 4],
+        "F": [2.8, 0.2],
+    }
+)
+water = wx.WaterQuality().fit(analyses)
 water.exceedances_  # each limit passed, the worst first
-water.irrigation_  # salinity, sodium, chloride, boron
-
-water.treatment()  # what can bring each sample under its limits
-water.treatment("home")  # only what a family can use
-
+water.treatment("home")  # what a family can use
 water.plot()  # Piper diagram
-water.plot("limits")  # each value against its limit
 ```
 
-Names such as `Ca`, `HCO3` or `Chlorures`, units in a column name such as `As (µg/L)`, and values such as `<0.01` are understood. The limits are those of the World Health Organization (2026). Use `limits={"fluoride": 1.0}` for your national ones.
+</details>
 
-## Rank new sites
+<details>
+<summary><b>Pipelines and plug-ins</b></summary>
 
-```python
-study = wx.GroundwaterExploration(minimum_flow=1.0)
-study.fit("surveys.csv", "boreholes.csv")  # joined by site name
-print(study.summary())  # quality in areas the model did not see
-
-sites = study.predict("candidates.csv")  # the best site first
-study.plot(sites)
-```
-
-Each site has its chance to pass the minimum flow, and its expected flow with a 90 percent interval. Instead of a table, you can give the files of each site: `{"S1": {"erp": "s1_erp.csv", "ves": "s1_ves.csv"}}`.
-
-`watex.uncertainty` gives the same intervals to any other model.
-
-## Chain the steps, from field files to a model
-
-`SurveyPipeline` prepares one survey, then applies a method. The last step is the method.
+A step is a function, and the last step is the method:
 
 ```python
 def cut_peaks(profile):
-    profile["resistivity"] = profile["resistivity"].clip(upper=5000)
-    return profile
+    rho = profile["resistivity"]
+    return profile.assign(resistivity=rho.clip(upper=1500))
 
 
-line = wx.SurveyPipeline([cut_peaks, "erp"]).fit("line1.csv")
-print(line.summary())  # also says what each step did
-line.plot()
+pipeline = wx.SurveyPipeline([cut_peaks, "erp"]).fit(profile)
+print(pipeline.summary())  # also says what each step did
 ```
 
-`SurveyFeatures` measures all your sites and gives one table. It is the first step of a scikit-learn pipeline.
-
-```python
-from sklearn.pipeline import make_pipeline
-
-sites = {
-    "S1": {"erp": "s1_erp.csv", "ves": "s1_ves.csv"},
-    "S2": {"erp": "s2_erp.csv", "ves": "s2_ves.csv"},
-}  # and so on, or a DataFrame with the columns erp and ves
-
-model = make_pipeline(wx.SurveyFeatures(), wx.GroundwaterRegressor())
-model.fit(sites, flow)
-model.predict(new_sites)
-```
-
-Choose the options of each method with `wx.SurveyFeatures({"erp": "erp", "ves": wx.VerticalSounding(n_layers=4)})`.
-
-## Add your own method or step
-
-`wx.show_plugins()` lists the names that you can use. Add yours for one session:
+Give the step a name to use it everywhere, or put it in a package of your own:
 
 ```python
 wx.register_plugin("cut_peaks", cut_peaks)
-wx.SurveyPipeline(["cut_peaks", "erp"])
+wx.SurveyPipeline(["cut_peaks", "erp"]).fit(profile)
+wx.show_plugins()  # all the names that you can use
 ```
 
-A package adds its own without any change in WATex. In its `pyproject.toml`:
+`wx.SurveyFeatures` measures all your sites in one call, as the first step of a scikit-learn pipeline. See the guides on [pipelines](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/automation/pipeline.rst) and [plug-ins](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/automation/plugins.rst).
 
-```toml
-[project.entry-points."watex.methods"]
-refraction = "my_package:Refraction"
+</details>
 
-[project.entry-points."watex.steps"]
-cut_peaks = "my_package:cut_peaks"
-```
-
-A step is a function, or a class with `transform`. A method is a class like this one:
+<details>
+<summary><b>Follow a long calculation</b></summary>
 
 ```python
-from watex.base import BaseSurveyModel
-
-
-class Refraction(BaseSurveyModel):
-    """Velocity of the ground."""
-
-    _kind = "Seismic refraction"  # title of the summary
-    _results = {"velocity": "m/s"}  # results and their units
-
-    def __init__(self, *, spacing=5.0):
-        self.spacing = spacing
-
-    def fit(self, data):
-        self.velocity_ = float((self.spacing / data["time"]).mean())
-        return self._finish([])  # what you decided for the user
+wx.ERT(verbose=1).fit(line)  # a progress bar
+wx.set_options(verbose=0)  # the same choice for a whole script
 ```
 
-`wx.check_plugin("refraction", data)` tests that it follows the rules.
+`verbose=2` shows each iteration, and `3` the details.
 
-## Predict at new sites
+</details>
 
-```python
-X, flow = wx.datasets.load_bagoue(return_X_y=True)
-X, flow = X[flow > 0], flow[flow > 0]
+## 🧭 Methods
 
-model = wx.GroundwaterClassifier()  # or GroundwaterRegressor
-model.fit(X, wx.flow_classes(flow))
-model.predict(X_new)
+One name for each question. The last column says what each method was tested on, so that you know how far to trust it.
 
-wx.validate_spatially(
-    model,
-    X,
-    wx.flow_classes(flow),
-    places=X[["easting", "northing"]],
-    block_size=10_000,
-)
-```
+| Question | Use | Tested on |
+| --- | --- | --- |
+| Which station of a profile? | [`ResistivityProfiling`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/profiling.rst) | Field lines |
+| Which layers under a point? | [`VerticalSounding`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/sounding.rst) | Simulated and field soundings |
+| What is under the line? | [`ERT`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/ert.rst) | Exact solutions, pyGIMLi, SimPEG, field lines |
+| What changed since the last survey? | [`TimeLapse`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/monitoring.rst) | Simulated grounds |
+| Water or clay? | [`IP`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/ip.rst) | Simulated grounds, a field line |
+| How does it depend on the frequency? | [`SIP`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/sip.rst), [`SSIP`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/ssip.rst) | Simulated grounds, a field line |
+| Where does the water flow? | [`SelfPotential`, `SPSection`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/self_potential.rst) | Simulated grounds |
+| Can my survey see the target? | [`make_survey`, `Ground2D`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/survey_design.rst) | Exact solutions |
+| Is the section computed correctly? | [`ERT(solver="pygimli")`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/solvers.rst) | Exact solutions |
+| What do the rock samples say? | [`watex.petrophysics`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/petrophysics.rst) | Simulated data |
+| My simulator is too slow | [`Surrogate`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/surrogate.rst) | Simulated data |
+| How much can the borehole give? | [`PumpingTest`, `StepDrawdownTest`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/pumping.rst) | Simulated tests |
+| Where is the ground permeable? | [`HydraulicSection`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/between_boreholes.rst) | Simulated grounds |
+| Which layers are permeable? | [`MXS`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/permeability.rst) | 11 boreholes: not reliable yet in a new one |
+| Is the water safe? | [`WaterQuality`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/water_quality.rst) | Simulated analyses |
+| Which village first? | [`SupplyForecast`, `PriorityIndex`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/supply.rst) | Simulated villages |
+| Which flow can I expect? | [`GroundwaterClassifier`, `GroundwaterRegressor`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/prediction/learning.rst) | 431 boreholes of Bagoue |
+| Where to drill first? | [`GroundwaterExploration`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/prediction/exploration.rst) | 370 productive boreholes of Bagoue |
 
-The last table compares the model with a simple guess, at random sites and in new areas.
+They share the same words: `fit` and `summary` everywhere, `plot` for the figures, and results that end with an underscore, such as `ves.resistivity_`. Learn one, and you can read the others.
 
-## Predict permeability from logs
+> [!IMPORTANT]
+> WATex helps to decide, and does not replace a hydrogeologist. A model trained in one region needs known boreholes of the next one before it can be trusted there.
 
-K is measured in a few layers only. `MXS`, the mixture learning strategy, also learns from the other layers.
+## 📚 Documentation
 
-```python
-X, k = wx.datasets.load_hongliu(return_X_y=True)
-y = wx.permeability_classes(k)  # K1, K2, K3, or None if unknown
+It has a chapter for each method, the theory, the full API, and a [script for each method](https://github.com/earthai-tech/watex/tree/v2/docs/scripts) to start from with your own data (the `study_*.py` files). It is not online yet, so build it:
 
-model = wx.MXS(n_groups=3).fit(X, y)
-model.predict(X_new)  # a class of K for each layer
-model.predict_risk(X_new)  # risk that the class is wrong
-
-wx.validate_boreholes(model, X, y, boreholes=X["borehole"])
-```
-
-Trust the score in new boreholes, not the one on random layers.
-
-## Study rocks and polarization spectra
-
-```python
-from watex.petrophysics import ArchieModel, ColeCole
-
-rock = ArchieModel().fit(porosity, resistivity, water_resistivity)
-rock.porosity(resistivity=250, water_resistivity=10)
-
-spectrum = ColeCole().fit(frequency, amplitude, phase)
-spectrum.chargeability_, spectrum.relaxation_time_
-spectrum.plot()
-```
-
-`watex.petrophysics` also has `WaxmanSmitsModel`, `SurfaceConductivityModel`, `DoubleColeCole`, `HavriliakNegami`, `MaximumPhaseAngle`, `DebyeDecomposition`, `StretchedExponential` and `SIPPermeabilityRegressor`.
-
-## Work on the code
-
-```
-pip install -e ".[dev]"
-pytest
-ruff check .
-```
-
-## Read the documentation
-
-It has a chapter for each method, the theory and the full API.
-
-```
+```bash
 pip install -e ".[docs]"
 sphinx-build docs/source docs/_build/html
 ```
 
-Then open `docs/_build/html/index.html`. To write a page, follow the [guidelines](docs/GUIDELINES.md).
+Then open `docs/_build/html/index.html`.
+
+<a id="coming-from-03"></a>
+
+## 🔁 Coming from version 0.3
+
+- Version 0.3 stays available with `pip install watex`, with its code on the [`v1` branch](https://github.com/earthai-tech/watex/tree/v1) and its [documentation](https://watex.readthedocs.io/en/latest/) online.
+- The names and the results of 2.0 are different. For the profile parameters of 0.3, use `ResistivityProfiling(method="watex1")`, for example with a model trained on them.
+- The electromagnetic methods (EDI files, MT, CSAMT) are now in [pyCSAMT](https://github.com/earthai-tech/pycsamt).
+
+## 📖 Citation
+
+If WATex helps your research, please cite [Kouadio et al. (2023), *SoftwareX*](https://doi.org/10.1016/j.softx.2023.101367). `wx.cite()` prints this reference.
+
+<details>
+<summary><b>BibTeX, with the papers behind the methods</b></summary>
+
+```bibtex
+@article{kouadio2023,
+  author  = {Kouadio, Kouao Laurent and Liu, Jianxin and Liu, Rong},
+  title   = {{watex: machine learning research in water exploration}},
+  journal = {SoftwareX},
+  year    = {2023},
+  volume  = {22},
+  pages   = {101367},
+  doi     = {10.1016/j.softx.2023.101367}
+}
+```
+
+```bibtex
+@article{kouadio2022,
+  author = {Kouadio, Kouao Laurent and Kouame, Loukou Nicolas and Drissa, Coulibaly and Mi, Binbin and Kouamelan, Kouamelan Serge and Gnoleba, Serge Pacôme Déguine and Zhang, Hongyu and Xia, Jianghai},
+  title = {{Groundwater Flow Rate Prediction From Geo-Electrical Features Using Support Vector Machines}},
+  journal = {Water Resources Research},
+  year = {2022},
+  volume = {58},
+  pages = {e2021WR031623},
+  doi = {10.1029/2021WR031623}
+}
+```
+
+```bibtex
+@article{kouadio2025,
+  author = {Kouadio, Kouao Laurent and Liu, Jianxin and Liu, Wenxiang and Liu, Rong},
+  title = {{A mixture learning strategy for predicting aquifer permeability coefficient K}},
+  journal = {Computers \& Geosciences},
+  year = {2025},
+  volume = {196},
+  pages = {105819},
+  doi = {10.1016/j.cageo.2024.105819}
+}
+```
+
+</details>
+
+## 🤝 Contributing and license
+
+Bug reports, ideas and field data are welcome on the [issue tracker](https://github.com/earthai-tech/watex/issues). Before a pull request, read the [contributing page](https://github.com/earthai-tech/watex/blob/v2/docs/source/development/contributing.rst), then run:
+
+```bash
+pytest
+ruff check .
+```
+
+Everyone follows the [Code of Conduct](https://github.com/earthai-tech/watex/blob/v2/CODE_OF_CONDUCT.md). WATex is free software under the [BSD-3-Clause license](https://github.com/earthai-tech/watex/blob/v2/LICENSE).
+
+---
+
+<p align="center">
+  Developed by <a href="https://github.com/earthai-tech">earthai-tech</a>
+  &nbsp;&mdash;&nbsp;
+  Lead developer: <a href="https://lkouadio.com/">Laurent Kouadio</a>
+</p>

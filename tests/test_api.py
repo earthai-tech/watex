@@ -192,3 +192,11 @@ def test_cite_watex():
     assert "Kouadio, Kouao Laurent and Liu, Jianxin" in wx.cite(
         format="bibtex"
     )
+
+
+def test_bibtex_escapes_what_latex_can_not_read():
+    from watex.api.registry import Reference
+
+    paper = Reference(("A, B",), 2025, "T", "Water & Rock", "10.1/x")
+    assert r"{Water \& Rock}" in paper.to_bibtex("a2025")
+    assert "Water & Rock" in paper.to_text()
