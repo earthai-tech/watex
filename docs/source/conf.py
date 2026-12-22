@@ -70,6 +70,7 @@ html_js_files = [("js/watex.js", {"defer": "defer"})]
 html_sidebars = {"index": []}
 html_show_sourcelink = False
 html_context = {
+    "default_mode": "light",
     "github_user": "earthai-tech",
     "github_repo": "watex",
     "github_version": "v2",
