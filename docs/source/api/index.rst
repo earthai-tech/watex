@@ -172,6 +172,22 @@ Options and references
    show_methods
    cite
 
+Progress of a calculation
+-------------------------
+
+For your own methods, in :mod:`watex.api`. See :ref:`new-method-progress`.
+
+.. currentmodule:: watex.api
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   current_tracker
+   tracked
+   Tracker
+   Tracked
+
 Uncertainty
 -----------
 

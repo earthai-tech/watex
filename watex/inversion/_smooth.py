@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.linalg import cho_factor, eigh, solve_triangular
 
+from ..api.progress import current_tracker
 from ..api.typing import NDArray
 
 __all__ = ["SmoothInversion", "invert_smooth", "solve_smooth"]
@@ -144,6 +145,7 @@ def invert_smooth(
     blocky: bool = False,
     max_iter: int = 10,
     amount: float | None = None,
+    stage: str = "inversion",
 ) -> SmoothInversion:
     """Find the smoothest section that explains the data.
 
@@ -169,90 +171,114 @@ def invert_smooth(
         Only if ``start`` comes from another inversion: the smoothing
         of that inversion. The change from ``start`` is then at least
         as smooth. By default, ``start`` is only a first guess.
+    stage : str, default="inversion"
+        Name of this part of the work, for ``verbose``.
     """
     model, history = start, []
     response, change = derive(model)
     converged = False
     least, refine = amount, amount is not None
-    for count in range(max_iter):
-        left = (observed - response) / error
-        weight = _trust(left) if robust else np.ones(len(left))
-        steep = links @ model
-        tie = (
-            1 / np.sqrt(steep**2 + _EDGE**2)
-            if blocky
-            else np.ones(len(steep))
-        )
-        if blocky or not count:
-            rough = links.T @ (links * tie[:, None])
-            rough /= np.trace(rough) / len(rough)
-            # It keeps blocks that no measurement sees near the start.
-            rough[np.diag_indices_from(rough)] += (
-                _NEAR if refine else _TIE
+    with current_tracker().stage(stage, max_iter) as progress:
+        for count in range(max_iter):
+            left = (observed - response) / error
+            weight = _trust(left) if robust else np.ones(len(left))
+            steep = links @ model
+            tie = (
+                1 / np.sqrt(steep**2 + _EDGE**2)
+                if blocky
+                else np.ones(len(steep))
             )
-            lower = cho_factor(rough, lower=True)[0]
-        part = np.sqrt(weight) / error
-        aim, amount = solve_smooth(
-            change * part[:, None],
-            (observed - response + change @ (model - start)) * part,
-            lower,
-            least=least,
-            # A uniform section often looks best to cross-validation
-            # at first, even when the data say that it is wrong.
-            most=None
-            if refine
-            else least
-            if count < _WARM
-            else least and 25 * least,
-        )
-        # The derivatives are those of the previous model, so detail
-        # comes little by little.
-        if not refine:
-            least = amount / _COOLER
-        # Extreme changes come from the linear problem, not from data.
-        step = start + aim - model
-        if refine:
-            step *= min(1, 1 / max(np.abs(step).max(), 1e-12))
-        else:
-            step = np.clip(step, -_STEP, _STEP)
+            if blocky or not count:
+                rough = links.T @ (links * tie[:, None])
+                rough /= np.trace(rough) / len(rough)
+                # It keeps blocks that no data see near the start.
+                rough[np.diag_indices_from(rough)] += (
+                    _NEAR if refine else _TIE
+                )
+                lower = cho_factor(rough, lower=True)[0]
+            part = np.sqrt(weight) / error
+            aim, amount = solve_smooth(
+                change * part[:, None],
+                (observed - response + change @ (model - start))
+                * part,
+                lower,
+                least=least,
+                # A uniform section often looks best to
+                # cross-validation at first, even when the data say
+                # that it is wrong.
+                most=None
+                if refine
+                else least
+                if count < _WARM
+                else least and 25 * least,
+            )
+            # The derivatives are those of the previous model, so
+            # detail comes little by little.
+            if not refine:
+                least = amount / _COOLER
+            # Extreme changes come from the linear problem, not data.
+            step = start + aim - model
+            if refine:
+                step *= min(1, 1 / max(np.abs(step).max(), 1e-12))
+            else:
+                step = np.clip(step, -_STEP, _STEP)
 
-        def cost(
-            tried: NDArray,
-            found: NDArray,
-            weight: NDArray = weight,
-            rough: NDArray = rough,
-            amount: float = amount,
-        ) -> float:
-            gap = (observed - found) / error
-            away = tried - start
-            return weight @ gap**2 + amount * away @ rough @ away
+            def cost(
+                tried: NDArray,
+                found: NDArray,
+                weight: NDArray = weight,
+                rough: NDArray = rough,
+                amount: float = amount,
+            ) -> float:
+                gap = (observed - found) / error
+                away = tried - start
+                return weight @ gap**2 + amount * away @ rough @ away
 
-        before = cost(model, response)
-        for part_of_step in (1.0, 0.5, 0.25, 0.1):
-            tried = model + part_of_step * step
-            found = predict(tried)
-            after = cost(tried, found)
-            if after < before:
+            before = cost(model, response)
+            for part_of_step in (1.0, 0.5, 0.25, 0.1):
+                tried = model + part_of_step * step
+                found = predict(tried)
+                after = cost(tried, found)
+                if after < before:
+                    break
+            else:
+                gap = (observed - response) / error
+                size = np.sqrt(np.average(gap**2, weights=weight))
+                progress.step(
+                    misfit=float(size), change=0.0, smoothing=amount
+                )
+                if count < _WARM:
+                    continue
+                converged = True
                 break
-        else:
-            if count < _WARM:
-                continue
-            converged = True
-            break
-        moved = np.sqrt(np.mean((tried - model) ** 2))
-        model = tried
-        response, change = derive(model)
-        left = (observed - response) / error
-        weight = _trust(left) if robust else np.ones(len(left))
-        size = np.sqrt(np.average(left**2, weights=weight))
-        history.append(float(size))
-        gain = (
-            1 - history[-1] / history[-2] if len(history) > 1 else 1.0
+            moved = np.sqrt(np.mean((tried - model) ** 2))
+            progress.debug(
+                f"{part_of_step:.0%} of the step was kept, cost "
+                f"{before:.4g} to {after:.4g}"
+            )
+            model = tried
+            response, change = derive(model)
+            left = (observed - response) / error
+            weight = _trust(left) if robust else np.ones(len(left))
+            size = np.sqrt(np.average(left**2, weights=weight))
+            history.append(float(size))
+            progress.step(
+                misfit=history[-1],
+                change=float(moved),
+                smoothing=amount,
+            )
+            gain = (
+                1 - history[-1] / history[-2]
+                if len(history) > 1
+                else 1.0
+            )
+            still = moved < 0.02 or gain < _GAIN
+            if still and (count >= _WARM or history[-1] <= 1):
+                converged = True
+                break
+        progress.end(
+            "converged" if converged else "stopped at `max_iter`"
         )
-        still = moved < 0.02 or gain < _GAIN
-        if still and (count >= _WARM or history[-1] <= 1):
-            converged = True
-            break
     left = (observed - response) / error
     return SmoothInversion(
         model=model,

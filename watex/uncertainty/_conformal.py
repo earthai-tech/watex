@@ -23,6 +23,8 @@ from sklearn.utils import (
 )
 from sklearn.utils.validation import check_is_fitted
 
+from ..api.docs import SHARED_DOCS
+from ..api.progress import Tracked, current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..decorators import with_docs
@@ -43,6 +45,7 @@ _BARBER = Reference(
 )
 
 _DOCS = {
+    "verbose": SHARED_DOCS["verbose"],
     "coverage": """
         coverage : float, default=0.9
             Part of the new sites whose true value must be inside.
@@ -86,7 +89,7 @@ _DOCS = {
 }
 
 
-class _Conformal(MetaEstimatorMixin, BaseEstimator):
+class _Conformal(MetaEstimatorMixin, Tracked, BaseEstimator):
     """What the regressor and the classifier share."""
 
     estimator: Any
@@ -102,7 +105,8 @@ class _Conformal(MetaEstimatorMixin, BaseEstimator):
             cv = default(
                 max(2, min(cv, len(y))), shuffle=True, random_state=0
             )
-        for train, test in cv.split(X, y, groups):
+        folds = list(cv.split(X, y, groups))
+        for train, test in current_tracker().loop(folds, "errors"):
             model = clone(self.estimator)
             yield model.fit(_safe_indexing(X, train), y[train]), test
 
@@ -142,6 +146,7 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         Make the interval wider where the prediction is larger, as the
         errors of flows usually are. With False, all the intervals
         have the same width.
+    %(verbose)s
 
     Attributes
     ----------
@@ -184,11 +189,13 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         coverage: float = 0.9,
         cv: Any = 5,
         scaled: bool = True,
+        verbose: int | bool | None = None,
     ) -> None:
         self.estimator = estimator
         self.coverage = coverage
         self.cv = cv
         self.scaled = scaled
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(
@@ -203,7 +210,8 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         _check_coverage(self.coverage)
         X = _to_rows(X)
         # First, so that wrong data get the message of the model.
-        self.estimator_ = clone(self.estimator).fit(X, y)
+        with current_tracker().stage("model"):
+            self.estimator_ = clone(self.estimator).fit(X, y)
         y = column_or_1d(y, warn=True).astype(float)
         self._publish()
         self._unit = float(np.median(np.abs(y))) or 1.0
@@ -333,6 +341,7 @@ class ConformalClassifier(ClassifierMixin, _Conformal):
     by_class : bool, default=True
         Reach the coverage in each class. With False, it is reached on
         average, and a rare class can be missed often.
+    %(verbose)s
 
     Attributes
     ----------
@@ -372,11 +381,13 @@ class ConformalClassifier(ClassifierMixin, _Conformal):
         coverage: float = 0.9,
         cv: Any = 5,
         by_class: bool = True,
+        verbose: int | bool | None = None,
     ) -> None:
         self.estimator = estimator
         self.coverage = coverage
         self.cv = cv
         self.by_class = by_class
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(
@@ -390,7 +401,8 @@ class ConformalClassifier(ClassifierMixin, _Conformal):
         """
         _check_coverage(self.coverage)
         X = _to_rows(X)
-        self.estimator_ = clone(self.estimator).fit(X, y)
+        with current_tracker().stage("model"):
+            self.estimator_ = clone(self.estimator).fit(X, y)
         if not hasattr(self.estimator_, "predict_proba"):
             raise ValidationError(
                 "`estimator` must have `predict_proba`. For "
@@ -527,7 +539,8 @@ def check_coverage(
         kind = StratifiedKFold if classes else KFold
         cv = kind(cv, shuffle=True, random_state=1)
     parts = []
-    for train, test in cv.split(X, y, groups):
+    folds = list(cv.split(X, y, groups))
+    for train, test in current_tracker().loop(folds, "coverage"):
         near = (
             None if groups is None else _safe_indexing(groups, train)
         )

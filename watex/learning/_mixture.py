@@ -15,6 +15,7 @@ from sklearn.utils import (
 )
 from sklearn.utils.multiclass import check_classification_targets
 
+from ..api.progress import current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..decorators import with_docs
@@ -94,6 +95,7 @@ class MXS(GroundwaterClassifier):
         paper. The default comes from simulations, not from the paper.
     %(features)s
     %(random_state)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -156,9 +158,13 @@ class MXS(GroundwaterClassifier):
         min_agreement: float = 0.4,
         features: Any = None,
         random_state: Any = None,
+        verbose: int | bool | None = None,
     ) -> None:
         super().__init__(
-            estimator, features=features, random_state=random_state
+            estimator,
+            features=features,
+            random_state=random_state,
+            verbose=verbose,
         )
         self.n_groups = n_groups
         self.threshold = threshold
@@ -187,8 +193,10 @@ class MXS(GroundwaterClassifier):
         values, known = _check_partial(X, y)
         self.classes_, codes = np.unique(values, return_inverse=True)
         self.fit_log_ = []
-        X, prepare = self._start(X, values, known)
-        prepared = prepare.fit_transform(X)
+        tracker = current_tracker()
+        with tracker.stage("features"):
+            X, prepare = self._start(X, values, known)
+            prepared = prepare.fit_transform(X)
 
         self.groups_ = self._sort_layers(prepared)
         self._compare_with_k(codes, self.groups_[known])
@@ -202,11 +210,10 @@ class MXS(GroundwaterClassifier):
         self._seen, labels = np.unique(
             labels[used], return_inverse=True
         )
+        with tracker.stage("model"):
+            model = self._make().fit(prepared[used], labels)
         self.pipeline_ = Pipeline(
-            [
-                ("prepare", prepare),
-                ("model", self._make().fit(prepared[used], labels)),
-            ]
+            [("prepare", prepare), ("model", model)]
         )
         return self
 
@@ -226,17 +233,25 @@ class MXS(GroundwaterClassifier):
                     "`n_groups` must be a number or 'auto', got "
                     f"{self.n_groups!r}."
                 )
-            tried = {k: cluster(k) for k in _AUTO if k < n}
-            scores = {
-                k: silhouette_score(
-                    prepared,
-                    found,
-                    sample_size=min(n, _AUTO_LAYERS),
-                    random_state=seed,
-                )
-                for k, found in tried.items()
-                if 1 < len(np.unique(found)) < n
-            }
+            counts = [k for k in _AUTO if k < n]
+            tried, scores = {}, {}
+            with current_tracker().stage(
+                "groups", len(counts)
+            ) as progress:
+                for k in counts:
+                    found = tried[k] = cluster(k)
+                    if not 1 < len(np.unique(found)) < n:
+                        progress.step(groups=k)
+                        continue
+                    scores[k] = silhouette_score(
+                        prepared,
+                        found,
+                        sample_size=min(n, _AUTO_LAYERS),
+                        random_state=seed,
+                    )
+                    progress.step(
+                        groups=k, silhouette=float(scores[k])
+                    )
             if not scores:
                 raise ValidationError(
                     "The layers are too few or too alike to choose "
@@ -294,7 +309,7 @@ class MXS(GroundwaterClassifier):
                 "from the known layers only. To use the groups "
                 "anyway, set min_agreement=0."
             )
-            warnings.warn(message, WatexWarning, stacklevel=4)
+            warnings.warn(message, WatexWarning, stacklevel=5)
         self.fit_log_.append(message)
 
     def _names(self) -> NDArray:

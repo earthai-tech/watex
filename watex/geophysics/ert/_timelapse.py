@@ -92,6 +92,7 @@ class TimeLapse(BaseSurveyModel):
         gradual ones.
     max_iter : int, default=10
         Largest number of iterations for each date.
+    %(verbose)s
 
     Attributes
     ----------
@@ -152,11 +153,13 @@ class TimeLapse(BaseSurveyModel):
         change_error: float = 0.01,
         style: str = "blocky",
         max_iter: int = 10,
+        verbose: int | bool | None = None,
     ) -> None:
         self.ert = ert
         self.change_error = change_error
         self.style = style
         self.max_iter = max_iter
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -227,7 +230,7 @@ class TimeLapse(BaseSurveyModel):
                 f"iterations for {', '.join(late)}. Increase "
                 "`max_iter`.",
                 ConvergenceWarning,
-                stacklevel=2,
+                stacklevel=3,
             )
         return self._finish(log)
 
@@ -289,6 +292,7 @@ class TimeLapse(BaseSurveyModel):
             start=nothing,
             blocky=self.style == "blocky",
             max_iter=self.max_iter,
+            stage=f"change in {name}",
         )
         left = moved - (found.predicted - predict(nothing))
         misfit = np.sqrt(np.average(left**2, weights=found.weight))

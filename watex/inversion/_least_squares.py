@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import least_squares
 
+from ..api.progress import current_tracker
 from ..api.typing import NDArray
 
 __all__ = ["Inversion", "invert"]
@@ -71,9 +72,13 @@ def invert(
         When the data fit is worse than ``error``, the covariance is
         enlarged in proportion.
     """
-    best = min(
-        (
-            least_squares(
+    size = len(observed)
+    tried = []
+    with current_tracker().stage(
+        "starting models", len(starts)
+    ) as progress:
+        for start in starts:
+            found = least_squares(
                 lambda m: np.concatenate(
                     [
                         (predict(m) - observed) / error,
@@ -84,11 +89,13 @@ def invert(
                 x_scale="jac",
                 max_nfev=max_iter,
             )
-            for start in starts
-        ),
-        key=lambda solution: solution.cost,
-    )
-    size = len(observed)
+            tried.append(found)
+            progress.step(
+                misfit=float(np.sqrt(np.mean(found.fun[:size] ** 2))),
+                cost=float(found.cost),
+                iterations=int(found.nfev),
+            )
+    best = min(tried, key=lambda solution: solution.cost)
     precision = np.diag(1 / np.asarray(spread) ** 2)
     data = best.jac[:size].T @ best.jac[:size]
     # Parameters the data really determine, out of all of them.

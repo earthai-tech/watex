@@ -68,6 +68,7 @@ class WaterQuality(BaseSurveyModel):
         Your national limits for health, in mg/L. They replace those
         of the World Health Organization (WHO) for the substances you
         name: ``{"fluoride": 1.0}``.
+    %(verbose)s
 
     Attributes
     ----------
@@ -154,9 +155,11 @@ class WaterQuality(BaseSurveyModel):
         *,
         unit: str = "mg/L",
         limits: Mapping[str, float] | None = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.unit = unit
         self.limits = limits
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(

@@ -81,6 +81,9 @@ Added
 
 .. rubric:: Tools
 
+- |Feature| ``verbose`` in every object with a ``fit``: a progress bar, each iteration,
+  or the details. ``fit_history_`` keeps the steps. See :ref:`progress`.
+- |New| :func:`~watex.api.current_tracker`: the same progress for your own methods.
 - |Feature| :class:`~watex.SurveyPipeline` and :class:`~watex.SurveyFeatures`: from field
   files to a model.
 - |Feature| Plug-ins: :func:`~watex.show_plugins`, :func:`~watex.register_plugin` and

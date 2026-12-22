@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from ...api.docs import SHARED_DOCS
+from ...api.progress import current_tracker
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...base import BaseSurveyModel
@@ -86,6 +87,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
     max_iter : int, default=10
         Largest number of iterations.
     %(solver)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -152,6 +154,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         depth: float | None = None,
         max_iter: int = 10,
         solver: str = "watex",
+        verbose: int | bool | None = None,
     ) -> None:
         self.style = style
         self.robust = robust
@@ -160,6 +163,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self.depth = depth
         self.max_iter = max_iter
         self.solver = solver
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -222,8 +226,10 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self._check_survey(survey)
         survey = _usable(survey, log)
 
-        mesh = Mesh2D.from_survey(survey, depth=self.depth)
-        solver = make_solver(self.solver, mesh, survey)
+        tracker = current_tracker()
+        with tracker.stage("mesh and solver"):
+            mesh = Mesh2D.from_survey(survey, depth=self.depth)
+            solver = make_solver(self.solver, mesh, survey)
         unit = float(np.median(np.diff(survey.electrodes["x"])))
         blocks = make_blocks(mesh, unit / 2, self.flatness)
         # With topography, only the mesh knows the geometric factor.
@@ -248,6 +254,8 @@ class ERT(SectionExplorer, BaseSurveyModel):
             return np.log(solver.response(np.exp(model)[blocks.cell]))
 
         size = blocks.links.shape[1]
+        tracker.info(f"{len(survey)} measurements, {size} blocks")
+        tracker.debug(f"{len(blocks.cell)} cells in the mesh")
         found = invert_smooth(
             predict,
             derive,
@@ -296,7 +304,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
                 f"The section still changed after {self.max_iter} "
                 "iterations. Increase `max_iter`.",
                 ConvergenceWarning,
-                stacklevel=3,
+                stacklevel=4,
             )
 
     def _table(self, model: NDArray, change: NDArray) -> pd.DataFrame:

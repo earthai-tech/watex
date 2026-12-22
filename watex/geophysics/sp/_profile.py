@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ...api.docs import SHARED_DOCS
+from ...api.progress import current_tracker
 from ...api.registry import Reference, register
 from ...api.typing import NDArray, SurveyLike
 from ...base import BaseSurveyModel
@@ -72,6 +73,7 @@ class SelfPotential(BaseSurveyModel):
         channel or a fracture that the line crosses.
     max_depth : float, optional
         Largest depth of a source (m). Half of the line by default.
+    %(verbose)s
 
     Attributes
     ----------
@@ -126,10 +128,12 @@ class SelfPotential(BaseSurveyModel):
         n_sources: int | str = "auto",
         shape: str = "auto",
         max_depth: float | None = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.n_sources = n_sources
         self.shape = shape
         self.max_depth = max_depth
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -213,33 +217,37 @@ class SelfPotential(BaseSurveyModel):
         most = _MOST if auto else self.n_sources
         names = list(SHAPES) if self.shape == "auto" else [self.shape]
         best: Bodies | None = None
-        for count in range(1, most + 1):
-            if size <= 2 + 5 * count:
-                break
-            known = () if best is None else best.shapes
-            tried = [finder.fit(best, (*known, n)) for n in names]
-            new = min(tried, key=lambda one: _score(finder, one))
-            if self.shape == "auto" and count > 1:
-                new = _change_shapes(finder, new)
-            if auto:
-                # The same weights, or the two costs do not compare.
-                before = (
-                    finder.fit_drift(new.weight)[1]
-                    if best is None
-                    else finder.cost(best, new.weight)
-                )
-                total = new.weight.sum()
-                floor = 1e-12 * float(
-                    finder.observed @ finder.observed
-                )
-                gain = total * np.log(
-                    (before + floor) / (new.cost + floor)
-                )
-                if gain <= _UNKNOWN * np.log(size) or (
-                    before <= floor
-                ):
+        with current_tracker().stage("sources", most) as progress:
+            for count in range(1, most + 1):
+                if size <= 2 + 5 * count:
                     break
-            best = new
+                known = () if best is None else best.shapes
+                tried = [finder.fit(best, (*known, n)) for n in names]
+                new = min(tried, key=lambda one: _score(finder, one))
+                progress.step(
+                    misfit=_misfit(finder, new), shape=new.shapes[-1]
+                )
+                if self.shape == "auto" and count > 1:
+                    new = _change_shapes(finder, new)
+                if auto:
+                    # The same weights, or the costs do not compare.
+                    before = (
+                        finder.fit_drift(new.weight)[1]
+                        if best is None
+                        else finder.cost(best, new.weight)
+                    )
+                    total = new.weight.sum()
+                    floor = 1e-12 * float(
+                        finder.observed @ finder.observed
+                    )
+                    gain = total * np.log(
+                        (before + floor) / (new.cost + floor)
+                    )
+                    if gain <= _UNKNOWN * np.log(size) or (
+                        before <= floor
+                    ):
+                        break
+                best = new
         return best
 
     def _publish(

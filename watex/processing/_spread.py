@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..api.docs import SHARED_DOCS
+from ..api.progress import current_tracker
 from ..api.typing import NDArray
 from ..base import BaseSurveyModel
 from ..decorators import with_docs
@@ -78,6 +79,7 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
         The frequencies are averaged in this many groups.
     remove_coupling : bool, default=True
         Remove the coupling between the cables from the phases.
+    %(verbose)s
 
     Attributes
     ----------
@@ -122,9 +124,11 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
         *,
         n_bands: int = 4,
         remove_coupling: bool = True,
+        verbose: int | bool | None = None,
     ) -> None:
         self.n_bands = n_bands
         self.remove_coupling = remove_coupling
+        self.verbose = verbose
 
     def fit(
         self, survey: SpreadSpectrumSurvey
@@ -153,7 +157,7 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
             [survey.frequency[g].mean() for g in groups]
         )
         parts, used = [], []
-        for shot in survey.shots:
+        for shot in current_tracker().loop(survey.shots, "shots"):
             if len(shot.current) < 3:
                 log.append(
                     f"{shot.name} has fewer than 3 repeats and was "

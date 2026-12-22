@@ -25,6 +25,7 @@ _FLOOR = 0.01
     summary="Decay curve of time-domain induced polarization",
     assumptions="One smooth decay after the current stops.",
 )
+@with_docs(SHARED_DOCS)
 class StretchedExponential(CurveModel):
     """Fit a decay curve of time-domain induced polarization.
 
@@ -35,6 +36,7 @@ class StretchedExponential(CurveModel):
     error : float, default=0.03
         Relative error of the values. It is never less than 1% of the
         largest value.
+    %(verbose)s
 
     Attributes
     ----------
@@ -74,8 +76,11 @@ class StretchedExponential(CurveModel):
         "misfit": "",
     }
 
-    def __init__(self, *, error: float = 0.03) -> None:
+    def __init__(
+        self, *, error: float = 0.03, verbose: int | bool | None = None
+    ) -> None:
         self.error = error
+        self.verbose = verbose
 
     def fit(
         self, time: ArrayLike, chargeability: ArrayLike

@@ -14,6 +14,7 @@ from sklearn.model_selection import (
     cross_val_score,
 )
 
+from ..api.progress import current_tracker
 from ..api.typing import ArrayLike
 from ..exceptions import ValidationError
 from ._spatial import SpatialBlockKFold, check_places
@@ -90,21 +91,26 @@ def validate_spatially(
     # The simple guess must not read the features, which can be text.
     empty = np.zeros((len(y), 1))
     rows = {}
-    for name, estimator, data, cv in (
-        ("simple guess", guess, empty, blocks),
-        ("random sites", model, X, mix),
-        ("new areas", model, X, blocks),
-    ):
-        scores = cross_val_score(
-            estimator,
-            data,
-            y,
-            groups=places if cv is blocks else None,
-            cv=cv,
-            scoring=scoring,
-            error_score="raise",
-        )
-        rows[name] = {"score": scores.mean(), "spread": scores.std()}
+    with current_tracker().stage("validation", 3) as progress:
+        for name, estimator, data, cv in (
+            ("simple guess", guess, empty, blocks),
+            ("random sites", model, X, mix),
+            ("new areas", model, X, blocks),
+        ):
+            scores = cross_val_score(
+                estimator,
+                data,
+                y,
+                groups=places if cv is blocks else None,
+                cv=cv,
+                scoring=scoring,
+                error_score="raise",
+            )
+            rows[name] = {
+                "score": scores.mean(),
+                "spread": scores.std(),
+            }
+            progress.step(test=name, score=float(scores.mean()))
     return pd.DataFrame.from_dict(rows, orient="index")
 
 

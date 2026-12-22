@@ -22,6 +22,7 @@ from sklearn.gaussian_process.kernels import (
 from sklearn.utils import check_random_state
 
 from ..api.docs import SHARED_DOCS
+from ..api.progress import Tracked, current_tracker, tracked
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..decorators import with_docs
@@ -79,7 +80,7 @@ _POOR = 1.5
     ),
 )
 @with_docs(SHARED_DOCS)
-class Surrogate(BaseEstimator):
+class Surrogate(Tracked, BaseEstimator):
     """Learn a slow simulator, then answer in its place.
 
     A calculation in 3D, or in another program, can take minutes. This
@@ -101,6 +102,7 @@ class Surrogate(BaseEstimator):
     n_jobs : int, optional
         Simulations at the same time. -1 uses all the processors.
     %(random_state)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -138,11 +140,13 @@ class Surrogate(BaseEstimator):
         n_simulations: int = 300,
         n_jobs: int | None = None,
         random_state: Any = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.limits = limits
         self.n_simulations = n_simulations
         self.n_jobs = n_jobs
         self.random_state = random_state
+        self.verbose = verbose
 
     def fit(self, simulate: Callable[..., ArrayLike]) -> Surrogate:
         """Run the simulator and learn it.
@@ -176,10 +180,13 @@ class Surrogate(BaseEstimator):
 
         # The last points of the sequence are spread everywhere too.
         kept = max(5, round(_TEST * len(place)))
-        copy = _Copy(place[:-kept], known[:-kept])
-        left = copy.predict(place[-kept:]) - known[-kept:]
-        self.error_ = float(np.sqrt(np.mean(left**2)))
-        self._copy = _Copy(place, known, like=copy)
+        with current_tracker().stage("learning", 2) as progress:
+            copy = _Copy(place[:-kept], known[:-kept])
+            left = copy.predict(place[-kept:]) - known[-kept:]
+            self.error_ = float(np.sqrt(np.mean(left**2)))
+            progress.step(error=self.error_)
+            self._copy = _Copy(place, known, like=copy)
+            progress.step()
         self._place, self._known = place, known
         self.simulations_ = self._table(place)
         self.results_ = results
@@ -223,6 +230,7 @@ class Surrogate(BaseEstimator):
         found = np.exp(found) if self._log else found
         return found[0] if single else found
 
+    @tracked
     def match(
         self,
         observed: ArrayLike,
@@ -307,6 +315,11 @@ class Surrogate(BaseEstimator):
             gap = float(np.sqrt(np.mean(left**2)))
             # The errors of the copy go together, so keep their links.
             cover = np.eye(len(data)) + left.T @ left / len(left)
+            current_tracker().info(
+                f"round {count + 1}: best misfit "
+                f"{np.sqrt(far.min()):.3g}, error of the copy "
+                f"{gap:.3g}"
+            )
             place = np.concatenate([place, new])
             known = np.concatenate([known, real])
 
@@ -317,7 +330,7 @@ class Surrogate(BaseEstimator):
                 "from the data. Give wider limits, more rounds, or a "
                 "larger error. The intervals can not be trusted.",
                 WatexWarning,
-                stacklevel=2,
+                stacklevel=3,
             )
         table = self._table(samples)
         out = table.quantile([0.05, 0.5, 0.95]).T
@@ -371,10 +384,16 @@ class Surrogate(BaseEstimator):
 
     def _run(self, place: NDArray) -> NDArray:
         cases = self._table(place).to_dict("records")
-        found = Parallel(n_jobs=self.n_jobs)(
+        # One result at a time, so that the bar moves.
+        found = Parallel(n_jobs=self.n_jobs, return_as="generator")(
             delayed(self._simulate)(**case) for case in cases
         )
-        found = [np.asarray(f, dtype=float).ravel() for f in found]
+        found = [
+            np.asarray(f, dtype=float).ravel()
+            for f in current_tracker().loop(
+                found, "simulations", len(cases)
+            )
+        ]
         if len({len(f) for f in found}) > 1:
             raise ValidationError(
                 "The simulator must always return the same number of "

@@ -8,13 +8,20 @@ from typing import Any
 import pandas as pd
 from sklearn.base import clone
 
+from ..api.docs import SHARED_DOCS
+from ..api.progress import current_tracker
 from ..api.result import Result
 from ..base import BaseSurveyModel
+from ..decorators import with_docs
 from ..exceptions import NotFittedError, ValidationError
 from ._named import NamedParts
 from ._plugins import make_step
 
+# A step can not take the name of an option.
+_OPTIONS = ("steps", "reader", "verbose")
 
+
+@with_docs(SHARED_DOCS)
 class SurveyPipeline(NamedParts, BaseSurveyModel):
     """Prepare a survey, then apply a method to it.
 
@@ -39,6 +46,7 @@ class SurveyPipeline(NamedParts, BaseSurveyModel):
         as the method does, so the steps get the column names of
         WATex. Give your own function for another file format. With
         None, the first step gets what you give to ``fit``.
+    %(verbose)s
 
     Attributes
     ----------
@@ -80,9 +88,11 @@ class SurveyPipeline(NamedParts, BaseSurveyModel):
         steps: Sequence[Any],
         *,
         reader: str | Callable[..., Any] | None = "auto",
+        verbose: int | bool | None = None,
     ) -> None:
         self.steps = steps
         self.reader = reader
+        self.verbose = verbose
 
     def _parts(self) -> dict[str, Any]:
         steps = self.steps
@@ -111,7 +121,7 @@ class SurveyPipeline(NamedParts, BaseSurveyModel):
                     )
             else:
                 name, part = _name_of(step, parts), step
-            if "__" in name or name in ("steps", "reader"):
+            if "__" in name or name in _OPTIONS:
                 raise ValidationError(
                     f"{name!r} cannot be the name of a step. Give "
                     "another one with (name, step)."
@@ -162,7 +172,8 @@ class SurveyPipeline(NamedParts, BaseSurveyModel):
             # A step must not change the table of the user.
             if isinstance(data, pd.DataFrame):
                 data = data.copy()
-            data = apply_step(name, step, data)
+            with current_tracker().stage(name):
+                data = apply_step(name, step, data)
             after = _size(data)
             if before is not None and before != after:
                 log.append(

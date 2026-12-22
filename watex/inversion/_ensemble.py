@@ -11,6 +11,7 @@ from scipy.linalg import (
     solve_triangular,
 )
 
+from ..api.progress import current_tracker
 from ..api.typing import NDArray
 
 # Amounts of smoothing that are tried, sideways and downwards.
@@ -292,49 +293,59 @@ def explore_smooth(
 
     pair = len(_SIDEWAYS) // 2, len(_DOWNWARDS) // 2
     response, change = derive(model)
-    for turn in range(_CENTER_ITER + 1):
-        slope = change / error[:, None]
-        square = slope.T @ slope
-        aim = (observed - response) / error + slope @ (model - start)
-        chance = weigh(square, slope.T @ aim, pair)
-        if turn == _CENTER_ITER:
-            break
-        pair = max(chance, key=chance.__getitem__)
-        tied = prior.matrix(
-            prior.weight(_SIDEWAYS[pair[0]], _DOWNWARDS[pair[1]])
-        )
-        factor = cho_factor(square + tied, lower=True)
-        found, reply = follow(
-            model, response, slope, quiet, pull, tied, factor
-        )
-        moved = np.sqrt(np.mean(((reply - response) / error) ** 2))
-        far = np.abs(found - model).max()
-        if moved < _STILL and far < 2 * _STILL:
-            break
-        model = found
-        response, change = derive(model)
+    with current_tracker().stage(
+        "best section", _CENTER_ITER
+    ) as progress:
+        for turn in range(_CENTER_ITER + 1):
+            slope = change / error[:, None]
+            square = slope.T @ slope
+            aim = (observed - response) / error + slope @ (
+                model - start
+            )
+            chance = weigh(square, slope.T @ aim, pair)
+            if turn == _CENTER_ITER:
+                break
+            pair = max(chance, key=chance.__getitem__)
+            tied = prior.matrix(
+                prior.weight(_SIDEWAYS[pair[0]], _DOWNWARDS[pair[1]])
+            )
+            factor = cho_factor(square + tied, lower=True)
+            found, reply = follow(
+                model, response, slope, quiet, pull, tied, factor
+            )
+            moved = np.sqrt(np.mean(((reply - response) / error) ** 2))
+            progress.step(moved=float(moved))
+            far = np.abs(found - model).max()
+            if moved < _STILL and far < 2 * _STILL:
+                break
+            model = found
+            response, change = derive(model)
 
     pairs = list(chance)
     odds = np.exp([chance[pair] for pair in pairs])
     picks = random.choice(len(pairs), count, p=odds / odds.sum())
     models, misfit = [], []
-    for pick in np.unique(picks):
-        i, j = pairs[pick]
-        weight = prior.weight(_SIDEWAYS[i], _DOWNWARDS[j])
-        tied = prior.matrix(weight)
-        factor = cho_factor(square + tied, lower=True)
-        for _ in range(int((picks == pick).sum())):
-            drawn, reply = follow(
-                model,
-                response,
-                slope,
-                random.standard_normal(len(observed)),
-                prior.draw(weight, random) + pull,
-                tied,
-                factor,
-            )
-            models.append(drawn)
-            misfit.append(
-                np.sqrt(np.mean(((observed - reply) / error) ** 2))
-            )
+    with current_tracker().stage(
+        "sections", count, lines=False
+    ) as progress:
+        for pick in np.unique(picks):
+            i, j = pairs[pick]
+            weight = prior.weight(_SIDEWAYS[i], _DOWNWARDS[j])
+            tied = prior.matrix(weight)
+            factor = cho_factor(square + tied, lower=True)
+            for _ in range(int((picks == pick).sum())):
+                drawn, reply = follow(
+                    model,
+                    response,
+                    slope,
+                    random.standard_normal(len(observed)),
+                    prior.draw(weight, random) + pull,
+                    tied,
+                    factor,
+                )
+                models.append(drawn)
+                misfit.append(
+                    np.sqrt(np.mean(((observed - reply) / error) ** 2))
+                )
+                progress.step(misfit=float(misfit[-1]))
     return Ensemble(np.array(models), np.array(misfit), model)

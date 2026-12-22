@@ -34,6 +34,13 @@ SHARED_DOCS: dict[str, str] = {
             their package: ``pip install "watex[pygimli]"`` or
             ``"watex[simpeg]"``.
         """,
+    "verbose": """
+        verbose : int, optional
+            What ``fit`` shows: 0 for nothing, 1 for a progress bar
+            and the result, 2 for each step and each decision, 3 for
+            the details. By default, the value of
+            :func:`~watex.set_options`, which is 0 at first.
+        """,
     "random_state": """
         random_state : int, RandomState instance or None, default=None
             Fix it to get the same result at each run.

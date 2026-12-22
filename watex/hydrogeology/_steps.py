@@ -54,6 +54,7 @@ class StepDrawdownTest(BaseSurveyModel):
     Parameters
     ----------
     %(flow_unit)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -88,8 +89,14 @@ class StepDrawdownTest(BaseSurveyModel):
         "misfit": "m",
     }
 
-    def __init__(self, *, flow_unit: str = "m3/h") -> None:
+    def __init__(
+        self,
+        *,
+        flow_unit: str = "m3/h",
+        verbose: int | bool | None = None,
+    ) -> None:
         self.flow_unit = flow_unit
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(

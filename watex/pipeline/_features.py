@@ -9,8 +9,11 @@ import pandas as pd
 from sklearn.base import TransformerMixin, clone
 from sklearn.utils.parallel import Parallel, delayed
 
+from ..api.docs import SHARED_DOCS
+from ..api.progress import current_tracker, tracked
 from ..api.typing import NDArray
 from ..base import BaseSurveyModel
+from ..decorators import with_docs
 from ..exceptions import (
     NotFittedError,
     SurveyError,
@@ -23,6 +26,7 @@ from ._named import NamedParts
 from ._plugins import make_step, show_plugins
 
 
+@with_docs(SHARED_DOCS)
 class SurveyFeatures(TransformerMixin, NamedParts):
     """Turn the surveys of many sites into a table for a model.
 
@@ -48,6 +52,7 @@ class SurveyFeatures(TransformerMixin, NamedParts):
     n_jobs : int, optional
         Number of surveys measured at the same time. -1 uses all the
         processors. One by default.
+    %(verbose)s
 
     Attributes
     ----------
@@ -90,11 +95,13 @@ class SurveyFeatures(TransformerMixin, NamedParts):
         prefix: bool = False,
         on_error: str = "raise",
         n_jobs: int | None = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.methods = methods
         self.prefix = prefix
         self.on_error = on_error
         self.n_jobs = n_jobs
+        self.verbose = verbose
 
     def _parts(self) -> dict[str, Any]:
         methods = self.methods
@@ -127,6 +134,7 @@ class SurveyFeatures(TransformerMixin, NamedParts):
         self.fit_transform(X, y)
         return self
 
+    @tracked
     def fit_transform(self, X: Any, y: Any = None) -> pd.DataFrame:
         """Measure the surveys and return the table of features."""
         sites = _as_table(X)
@@ -146,6 +154,7 @@ class SurveyFeatures(TransformerMixin, NamedParts):
         ]
         return table
 
+    @tracked
     def transform(self, X: Any) -> pd.DataFrame:
         """Return the table of features of new sites.
 
@@ -159,6 +168,7 @@ class SurveyFeatures(TransformerMixin, NamedParts):
         # A column with no value must not look like numbers.
         return out.astype(dict.fromkeys(self._text, object))
 
+    @tracked
     def measure(self, X: Any) -> pd.DataFrame:
         """Return the same table with the fitted objects inside.
 
@@ -223,9 +233,11 @@ class SurveyFeatures(TransformerMixin, NamedParts):
         failed: list[str] = []
         for name, method in methods.items():
             cells = list(sites[name])
-            done = Parallel(n_jobs=self.n_jobs)(
+            # One result at a time, so that the bar moves.
+            done = Parallel(n_jobs=self.n_jobs, return_as="generator")(
                 delayed(_measure_one)(method, cell) for cell in cells
             )
+            done = current_tracker().loop(done, name, len(cells))
             column = np.empty(len(cells), dtype=object)
             for i, (survey, error) in enumerate(done):
                 column[i] = survey
@@ -246,7 +258,7 @@ class SurveyFeatures(TransformerMixin, NamedParts):
                 f"{len(failed)} survey(s) were left out. "
                 + " ".join(failed),
                 WatexWarning,
-                stacklevel=3,
+                stacklevel=4,
             )
         return out
 

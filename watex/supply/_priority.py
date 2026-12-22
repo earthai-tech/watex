@@ -78,6 +78,7 @@ class PriorityIndex(BaseSurveyModel):
         Weights that are tried.
     random_state : int, default=0
         The same number gives the same result.
+    %(verbose)s
 
     Attributes
     ----------
@@ -153,6 +154,7 @@ class PriorityIndex(BaseSurveyModel):
         min_data: float = 0.6,
         n_draws: int = 4000,
         random_state: Any = 0,
+        verbose: int | bool | None = None,
     ) -> None:
         self.criteria = criteria
         self.weights = weights
@@ -161,6 +163,7 @@ class PriorityIndex(BaseSurveyModel):
         self.min_data = min_data
         self.n_draws = n_draws
         self.random_state = random_state
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(

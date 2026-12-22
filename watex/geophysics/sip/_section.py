@@ -84,6 +84,7 @@ class SIP(ERT):
     max_iter : int, default=10
         Largest number of iterations.
     %(solver)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -155,6 +156,7 @@ class SIP(ERT):
         depth: float | None = None,
         max_iter: int = 10,
         solver: str = "watex",
+        verbose: int | bool | None = None,
     ) -> None:
         super().__init__(
             style=style,
@@ -164,6 +166,7 @@ class SIP(ERT):
             depth=depth,
             max_iter=max_iter,
             solver=solver,
+            verbose=verbose,
         )
         self.phase_error = phase_error
 
@@ -256,16 +259,20 @@ class SIP(ERT):
             middle,
             error=best,
             start=np.full(change.shape[1], np.log(usual)),
+            stage="shared phase",
             **options,
         )
         phases, predicted, weights = [], [], []
-        for seen, spread in zip(size.T, error.T, strict=True):
+        for f, seen, spread in zip(
+            self.frequency_, size.T, error.T, strict=True
+        ):
             found = invert_polarization(
                 change,
                 seen,
                 error=spread,
                 start=shared.model,
                 amount=shared.amount,
+                stage=f"phase at {f:.3g} Hz",
                 **options,
             )
             phases.append(-np.exp(found.model))

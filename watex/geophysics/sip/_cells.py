@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from ...api.progress import current_tracker
 from ...api.typing import NDArray
 from ...forward import cole_cole
 
@@ -53,34 +54,38 @@ def fit_cells(
     squares = models**2
 
     rows = []
-    for start in range(0, len(phase), _TOGETHER):
-        seen = -phase[start : start + _TOGETHER]
-        trust = 1 / error[start : start + _TOGETHER] ** 2
-        cost = (
-            (trust * seen**2).sum(axis=1)[:, None]
-            - 2 * (trust * seen) @ models
-            + trust @ squares
-        )
-        best = cost.argmin(axis=1)
-        least = cost[np.arange(len(cost)), best]
-        # A bad fit means that the errors are larger than announced.
-        free = max(1, len(frequency) - 3)
-        margin = _AS_GOOD * np.maximum(1, least / free)
-        good = cost <= (least + margin)[:, None]
-        low = np.where(good, time, np.inf).min(axis=1)
-        high = np.where(good, time, 0).max(axis=1)
-        rows.append(
-            np.column_stack(
-                [
-                    m[best],
-                    time[best],
-                    c[best],
-                    low,
-                    high,
-                    np.sqrt(np.maximum(least, 0) / len(frequency)),
-                ]
+    with current_tracker().stage(
+        "relaxation", len(phase), lines=False
+    ) as progress:
+        for start in range(0, len(phase), _TOGETHER):
+            seen = -phase[start : start + _TOGETHER]
+            trust = 1 / error[start : start + _TOGETHER] ** 2
+            cost = (
+                (trust * seen**2).sum(axis=1)[:, None]
+                - 2 * (trust * seen) @ models
+                + trust @ squares
             )
-        )
+            best = cost.argmin(axis=1)
+            least = cost[np.arange(len(cost)), best]
+            # A bad fit means that the errors are larger than said.
+            free = max(1, len(frequency) - 3)
+            margin = _AS_GOOD * np.maximum(1, least / free)
+            good = cost <= (least + margin)[:, None]
+            low = np.where(good, time, np.inf).min(axis=1)
+            high = np.where(good, time, 0).max(axis=1)
+            rows.append(
+                np.column_stack(
+                    [
+                        m[best],
+                        time[best],
+                        c[best],
+                        low,
+                        high,
+                        np.sqrt(np.maximum(least, 0) / len(frequency)),
+                    ]
+                )
+            )
+            progress.step(len(seen))
     out = pd.DataFrame(
         np.concatenate(rows),
         columns=[

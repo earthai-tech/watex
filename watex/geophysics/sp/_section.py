@@ -9,6 +9,7 @@ from scipy.sparse import coo_array
 from scipy.sparse.csgraph import connected_components
 
 from ...api.docs import SHARED_DOCS
+from ...api.progress import current_tracker
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...base import BaseSurveyModel
@@ -87,6 +88,7 @@ class SPSection(BaseSurveyModel):
     depth : float, optional
         Depth of the section (m). By default, that of the resistivity
         section, or a third of the line.
+    %(verbose)s
 
     Attributes
     ----------
@@ -129,9 +131,11 @@ class SPSection(BaseSurveyModel):
         *,
         error: float = 2.0,
         depth: float | None = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.error = error
         self.depth = depth
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -167,11 +171,14 @@ class SPSection(BaseSurveyModel):
                 "are needed."
             )
         x = profile["station"].to_numpy()
-        self._prepare(profile, resistivity, log)
+        tracker = current_tracker()
+        with tracker.stage("mesh"):
+            self._prepare(profile, resistivity, log)
         blocks, mesh = self.blocks_, self.mesh_
         inside = mesh.inside
         cell = np.where(inside, blocks.cell, -1)
-        response = source_response(mesh, self._rho, x)[:, inside]
+        with tracker.stage("response of the blocks"):
+            response = source_response(mesh, self._rho, x)[:, inside]
         corner = mesh.nodes.reshape(len(mesh.depth), len(mesh.x), 2)
         area = np.diff(mesh.x) * np.diff(mesh.depth)[:, None]
         area = area.ravel()[inside]
@@ -185,7 +192,8 @@ class SPSection(BaseSurveyModel):
         change -= change.mean(axis=0)
         observed = profile["potential"].to_numpy()
         level = observed.mean()
-        current = self._solve(change, observed - level, size)
+        with tracker.stage("section"):
+            current = self._solve(change, observed - level, size)
         predicted = change @ current
         level += float((observed - level - predicted).mean())
         self.data_ = profile.assign(predicted=predicted + level)
