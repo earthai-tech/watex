@@ -16,14 +16,13 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from watex.methods import ResistivityProfiling, VerticalSounding
-
 from watex.datasets import (
     load_boundiali,
     load_gbalo,
     load_semien,
     load_tankesse,
 )
+from watex.methods import ResistivityProfiling, VerticalSounding
 
 SEARCH_DEPTHS = (10, 20, 30, 45)
 
