@@ -5,7 +5,8 @@ Measure a profile that can be trusted
 
 A self-potential survey needs two electrodes, a cable and a voltmeter. It is cheap, and easy to
 spoil: the values are small, and every move of the base changes them. This page shows what a
-move does, how to repair it, and how far apart the stations can be.
+move does, how to repair it, and how far apart the stations can be. All the data are
+simulated, so the right answer is known.
 
 When the base moves
 -------------------

@@ -5,7 +5,8 @@ When the aquifer has a limit
 
 A test of two hours looks at the aquifer near the borehole. A dry rock wall at 150 m is not seen
 yet, and it will lower the water for the next ten years. This page shows how a limit appears in a
-test, and how long to pump to see it.
+test, and how long to pump to see it. All the data are
+simulated, so the right answer is known.
 
 A wall and a river
 ------------------

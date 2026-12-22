@@ -5,7 +5,8 @@ From a section to the porosity
 
 The laws of :ref:`guide-petrophysics` were fitted on samples. This page applies them to an ERT
 section, and shows the two mistakes that change the answer most: to forget the clay, and to guess the
-water.
+water. All the data are
+simulated, so the right answer is known.
 
 A section with a known answer
 -----------------------------

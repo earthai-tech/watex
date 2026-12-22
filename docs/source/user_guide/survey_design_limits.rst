@@ -5,7 +5,8 @@ Find the limit of a survey
 
 Every survey stops seeing somewhere. It is better to know this depth before the field than to
 explain a dry borehole after it. This page moves one target down, step by step, until the
-survey loses it.
+survey loses it. All the data are
+simulated, so the right answer is known.
 
 Move the target down
 --------------------

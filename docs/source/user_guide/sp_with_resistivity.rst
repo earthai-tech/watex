@@ -5,7 +5,8 @@ Use the resistivity of the ground
 
 The voltage of a source depends on the ground that it crosses. Under a conductive soil, a strong
 source gives a weak and wide curve, which looks like a deep one. This page measures the error, and
-corrects it with an :ref:`ERT section <guide-ert>` of the same line.
+corrects it with an :ref:`ERT section <guide-ert>` of the same line. All the data are
+simulated, so the right answer is known.
 
 A soil that hides the flow
 --------------------------
