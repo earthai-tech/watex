@@ -1,13 +1,13 @@
 .. _guide-exploration-budget:
 
-Ranking: how many boreholes to drill?
-=====================================
+Ranking: Number of boreholes for a budget
+=========================================
 
 A ranking says where to start. A budget asks another question: if we drill the first ten sites, how many will
 give enough water? The column ``chance`` answers it, because chances can be added.
 
-Add the chances
----------------
+Expected number of good boreholes
+---------------------------------
 
 Prepare the study of :ref:`guide-exploration`, with a village that needs 3 m³/h. The 50 last sites are known but
 hidden, so that the promise can be checked:
@@ -45,8 +45,8 @@ Between the 10th and the 20th site, only about two more are expected. After the 
    The number of boreholes above 3 m³/h, when the sites are drilled in the order of the ranking. The line
    bends where the good sites end.
 
-Stop at the right place
------------------------
+Limit of the program
+--------------------
 
 A borehole is worth drilling when its chance times its value is more than its cost. If a good borehole is worth
 three times what it costs to drill, stop where the chance falls below one third:
@@ -61,8 +61,8 @@ three times what it costs to drill, stop where the chance falls below one third:
 The three numbers are the sites to drill, the good boreholes to expect, and the real ones. Change ``value`` with the people who pay.
 For a village without any water, a success is worth much more, and the list becomes longer.
 
-Another minimum flow
---------------------
+Effect of the minimum flow
+--------------------------
 
 The minimum flow is a choice, and it moves everything. A hand pump needs about 1 m³/h, and a small network 5:
 

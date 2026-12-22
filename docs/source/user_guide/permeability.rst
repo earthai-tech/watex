@@ -50,8 +50,8 @@ to the other layers would mislead the model, so MXS left the groups out, learned
 from the measured layers only, and gave a warning. ``min_agreement=0`` uses the
 groups anyway, as in the paper.
 
-The test that counts
---------------------
+Test in new boreholes
+---------------------
 
 :func:`~watex.validate_boreholes` compares two tests. In the first, random layers
 are hidden. In the second, a whole borehole is hidden, as when you drill a new
@@ -77,8 +77,8 @@ through their neighbours. In a new borehole it does no better than a guess. Elev
 boreholes are not enough to predict K at this mine, and no model of WATex changes
 that.
 
-When the groups do help
------------------------
+Cases where the groups help
+---------------------------
 
 The strategy works when the logs separate the aquifers and few K are known. In
 this simulation, three rocks have clearly different logs, and K is measured in
@@ -103,8 +103,8 @@ Three measurements are enough to name 150 layers. ``predict_risk`` gives the ris
 that a class is wrong. It stays near 0.3 here, although every answer is right,
 because a single measurement in each rock proves little.
 
-How different must the rocks be?
---------------------------------
+Contrast needed between the rocks
+---------------------------------
 
 The next simulation repeats this with four measured layers for each rock, and brings the rocks closer and closer. ``distance`` is the space between
 two rocks, divided by the scatter inside one rock:
@@ -147,8 +147,8 @@ two rocks, divided by the scatter inside one rock:
 The gain is real and modest: a few points when the rocks can be told apart at all. When they overlap, no
 strategy finds them. When they are far apart, a few measurements are enough for any model.
 
-Read the groups
----------------
+Interpretation of the groups
+----------------------------
 
 ``similarity_`` is :eq:`eq-mxs-similarity`, and ``labels_`` the target that the model learned from:
 
@@ -188,8 +188,8 @@ Another number of groups does not repair Hongliu:
    5 0.2
    auto 0.0
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -217,8 +217,8 @@ All the options
      - 0.01 and 0.07
      - The limits of your project, in the unit of K
 
-A script for your own logs
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads a table of layers, compares MXS with a simple model in new boreholes, and writes the classes with their risk:
 ``python study_permeability.py logs.csv --k k --borehole borehole``. Without a file, it uses Hongliu.
@@ -227,8 +227,8 @@ This script reads a table of layers, compares MXS with a simple model in new bor
    :language: python
    :title: View the script: study_permeability.py
 
-What to remember
-----------------
+Summary
+-------
 
 So look at ``agreement_`` first, then at the score in new
 boreholes, and use the predictions only if both are good.

@@ -18,8 +18,8 @@ The first one gives 2.5 m3/h for each metre, and the last one 0.2. Compare only
 tests with a similar duration and flow, because the value falls when you pump
 longer or faster.
 
-The aquifer
------------
+Properties of the aquifer
+-------------------------
 
 A pumping test at a constant flow tells how the aquifer carries and stores
 water. Its :term:`transmissivity` says how easily the water comes, and its
@@ -61,8 +61,8 @@ A file can give the depth of the water instead of the drawdown. Add then the
 level before the test, ``static_level``. French names such as ``Temps`` and
 ``Rabattement`` are recognized.
 
-The borehole itself
--------------------
+Losses of the borehole
+----------------------
 
 A borehole with a blocked screen wastes a part of the drawdown. A
 :term:`step test`, with three flows or more, separates this loss from that of the
@@ -89,8 +89,8 @@ At 2 m3/h, 82 percent of the drawdown comes from the aquifer. At 8 m3/h only
 53 percent does, and the rest is lost in the borehole. Two smaller pumps in two
 boreholes would lower the water less than a large one here.
 
-How much for ten years
-----------------------
+Long-term yield
+---------------
 
 The flow of a test is not the flow that the borehole can keep.
 ``long_term_yield`` extends the drawdown to many years, without any rain, and
@@ -115,8 +115,8 @@ can fall by 7 m only, the borehole keeps less than that for ten years. WATex war
 when the answer is above the tested flow, because the losses in the borehole grow
 faster than the flow. Test at the flow that you want to use.
 
-Other methods
--------------
+Cooper-Jacob and recovery
+-------------------------
 
 ``PumpingTest(method="cooper_jacob")`` fits a straight line to the late points,
 as on semi-logarithmic paper. ``method="recovery"`` uses the levels after the
@@ -147,8 +147,8 @@ starts when the pump stops.
    meaning. If the drawdown grows faster at the end of the test, the aquifer has
    a limit: ``fit_log_`` says so, and the long-term yield takes it into account.
 
-How long must a test last?
---------------------------
+Duration of a test
+------------------
 
 A test costs fuel and a team, so ask what the last hours bring. Fit the first half hour, two hours and the twelve hours of the
 same test:
@@ -187,8 +187,8 @@ The long hours serve another purpose. They show what the ideal aquifer does not 
 A well of the village at 25 m would lose three metres in a month. This is the number to give to its owner before the pump is
 installed.
 
-A mistake that WATex cannot see
--------------------------------
+Control of the units
+--------------------
 
 The transmissivity is proportional to the flow. Write the flow in litres, and everything looks normal except one number:
 
@@ -204,7 +204,7 @@ The curve fits as well as before, and no note warns you. Know the usual values: 
 m²/s, and 0.4 is more than ten metres of clean gravel usually give. A wrong ``radius`` hides in the same way, in the storativity, which changes with its
 square.
 
-Three methods, three plots
+Plots of the three methods
 --------------------------
 
 :eq:`eq-theis`, :eq:`eq-cooper-jacob` and :eq:`eq-recovery` are the three models. ``plot`` draws each one on its own axes:
@@ -220,8 +220,8 @@ Three methods, three plots
 Compare the transmissivity of the pumping with that of the recovery whenever you have both. If they differ by more than a factor
 of two, the flow was not constant, or the aquifer is not simple.
 
-Which pump to install
----------------------
+Choice of the pump
+------------------
 
 The step test answers this with :eq:`eq-step-test`. ``predict`` gives the drawdown of any flow. Suppose that the water may fall
 by 12 m:
@@ -253,15 +253,15 @@ At 6 m³/h the water falls by less than 10 m, and at 8 m³/h it passes the limit
 metre must climb because of the drawdown: with five times the flow, it climbs about nine times higher. The step test lasts a few hours, and the level goes
 on falling after it. So use it to choose the pump, and ``long_term_yield`` to choose the flow.
 
-Compare the results with the law of the site
---------------------------------------------
+Specific capacity and transmissivity
+------------------------------------
 
 The specific capacity is quick, and the transmissivity is what you want. When several boreholes of a region have both, a line on
 logarithmic axes joins them, and gives the second from the first for the old boreholes that were never tested. WATex does not contain such
 a law, because it changes from one rock to another.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -292,8 +292,8 @@ All the options
      - none
      - Always with ``"recovery"``
 
-A script for your own test
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads a test, and a step test if you have one, and writes the results, the figures and a table of flows:
 ``python study_pumping.py test.csv --rate 6 --radius 25 --steps steps.csv``. Without a file, it uses the numbers of this page.
@@ -302,8 +302,8 @@ This script reads a test, and a step test if you have one, and writes the result
    :language: python
    :title: View the script: study_pumping.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

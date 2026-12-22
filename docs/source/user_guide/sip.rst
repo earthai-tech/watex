@@ -93,8 +93,8 @@ to 1 Hz only, both curves would be parts of a slope and their peaks would be
 unknown. Plan at least two decades of frequency, around the times that you
 expect. :ref:`guide-sip-frequencies` compares three choices on this line.
 
-Several files, one for each frequency
--------------------------------------
+Files of a survey
+-----------------
 
 Instruments often write one file for each frequency. Give a name with a star,
 or say which file has which frequency:
@@ -107,8 +107,8 @@ or say which file has which frequency:
 To measure all the frequencies at once, with the raw signals of an instrument, see
 :ref:`guide-ssip`.
 
-The same line at three frequencies
-----------------------------------
+Effect of the frequency
+-----------------------
 
 A single frequency gives a wrong idea of the two zones. ``frequency`` chooses the one to draw, and the table ``phases_``
 has a column for each of them:
@@ -135,8 +135,8 @@ has a column for each of them:
 At 0.05 Hz, somebody would drill or avoid the left zone. At 100 Hz, the right one. Both are polarized with the same strength, and only their time
 differs. This is why an IP survey at one frequency must never be compared with a survey at another one.
 
-Four numbers for each block
----------------------------
+Cole-Cole parameters
+--------------------
 
 WATex describes the spectrum of each block with the model of Cole and Cole, :eq:`eq-cole-cole`:
 
@@ -178,8 +178,8 @@ Compare with the ground that was simulated, 0.25 for the chargeability, 0.5 for 
 The chargeability and the exponent are the same in both zones, and the times differ by a factor of 40. The true times are inside
 their intervals. ``low`` and ``high`` are the shortest and the longest time that explain the phases of the block.
 
-A block against its model
--------------------------
+Spectrum of one block
+---------------------
 
 ``spectrum`` gives a table that :class:`~watex.petrophysics.ColeCole` can read. The fit of one block, with its intervals, is the number to
 write in a report:
@@ -211,8 +211,8 @@ border too weak. So the time is safer than the strength. For the same reason, th
 true 0.25. Use the median of the zone, as above, and take the resistivity from the section, which has one value for all
 the frequencies.
 
-Check the data
---------------
+Quality of the data
+-------------------
 
 The same views as for :ref:`IP <guide-ip>` exist here. Look at the measured and the calculated phases first:
 
@@ -240,8 +240,8 @@ Then compare the phase with the resistances. A ground that polarizes has a resis
 The two agree, so the phases come from the ground. On long lines they often do not:
 :ref:`guide-ssip-cables` shows the case.
 
-All the views
--------------
+Views of a line
+---------------
 
 .. list-table::
    :header-rows: 1
@@ -260,8 +260,8 @@ All the views
    * - ``"section"``, ``"measured_resistivity"``, ``"calculated_resistivity"``, ``"misfit"``, ``"coverage"``
      - The resistivity, as in :ref:`ERT <guide-ert>`
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -280,8 +280,8 @@ All the options
      - as in ERT
      - See :ref:`the options of ERT <guide-ert-settings>`
 
-A script for your own line
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads one file for each frequency, writes the views, the spectra at the places that you name, and a table:
 ``python study_sip.py 0.1=a.dat 1=b.dat 10=c.dat --at 35,7 --at 80,7``. Without files, it uses the line of this page.
@@ -290,8 +290,8 @@ This script reads one file for each frequency, writes the views, the spectra at 
    :language: python
    :title: View the script: study_sip.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

@@ -42,7 +42,7 @@ careful measurement.
    Sounding SE4 of Boundiali. The points are the measurements, the blue line is
    the model, and the orange line is the resistivity of the layers.
 
-What the data cannot tell
+Uncertainty of the layers
 -------------------------
 
 Look at the intervals before you use the numbers. The second layer is well
@@ -65,8 +65,8 @@ The misfit stays the same and the thicknesses are no longer known. Keep the
 smallest number of layers that fits the data. :ref:`guide-sounding-layers`
 explains why, and what a borehole nearby can add.
 
-Is the rock fractured?
-----------------------
+Ohmic area of the fractured rock
+--------------------------------
 
 Fresh rock is almost an insulator. Over a perfect insulator, the end of the
 curve would rise along the dashed line of the figure. Water in fractures makes
@@ -114,8 +114,8 @@ the distances that they share, and keeps the factors in ``segments_``.
    above 10 percent, or if two crossed soundings disagree, measure a
    :ref:`section <guide-ert>`.
 
-How a curve is made
--------------------
+From the layers to the curve
+----------------------------
 
 A sounding cannot be read like a borehole. To see why, calculate the curve of a ground that you
 choose, with :class:`~watex.forward.LayeredEarth`, and change one thing at a time:
@@ -161,8 +161,8 @@ where :math:`\rho_{a,i}` is the measurement at the distance :math:`i`, :math:`f_
 the option ``error``. The logarithm gives the same weight to 5 percent of 30 ohm.m and to 5 percent of 1000 ohm.m.
 ``misfit_`` is the same difference in percent. :ref:`theory-layers` gives :math:`f`.
 
-Look at the residuals
----------------------
+Control of the residuals
+------------------------
 
 One number can hide a problem at one end of the curve. ``predicted_`` holds the calculated values, so the
 difference is one line:
@@ -189,8 +189,8 @@ difference is one line:
 Residuals that jump from one side to the other are noise. A wave, as with two layers, says that the model lacks something: add a
 layer. One point alone, far from the others, is a bad measurement. Remove its row and fit again.
 
-Four soundings along one valley
--------------------------------
+Comparison of four soundings
+----------------------------
 
 One sounding is a point. Several of them show if a layer continues. The four soundings of Boundiali give:
 
@@ -224,8 +224,8 @@ The middle layer is the same everywhere: 34 to 38 ohm.m. Its thickness changes m
 how much of the change is real. SE1 is thicker than SE4, because their intervals do not touch. SE1, SE2 and SE3 share
 the values from 37 to 42 m, so the data cannot rank them. ``layers_`` holds all the intervals.
 
-The ohmic area, step by step
-----------------------------
+Calculation of the ohmic area
+-----------------------------
 
 The straight line of an insulating basement has a slope of 45 degrees on two logarithmic axes. On the linear axis of the
 default figure it is a curve. Draw both with ``xscale``:
@@ -261,8 +261,8 @@ SE1 has the largest ratio for each start, so the order of the best sounding is s
 quickly when the line starts deeper. Compare only ratios that were made with the same ``search_depth``, and write it
 in the report.
 
-A Wenner sounding
------------------
+Wenner sounding
+---------------
 
 In a Wenner array, the four electrodes are at equal distances and all of them move. Say so with ``array``, and give AB/2 as
 usual. Here the measurements are simulated, with an error of 3 percent:
@@ -283,8 +283,8 @@ Compare with the true ground: 80, 300 and 40 ohm.m, with 3 and 12 m. The first a
 middle one has 340 ohm.m and 10.3 m, two errors that cancel: its product :math:`\rho h` is right within 3 percent. The reason is in
 :ref:`guide-sounding-layers`.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -315,8 +315,8 @@ All the options
      - 100
      - WATex says that the solver did not finish
 
-A script for your own soundings
--------------------------------
+Complete script for your data
+-----------------------------
 
 This script reads all the soundings of a file, tries two to four layers, keeps the smallest number that explains the
 data, and writes a table and the figures: ``python study_ves.py my_soundings.csv``. Without a file, it uses Boundiali.
@@ -325,8 +325,8 @@ data, and writes a table and the figures: ``python study_ves.py my_soundings.csv
    :language: python
    :title: View the script: study_ves.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

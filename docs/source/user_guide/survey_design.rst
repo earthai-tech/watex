@@ -62,8 +62,8 @@ Change the depth and the width of the target until you lose it: this is the
 limit of your survey, and it is worth writing in the report. :ref:`guide-survey-limits` does
 it step by step.
 
-Five arrays on the same target
-------------------------------
+Comparison of the arrays
+------------------------
 
 :func:`~watex.make_survey` knows five arrays. Compare what they cost and what they see, on a quiet place and on a noisy one:
 
@@ -110,8 +110,8 @@ much larger. A fair comparison gives each array the error that your instrument w
 The pole arrays need an electrode far away, ten times the length of the largest distance between electrodes. In a village this is
 often the reason to refuse them.
 
-How far apart should the electrodes be?
----------------------------------------
+Electrode spacing
+-----------------
 
 The line always covers 155 to 160 m. Only the spacing changes:
 
@@ -130,8 +130,8 @@ With twice the electrodes, there are more than twice the measurements, but the d
 spacings. A spacing equal to the width of the target, 10 m here, is the largest that still finds it, and it draws it with two or three
 blocks. Half of the width of the target is a good rule.
 
-How long will it take?
-----------------------
+Duration of the measurements
+----------------------------
 
 An instrument needs a time for each current dipole, and measures several potentials during it. Count the current dipoles, not the
 measurements:
@@ -147,8 +147,8 @@ measurements:
 Each of these dipoles is used several times if the instrument has fewer channels than potentials. Write the list for the instrument
 with ``table.to_csv("sequence.csv")``, and change its columns to the format of your instrument.
 
-Other grounds
--------------
+Grounds of any shape
+--------------------
 
 ``box`` cuts rectangles, and any calculation on ``mesh.centers`` gives another shape. Here is a rock that goes down along the line, with a round
 cavity:
@@ -175,8 +175,8 @@ cavity:
 This is the most useful simulation of all, before a report: draw what you believe, simulate it with the errors of your line, and compare with the section that
 you measured. If they look alike, your drawing is possible. It does not show that it is the only one.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -207,8 +207,8 @@ All the options
      - none
      - A number, to repeat the same errors
 
-A script for your own target
-----------------------------
+Complete script for your data
+-----------------------------
 
 This script takes the size, the depth and the resistivity of a target, tries the arrays, and writes a table and the sections:
 ``python study_design.py --width 10 --top 3 --target 60 --rock 800``. Without options, it uses the zone of this page.
@@ -217,8 +217,8 @@ This script takes the size, the depth and the resistivity of a target, tries the
    :language: python
    :title: View the script: study_design.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

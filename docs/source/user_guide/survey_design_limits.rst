@@ -1,15 +1,15 @@
 .. _guide-survey-limits:
 
-Planning: find the limit of a survey
-====================================
+Planning: Detection limit of a target
+=====================================
 
 Every survey stops seeing somewhere. It is better to know this depth before the field than to
 explain a dry borehole after it. This page moves one target down, step by step, until the
 survey loses it. All the data are
 simulated, so the right answer is known.
 
-Move the target down
---------------------
+Effect of the depth
+-------------------
 
 The target is a zone of 60 ohm.m, 15 m wide, in a rock of 800 ohm.m. A function draws it
 under a depth ``top``, measures it, and returns the resistivity of the zone and that of the rock
@@ -59,8 +59,8 @@ resistivity of the rock". With it, Wenner sees the target only when it starts at
 array sees it down to 18 m. Its electrodes are the same, and only the order of the measurements
 changes.
 
-Put the noise of your place
----------------------------
+Effect of the noise
+-------------------
 
 The dipole-dipole array has the weakest voltages, so it suffers more from the noise. Repeat with an error
 of 10 percent:
@@ -86,8 +86,8 @@ The zone fades faster. With the rule of one half, the target is now lost
 before 13 m, and not after 18 m. At 18 m, the section still shows a weak zone, but nobody would drill
 for it.
 
-What to do with the answer
---------------------------
+Use of the result
+-----------------
 
 .. list-table::
    :header-rows: 1

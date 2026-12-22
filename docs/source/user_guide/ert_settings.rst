@@ -1,14 +1,14 @@
 .. _guide-ert-settings:
 
-ERT: test the settings of a section
-===================================
+ERT: Settings of the inversion
+==============================
 
 The options of :class:`~watex.ERT` do not change the data. They say which section to keep
 among all those that explain them. A structure that stays when you change them comes from
 the measurements. A structure that comes and goes is a choice of the program. This page
 turns that idea into a test.
 
-Four sections of one line
+Four settings on one line
 -------------------------
 
 The ground is again the fracture zone of :ref:`guide-ert`: 60 ohm.m from 70 to 85 m, in a
@@ -68,8 +68,8 @@ prefer.
 Look at the bottom too. With ``flatness=0.3`` the zone goes on below 20 m, and with
 ``flatness=3`` it fades. The data do not decide how deep it goes.
 
-Which one to keep
------------------
+Choice of the settings
+----------------------
 
 - ``style``: keep ``"smooth"`` for a ground that changes slowly, such as a weathered layer
   that becomes rock. Use ``"blocky"`` when the geology has sharp limits, such as a dike or
@@ -88,8 +88,8 @@ they agree. Give the same ``levels`` to both:
    >>> ax = sections["smooth"].plot(levels=levels, title="Smooth")
    >>> ax = sections["blocky"].plot(levels=levels, title="Blocky")
 
-The error of the measurements
------------------------------
+Error of the measurements
+-------------------------
 
 ``error`` has more effect than all the others, because it says when to stop. Tell WATex that
 the same line has an error of 10 percent:

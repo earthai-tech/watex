@@ -8,8 +8,8 @@ pays for the borehole needs to know. :mod:`watex.uncertainty` adds an interval t
 any model, by looking at its errors at boreholes that it did not see. This method
 is called :term:`conformal prediction`.
 
-An interval for a flow
-----------------------
+Interval of a flow
+------------------
 
 The model learns from Bagoue, without the two features that are doubtful for dry
 boreholes (:ref:`guide-learning` explains why). ``cv`` gives whole squares of
@@ -47,8 +47,8 @@ chance to pass 1 m3/h?
    >>> model.predict_chance(X[:3], 1).round(2)
    array([0.85, 0.28, 0.16])
 
-Is the promise kept?
---------------------
+Control of the coverage
+-----------------------
 
 :func:`~watex.uncertainty.check_coverage` hides areas one after the other and
 counts how often the interval held the real flow:
@@ -78,7 +78,7 @@ it for the low flows, which matter most in a village. ``size`` is the usual widt
 of the intervals: between two models with a good coverage, take the one with the
 narrower intervals.
 
-Several possible classes
+Sets of possible classes
 ------------------------
 
 For classes, :class:`~watex.uncertainty.ConformalClassifier` gives all those that
@@ -106,8 +106,8 @@ more than another model.
    The coverage is an average over sites like those that the model knows. It is
    not a promise for one borehole, and not for another geology.
 
-How the interval is made
-------------------------
+Calculation of the interval
+---------------------------
 
 The method has three steps, and :ref:`theory-validation` gives the reasons:
 
@@ -132,8 +132,8 @@ The method has three steps, and :ref:`theory-validation` gives the reasons:
    Left: forty boreholes in the order of their prediction, each hidden with its area. The interval is orange when it
    misses the real flow. Right: the errors grow with the prediction, and the interval with them.
 
-The same or a growing width
----------------------------
+Constant or growing width
+-------------------------
 
 ``scaled=False`` gives the same width everywhere. On average it keeps the promise as well:
 
@@ -161,8 +161,8 @@ But the average hides two opposite errors. For the low flows the interval is too
 it holds only seven out of ten. Keep the default for flows, and use ``scaled=False`` for a result whose errors do not grow, such as a
 depth.
 
-Another promise with the same model
------------------------------------
+Other coverage with the same model
+----------------------------------
 
 ``coverage`` can change after the fit, for one table:
 
@@ -177,15 +177,15 @@ Another promise with the same model
 
 Say the coverage each time that you write an interval. "Between 1.6 and 2.6" and "between 0.6 and 3.7" are the same borehole.
 
-New boreholes, without a new model
-----------------------------------
+Correction with new boreholes
+-----------------------------
 
 A few boreholes of a new season are not enough to train a model, but they can check the promise and correct it.
 ``model.calibrate(X_new, flow_new)`` keeps the model and takes the errors of the new sites only. Give it 30 sites or more: with ten errors, nobody knows
 which value nine out of ten do not pass. :ref:`guide-uncertainty-limits` uses it when the rock changes.
 
-Classes: a promise for each one
--------------------------------
+Coverage of each class
+----------------------
 
 A rare class is easily sacrificed: the average stays good. By default WATex keeps the promise in each class. Compare with
 ``by_class=False``:
@@ -217,8 +217,8 @@ The number of possible classes also says how much the survey is worth:
 For one borehole out of four, the profile is enough to name one class. For most of the others, two remain. They are the sites where a
 sounding is worth its price.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -243,8 +243,8 @@ All the options
      - none
      - The coordinates, with ``SpatialBlockKFold``
 
-A script for your own boreholes
--------------------------------
+Complete script for your data
+-----------------------------
 
 This script learns from a table of boreholes, checks the promise in new areas, and writes the interval and the chance of each new
 site: ``python study_uncertainty.py boreholes.csv sites.csv --minimum 1``. Without files, it uses Bagoue.
@@ -253,8 +253,8 @@ site: ``python study_uncertainty.py boreholes.csv sites.csv --minimum 1``. Witho
    :language: python
    :title: View the script: study_uncertainty.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

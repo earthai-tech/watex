@@ -45,8 +45,8 @@ For a rock with clay, these porosities would be too high, because the clay also
 carries current. :class:`~watex.petrophysics.WaxmanSmitsModel` takes it into
 account. It needs the :term:`cation exchange capacity <CEC>` of the samples.
 
-How much current goes along the grains
---------------------------------------
+Surface conductivity
+--------------------
 
 When you have one sample instead of many, change the water. The part of the
 current that goes along the grains stays the same when the water becomes more
@@ -67,8 +67,8 @@ With the water of 50 ohm.m, the ratio of the two resistivities is only 5.2, whil
 the true :term:`formation factor` is 12. Most of the current went along the
 grains. Archie's law on this one measurement would give a wrong porosity.
 
-The spectrum of a sample
-------------------------
+Spectrum of a sample
+--------------------
 
 :class:`~watex.petrophysics.ColeCole` fits one relaxation to a complex
 resistivity, measured in the laboratory or taken from a
@@ -157,8 +157,8 @@ powers of ten: the permeability is known within a factor of 1.6.
    A law that was fitted on sandstone says nothing about a weathered granite.
    Use samples of your area, and stay within the range that they cover.
 
-A rock with clay
-----------------
+Rock with clay
+--------------
 
 Seven samples of a clayey sandstone were measured with the same water. ``cation_exchange`` is large where there is clay:
 
@@ -203,8 +203,8 @@ porosity? Take rocks that all have 15 percent, with more and more clay, and read
 The clay looks like porosity. In a weathered basement this is the usual trap: the most conductive layer is the clay, and it gives no water.
 :ref:`guide-ip` helps to see it, because clay is also chargeable.
 
-Above the water table
----------------------
+Saturation above the water table
+--------------------------------
 
 When air fills a part of the pores, the current has less water to follow. :func:`~watex.petrophysics.archie` calculates the resistivity, and
 ``saturation`` goes back:
@@ -221,8 +221,8 @@ When air fills a part of the pores, the current has less water to follow. :func:
 A sand with a fifth of its pores filled has 25 times the resistivity of the same sand under the water. A resistive layer near the surface can be a very good aquifer
 that is simply dry.
 
-Two relaxations in one spectrum
--------------------------------
+Spectrum with two relaxations
+-----------------------------
 
 Some rocks hold two sizes of grains or pores. One Cole-Cole model then misses the spectrum, and says it with its misfit:
 
@@ -263,8 +263,8 @@ Begin with ``DebyeDecomposition``, which supposes nothing. If its distribution h
 choose the model with the most numbers because its misfit is a little lower: look at the intervals. When they are wide, the data do not
 know these numbers.
 
-Which class for which data?
----------------------------
+Choice of the model
+-------------------
 
 .. list-table::
    :header-rows: 1
@@ -295,8 +295,8 @@ Which class for which data?
      - ``SIPPermeabilityRegressor``
      - A law for your rock
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -324,7 +324,7 @@ All the options
      - chosen
      - Larger for a smoother distribution
 
-A script for your own samples
+Complete script for your data
 -----------------------------
 
 This script reads a table of samples and chooses between the two laws, and a spectrum if you have one:
@@ -334,8 +334,8 @@ This script reads a table of samples and chooses between the two laws, and a spe
    :language: python
    :title: View the script: study_rocks.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

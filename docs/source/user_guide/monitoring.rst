@@ -7,8 +7,8 @@ Water that enters the ground, a leak or salt that moves lowers the resistivity. 
 the same line again, with the electrodes at the same places, and the difference shows
 where. :class:`~watex.TimeLapse` takes the surveys in the order of time.
 
-The change, not two sections
-----------------------------
+Change between dates
+--------------------
 
 Two sections made separately never agree exactly, even over a ground that did not
 change: each one has its own errors. ``TimeLapse`` makes one section, for the first date.
@@ -45,8 +45,8 @@ With your own files, give their paths: ``{"March": "march.dat", "May": "may.dat"
    The change since March, in percent. ``plot(kind="section")`` draws the resistivity
    at each date instead.
 
-The history of a zone
----------------------
+History of a zone
+-----------------
 
 ``zone`` gives the mean of a zone at each date. ``clear`` is the part of the zone where
 the change is more than 5 percent, and more than twice what the errors can give:
@@ -71,8 +71,8 @@ A zone that did not change stays at 0:
    >>> bool(lapse.zone(x=(110, 130), depth=(6, 12))["change"].abs().max() < 1)
    True
 
-How far to trust it
--------------------
+Reliability of the changes
+--------------------------
 
 We simulated 12 grounds with errors of 3 percent that came back at each date, and others
 of 0.7 percent that did not:
@@ -89,8 +89,8 @@ of 0.7 percent that did not:
    surface, summer and winter can differ by more than the water does. Compare the same
    season, or measure the temperature of the ground.
 
-Why not two separate sections?
-------------------------------
+Comparison with separate sections
+---------------------------------
 
 Give each measurement an error of 3 percent that comes back at each date, as an electrode that is a little out of its place does. Then compare
 ``TimeLapse`` with three separate ERT sections:
@@ -127,8 +127,8 @@ changes of up to 11 percent, against 2 percent with ``TimeLapse``.
 
 The equation is :eq:`eq-time-lapse`: the unknown is the change, and not the section.
 
-Is a date good enough?
-----------------------
+Quality of each date
+--------------------
 
 ``quality_`` has one row for each date after the first:
 
@@ -143,7 +143,7 @@ Is a date good enough?
 large as its change says nothing. ``n_doubtful`` counts the measurements that do not fit the others: when it jumps at one date, an electrode was
 probably badly planted that day.
 
-The history on a graph
+Graph of several zones
 ----------------------
 
 ``zone`` gives numbers for each date, so several zones make one figure:
@@ -173,8 +173,8 @@ The history on a graph
 The upper zone changes first, and the deeper one follows. The zone at 14 to 20 m never got water. The -14 percent that it shows in July is only the blur of the
 method. So write the depth of a front with care: the order of the arrival is safer than the depth.
 
-How strongly to follow the data
--------------------------------
+Choice of the error
+-------------------
 
 ``change_error`` is the error of a difference between two dates, usually smaller than that of one survey. Look at what it does to the wet zone:
 
@@ -191,11 +191,11 @@ How strongly to follow the data
 
 To know the error of your line, measure it twice on the same day, and take the usual difference between the two.
 
-From resistivity to water
--------------------------
+Water content from the change
+-----------------------------
 
 A fall of 40 percent is a rise of the water content, of its salt or of its temperature. If the salt and the temperature did not
-change, Archie's law, :eq:`eq-archie`, gives the :term:`saturation`:
+change, Archie's law, :eq:`eq-archie`, gives the saturation:
 
 .. code-block:: pycon
 
@@ -207,8 +207,8 @@ change, Archie's law, :eq:`eq-archie`, gives the :term:`saturation`:
 The exponent 2 is the usual one for a clean rock. With clay, or with a water that became salty, this number is wrong. Take a sample of the
 water at each date.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -239,8 +239,8 @@ All the options
      - all
      - To draw one date
 
-A script for your own dates
----------------------------
+Complete script for your data
+-----------------------------
 
 This script reads one file for each date, writes the sections of the change and the history of the zones that you name:
 ``python study_timelapse.py March=march.dat May=may.dat --zone 60,80,6,12``. Without files, it uses the ground of this page.

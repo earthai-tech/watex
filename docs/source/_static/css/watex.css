@@ -304,36 +304,137 @@ dl.py > dt.sig {
 
 /* --- Numbered outline of the guide ----------------------------- */
 .wx-outline ul {
+  margin: 0;
   padding-left: 0;
   list-style: none;
 }
 
-.wx-outline li.toctree-l1 {
+.wx-outline li {
   margin: 0;
-  padding: 0.9rem 0;
-  border-top: 1px solid var(--wx-line);
 }
 
-.toctree-wrapper.wx-outline li.toctree-l1 > a {
+.toctree-wrapper.wx-outline li[class^="toctree-l"] > a {
+  display: inline-block;
   color: var(--wx-deep);
-  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+.toctree-wrapper.wx-outline li[class^="toctree-l"] > a:hover {
+  color: var(--wx-orange);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* A part of the guide, on its first page. */
+.wx-outline-root > ul > li.toctree-l1 {
+  margin-top: 1.4rem;
+  padding: 1rem 1.2rem 0.7rem;
+  border: 1px solid var(--wx-line);
+  border-left: 5px solid var(--wx-orange-fill);
+  border-radius: 12px;
+  background: var(--wx-surface);
+}
+
+.toctree-wrapper.wx-outline-root > ul > li.toctree-l1 > a {
+  margin-bottom: 0.4rem;
+  font-size: 1.45rem;
   font-weight: 700;
 }
 
-.wx-outline li.toctree-l1 > ul {
+/* A chapter: its title, and an arrow that opens its sections. */
+.wx-outline li.wx-chapter {
+  position: relative;
+  border-top: 1px solid var(--wx-line);
+}
+
+.toctree-wrapper.wx-outline li.wx-chapter[class^="toctree-l"] > a {
+  width: calc(100% - 2.6rem);
+  padding: 0.55rem 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.wx-outline li.wx-chapter > details > summary {
+  position: absolute;
+  top: 0.4rem;
+  right: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
-  margin: 0.35rem 0 0 1.6rem;
-}
-
-.toctree-wrapper.wx-outline li.toctree-l2 > a {
+  width: 2.1rem;
+  height: 2.1rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   color: var(--wx-muted);
-  font-size: 0.96rem;
+  cursor: pointer;
+  list-style: none;
 }
 
-.toctree-wrapper.wx-outline li.toctree-l2 > a:hover {
+.wx-outline li.wx-chapter > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wx-outline li.wx-chapter > details > summary:hover,
+.wx-outline li.wx-chapter > details > summary:focus-visible {
+  background: var(--wx-wash);
   color: var(--wx-orange);
+}
+
+.wx-outline li.wx-chapter > details > summary > i {
+  font-size: 0.8rem;
+  transition: transform 0.18s ease;
+}
+
+.wx-outline li.wx-chapter > details[open] > summary > i {
+  transform: rotate(180deg);
+}
+
+.wx-outline li.wx-chapter > details > ul {
+  columns: 2 17rem;
+  column-gap: 2rem;
+  padding: 0.1rem 0 0.9rem 1.2rem;
+}
+
+.wx-outline li.wx-chapter > details > ul > li {
+  break-inside: avoid;
+}
+
+.toctree-wrapper.wx-outline li.wx-chapter details li > a {
+  padding: 0.14rem 0;
+  color: var(--wx-muted);
+  font-size: 0.97rem;
+  font-weight: 400;
+}
+
+.wx-outline li.wx-chapter details li > ul {
+  padding-left: 1.2rem;
+}
+
+.toctree-wrapper.wx-outline li.wx-chapter details li li > a {
+  color: var(--wx-deep);
+}
+
+.wx-outline .section-number {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-outline li.wx-chapter > details > summary > i {
+    transition: none;
+  }
+}
+
+p.rubric.wx-rubric {
+  margin: 3rem 0 0.5rem;
+  color: var(--wx-deep);
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+p.rubric.wx-subrubric {
+  margin: 1.8rem 0 0.8rem;
+  color: var(--wx-deep);
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 /* --- Card of the right sidebar --------------------------------- */

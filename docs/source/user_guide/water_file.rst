@@ -1,14 +1,14 @@
 .. _guide-water-file:
 
-Water quality: read a laboratory file
-=====================================
+Water quality: Preparation of a laboratory file
+===============================================
 
 Most errors in water quality are not in the water. They are in the units. An arsenic in µg/L that is read
 in mg/L makes every sample a poison, and a nitrate written as nitrogen hides a real danger. This
 page takes a file with these two traps, and repairs it.
 
-Read the log first
-------------------
+Messages of the log
+-------------------
 
 Two boreholes were analyzed. The values are invented, and the file looks normal:
 
@@ -75,8 +75,8 @@ The balance is good now, and this is the proof that the conversion was right: wi
 balance. F2 passes the limits of nitrate and arsenic. F1 is above no limit, but its lead is still
 unknown.
 
-Which unit does the file have?
-------------------------------
+Unit of the file
+----------------
 
 .. list-table::
    :header-rows: 1

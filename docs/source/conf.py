@@ -32,6 +32,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_design",
     "code_dropdown",
+    "guide_outline",
     "method_table",
 ]
 exclude_patterns = ["images/README.md"]

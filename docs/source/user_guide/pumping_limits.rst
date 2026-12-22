@@ -1,15 +1,15 @@
 .. _guide-pumping-limits:
 
-Pumping: when the aquifer has a limit
-=====================================
+Pumping: Aquifer with a limit
+=============================
 
 A test of two hours looks at the aquifer near the borehole. A dry rock wall at 150 m is not seen
 yet, and it will lower the water for the next ten years. This page shows how a limit appears in a
 test, and how long to pump to see it. All the data are
 simulated, so the right answer is known.
 
-A wall and a river
-------------------
+Effect of a wall and of a river
+-------------------------------
 
 The aquifer has a transmissivity of 4e-4 m²/s and is pumped at 6 m³/h. The water is measured in
 a borehole 25 m away. A wall acts like a second pump behind it, which makes the water fall more. A river acts like a
@@ -73,8 +73,8 @@ Look at the transmissivity of the long tests too. It is wrong, because the model
 and bends to follow the late points. When a note speaks of the end of the test, take the
 transmissivity from the first part, as here with four hours, and keep the end for the yield.
 
-Why it matters for ten years
-----------------------------
+Effect on the long-term yield
+-----------------------------
 
 The yield uses the pumped borehole itself. Take a wall at 150 m again, and 10 m of water that can be used:
 
@@ -105,8 +105,8 @@ almost right, because WATex continues the trend of its last points.
    Pump for two or three days when a village depends on the borehole, and keep a margin under the
    calculated yield. ``long_term_yield`` cannot know a limit that the test has not reached.
 
-How far does a test see?
-------------------------
+Distance seen by a test
+-----------------------
 
 The effect of the pump travels with the square root of time. A useful order of size is
 

@@ -1,15 +1,15 @@
 .. _guide-petrophysics-section:
 
-Rock physics: from a section to the porosity
-============================================
+Rock physics: Porosity from a section
+=====================================
 
 The laws of :ref:`guide-petrophysics` were fitted on samples. This page applies them to an ERT
 section, and shows the two mistakes that change the answer most: to forget the clay, and to guess the
 water. All the data are
 simulated, so the right answer is known.
 
-A section with a known answer
------------------------------
+Section with a known answer
+---------------------------
 
 The rock has a porosity of 8 percent. A weathered zone between 60 and 100 m has 25 percent. The water has
 40 ohm.m, and the grains add a :term:`surface conductivity` of 0.002 S/m
@@ -42,8 +42,8 @@ sample with four waters gives the current of the grains:
    >>> round(law.cementation_, 2), round(grains.surface_conductivity_, 4)
    (1.9, 0.002)
 
-Take away the current of the grains
------------------------------------
+Correction of the surface conductivity
+--------------------------------------
 
 Archie's law wants the resistivity that the rock would have without clay. Conductivities add, so take away
 the one of the grains first:
@@ -79,8 +79,8 @@ difference of two numbers that are nearly equal, and a small error of the sectio
 The median of a zone is safer than one block. A block that conducts less than the grains alone would has
 no answer, and stays empty.
 
-Do not guess the water
-----------------------
+Effect of the water resistivity
+-------------------------------
 
 The resistivity of the water comes next. Measure it in a well of the area, with a conductivity
 meter: 250 µS/cm is 40 ohm.m. See what an error of 25 percent does to the zone:

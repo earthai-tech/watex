@@ -1,14 +1,14 @@
 .. _guide-ert-field:
 
-ERT: from a field file to a clean section
-=========================================
+ERT: Preparation of a field file
+================================
 
 A section is as good as its measurements. Three problems of the field make structures
 that do not exist: columns that are read wrongly, a hill that is forgotten, and an
 electrode with a bad contact. This page takes them one after the other.
 
-Read the file
--------------
+File formats
+------------
 
 :func:`~watex.read_ert` accepts these files, and ``ERT().fit`` calls it for you:
 
@@ -56,8 +56,8 @@ Give the resistance when you have it. The apparent resistivity of the instrument
 calculated with a :term:`geometric factor` for the distances that somebody typed, and
 WATex cannot see if they were wrong.
 
-Do not forget the hill
-----------------------
+Effect of the topography
+------------------------
 
 A hill changes the way of the current. If the calculation supposes a flat ground, this
 effect becomes a false structure. Compare the rock under the slopes and
@@ -92,8 +92,8 @@ drill into the lower one. The misfit says nothing: 3 percent in both cases. The 
 ``elevation``, measured at the electrodes. Take them when the slope is more than about 10
 degrees, or when the ground has a clear top or a valley.
 
-Find a bad electrode
---------------------
+Detection of a bad electrode
+----------------------------
 
 Now take a flat line, the fracture zone of :ref:`guide-ert`, and spoil one electrode: at
 60 m, a dry contact multiplies the resistances by 1.5 to 4.

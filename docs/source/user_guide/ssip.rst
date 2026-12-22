@@ -18,8 +18,8 @@ With the ``.SRS`` files of a line, all of it is one call:
 
 This page follows each step on a simulated line, so that you can compare the result with the truth.
 
-One signal, many frequencies
-----------------------------
+Pseudorandom signal
+-------------------
 
 The current changes its direction in an order that looks random, but that repeats itself:
 
@@ -46,8 +46,8 @@ The energy is the same at each frequency, so one injection of a minute measures 
 good frequency and a few weak ones. The price is that the energy of each frequency is smaller, so the signal must be repeated: the
 repeats also tell the error of each value.
 
-From the recordings to the section
-----------------------------------
+Processing steps
+----------------
 
 .. list-table::
    :header-rows: 1
@@ -75,8 +75,8 @@ From the recordings to the section
      - Finds the sections, as SIP does
      - ``ssip.section_`` and ``ssip.plot()``
 
-A line with a known answer
---------------------------
+Example with a known answer
+---------------------------
 
 The ground has 200 ohm.m, and a polarized zone from 260 to 340 m, between 20 and 70 m deep. The cables add a phase that grows
 with the frequency and with the square of the distance, as on a real line. The function builds the recordings: one
@@ -126,8 +126,8 @@ The resistivity is uniform, as it should be, and the zone exists only in the pol
 nothing. The place along the line is right. The top is not: the color goes up to the surface, although the zone starts at 20 m, because the
 electrodes are 20 m apart and the section is smooth.
 
-The table before the inversion
-------------------------------
+Table of the processed data
+---------------------------
 
 Look at the values before the sections. ``processor_`` keeps one row for each measurement:
 
@@ -148,8 +148,8 @@ The resistance falls by ten between the short and the long distances, and the er
 grows much faster: beyond 200 m, one hertz of it is ten times the phase of the ground. A long line without this correction measures
 its cables.
 
-One measurement, near and far
------------------------------
+Short and long measurements
+---------------------------
 
 ``plot_signal`` draws one row of the table at every frequency. Always look at a short and at a long one:
 
@@ -169,8 +169,8 @@ One measurement, near and far
 On the left, the two lines stay inside the error bars: most of the phase is the ground. On the right it goes down in a straight line with the frequency: this is the
 cables. When the long measurements of your line look like the left figure, the cables were well laid. Look at the scales: 6 mrad on the left, 50 on the right.
 
-How many groups of frequencies?
--------------------------------
+Number of frequency bands
+-------------------------
 
 .. code-block:: pycon
 
@@ -187,8 +187,8 @@ The phase of the zone hardly changes, so the default of 4 is enough. More groups
 instruments, from 0.06 to 1 Hz here, is about one decade, and ``known`` stays at 0. Use the phase, and leave the numbers of Cole and
 Cole to a :ref:`SIP survey <guide-sip-frequencies>` with a wider band.
 
-Another instrument
-------------------
+Data of another instrument
+--------------------------
 
 If your instrument writes the current and the voltage against time, :func:`watex.processing.shot_from_signals` makes the spectra. Give
 the sampling rate, the first frequency of the signal, and the places of the electrodes:
@@ -213,8 +213,8 @@ the sampling rate, the first frequency of the signal, and the places of the elec
 
 Put the shots of the line in a ``SpreadSpectrumSurvey``, as above, and give it to ``fit``.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -246,8 +246,8 @@ of the line away, give its position.
    and no correction is perfect. Measure some points twice, and trust the short
    distances first.
 
-A script for your own line
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads the ``.SRS`` files of a folder, fits the line with and without the correction, draws the views, and writes the table of the
 measurements: ``python study_ssip.py line1 --topography hills.csv``.
@@ -256,8 +256,8 @@ measurements: ``python study_ssip.py line1 --topography hills.csv``.
    :language: python
    :title: View the script: study_ssip.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

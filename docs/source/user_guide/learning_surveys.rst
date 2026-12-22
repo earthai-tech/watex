@@ -1,14 +1,14 @@
 .. _guide-learning-surveys:
 
-Learning: which survey teaches the most?
-========================================
+Learning: Value of each survey
+==============================
 
 A profile, a sounding and a geological map do not cost the same. When the boreholes are known, a model
 can tell what each of them adds, and how many boreholes are needed before it learns anything. This page asks these two
 questions to the data of Bagoue.
 
-What each survey adds
----------------------
+Gain of each survey
+-------------------
 
 Use the productive boreholes, for the reason given in :ref:`guide-learning`. Train the same model with the features of each
 survey, and test it in areas that it did not see:
@@ -58,8 +58,8 @@ This does not say that soundings are useless. It says that they add little to *t
 flow in Bagoue. A sounding also gives the depth of the rock, which the borehole needs and
 the flow does not show.
 
-How many boreholes?
--------------------
+Number of boreholes to train
+----------------------------
 
 Take a part of the boreholes at random, three times for each size:
 

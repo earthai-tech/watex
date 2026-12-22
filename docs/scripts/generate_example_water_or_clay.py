@@ -1,4 +1,4 @@
-"""Draw the figure of the example "Is it water or clay?"."""
+"""Draw the figure of the example "Water or clay under a hill"."""
 
 from pathlib import Path
 

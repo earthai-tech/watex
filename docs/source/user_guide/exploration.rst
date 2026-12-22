@@ -5,7 +5,7 @@ Ranking of drilling sites
 
 A campaign often ends with this question: 20 villages were surveyed, there is
 money for five boreholes, where do we go first?
-:class:`~watex.GroundwaterExploration` joins the last two chapters in one object.
+:class:`~watex.GroundwaterExploration` joins the prediction and its uncertainty in one object.
 It learns from known boreholes, tests itself in areas that it did not see, and
 puts the new sites in order.
 
@@ -71,8 +71,8 @@ These are the numbers of boreholes above 1 m3/h among the first 15 sites and
 among the last 15. The column ``caution`` names the features that are outside
 those of the known boreholes. Such a site is a guess, whatever its rank.
 
-From files
-----------
+Study from field files
+----------------------
 
 In a real study, the surveys and the boreholes are in files. They are joined by
 the name of the site:
@@ -99,8 +99,8 @@ more are better.
    cannot predict one. Keep the records of your dry boreholes: they teach as much
    as the others.
 
-Is the model good enough?
--------------------------
+Quality of the model
+--------------------
 
 ``validation_`` has the three lines of :ref:`the chapter on learning <guide-learning>`, and ``plot`` without sites draws each known
 borehole against the prediction that was made without it:
@@ -125,8 +125,8 @@ borehole against the prediction that was made without it:
 If ``new areas`` is near the simple guess, stop here. No ranking is better than an honest answer: "the surveys do not tell yet". The
 usual reasons are too few boreholes, several geologies in one table, or features measured in different ways.
 
-Can the chance be believed?
----------------------------
+Reliability of the chance
+-------------------------
 
 A chance of 80 percent must be right four times out of five. The 50 hidden boreholes can check it. Put them in three groups of chance,
 and count the good ones:
@@ -148,8 +148,8 @@ and count the good ones:
 The high chances are right. The others are within what a dozen sites can show: with 11 or 12 boreholes, one more or one less changes the
 result by 8 points.
 
-Put the ranking on a map
-------------------------
+Map of the ranking
+------------------
 
 The table keeps the coordinates, so the first sites can be seen among the others:
 
@@ -168,8 +168,8 @@ The table keeps the coordinates, so the first sites can be seen among the others
 Two good sites beside each other often test the same fracture. If the first borehole fails, the second probably fails too. Choose the
 first five boreholes in different places, even if you go a little lower in the ranking.
 
-A site that looks like no other
--------------------------------
+Sites outside the known range
+-----------------------------
 
 A profile gave an anomaly of 700 m, wider than all the known ones:
 
@@ -184,8 +184,8 @@ A profile gave an anomaly of 700 m, wider than all the known ones:
 The chance is excellent, and it means nothing. ``caution`` says why. Go back to the profile first: such a width can be an error in the
 positions, or a large zone of clay.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -216,8 +216,8 @@ All the options
      - 20
      - To draw more or fewer sites
 
-A script for your own campaign
-------------------------------
+Complete script for your data
+-----------------------------
 
 This script learns from the known boreholes, refuses to rank when the model is no better than a guess, and writes the ranking and its
 figures: ``python study_exploration.py boreholes.csv sites.csv --minimum 1``. Without files, it uses Bagoue.
@@ -226,8 +226,8 @@ figures: ``python study_exploration.py boreholes.csv sites.csv --minimum 1``. Wi
    :language: python
    :title: View the script: study_exploration.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

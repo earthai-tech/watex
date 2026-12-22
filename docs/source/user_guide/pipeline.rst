@@ -8,8 +8,8 @@ be joined, a column has the wrong unit. The corrections are often made by hand i
 a spreadsheet, and nobody remembers them a year later. A pipeline writes them
 down, applies them in the same way to every line, and ends with the method.
 
-One survey
-----------
+Pipeline of one survey
+----------------------
 
 :class:`~watex.SurveyPipeline` takes a list of steps. A step is a function that
 receives the data and returns it. The last one is the method, by its name or as
@@ -52,8 +52,8 @@ With a path instead of ``line``, the file is read as the method reads it, so you
 function always gets the names of WATex, ``station`` and ``resistivity``, whatever
 the names in the file.
 
-Many sites
-----------
+Features of many sites
+----------------------
 
 :class:`~watex.SurveyFeatures` measures the surveys of many sites and returns a
 table, one row for each site. The columns ``erp`` and ``ves`` hold the surveys,
@@ -116,8 +116,8 @@ before it is measured:
 The names that you can use are those of :func:`~watex.show_plugins`. The next
 chapter adds your own.
 
-Each step on a figure
----------------------
+Effect of each step
+-------------------
 
 Two corrections in a row, with a name for each. The first cuts the values above a limit, and the second replaces a value by the mean of its neighbours when
 it is more than twice this mean:
@@ -154,8 +154,8 @@ name of each step, so a reader of your report knows what was done:
    >>> both.fit_log_
    ["Step 'spikes' was applied.", "Step 'limit' was applied."]
 
-Compare before and after
-------------------------
+Control of the corrections
+--------------------------
 
 A correction must repair the bad lines and leave the good ones as they are. Check it on all the lines at once:
 
@@ -188,8 +188,8 @@ Take away this step, and look again:
 
 Now only the bad line changes, and it gets back the magnitude of the line without the bad value. This is the pipeline to keep.
 
-Two columns with the same method
---------------------------------
+Several columns with one method
+-------------------------------
 
 Sometimes two profiles cross at a site. Name the columns as you like, give the method of each, and ask for a prefix:
 
@@ -203,8 +203,8 @@ Sometimes two profiles cross at a site. Name the columns as you like, give the m
        north_power  east_power
    S1         50.0        40.0
 
-Measure once, compare many models
----------------------------------
+Reuse of the measured features
+------------------------------
 
 An inversion takes longer than a model, and a cross-validation repeats it for each part. ``measure`` does it once, and its result goes to all the
 models:
@@ -218,8 +218,8 @@ models:
    S1   40.0         0.07
    S2   40.0         0.29
 
-Save the pipeline with the study
---------------------------------
+Saving a pipeline
+-----------------
 
 A pipeline that is saved with its data can be opened by somebody else next year. The steps must be functions in a file, not
 typed in a session:
@@ -230,8 +230,8 @@ typed in a session:
    >>> joblib.dump(both, "line3.joblib")  # doctest: +SKIP
    >>> both = joblib.load("line3.joblib")  # doctest: +SKIP
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -259,8 +259,8 @@ All the options
      - 1
      - -1 to use all the processors
 
-A script for your own campaign
-------------------------------
+Complete script for your data
+-----------------------------
 
 This script reads a folder whose files are named ``site_method.csv``, removes the spikes of the profiles, and writes the table before and after:
 ``python study_campaign.py my_folder``. Without a folder, it writes and reads three sites of Gbalo.
@@ -269,8 +269,8 @@ This script reads a folder whose files are named ``site_method.csv``, removes th
    :language: python
    :title: View the script: study_campaign.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

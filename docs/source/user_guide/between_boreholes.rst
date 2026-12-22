@@ -8,8 +8,8 @@ electrical section shows all the ground, but not its :term:`hydraulic conductivi
 :class:`~watex.HydraulicSection` joins them: the section gives the shapes, and the pumping
 tests give the values.
 
-What you need
--------------
+Data to collect
+---------------
 
 - An :ref:`ERT <guide-ert>` or :ref:`IP <guide-ip>` section that passes by the boreholes.
 - Two boreholes or more on the line, better three. Pump at one depth, and measure the
@@ -42,8 +42,8 @@ them. The sand between 3 and 9 m is cut by clay after 30 m:
    >>> len(tests)
    75
 
-Join them
----------
+Join the section and the tests
+------------------------------
 
 .. code-block:: pycon
 
@@ -64,8 +64,8 @@ The sand and its end are at their place. In the middle of the sand, the values a
 twice the true one. ``section_`` has the value of each block, and ``law`` is what the
 electrical section alone gives.
 
-The law of your site
---------------------
+Law of the site
+---------------
 
 The method supposes that the hydraulic conductivity is a power of the electrical property.
 It does not take the exponent from a book, because no published law holds everywhere. The
@@ -83,8 +83,8 @@ Read ``fit_log_`` after each fit. It says when:
 The best protection is an electrical section that goes well below the deepest tested
 interval.
 
-Salt water
-----------
+Effect of salt water
+--------------------
 
 Salt water lowers the resistivity and changes nothing in the flow. With an
 :class:`~watex.IP` section, the :term:`normalized chargeability` is the guide instead,
@@ -119,8 +119,8 @@ With salt water, an ERT guide is no better than none, and an IP guide still help
    factor of 7. The tested intervals must be short: a borehole that is open over its whole
    depth gives one mean value, which :class:`~watex.PumpingTest` interprets.
 
-The file of the tests
----------------------
+File of the tests
+-----------------
 
 One row is one pump place and one observed place. The first rows of the example:
 
@@ -135,7 +135,7 @@ One row is one pump place and one observed place. The first rows of the example:
 The drawdowns are small, 10 cm for 1 m³/h, so the levels need a pressure sensor and not a tape. Fifteen intervals in three boreholes give
 75 pairs, because only pairs in two different boreholes are used.
 
-The equation behind it
+Equation of the method
 ----------------------
 
 :eq:`eq-hydraulic-law` joins the two properties: a law for the whole line, and a change in each block that moves only as far as the
@@ -159,8 +159,8 @@ The true values are 3e-4, 5e-5 and 1e-5 m/s. The order is right, and the numbers
 is at its limit here, and the note asks for the drill cuttings. Do as it says: the cuttings of one borehole are enough to know
 which layer is the permeable one.
 
-Check the drawdowns
--------------------
+Quality of the result
+---------------------
 
 ``data_`` has the measured drawdown and that of the section, side by side:
 
@@ -182,8 +182,8 @@ The error that was added is 5 percent, and the section explains the rest. If a p
 on the left, check its packers first. The profiles show the limit of the method: the layers are at their depth, but their borders are smooth and the
 best layer is too strong.
 
-Is the third borehole worth its price?
---------------------------------------
+Number of boreholes
+-------------------
 
 Take the middle one away and fit again:
 
@@ -199,8 +199,8 @@ Take the middle one away and fit again:
 The misfit is as good, but now WATex cannot tell if the sand is the permeable layer or the clay. A small misfit does not
 show that a section is right. The third borehole, or the cuttings of the first two, decide it.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -225,8 +225,8 @@ All the options
      - 0
      - Always, when you know the depth of the water
 
-A script for your own line
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads the electrical line and the tests, and writes the section and its checks:
 ``python study_hydraulic_section.py line.dat tests.csv --water-table 2``. Without files, it uses the ground of this page.

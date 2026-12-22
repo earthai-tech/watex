@@ -1,7 +1,7 @@
 .. _example-map:
 
-Where are the best sites of the region?
-=======================================
+Map of the best sites of a region
+=================================
 
 A programme has surveyed fifty new sites in the Bagoue region, and must choose where the
 drilling machine goes first. A ranking gives the order. A map says more: whether the

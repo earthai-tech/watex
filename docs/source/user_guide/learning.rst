@@ -31,8 +31,8 @@ sounding, the geology and the flow (m3/h):
    Research*, `doi:10.1029/2021WR031623
    <https://doi.org/10.1029/2021WR031623>`__.
 
-Look at the data first
-----------------------
+Check of the training data
+--------------------------
 
 The first question to ask is dry or not. The model answers with a warning:
 
@@ -78,8 +78,8 @@ after drilling. ``features=[...]`` replaces this choice. ``"random_forest"``,
 ``"svm"``, ``"logistic"`` or any model of scikit-learn can take the place of the
 default one, and :class:`~watex.GroundwaterRegressor` predicts the flow itself.
 
-The score in a new area
------------------------
+Score in a new area
+-------------------
 
 A model that is tested on boreholes beside those that it knows gets a score that
 is too good: neighbours look alike. :func:`~watex.validate_spatially` compares
@@ -111,8 +111,8 @@ neighbours. Had it fallen, only the last line would tell what to expect.
    strong. It should be checked in another region. A model of Bagoue also knows
    only the rocks of Bagoue: elsewhere, train it again with local boreholes.
 
-From field files to the table
------------------------------
+Table of features from field files
+----------------------------------
 
 Your own table starts from surveys. :func:`~watex.collect_features` joins the
 fitted surveys of each site, with one row for each:
@@ -134,8 +134,8 @@ For many sites, :ref:`guide-pipeline` does it in one step. If you compare
 boreholes by their :ref:`performance <guide-pumping>`, the target can be the
 specific capacity instead of the flow.
 
-Which classes are confused?
----------------------------
+Confusion between classes
+-------------------------
 
 One score hides the kind of errors. Predict each borehole while its square of 10 km is hidden, and count:
 
@@ -166,14 +166,14 @@ One score hides the kind of errors. Predict each borehole while its square of 10
 The errors fall in the class beside the right one. The model never takes a poor borehole for one above 3 m3/h, and this is what matters
 to somebody who pays for it. A third of the best boreholes are announced as average.
 
-Choose the model
-----------------
+Choice of the model
+-------------------
 
 .. code-block:: pycon
 
    >>> for name in ("random_forest", "svm", "logistic"):
    ...     table = wx.validate_spatially(
-   ...         wx.GroundwaterClassifier(name),
+   ...         wx.GroundwaterClassifier(name, random_state=0),
    ...         X,
    ...         y,
    ...         places=places,
@@ -181,15 +181,15 @@ Choose the model
    ...     )
    ...     score, spread = table.loc["new areas"]
    ...     print(f"{name:14} {score:.2f} +/- {spread:.2f}")
-   random_forest  0.77 +/- 0.05
+   random_forest  0.76 +/- 0.05
    svm            0.77 +/- 0.02
    logistic       0.78 +/- 0.04
 
 The three are within their spread, so this table does not choose between them. Take the simplest, ``"logistic"``, unless
 another one is clearly better on your data. Time spent on better soundings usually brings more than time spent on models.
 
-What does each feature bring?
------------------------------
+Importance of the features
+--------------------------
 
 Leave one out, and look at how much the score falls. ``sfi`` stays out of this comparison, because it is doubtful in this table:
 
@@ -225,8 +225,8 @@ Leave one out, and look at how much the score falls. ``sfi`` stays out of this c
 ``power`` and ``magnitude`` carry most of the answer. The others change the score by a few points, which is the size of the spread.
 They are cheap to keep, because the profile gives them, but do not explain a borehole with them.
 
-Predict the flow itself
------------------------
+Prediction of the flow value
+----------------------------
 
 A class loses information: 1.1 and 2.9 m3/h are the same for it. :class:`~watex.GroundwaterRegressor` gives a number, with the
 :term:`R2` as its score:
@@ -248,15 +248,15 @@ A class loses information: 1.1 and 2.9 m3/h are the same for it. :class:`~watex.
 This is high for a flow in fractured rock, and comes from the strong link of the figure above. Expect less in your region, and
 :ref:`add an interval <guide-uncertainty>` to each number.
 
-How large should the squares be?
---------------------------------
+Size of the test areas
+----------------------
 
 ``block_size`` is the distance at which you want to predict. For a village 10 km away from the known boreholes, use 10 km. With
 squares smaller than the distance between neighbours, the test becomes the random one again. When the squares are so large that only
 five of them have boreholes, each score depends on one area: look at ``spread``.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -287,8 +287,8 @@ All the options
      - by the target
      - Any score of scikit-learn
 
-A script for your own boreholes
--------------------------------
+Complete script for your data
+-----------------------------
 
 This script reads a table of boreholes, compares the models in new areas, and writes the scores, the table of the classes and the
 value of each feature: ``python study_learning.py boreholes.csv --flow flow --block 10000``. Without a file, it uses Bagoue.
@@ -297,8 +297,8 @@ value of each feature: ``python study_learning.py boreholes.csv --flow flow --bl
    :language: python
    :title: View the script: study_learning.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

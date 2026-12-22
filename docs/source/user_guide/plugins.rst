@@ -1,7 +1,7 @@
 .. _guide-plugins:
 
-Plug-ins: add your own method
-=============================
+Plug-ins
+========
 
 Your laboratory has a method that WATex does not have, or a correction that every
 line needs. A :term:`plug-in` gives it a name. It then works like the methods of
@@ -14,8 +14,8 @@ WATex itself does not change.
    >>> wx.show_plugins().index.tolist()
    ['erp', 'ves', 'ert', 'ip', 'sip', 'ssip', 'sp', 'sp_section', 'pumping', 'step_test', 'hydraulic_section', 'water']
 
-A step
-------
+Step of a pipeline
+------------------
 
 For one session, :func:`~watex.register_plugin` is enough. This step replaces each
 value by the median of three neighbours, which removes single peaks:
@@ -36,8 +36,8 @@ The filter moved the station by 10 m, from 360 to 350 m, and took away 40 percen
 the magnitude. A filter is never neutral: compare with and
 without it.
 
-A method
---------
+New method
+----------
 
 A method is a class made from :class:`watex.base.BaseSurveyModel`. It names its
 kind, lists its results, and has a ``fit``. This one measures how much a profile
@@ -78,8 +78,8 @@ because the test also saves it:
 
    >>> wx.check_plugin(Roughness, line)  # doctest: +SKIP
 
-A name for everybody
---------------------
+Distribution in a package
+-------------------------
 
 To share a plug-in, put it in a package and declare it in its ``pyproject.toml``:
 
@@ -102,8 +102,8 @@ The names of WATex always win. If a later version takes the name of your plug-in
 the column ``problem`` of ``show_plugins()`` says so.
 
 
-Your method in the table of features
-------------------------------------
+Method in the table of features
+-------------------------------
 
 After a name is given, the method works wherever ``"erp"`` does. ``_results`` becomes the columns:
 
@@ -133,8 +133,8 @@ After a name is given, the method works wherever ``"erp"`` does. ``_results`` be
 A ranking or a model can now use ``roughness`` beside the features of WATex. Test it as any other feature: leave it out, and see if the
 score in new areas falls (:ref:`guide-learning`).
 
-A step with an option
----------------------
+Step with options
+-----------------
 
 A function has no option that ``set_params`` can change. A class with ``transform`` has:
 
@@ -162,8 +162,8 @@ A function has no option that ``set_params`` can change. A class with ``transfor
    1500 1000.0
    3000 1130.0
 
-What the check finds
---------------------
+Check of a plug-in
+------------------
 
 :func:`~watex.check_plugin` lists all the mistakes at once. This step changes the data of the user, and has no
 documentation:
@@ -181,8 +181,8 @@ documentation:
    - It has no docstring.
    - It changes the data of the user.
 
-The parts of a method
----------------------
+Parts of a method
+-----------------
 
 .. list-table::
    :header-rows: 1
@@ -210,8 +210,8 @@ The parts of a method
      - no
      - Draws on ``ax`` and returns it
 
-A package to copy
------------------
+Complete script for a package
+-----------------------------
 
 This file holds the method and the step of this page, with a test. Copy it in a folder ``my_package``, beside the ``pyproject.toml`` above, and
 replace the calculation by yours. ``python study_plugin.py`` runs the test.

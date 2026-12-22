@@ -1,15 +1,15 @@
 .. _guide-ip-field:
 
-IP: check the polarization data
-===============================
+IP: Preparation of the field data
+=================================
 
 The voltage of the polarization is about a hundred times smaller than the voltage of the
 resistivity. The same line can therefore give a good resistivity and a poor
 chargeability. This page checks the column, its unit and its noise before the section is
 used.
 
-Name the column and its unit
-----------------------------
+Column and unit of the polarization
+-----------------------------------
 
 A file needs one column more than for :ref:`ERT <guide-ert-field>`. Instruments write it in
 several units:
@@ -77,8 +77,8 @@ A wrong sign is the other common mistake. WATex stops when most values have it:
        ...
    watex.exceptions.SurveyError: Most chargeability values have the wrong sign for a polarized ground. Check the sign in the file.
 
-Look at the weak voltages
--------------------------
+Weak voltages
+-------------
 
 For the same current, a small resistance is a small voltage. Count the doubtful values in
 four groups of the same size, from the weakest to the strongest voltage:
@@ -114,8 +114,8 @@ and keeps what the good ones say. Remove a value only when you know what is wron
 In the field, a stronger current or a longer stacking repairs the bottom of the section
 better than any setting.
 
-How much error to accept
-------------------------
+Choice of the error
+-------------------
 
 ``ip_error`` is the usual error, in mV/V or mrad. By default it is a tenth of the middle value
 of the line. Compare it with a value that is too large:

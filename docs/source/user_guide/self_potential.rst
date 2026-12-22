@@ -9,8 +9,8 @@ drags electric charges with it, and two electrodes and a voltmeter measure the
 result. It is the only method of this guide that reacts to the movement of the
 water, and not only to its presence.
 
-One source and its depth
-------------------------
+Position and depth of a source
+------------------------------
 
 :class:`~watex.SelfPotential` describes the profile with a few simple bodies. The
 example is a sphere at 90 m and 15 m deep, with a slow drift of the electrodes
@@ -62,8 +62,8 @@ A profile cannot choose between the first two. What you know of the place can: a
 horizontal cylinder is a flow along a channel or a fracture that the line
 crosses. In this case, set ``shape="horizontal cylinder"``.
 
-Where the water leaves and arrives
-----------------------------------
+Section of the water flow
+-------------------------
 
 A leak and a spring are not spheres. :class:`~watex.SPSection` looks for the
 places of a section where a current starts, which is where the flow begins, stops
@@ -147,8 +147,8 @@ noise. Before you believe such a source, measure this station and its neighbours
    0   90.1   14.8               sphere
    1  209.8   19.4  horizontal cylinder
 
-How much noise can it bear?
----------------------------
+Effect of the noise
+-------------------
 
 A quiet ground gives 1 mV of noise, and a village with power lines 10 mV or more. Try both on your target before the field work:
 
@@ -171,8 +171,8 @@ A quiet ground gives 1 mV of noise, and a village with power lines 10 mV or more
 The place stays good even in strong noise, because 60 mV is still well above it. The depth suffers more, and on top of it comes the doubt about the
 shape. For drilling, use the place, and take the depth from an electrical section.
 
-The current of a section
-------------------------
+Resistivity and error of the section
+------------------------------------
 
 :class:`~watex.SPSection` solves :eq:`eq-sp-source`: it looks for the currents that explain the potentials in a ground with a
 known resistivity. The potential is the product of both, so a wrong resistivity gives a wrong current, at the same place:
@@ -207,8 +207,8 @@ known resistivity. The potential is the product of both, so a wrong resistivity 
 With 0.5 mV, less than the real noise, the section invents small sources near the surface to follow each station. With 6 mV the zones sink and
 spread. Measure ten stations twice, take the usual difference, and give it as ``error``. A little too large is better than too small.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -239,7 +239,7 @@ All the options
      - ``"all"``
      - ``"profile"`` or ``"section"`` alone
 
-A script for your own profile
+Complete script for your data
 -----------------------------
 
 This script finds the sources, compares the shapes, and adds the section, with an electrical line if you have one:
@@ -249,8 +249,8 @@ This script finds the sources, compares the shapes, and adds the section, with a
    :language: python
    :title: View the script: study_sp.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

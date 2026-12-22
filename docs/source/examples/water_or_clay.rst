@@ -1,7 +1,7 @@
 .. _example-water-or-clay:
 
-Is it water or clay under the hill?
-===================================
+Water or clay under a hill
+==========================
 
 A line of 48 electrodes crosses a hill and the small valley beside it. The team can pay
 for one borehole. This study finds the conductive places with the resistivity, then

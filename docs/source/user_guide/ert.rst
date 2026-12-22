@@ -57,8 +57,8 @@ its width. The limits are gradual, because many sections explain the same data
 and WATex keeps the smoothest one. Where you expect sharp limits, compare with
 ``ERT(style="blocky")``. :ref:`guide-ert-settings` compares the options.
 
-How far to trust a section
---------------------------
+Quality of a section
+--------------------
 
 Three numbers judge the result. ``misfit_`` should come close to the error of
 the measurements, here 3 percent. ``n_doubtful_`` counts the measurements that
@@ -83,8 +83,8 @@ the figure, the section owes more to the smoothing than to the data.
 
 .. _guide-ert-explore:
 
-How sure is each part?
-----------------------
+Uncertainty of each part
+------------------------
 
 The section is only one of those that explain the data. ``explore`` finds many
 others, and the parts where they differ are those that the data cannot decide. It
@@ -136,8 +136,8 @@ without other data.
    true value is 60 ohm.m, below the low end of 66. The interval of one block is
    wider and does hold it.
 
-Choose the views
-----------------
+Choice of the views
+-------------------
 
 ``plot`` draws the section alone. Ask for one other view, for a list, or for
 ``"all"``:
@@ -164,7 +164,7 @@ bad electrode.
    zone that the line crosses at a sharp angle looks wider than it is, and an
    object beside the line can appear under it.
 
-Where each measurement looks
+Position of each measurement
 ----------------------------
 
 A measurement uses four electrodes: the current goes from A to B, and the voltage is read between M and N. The
@@ -193,8 +193,8 @@ Two things follow from the figure. The points make a triangle, so the two ends o
 target in the middle of the line. And the deepest points come from the largest distances, whose voltages are the smallest and
 the first to be lost in the noise.
 
-How the section is found
-------------------------
+Calculation of the section
+--------------------------
 
 The measurements are fewer than the blocks of the section, so many sections explain them. WATex chooses with the sum of two
 terms, :eq:`eq-ert-objective`: the difference with the data, and the difference between neighbors. It starts from a uniform ground,
@@ -225,8 +225,8 @@ The first term is easy to check, because the calculated values are kept:
 On a good line, the points follow the diagonal from one end to the other, and the differences look like a bell. A group of points
 that leaves the diagonal together often shares one electrode: ``ert.plot("misfit")`` shows where.
 
-A borehole on the section
--------------------------
+Comparison with a borehole
+--------------------------
 
 The driller asks for numbers at one place. Take the column of blocks that is nearest to a station:
 
@@ -255,8 +255,8 @@ At 30 m, the resistivity climbs slowly from the soil to the rock, although the t
 this climb. At 78 m it stays low. Below 20 m, the band becomes wide, and the curve goes back towards the mean of the line:
 this is not a property of the ground.
 
-From the section to a drilling point
-------------------------------------
+Choice of a drilling point
+--------------------------
 
 ``chance`` turns the section into a decision. The question here: where is the resistivity below 100 ohm.m, between 6 and 16 m?
 
@@ -288,8 +288,8 @@ the edge of a narrow zone leaves it as soon as the zone is not perfectly vertica
 The limit of 100 ohm.m is a choice. Take it from a borehole of the region if you can, because a wet fractured
 granite and a wet sand do not have the same resistivity.
 
-Names on the ground, and figures for a report
----------------------------------------------
+Station names and figures for a report
+--------------------------------------
 
 ``stations`` writes the names of boreholes, of a road or of a village on the surface, and ``levels`` fixes the colors. With the same
 levels, two lines can be compared by eye:
@@ -329,8 +329,8 @@ All the views have a name:
    * - ``"all"``
      - Measured, calculated and section, as in Res2dinv
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -360,8 +360,8 @@ All the options
 
 :ref:`guide-ert-settings` shows what they do to one line.
 
-A script for your own line
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads a file, with its topography if you have it, writes all the views, finds the intervals and gives the best place for a limit
 that you choose: ``python study_ert.py my_line.dat --topography hills.csv --below 100``. Without a file, it uses the line of this page.
@@ -370,8 +370,8 @@ that you choose: ``python study_ert.py my_line.dat --topography hills.csv --belo
    :language: python
    :title: View the script: study_ert.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

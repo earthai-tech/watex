@@ -1,15 +1,15 @@
 .. _guide-ssip-cables:
 
-SSIP: remove the effect of the cables
-=====================================
+SSIP: Correction of the cable coupling
+======================================
 
 On a long line, the cables act on each other and add a phase that is not in the ground. This
 :term:`coupling` can draw a polarized zone at depth, where people look for clay or for ore.
 This page follows the data of a spread-spectrum instrument, from the signal to the section, and
 shows how to see the cables and how to remove them.
 
-One signal, many frequencies
-----------------------------
+Recorded signal
+---------------
 
 The current changes its direction in an order that looks random, but that repeats itself. Its
 energy is the same at many frequencies, so one injection measures them all. Take ten repeats of
@@ -43,8 +43,8 @@ The ratio of voltage to current is the resistance, at 16 frequencies from 0.0625
 repeats give its error. For an instrument that writes ``.SRS`` files, :func:`~watex.read_srs`
 gives the same spectra.
 
-A line with long cables
------------------------
+Example with long cables
+------------------------
 
 The ground has 200 ohm.m. A polarized zone lies between 260 and 340 m, from 20 to 70 m deep. The
 effect of the cables is added by hand: it grows with the frequency and with the square of the
@@ -87,8 +87,8 @@ with a small noise:
 
 With files, all this is one line: ``survey = wx.read_srs("line1/*.SRS")``.
 
-With and without the cables
----------------------------
+Effect of the correction
+------------------------
 
 :class:`~watex.SSIP` removes the coupling by default. Fit it both ways, and compare the zone with
 the ground far below it:
@@ -124,8 +124,8 @@ The method uses a rule of physics: a ground cannot have a phase without a resist
 the frequency grows (:ref:`theory-coupling`). The cables change the phase and almost not the
 resistance, and this difference tells them apart.
 
-Check your own line
--------------------
+Control of your own line
+------------------------
 
 ``expected_phase`` gives the phase that the resistances announce. Compare it with the measured
 phase, for short and long distances:

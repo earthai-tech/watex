@@ -1,15 +1,15 @@
 .. _guide-sp-resistivity:
 
-SP: use the resistivity of the ground
-=====================================
+SP: Use of the resistivity
+==========================
 
 The voltage of a source depends on the ground that it crosses. Under a conductive soil, a strong
 source gives a weak and wide curve, which looks like a deep one. This page measures the error, and
 corrects it with an :ref:`ERT section <guide-ert>` of the same line. All the data are
 simulated, so the right answer is known.
 
-A soil that hides the flow
---------------------------
+Conductive soil above the flow
+------------------------------
 
 The ground is a rock of 400 ohm.m under 6 m of soil with 40 ohm.m. Water leaves at 70 m and
 arrives at 165 m, both 18 m deep. :func:`~watex.forward.source_response` gives the voltage on the
@@ -42,8 +42,8 @@ the resistivity:
    >>> field = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
    >>> ert = wx.ERT().fit(field)
 
-One value or a section
-----------------------
+Uniform value or ERT section
+----------------------------
 
 Fit the same voltages three times: with the resistivity of the soil, with that of the rock,
 then with the section:
@@ -91,8 +91,8 @@ strength.
    Both lines must have the same origin. ``SPSection`` stops when a station is outside the section,
    but it cannot see an error of 20 m between the two.
 
-What to write in the report
----------------------------
+Results for the report
+----------------------
 
 The sign of a zone and its place are the most certain. The depth is
 less certain: here it was within 2 m with a section, and twice too large without one. A current is not a flow of water: to go from one to the

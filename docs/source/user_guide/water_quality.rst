@@ -33,8 +33,8 @@ Values are in mg/L, unless a column names another unit, as the arsenic does here
 ``"<1"`` means below what the laboratory can detect, and WATex takes half of it.
 French names such as ``Chlorures`` are recognized too.
 
-Is the analysis correct?
-------------------------
+Control of the analysis
+-----------------------
 
 Water has no electrical charge, so its positive and negative ions must balance. In
 milliequivalents per litre, the :term:`ionic balance` error is
@@ -63,8 +63,8 @@ The first three are within 5 percent, which is good. F4 is not: it has more calc
 its anions can carry. Above 10 percent, ask for a new analysis before you
 use the numbers.
 
-Does it pass a limit?
----------------------
+Limits for drinking water
+-------------------------
 
 ``exceedances_`` gives each limit that a sample passes, those for health first:
 
@@ -113,8 +113,8 @@ is above a limit for health too:
    in your file, and no chemical analysis sees germs. Have *E. coli* counted before
    people drink the water. A column ``e_coli`` is compared as well.
 
-Which treatment can help?
--------------------------
+Choice of a treatment
+---------------------
 
 ``treatment()`` compares the part to remove with what each treatment usually removes.
 ``"home"`` keeps only what a family can use, ``"village"`` adds what a small supply can
@@ -144,7 +144,7 @@ Some treatments harm. Boiling kills germs but concentrates nitrate, so it is mar
    This is a first choice, not a design. Test the treatment on your own water, and ask a
    specialist before you build it.
 
-Can it water a field?
+Limits for irrigation
 ---------------------
 
 Plants and soils have other limits. ``irrigation_`` gives the restriction for each
@@ -165,8 +165,8 @@ The second result is the :term:`sodium adsorption ratio`. F3 has much sodium for
 calcium and magnesium, and is a problem for sensitive plants. The effect on the soil
 needs the conductivity, which these analyses do not have, so that column stays empty.
 
-All the numbers of a sample
----------------------------
+Results of a sample
+-------------------
 
 ``to_frame`` has one row for each sample, and ``ratios_`` one row for each value and limit, also for those that pass. A table with the
 samples in columns is easier to give to a town hall:
@@ -210,8 +210,8 @@ The ions in milliequivalents show why the balance of F4 is wrong:
 The calcium of F4, 3.7 meq/L, is higher than its bicarbonate, 3.4, and there is little chloride or sulfate to carry the rest. Either the
 calcium is too high or the bicarbonate too low.
 
-Follow a borehole with time
----------------------------
+Change with time
+----------------
 
 Give one row for each date. The names of the samples can hold the date:
 
@@ -247,8 +247,8 @@ Give one row for each date. The names of the samples can hold the date:
 The nitrate passed its limit in 2025, but it was already rising in 2024, together with the chloride. When you follow a borehole, the
 direction matters before the limit does. Here somebody should look for a latrine or a field uphill.
 
-What a family can do, and what a plant can do
----------------------------------------------
+Treatments at home and in a plant
+---------------------------------
 
 ``scale`` changes the list of treatments:
 
@@ -272,8 +272,8 @@ treatment. Read ``caution`` before you propose one:
    - It needs a second source, analysed too.
    - Remove iron, manganese and turbidity first. Sulfate takes the place of others.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -301,8 +301,8 @@ All the options
      - ``"plant"``
      - ``"home"`` or ``"village"``
 
-A script for your own laboratory file
--------------------------------------
+Complete script for your data
+-----------------------------
 
 This script reads the file, writes the notes, the tables and the two figures, and one text for each sample:
 ``python study_water.py laboratory.xlsx --scale village``. Without a file, it uses the four samples of this page.
@@ -311,8 +311,8 @@ This script reads the file, writes the notes, the tables and the two figures, an
    :language: python
    :title: View the script: study_water.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

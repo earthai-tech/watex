@@ -8,8 +8,8 @@ houses, then a sounding. This page goes from these two surveys to the decision, 
 every object that you meet works in the same way: create it, call ``fit``, read the
 results.
 
-Where to drill
---------------
+Place of the borehole
+---------------------
 
 The line belongs to the example data of WATex. With your own file, write its path
 instead:
@@ -44,8 +44,8 @@ though clay can look the same.
 
    The anomaly is the shaded band, and the triangle is the station to drill.
 
-How deep
---------
+Depth of the borehole
+---------------------
 
 The sounding tells what the drill will cross:
 
@@ -70,8 +70,8 @@ Under 5 m of dry ground, a conductive one goes down to about 31 m, and a resisti
 rock follows. Look at the misfit too. At 14 percent, three flat layers do not explain
 this sounding well, so the depths are only indicative. WATex says so in the note.
 
-Will it give enough water?
---------------------------
+Flow of the borehole
+--------------------
 
 Known boreholes of the region answer better than the two surveys alone. Bagoue has
 431, with the same measurements. A model learns from those that gave water, and
