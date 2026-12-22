@@ -1,0 +1,36 @@
+.. _release-0-3:
+
+Version 0.3
+===========
+
+|Feature| |API Change| |Fix| |Enhancement|
+
+The version that ``pip install watex`` gives today. It is no longer developed. Its
+documentation is at `watex.readthedocs.io <https://watex.readthedocs.io>`__.
+
+.. rubric:: 0.3.3, 14 March 2024
+
+- |Fix| A wrong path or missing EDI files gives a clear error.
+- |Enhancement| Error bars can be hidden in the plots of tensors.
+
+.. rubric:: 0.3.2, 12 March 2024
+
+- |Fix| The frequencies are rounded before they are compared, when the static shift is
+  removed.
+
+.. rubric:: 0.3.1, 8 March 2024
+
+- |API Change| Only selected functions are public in ``watex``, so the package loads
+  faster.
+- |API Change| ``xgboost`` is no longer installed with WATex.
+
+.. rubric:: 0.3.0, 22 November 2023
+
+- |Feature| Noise removal, a moving-average filter, and the choice of frequencies for
+  electromagnetic data.
+- |Feature| Plots of soundings and of tensors.
+- |API Change| ``EMAP`` and ``MT`` replace ``Processing`` and ``ZC``.
+- |Fix| The removal of the static shift is corrected for AMT data.
+
+The older versions are on the `page of releases
+<https://github.com/earthai-tech/watex/releases>`__.
