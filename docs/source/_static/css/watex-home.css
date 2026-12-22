@@ -58,7 +58,7 @@
 }
 
 /* --- Hero ------------------------------------------------------ */
-/* It is dark in both themes, so the picture can shine. */
+/* Light in the light theme, dark in the dark one: see watex.css. */
 .wx-hero {
   position: relative;
   isolation: isolate;
@@ -67,11 +67,15 @@
   background:
     radial-gradient(
       46rem 30rem at 74% 42%,
-      var(--wx-night-glow),
+      var(--wx-hero-glow),
       transparent
     ),
-    var(--wx-night);
-  color: var(--wx-night-ink);
+    var(--wx-hero-back);
+  color: var(--wx-hero-ink);
+}
+
+html[data-theme="light"] .wx-hero {
+  border-bottom: 1px solid var(--wx-hero-line);
 }
 
 /* The text stays readable where it meets the picture. */
@@ -81,8 +85,8 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    var(--wx-night) 22%,
-    color-mix(in srgb, var(--wx-night) 72%, transparent) 42%,
+    var(--wx-hero-back) 22%,
+    color-mix(in srgb, var(--wx-hero-back) 72%, transparent) 42%,
     transparent 60%
   );
   content: "";
@@ -125,7 +129,7 @@ html .bd-main .bd-content .wx-art img.wx-layer {
 }
 
 .wx-signal {
-  fill: var(--wx-night-ink);
+  fill: var(--wx-hero-ink);
   opacity: 0;
 }
 
@@ -144,20 +148,20 @@ html .bd-main .bd-content .wx-art img.wx-layer {
 
 .wx-badges li {
   padding: 0.2rem 0.8rem;
-  border: 1px solid var(--wx-night-line);
+  border: 1px solid var(--wx-hero-line);
   border-radius: 99px;
-  color: var(--wx-night-muted);
+  color: var(--wx-hero-muted);
   font-size: 0.86rem;
 }
 
 .wx-badges li:first-child {
   border-color: var(--wx-orange-fill);
-  color: var(--wx-night-orange);
+  color: var(--wx-hero-orange);
 }
 
 .wx-hero-title {
   margin: 0 0 1rem;
-  color: var(--wx-night-ink);
+  color: var(--wx-hero-ink);
   font-size: clamp(2.5rem, 5.2vw, 4.1rem);
   font-weight: 850;
   letter-spacing: -0.03em;
@@ -165,14 +169,14 @@ html .bd-main .bd-content .wx-art img.wx-layer {
 }
 
 .wx-hero-title em {
-  color: var(--wx-night-aqua);
+  color: var(--wx-hero-aqua);
   font-style: normal;
 }
 
 .wx-hero-text {
   max-width: 29rem;
   margin: 0 0 1.6rem;
-  color: var(--wx-night-muted);
+  color: var(--wx-hero-muted);
   font-size: 1.18rem;
 }
 
@@ -200,15 +204,15 @@ a.wx-btn:hover {
 }
 
 a.wx-btn--plain {
-  border-color: var(--wx-night-line);
-  background: var(--wx-night-glass);
-  color: var(--wx-night-ink);
+  border-color: var(--wx-hero-line);
+  background: var(--wx-hero-glass);
+  color: var(--wx-hero-ink);
 }
 
 a.wx-btn--plain:hover {
-  border-color: var(--wx-night-aqua);
-  background: var(--wx-night-glass);
-  color: var(--wx-night-aqua);
+  border-color: var(--wx-hero-aqua);
+  background: var(--wx-hero-glass);
+  color: var(--wx-hero-aqua);
 }
 
 .wx-install {
@@ -218,16 +222,16 @@ a.wx-btn--plain:hover {
   align-items: center;
   margin: 0;
   padding: 0.35rem 0.4rem 0.35rem 0.9rem;
-  border: 1px solid var(--wx-night-line);
+  border: 1px solid var(--wx-hero-line);
   border-radius: 10px;
-  background: var(--wx-night-glass);
+  background: var(--wx-hero-glass);
 }
 
 .wx-install code {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--wx-night-muted);
+  color: var(--wx-hero-muted);
   font-size: 0.79rem;
 }
 
@@ -237,16 +241,16 @@ a.wx-btn--plain:hover {
 
 .wx-hero button {
   padding: 0.2rem 0.7rem;
-  border: 1px solid var(--wx-night-line);
+  border: 1px solid var(--wx-hero-line);
   border-radius: 7px;
-  background: var(--wx-night-glass);
-  color: var(--wx-night-ink);
+  background: var(--wx-hero-glass);
+  color: var(--wx-hero-ink);
   font-size: 0.84rem;
 }
 
 .wx-hero button:hover {
-  border-color: var(--wx-night-aqua);
-  color: var(--wx-night-aqua);
+  border-color: var(--wx-hero-aqua);
+  color: var(--wx-hero-aqua);
 }
 
 .wx-hero button.wx-still {
@@ -268,11 +272,11 @@ a.wx-btn--plain:hover {
   gap: 0.55rem;
   align-items: center;
   padding: 0.4rem 1rem;
-  border: 1px solid var(--wx-night-line);
+  border: 1px solid var(--wx-hero-line);
   border-radius: 99px;
-  background: var(--wx-night-glass);
+  background: var(--wx-hero-glass);
   backdrop-filter: blur(8px);
-  color: var(--wx-night-ink);
+  color: var(--wx-hero-ink);
   font-weight: 650;
   text-decoration: none;
 }
@@ -281,18 +285,18 @@ a.wx-btn--plain:hover {
   position: absolute;
   right: 100%;
   width: 2.2rem;
-  border-top: 2px dotted var(--wx-night-aqua);
+  border-top: 2px dotted var(--wx-hero-aqua);
   content: "";
 }
 
 .wx-path i {
-  color: var(--wx-night-aqua);
+  color: var(--wx-hero-aqua);
 }
 
 .wx-path a:hover,
 .wx-path a:focus-visible {
   border-color: var(--wx-orange-fill);
-  color: var(--wx-night-orange);
+  color: var(--wx-hero-orange);
 }
 
 /* A step of the path lights its part of the picture. */
@@ -319,9 +323,9 @@ a.wx-btn--plain:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  border: 1px solid var(--wx-night-line);
+  border: 1px solid var(--wx-hero-line);
   border-radius: 14px;
-  background: var(--wx-night-glass);
+  background: var(--wx-hero-glass);
   backdrop-filter: blur(10px);
   list-style: none;
 }
@@ -331,7 +335,7 @@ a.wx-btn--plain:hover {
 }
 
 .wx-points li + li {
-  border-left: 1px solid var(--wx-night-line);
+  border-left: 1px solid var(--wx-hero-line);
 }
 
 .wx-points b,
@@ -340,7 +344,7 @@ a.wx-btn--plain:hover {
 }
 
 .wx-points span {
-  color: var(--wx-night-muted);
+  color: var(--wx-hero-muted);
   font-size: 0.94rem;
 }
 
@@ -1003,7 +1007,7 @@ a.wx-btn--plain:hover {
   .wx-hero::before {
     background: linear-gradient(
       transparent min(30vw, 15rem),
-      var(--wx-night) min(60vw, 30rem)
+      var(--wx-hero-back) min(60vw, 30rem)
     );
   }
 
@@ -1023,7 +1027,7 @@ a.wx-btn--plain:hover {
   }
 
   .wx-points li + li {
-    border-top: 1px solid var(--wx-night-line);
+    border-top: 1px solid var(--wx-hero-line);
     border-left: 0;
   }
 
