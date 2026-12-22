@@ -145,6 +145,6 @@ def _text(value: Any) -> str:
     if isinstance(value, float):
         return f"{value:.{digits}g}"
     if isinstance(value, np.ndarray):
-        shown = [_text(v.item()) for v in value.flat[:8]]
+        shown = [_text(v) for v in value.ravel()[:8].tolist()]
         return ", ".join(shown) + (", ..." if value.size > 8 else "")
     return str(value)

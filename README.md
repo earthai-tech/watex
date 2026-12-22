@@ -130,6 +130,20 @@ flow.plot()
 
 Several shapes often explain the same profile, so `sp.alternatives_` gives the depth for each one.
 
+## Check the water
+
+```python
+water = wx.WaterQuality().fit("analyses.xlsx")  # one row per sample
+print(water.summary())  # balance, water type, hardness, status
+water.exceedances_  # each limit passed, the worst first
+water.irrigation_  # salinity, sodium, chloride, boron
+
+water.plot()  # Piper diagram
+water.plot("limits")  # each value against its limit
+```
+
+Names such as `Ca`, `HCO3` or `Chlorures`, units in a column name such as `As (µg/L)`, and values such as `<0.01` are understood. The limits are those of the World Health Organization (2026). Use `limits={"fluoride": 1.0}` for your national ones.
+
 ## Rank new sites
 
 ```python
