@@ -3,51 +3,218 @@
 Download and start SBC
 ======================
 
-On Windows, SBC is a folder with a program: it needs no Python and no installation. On Linux
-and macOS, or if you already use Python, install it like a package.
+Can you try SBC on the computer that you have, today and without help? On Windows, yes: it is a
+folder with a program inside, and it needs no Python, no installation and no administrator. On
+Linux, or if you already use Python, install it like a package.
 
-Windows, without Python
------------------------
+Choose your way
+---------------
 
-GitHub builds the program after each change of SBC, then opens it and calculates its examples.
+.. list-table::
+   :header-rows: 1
+   :widths: 30 35 35
 
-1. Sign in to `GitHub <https://github.com/login>`__. An account is free, and GitHub asks for
-   it before a download of this kind.
+   * -
+     - The Windows program
+     - The Python package
+   * - Computer
+     - Windows 10 or 11, 64 bits
+     - Windows or Linux. macOS should work, but nobody tested it yet
+   * - You need first
+     - A free GitHub account, for the download only
+     - Python 3.11 or later, and Git
+   * - Size
+     - About 120 MB to download
+     - About 600 MB on the disk, with the libraries
+   * - Good for
+     - Field work, a class, a colleague
+     - People who also write scripts with WATex
+
+Both have the same window and give the same numbers. After the download, SBC works without
+internet, and it sends nothing: your data stay on your computer.
+
+.. _app-install-windows:
+
+The Windows program
+-------------------
+
+GitHub builds the program after each change of SBC. It then opens it, calculates each example, and
+keeps the build only if all of them work.
+
+1. **Sign in** to `GitHub <https://github.com/login>`__. GitHub asks for an account before a
+   download of this kind. Without it, the name of the file is there but you can not press it.
 2. Open the `list of the builds
-   <https://github.com/earthai-tech/watex/actions/workflows/sbc.yml?query=branch%3Av2+is%3Asuccess>`__,
-   and choose the first one.
-3. At the bottom of the page, under *Artifacts*, press **SBC for Windows** (about 120 MB).
-4. Extract the whole folder, then open ``SBC.exe``.
+   <https://github.com/earthai-tech/watex/actions/workflows/sbc.yml?query=branch%3Av2+is%3Asuccess>`__
+   and choose the first line, which is the newest.
+3. Go down to **Artifacts** and press **SBC for Windows**. The other file, *SBC pictures*, is only
+   for the developers.
+4. In your folder of downloads, click on ``SBC for Windows.zip`` with the right button, then choose
+   **Extract All**. Pick a place that you can find again, such as ``Documents\SBC``.
+5. Open the new folder, then ``SBC.exe``.
 
-.. note::
+.. important::
 
-   The program is not signed yet, so Windows can show the message "Windows protected your PC"
-   the first time. Press *More info*, then *Run anyway*. Do this only for a copy that comes from
-   the page above.
+   Keep all the files of the folder together. ``SBC.exe`` needs those beside it, so it does not
+   start from inside the ``.zip`` file, or if you move it alone to the desktop. For an icon on the
+   desktop, click on ``SBC.exe`` with the right button and make a shortcut.
 
-If ``SBC.exe`` does not start, look first if it is still inside the ``.zip`` file: it needs the
-other files of its folder.
+The warning of Windows
+~~~~~~~~~~~~~~~~~~~~~~
 
-With Python
------------
+SBC is not signed yet, so Windows can say "Windows protected your PC" the first time. Press
+**More info**, then **Run anyway**. Do this only for a copy that comes from the page above. If a
+colleague gives you SBC on a USB key, ask where it comes from.
 
-You need Python 3.11 or later, and Git. Start with a copy of WATex:
+The Python package
+------------------
+
+Make an environment for SBC, so that it does not change your other tools. In a terminal:
+
+.. tab-set::
+
+   .. tab-item:: Windows, Git Bash
+
+      .. code-block:: bash
+
+         python -m venv sbc-env
+         source sbc-env/Scripts/activate
+
+   .. tab-item:: Linux and macOS
+
+      .. code-block:: bash
+
+         python3 -m venv sbc-env
+         source sbc-env/bin/activate
+
+   .. tab-item:: Anaconda
+
+      .. code-block:: bash
+
+         conda create -n sbc python=3.12
+         conda activate sbc
+
+Then install WATex and SBC, and open the window:
+
+.. code-block:: bash
+
+   pip install "watex @ git+https://github.com/earthai-tech/watex@v2" \
+       "sbc @ git+https://github.com/earthai-tech/watex@v2#subdirectory=sbc"
+   sbc
+
+Next time, activate the environment and write ``sbc``. To change the code of SBC, install it from
+a copy of the repository:
 
 .. code-block:: bash
 
    git clone -b v2 https://github.com/earthai-tech/watex
    cd watex
    pip install -e . -e ./sbc
-   sbc
 
-The last line opens the window. It also accepts files, such as ``sbc my_line.dat`` or
-``sbc my_project.sbc``.
+The first start
+---------------
 
-New versions
-------------
+.. figure:: /images/app/first_start.png
+   :alt: The window of SBC at its first start, without data.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
 
-On Windows, download the new folder and delete the old one. Your projects are not in it. With
-Python, run ``git pull`` in the folder ``watex``. ``Help > About SBC`` gives the version that you
-use, and the :ref:`changelog <changelog>` says what is new.
+   SBC at its first start. Many buttons are gray, because nothing is open yet.
+
+Check in one minute that all is well:
+
+1. Choose ``File > Examples > Simulated ERT and IP line``. Two sections of the measurements appear.
+2. Press **Invert**. The bar advances, and the sections of the ground replace those of the
+   measurements after a few seconds.
+
+If you see them, SBC is ready. :ref:`app-first-line` explains what these sections say.
+
+Open a file directly
+--------------------
+
+You do not need the menu to open your own data:
+
+- **Drop** the files, or a folder of SSIP recordings, on the window of SBC.
+- **Drop** them on ``SBC.exe`` or on its shortcut: SBC starts with them.
+- In a terminal, write their names after the command:
+
+  .. code-block:: bash
+
+     sbc my_line.dat
+     sbc my_project.sbc
+
+:ref:`app-open` lists the formats.
+
+Which version you have
+----------------------
+
+.. figure:: /images/app/about_window.png
+   :alt: The page About SBC, with the versions of SBC, watex and the libraries.
+   :align: center
+   :width: 75%
+   :figclass: wx-window
+
+   ``Help > About SBC``, here on Linux.
+
+SBC does not look for new versions by itself. The :ref:`changelog <changelog>` says what is new.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - You use
+     - To update
+   * - The Windows program
+     - Download the new folder, try it, then delete the old one. Your projects are not in it
+   * - The Python package
+     - Repeat the ``pip install`` above with ``--force-reinstall --no-deps`` after ``install``.
+       Without these words, ``pip`` can keep the old code when the version has the same number
+   * - A copy of the repository
+     - ``git pull`` in the folder ``watex``
+
+What SBC writes on your computer
+--------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - What
+     - Where
+   * - Your projects
+     - Where you save them, and nowhere else
+   * - The log and the :ref:`safety copies <app-projects>`
+     - ``%LOCALAPPDATA%\SBC`` on Windows, ``~/.local/share/SBC`` on Linux
+   * - The place of the panels, and the last folder
+     - The settings of your Windows or Linux account
+
+To remove SBC, delete its folder, or the environment ``sbc-env``. Delete the folder of the log too
+if you want nothing left. Look first that no safety copy in it is still useful.
+
+If SBC does not start
+---------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 42 58
+
+   * - What you see
+     - What to do
+   * - *SBC for Windows* can not be pressed on GitHub
+     - Sign in, then open the page again
+   * - There is no *Artifacts* on the page
+     - GitHub keeps a build for 90 days. Choose a newer line of the list
+   * - A message about a missing file or ``.dll``
+     - Extract the whole ``.zip`` file again, and open ``SBC.exe`` in the new folder
+   * - The antivirus removes ``SBC.exe``
+     - Ask the person who manages the computer, or use the Python package
+   * - ``sbc`` is not a known command
+     - Activate the environment first
+   * - ``pip`` says that it requires a different Python
+     - Your Python is older than 3.11. Install a newer one, or use Anaconda as above
+   * - On Linux, a message about ``libEGL`` or the ``xcb`` plugin
+     - ``sudo apt install libegl1 libgl1 libxcb-cursor0``, on Ubuntu and Debian
+
+For any other message, :ref:`app-problems` says how to tell us.
 
 Next step: :ref:`app-first-line`.
