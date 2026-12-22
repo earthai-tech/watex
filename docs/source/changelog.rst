@@ -118,6 +118,15 @@ Documentation and tools
 - |Docs| Two pages on induced polarization, :ref:`guide-ip-field` and
   :ref:`guide-ip-clay`, and two on several frequencies, :ref:`guide-sip-frequencies` and
   :ref:`guide-ssip-cables`.
+- |Docs| Two pages on self-potential, :ref:`guide-sp-field` and :ref:`guide-sp-resistivity`,
+  one on the limits of a survey, :ref:`guide-survey-limits`, and one on the porosity of a
+  section, :ref:`guide-petrophysics-section`.
+- |Docs| Six pages that go further, from the borehole to the decision:
+  :ref:`guide-pumping-limits`, :ref:`guide-water-file`, :ref:`guide-learning-surveys`,
+  :ref:`guide-uncertainty-limits`, :ref:`guide-exploration-budget` and
+  :ref:`guide-pipeline-campaign`.
+- |Docs| Two pages that go further with a profile: :ref:`guide-profiling-shapes` and
+  :ref:`guide-profiling-line`.
 - |Tests| Every example of the documentation is run as a test, and its output compared.
 - |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
   versions of the libraries.

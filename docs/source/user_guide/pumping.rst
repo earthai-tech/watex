@@ -147,6 +147,14 @@ starts when the pump stops.
    meaning. If the drawdown grows faster at the end of the test, the aquifer has
    a limit: ``fit_log_`` says so, and the long-term yield takes it into account.
 
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   pumping_limits
+
 .. code-dropdown:: /../scripts/generate_user_guide_pumping.py
    :language: python
    :title: View the script of the figure on this page

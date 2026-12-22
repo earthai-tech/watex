@@ -44,7 +44,8 @@ The resistivity falls to 500 ohm.m at 360 m, while half of the stations are abov
 - ``magnitude`` is the difference between its highest and lowest resistivity.
 - ``shape`` compares it with letters. A ``V`` has one sharp minimum.
 - ``type`` puts it in its place on the line. ``NC`` is a narrow conductive zone,
-  no wider than four times the distance between two electrodes.
+  no wider than four times the distance between two electrodes. :ref:`guide-profiling-shapes`
+  explains every letter.
 - ``sfi``, the :term:`pseudo-fracturing index`, goes from 0 to 1.41. The largest
   value belongs to an anomaly with two equal sides.
 
@@ -113,6 +114,15 @@ columns were used. Check it once for each new kind of file.
    pocket of clay near the surface. Follow it with a
    :ref:`sounding <guide-sounding>` at the chosen station, or with a
    :ref:`section <guide-ert>` across it, before you drill.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   profiling_shapes
+   profiling_line
 
 .. code-dropdown:: /../scripts/generate_user_guide_profiling.py
    :language: python

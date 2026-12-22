@@ -99,6 +99,14 @@ more are better.
    cannot predict one. Keep the records of your dry boreholes: they teach as much
    as the others.
 
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   exploration_budget
+
 .. code-dropdown:: /../scripts/generate_user_guide_exploration.py
    :language: python
    :title: View the script of the figure on this page

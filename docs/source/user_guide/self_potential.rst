@@ -68,7 +68,7 @@ Where the water leaves and arrives
 A leak and a spring are not spheres. :class:`~watex.SPSection` looks for the
 places of a section where a current starts, which is where the flow begins, stops
 or changes. It needs the resistivity of the ground: a number, or better the
-:ref:`ERT <guide-ert>` of the same line.
+:ref:`ERT <guide-ert>` of the same line. :ref:`guide-sp-resistivity` shows the difference.
 
 .. code-block:: pycon
 
@@ -103,6 +103,15 @@ equal and opposite, as they should be when the same water leaves and arrives.
    It is not certain, and it can change with very acid water. Pipes, fences and
    ore make voltages that are often larger than those of the water. Note them in
    the field.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   sp_field_line
+   sp_with_resistivity
 
 .. code-dropdown:: /../scripts/generate_user_guide_self_potential.py
    :language: python
