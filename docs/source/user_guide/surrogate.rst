@@ -119,6 +119,180 @@ learn. The table gives the usual error:
 
 So WATex needs no deep learning library.
 
+Equation of the method
+----------------------
+
+A simulation gives many numbers that change together, such as the points of one curve. The
+copy finds the few shapes :math:`\phi_k` that build all the simulations, and learns how the
+part :math:`a_k` of each shape depends on the parameters :math:`\theta`:
+
+.. math::
+   :label: eq-surrogate
+
+   \log d(\theta) \approx \bar{d} + \sum_{k=1}^{K} a_k(\theta)\, \phi_k
+
+Each :math:`a_k` is a :term:`Gaussian process`: between two simulations, it gives a value
+close to both, and the distance that counts as close is learned for each parameter. When
+some results are zero or negative, the logarithm is left out and ``error_`` is in the unit of
+the results. The method is that of Higdon and others (2008).
+
+Number of simulations
+---------------------
+
+A sounding over soil, clay and rock has five parameters. We learn it with more and more
+simulations:
+
+.. code-block:: pycon
+
+   >>> from watex.forward import LayeredEarth
+   >>> ab2 = np.geomspace(2, 150, 14)
+   >>> def sounding(top, clay, rock, h1, h2):
+   ...     ground = LayeredEarth([top, clay, rock], [h1, h2])
+   ...     return ground.response(ab2)
+   >>> limits = {
+   ...     "top": (50, 500),
+   ...     "clay": (5, 100),
+   ...     "rock": (300, 5000),
+   ...     "h1": (1, 10),
+   ...     "h2": (3, 40),
+   ... }
+   >>> errors = [
+   ...     wx.Surrogate(limits, n_simulations=n, random_state=0)
+   ...     .fit(sounding)
+   ...     .error_
+   ...     for n in (50, 100, 200, 400)
+   ... ]
+   >>> errors[0] > 0.05, errors[-1] < 0.02
+   (True, True)
+
+The error goes from about 9 percent with 50 simulations to 1 percent with 400:
+
+.. figure:: /images/user_guide/surrogate_simulations.png
+   :alt: Error of the copy against the number of simulations, and curves of the copy and of the simulator.
+   :align: center
+   :width: 95%
+
+   Left: the error falls when the simulations grow, for ten random choices of the simulations.
+   Right: three curves that the copy did not learn.
+
+Begin with 20 simulations for each parameter. If ``error_`` is more than the error of your
+data, double them. ``match`` adds its own simulations around the answer, so the first
+ones do not have to be perfect.
+
+Several answers for one measurement
+-----------------------------------
+
+A thin conductive clay and a thick one that is less conductive give the same curve.
+``samples`` keeps all the grounds that explain the data, so the link between two parameters
+can be seen:
+
+.. code-block:: pycon
+
+   >>> copy = wx.Surrogate(
+   ...     limits, n_simulations=200, random_state=0
+   ... ).fit(sounding)
+   >>> noise = np.random.default_rng(1).normal(0, 0.03, len(ab2))
+   >>> curve = sounding(150, 20, 2000, 3, 12) * np.exp(noise)
+   >>> found = copy.match(curve, error=0.03)
+   >>> samples = found.attrs["samples"]
+   >>> ratio = samples["h2"] / samples["clay"]
+   >>> def width(values):
+   ...     low, high = np.quantile(values, [0.05, 0.95])
+   ...     return high / low
+   >>> bool(width(samples["h2"]) > 2), bool(width(ratio) < 1.2)
+   (True, True)
+
+.. figure:: /images/user_guide/surrogate_answers.png
+   :alt: Thickness against resistivity of the clay for all the answers, and their curves on the data.
+   :align: center
+   :width: 95%
+
+   Left: each point is a ground that explains the curve. Right: the curves of these grounds, on the data.
+
+The thickness of the clay alone is known within a factor of more than two, but the thickness
+divided by the resistivity is known well. A borehole that gives one of them gives the other.
+
+Warnings of the copy
+--------------------
+
+A copy knows nothing outside of its limits, and says so:
+
+.. code-block:: pycon
+
+   >>> import warnings
+   >>> with warnings.catch_warnings(record=True) as log:
+   ...     warnings.simplefilter("always")
+   ...     values = copy.predict(
+   ...         {"top": 20, "clay": 20, "rock": 900, "h1": 2, "h2": 9}
+   ...     )
+   >>> print(log[-1].message)
+   Some values of top are outside of the limits that were learned. The results there can be very wrong.
+
+``match`` warns when no ground inside the limits explains the data. Here the soil is ten
+times more resistive than the highest limit:
+
+.. code-block:: pycon
+
+   >>> other = sounding(5000, 20, 2000, 3, 12)
+   >>> with warnings.catch_warnings(record=True) as log:
+   ...     warnings.simplefilter("always")
+   ...     bad = copy.match(other, error=0.03)
+   >>> print(str(log[-1].message).split(". ")[1])
+   Give wider limits, more rounds, or a larger error
+
+Give wider limits, or a simulator with one more layer, before you read the intervals.
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 18 52
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``limits``
+     - needed
+     - Wide enough to hold the truth, but not more: a narrow range is learned better
+   * - ``n_simulations``
+     - 300
+     - Fewer for 2 or 3 parameters, more when ``error_`` is too large. At least 10 for each parameter
+   * - ``n_jobs``
+     - one at a time
+     - ``-1`` to use all the processors
+   * - ``random_state``
+     - none
+     - A number, to find the same result again
+   * - ``match(error=)``
+     - 0.05
+     - The error of your data: one value, or one for each measurement
+   * - ``match(max_rounds=)``
+     - 5
+     - Fewer when each simulation takes minutes
+   * - ``match(n_new=)``
+     - 60
+     - The number of processors, or a multiple, for a very slow simulator
+
+Complete script for your data
+-----------------------------
+
+This script learns a simulator, checks it, reads a measurement and saves the answers and
+three figures: ``python study_surrogate.py curve.csv``. Change its function ``simulate`` and
+its ``LIMITS`` for your own program. Without a file, it uses a simulated sounding.
+
+.. code-dropdown:: /../scripts/study_surrogate.py
+   :language: python
+   :title: View the script: study_surrogate.py
+
+Detailed guides
+---------------
+
+.. toctree::
+   :maxdepth: 1
+
+   surrogate_program
+
 .. code-dropdown:: /../scripts/generate_user_guide_surrogate.py
    :language: python
    :title: View the script of the figure on this page
