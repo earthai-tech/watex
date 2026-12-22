@@ -115,3 +115,11 @@ before it is measured:
 
 The names that you can use are those of :func:`~watex.show_plugins`. The next
 chapter adds your own.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   pipeline_campaign

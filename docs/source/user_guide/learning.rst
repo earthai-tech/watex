@@ -133,3 +133,11 @@ fitted surveys of each site, with one row for each:
 For many sites, :ref:`guide-pipeline` does it in one step. If you compare
 boreholes by their :ref:`performance <guide-pumping>`, the target can be the
 specific capacity instead of the flow.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   learning_surveys

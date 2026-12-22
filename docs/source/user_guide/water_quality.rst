@@ -165,6 +165,14 @@ The second result is the :term:`sodium adsorption ratio`. F3 has much sodium for
 calcium and magnesium, and is a problem for sensitive plants. The effect on the soil
 needs the conductivity, which these analyses do not have, so that column stays empty.
 
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   water_file
+
 .. code-dropdown:: /../scripts/generate_user_guide_water_quality.py
    :language: python
    :title: View the script of the figure on this page
