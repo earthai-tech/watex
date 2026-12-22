@@ -13,3 +13,5 @@ All these figures were drawn with WATex 2.0, from its example datasets or from s
 | `ip_simulated.png` | `IP`: clay and salt water | Simulated |
 | `sip_simulated.png` | `SIP`: two zones with different relaxation times | Simulated |
 | `sip_simulated_spectrum.png` | `SIP`: spectrum of one block | Simulated |
+| `sp_sources_simulated.png` | `SelfPotential`: two sources, and one wrong reading | Simulated |
+| `sp_section_simulated.png` | `SPSection`: where the water leaves and arrives | Simulated |

@@ -37,6 +37,15 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
         "appresistivity",
         "apparentresistivity",
     ),
+    "potential": (
+        "sp",
+        "v",
+        "mv",
+        "ps",
+        "voltage",
+        "selfpotential",
+        "potentiel",
+    ),
     # "AB" alone is not here: it can mean the full or the half spacing.
     "ab2": ("ab/2",),
     "mn2": ("mn/2",),

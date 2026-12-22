@@ -113,9 +113,48 @@ class Mesh2D:
         -------
         Mesh2D
         """
+        if depth is None:
+            depth = 1.5 * survey.pseudo_position()["depth"].max()
+        ground = survey.topography
+        return cls.from_stations(
+            survey.electrodes["x"],
+            depth=depth,
+            topography=(ground["x"], ground["elevation"]),
+            cells=cells,
+        )
+
+    @classmethod
+    def from_stations(
+        cls,
+        stations: ArrayLike,
+        *,
+        depth: float,
+        topography: tuple[ArrayLike, ArrayLike] | None = None,
+        cells: int = 4,
+    ) -> Mesh2D:
+        """Make a mesh with a node at each station of a line.
+
+        Parameters
+        ----------
+        stations : array-like
+            Positions on the line (m), in order.
+        depth : float
+            Depth of the part to study (m).
+        topography : tuple of array-like, optional
+            Positions and elevations of the ground (m). Flat by
+            default.
+        cells : int, default=4
+            Cells between two stations.
+
+        Returns
+        -------
+        Mesh2D
+        """
         if cells < 1:
             raise ValidationError("`cells` must be 1 or more.")
-        place = survey.electrodes["x"].to_numpy()
+        place = check_series(
+            stations, "stations", min_size=2, increasing=True
+        )
         gaps = np.diff(place)
         unit = float(np.median(gaps))
         # Large gaps get more cells, and small ones not fewer.
@@ -137,14 +176,13 @@ class Mesh2D:
                 place[-1] + side,
             ]
         )
-        if depth is None:
-            depth = 1.5 * survey.pseudo_position()["depth"].max()
         # The potential changes fast under the electrodes.
         down = _growing(step / 2, _DEEPER, depth)
         under = _growing(down[-1] - down[-2], _OUTSIDE, far)[1:]
         rows = np.concatenate([down, down[-1] + under])
-        ground = survey.topography
-        height = np.interp(x, ground["x"], ground["elevation"])
+        height = None
+        if topography is not None:
+            height = np.interp(x, *topography)
         mesh = cls(x, rows, elevation=height)
         mesh.inside = mesh.box(
             x=(place[0], place[-1]), depth=(0, down[-1])

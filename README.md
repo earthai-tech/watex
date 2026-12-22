@@ -117,6 +117,19 @@ ssip.plot(["section", "phase"])
 
 WATex removes the coupling between the cables, and takes the errors from the repeats of the signal.
 
+## Follow the water with natural voltages (SP)
+
+```python
+sp = wx.SelfPotential().fit("sp.csv")  # simple sources
+sp.sources_  # position, depth, shape
+
+flow = wx.SPSection().fit("sp.csv", resistivity=ert)  # a fitted ERT
+flow.zones_  # where the water leaves and arrives
+flow.plot()
+```
+
+Several shapes often explain the same profile, so `sp.alternatives_` gives the depth for each one.
+
 ## Rank new sites
 
 ```python

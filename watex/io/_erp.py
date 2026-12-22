@@ -14,7 +14,7 @@ from ..utils.geo import distance_along, to_utm
 from ..utils.validation import check_series, match_columns
 from ._table import read_table
 
-_COORDINATES = ("easting", "northing", "longitude", "latitude")
+COORDINATES = ("easting", "northing", "longitude", "latitude")
 # Two neighbours this many station intervals apart are not on one line.
 _JUMP = 3.0
 
@@ -67,7 +67,7 @@ def read_erp(
     frame, renamed = match_columns(
         table,
         ["resistivity"],
-        ["station", *_COORDINATES],
+        ["station", *COORDINATES],
         columns=columns,
     )
     log += renamed
@@ -84,7 +84,7 @@ def read_erp(
             )
             frame = frame.drop(columns=name)
     if "station" not in frame:
-        frame.insert(0, "station", _stations(frame, table))
+        frame.insert(0, "station", find_stations(frame, table))
         log.append("Stations were computed from the coordinates.")
 
     out = pd.DataFrame(
@@ -92,7 +92,7 @@ def read_erp(
             name: check_series(
                 frame[name], name, positive=name == "resistivity"
             )
-            for name in ("station", "resistivity", *_COORDINATES)
+            for name in ("station", "resistivity", *COORDINATES)
             if name in frame
         }
     )
@@ -112,7 +112,9 @@ def read_erp(
     return out
 
 
-def _stations(frame: pd.DataFrame, table: pd.DataFrame) -> np.ndarray:
+def find_stations(
+    frame: pd.DataFrame, table: pd.DataFrame
+) -> np.ndarray:
     if "easting" in frame:
         x = check_series(frame["easting"], "easting")
         y = check_series(frame["northing"], "northing")
