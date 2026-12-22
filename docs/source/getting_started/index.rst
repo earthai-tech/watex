@@ -14,3 +14,4 @@ which object fits your survey, or go directly to the first study.
    quickstart
    field_files
    progress
+   figures

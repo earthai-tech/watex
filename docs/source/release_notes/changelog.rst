@@ -123,7 +123,12 @@ Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
-- |Docs| A new site: user guide, theory, glossary, API, and five complete
+- |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
+  :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.
+- |Docs| Four new pages of the user guide, :ref:`guide-pumping-steps`,
+  :ref:`guide-monitoring-plan`, :ref:`guide-between-boreholes-plan` and
+  :ref:`guide-learning-tuning`, and one on :ref:`figures-for-a-report`.
+- |Docs| A new site: user guide, theory, glossary, API, and ten complete
   :ref:`examples <examples>`.
 - |Docs| Two pages on soundings, :ref:`guide-sounding-curves` and
   :ref:`guide-sounding-layers`, and two on sections, :ref:`guide-ert-field` and

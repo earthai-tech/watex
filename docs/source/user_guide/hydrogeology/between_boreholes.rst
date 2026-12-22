@@ -235,6 +235,14 @@ This script reads the electrical line and the tests, and writes the section and 
    :language: python
    :title: View the script: study_hydraulic_section.py
 
+Detailed guides
+---------------
+
+.. toctree::
+   :maxdepth: 1
+
+   between_boreholes_plan
+
 .. code-dropdown:: /../scripts/generate_user_guide_between_boreholes.py
    :language: python
    :title: View the script of the figure on this page

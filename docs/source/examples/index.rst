@@ -3,7 +3,7 @@
 Examples
 ========
 
-See what WATex can do: five complete studies first, then one picture for each method. The
+See what WATex can do: ten complete studies first, then one picture for each method. The
 data come with WATex or are simulated on the page, so every example can be copied into a
 notebook.
 
@@ -57,6 +57,47 @@ From the data to a decision. Each study joins several methods.
       :link-type: doc
 
       A pumping test and a water analysis answer together.
+
+   .. grid-item-card:: Plan of a field campaign
+      :img-top: /images/examples/campaign_plan.png
+      :img-alt: Distance to the fracture for three arrays on two places.
+      :link: plan_a_campaign
+      :link-type: doc
+
+      Three arrays tested on the computer before the day in the field.
+
+   .. grid-item-card:: Errors in a field file
+      :img-top: /images/examples/tankesse_errors.png
+      :img-alt: A map with one station far away, and three profiles.
+      :link: errors_in_a_file
+      :link-type: doc
+
+      A wrong coordinate at Tankesse, and three lines in one table.
+
+   .. grid-item-card:: Leak of a small dam
+      :img-top: /images/examples/dam_leak.png
+      :img-alt: The self-potential over the resistivity of a dam.
+      :link: leak_of_a_dam
+      :link-type: doc
+
+      ERT shows two wet places, and the self-potential the one where water runs.
+
+   .. grid-item-card:: Volume of water in a valley
+      :img-top: /images/examples/valley_volume.png
+      :img-alt: A section of a valley and the volumes of water.
+      :link: volume_of_water
+      :link-type: doc
+
+      From the resistivity to cubic metres, with the range of the answer.
+
+   .. grid-item-card:: Salt water near a borehole
+      :columns: 12
+      :img-top: /images/examples/salt_front.png
+      :img-alt: Salt that advances towards a borehole in three years.
+      :link: salt_near_a_borehole
+      :link-type: doc
+
+      The same line each year gives the speed of the salt, and the year when it arrives.
 
 .. _guide-pictures:
 
@@ -292,3 +333,8 @@ Pipelines and plug-ins
    map_of_sites
    depth_of_the_rock
    supply_a_village
+   plan_a_campaign
+   errors_in_a_file
+   leak_of_a_dam
+   volume_of_water
+   salt_near_a_borehole
