@@ -22,6 +22,7 @@ _QUALITY = {
     "n_doubtful",
     "n_ip_doubtful",
     "n_iter",
+    "n_zones",
 }
 
 

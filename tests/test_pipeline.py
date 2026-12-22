@@ -498,6 +498,14 @@ def data_of(name):
         table = {"flow": [2, 4, 6], "drawdown": [1.1, 2.4, 3.9]}
         return pd.DataFrame(table), {}
     survey = wx.make_survey("wenner", n_electrodes=12, spacing=5)
+    if name.startswith("sp"):
+        x = np.arange(0, 200, 5.0)
+        table = {
+            "station": x,
+            "potential": -60 / (1 + ((x - 90) / 15) ** 2),
+        }
+        options = {"resistivity": 100} if "_" in name else {}
+        return pd.DataFrame(table), options
     mesh = wx.Mesh2D.from_survey(survey)
     ground = mesh.fill(100.0)
     if name == "ert":
@@ -510,7 +518,18 @@ def data_of(name):
 
 
 @pytest.mark.parametrize(
-    "name", ["erp", "ves", "pumping", "step_test", "ert", "ip", "sip"]
+    "name",
+    [
+        "erp",
+        "ves",
+        "pumping",
+        "step_test",
+        "sp",
+        "sp_section",
+        "ert",
+        "ip",
+        "sip",
+    ],
 )
 def test_methods_follow_the_rules(name):
     data, options = data_of(name)

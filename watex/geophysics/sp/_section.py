@@ -121,6 +121,7 @@ class SPSection(BaseSurveyModel):
     """
 
     _kind = "Self-potential section"
+    _reader = staticmethod(read_sp)
     _results = {"n_zones": "", "misfit": "mV", "n_data": ""}
 
     def __init__(

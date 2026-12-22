@@ -26,6 +26,8 @@ _BUILT_IN = {
     "ip": "watex.geophysics.ip:IP",
     "sip": "watex.geophysics.sip:SIP",
     "ssip": "watex.geophysics.ssip:SSIP",
+    "sp": "watex.geophysics.sp:SelfPotential",
+    "sp_section": "watex.geophysics.sp:SPSection",
     "pumping": "watex.hydrogeology:PumpingTest",
     "step_test": "watex.hydrogeology:StepDrawdownTest",
 }
