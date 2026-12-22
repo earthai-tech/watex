@@ -7,8 +7,8 @@ Two steps: put WATex on your computer, then do a first study with it. Both take 
 than an hour, and you need only a little Python.
 
 .. toctree::
-   :maxdepth: 3
-   :class: wx-outline wx-outline-root
+   :maxdepth: 2
+   :class: wx-outline
 
    installation
    ../getting_started/index
