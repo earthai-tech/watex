@@ -158,9 +158,16 @@ def plot_section(
             return np.interp(place, *ground)
 
     if points:
-        ax.scatter(x, -depth, c=values, cmap=colors, norm=norm, s=12)
-        outline = _outline(x, depth)
-        bottom = depth.max()
+        ax.scatter(
+            x,
+            height(x) - depth,
+            c=values,
+            cmap=colors,
+            norm=norm,
+            s=12,
+        )
+        outline = _outline(*(zone or (x, depth)))
+        bottom = outline[:, 1].max()
     else:
         outline = _outline(*(zone or (x, depth)))
         bottom = outline[:, 1].max()

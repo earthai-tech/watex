@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+from ...api.typing import NDArray
+from ...exceptions import ValidationError
+from ...forward import cole_cole
+from ...plotting import DATA, MARK, fit_log_axis, new_axes, tidy
+from ..ert._plot import VIEWS as ERT_VIEWS
+from ..ert._plot import View
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+
+    from ._section import SIP
+
+_PHASE = "Minus phase (mrad)"
+_COLE = {
+    "chargeability": ("Chargeability (0 to 1)", True),
+    "relaxation_time": ("Relaxation time (s)", True),
+    "frequency_exponent": ("Frequency exponent", False),
+}
+
+
+def _known(sip: SIP, name: str) -> NDArray:
+    table = sip.section_
+    if name not in table or not table["known"].any():
+        raise ValidationError(
+            "The relaxation time is not known in any block, so there "
+            "is nothing to draw. See fit_log_."
+        )
+    return table[name].where(table["known"]).to_numpy()
+
+
+def views(sip: SIP, frequency: float | None) -> dict[str, View]:
+    """Return the views, with the phases at one frequency."""
+    if frequency is None:
+        measured = -np.median(sip.spectral_survey_.phase, axis=1)
+        calculated = -np.median(sip.phase_predicted_, axis=1)
+        ground = -sip.section_["phase"].to_numpy()
+        text = "all frequencies"
+    else:
+        i = sip.spectral_survey_.nearest(frequency)
+        measured = -sip.spectral_survey_.phase[:, i]
+        calculated = -sip.phase_predicted_[:, i]
+        ground = -sip.phases_.iloc[:, i].to_numpy()
+        text = f"{sip.frequency_[i]:.3g} Hz"
+    out = dict(ERT_VIEWS)
+    out["measured_resistivity"] = out.pop("measured")
+    out["calculated_resistivity"] = out.pop("calculated")
+    misfit = f"misfit = {sip.phase_misfit_:.2g} mrad"
+    return {
+        "measured": View(
+            _PHASE,
+            lambda sip: measured,
+            lambda sip: f"Measured apparent phase, {text}",
+            log=False,
+        ),
+        "calculated": View(
+            _PHASE,
+            lambda sip: calculated,
+            lambda sip: f"Calculated apparent phase, {text}",
+            log=False,
+        ),
+        "phase": View(
+            _PHASE,
+            lambda sip: ground,
+            lambda sip: f"Phase, {text}, {misfit}",
+            blocks=True,
+            log=False,
+        ),
+        "normalized": View(
+            "Quadrature conductivity (mS/m)",
+            lambda sip: sip.section_["normalized"],
+            lambda sip: "Polarization divided by the resistivity",
+            blocks=True,
+        ),
+        **{
+            name: View(
+                label,
+                lambda sip, name=name: _known(sip, name),
+                lambda sip, label=label: (
+                    f"{label.split(' (')[0]}, where it is known "
+                    f"({sip.known_:.0%} of the blocks)"
+                ),
+                blocks=True,
+                log=log,
+                points=True,
+            )
+            for name, (label, log) in _COLE.items()
+        },
+        **out,
+    }
+
+
+ALL = ("measured", "calculated", "phase")
+
+
+def plot_spectrum(
+    sip: SIP, x: float, depth: float, ax: Axes | None
+) -> Axes:
+    """Draw the phase of a block, and its Cole-Cole model."""
+    table = sip.spectrum(x, depth)
+    ax = new_axes(ax, (8, 5))
+    f = table["frequency"].to_numpy()
+    ax.plot(
+        f,
+        -table["phase"],
+        color=DATA,
+        linestyle="none",
+        marker="o",
+        markersize=6,
+        label="Section",
+    )
+    away = np.hypot(
+        sip.section_["x"] - x, sip.section_["depth"] - depth
+    )
+    row = sip.section_.loc[away.idxmin()]
+    if "known" in row and row["known"]:
+        fine = np.geomspace(f.min(), f.max(), 200)
+        rho = cole_cole(
+            fine,
+            1.0,
+            row["chargeability"],
+            row["relaxation_time"],
+            row["frequency_exponent"],
+        )
+        ax.plot(
+            fine,
+            -1000 * np.angle(rho),
+            color=MARK,
+            linewidth=2,
+            label=f"Cole-Cole, {row['relaxation_time']:.2g} s",
+        )
+    fit_log_axis(ax.xaxis, f)
+    ax.set_ylim(bottom=0)
+    ax.set_xlabel("Frequency (Hz)")
+    ax.set_ylabel(_PHASE)
+    title = f"Spectrum at {x:g} m, {depth:g} m deep"
+    return tidy(ax, title, below=-0.26, full=True)

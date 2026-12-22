@@ -75,14 +75,14 @@ def read_ert(
     >>> wx.read_ert(field, columns={"R": "resistance"})
     ElectricalSurvey(2 measurements, 5 electrodes from 0 to 20 m)
     """
-    ground, log = None, []
+    ground, frequency, log = None, None, []
     kind = (
         Path(data).suffix.lower()
         if isinstance(data, (str, Path))
         else ""
     )
     if kind == ".dat":
-        table, ground = _read_res2dinv(Path(data), log)
+        table, ground, frequency = _read_res2dinv(Path(data), log)
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
@@ -106,6 +106,7 @@ def read_ert(
     table = _same_sign(table, log)
     survey = ElectricalSurvey(table, ground)
     survey.log[:0] = log
+    survey.frequency = frequency
     return survey
 
 
@@ -174,7 +175,7 @@ def _read_wda(path: Path) -> pd.DataFrame:
 
 def _read_res2dinv(
     path: Path, log: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+) -> tuple[pd.DataFrame, pd.DataFrame | None, float | None]:
     """Read the format of Res2dinv, with IP, errors and topography."""
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = [line.strip() for line in text.splitlines()]
@@ -191,7 +192,7 @@ def _read_res2dinv(
 
 def _parse(
     lines: list[str], log: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+) -> tuple[pd.DataFrame, pd.DataFrame | None, float | None]:
     # Title, spacing, then the number of the array.
     kind = int(_numbers(lines[2])[0])
     at = 3
@@ -214,6 +215,7 @@ def _parse(
     polarized = int(_numbers(lines[at + 2])[0]) == 1
     at += 3
     name = unit = ""
+    window: list[float] = []
     if polarized:
         name, unit = lines[at].lower(), lines[at + 1].lower()
         window = _numbers(lines[at + 2])
@@ -245,7 +247,13 @@ def _parse(
         _add_polarization(
             table, values[:, at_value], name, unit, window, log
         )
-    return table, _ground(lines[at:], place)
+    # For a phase, the second number is the frequency.
+    spectral = "phase" in table and len(window) > 1 and window[1] > 0
+    return (
+        table,
+        _ground(lines[at:], place),
+        window[1] if spectral else None,
+    )
 
 
 def _general(rows: list[list[float]]) -> tuple[NDArray, NDArray]:

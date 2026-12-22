@@ -66,6 +66,8 @@ class ElectricalSurvey:
     data : DataFrame
         The measurements. ``a``, ``b``, ``m`` and ``n`` are rows of
         ``electrodes``, or -1 for a far electrode.
+    frequency : float or None
+        Frequency of the current (Hz), if the file gives it.
     log : list of str
         What WATex decided when it read the data.
 
@@ -89,6 +91,7 @@ class ElectricalSurvey:
         topography: pd.DataFrame | None = None,
     ) -> None:
         self.log: list[str] = []
+        self.frequency: float | None = None
         places = _places(table)
         x = np.unique(places[np.isfinite(places)])
         rows = np.searchsorted(x, places)
@@ -239,6 +242,9 @@ class ElectricalSurvey:
         sixth of its distance to the current, which is a good balance
         between detail and signal.
         """
+        return self.select(self._independent_rows())
+
+    def _independent_rows(self) -> NDArray[np.intp]:
         rows = self.data[list(POLES)].to_numpy()
         gaps = np.array([d for *_, d in self._pairs()])
         away = gaps.min(axis=0)
@@ -260,7 +266,7 @@ class ElectricalSurvey:
             if first != last:
                 joined[a, b, first] = last
                 keep.append(i)
-        return self.select(np.sort(keep))
+        return np.sort(keep)
 
     def with_data(self, **values: ArrayLike) -> ElectricalSurvey:
         """Return a survey with other values, such as ``phase``."""
@@ -279,6 +285,7 @@ class ElectricalSurvey:
         new.topography = self.topography.copy()
         new.data = data.reset_index(drop=True)
         new.log = list(self.log)
+        new.frequency = self.frequency
         new._complete()
         return new
 

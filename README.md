@@ -94,6 +94,18 @@ ip.plot("normalized")
 
 Clay and salt water both have a low resistivity, but only clay is clearly polarized.
 
+## Follow the polarization with the frequency (SIP)
+
+```python
+sip = wx.SIP().fit("L22_F*.dat")  # one file for each frequency
+sip.plot(["section", "phase"])  # or one view, or "all"
+sip.plot("phase", frequency=1.0)
+sip.plot("relaxation_time")  # only where the data give it
+sip.plot_spectrum(x=55, depth=8)
+```
+
+A relaxation time needs a wide band, usually more than two decades of frequency. Plan it first with `wx.SpectralGround2D`.
+
 ## Rank new sites
 
 ```python

@@ -23,6 +23,9 @@ _EDGE = 0.05
 _BEGIN, _COOLER = 0.7, 5.0
 # Largest change of a logarithm in one iteration.
 _STEP = 4.0
+# How much a model stays near a first guess, or near the result of
+# another inversion, compared with the smoothing.
+_TIE, _NEAR = 1e-4, 0.01
 # After these first iterations, stop once the misfit gains less than
 # this part. More iterations would only add extreme values.
 _WARM, _GAIN = 4, 0.05
@@ -46,6 +49,8 @@ class SmoothInversion:
         Misfit after each iteration, in errors of the data.
     converged : bool
         Whether the model stopped changing.
+    amount : float
+        Amount of smoothing of the last iteration.
     """
 
     model: NDArray
@@ -54,12 +59,13 @@ class SmoothInversion:
     change: NDArray
     history: list[float]
     converged: bool
+    amount: float
 
 
 def solve_smooth(
     change: NDArray,
     data: NDArray,
-    rough: NDArray,
+    lower: NDArray,
     *,
     least: float | None = None,
     most: float | None = None,
@@ -75,8 +81,8 @@ def solve_smooth(
     ----------
     change, data : ndarray
         Derivatives and data, both divided by the errors.
-    rough : ndarray of shape (n_blocks, n_blocks)
-        Matrix of the smoothing.
+    lower : ndarray of shape (n_blocks, n_blocks)
+        Cholesky factor of the matrix of the smoothing.
     least : float, optional
         Smallest amount of smoothing. By default, that of a first
         model: only what the data see best.
@@ -90,7 +96,6 @@ def solve_smooth(
     amount : float
         The amount of smoothing.
     """
-    lower = cho_factor(rough, lower=True)[0]
     plain = solve_triangular(lower, change.T, lower=True).T
     # There are often more blocks than data, so this square matrix is
     # small and its eigenvectors are faster than an SVD.
@@ -138,6 +143,7 @@ def invert_smooth(
     robust: bool = True,
     blocky: bool = False,
     max_iter: int = 10,
+    amount: float | None = None,
 ) -> SmoothInversion:
     """Find the smoothest section that explains the data.
 
@@ -159,11 +165,15 @@ def invert_smooth(
         Accept sharp limits between zones.
     max_iter : int, default=10
         Largest number of iterations.
+    amount : float, optional
+        Only if ``start`` comes from another inversion: the smoothing
+        of that inversion. The change from ``start`` is then at least
+        as smooth. By default, ``start`` is only a first guess.
     """
     model, history = start, []
     response, change = derive(model)
     converged = False
-    least = None
+    least, refine = amount, amount is not None
     for count in range(max_iter):
         left = (observed - response) / error
         weight = _trust(left) if robust else np.ones(len(left))
@@ -173,25 +183,38 @@ def invert_smooth(
             if blocky
             else np.ones(len(steep))
         )
-        rough = links.T @ (links * tie[:, None])
-        rough /= np.trace(rough) / len(rough)
-        # It keeps blocks that no measurement sees near the start.
-        rough[np.diag_indices_from(rough)] += 1e-4
+        if blocky or not count:
+            rough = links.T @ (links * tie[:, None])
+            rough /= np.trace(rough) / len(rough)
+            # It keeps blocks that no measurement sees near the start.
+            rough[np.diag_indices_from(rough)] += (
+                _NEAR if refine else _TIE
+            )
+            lower = cho_factor(rough, lower=True)[0]
         part = np.sqrt(weight) / error
         aim, amount = solve_smooth(
             change * part[:, None],
             (observed - response + change @ (model - start)) * part,
-            rough,
+            lower,
             least=least,
             # A uniform section often looks best to cross-validation
             # at first, even when the data say that it is wrong.
-            most=least if count < _WARM else least and 25 * least,
+            most=None
+            if refine
+            else least
+            if count < _WARM
+            else least and 25 * least,
         )
         # The derivatives are those of the previous model, so detail
         # comes little by little.
-        least = amount / _COOLER
+        if not refine:
+            least = amount / _COOLER
         # Extreme changes come from the linear problem, not from data.
-        step = np.clip(start + aim - model, -_STEP, _STEP)
+        step = start + aim - model
+        if refine:
+            step *= min(1, 1 / max(np.abs(step).max(), 1e-12))
+        else:
+            step = np.clip(step, -_STEP, _STEP)
 
         def cost(
             tried: NDArray,
@@ -238,6 +261,7 @@ def invert_smooth(
         change=change,
         history=history,
         converged=converged,
+        amount=float(amount),
     )
 
 

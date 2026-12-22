@@ -10,7 +10,7 @@ from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
-from ...inversion import invert_smooth
+from ...inversion import SmoothInversion, invert_smooth
 from ...survey import ElectricalSurvey
 from ..ert import ERT
 
@@ -217,22 +217,12 @@ class IP(ERT):
         else:
             size = self.ip_error / 1000
 
-        # The logarithm keeps the right sign in each block.
-        def derive(model: NDArray) -> tuple[NDArray, NDArray]:
-            part = change * np.exp(model)
-            return part.sum(axis=1), part
-
-        def predict(model: NDArray) -> NDArray:
-            return change @ np.exp(model)
-
-        links = self.blocks_.links
-        found = invert_smooth(
-            predict,
-            derive,
+        found = invert_polarization(
+            change,
             observed,
             error=np.full(len(observed), size),
-            links=links,
-            start=np.full(links.shape[1], np.log(middle)),
+            links=self.blocks_.links,
+            start=np.full(change.shape[1], np.log(middle)),
             robust=self.robust,
             blocky=self.style == "blocky",
             max_iter=2 * self.max_iter,
@@ -314,6 +304,46 @@ class IP(ERT):
             title,
             stations,
         )
+
+
+def invert_polarization(
+    change: NDArray,
+    observed: NDArray,
+    *,
+    error: NDArray,
+    links: NDArray,
+    start: NDArray,
+    robust: bool,
+    blocky: bool,
+    max_iter: int,
+    amount: float | None = None,
+) -> SmoothInversion:
+    """Find the polarization of the blocks, which is never negative.
+
+    ``change`` has the derivatives of the resistivity: they say how
+    much each block counts in each measurement. The model and
+    ``start`` are logarithms, which keeps the right sign.
+    """
+
+    def derive(model: NDArray) -> tuple[NDArray, NDArray]:
+        part = change * np.exp(model)
+        return part.sum(axis=1), part
+
+    def predict(model: NDArray) -> NDArray:
+        return change @ np.exp(model)
+
+    return invert_smooth(
+        predict,
+        derive,
+        observed,
+        error=error,
+        links=links,
+        start=start,
+        robust=robust,
+        blocky=blocky,
+        max_iter=max_iter,
+        amount=amount,
+    )
 
 
 def _to_size(values: NDArray | float, kind: str) -> NDArray:

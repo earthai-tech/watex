@@ -23,7 +23,7 @@ _AWAY = np.array([-100, -50, -20, -10, -5, 5, 10, 20, 50, 100])
 
 # Sizes of a figure with several views (inches).
 _WIDTH, _TALL, _LEFT, _RIGHT = 10.0, 2.2, 0.8, 0.2
-_OVER, _UNDER, _AXIS, _SCALE = 0.68, 0.1, 0.4, 0.75
+_OVER, _UNDER, _AXIS, _SCALE = 0.68, 0.1, 0.5, 1.25
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,8 @@ class View:
     levels : callable, optional
         Limits between the colors, if they are not found from values.
     points : bool
-        Draw one point for each measurement.
+        Draw one point for each measurement, or for each block when
+        some values are missing.
     """
 
     unit: str
@@ -105,11 +106,20 @@ def _draw(
             options["ground"] = mesh.x, mesh.elevation
         x, depth = table["x"].to_numpy(), table["depth"].to_numpy()
     place = ert.survey_.electrodes["x"].to_numpy()
+    values = np.asarray(view.values(ert), dtype=float)
+    points = view.points
+    if view.blocks and points:
+        # Only what is known is drawn, as zones if it is everything.
+        shown = _visible(ert).copy()
+        points = bool(np.isnan(values[shown]).any())
+        if points:
+            shown &= np.isfinite(values)
+        x, depth, values = x[shown], depth[shown], values[shown]
     return plot_section(
         ax,
         x,
         depth,
-        np.asarray(view.values(ert), dtype=float),
+        values,
         levels,
         label=view.unit,
         title=f"{name}: {text}" if name else text,
@@ -119,7 +129,7 @@ def _draw(
             if scale
             else ""
         ),
-        points=view.points,
+        points=points,
         scale=scale,
         stations=stations,
         **options,
@@ -191,9 +201,9 @@ def _panels(
     """Return axes with the room that each view needs."""
     hills = _has_hills(ert)
     under = [
-        _UNDER
-        + _AXIS * (named or (view.blocks and hills))
-        + _SCALE * scale
+        _SCALE
+        if scale
+        else _UNDER + _AXIS * (named or (view.blocks and hills))
         for view, scale in zip(views, scales, strict=True)
     ]
     height = sum(under) + len(views) * (_OVER + _TALL)
