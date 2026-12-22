@@ -249,6 +249,14 @@ This script reads one file for each date, writes the sections of the change and 
    :language: python
    :title: View the script: study_timelapse.py
 
+Detailed guides
+---------------
+
+.. toctree::
+   :maxdepth: 1
+
+   monitoring_plan
+
 .. code-dropdown:: /../scripts/generate_user_guide_monitoring.py
    :language: python
    :title: View the script of the figure on this page
