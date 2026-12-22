@@ -52,6 +52,29 @@ def test_sounding_from_start_to_export(window, tmp_path):
     assert "thickness_low" in table
 
 
+def test_excel_says_how_a_result_was_found(window, tmp_path):
+    window.example(ERT)
+    window.item.error = 0.04
+    window.invert()
+    sbc_app.wait(window)
+    path = tmp_path / "line.xlsx"
+    window.export_to(path)
+    assert not window.errors
+    book = pd.read_excel(path, sheet_name=None)
+    how = book["Method"].set_index("what")["value"]
+    assert how["Error of the data"] == "4%"
+    assert how["Less weight to doubtful data"] == "yes"
+    assert how["RMS (%)"] == round(window.item.result.misfit_, 2)
+    # The corners under the ends of the line are not in the figure.
+    table = book["Results"]
+    deep = table[table["depth"] == table["depth"].max()]
+    assert table["in_figure"].any()
+    assert not deep["in_figure"].all()
+    middle = table["x"].median()
+    near = table[(table["x"] - middle).abs() < 3]
+    assert near.loc[near["depth"].idxmin(), "in_figure"]
+
+
 def test_drag_a_layer(window):
     window.example(VES)
     window.start_by_hand()

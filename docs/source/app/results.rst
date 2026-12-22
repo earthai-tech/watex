@@ -4,6 +4,7 @@ Figures and tables of results
 =============================
 
 The work ends in a report. SBC gives the figure as you see it, and the numbers behind it.
+:ref:`app-report` says what to do with them, with an example in Word.
 
 Save the figure
 ---------------
@@ -46,6 +47,13 @@ Export the results
      - One row for each block of the ground: its place, its depth and its values
    * - SIP and SSIP line
      - The same, with one column of phase for each frequency
+
+In the table of a line, the column ``in_figure`` is false for the blocks that the figure leaves white: the
+calculation needs them, but no measurement sees them. Remove these rows before you use the
+numbers.
+
+The Excel file has a second sheet, *Method*. It holds what a report must say about the calculation:
+the number of measurements in use, the settings, the RMS, and the versions of SBC and WATex.
 
 In the table of a line, ``x`` is the distance along the line. To put several lines on a map, add the
 coordinates of each line first. In Python, ``pandas.read_csv`` reads these tables.

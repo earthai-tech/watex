@@ -49,6 +49,7 @@ from .contents import (
     LAYER_TITLES,
     layer_table,
     measurements,
+    method_table,
     reading_notes,
     result_table,
 )
@@ -1576,7 +1577,13 @@ class MainWindow(QMainWindow):
         table = result_table(self.item)
         try:
             if Path(path).suffix.lower() == ".xlsx":
-                table.to_excel(path, index=False)
+                with pd.ExcelWriter(path) as book:
+                    table.to_excel(
+                        book, sheet_name="Results", index=False
+                    )
+                    method_table(self.item).to_excel(
+                        book, sheet_name="Method", index=False
+                    )
             else:
                 table.to_csv(path, index=False)
         except Exception as error:
