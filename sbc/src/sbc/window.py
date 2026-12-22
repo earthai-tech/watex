@@ -499,11 +499,21 @@ class MainWindow(QMainWindow):
                 self._action(title, lambda n=name: self.show_help(n))
             )
 
-        tools = self.addToolBar("Tools")
-        tools.setObjectName("Tools")
-        tools.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextUnderIcon
-        )
+        # In a narrow window, the bar on the left hides its last
+        # buttons behind an arrow. The one on the right never does.
+        tools, end = QToolBar(), QToolBar()
+        for part in (tools, end):
+            part.setToolButtonStyle(
+                Qt.ToolButtonStyle.ToolButtonTextUnderIcon
+            )
+        whole = QWidget()
+        inside = QHBoxLayout(whole)
+        inside.setContentsMargins(0, 0, 0, 0)
+        inside.addWidget(tools, 1)
+        inside.addWidget(end)
+        outer = self.addToolBar("Tools")
+        outer.setObjectName("Tools")
+        outer.addWidget(whole)
         for entry in (
             (self.do_open_data, "Open"),
             (self.do_sounding, "New"),
@@ -526,16 +536,15 @@ class MainWindow(QMainWindow):
             action, short = entry
             action.setIconText(short)
             tools.addAction(action)
-        # The help is alone at the right end, whatever the width.
-        space = QWidget()
-        space.setSizePolicy(
-            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        for action, short in (
+            (self.do_whole, "Figure alone"),
+            (self.do_help, "Help"),
+        ):
+            action.setIconText(short)
+            end.addAction(action)
+        end.setSizePolicy(
+            QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred
         )
-        tools.addWidget(space)
-        self.do_whole.setIconText("Figure alone")
-        tools.addAction(self.do_whole)
-        self.do_help.setIconText("Help")
-        tools.addAction(self.do_help)
 
     def _make_status(self) -> None:
         bar = self.statusBar()

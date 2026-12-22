@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QToolBar
+from PySide6.QtWidgets import QApplication, QToolButton
 from sbc.help import SETTINGS
 from sbc.panels import HelpButton, ImportDialog
 from sbc.progress import describe_step, write_time
@@ -474,13 +474,18 @@ def test_every_setting_has_its_help(window):
 
 
 def test_help_is_at_the_right_end(window):
-    tools = window.findChild(QToolBar, "Tools")
-    button = tools.widgetForAction(window.do_help)
-    for width in (1100, 1500):
-        window.resize(width, 800)
+    (button,) = (
+        b
+        for b in window.findChildren(QToolButton)
+        if b.defaultAction() is window.do_help
+    )
+    # Also in a window that is too narrow for all the buttons.
+    for width in (800, 1100, 1500):
+        window.resize(width, 700)
         sbc_app.settle(50)
         assert button.isVisible()
-        assert tools.width() - button.geometry().right() < 20
+        right = button.mapTo(window, button.rect().topRight()).x()
+        assert 0 <= window.width() - right < 20
 
 
 def test_help_window(window):
