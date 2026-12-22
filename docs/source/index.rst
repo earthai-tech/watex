@@ -383,6 +383,7 @@ WATex: water exploration in Python
    API <api/index>
    User Guide <user_guide/index>
    Examples <examples/index>
+   CLI <cli/index>
    App <app/index>
    Theory <theory/index>
    Development <development/index>

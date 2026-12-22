@@ -90,6 +90,7 @@ Added
 - |New| :func:`~watex.api.current_tracker`: the same progress for your own methods.
 - |New| :func:`~watex.api.listen`: each step of a calculation, for an application with
   windows, which can also stop it.
+- |Feature| :ref:`The command watex <cli>`, to run the methods in a terminal.
 - |Feature| :ref:`SBC <app>`, a desktop application for soundings, profiles, ERT, IP, SIP
   and SSIP, with topography. No code is needed.
 - |Feature| :class:`~watex.SurveyPipeline` and :class:`~watex.SurveyFeatures`: from field

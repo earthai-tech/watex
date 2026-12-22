@@ -264,6 +264,18 @@ wx.show_plugins()  # all the names that you can use
 </details>
 
 <details>
+<summary><b>Without Python, in a terminal</b></summary>
+
+```bash
+watex example gbalo line.csv --line 3
+watex erp line.csv --constraints 360=road --figure line.png
+```
+
+`watex --help` lists the commands. See the [command line](https://github.com/earthai-tech/watex/blob/v2/docs/source/cli/index.rst).
+
+</details>
+
+<details>
 <summary><b>Follow a long calculation</b></summary>
 
 ```python

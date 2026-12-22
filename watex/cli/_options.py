@@ -1,0 +1,207 @@
+"""Options of a command, made from the arguments of a function.
+
+An argument of Python and its option have the same name, the same
+default and the same explanation, so they cannot disagree.
+"""
+
+from __future__ import annotations
+
+import argparse
+import inspect
+import re
+from collections.abc import Callable
+from typing import Any
+
+#: Arguments that make no sense in a terminal, or that have an option
+#: of their own.
+SKIPPED = {
+    "ax",
+    "data",
+    "ert",
+    "initial_model",
+    "levels",
+    "return_X_y",
+    "self",
+    "solver_options",
+    "verbose",
+}
+
+#: Explanations that differ in a terminal.
+TEXTS = {
+    "columns": "Name of a column in your file, and its WATex name, "
+    "such as rho=resistivity. Repeat it for each column. Common "
+    "names are found without it.",
+    "constraints": "Distance along the line where you cannot drill, "
+    "with the reason if you want: 360=road. Repeat it for each place.",
+    "kind": "What to draw, such as section, measured or all. With "
+    "commas, the views share one figure: measured,section. See the "
+    "page of the method in the user guide.",
+    "limits": "Your own limit for one element, such as nitrate=50. "
+    "Repeat it for each element.",
+    "stations": "Write S1, S2 and so on along the ground.",
+}
+
+
+def describe(
+    function: Callable[..., Any],
+) -> dict[str, tuple[str, str]]:
+    """Return the type and the text of each argument, from its doc."""
+    doc = inspect.getdoc(function) or ""
+    match = re.search(
+        r"^Parameters\n-+\n(.*?)(?=^\w[\w ]*\n-+\n|\Z)",
+        doc,
+        flags=re.DOTALL | re.MULTILINE,
+    )
+    found: dict[str, tuple[str, str]] = {}
+    if match is None:
+        return found
+    for entry in re.split(r"\n(?=\w)", match[1].strip("\n")):
+        head, _, text = entry.partition("\n")
+        name, _, kind = head.partition(" : ")
+        found[name] = (kind, _plain(text))
+    return found
+
+
+def add_options(
+    parser: argparse._ActionsContainer,
+    function: Callable[..., Any],
+    *,
+    doc: Callable[..., Any] | None = None,
+    skip: set[str] = frozenset(),
+) -> list[str]:
+    """Add one option for each argument that a terminal can give.
+
+    Return the names of the arguments. ``doc`` is the object that
+    explains them, if it is not the function.
+    """
+    texts = describe(doc or function)
+    names = []
+    for name, argument in inspect.signature(
+        function
+    ).parameters.items():
+        if name in SKIPPED | skip:
+            continue
+        kind, text = texts.get(name, ("", ""))
+        text = TEXTS.get(name, text)
+        how = _how(name, str(argument.annotation), kind)
+        if how is None:
+            continue
+        required = argument.default is argument.empty
+        parser.add_argument(
+            f"--{name.replace('_', '-')}",
+            dest=name,
+            default=argparse.SUPPRESS,
+            required=required,
+            help=(text + _default(argument.default)).replace(
+                "%", "%%"
+            ),
+            **how,
+        )
+        names.append(name)
+    return names
+
+
+def given(values: argparse.Namespace, names: list[str]) -> dict:
+    """Return the options that the user typed, ready for Python."""
+    found = {
+        n: getattr(values, n) for n in names if hasattr(values, n)
+    }
+    for name, value in found.items():
+        if value and isinstance(value, list):
+            if isinstance(value[0], tuple):
+                found[name] = _join(value)
+    return found
+
+
+def _how(name: str, annotation: str, kind: str) -> dict | None:
+    """Return the arguments of ``add_argument``, or None."""
+    if name == "columns":
+        return {
+            "action": "append",
+            "type": _pair(str),
+            "metavar": "YOURS=WATEX",
+        }
+    if name == "constraints":
+        return {
+            "action": "append",
+            "type": _place,
+            "metavar": "PLACE[=REASON]",
+        }
+    if annotation.startswith("Mapping[str, float]"):
+        return {
+            "action": "append",
+            "type": _pair(float),
+            "metavar": "NAME=VALUE",
+        }
+    if annotation.startswith("Sequence[str]"):
+        return {"action": "append", "metavar": "NAME"}
+    if annotation in ("bool", "Stations"):
+        # Stations can also have names, which need Python.
+        return {"action": argparse.BooleanOptionalAction}
+    choices = re.match(r"\{(.*)\}", kind)
+    types = {part.strip() for part in annotation.split("|")} - {"None"}
+    if types == {"str"} and choices:
+        return {"choices": re.findall(r'"([^"]*)"', choices[1])}
+    if types == {"float"}:
+        return {"type": float, "metavar": "NUMBER"}
+    if types == {"int"} or name == "random_state":
+        return {"type": int, "metavar": "N"}
+    if types == {"int", "str"}:
+        return {"type": _number_or_name, "metavar": "N or NAME"}
+    if types == {"str"} or name == "estimator":
+        return {"metavar": "NAME"}
+    if "SurveyLike" in types:
+        return {"metavar": "FILE"}
+    return None
+
+
+def _number_or_name(text: str) -> int | str:
+    try:
+        return int(text)
+    except ValueError:
+        return text
+
+
+def _pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:
+    def read(text: str) -> tuple:
+        name, equal, value = text.partition("=")
+        if not (name and equal and value):
+            raise argparse.ArgumentTypeError(
+                f"{text!r} must have the form name=value"
+            )
+        try:
+            return name, convert(value)
+        except ValueError:
+            raise argparse.ArgumentTypeError(
+                f"{value!r} is not a number"
+            ) from None
+
+    return read
+
+
+def _place(text: str) -> tuple:
+    place, _, reason = text.partition("=")
+    try:
+        return float(place), reason
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{place!r} is not a distance along the line"
+        ) from None
+
+
+def _join(pairs: list[tuple]) -> dict:
+    return dict(pairs)
+
+
+def _default(value: Any) -> str:
+    if value is None or value is inspect.Parameter.empty:
+        return ""
+    if isinstance(value, bool):
+        value = "yes" if value else "no"
+    return f" [default: {value}]"
+
+
+def _plain(text: str) -> str:
+    """Remove the marks of the documentation."""
+    text = re.sub(r":\w+:`~?(?:[\w.]*\.)?(\w+)`", r"\1", text)
+    return " ".join(text.replace("``", "").split())

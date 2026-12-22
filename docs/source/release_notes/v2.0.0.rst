@@ -43,6 +43,8 @@ Highlights
   :func:`~watex.write_water4all` prepares files for WATER4ALL-Africa.
 - |Feature| **Other solvers.** ``ERT(solver="pygimli")`` or ``"simpeg"`` checks a section with
   an independent program. The solver of WATex stays the usual one, and needs nothing more.
+- |Feature| **A command for the terminal.** :ref:`watex <cli>` runs a method on a file, and
+  writes its table and its figure, without any Python.
 - |Feature| **A desktop application.** :ref:`SBC <app>` inverts soundings, profiles and
   lines in a window, without code.
 - |Feature| **Pipelines and plug-ins.** :class:`~watex.SurveyPipeline` chains the steps,

@@ -42,6 +42,8 @@ LAYERS = {
     "pipeline": 8,
     "workflows": 9,
     "methods": 9,
+    "cli": 10,
+    "__main__": 11,
 }
 # ``utils`` uses the type names of ``api``, never the opposite. A mesh
 # is made for a survey.

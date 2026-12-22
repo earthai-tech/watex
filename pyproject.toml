@@ -49,6 +49,9 @@ docs = [
     "numpydoc>=1.8",
 ]
 
+[project.scripts]
+watex = "watex.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/earthai-tech/watex"
 Documentation = "https://github.com/earthai-tech/watex/tree/v2/docs/source"
