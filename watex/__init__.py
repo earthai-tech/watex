@@ -27,11 +27,13 @@ _PUBLIC = {
     "SelfPotential": "geophysics.sp",
     "SpectralGround2D": "forward",
     "HydraulicSection": "hydrogeology",
+    "PriorityIndex": "supply",
     "PumpingTest": "hydrogeology",
     "ResistivityProfiling": "geophysics.erp",
     "SpatialBlockKFold": "model_selection",
     "StepDrawdownTest": "hydrogeology",
     "Surrogate": "learning",
+    "SupplyForecast": "supply",
     "SurveyFeatures": "pipeline",
     "SurveyPipeline": "pipeline",
     "TimeLapse": "geophysics.ert",
@@ -56,6 +58,7 @@ _PUBLIC = {
     "read_ves": "io",
     "register_plugin": "pipeline",
     "read_water": "io",
+    "read_water4all": "supply",
     "set_options": "api.options",
     "show_methods": "api.registry",
     "show_plugins": "pipeline",
@@ -63,6 +66,7 @@ _PUBLIC = {
     "specific_capacity": "hydrogeology",
     "validate_boreholes": "model_selection",
     "validate_spatially": "model_selection",
+    "write_water4all": "supply",
 }
 
 # Subpackages available as ``wx.datasets`` without another import.

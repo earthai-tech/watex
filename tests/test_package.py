@@ -38,6 +38,7 @@ LAYERS = {
     "uncertainty": 7,
     "water": 7,
     "model_selection": 7,
+    "supply": 8,
     "pipeline": 8,
     "workflows": 9,
 }

@@ -552,6 +552,9 @@ def test_every_method_has_a_name():
         wx.SurveyPipeline,
         # It reads several surveys.
         wx.TimeLapse,
+        # They compare villages.
+        wx.PriorityIndex,
+        wx.SupplyForecast,
     }
     assert all(m._reader is not None for m in targets)
     assert wx.SSIP._reader is wx.read_srs
