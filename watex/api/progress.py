@@ -29,6 +29,7 @@ __all__ = [
     "Tracked",
     "Tracker",
     "current_tracker",
+    "listen",
     "tracked",
 ]
 
@@ -45,6 +46,9 @@ _MSYS = re.compile(r"\\(msys|cygwin)-[0-9a-f]+-pty\d+-(from|to)-")
 
 _current: ContextVar[Tracker | None] = ContextVar(
     "watex_tracker", default=None
+)
+_listener: ContextVar[Callable[[dict[str, Any]], None] | None] = (
+    ContextVar("watex_listener", default=None)
 )
 
 
@@ -260,16 +264,18 @@ class Tracker:
     def record(
         self, stage: Stage, seconds: float, values: dict[str, Any]
     ) -> None:
-        """Keep one line of the history."""
+        """Keep one line of the history, and tell who listens."""
+        line = {
+            "stage": stage.name,
+            "step": stage.count,
+            "seconds": seconds,
+            **values,
+        }
         if self._records is not None:
-            self._records.append(
-                {
-                    "stage": stage.name,
-                    "step": stage.count,
-                    "seconds": seconds,
-                    **values,
-                }
-            )
+            self._records.append(line)
+        listener = _listener.get()
+        if listener is not None:
+            listener({**line, "total": stage.total})
 
     def write(self, text: str) -> None:
         """Write one line, without mixing it with a bar."""
@@ -310,6 +316,40 @@ def current_tracker() -> Tracker:
     ...         stage.step(misfit=misfit)
     """
     return _current.get() or Tracker()
+
+
+@contextmanager
+def listen(
+    callback: Callable[[dict[str, Any]], None],
+) -> Iterator[None]:
+    """Call a function at each step, for an application with windows.
+
+    An error raised by the function stops the calculation, which is
+    how a "Stop" button works.
+
+    Parameters
+    ----------
+    callback : callable
+        It gets a dict: the ``stage``, its ``step``, the ``total``
+        number of steps or None, the ``seconds``, and values such as
+        ``misfit``.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> from watex.api import listen
+    >>> sounding = wx.datasets.load_boundiali()
+    >>> steps = []
+    >>> with listen(steps.append):
+    ...     ves = wx.VerticalSounding().fit(sounding)
+    >>> len(steps) == len(ves.fit_history_)
+    True
+    """
+    token = _listener.set(callback)
+    try:
+        yield
+    finally:
+        _listener.reset(token)
 
 
 def tracked(method: F) -> F:

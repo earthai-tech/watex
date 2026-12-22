@@ -12,7 +12,13 @@ import pytest
 from sklearn.base import BaseEstimator, clone
 
 import watex as wx
-from watex.api import Tracked, current_tracker, progress, tracked
+from watex.api import (
+    Tracked,
+    current_tracker,
+    listen,
+    progress,
+    tracked,
+)
 from watex.exceptions import (
     ConvergenceWarning,
     NotFittedError,
@@ -294,3 +300,23 @@ def test_the_terminal_of_git_bash(name, live):
 )
 def test_durations(seconds, text):
     assert progress._duration(seconds) == text
+
+
+def test_listen_gets_each_step_and_can_stop():
+    seen = []
+    with listen(seen.append):
+        Slow().fit()
+    assert [s["step"] for s in seen] == [1, 2, 3]
+    assert {s["total"] for s in seen} == {3}
+    assert seen[-1]["misfit"] == 1.0
+
+    def stop(step):
+        if step["step"] == 2:
+            raise KeyboardInterrupt
+
+    model = Slow()
+    with pytest.raises(KeyboardInterrupt), listen(stop):
+        model.fit()
+    assert len(model.fit_history_) == 2
+    Slow().fit()  # nobody listens any more
+    assert len(seen) == 3

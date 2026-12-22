@@ -1,0 +1,114 @@
+"""Start SBC."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import matplotlib
+from PySide6.QtCore import QEventLoop, QTimer
+from PySide6.QtWidgets import QApplication
+
+from . import __version__
+from .window import MainWindow
+
+_STYLE = """
+QPushButton#run {
+    background: #257de0; color: white; border: none;
+    border-radius: 4px; padding: 7px; font-weight: bold;
+}
+QPushButton#run:hover { background: #1b69c2; }
+QPushButton#run:disabled { background: #a9b4c0; }
+QTreeWidget::item:selected { background: #d6e6fb; color: black; }
+QToolBar { spacing: 2px; padding: 3px; }
+"""
+
+
+def make_app(arguments: list[str] | None = None) -> QApplication:
+    app = QApplication.instance() or QApplication(arguments or ["SBC"])
+    # The figures must not depend on a file of matplotlib.
+    matplotlib.rcdefaults()
+    app.setApplicationName("SBC")
+    app.setApplicationVersion(__version__)
+    app.setStyle("Fusion")
+    app.setStyleSheet(_STYLE)
+    return app
+
+
+def wait(window: MainWindow, seconds: float = 300) -> None:
+    """Let the window live until its calculation ends."""
+    loop = QEventLoop()
+    if window.worker is not None:
+        window.worker.finished.connect(loop.quit)
+        QTimer.singleShot(int(seconds * 1000), loop.quit)
+        loop.exec()
+    settle()
+    if window.worker is not None:
+        raise TimeoutError("The calculation did not end.")
+
+
+def settle(milliseconds: int = 400) -> None:
+    """Let the window draw what is waiting."""
+    loop = QEventLoop()
+    QTimer.singleShot(milliseconds, loop.quit)
+    loop.exec()
+
+
+def self_test(folder: Path) -> None:
+    """Try each kind of item and keep a picture of the window.
+
+    It tells if a packaged SBC has all that it needs.
+    """
+    from . import reading
+
+    folder.mkdir(parents=True, exist_ok=True)
+    window = MainWindow(remember=False)
+    window.complain = _raise
+    window.show()
+    for i, name in enumerate(reading.EXAMPLES, 1):
+        window.example(name)
+        window.invert()
+        wait(window)
+        window.grab().save(str(folder / f"{i}.png"))
+    window.project.changed = False
+    window.close()
+
+
+def _raise(text: str) -> None:
+    raise RuntimeError(text)
+
+
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser("sbc", description=__doc__)
+    parser.add_argument(
+        "files", nargs="*", help="data or projects to open"
+    )
+    parser.add_argument(
+        "--version", action="version", version=__version__
+    )
+    parser.add_argument(
+        "--self-test",
+        metavar="FOLDER",
+        type=Path,
+        help=argparse.SUPPRESS,
+    )
+    options = parser.parse_args(arguments)
+    app = make_app()
+    if options.self_test is not None:
+        try:
+            self_test(options.self_test)
+        except Exception as error:
+            text = f"{type(error).__name__}: {error}"
+            (options.self_test / "error.txt").write_text(text)
+            return 1
+        return 0
+    window = MainWindow()
+    window.show()
+    for path in options.files:
+        window.open_path(path)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

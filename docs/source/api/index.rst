@@ -184,6 +184,7 @@ For your own methods, in :mod:`watex.api`. See :ref:`new-method-progress`.
    :nosignatures:
 
    current_tracker
+   listen
    tracked
    Tracker
    Tracked

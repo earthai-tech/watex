@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbc"
+dynamic = ["version"]
+description = "Desktop application for resistivity surveys, built on watex"
+readme = "README.md"
+license = "BSD-3-Clause"
+authors = [{ name = "Laurent Kouadio" }]
+requires-python = ">=3.11"
+dependencies = [
+    "watex>=2.0.0.dev0",
+    "PySide6-Essentials>=6.7",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+exe = ["pyinstaller>=6.10"]
+
+[project.gui-scripts]
+sbc = "sbc.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "sbc.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

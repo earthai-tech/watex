@@ -1,0 +1,122 @@
+"""A figure of matplotlib inside a window of SBC."""
+
+from __future__ import annotations
+
+from matplotlib.backends.backend_qtagg import (
+    FigureCanvasQTAgg,
+    NavigationToolbar2QT,
+)
+from matplotlib.figure import Figure
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
+
+# Room around the sections, in inches, as watex leaves it.
+_LEFT, _RIGHT, _OVER, _LEAST = 0.85, 0.3, 0.72, 1.3
+UNDER_SCALE, UNDER_AXIS = 1.3, 0.62
+
+
+class Toolbar(NavigationToolbar2QT):
+    """Zoom, move, and save the figure."""
+
+    toolitems = [
+        item
+        for item in NavigationToolbar2QT.toolitems
+        if item[0]
+        in ("Home", "Back", "Forward", "Pan", "Zoom", "Save")
+    ]
+
+
+class FigureView(QWidget):
+    """Base of the windows: a figure and its toolbar.
+
+    A subclass draws in ``draw``. ``hovered`` has the text of the
+    place under the mouse, for the status bar.
+    """
+
+    hovered = Signal(str)
+    #: Draw again when the size changes. Constrained layout, which
+    #: the sections can not use, does it alone.
+    follows_size = False
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        layout = None if self.follows_size else "constrained"
+        self.figure = Figure(dpi=100, layout=layout)
+        self.canvas = FigureCanvasQTAgg(self.figure)
+        self.toolbar = Toolbar(self.canvas, self, coordinates=False)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        self.scroll.setWidget(self.canvas)
+        self.scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        box = QVBoxLayout(self)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(0)
+        box.addWidget(self.toolbar)
+        box.addWidget(self.scroll)
+        self.canvas.mpl_connect("motion_notify_event", self._hover)
+        self.canvas.mpl_connect(
+            "axes_leave_event", lambda event: self.hovered.emit("")
+        )
+        self._later = QTimer(self, singleShot=True, interval=120)
+        self._later.timeout.connect(self.refresh)
+        if self.follows_size:
+            self.canvas.mpl_connect(
+                "resize_event", lambda event: self._later.start()
+            )
+
+    def refresh(self) -> None:
+        """Draw everything again."""
+        self.toolbar.update()
+        self.figure.clear()
+        self.draw()
+        self.canvas.draw_idle()
+
+    def draw(self) -> None:
+        raise NotImplementedError
+
+    def describe(self, event) -> str:
+        """Return the text of the status bar for a place."""
+        return event.inaxes.format_coord(event.xdata, event.ydata)
+
+    def _hover(self, event) -> None:
+        if event.inaxes is not None:
+            self.hovered.emit(self.describe(event))
+
+    def write(self, text: str) -> None:
+        """Show a message instead of a figure."""
+        self.figure.text(
+            0.5, 0.5, text, ha="center", va="center", color="#666666"
+        )
+
+    def stack(self, under: list[float]) -> list:
+        """Return axes one over the other, with room under each.
+
+        ``under`` is in inches. When the window is too small, it gets
+        a scroll bar.
+        """
+        fixed = sum(under) + _OVER * len(under)
+        dpi = self.figure.dpi
+        least = int((fixed + _LEAST * len(under)) * dpi)
+        ratio = self.canvas.devicePixelRatioF()
+        self.canvas.setMinimumHeight(int(least / ratio))
+        width, height = self.figure.get_size_inches()
+        height = max(height, least / dpi)
+        tall = (height - fixed) / len(under)
+        axes, top = [], height
+        for room in under:
+            top -= _OVER + tall
+            axes.append(
+                self.figure.add_axes(
+                    (
+                        _LEFT / width,
+                        top / height,
+                        max(1 - (_LEFT + _RIGHT) / width, 0.1),
+                        tall / height,
+                    )
+                )
+            )
+            top -= room
+        return axes
