@@ -92,9 +92,11 @@ def draw_scale(ax: Axes, levels: ArrayLike, label: str) -> None:
 
 
 def _short(value: float) -> str:
-    """Write a number with three digits, without a power of ten."""
+    """Write a number with three digits, or as 1.2e-5 if small."""
     if value == 0:
         return "0"
+    if abs(value) < 1e-3:
+        return f"{value:.1e}".replace("e-0", "e-")
     digits = max(0, 2 - int(np.floor(np.log10(abs(value)))))
     return f"{value:.{min(digits, 3)}f}"
 

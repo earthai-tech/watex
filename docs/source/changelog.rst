@@ -34,6 +34,8 @@ Added
 - |Feature| :class:`~watex.IP`: sections of the polarization, to separate clay from water.
 - |Feature| :class:`~watex.SIP` and :class:`~watex.SSIP`: sections with several
   frequencies, and the reading of ``.SRS`` recordings.
+- |Feature| :class:`~watex.TimeLapse`: what changed under a line between two dates or
+  more.
 - |Feature| :class:`~watex.SelfPotential` and :class:`~watex.SPSection`: simple sources,
   and where the water leaves and arrives.
 - |Feature| :func:`~watex.make_survey`, :class:`~watex.Mesh2D` and
@@ -44,12 +46,16 @@ Added
   drill, with the reason.
 - |New| Readers of field files: :func:`~watex.read_erp`, :func:`~watex.read_ves`,
   :func:`~watex.read_ert`, :func:`~watex.read_sip`, :func:`~watex.read_srs`,
-  :func:`~watex.read_sp`, :func:`~watex.read_pumping` and :func:`~watex.read_water`.
+  :func:`~watex.read_sp`, :func:`~watex.read_pumping`, :func:`~watex.read_flow_tests` and
+  :func:`~watex.read_water`.
 
 .. rubric:: Boreholes and water
 
 - |Feature| :class:`~watex.PumpingTest` and :class:`~watex.StepDrawdownTest`: the
   properties of the aquifer, the losses of the borehole and its yield for years.
+- |Feature| :class:`~watex.HydraulicSection`: the hydraulic conductivity between
+  boreholes, from pumping tests and an ERT or IP section. :func:`~watex.simulate_flow_tests`
+  helps to plan the tests.
 - |Feature| :class:`~watex.WaterQuality`: checks an analysis, compares it with the limits
   for drinking and irrigation, and suggests treatments.
 - |Feature| ``watex.petrophysics``: Archie, Waxman-Smits, Cole-Cole and other laws of the

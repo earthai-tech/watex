@@ -149,3 +149,50 @@ chargeability or the phase is then a linear problem on the resistivity section t
 was already found (Oldenburg and Li, 1994), solved with the same smoothing. SIP adds
 the frequencies as smooth changes around one reference section, so a difference
 between two frequencies has to come from the data (:ref:`theory-polarization`).
+
+.. _theory-time-lapse:
+
+Surveys at several dates
+------------------------
+
+Call :math:`\mathbf{d}_0` and :math:`\mathbf{d}_1` the data of two dates, and
+:math:`\mathbf{m}_0` the section of the first one. :class:`~watex.TimeLapse` looks for a
+change :math:`\boldsymbol\delta` that explains only the difference (Lesparre and others,
+2017):
+
+.. math::
+   :label: eq-time-lapse
+
+   \mathbf{d}_1 - \mathbf{d}_0 =
+   f(\mathbf{m}_0 + \boldsymbol\delta) - f(\mathbf{m}_0)
+
+What the first section does not explain is on both sides, so it does not become a change.
+:math:`\boldsymbol\delta` has the same smoothing as in :eq:`eq-ert-objective`, and accepts
+sharp limits unless ``style="smooth"``.
+
+.. _theory-hydraulic-section:
+
+Water instead of current
+------------------------
+
+The steady flow of water around a pumped interval obeys :eq:`eq-section-potential` too:
+the :term:`hydraulic conductivity` :math:`k` takes the place of :math:`\sigma`, the
+:term:`drawdown` that of the voltage and the flow that of the current. So
+:class:`~watex.HydraulicSection` uses the same solver, with sources in the ground. In a
+uniform ground the mesh is right within 1 percent, and that error is corrected.
+
+The conductivity of a block depends on its electrical property :math:`p`, the resistivity
+or the normalized chargeability:
+
+.. math::
+   :label: eq-hydraulic-law
+
+   \ln k = c + n \ln p + u
+
+The tests give the constant :math:`c` and the exponent :math:`n` first. Then :math:`u`, a
+smooth change with the penalty of :eq:`eq-ert-objective`, explains what is left.
+
+Römhild and others (2024) change the electrical section in the same calculation as the
+flow. We tried it with an ERT section, on 8 simulated grounds: it changed the
+hydraulic conductivity by less than its error, so WATex keeps the electrical section as it
+is.

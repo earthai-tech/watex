@@ -34,6 +34,7 @@ Sections of the ground
    SIP
    SSIP
    SPSection
+   TimeLapse
 
 Plan and simulate a survey
 --------------------------
@@ -61,6 +62,8 @@ Pumping tests
 
    PumpingTest
    StepDrawdownTest
+   HydraulicSection
+   simulate_flow_tests
    specific_capacity
 
 Water quality
@@ -136,6 +139,7 @@ Read files
    read_srs
    read_sp
    read_pumping
+   read_flow_tests
    read_water
 
 Options and references

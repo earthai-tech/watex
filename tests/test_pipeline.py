@@ -550,6 +550,8 @@ def test_every_method_has_a_name():
     assert methods - targets == {
         wx.GroundwaterExploration,
         wx.SurveyPipeline,
+        # It reads several surveys.
+        wx.TimeLapse,
     }
     assert all(m._reader is not None for m in targets)
     assert wx.SSIP._reader is wx.read_srs

@@ -61,18 +61,11 @@ class SectionSolver:
                 f"The electrode at {place[off.argmax()]:g} m is not "
                 "on a node of the mesh. Use Mesh2D.from_survey."
             )
-        rows, columns = mesh.shape
-        first = np.arange(rows)[:, None] * (columns + 1)
-        corner = (first + np.arange(columns)).ravel()
-        self._corners = corner[:, None] + np.array(
-            [0, 1, columns + 1, columns + 2]
+        self._prepare(
+            np.zeros(len(place), dtype=int),
+            near=np.diff(place).min(),
+            far=np.ptp(place),
         )
-        self._stiff, self._mass = _elements(mesh.nodes[self._corners])
-        gaps = np.diff(place)
-        self._waves, self._weights = _transform(
-            gaps.min(), np.ptp(place)
-        )
-        self._edges = _outer_edges(mesh, place.mean())
         self._uniform = self._combine(
             self._potentials(np.ones(mesh.n_cells))
         )
@@ -82,6 +75,26 @@ class SectionSolver:
         self.geometric_factor = (
             survey.geometric_factor if flat else 1 / self._uniform
         )
+
+    def _prepare(self, rows: NDArray, near: float, far: float) -> None:
+        """Keep what depends only on the mesh and on the points.
+
+        ``rows`` are the levels of the points in the mesh. ``near``
+        and ``far`` are the shortest and longest distances (m).
+        """
+        mesh = self.mesh
+        self._levels = rows
+        self._nodes = rows * len(mesh.x) + self._sources
+        down, columns = mesh.shape
+        first = np.arange(down)[:, None] * (columns + 1)
+        corner = (first + np.arange(columns)).ravel()
+        self._corners = corner[:, None] + np.array(
+            [0, 1, columns + 1, columns + 2]
+        )
+        self._stiff, self._mass = _elements(mesh.nodes[self._corners])
+        self._waves, self._weights = _transform(near, far)
+        middle = mesh.x[self._sources].mean()
+        self._edges = _outer_edges(mesh, middle)
 
     def response(self, resistivity: NDArray) -> NDArray:
         """Return the apparent resistivity of each measurement."""
@@ -122,7 +135,7 @@ class SectionSolver:
         pairs = np.zeros((len(ends), size, size), current.dtype)
         table = 0.0
         for weight, element, field in self._solve(current):
-            table = table + weight * field[self._sources]
+            table = table + weight * field[self._nodes]
             near = field[self._corners[order]]
             push = (element * current[:, None, None])[order] @ near
             near, push = near.reshape(-1, size), push.reshape(-1, size)
@@ -140,7 +153,7 @@ class SectionSolver:
     def _potentials(self, conductivity: NDArray) -> NDArray:
         """Return the potential at each electrode for each source."""
         return sum(
-            weight * field[self._sources]
+            weight * field[self._nodes]
             for weight, _, field in self._solve(conductivity)
         )
 
@@ -199,7 +212,7 @@ class SectionSolver:
                     next_to[:, :columns, up, left] += part
         count = len(self._sources)
         push = np.zeros((many, columns + 1, rows + 1, count), dtype)
-        push[:, self._sources, 0, np.arange(count)] = 0.5
+        push[:, self._sources, self._levels, np.arange(count)] = 0.5
 
         inverse = [np.linalg.inv(own[:, 0])]
         for k in range(1, columns + 1):

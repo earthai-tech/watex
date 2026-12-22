@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
     from ._section import ERT
+    from ._timelapse import TimeLapse
 
 RHO = "Resistivity (ohm.m)"
 _AWAY = np.array([-100, -50, -20, -10, -5, 5, 10, 20, 50, 100])
@@ -264,6 +265,38 @@ def chance_view(
             [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99]
         ),
     )
+
+
+def date_view(lapse: TimeLapse, name: str, kind: str) -> View:
+    """Return the view of one date of a time-lapse survey."""
+    if kind == "section":
+        return View(
+            RHO,
+            lambda ert: lapse.sections_[name],
+            lambda ert: f"Resistivity, {name}",
+            blocks=True,
+        )
+    values = lapse.changes_[name]
+    if kind == "clear":
+        values = values.where(lapse.clear_[name], 0.0)
+    size = float(np.abs(lapse.changes_[lapse.dates_[1:]]).max().max())
+    # Steps that are easy to read, the same on both sides of 0.
+    step = max(1.0, _round(size / 6))
+    ends = step * np.arange(1, 7)
+    return View(
+        f"Change since {lapse.dates_[0]} (%)",
+        lambda ert: values,
+        lambda ert: f"Change of the resistivity, {name}",
+        blocks=True,
+        log=False,
+        levels=lambda ert: np.concatenate([-ends[::-1], ends]),
+    )
+
+
+def _round(size: float) -> float:
+    """Return the first of 1, 2, 5, 10, 20... that is not below."""
+    known = np.outer(10.0 ** np.arange(4), [1, 2, 5]).ravel()
+    return float(known[np.searchsorted(known, min(size, 5000))])
 
 
 def _headline(ert: ERT) -> str:

@@ -23,10 +23,12 @@ time, or go straight to your method. The reasoning behind each method is in the
    ert
    ip
    sip
+   monitoring
    self_potential
    survey_design
    petrophysics
    pumping
+   between_boreholes
    water_quality
    learning
    uncertainty

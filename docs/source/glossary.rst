@@ -89,6 +89,14 @@ Glossary
       Chargeability divided by the resistivity (mS/m). It follows the surface of the grains,
       and so the clay, without the effect of the water.
 
+   hydraulic conductivity
+      How easily water crosses the ground, in m/s. It is the permeability coefficient K.
+      Sand has about 1e-4 m/s and clay less than 1e-8. See :ref:`guide-between-boreholes`.
+
+   time-lapse
+      The same survey repeated at several dates, to see what changes. See
+      :ref:`guide-monitoring`.
+
    ohmic area
       Area between the curve of a sounding and the line of a perfectly resistive basement
       (ohm.m\ :sup:`2`). It grows with the water in the fractures. See

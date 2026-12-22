@@ -22,6 +22,10 @@ Highlights
 - |Feature| **Sections that show their doubt.** :meth:`~watex.ERT.explore` finds many
   sections that explain the same data, then gives the interval of a zone or the chance of
   a value.
+- |Feature| **What changes with time.** :class:`~watex.TimeLapse` compares surveys of one
+  line, and marks the changes that the errors cannot explain.
+- |Feature| **Where the water flows.** :class:`~watex.HydraulicSection` joins pumping tests
+  and an electrical section, for the hydraulic conductivity between boreholes.
 - |Feature| **From the borehole to its pump.** Pumping tests, step tests and the yield
   that a borehole can keep for years, with :class:`~watex.PumpingTest`. Then
   :class:`~watex.WaterQuality` says if people can drink the water, and suggests

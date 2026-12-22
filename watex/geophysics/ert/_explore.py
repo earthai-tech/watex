@@ -257,19 +257,7 @@ class SectionExplorer:
             sections are between ``low`` and ``high``.
         """
         values = self._pick(value)
-        table = self.section_
-        inside = (
-            table["x"].between(*x) & table["depth"].between(*depth)
-        ).to_numpy()
-        if not inside.any():
-            raise ValidationError(
-                "The section has no block in this zone. It goes from "
-                f"{table['x'].min():g} to {table['x'].max():g} m, "
-                f"down to {table['depth'].max():.3g} m."
-            )
-        area = np.outer(
-            np.diff(self.blocks_.depth), np.diff(self.blocks_.x)
-        ).ravel()[inside]
+        inside, area = self._inside(x, depth)
         if value == "resistivity":
             mean = np.exp(
                 np.average(
@@ -283,3 +271,22 @@ class SectionExplorer:
         return pd.Series(
             sign * size, ("low", "median", "high"), name=value
         )
+
+    def _inside(
+        self, x: tuple[float, float], depth: tuple[float, float]
+    ) -> tuple[NDArray, NDArray]:
+        """Return the blocks of a zone, and the area of each one."""
+        table = self.section_
+        inside = (
+            table["x"].between(*x) & table["depth"].between(*depth)
+        ).to_numpy()
+        if not inside.any():
+            raise ValidationError(
+                "The section has no block in this zone. It goes from "
+                f"{table['x'].min():g} to {table['x'].max():g} m, "
+                f"down to {table['depth'].max():.3g} m."
+            )
+        area = np.outer(
+            np.diff(self.blocks_.depth), np.diff(self.blocks_.x)
+        ).ravel()
+        return inside, area[inside]

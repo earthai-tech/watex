@@ -82,6 +82,14 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
         "name",
         "nom",
     ),
+    "pump_x": ("pumpx", "xpump", "pumpedx", "xpumped"),
+    "pump_depth": (
+        "pumpdepth",
+        "depthpump",
+        "pumpeddepth",
+        "depthpumped",
+    ),
+    "depth": ("profondeur", "prof"),
     "flow": ("q", "rate", "pumpingrate", "debit", "débit"),
     # Water analyses. "NO3-N" is not here: it is not in mg/L of NO3.
     "calcium": ("ca", "ca2+", "ca++", "ca+2"),
