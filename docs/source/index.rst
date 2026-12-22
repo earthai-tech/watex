@@ -357,6 +357,7 @@ WATex documentation
            <li><a href="theory/index.html#theory-methods">Assumptions of
              each method</a></li>
            <li><a href="release_notes/index.html">Release notes</a></li>
+           <li><a href="changelog.html">Changelog</a></li>
            </ul></div>
          <div><h3>Extend</h3><ul>
            <li><a href="user_guide/pipeline.html">Pipelines</a></li>
@@ -382,6 +383,7 @@ WATex documentation
    Examples <examples/index>
    Theory <theory/index>
    Release notes <release_notes/index>
+   Changelog <changelog>
    Development <development/index>
    Glossary <glossary>
    References <references>

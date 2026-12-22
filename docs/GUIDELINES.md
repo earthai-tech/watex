@@ -254,7 +254,10 @@ A new method is in the documentation in the same pull request as its code:
 3. its name in `api/index.rst`;
 4. its terms in the glossary;
 5. a page or a section in `theory/` if its assumptions need one;
-6. a line in `release_notes/index.rst`.
+6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`;
+7. a few words in the page of the version, in `release_notes/`, if users must know it. A function that replaces one of 0.3 is also in the migration table of the changelog.
+
+On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
 
 ## 28. Examples and home page
 

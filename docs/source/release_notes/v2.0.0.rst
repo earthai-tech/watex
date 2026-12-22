@@ -1,0 +1,66 @@
+.. _release-2-0-0:
+
+Version 2.0.0
+=============
+
+|Feature| |New| |Breaking| |API Change| |Fix| |Docs| |Build| |Tests|
+
+*In development. Not on PyPI yet.*
+
+WATex 2.0 is written again from the start, around one pattern: create, ``fit``, read the
+results. It goes further than the choice of a drilling site: it draws sections of the
+ground, says how sure they are, and follows the borehole up to its pump and its water.
+The interface can still change before the release.
+
+Highlights
+----------
+
+- |Feature| **Sections of the ground.** :class:`~watex.ERT` inverts the resistivity,
+  :class:`~watex.IP` the polarization, :class:`~watex.SIP` several frequencies, and
+  :class:`~watex.SSIP` spread-spectrum recordings. All of them follow the topography. See
+  :ref:`the chapter on sections <guide-ert>`.
+- |Feature| **Sections that show their doubt.** :meth:`~watex.ERT.explore` finds many
+  sections that explain the same data, then gives the interval of a zone or the chance of
+  a value.
+- |Feature| **From the borehole to its pump.** Pumping tests, step tests and the yield
+  that a borehole can keep for years, with :class:`~watex.PumpingTest`. Then
+  :class:`~watex.WaterQuality` says if people can drink the water, and suggests
+  treatments.
+- |Feature| **Ranked sites.** :class:`~watex.GroundwaterExploration` goes from known
+  boreholes to an order of new sites, with an interval around each prediction and a score
+  in areas that the model did not see.
+- |Feature| **Test a survey before the field.** :func:`~watex.make_survey` and
+  :class:`~watex.Ground2D` simulate the measurements, so that you know if a target can be
+  seen.
+- |Feature| **Pipelines and plug-ins.** :class:`~watex.SurveyPipeline` chains the steps,
+  :class:`~watex.SurveyFeatures` turns the files of many sites into one table, and other
+  packages add their own methods.
+
+What changes for your scripts
+-----------------------------
+
+- |Breaking| **A script written for 0.3 does not run with 2.0.** The names have moved and
+  the options are clearer. The :ref:`migration table <migration>` gives the new name of
+  each common function.
+- |Breaking| **The electromagnetic methods are gone.** They continue in `pyCSAMT
+  <https://github.com/earthai-tech/pycsamt>`__.
+- |API Change| **Some numbers are different.** The anomaly of a profile and the ohmic area
+  are measured in a better way. ``method="watex1"`` and ``area_method="watex1"`` give the
+  numbers of 0.3 again.
+
+Known limits
+------------
+
+- Self-potential, pumping tests, rock physics and water quality were checked with
+  simulated data and published formulas, not yet with new field data.
+- The sections are in two dimensions. A structure beside the line can appear under it.
+
+Install it
+----------
+
+.. code-block:: bash
+
+   pip install "git+https://github.com/earthai-tech/watex@v2"
+
+``pip install watex`` still gives version 0.3. Keep ``watex==0.3.3`` in its own
+environment until your scripts have moved.

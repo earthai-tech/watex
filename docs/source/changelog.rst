@@ -1,0 +1,146 @@
+.. _changelog:
+
+Changelog
+=========
+
+Every notable change, newest first. For what a version means for your work, read the
+:ref:`release notes <release-notes>`. Choose one or more badges to see only their
+entries:
+
+.. rst-class:: wx-legend
+
+- |Feature| a new capability
+- |New| a new function or option
+- |Enhancement| a better result
+- |Fix| a corrected error
+- |API Change| a new name or default
+- |Breaking| read it before you upgrade
+- |Docs| documentation
+- |Build| |Tests| tools of the project
+
+.. _changelog-2-0-0:
+
+2.0.0
+-----
+
+*Not released yet.*
+
+Added
+~~~~~
+
+.. rubric:: Surveys
+
+- |Feature| :class:`~watex.ERT`: resistivity sections with topography, smooth or blocky.
+- |Feature| :class:`~watex.IP`: sections of the polarization, to separate clay from water.
+- |Feature| :class:`~watex.SIP` and :class:`~watex.SSIP`: sections with several
+  frequencies, and the reading of ``.SRS`` recordings.
+- |Feature| :class:`~watex.SelfPotential` and :class:`~watex.SPSection`: simple sources,
+  and where the water leaves and arrives.
+- |Feature| :func:`~watex.make_survey`, :class:`~watex.Mesh2D` and
+  :class:`~watex.Ground2D`: the simulation of a survey.
+- |New| :meth:`~watex.ERT.explore`, for ERT and IP: many sections that explain the same
+  data, the interval of a zone and the chance of a value.
+- |New| ``constraints`` of :class:`~watex.ResistivityProfiling`: places where you cannot
+  drill, with the reason.
+- |New| Readers of field files: :func:`~watex.read_erp`, :func:`~watex.read_ves`,
+  :func:`~watex.read_ert`, :func:`~watex.read_sip`, :func:`~watex.read_srs`,
+  :func:`~watex.read_sp`, :func:`~watex.read_pumping` and :func:`~watex.read_water`.
+
+.. rubric:: Boreholes and water
+
+- |Feature| :class:`~watex.PumpingTest` and :class:`~watex.StepDrawdownTest`: the
+  properties of the aquifer, the losses of the borehole and its yield for years.
+- |Feature| :class:`~watex.WaterQuality`: checks an analysis, compares it with the limits
+  for drinking and irrigation, and suggests treatments.
+- |Feature| ``watex.petrophysics``: Archie, Waxman-Smits, Cole-Cole and other laws of the
+  rocks.
+
+.. rubric:: Prediction
+
+- |Feature| :class:`~watex.GroundwaterClassifier` and
+  :class:`~watex.GroundwaterRegressor`: the flow of a borehole before it is drilled.
+- |Feature| :class:`~watex.GroundwaterExploration`: from known boreholes to ranked sites.
+- |Feature| ``watex.uncertainty``: an interval around every prediction.
+- |New| :func:`~watex.validate_spatially` and :class:`~watex.SpatialBlockKFold`: scores in
+  areas that the model did not see.
+
+.. rubric:: Tools
+
+- |Feature| :class:`~watex.SurveyPipeline` and :class:`~watex.SurveyFeatures`: from field
+  files to a model.
+- |Feature| Plug-ins: :func:`~watex.show_plugins`, :func:`~watex.register_plugin` and
+  :func:`~watex.check_plugin`.
+- |New| :func:`~watex.cite` and :func:`~watex.show_methods`: the publication and the
+  assumptions of each method.
+
+Changed
+~~~~~~~
+
+- |Breaking| One pattern for every method: create, ``fit``, read the attributes that end
+  with ``_``. The functions of 0.3 have :ref:`new names <migration>`.
+- |Breaking| Python 3.11 or later is needed.
+- |API Change| The anomaly of a profile goes up to its shoulders, instead of three stations
+  on each side. ``method="watex1"`` gives the numbers of 0.3.
+- |API Change| The ohmic area is measured against the curve of a perfectly resistive
+  basement. ``area_method="watex1"`` gives the old values.
+- |Enhancement| :class:`~watex.MXS` uses its groups only when they agree with the measured
+  permeabilities.
+- |Enhancement| Soundings are drawn with a linear AB/2 axis, a logarithmic resistivity and
+  a full grid.
+
+Fixed
+~~~~~
+
+- |Fix| Soundings are really inverted, and each layer has a 95 percent interval.
+  ``invertVES`` of 0.3 was only a sketch of the
+  calculation.
+
+Removed
+~~~~~~~
+
+- |Breaking| The electromagnetic methods, ``EM``, ``EMAP`` and ``MT``. They continue in
+  `pyCSAMT <https://github.com/earthai-tech/pycsamt>`__.
+
+Documentation and tools
+~~~~~~~~~~~~~~~~~~~~~~~
+
+- |Docs| A new site: user guide, theory, glossary, API, and five complete
+  :ref:`examples <examples>`.
+- |Tests| Every example of the documentation is run as a test, and its output compared.
+- |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
+  versions of the libraries.
+- |Build| The package is described in ``pyproject.toml`` only.
+
+.. _migration:
+
+Migration from 0.3
+------------------
+
+Version 2.0 does not keep the old names. This table gives the most common ones:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 48 52
+
+   * - 0.3
+     - 2.0
+   * - ``watex.methods.ResistivityProfiling``
+     - :class:`watex.ResistivityProfiling`
+   * - ``watex.erpSmartDetector``
+     - :class:`watex.ResistivityProfiling` with ``constraints``
+   * - ``watex.methods.VerticalSounding``, ``watex.ohmicArea``
+     - :class:`watex.VerticalSounding`
+   * - ``watex.utils.exmath.invertVES``
+     - :class:`watex.VerticalSounding`
+   * - ``watex.methods.DCProfiling``, ``DCSounding``, ``DCMagic``
+     - :class:`watex.SurveyFeatures`
+   * - ``watex.erpSelector``, ``watex.vesSelector``
+     - :func:`watex.read_erp`, :func:`watex.read_ves`
+   * - ``watex.methods.MXS``
+     - :class:`watex.MXS`
+   * - ``watex.utils.classify_k``
+     - :func:`watex.permeability_classes`
+   * - ``watex.fetch_data("bagoue")``
+     - ``watex.datasets.load_bagoue()``
+   * - ``watex.methods.EM``, ``EMAP``, ``MT``
+     - `pyCSAMT <https://github.com/earthai-tech/pycsamt>`__

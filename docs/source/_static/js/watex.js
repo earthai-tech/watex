@@ -30,6 +30,56 @@ document.querySelectorAll("button[data-copy]").forEach((button) => {
   });
 });
 
+/* The badges at the top of the changelog choose the entries. */
+const legend = document.querySelector(".wx-legend");
+if (legend) {
+  const entries = [...document.querySelectorAll(".bd-article li")].filter(
+    (item) =>
+      !legend.contains(item) &&
+      item.querySelector(":scope > p > .wx-badge:first-child"),
+  );
+  const lists = new Set(entries.map((item) => item.parentElement));
+  const buttons = [...legend.querySelectorAll(".wx-badge")].map((badge) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = badge.className;
+    button.textContent = badge.textContent;
+    button.setAttribute("aria-pressed", "false");
+    badge.replaceWith(button);
+    return button;
+  });
+  const choose = () => {
+    const chosen = buttons
+      .filter((button) => button.getAttribute("aria-pressed") === "true")
+      .map((button) => button.textContent);
+    entries.forEach((item) => {
+      const names = [...item.querySelectorAll(".wx-badge")].map(
+        (badge) => badge.textContent,
+      );
+      item.hidden =
+        chosen.length > 0 && !names.some((name) => chosen.includes(name));
+    });
+    // A title without any entry left goes too.
+    lists.forEach((list) => {
+      const empty = [...list.children].every((item) => item.hidden);
+      list.hidden = empty;
+      const title = list.previousElementSibling;
+      if (title?.classList.contains("rubric")) title.hidden = empty;
+      const section = list.closest("section");
+      section.hidden = [...section.querySelectorAll("li")].every(
+        (item) => item.hidden,
+      );
+    });
+  };
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      const pressed = button.getAttribute("aria-pressed") === "true";
+      button.setAttribute("aria-pressed", String(!pressed));
+      choose();
+    }),
+  );
+}
+
 /* The picture of the home page stops on demand, and out of sight. */
 const hero = document.querySelector(".wx-hero");
 if (hero && matchMedia("(prefers-reduced-motion: no-preference)").matches) {

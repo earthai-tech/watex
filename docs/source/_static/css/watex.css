@@ -40,6 +40,13 @@ html[data-theme="dark"] {
   --wx-night-orange: #ffc27a;
   --wx-night-line: rgb(160 215 236 / 32%);
   --wx-night-glass: rgb(4 32 47 / 62%);
+
+  /* Badges of the release notes, with white text. */
+  --wx-badge-good: #1a7a4c;
+  --wx-badge-info: #0b6f94;
+  --wx-badge-care: #a94e05;
+  --wx-badge-stop: #b3261e;
+  --wx-badge-calm: #526b78;
   --pst-color-primary: var(--wx-water);
   --pst-color-secondary: var(--wx-orange);
   --pst-color-accent: var(--wx-orange);
@@ -395,4 +402,75 @@ a.wx-support-row:hover {
   padding: 0.6rem 0.9rem 0.8rem;
   color: var(--wx-muted);
   font-size: 0.82rem;
+}
+
+/* --- Release notes --------------------------------------------- */
+.wx-badge {
+  display: inline-block;
+  margin-right: 0.15rem;
+  padding: 0.12rem 0.6rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--wx-badge);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.wx-badge-good {
+  --wx-badge: var(--wx-badge-good);
+}
+
+.wx-badge-info {
+  --wx-badge: var(--wx-badge-info);
+}
+
+.wx-badge-care {
+  --wx-badge: var(--wx-badge-care);
+}
+
+.wx-badge-stop {
+  --wx-badge: var(--wx-badge-stop);
+}
+
+.wx-badge-calm {
+  --wx-badge: var(--wx-badge-calm);
+}
+
+.bd-article ul:has(> li > p > .wx-badge:first-child) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.bd-article li:has(> p > .wx-badge:first-child) {
+  margin-bottom: 0.7rem;
+}
+
+.bd-article ul.wx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  padding: 0.9rem 1.1rem !important;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+  background: var(--wx-wash);
+}
+
+.bd-article ul.wx-legend > li,
+.bd-article ul.wx-legend p {
+  margin: 0 !important;
+  color: var(--wx-muted);
+  font-size: 0.92rem;
+}
+
+button.wx-badge:hover,
+button.wx-badge[aria-pressed="true"] {
+  outline: 2px solid var(--wx-badge);
+  outline-offset: 2px;
+}
+
+.wx-legend:has([aria-pressed="true"]) button[aria-pressed="false"] {
+  opacity: 0.45;
 }
