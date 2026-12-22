@@ -41,6 +41,7 @@ _OPTIONAL = [
     "phase",
     "chargeability",
     "error",
+    "phase_error",
 ]
 
 
