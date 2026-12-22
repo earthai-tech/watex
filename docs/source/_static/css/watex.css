@@ -1,0 +1,252 @@
+/* WATex theme: water blues with the orange of the logo.
+ * Change the palette here only. */
+
+html[data-theme="light"] {
+  --wx-deep: #0a3d56;
+  --wx-water: #0b6f94;
+  --wx-aqua: #1b9fd4;
+  --wx-orange: #b85505;
+  --wx-orange-fill: #f7931e;
+  --wx-ink: #10303f;
+  --wx-muted: #4d6775;
+  --wx-surface: #ffffff;
+  --wx-wash: #eff8fc;
+  --wx-line: #cfe3ec;
+  --wx-shadow: 0 10px 30px rgb(10 61 86 / 10%);
+}
+
+html[data-theme="dark"] {
+  --wx-deep: #bfe6f7;
+  --wx-water: #63c3ea;
+  --wx-aqua: #35b1e4;
+  --wx-orange: #ffb055;
+  --wx-orange-fill: #f7931e;
+  --wx-ink: #eaf5fa;
+  --wx-muted: #a5bdc9;
+  --wx-surface: #10212b;
+  --wx-wash: #132833;
+  --wx-line: #28485a;
+  --wx-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+}
+
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --pst-color-primary: var(--wx-water);
+  --pst-color-secondary: var(--wx-orange);
+  --pst-color-accent: var(--wx-orange);
+  --pst-color-link: var(--wx-water);
+  --pst-color-link-hover: var(--wx-orange);
+  --pst-color-inline-code-links: var(--wx-water);
+  --pst-color-inline-code: var(--wx-deep);
+  --pst-color-text-base: var(--wx-ink);
+  --pst-color-text-muted: var(--wx-muted);
+  --pst-color-border: var(--wx-line);
+  --pst-color-surface: var(--wx-wash);
+  --pst-color-table-row-hover-bg: var(--wx-wash);
+}
+
+html[data-theme="dark"] {
+  --pst-color-background: #0b1820;
+  --pst-color-on-background: #10212b;
+}
+
+/* --- Header ---------------------------------------------------- */
+.bd-header {
+  border-bottom: 1px solid var(--wx-line);
+}
+
+.bd-header::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--wx-aqua) 0 82%,
+    var(--wx-orange-fill) 82%
+  );
+  content: "";
+}
+
+.navbar-brand .logo__title {
+  color: var(--wx-deep);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.navbar-brand img {
+  max-height: 40px;
+}
+
+.bd-header .navbar-nav .nav-link {
+  font-weight: 600;
+}
+
+/* --- Text ------------------------------------------------------ */
+.bd-main .bd-content .bd-article-container {
+  max-width: 56rem;
+}
+
+.bd-article h1 {
+  color: var(--wx-deep);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.bd-article h2 {
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--wx-line);
+  color: var(--wx-deep);
+  font-weight: 700;
+}
+
+.bd-article h3 {
+  color: var(--wx-water);
+  font-weight: 700;
+}
+
+.bd-article .section-number {
+  color: var(--wx-orange);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Code ------------------------------------------------------ */
+.bd-article div.highlight pre {
+  border: 1px solid var(--wx-line);
+  border-left: 3px solid var(--wx-aqua);
+  border-radius: 8px;
+  background: var(--wx-wash);
+  line-height: 1.5;
+}
+
+/* What Python answers is quieter than what you type. */
+.highlight .go {
+  color: var(--wx-muted);
+}
+
+.highlight .gp {
+  color: var(--wx-orange);
+}
+
+.wx-code {
+  margin: 1.4rem 0;
+  overflow: clip;
+  border: 1px solid var(--wx-line);
+  border-radius: 10px;
+  background: var(--wx-surface);
+}
+
+.wx-code summary {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--wx-wash);
+  color: var(--wx-deep);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.wx-code summary::after {
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: auto;
+  border: solid var(--wx-orange);
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.wx-code[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.wx-code-icon {
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: #0b6f94;
+  color: #fff;
+  font-family: var(--pst-font-family-monospace);
+  font-size: 0.75rem;
+}
+
+.wx-code div.highlight pre {
+  max-height: 32rem;
+  border: 0;
+  border-radius: 0;
+}
+
+/* --- Figures, tables and notes --------------------------------- */
+.bd-article figure {
+  margin: 1.6rem auto;
+}
+
+/* Figures are drawn on white, so they keep a white sheet at night. */
+.bd-article figure img {
+  padding: 0.5rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.bd-article figcaption {
+  color: var(--wx-muted);
+  font-size: 0.92rem;
+}
+
+.bd-article figcaption .caption-number {
+  color: var(--wx-orange);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.bd-article table.table thead th {
+  border-bottom: 2px solid var(--wx-aqua);
+  background: var(--wx-wash);
+  color: var(--wx-deep);
+}
+
+.bd-article .admonition {
+  border-radius: 8px;
+}
+
+/* --- API ------------------------------------------------------- */
+dl.py > dt.sig {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--wx-orange-fill);
+  border-radius: 6px;
+  background: var(--wx-wash);
+}
+
+/* --- Numbered outline of the guide ----------------------------- */
+.wx-outline ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.wx-outline li.toctree-l1 {
+  margin: 0;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--wx-line);
+}
+
+.toctree-wrapper.wx-outline li.toctree-l1 > a {
+  color: var(--wx-deep);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.wx-outline li.toctree-l1 > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  margin: 0.35rem 0 0 1.6rem;
+}
+
+.toctree-wrapper.wx-outline li.toctree-l2 > a {
+  color: var(--wx-muted);
+  font-size: 0.96rem;
+}
+
+.toctree-wrapper.wx-outline li.toctree-l2 > a:hover {
+  color: var(--wx-orange);
+}

@@ -128,6 +128,7 @@ class SIP(ERT):
     """
 
     _kind = "Spectral induced polarization"
+    _reader = staticmethod(read_sip)
     _results = {
         "misfit": "%",
         "abs_error": "%",

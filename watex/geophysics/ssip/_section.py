@@ -99,6 +99,7 @@ class SSIP(SIP):
     """
 
     _kind = "Spread-spectrum induced polarization"
+    _reader = staticmethod(read_srs)
     _results = {**SIP._results, "coupling": "mrad/Hz"}
 
     def __init__(

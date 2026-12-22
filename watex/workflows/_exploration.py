@@ -12,11 +12,10 @@ from ..api.typing import SurveyLike
 from ..base import BaseSurveyModel
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
-from ..geophysics.erp import ResistivityProfiling
-from ..geophysics.ves import VerticalSounding
 from ..io._table import read_table
 from ..learning import GroundwaterRegressor, collect_features
 from ..model_selection import SpatialBlockKFold, validate_spatially
+from ..pipeline._plugins import make_step
 from ..uncertainty import ConformalRegressor, check_coverage
 from ..utils.geo import to_utm
 from ..utils.validation import find_columns
@@ -25,7 +24,6 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
 _PLACE = ["easting", "northing"]
-_METHODS = {"erp": ResistivityProfiling, "ves": VerticalSounding}
 # Without `block_size`, the region is cut in about this many blocks on
 # its longest side.
 _BLOCKS = 10
@@ -40,7 +38,8 @@ _DOCS = SHARED_DOCS | {
             its features, and its coordinates if you know them. Or the
             surveys of each site, as files or as fitted objects:
             ``{"S1": {"erp": "s1_erp.csv", "ves": "s1_ves.csv"}}`` or
-            ``{"S1": [erp, ves]}``.
+            ``{"S1": [erp, ves]}``. The names are those of
+            :func:`~watex.show_plugins`.
         """,
 }
 
@@ -414,18 +413,17 @@ def _measure(site: str, surveys: Any) -> Iterable[BaseSurveyModel]:
     """Fit the files of a site. Fitted objects stay as they are."""
     if not isinstance(surveys, Mapping):
         return surveys
-    wrong = set(surveys) - set(_METHODS)
-    if wrong:
-        raise ValidationError(
-            f"Site {site!r}: unknown survey {wrong.pop()!r}. Use "
-            f"{' or '.join(map(repr, _METHODS))}."
-        )
-    return [
-        data
-        if isinstance(data, BaseSurveyModel)
-        else _METHODS[kind]().fit(data)
-        for kind, data in surveys.items()
-    ]
+    out = []
+    for kind, data in surveys.items():
+        try:
+            method = make_step(kind, method=True)
+        except ValidationError as error:
+            raise ValidationError(
+                f"Site {site!r}: unknown survey {kind!r}. {error}"
+            ) from error
+        fitted = isinstance(data, BaseSurveyModel)
+        out.append(data if fitted else method.fit(data))
+    return out
 
 
 def _join(

@@ -31,4 +31,26 @@ jobs:
           pip install numpy==1.26.0 scipy==1.12.0 pandas==2.2.0
           scikit-learn==1.6.0 matplotlib==3.8.0 openpyxl==3.1.0 pyproj==3.6.1
       - run: ruff check . && ruff format --check .
-      - run: pytest
+      - name: Tests
+        if: matrix.versions == 'newest'
+        run: pytest
+      # Old versions print the examples of the documentation otherwise.
+      - name: Tests without the documentation
+        if: matrix.versions == 'oldest'
+        run: pytest tests watex
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[docs]"
+      - run: sphinx-build -W --keep-going docs/source docs/_build/html
+        env:
+          # Another site that is down must not fail this one.
+          WATEX_DOCS_OFFLINE: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation
+          path: docs/_build/html

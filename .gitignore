@@ -5,3 +5,6 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .venv/
+
+/docs/_build/
+/docs/source/api/generated/

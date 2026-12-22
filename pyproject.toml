@@ -30,6 +30,13 @@ dependencies = [
 [project.optional-dependencies]
 geo = ["pyproj>=3.6"]
 dev = ["pytest>=8", "ruff>=0.6", "pyproj>=3.6"]
+docs = [
+    "sphinx>=8",
+    "pydata-sphinx-theme>=0.16",
+    "sphinx-design>=0.6",
+    "sphinx-copybutton>=0.5",
+    "numpydoc>=1.8",
+]
 
 [project.urls]
 Homepage = "https://github.com/earthai-tech/watex"
@@ -44,8 +51,10 @@ include = ["watex*"]
 watex = ["py.typed", "datasets/data/*.csv"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "watex"]
-addopts = "--doctest-modules --ignore=tests/reference"
+testpaths = ["tests", "watex", "docs/source"]
+addopts = "--doctest-modules --doctest-glob=*.rst --ignore=tests/reference --ignore=docs/source/conf.py --ignore=docs/source/_ext"
+# Tables of pandas end some lines with spaces, which editors remove.
+doctest_optionflags = ["NORMALIZE_WHITESPACE"]
 filterwarnings = [
     "error",
     # Announcement printed by pandas 2.2.0 only.

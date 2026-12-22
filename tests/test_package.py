@@ -38,7 +38,8 @@ LAYERS = {
     "uncertainty": 7,
     "water": 7,
     "model_selection": 7,
-    "workflows": 8,
+    "pipeline": 8,
+    "workflows": 9,
 }
 # ``utils`` uses the type names of ``api``, never the opposite. A mesh
 # is made for a survey.

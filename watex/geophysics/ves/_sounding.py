@@ -119,6 +119,7 @@ class VerticalSounding(BaseSurveyModel):
     """
 
     _kind = "Vertical electrical sounding"
+    _reader = staticmethod(read_ves)
     _results = {
         "resistivity": "ohm.m",
         "thickness": "m",

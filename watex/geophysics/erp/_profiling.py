@@ -132,6 +132,7 @@ class ResistivityProfiling(BaseSurveyModel):
     """
 
     _kind = "Electrical resistivity profiling"
+    _reader = staticmethod(read_erp)
     _results = {
         "station": "m",
         "resistivity": "ohm.m",

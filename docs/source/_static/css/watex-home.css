@@ -1,0 +1,340 @@
+/* The home page. Colors come from watex.css. */
+
+.bd-main .bd-content:has(.wx-home) .bd-article-container {
+  max-width: 100%;
+  padding: 0;
+}
+
+.bd-article:has(.wx-home) {
+  padding: 0 !important;
+}
+
+.bd-article:has(.wx-home) > section > h1 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.wx-home {
+  color: var(--wx-ink);
+}
+
+.wx-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.4rem);
+}
+
+.wx-band {
+  padding: clamp(2.6rem, 6vw, 4.6rem) 0;
+}
+
+.wx-band--wash {
+  border-block: 1px solid var(--wx-line);
+  background: var(--wx-wash);
+}
+
+.wx-home h2 {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+  color: var(--wx-deep);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.wx-lead {
+  max-width: 44rem;
+  margin: 0 0 2rem;
+  color: var(--wx-muted);
+  font-size: 1.08rem;
+}
+
+/* --- Hero ------------------------------------------------------ */
+.wx-hero {
+  padding: clamp(2rem, 4vw, 3.6rem) 0 clamp(2.4rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--wx-line);
+  background:
+    radial-gradient(
+      50rem 26rem at 88% 0%,
+      color-mix(in srgb, var(--wx-aqua) 24%, transparent),
+      transparent
+    ),
+    linear-gradient(180deg, var(--wx-wash), var(--pst-color-background));
+}
+
+.wx-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(1.6rem, 4vw, 3.4rem);
+  align-items: center;
+}
+
+.wx-hero-title {
+  margin: 0 0 1rem;
+  color: var(--wx-deep);
+  font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.wx-hero-title em {
+  color: var(--wx-water);
+  font-style: normal;
+}
+
+.wx-hero-text {
+  margin: 0 0 1.6rem;
+  color: var(--wx-muted);
+  font-size: 1.15rem;
+}
+
+.wx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+a.wx-btn {
+  padding: 0.7rem 1.4rem;
+  border: 1.5px solid #0b6f94;
+  border-radius: 10px;
+  background: #0b6f94;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.wx-btn:hover {
+  border-color: #0a5877;
+  background: #0a5877;
+  color: #fff;
+}
+
+a.wx-btn--plain {
+  border-color: var(--wx-line);
+  background: var(--wx-surface);
+  color: var(--wx-water);
+}
+
+a.wx-btn--plain:hover {
+  border-color: var(--wx-orange);
+  background: var(--wx-surface);
+  color: var(--wx-orange);
+}
+
+.wx-ground {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--wx-line);
+  border-radius: 16px;
+  box-shadow: var(--wx-shadow);
+}
+
+.wx-ground-note {
+  margin: 0.6rem 0 0;
+  color: var(--wx-muted);
+  font-size: 0.86rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wx-flow {
+    animation: wx-flow 2.4s linear infinite;
+  }
+
+  .wx-curve {
+    animation: wx-draw 2.2s ease-out;
+    stroke-dasharray: 1;
+  }
+}
+
+@keyframes wx-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes wx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- Questions ------------------------------------------------- */
+.wx-questions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2.6rem;
+}
+
+a.wx-question {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.95rem 0.2rem;
+  border-bottom: 1px solid var(--wx-line);
+  color: var(--wx-ink);
+  text-decoration: none;
+}
+
+a.wx-question b {
+  font-weight: 650;
+}
+
+a.wx-question span {
+  color: var(--wx-water);
+  font-size: 0.92rem;
+  text-align: right;
+}
+
+a.wx-question:hover b,
+a.wx-question:hover span {
+  color: var(--wx-orange);
+}
+
+/* --- Cards ----------------------------------------------------- */
+.wx-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3rem;
+}
+
+a.wx-card {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+  color: var(--wx-ink);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+a.wx-card:hover {
+  border-color: var(--wx-aqua);
+  box-shadow: var(--wx-shadow);
+  color: var(--wx-ink);
+}
+
+.wx-card img {
+  width: 100%;
+  height: 190px;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--wx-line);
+  background: #fff;
+  object-fit: contain;
+}
+
+.wx-card div {
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.wx-card h3 {
+  margin: 0 0 0.35rem;
+  color: var(--wx-deep);
+  font-size: 1.12rem;
+}
+
+.wx-card:hover h3 {
+  color: var(--wx-orange);
+}
+
+.wx-card p {
+  margin: 0;
+  color: var(--wx-muted);
+  font-size: 0.95rem;
+}
+
+/* --- Code ------------------------------------------------------ */
+.wx-home .wx-try,
+.wx-try.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.4rem);
+}
+
+.wx-try .sd-tab-set {
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+  box-shadow: var(--wx-shadow);
+}
+
+.wx-try .sd-tab-set > label {
+  padding: 0.9rem 1.2rem 0.7rem;
+  font-weight: 700;
+}
+
+.wx-try .sd-tab-content {
+  padding: 1rem 1.2rem;
+  box-shadow: none;
+}
+
+.wx-try .sd-tab-content img {
+  padding: 0.4rem;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* --- End of the page ------------------------------------------- */
+.wx-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+
+.wx-columns h3 {
+  color: var(--wx-deep);
+  font-size: 1.05rem;
+}
+
+.wx-columns ul {
+  padding: 0;
+  list-style: none;
+}
+
+.wx-cite {
+  margin-top: 2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--wx-line);
+  color: var(--wx-muted);
+}
+
+@media (max-width: 960px) {
+  .wx-hero-grid,
+  .wx-questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wx-cards,
+  .wx-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .wx-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  a.wx-question {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  a.wx-question span {
+    text-align: left;
+  }
+}

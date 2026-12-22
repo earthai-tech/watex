@@ -111,6 +111,7 @@ class SelfPotential(BaseSurveyModel):
     """
 
     _kind = "Self-potential"
+    _reader = staticmethod(read_sp)
     _results = {
         "n_sources": "",
         "position": "m",

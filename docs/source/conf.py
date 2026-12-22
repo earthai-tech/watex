@@ -1,0 +1,108 @@
+"""Sphinx configuration of the WATex documentation.
+
+Build it with::
+
+    pip install -e ".[docs]"
+    sphinx-build -W docs/source docs/_build/html
+"""
+
+import os
+import sys
+
+import matplotlib
+
+import watex
+
+matplotlib.use("Agg")
+sys.path.insert(0, os.path.abspath("_ext"))
+
+project = "WATex"
+author = "Laurent Kouadio"
+copyright = "2022-2026, earthai-tech"
+release = watex.__version__
+version = ".".join(release.split(".")[:2])
+
+extensions = [
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.mathjax",
+    "sphinx.ext.viewcode",
+    "numpydoc",
+    "sphinx_copybutton",
+    "sphinx_design",
+    "code_dropdown",
+    "method_table",
+]
+exclude_patterns = ["images/README.md"]
+templates_path = ["_templates"]
+
+# Equations and figures are numbered; equation labels start with eq-.
+numfig = True
+math_numfig = True
+math_eqref_format = "Eq. {number}"
+
+autosummary_generate = True
+autodoc_default_options = {"member-order": "bysource"}
+autodoc_typehints = "none"
+numpydoc_show_class_members = False
+viewcode_follow_imported_members = True
+
+copybutton_prompt_text = r">>> |\.\.\. |\$ "
+copybutton_prompt_is_regexp = True
+
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "numpy": ("https://numpy.org/doc/stable", None),
+    "pandas": ("https://pandas.pydata.org/docs", None),
+    "sklearn": ("https://scikit-learn.org/stable", None),
+    "matplotlib": ("https://matplotlib.org/stable", None),
+}
+if os.environ.get("WATEX_DOCS_OFFLINE"):
+    intersphinx_mapping = {}
+
+html_theme = "pydata_sphinx_theme"
+html_title = f"WATex {version}"
+html_favicon = "_static/logo/watex-symbol.svg"
+html_static_path = ["_static"]
+html_css_files = ["css/watex.css", "css/watex-home.css"]
+html_js_files = [("js/watex.js", {"defer": "defer"})]
+html_sidebars = {"index": []}
+html_show_sourcelink = False
+html_context = {
+    "github_user": "earthai-tech",
+    "github_repo": "watex",
+    "github_version": "v2",
+    "doc_path": "docs/source",
+}
+html_theme_options = {
+    "logo": {
+        "image_light": "_static/logo/watex-symbol.svg",
+        "image_dark": "_static/logo/watex-symbol.svg",
+        "text": "WATex",
+        "alt_text": "WATex home",
+    },
+    "navbar_align": "left",
+    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "header_links_before_dropdown": 6,
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/earthai-tech/watex",
+            "icon": "fa-brands fa-github",
+        },
+        {
+            "name": "Report a problem",
+            "url": "https://github.com/earthai-tech/watex/issues",
+            "icon": "fa-solid fa-bug",
+        },
+    ],
+    "use_edit_page_button": True,
+    "secondary_sidebar_items": ["page-toc", "edit-this-page"],
+    "show_toc_level": 2,
+    "pygments_light_style": "a11y-high-contrast-light",
+    "pygments_dark_style": "a11y-high-contrast-dark",
+    "footer_start": ["copyright"],
+    "footer_end": ["theme-version"],
+    "search_bar_text": "Search the WATex docs...",
+}

@@ -2,6 +2,9 @@
 
 All these figures were drawn with WATex 2.0, from its example datasets or from simulated data.
 
+- `user_guide/` and `theory/` hold the figures of the documentation pages. `docs/scripts/` has one script for each page, which draws them again.
+- The figures below are in this folder, and are free to use in new pages.
+
 | File | What it shows | Data |
 | --- | --- | --- |
 | `erp_gbalo_line3.png` | `ResistivityProfiling`: the best station to drill | Gbalo, line 3 |
