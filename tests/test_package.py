@@ -31,6 +31,7 @@ LAYERS = {
     "geophysics": 6,
     "hydrogeology": 6,
     "learning": 6,
+    "petrophysics": 6,
     "model_selection": 6,
 }
 # ``utils`` uses the type names of ``api``, never the opposite.

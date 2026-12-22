@@ -89,6 +89,21 @@ wx.validate_boreholes(model, X, y, boreholes=X["borehole"])
 
 Trust the score in new boreholes, not the one on random layers.
 
+## Study rocks and polarization spectra
+
+```python
+from watex.petrophysics import ArchieModel, ColeCole
+
+rock = ArchieModel().fit(porosity, resistivity, water_resistivity)
+rock.porosity(resistivity=250, water_resistivity=10)
+
+spectrum = ColeCole().fit(frequency, amplitude, phase)
+spectrum.chargeability_, spectrum.relaxation_time_
+spectrum.plot()
+```
+
+`watex.petrophysics` also has `WaxmanSmitsModel`, `SurfaceConductivityModel`, `DoubleColeCole`, `HavriliakNegami`, `MaximumPhaseAngle`, `DebyeDecomposition`, `StretchedExponential` and `SIPPermeabilityRegressor`.
+
 ## Work on the code
 
 ```

@@ -38,7 +38,7 @@ _PUBLIC = {
 }
 
 # Subpackages available as ``wx.datasets`` without another import.
-_SUBPACKAGES = ("datasets", "io")
+_SUBPACKAGES = ("datasets", "io", "petrophysics")
 
 __all__ = ["__version__", *_PUBLIC, *_SUBPACKAGES]
 
