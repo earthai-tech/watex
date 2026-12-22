@@ -54,6 +54,16 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
         "niveaudynamique",
         "nd",
     ),
+    "site": (
+        "sites",
+        "borehole",
+        "boreholes",
+        "well",
+        "forage",
+        "id",
+        "name",
+        "nom",
+    ),
     "flow": ("q", "rate", "pumpingrate", "debit", "débit"),
 }
 

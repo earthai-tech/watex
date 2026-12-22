@@ -2,7 +2,7 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests and prediction models work.
+**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests, prediction models and the ranking of new sites work.
 
 ## Read field data
 
@@ -50,6 +50,21 @@ steps.efficiency(4)
 ```
 
 `PumpingTest(method=...)` accepts `"theis"`, `"cooper_jacob"` and `"recovery"`.
+
+## Rank new sites
+
+```python
+study = wx.GroundwaterExploration(minimum_flow=1.0)
+study.fit("surveys.csv", "boreholes.csv")  # joined by site name
+print(study.summary())  # quality in areas the model did not see
+
+sites = study.predict("candidates.csv")  # the best site first
+study.plot(sites)
+```
+
+Each site has its chance to pass the minimum flow, and its expected flow with a 90 percent interval. Instead of a table, you can give the files of each site: `{"S1": {"erp": "s1_erp.csv", "ves": "s1_ves.csv"}}`.
+
+`watex.uncertainty` gives the same intervals to any other model.
 
 ## Predict at new sites
 

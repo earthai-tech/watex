@@ -13,6 +13,7 @@ __version__ = "2.0.0.dev0"
 # Public name: submodule that defines it.
 _PUBLIC = {
     "GroundwaterClassifier": "learning",
+    "GroundwaterExploration": "workflows",
     "GroundwaterRegressor": "learning",
     "MXS": "learning",
     "PumpingTest": "hydrogeology",
@@ -38,7 +39,7 @@ _PUBLIC = {
 }
 
 # Subpackages available as ``wx.datasets`` without another import.
-_SUBPACKAGES = ("datasets", "io", "petrophysics")
+_SUBPACKAGES = ("datasets", "io", "petrophysics", "uncertainty")
 
 __all__ = ["__version__", *_PUBLIC, *_SUBPACKAGES]
 
