@@ -18,7 +18,7 @@ WATex documentation
            <a class="wx-btn" href="getting_started/quickstart.html">Run a
              first study</a>
            <a class="wx-btn wx-btn--plain"
-              href="getting_started/installation.html">Install</a>
+              href="getting_started/index.html">Install</a>
            <a class="wx-btn wx-btn--plain"
               href="user_guide/index.html">User guide</a>
          </p>
@@ -76,45 +76,100 @@ WATex documentation
    <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
        <h2>From the field to the borehole</h2>
-       <p class="wx-lead">All these figures come from one call to
-         <code>plot</code>, on example data or on a simulated ground.</p>
-       <div class="wx-cards">
-         <a class="wx-card" href="user_guide/profiling.html">
-           <img src="_static/home/card-profile.png" loading="lazy"
-                alt="A profile with its drilling station">
-           <div><h3>Profiles</h3>
-             <p>The best station, and the next one when a road or a house
-               is in the way.</p></div></a>
-         <a class="wx-card" href="user_guide/sounding.html">
-           <img src="_static/home/card-sounding.png" loading="lazy"
-                alt="A sounding curve with its layers">
-           <div><h3>Soundings</h3>
-             <p>The layers under a point, with the interval of each
-               thickness and resistivity.</p></div></a>
-         <a class="wx-card" href="user_guide/ert.html">
-           <img src="_static/home/card-section.png" loading="lazy"
-                alt="A resistivity section with two conductive bodies">
-           <div><h3>Sections</h3>
-             <p>ERT from Res2dinv files, WDA files or tables, with the
-               hills and the names of the stations.</p></div></a>
-         <a class="wx-card" href="user_guide/ip.html">
-           <img src="_static/home/card-polarization.png" loading="lazy"
-                alt="The same section, where only one body is polarized">
-           <div><h3>Polarization</h3>
-             <p>The same section with IP: of two conductive bodies, only
-               the clay remains.</p></div></a>
-         <a class="wx-card" href="user_guide/pumping.html">
-           <img src="_static/home/card-pumping.png" loading="lazy"
-                alt="A step test with the losses of the aquifer and borehole">
-           <div><h3>Pumping tests</h3>
-             <p>The aquifer, the losses of the borehole, and the flow that
-               it can keep.</p></div></a>
-         <a class="wx-card" href="user_guide/exploration.html">
-           <img src="_static/home/card-ranking.png" loading="lazy"
-                alt="Sites ranked by their expected flow">
-           <div><h3>Ranked sites</h3>
-             <p>The chance of success of each site, tested in areas that
-               the model did not see.</p></div></a>
+       <p class="wx-lead">Five steps, each computed by WATex and drawn from
+         its results.</p>
+       <div class="wx-story">
+         <div class="wx-steps" role="tablist" aria-orientation="vertical"
+              aria-label="From the field to the borehole">
+           <button class="wx-step" type="button" role="tab" id="step-profile"
+                   aria-controls="scene-profile">
+             <b>Choose a station</b>
+             <span>The most conductive place of the line is where the rock
+              may be broken.</span>
+             <i class="wx-progress"></i></button>
+           <button class="wx-step" type="button" role="tab" id="step-section"
+                   aria-controls="scene-section">
+             <b>See under the hill</b>
+             <span>The section takes shape from 666 measurements, one
+              iteration after the other.</span>
+             <i class="wx-progress"></i></button>
+           <button class="wx-step" type="button" role="tab" id="step-polarization"
+                   aria-controls="scene-polarization">
+             <b>Reject the clay</b>
+             <span>Both zones conduct the current. Only the clay stores
+              charges, so drill the other one.</span>
+             <i class="wx-progress"></i></button>
+           <button class="wx-step" type="button" role="tab" id="step-map"
+                   aria-controls="scene-map">
+             <b>Rank the villages</b>
+             <span>A model learns from 320 boreholes and gives the order of
+              fifty new sites.</span>
+             <i class="wx-progress"></i></button>
+           <button class="wx-step" type="button" role="tab" id="step-pumping"
+                   aria-controls="scene-pumping">
+             <b>Set the pump</b>
+             <span>The flow of the test empties the borehole too early. A
+              smaller one lasts ten years.</span>
+             <i class="wx-progress"></i></button>
+         </div>
+         <div class="wx-stage">
+           <figure class="wx-scene" role="tabpanel" id="scene-profile"
+                   aria-labelledby="step-profile">
+
+.. raw:: html
+   :file: _static/home/story-profile.svg
+
+.. raw:: html
+
+             <figcaption><span>Measured at Gbalo, line 3</span>
+               <a href="user_guide/profiling.html">Profiles</a></figcaption>
+           </figure>
+           <figure class="wx-scene" role="tabpanel" id="scene-section"
+                   aria-labelledby="step-section">
+
+.. raw:: html
+   :file: _static/home/story-section.svg
+
+.. raw:: html
+
+             <figcaption><span>Simulated ground, <code>ERT</code></span>
+               <a href="user_guide/ert.html">Sections</a></figcaption>
+           </figure>
+           <figure class="wx-scene" role="tabpanel" id="scene-polarization"
+                   aria-labelledby="step-polarization">
+
+.. raw:: html
+   :file: _static/home/story-polarization.svg
+
+.. raw:: html
+
+             <figcaption><span>The same ground, <code>IP</code></span>
+               <a href="examples/water_or_clay.html">This study</a></figcaption>
+           </figure>
+           <figure class="wx-scene" role="tabpanel" id="scene-map"
+                   aria-labelledby="step-map">
+
+.. raw:: html
+   :file: _static/home/story-map.svg
+
+.. raw:: html
+
+             <figcaption><span>Boreholes of Bagoue</span>
+               <a href="examples/map_of_sites.html">This study</a></figcaption>
+           </figure>
+           <figure class="wx-scene" role="tabpanel" id="scene-pumping"
+                   aria-labelledby="step-pumping">
+
+.. raw:: html
+   :file: _static/home/story-pumping.svg
+
+.. raw:: html
+
+             <figcaption><span>Example test, <code>PumpingTest</code></span>
+               <a href="examples/supply_a_village.html">This study</a></figcaption>
+           </figure>
+           <button class="wx-pause" type="button" hidden>Pause</button>
+         </div>
        </div>
      </div>
    </section>
@@ -205,10 +260,11 @@ WATex documentation
      <div class="wx-wrap">
        <div class="wx-columns">
          <div><h3>Learn</h3><ul>
-           <li><a href="getting_started/index.html">Getting started</a></li>
+           <li><a href="getting_started/quickstart.html">A first
+             study</a></li>
            <li><a href="getting_started/field_files.html">Read your
              files</a></li>
-           <li><a href="user_guide/index.html">User guide</a></li></ul></div>
+           <li><a href="examples/index.html">Examples</a></li></ul></div>
          <div><h3>Understand</h3><ul>
            <li><a href="theory/index.html">Scientific background</a></li>
            <li><a href="glossary.html">Glossary</a></li>
@@ -237,11 +293,12 @@ WATex documentation
    :hidden:
    :maxdepth: 2
 
-   Get started <getting_started/index>
-   User guide <user_guide/index>
-   Theory <theory/index>
+   Install <getting_started/index>
    API <api/index>
-   Development <development/index>
+   User Guide <user_guide/index>
+   Examples <examples/index>
+   Theory <theory/index>
    Release notes <release_notes/index>
+   Development <development/index>
    Glossary <glossary>
    References <references>

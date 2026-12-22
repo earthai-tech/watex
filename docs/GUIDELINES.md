@@ -88,6 +88,7 @@ Save the figures of a page in the folder of its section:
 ```text
 docs/source/images/user_guide/
 docs/source/images/theory/
+docs/source/images/examples/
 ```
 
 Show the figure near its example, with a text for readers who cannot see it:
@@ -207,6 +208,7 @@ Each page with figures has its own script, named after its section and its page:
 docs/scripts/
 ├── generate_user_guide_ert.py
 ├── generate_user_guide_pumping.py
+├── generate_example_map_of_sites.py
 └── generate_theory_polarization.py
 ```
 
@@ -254,11 +256,16 @@ A new method is in the documentation in the same pull request as its code:
 5. a page or a section in `theory/` if its assumptions need one;
 6. a line in `release_notes/index.rst`.
 
-## 28. Theme
+## 28. Examples and home page
+
+- A chapter of the user guide teaches one method. A page of `examples/` is a complete study that joins several methods, ends with a decision, and has a card with its figure in `examples/index.rst`.
+- The drawings of the home page come from `docs/scripts/generate_home_figures.py`. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.
+
+## 29. Theme
 
 The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. Check a new page in both themes and on a phone.
 
-## 29. Last check of a page
+## 30. Last check of a page
 
 - The page starts from a question and reads without a break.
 - Terms are defined, and symbols have a unit.
