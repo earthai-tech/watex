@@ -1,0 +1,58 @@
+# The desktop application, in the folder sbc.
+name: SBC
+on:
+  push:
+    paths: ["sbc/**", "watex/**", ".github/workflows/sbc.yml"]
+  pull_request:
+    paths: ["sbc/**", "watex/**", ".github/workflows/sbc.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Libraries of Qt
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
+      - run: pip install -e . -e "./sbc[dev]"
+      - run: pytest sbc/tests -c sbc/pyproject.toml
+  # A folder with SBC.exe, for computers without Python.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install . "./sbc[exe]"
+      - run: pyinstaller sbc/packaging/SBC.spec
+      - name: Try the program
+        shell: pwsh
+        run: |
+          $run = Start-Process dist/SBC/SBC.exe -Wait -PassThru `
+            -ArgumentList "--self-test", "pictures"
+          Get-ChildItem pictures
+          if (Test-Path pictures/error.txt) {
+            Get-Content pictures/error.txt
+          }
+          exit $run.ExitCode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SBC pictures
+          path: pictures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SBC for Windows
+          path: dist/SBC

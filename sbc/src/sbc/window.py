@@ -1,0 +1,1355 @@
+"""The main window: menus, project tree, windows and tables."""
+
+from __future__ import annotations
+
+import contextlib
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QDockWidget,
+    QFileDialog,
+    QHBoxLayout,
+    QHeaderView,
+    QInputDialog,
+    QLabel,
+    QMainWindow,
+    QMdiArea,
+    QMdiSubWindow,
+    QMenu,
+    QMessageBox,
+    QPlainTextEdit,
+    QProgressBar,
+    QPushButton,
+    QSplitter,
+    QTableView,
+    QTabWidget,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+import watex as wx
+from watex.exceptions import WatexError
+from watex.io._table import read_table
+
+from . import __version__, calculations, reading
+from .canvas import FigureView
+from .contents import (
+    HELP,
+    LAYER_TITLES,
+    layer_table,
+    measurements,
+    reading_notes,
+    result_table,
+)
+from .icons import icon
+from .panels import (
+    ImportDialog,
+    LinePanel,
+    ProfilePanel,
+    SectionPanel,
+    SoundingPanel,
+)
+from .project import (
+    SUFFIX,
+    CrossSection,
+    Item,
+    LayerModel,
+    Line,
+    Profile,
+    Project,
+    ProjectError,
+    Sounding,
+)
+from .tables import DataTable
+from .views import (
+    LineView,
+    ProfileView,
+    SectionView,
+    SoundingView,
+)
+from .worker import StoppedError, Worker
+
+_GROUPS = {
+    "sounding": "Soundings",
+    "section": "Sections between soundings",
+    "profile": "Profiles",
+    "line": "ERT and IP lines",
+}
+_ICONS = {
+    "sounding": "sounding",
+    "section": "section",
+    "profile": "profile",
+    "line": "line",
+}
+_LAYOUT = 1
+_FOUND = Qt.ItemDataRole.UserRole
+
+
+@contextlib.contextmanager
+def _patience() -> Iterator[None]:
+    """Show the waiting cursor. A long line takes some seconds."""
+    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+    try:
+        yield
+    finally:
+        QApplication.restoreOverrideCursor()
+
+
+class MainWindow(QMainWindow):
+    """SBC.
+
+    Parameters
+    ----------
+    remember : bool, default=True
+        Keep the places of the panels and the last folder.
+    """
+
+    def __init__(self, *, remember: bool = True) -> None:
+        super().__init__()
+        self.project = Project()
+        self.worker: Worker | None = None
+        self.settings = QSettings("earthai-tech", "SBC")
+        self.remember = remember
+        self.setWindowIcon(icon("app"))
+        self.resize(1360, 860)
+        self.setAcceptDrops(True)
+        self.setDockNestingEnabled(True)
+        # The settings are long, so they take the whole height.
+        self.setCorner(
+            Qt.Corner.BottomRightCorner,
+            Qt.DockWidgetArea.RightDockWidgetArea,
+        )
+
+        self.area = QMdiArea()
+        self.area.setViewMode(QMdiArea.ViewMode.TabbedView)
+        self.area.setTabsClosable(True)
+        self.area.setTabsMovable(True)
+        self.area.setDocumentMode(True)
+        self.area.subWindowActivated.connect(self._activated)
+        self.setCentralWidget(self.area)
+
+        self._make_tree()
+        self._make_right()
+        self._make_bottom()
+        self._make_actions()
+        self._make_menus()
+        self._make_status()
+        self._panel = None
+        self._refresh_tree()
+        self._show_item(None)
+        self.say(
+            "Open your field data with File > Open data, or try "
+            "File > Examples."
+        )
+
+    # Building the window
+
+    def _dock(self, title: str, widget: QWidget, area) -> QDockWidget:
+        dock = QDockWidget(title, self)
+        dock.setObjectName(title)
+        dock.setWidget(widget)
+        self.addDockWidget(area, dock)
+        return dock
+
+    def _make_tree(self) -> None:
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        self.tree.setSelectionMode(
+            QAbstractItemView.SelectionMode.ExtendedSelection
+        )
+        self.tree.setContextMenuPolicy(
+            Qt.ContextMenuPolicy.CustomContextMenu
+        )
+        self.tree.customContextMenuRequested.connect(self._tree_menu)
+        self.tree.itemClicked.connect(self._tree_clicked)
+        self.tree.itemActivated.connect(self._tree_clicked)
+        self.tree_dock = self._dock(
+            "Project", self.tree, Qt.DockWidgetArea.LeftDockWidgetArea
+        )
+
+    def _make_right(self) -> None:
+        self.model_table = DataTable(
+            LAYER_TITLES,
+            ("resistivity", "thickness", "depth"),
+            self._write_model,
+            self,
+        )
+        self.model_table.refused.connect(self.complain)
+        self.model_view = self._table_view(self.model_table)
+        self.model_page = QWidget()
+        box = QVBoxLayout(self.model_page)
+        box.setContentsMargins(4, 4, 4, 4)
+        box.addWidget(QLabel("Layers (ohm.m, m). Click to change"))
+        box.addWidget(self.model_view)
+        self.right = QSplitter(Qt.Orientation.Vertical)
+        self.right.setChildrenCollapsible(False)
+        holder = QWidget()
+        self.panel_box = QVBoxLayout(holder)
+        self.panel_box.setContentsMargins(0, 0, 0, 0)
+        self.right.addWidget(holder)
+        self.right.addWidget(self.model_page)
+        self.right.setSizes([420, 260])
+        self.panel_dock = self._dock(
+            "Settings",
+            self.right,
+            Qt.DockWidgetArea.RightDockWidgetArea,
+        )
+
+    def _make_bottom(self) -> None:
+        self.data_table = DataTable(parent=self)
+        self.data_table.refused.connect(self.complain)
+        self.data_view = self._table_view(self.data_table)
+        self.add_row = QPushButton("Add a row")
+        self.add_row.clicked.connect(self._add_row)
+        self.remove_rows = QPushButton("Delete the selected rows")
+        self.remove_rows.clicked.connect(self._remove_rows)
+        page = QWidget()
+        box = QVBoxLayout(page)
+        box.setContentsMargins(4, 4, 4, 4)
+        box.addWidget(self.data_view)
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.add_row)
+        buttons.addWidget(self.remove_rows)
+        buttons.addStretch()
+        box.addLayout(buttons)
+        self.messages = QPlainTextEdit(readOnly=True)
+        self.messages.setMaximumBlockCount(2000)
+        self.bottom = QTabWidget()
+        self.bottom.addTab(page, "Measurements")
+        self.bottom.addTab(self.messages, "Messages")
+        self.bottom_dock = self._dock(
+            "Data and messages",
+            self.bottom,
+            Qt.DockWidgetArea.BottomDockWidgetArea,
+        )
+
+    def _table_view(self, model: DataTable) -> QTableView:
+        view = QTableView()
+        view.setModel(model)
+        view.verticalHeader().setDefaultSectionSize(22)
+        view.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.ResizeToContents
+        )
+        view.setEditTriggers(
+            QAbstractItemView.EditTrigger.AllEditTriggers
+        )
+        return view
+
+    def _action(
+        self,
+        text: str,
+        run: Callable[[], Any],
+        *,
+        key: Any = None,
+        picture: str | None = None,
+        tip: str = "",
+    ) -> QAction:
+        action = QAction(text, self)
+        # Qt gives the state of the action, that nobody needs here.
+        action.triggered.connect(lambda *_: run())
+        if key is not None:
+            action.setShortcut(QKeySequence(key))
+        if picture:
+            action.setIcon(icon(picture))
+        if tip:
+            action.setToolTip(tip)
+        return action
+
+    def _make_actions(self) -> None:
+        make, key = self._action, QKeySequence.StandardKey
+        self.do_new = make(
+            "&New project", self.new_project, key=key.New
+        )
+        self.do_sounding = make(
+            "New sounding",
+            self.new_sounding,
+            picture="new",
+            tip="Write a sounding by hand",
+        )
+        self.do_open_data = make(
+            "&Open data...",
+            self.open_data,
+            key=key.Open,
+            picture="open",
+            tip="Open field data: soundings, profiles, ERT and IP",
+        )
+        self.do_open = make("Open &project...", self.open_project)
+        self.do_save = make(
+            "&Save project", self.save, key=key.Save, picture="save"
+        )
+        self.do_save_as = make(
+            "Save project &as...", self.save_as, key=key.SaveAs
+        )
+        self.do_figure = make("Save the &figure...", self.save_figure)
+        self.do_export = make("&Export results...", self.export)
+        self.do_quit = make("&Quit", self.close, key=key.Quit)
+        self.do_undo = make(
+            "&Undo the change of layers",
+            self.undo,
+            key=key.Undo,
+            picture="undo",
+        )
+        self.do_rename = make("&Rename...", self.rename, key="F2")
+        self.do_remove = make("Re&move from the project", self.remove)
+        self.do_invert = make(
+            "&Invert",
+            self.invert,
+            key="F5",
+            picture="run",
+            tip="Find the ground that explains the data",
+        )
+        self.do_invert_all = make(
+            "Invert &all the soundings", self.invert_all, key="F6"
+        )
+        self.do_stop = make(
+            "&Stop",
+            self.stop,
+            picture="stop",
+            tip="Stop the calculation at its next step",
+        )
+        self.do_start = make(
+            "Layers to edit by hand", self.start_by_hand
+        )
+        self.do_split = make(
+            "S&plit a layer",
+            self.split_layer,
+            picture="split",
+            tip="Cut the selected layer in two",
+        )
+        self.do_join = make(
+            "&Delete a layer",
+            self.join_layer,
+            picture="join",
+            tip="Delete the selected layer",
+        )
+        self.do_equivalent = make(
+            "&Equivalent models",
+            self.find_equivalents,
+            picture="equivalent",
+            tip="Other layers that explain the data almost as well",
+        )
+        self.do_section = make(
+            "&Section between soundings",
+            self.make_section,
+            picture="section",
+            tip="See several soundings side by side",
+        )
+        self.do_log = make("&Logarithmic AB/2 and depth", self._log)
+        self.do_log.setCheckable(True)
+        self.do_next = make(
+            "&Next item", lambda: self._step(1), key="Ctrl+Down"
+        )
+        self.do_previous = make(
+            "&Previous item", lambda: self._step(-1), key="Ctrl+Up"
+        )
+
+    def _make_menus(self) -> None:
+        bar = self.menuBar()
+        file = bar.addMenu("&File")
+        file.addActions(
+            [
+                self.do_new,
+                self.do_open,
+                self.do_save,
+                self.do_save_as,
+            ]
+        )
+        file.addSeparator()
+        file.addAction(self.do_open_data)
+        as_kind = file.addMenu("Open data &as")
+        for kind, text in (
+            ("sounding", "Sounding..."),
+            ("profile", "Profile..."),
+            ("line", "ERT or IP line..."),
+        ):
+            as_kind.addAction(
+                self._action(text, lambda k=kind: self.open_data(k))
+            )
+        file.addAction(self.do_sounding)
+        self.examples = file.addMenu("E&xamples")
+        for name in reading.EXAMPLES:
+            self.examples.addAction(
+                self._action(name, lambda n=name: self.example(n))
+            )
+        file.addSeparator()
+        file.addActions([self.do_figure, self.do_export])
+        file.addSeparator()
+        file.addAction(self.do_quit)
+
+        edit = bar.addMenu("&Edit")
+        edit.addActions([self.do_undo, self.do_rename, self.do_remove])
+
+        view = bar.addMenu("&View")
+        view.addAction(self.do_log)
+        view.addSeparator()
+        for dock in (
+            self.tree_dock,
+            self.panel_dock,
+            self.bottom_dock,
+        ):
+            view.addAction(dock.toggleViewAction())
+
+        run = bar.addMenu("&Calculate")
+        run.addActions(
+            [self.do_invert, self.do_invert_all, self.do_stop]
+        )
+
+        model = bar.addMenu("&Model")
+        model.addActions(
+            [
+                self.do_start,
+                self.do_split,
+                self.do_join,
+                self.do_equivalent,
+            ]
+        )
+
+        section = bar.addMenu("&Section")
+        section.addAction(self.do_section)
+
+        window = bar.addMenu("&Window")
+        modes = QActionGroup(self)
+        for text, mode in (
+            ("&Tabs", QMdiArea.ViewMode.TabbedView),
+            ("&Separate windows", QMdiArea.ViewMode.SubWindowView),
+        ):
+            action = self._action(text, lambda m=mode: self._mode(m))
+            action.setCheckable(True)
+            action.setChecked(mode == self.area.viewMode())
+            modes.addAction(action)
+            window.addAction(action)
+        window.addAction(
+            self._action("T&ile", lambda: self._arrange("tile"))
+        )
+        window.addAction(
+            self._action("&Cascade", lambda: self._arrange("cascade"))
+        )
+        window.addSeparator()
+        window.addActions([self.do_previous, self.do_next])
+
+        help_menu = bar.addMenu("&Help")
+        help_menu.addAction(
+            self._action("&How to use SBC", self.show_help, key="F1")
+        )
+        help_menu.addAction(self._action("&About SBC", self.about))
+
+        tools = self.addToolBar("Tools")
+        tools.setObjectName("Tools")
+        tools.setToolButtonStyle(
+            Qt.ToolButtonStyle.ToolButtonTextUnderIcon
+        )
+        for entry in (
+            (self.do_open_data, "Open"),
+            (self.do_sounding, "New"),
+            (self.do_save, "Save"),
+            None,
+            (self.do_undo, "Undo"),
+            (self.do_invert, "Invert"),
+            (self.do_stop, "Stop"),
+            None,
+            (self.do_split, "Split layer"),
+            (self.do_join, "Delete layer"),
+            (self.do_equivalent, "Equivalent"),
+            None,
+            (self.do_section, "Section"),
+        ):
+            if entry is None:
+                tools.addSeparator()
+                continue
+            action, short = entry
+            action.setIconText(short)
+            tools.addAction(action)
+
+    def _make_status(self) -> None:
+        bar = self.statusBar()
+        self.place = QLabel()
+        self.points = QLabel()
+        self.layers = QLabel()
+        self.rms = QLabel()
+        self.bar = QProgressBar()
+        self.bar.setMaximumWidth(260)
+        self.bar.hide()
+        bar.addWidget(self.place, 1)
+        for label in (self.points, self.layers, self.rms, self.bar):
+            bar.addPermanentWidget(label)
+
+    # Messages
+
+    def say(self, text: str) -> None:
+        self.messages.appendPlainText(text)
+
+    def complain(self, text: str) -> None:
+        """Show an error that the person must read."""
+        self.say(text)
+        QMessageBox.warning(self, "SBC", text)
+
+    def confirm(self, text: str) -> bool:
+        yes = QMessageBox.StandardButton.Yes
+        no = QMessageBox.StandardButton.No
+        return (
+            QMessageBox.question(self, "SBC", text, yes | no, no)
+            == yes
+        )
+
+    # Items and their windows
+
+    @property
+    def view(self) -> FigureView | None:
+        window = self.area.currentSubWindow()
+        return window.widget() if window else None
+
+    @property
+    def item(self) -> Item | None:
+        return self.view.item if self.view else None
+
+    def _window_of(self, item: Item) -> QMdiSubWindow | None:
+        for window in self.area.subWindowList():
+            if window.widget().item is item:
+                return window
+        return None
+
+    def views(self) -> list[FigureView]:
+        return [w.widget() for w in self.area.subWindowList()]
+
+    def show(self) -> None:
+        super().show()
+        self.resizeDocks(
+            [self.tree_dock, self.panel_dock],
+            [220, 370],
+            Qt.Orientation.Horizontal,
+        )
+        self.resizeDocks(
+            [self.bottom_dock], [230], Qt.Orientation.Vertical
+        )
+        saved = self.settings.value("layout")
+        if self.remember and saved is not None:
+            self.restoreState(saved, _LAYOUT)
+
+    def add(self, items: list[Item]) -> None:
+        """Add items to the project, and look at the first one."""
+        for item in items:
+            self.project.add(item)
+        self._refresh_tree()
+        if items:
+            self.open_item(items[0])
+
+    def open_item(self, item: Item) -> None:
+        window = self._window_of(item)
+        if window is None:
+            view = self._make_view(item)
+            view.hovered.connect(self.place.setText)
+            window = self.area.addSubWindow(view)
+            window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            window.setWindowIcon(icon(_ICONS[item.kind]))
+            window.setWindowTitle(item.name)
+            window.resize(760, 480)
+            view.refresh()
+            window.show()
+        self.area.setActiveSubWindow(window)
+
+    def _make_view(self, item: Item) -> FigureView:
+        if isinstance(item, Sounding):
+            view = SoundingView(item)
+            view.log_spacing = self.do_log.isChecked()
+            view.edited.connect(self._model_changed)
+            view.asked_split.connect(self.split_layer)
+            view.asked_join.connect(self.join_layer)
+            return view
+        if isinstance(item, Profile):
+            return ProfileView(item)
+        if isinstance(item, Line):
+            return LineView(item)
+        return SectionView(item, self.project)
+
+    def _activated(self, window: QMdiSubWindow | None) -> None:
+        # Qt also calls this when the focus goes to another program.
+        if window is None and self.area.currentSubWindow():
+            return
+        self._show_item(window.widget().item if window else None)
+
+    def _show_item(self, item: Item | None) -> None:
+        """Show the settings, tables and numbers of an item."""
+        self._select_in_tree(item)
+        if isinstance(item, Sounding):
+            panel = SoundingPanel(item)
+        elif isinstance(item, Profile):
+            panel = ProfilePanel(item)
+        elif isinstance(item, Line):
+            panel = LinePanel(item)
+        elif isinstance(item, CrossSection):
+            panel = SectionPanel(item, self.project)
+        else:
+            panel = QLabel("Open an item of the project")
+            panel.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if item is not None:
+            panel.changed.connect(self._setting_changed)
+            panel.asked.connect(self.invert)
+            panel.refused.connect(self.complain)
+        self._panel = panel
+        while self.panel_box.count():
+            old = self.panel_box.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
+        self.panel_box.addWidget(panel)
+        self._fill_tables()
+        self._update_state()
+
+    def _fill_tables(self) -> None:
+        """Show the measurements and the layers of the open item."""
+        item = self.item
+        titles, editable, data = measurements(item)
+        write = (
+            self._write_line
+            if isinstance(item, Line)
+            else self._write_value
+        )
+        self.data_table.show(data, titles, editable, write)
+        self._fill_model()
+
+    def _fill_model(self) -> None:
+        item = self.item
+        sounding = isinstance(item, Sounding)
+        self.model_page.setVisible(sounding)
+        model = item.model if sounding else None
+        self.model_page.setEnabled(model is not None)
+        self.model_table.show(layer_table(model))
+
+    def _update_state(self) -> None:
+        """Update the numbers and what can be pressed."""
+        item, busy = self.item, self.worker is not None
+        sounding = isinstance(item, Sounding)
+        model = item.model if sounding else None
+        points = layers = rms = ""
+        if sounding:
+            points = f"{len(item.used())} points"
+            if model is not None:
+                layers = f"{model.n_layers} layers"
+                error = calculations.misfit(item, model)
+                rms = f"RMS {error:.2f}%"
+        elif isinstance(item, Profile):
+            points = f"{len(item.used())} stations"
+        elif isinstance(item, Line):
+            points = f"{int(item.use.sum())} measurements"
+            if item.result is not None:
+                rms = f"RMS {item.result.misfit_:.2f}%"
+        for label, text in (
+            (self.points, points),
+            (self.layers, layers),
+            (self.rms, rms),
+        ):
+            label.setText(text)
+            label.setVisible(bool(text))
+
+        free = not busy
+        for action, possible in (
+            (self.do_invert, bool(item) and item.kind != "section"),
+            (
+                self.do_invert_all,
+                bool(self.project.of_kind("sounding")),
+            ),
+            (self.do_undo, sounding and bool(item.undo)),
+            (self.do_start, sounding),
+            (self.do_split, model is not None),
+            (self.do_join, model is not None and model.n_layers > 1),
+            (
+                self.do_equivalent,
+                model is not None and model.covariance is not None,
+            ),
+            (
+                self.do_section,
+                len(self.project.of_kind("sounding")) > 1,
+            ),
+            (self.do_rename, item is not None),
+            (self.do_remove, item is not None),
+            (self.do_open, True),
+            (self.do_open_data, True),
+            (self.do_new, True),
+            (self.do_sounding, True),
+        ):
+            action.setEnabled(free and possible)
+        self.examples.setEnabled(free)
+        self.do_figure.setEnabled(item is not None)
+        self.do_export.setEnabled(
+            model is not None
+            or getattr(item, "result", None) is not None
+        )
+        self.do_stop.setEnabled(busy)
+        # The data must not change under a calculation.
+        self._panel.setEnabled(free)
+        self.bottom.widget(0).setEnabled(free)
+        self.model_page.setEnabled(free and model is not None)
+        rows = sounding or isinstance(item, Profile)
+        self.add_row.setVisible(rows)
+        self.remove_rows.setVisible(rows)
+        for view in self.views():
+            if isinstance(view, SoundingView):
+                view.locked = busy
+        name = self.project.path
+        name = name.stem if name else "New project"
+        star = "*" if self.project.changed else ""
+        self.setWindowTitle(f"{name}{star} - SBC")
+
+    # The tree
+
+    def _refresh_tree(self) -> None:
+        self.tree.clear()
+        for kind, title in _GROUPS.items():
+            items = self.project.of_kind(kind)
+            if not items:
+                continue
+            group = QTreeWidgetItem(self.tree, [title])
+            group.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            for item in items:
+                row = QTreeWidgetItem(group, [item.name])
+                row.setIcon(0, icon(_ICONS[kind]))
+                row.setData(0, _FOUND, item)
+            group.setExpanded(True)
+        self._select_in_tree(self.item)
+
+    def _rows(self) -> list[QTreeWidgetItem]:
+        return [
+            self.tree.topLevelItem(i).child(j)
+            for i in range(self.tree.topLevelItemCount())
+            for j in range(self.tree.topLevelItem(i).childCount())
+        ]
+
+    def _select_in_tree(self, item: Item | None) -> None:
+        for row in self._rows():
+            if row.data(0, _FOUND) is item:
+                if not row.isSelected():
+                    self.tree.setCurrentItem(row)
+                return
+
+    def _tree_clicked(self, row: QTreeWidgetItem) -> None:
+        item = row.data(0, _FOUND)
+        # Several rows are selected to make a section, not to look.
+        if item is not None and len(self.tree.selectedItems()) < 2:
+            self.open_item(item)
+
+    def _tree_menu(self, place) -> None:
+        if self.item is None:
+            return
+        menu = QMenu(self)
+        menu.addActions(
+            [
+                self.do_invert,
+                self.do_section,
+                self.do_rename,
+                self.do_remove,
+            ]
+        )
+        menu.popup(self.tree.viewport().mapToGlobal(place))
+
+    def _step(self, by: int) -> None:
+        items = [row.data(0, _FOUND) for row in self._rows()]
+        if items:
+            now = next(
+                (i for i, x in enumerate(items) if x is self.item), -by
+            )
+            self.open_item(items[(now + by) % len(items)])
+
+    # Changes
+
+    def _changed(self) -> None:
+        self.project.changed = True
+        self._update_state()
+
+    def _setting_changed(self, name: str) -> None:
+        item, view = self.item, self.view
+        if isinstance(item, Line) and name == "method":
+            self._panel.show_views()
+        if name in ("array", "views", "stations", "members"):
+            view.refresh()
+        if name == "array":
+            self._fill_tables()
+        if name == "position":
+            self._refresh_sections()
+        self._changed()
+
+    def _refresh_sections(self) -> None:
+        for view in self.views():
+            if isinstance(view, SectionView):
+                view.refresh()
+
+    def _soon(self, run: Callable[[], None]) -> None:
+        """Run after the cell that is being edited has closed."""
+        QTimer.singleShot(0, run)
+
+    def _write_value(self, row: int, name: str, value: Any) -> bool:
+        """Write in the table of a sounding or of a profile."""
+        item = self.item
+        if name != "use" and value <= 0 and name != "station":
+            self.complain("This value must be more than zero.")
+            return False
+        item.data.loc[row, name] = value
+        self._soon(self._data_changed)
+        return True
+
+    def _write_line(self, row: int, name: str, value: Any) -> bool:
+        self.item.use[row] = value
+        self._soon(self._data_changed)
+        return True
+
+    def _data_changed(self) -> None:
+        item = self.item
+        if isinstance(item, (Profile, Line)):
+            # It was for the measurements before this change.
+            item.result = None
+        if isinstance(item, Sounding):
+            self.view.equivalents = []
+            self._refresh_sections()
+        place = self.data_view.verticalScrollBar().value()
+        index = self.data_view.currentIndex()
+        self._fill_tables()
+        self.data_view.setCurrentIndex(
+            self.data_table.index(index.row(), index.column())
+        )
+        self.data_view.verticalScrollBar().setValue(place)
+        if isinstance(item, Profile):
+            self._panel.show_result()
+        self.view.refresh()
+        self._changed()
+
+    def _add_row(self) -> None:
+        item = self.item
+        item.data.loc[len(item.data)] = [
+            True if c == "use" else np.nan for c in item.data
+        ]
+        item.data["use"] = item.data["use"].astype(bool)
+        self._data_changed()
+        self.data_view.scrollToBottom()
+
+    def _remove_rows(self) -> None:
+        rows = {
+            i.row()
+            for i in self.data_view.selectionModel()
+            .selection()
+            .indexes()
+        }
+        if rows:
+            data = self.item.data.drop(index=list(rows))
+            self.item.data = data.reset_index(drop=True)
+            self._data_changed()
+
+    def _write_model(self, row: int, name: str, value: Any) -> bool:
+        model = self.item.model
+        if not value > 0:
+            self.complain("This value must be more than zero.")
+            return False
+        rho, thick = model.resistivity.copy(), model.thickness.copy()
+        if name == "resistivity":
+            rho[row] = value
+        elif row >= len(thick):
+            self.complain(
+                "The last layer goes down without end. Split it to "
+                "give it a bottom."
+            )
+            return False
+        elif name == "thickness":
+            thick[row] = value
+        else:
+            thick[row] = value - (model.depth[row] - thick[row])
+            if thick[row] <= 0:
+                self.complain(
+                    "The bottom of a layer must be under its top."
+                )
+                return False
+        self.item.set_model(model.edited(rho, thick))
+        self._soon(self._model_changed)
+        return True
+
+    def _model_changed(self) -> None:
+        """Show a model that was found or edited."""
+        view = self.view
+        view.equivalents = []
+        view.refresh()
+        self._fill_tables()
+        with contextlib.suppress(AttributeError):
+            self._panel.layers.setValue(self.item.n_layers)
+        self._refresh_sections()
+        self._changed()
+
+    def _layer(self, layer: int | None) -> int:
+        if layer is not None:
+            return layer
+        row = self.model_view.currentIndex().row()
+        last = self.item.model.n_layers - 1
+        return row if 0 <= row <= last else last
+
+    def start_by_hand(self) -> None:
+        try:
+            model = calculations.start_model(self.item)
+        except WatexError as error:
+            self.complain(str(error))
+            return
+        self.item.set_model(model)
+        self._model_changed()
+
+    def split_layer(self, layer: int | None = None) -> None:
+        self.item.set_model(self.item.model.split(self._layer(layer)))
+        self._model_changed()
+
+    def join_layer(self, layer: int | None = None) -> None:
+        self.item.set_model(
+            self.item.model.without(self._layer(layer))
+        )
+        self._model_changed()
+
+    def undo(self) -> None:
+        self.item.step_back()
+        self._model_changed()
+
+    def find_equivalents(self) -> None:
+        item = self.item
+        self.view.equivalents = calculations.equivalent_models(
+            item, item.model
+        )
+        self.view.refresh()
+        self.say(
+            f"{item.name}: {len(self.view.equivalents)} other models "
+            "with almost the same misfit. The data can not choose "
+            "between them."
+        )
+
+    def make_section(self) -> None:
+        """Make a section of the selected soundings, or of all."""
+        chosen = [
+            row.data(0, _FOUND).name
+            for row in self.tree.selectedItems()
+            if isinstance(row.data(0, _FOUND), Sounding)
+        ]
+        if len(chosen) < 2:
+            chosen = [s.name for s in self.project.of_kind("sounding")]
+        self.add([CrossSection("Section", chosen)])
+
+    def rename(self) -> None:
+        item = self.item
+        name, good = QInputDialog.getText(
+            self, "Rename", "New name", text=item.name
+        )
+        if good:
+            self.project.rename(item, name)
+            self._window_of(item).setWindowTitle(item.name)
+            self._refresh_tree()
+            self.view.refresh()
+            self._refresh_sections()
+            self._update_state()
+
+    def remove(self) -> None:
+        item = self.item
+        if not self.confirm(f"Remove {item.name} from the project?"):
+            return
+        self.project.remove(item)
+        self._window_of(item).close()
+        self._refresh_tree()
+        self._refresh_sections()
+        self._update_state()
+
+    def _log(self) -> None:
+        for view in self.views():
+            if isinstance(view, SoundingView):
+                view.log_spacing = self.do_log.isChecked()
+                view.refresh()
+
+    def _mode(self, mode) -> None:
+        self.area.setViewMode(mode)
+        for window in self.area.subWindowList():
+            if mode == QMdiArea.ViewMode.SubWindowView:
+                window.showNormal()
+
+    def _arrange(self, how: str) -> None:
+        for action in self.findChildren(QAction):
+            if action.text() == "&Separate windows":
+                action.setChecked(True)
+        self._mode(QMdiArea.ViewMode.SubWindowView)
+        if how == "tile":
+            self.area.tileSubWindows()
+        else:
+            self.area.cascadeSubWindows()
+
+    # Calculations
+
+    def invert(self) -> None:
+        item = self.item
+        if isinstance(item, Sounding):
+            self._start(
+                item.name,
+                lambda: [(item, calculations.invert_sounding(item))],
+            )
+        elif isinstance(item, Profile):
+            self._start(
+                item.name,
+                lambda: [(item, calculations.study_profile(item))],
+            )
+        elif isinstance(item, Line):
+            self._start(
+                item.name,
+                lambda: [(item, calculations.invert_line(item))],
+            )
+
+    def invert_all(self) -> None:
+        items = [
+            s
+            for s in self.project.of_kind("sounding")
+            if len(s.used())
+        ]
+
+        def run() -> list[tuple[Item, LayerModel]]:
+            out = []
+            for item in items:
+                self.worker.check()
+                try:
+                    model = calculations.invert_sounding(item)
+                except WatexError as error:
+                    # The others can still be inverted.
+                    self.worker.noted.emit(f"{item.name}: {error}")
+                    continue
+                out.append((item, model))
+            return out
+
+        self._start("All the soundings", run)
+
+    def _start(self, name: str, run: Callable[[], Any]) -> None:
+        if self.worker is not None:
+            return
+        self.worker = Worker(run, self)
+        self.worker.progressed.connect(self._progress)
+        self.worker.noted.connect(self.say)
+        self.worker.succeeded.connect(self._succeeded)
+        self.worker.failed.connect(self._failed)
+        self.worker.finished.connect(self._finished)
+        self.bar.setRange(0, 0)
+        self.bar.setFormat(name)
+        self.bar.show()
+        self.say(f"{name}: calculation started")
+        self._update_state()
+        self.worker.start()
+
+    def stop(self) -> None:
+        if self.worker is not None:
+            self.worker.stop()
+            self.place.setText("Stopping at the next step...")
+
+    def _progress(self, step: dict[str, Any]) -> None:
+        total = step["total"]
+        self.bar.setRange(0, total or 0)
+        self.bar.setValue(step["step"])
+        text = f"{step['stage']} {step['step']}"
+        text += f"/{total}" if total else ""
+        if "misfit" in step:
+            text += f", misfit {step['misfit']:.3g}"
+        self.bar.setFormat(text)
+
+    def _succeeded(self, found: list[tuple[Item, Any]]) -> None:
+        for item, result in found:
+            if isinstance(item, Sounding):
+                item.set_model(result)
+                notes = result.notes
+                error = calculations.misfit(item, result)
+                text = f"RMS {error:.2f}%"
+            else:
+                item.result, notes = result, result.fit_log_
+                text = (
+                    f"station {result.station_:g} m"
+                    if isinstance(item, Profile)
+                    else f"RMS {result.misfit_:.2f}%"
+                )
+            self.say(f"{item.name}: {text}")
+            for note in notes:
+                self.say(f"  {note}")
+            window = self._window_of(item)
+            if window is not None:
+                view = window.widget()
+                if isinstance(view, SoundingView):
+                    view.equivalents = []
+                view.refresh()
+        self._refresh_sections()
+        if found:
+            self.project.changed = True
+
+    def _failed(self, error: Exception) -> None:
+        if isinstance(error, StoppedError):
+            self.say("Stopped. Nothing was changed.")
+        elif isinstance(error, WatexError):
+            self.complain(str(error))
+        else:
+            self.complain(
+                "The calculation failed: "
+                f"{type(error).__name__}: {error}"
+            )
+
+    def _finished(self) -> None:
+        self.worker.deleteLater()
+        self.worker = None
+        self.bar.hide()
+        self.place.clear()
+        self._show_item(self.item)
+
+    # Files
+
+    def _may_lose(self) -> bool:
+        """Return False if the person wants to keep the project."""
+        if not self.project.changed or not len(self.project):
+            return True
+        choice = QMessageBox.StandardButton
+        answer = QMessageBox.question(
+            self,
+            "SBC",
+            "Save the changes of this project?",
+            choice.Save | choice.Discard | choice.Cancel,
+            choice.Save,
+        )
+        if answer == choice.Save:
+            return self.save()
+        return answer == choice.Discard
+
+    def _set_project(self, project: Project) -> None:
+        self.area.closeAllSubWindows()
+        self.project = project
+        self._refresh_tree()
+        if len(project):
+            self.open_item(project.items[0])
+        else:
+            self._show_item(None)
+
+    def new_project(self) -> None:
+        if self._may_lose():
+            self._set_project(Project())
+
+    def new_sounding(self) -> None:
+        self.add([reading.new_sounding()])
+        self.bottom.setCurrentIndex(0)
+
+    def example(self, name: str) -> None:
+        self.add(reading.EXAMPLES[name]())
+        self.say(f"Example: {name}")
+
+    def _folder(self) -> str:
+        return str(self.settings.value("folder", ""))
+
+    def _remember(self, path: str | Path) -> None:
+        if self.remember:
+            self.settings.setValue("folder", str(Path(path).parent))
+
+    def open_data(self, kind: str | None = None) -> None:
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, "Open data", self._folder(), reading.FILTER
+        )
+        if paths:
+            self._remember(paths[0])
+        for path in paths:
+            self.open_path(path, kind)
+
+    def open_path(self, path: str, kind: str | None = None) -> None:
+        """Open one file of data, or a project."""
+        path = Path(path)
+        if path.suffix.lower() == SUFFIX:
+            self.load(path)
+            return
+        sheet = None
+        try:
+            if path.suffix.lower() in (".xlsx", ".xlsm", ".xls"):
+                with pd.ExcelFile(path) as book:
+                    names = book.sheet_names
+                if len(names) > 1:
+                    sheet, good = QInputDialog.getItem(
+                        self,
+                        path.name,
+                        "Sheet to open",
+                        names,
+                        editable=False,
+                    )
+                    if not good:
+                        return
+            with _patience():
+                items = reading.open_file(path, kind, sheet=sheet)
+        except WatexError as error:
+            items = self._ask_columns(path, kind, sheet, error)
+        except (OSError, ValueError, ImportError) as error:
+            self.complain(f"{path.name} can not be read: {error}")
+            return
+        if items:
+            with _patience():
+                self.add(items)
+            self.say(f"Opened {path.name}")
+            for note in reading_notes(items):
+                self.say(f"  {note}")
+
+    def _ask_columns(
+        self,
+        path: Path,
+        kind: str | None,
+        sheet: str | None,
+        error: Exception,
+    ) -> list[Item]:
+        """Ask the person for the columns, until they are right."""
+        try:
+            table, _ = read_table(path, sheet=sheet)
+        except Exception:
+            self.complain(str(error))
+            return []
+        dialog = ImportDialog(path, table, str(error), self)
+        if kind is not None:
+            dialog.kind.setCurrentIndex(dialog.kind.findData(kind))
+        while dialog.exec():
+            try:
+                return reading.open_file(
+                    path,
+                    dialog.kind.currentData(),
+                    columns=dialog.columns(),
+                    sheet=sheet,
+                )
+            except WatexError as wrong:
+                self.complain(str(wrong))
+        return []
+
+    def open_project(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Open project",
+            self._folder(),
+            f"SBC project (*{SUFFIX})",
+        )
+        if path:
+            self._remember(path)
+            self.load(path)
+
+    def load(self, path: str | Path) -> None:
+        if not self._may_lose():
+            return
+        try:
+            project = Project.load(path)
+        except (ProjectError, OSError) as error:
+            self.complain(str(error))
+            return
+        self._set_project(project)
+        self.say(f"Opened {Path(path).name}")
+        if project.of_kind("line"):
+            self.say(
+                "  The ERT and IP sections are not in the file. "
+                "Press Invert to calculate them again."
+            )
+
+    def save(self) -> bool:
+        if self.project.path is None:
+            return self.save_as()
+        return self._save_to(self.project.path)
+
+    def save_as(self) -> bool:
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save project",
+            self._folder(),
+            f"SBC project (*{SUFFIX})",
+        )
+        if not path:
+            return False
+        self._remember(path)
+        if not path.lower().endswith(SUFFIX):
+            path += SUFFIX
+        return self._save_to(path)
+
+    def _save_to(self, path: str | Path) -> bool:
+        try:
+            self.project.save(path)
+        except OSError as error:
+            self.complain(f"The project was not saved: {error}")
+            return False
+        self.say(f"Saved {Path(path).name}")
+        self._update_state()
+        return True
+
+    def save_figure(self) -> None:
+        name = Path(self._folder()) / f"{self.item.name}.png"
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save the figure",
+            str(name),
+            "Picture (*.png);;PDF (*.pdf);;SVG (*.svg)",
+        )
+        if not path:
+            return
+        self._remember(path)
+        try:
+            self.view.figure.savefig(path, dpi=300)
+        except (OSError, ValueError) as error:
+            self.complain(f"The figure was not saved: {error}")
+            return
+        self.say(f"Saved {Path(path).name}")
+
+    def export(self) -> None:
+        """Write the result as a table."""
+        name = Path(self._folder()) / f"{self.item.name}.csv"
+        path, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export results",
+            str(name),
+            "Table (*.csv);;Excel (*.xlsx)",
+        )
+        if path:
+            self._remember(path)
+            self.export_to(path)
+
+    def export_to(self, path: str | Path) -> None:
+        table = result_table(self.item)
+        try:
+            if Path(path).suffix.lower() == ".xlsx":
+                table.to_excel(path, index=False)
+            else:
+                table.to_csv(path, index=False)
+        except OSError as error:
+            self.complain(f"The table was not saved: {error}")
+            return
+        self.say(f"Saved {Path(path).name}")
+
+    # Help and events
+
+    def show_help(self) -> None:
+        QMessageBox.information(self, "How to use SBC", HELP)
+
+    def about(self) -> None:
+        QMessageBox.about(
+            self,
+            "About SBC",
+            f"<h3>SBC {__version__}</h3>"
+            "<p>Resistivity soundings, profiles, ERT and IP, "
+            f"calculated by watex {wx.__version__}.</p>"
+            "<p>BSD 3-Clause license. "
+            "<a href='https://github.com/earthai-tech/watex'>"
+            "github.com/earthai-tech/watex</a></p>",
+        )
+
+    def dragEnterEvent(self, event) -> None:  # noqa: N802
+        if event.mimeData().hasUrls() and self.worker is None:
+            event.acceptProposedAction()
+
+    def dropEvent(self, event) -> None:  # noqa: N802
+        for url in event.mimeData().urls():
+            if url.isLocalFile():
+                self.open_path(url.toLocalFile())
+
+    def closeEvent(self, event) -> None:  # noqa: N802
+        if self.worker is not None:
+            if not self.confirm("Stop the calculation and close SBC?"):
+                event.ignore()
+                return
+            # It may have ended while the question was open.
+            if self.worker is not None:
+                self.worker.stop()
+                self.worker.wait()
+        if not self._may_lose():
+            event.ignore()
+            return
+        if self.remember:
+            self.settings.setValue("layout", self.saveState(_LAYOUT))
+        event.accept()

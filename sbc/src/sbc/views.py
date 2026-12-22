@@ -1,0 +1,667 @@
+"""The windows of the center: one for each kind of item."""
+
+from __future__ import annotations
+
+import numpy as np
+from matplotlib.axes import Axes
+from matplotlib.patches import Rectangle
+from matplotlib.text import Text
+from matplotlib.ticker import AutoMinorLocator
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QAction, QCursor
+from PySide6.QtWidgets import QMenu
+
+from watex.plotting import (
+    DATA,
+    MARK,
+    draw_scale,
+    fit_log_axis,
+    section_colors,
+    section_levels,
+)
+
+from . import calculations
+from .canvas import UNDER_AXIS, UNDER_SCALE, FigureView
+from .project import (
+    CrossSection,
+    LayerModel,
+    Line,
+    Profile,
+    Project,
+    Sounding,
+)
+
+_MASKED, _OTHER = "#b5b5b5", "#2f8f83"
+_MAJOR, _MINOR = "#cfcfcf", "#e7e7e7"
+# How near the mouse must be to a layer to take it, in pixels.
+_REACH = 7
+# Kinds of draw_views that have the unit of a resistivity.
+_RHO = {
+    *("section", "measured_resistivity", "calculated_resistivity"),
+}
+
+#: Views of a line: the name in watex, and the text for the person.
+ERT_VIEWS = {
+    "measured": "Measured apparent resistivity",
+    "calculated": "Calculated apparent resistivity",
+    "section": "Resistivity of the ground",
+    "misfit": "Misfit of each measurement",
+    "coverage": "What the measurements see",
+}
+IP_VIEWS = {
+    "measured_resistivity": "Measured apparent resistivity",
+    "calculated_resistivity": "Calculated apparent resistivity",
+    "section": "Resistivity of the ground",
+    "measured": "Measured polarization",
+    "calculated": "Calculated polarization",
+    "ip": "Polarization of the ground",
+    "normalized": "Normalized polarization",
+    "misfit": "Misfit of the resistivity",
+    "ip_misfit": "Misfit of the polarization",
+    "coverage": "What the measurements see",
+}
+USUAL = {
+    "ERT": ["measured", "calculated", "section"],
+    "IP": ["section", "ip"],
+}
+
+
+def _grid(ax: Axes) -> None:
+    for axis in (ax.xaxis, ax.yaxis):
+        if axis.get_scale() == "linear":
+            axis.set_minor_locator(AutoMinorLocator())
+    ax.grid(which="major", color=_MAJOR, linewidth=0.9)
+    ax.grid(which="minor", color=_MINOR, linewidth=0.5)
+    ax.set_axisbelow(True)
+
+
+class SoundingView(FigureView):
+    """The curve on the left, and the layers on the right.
+
+    The layers follow the mouse: drag a vertical side to change a
+    resistivity, or a horizontal one to change a depth.
+    """
+
+    edited = Signal()
+    asked_split = Signal(int)
+    asked_join = Signal(int)
+
+    def __init__(self, sounding: Sounding, parent=None) -> None:
+        super().__init__(parent)
+        self.item = sounding
+        self.log_spacing = False
+        self.equivalents: list[LayerModel] = []
+        self.locked = False
+        self._drag: tuple[str, int] | None = None
+        self._before: LayerModel | None = None
+        connect = self.canvas.mpl_connect
+        connect("button_press_event", self._press)
+        connect("motion_notify_event", self._move)
+        connect("button_release_event", self._release)
+
+    def draw(self) -> None:
+        left, right = self.figure.subplots(
+            1, 2, width_ratios=(1.75, 1)
+        )
+        self._curve_ax, self._layer_ax = left, right
+        self._curves = []
+        self._layers = None
+        data = self.item.data
+        scale = "log" if self.log_spacing else "linear"
+        good = (data["ab2"] > 0) & (data["resistivity"] > 0)
+        used = data[good & data["use"]]
+        masked = data[good & ~data["use"]]
+        left.set_title(self._title(), loc="left", fontsize="medium")
+        left.set_xlabel("AB/2 (m)")
+        left.set_ylabel("Apparent resistivity (ohm.m)")
+        right.set_xlabel("Resistivity (ohm.m)")
+        right.set_ylabel("Depth (m)")
+        if used.empty:
+            for ax in (left, right):
+                ax.set_xticks([])
+                ax.set_yticks([])
+            left.text(
+                0.5,
+                0.5,
+                "Write AB/2 and the resistivity in the table below",
+                transform=left.transAxes,
+                ha="center",
+                color="#666666",
+            )
+            return
+        for rows, color, label in (
+            (masked, _MASKED, "Not used"),
+            (used, DATA, "Measured"),
+        ):
+            if len(rows):
+                left.plot(
+                    rows["ab2"],
+                    rows["resistivity"],
+                    linestyle="none",
+                    marker="s",
+                    markersize=5.5,
+                    markerfacecolor="none",
+                    markeredgewidth=1.5,
+                    color=color,
+                    label=label,
+                )
+        values = [data["resistivity"][good]]
+        if scale == "log":
+            fit_log_axis(left.xaxis, data["ab2"][good])
+        else:
+            left.set_xlim(0, 1.04 * data["ab2"][good].max())
+        model = self.item.model
+        if model is not None:
+            for i, other in enumerate(self.equivalents):
+                line = self._step_line(other)
+                right.plot(
+                    *line,
+                    color=_OTHER,
+                    linewidth=0.7,
+                    linestyle="--",
+                    alpha=0.7,
+                    label=None if i else "Equivalent",
+                )
+            for x, y in self._model_curves():
+                (one,) = left.plot(
+                    x,
+                    y,
+                    color=MARK,
+                    linewidth=2,
+                    label=None if self._curves else "Calculated",
+                )
+                self._curves.append(one)
+                values.append(y)
+            (self._layers,) = right.plot(
+                *self._step_line(model),
+                color=MARK,
+                linewidth=2.2,
+                label="Layers",
+                zorder=3,
+            )
+            shown = [model.resistivity]
+            shown += [m.resistivity for m in self.equivalents]
+            fit_log_axis(right.xaxis, np.concatenate(shown))
+        else:
+            right.set_xscale("log")
+            fit_log_axis(right.xaxis, data["resistivity"][good])
+            right.text(
+                0.5,
+                0.5,
+                "Press Invert to find\nthe layers",
+                transform=right.transAxes,
+                ha="center",
+                color="#666666",
+            )
+        fit_log_axis(left.yaxis, np.concatenate(values))
+        top, bottom = self._depths()
+        if scale == "log":
+            fit_log_axis(right.yaxis, np.array([top, bottom]))
+        right.set_ylim(bottom, top)
+        for ax in (left, right):
+            _grid(ax)
+            if ax.get_legend_handles_labels()[0]:
+                ax.legend(fontsize="small", framealpha=0.85)
+
+    def describe(self, event) -> str:
+        if event.inaxes is self._curve_ax:
+            return f"AB/2 {event.xdata:.4g} m, {event.ydata:.4g} ohm.m"
+        return f"Depth {event.ydata:.4g} m, {event.xdata:.4g} ohm.m"
+
+    def _title(self) -> str:
+        item = self.item
+        if item.model is None:
+            return item.name
+        misfit = calculations.misfit(item, item.model)
+        layers = item.model.n_layers
+        return f"{item.name}: {layers} layers, RMS {misfit:.1f}%"
+
+    def _depths(self) -> tuple[float, float]:
+        """Return the depths of both ends of the axis."""
+        ab2 = self.item.data["ab2"]
+        first, last = ab2[ab2 > 0].min(), ab2.max()
+        model = self.item.model
+        deep = 0.4 * last
+        if model is not None and len(model.thickness):
+            deep = max(deep, 1.3 * model.depth[-1])
+        if not self.log_spacing:
+            return 0.0, float(deep)
+        shallow = 0.4 * first
+        if model is not None and len(model.thickness):
+            shallow = min(shallow, 0.5 * model.depth[0])
+        return float(shallow), float(deep)
+
+    def _step_line(self, model: LayerModel) -> tuple:
+        top, bottom = self._depths()
+        # Far below the axis, so that a zoom does not find its end.
+        edges = np.concatenate([[min(top, 1e-3)], model.depth])
+        last = max(edges[-1], bottom) * 10
+        y = np.repeat(np.append(edges, last), 2)[1:-1]
+        return np.repeat(model.resistivity, 2), y
+
+    def _model_curves(self) -> list[tuple[np.ndarray, np.ndarray]]:
+        """Return one curve, or one for each MN."""
+        item = self.item
+        data = item.data[item.data["ab2"] > 0]
+        parts = [(None, data["ab2"])]
+        if item.array == "schlumberger" and data["mn2"].notna().all():
+            parts = list(data.groupby("mn2")["ab2"])
+        out = []
+        for mn2, ab2 in parts:
+            low, high = ab2.min(), ab2.max()
+            x = np.unique(np.geomspace(low, max(high, low * 1.02), 60))
+            mn = None if mn2 is None else np.full(len(x), mn2)
+            out.append(
+                (x, calculations.respond(item, item.model, x, mn))
+            )
+        return out
+
+    def _follow_model(self) -> None:
+        """Move the lines without drawing the rest again."""
+        curves = self._model_curves()
+        for line, (x, y) in zip(self._curves, curves, strict=True):
+            line.set_data(x, y)
+        self._layers.set_data(*self._step_line(self.item.model))
+        self._curve_ax.set_title(
+            self._title(), loc="left", fontsize="medium"
+        )
+        self.canvas.draw_idle()
+
+    def _find(self, event) -> tuple[str, int] | None:
+        """Return the side of a layer under the mouse."""
+        model = self.item.model
+        if (
+            model is None
+            or self.locked
+            or event.inaxes is not self._layer_ax
+            or str(self.toolbar.mode)
+        ):
+            return None
+        place = self._layer_ax.transData.transform
+        top, bottom = self._depths()
+        edges = [top, *model.depth, max(bottom, top) * 10]
+        rho = model.resistivity
+        for i, depth in enumerate(model.depth):
+            ends = sorted((rho[i], rho[i + 1]))
+            (x0, y), (x1, _) = place(
+                [(ends[0], depth), (ends[1], depth)]
+            )
+            inside = x0 - _REACH <= event.x <= x1 + _REACH
+            if inside and abs(event.y - y) <= _REACH:
+                return "depth", i
+        for i, value in enumerate(rho):
+            x, _ = place((value, max(edges[i], 1e-9)))
+            inside = edges[i] <= event.ydata <= edges[i + 1]
+            if inside and abs(event.x - x) <= _REACH:
+                return "resistivity", i
+        return None
+
+    def _press(self, event) -> None:
+        if event.button == 3 and event.inaxes is not None:
+            self._menu(event)
+            return
+        found = self._find(event)
+        if event.button == 1 and found is not None:
+            self._drag, self._before = found, self.item.model
+
+    def _move(self, event) -> None:
+        if self._drag is None:
+            side = self._find(event)
+            cursors = {"depth": 1, "resistivity": 2}
+            self._point(cursors.get(side[0], 0) if side else 0)
+            return
+        if event.inaxes is not self._layer_ax:
+            return
+        what, i = self._drag
+        model = self.item.model
+        rho, depth = model.resistivity.copy(), model.depth
+        if what == "resistivity":
+            rho[i] = event.xdata
+        else:
+            above = depth[i - 1] if i else 0.0
+            under = depth[i + 1] if i + 1 < len(depth) else np.inf
+            least = 0.02 * max(depth[i], 0.1)
+            depth[i] = np.clip(
+                event.ydata, above + least, under - least
+            )
+        self.item.model = model.edited(rho, np.diff(depth, prepend=0))
+        self._follow_model()
+
+    def _release(self, event) -> None:
+        if self._drag is None:
+            return
+        self._drag = None
+        after, before = self.item.model, self._before
+        if after is before:
+            return
+        # The whole movement is one step for Undo.
+        self.item.model = before
+        self.item.set_model(after)
+        self.edited.emit()
+
+    def _point(self, kind: int) -> None:
+        from PySide6.QtCore import Qt
+
+        if str(self.toolbar.mode):
+            return
+        shape = (
+            Qt.CursorShape.ArrowCursor,
+            Qt.CursorShape.SizeVerCursor,
+            Qt.CursorShape.SizeHorCursor,
+        )[kind]
+        self.canvas.setCursor(QCursor(shape))
+
+    def _menu(self, event) -> None:
+        model = self.item.model
+        inside = event.inaxes is self._layer_ax
+        if model is None or self.locked or not inside:
+            return
+        layer = int(np.searchsorted(model.depth, event.ydata))
+        menu = QMenu(self)
+        split = QAction(f"Split layer {layer + 1}", menu)
+        split.triggered.connect(lambda: self.asked_split.emit(layer))
+        join = QAction(f"Delete layer {layer + 1}", menu)
+        join.triggered.connect(lambda: self.asked_join.emit(layer))
+        join.setEnabled(model.n_layers > 1)
+        menu.addActions([split, join])
+        menu.popup(QCursor.pos())
+
+
+class ProfileView(FigureView):
+    """A profile, its anomaly and the drilling station."""
+
+    def __init__(self, profile: Profile, parent=None) -> None:
+        super().__init__(parent)
+        self.item = profile
+
+    def draw(self) -> None:
+        ax = self.figure.subplots()
+        if self.item.result is not None:
+            self.item.result.plot(ax)
+            # Room for the legend that watex puts under the axes.
+            title = ax.get_title(loc="left")
+            ax.set_title(f"{self.item.name}: {title}", loc="left")
+            ax.legend(fontsize="small", framealpha=0.85)
+        else:
+            rows = self.item.used()
+            ax.plot(
+                rows["station"],
+                rows["resistivity"],
+                color=DATA,
+                marker="o",
+                markersize=4,
+                linewidth=2,
+            )
+            ax.set_title(self.item.name, loc="left")
+            ax.set_xlabel("Station (m)")
+            ax.set_ylabel("Apparent resistivity (ohm.m)")
+        _grid(ax)
+
+    def describe(self, event) -> str:
+        return f"Station {event.xdata:.4g} m, {event.ydata:.4g} ohm.m"
+
+
+class LineView(FigureView):
+    """The sections of a line, one over the other."""
+
+    follows_size = True
+
+    def __init__(self, line: Line, parent=None) -> None:
+        super().__init__(parent)
+        self.item = line
+
+    def draw(self) -> None:
+        if self.item.result is None:
+            self._draw_measured()
+        else:
+            self._draw_found()
+
+    def _draw_measured(self) -> None:
+        survey = self.item.used()
+        kinds = ["resistivity"]
+        kinds += [
+            k for k in ("chargeability", "phase") if k in survey.data
+        ][:1]
+        axes = self.stack([UNDER_SCALE] * len(kinds))
+        for ax, kind in zip(axes, kinds, strict=True):
+            survey.plot(kind, ax)
+            ax.set_title(
+                f"{self.item.name}: measured {kind}",
+                loc="left",
+                fontsize="medium",
+            )
+
+    def _draw_found(self) -> None:
+        item = self.item
+        # The result has its own method, whatever is chosen now.
+        method = type(item.result).__name__
+        known = IP_VIEWS if method == "IP" else ERT_VIEWS
+        names = [n for n in item.views or [] if n in known]
+        names = names or USUAL[method]
+        units = [_unit(method, name) for name in names]
+        under = [
+            UNDER_AXIS if following == unit else UNDER_SCALE
+            for unit, following in zip(
+                units, [*units[1:], None], strict=True
+            )
+        ]
+        item.result.plot(
+            names,
+            self.stack(under),
+            title=item.name,
+            stations=item.stations,
+        )
+        self._fit_titles()
+
+    def _fit_titles(self) -> None:
+        """Make the titles that are too long smaller."""
+        for ax in self.figure.axes:
+            words = ax.get_title(loc="left")
+            for text in ax.findobj(Text) if words else ():
+                if text.get_text() != words:
+                    continue
+                wide = text.get_window_extent().width
+                ratio = 1.03 * ax.bbox.width / wide
+                if ratio < 1:
+                    text.set_fontsize(
+                        max(text.get_fontsize() * ratio, 7)
+                    )
+
+    def describe(self, event) -> str:
+        name = event.inaxes.get_ylabel() or "Depth (m)"
+        value = event.ydata
+        if not name.startswith("Elevation"):
+            value = abs(value)
+        name = name.removesuffix(" (m)")
+        return f"Distance {event.xdata:.4g} m, {name} {value:.4g} m"
+
+
+def _unit(method: str, name: str) -> str:
+    if name in ("misfit", "ip_misfit", "coverage", "normalized"):
+        return name
+    if method == "ERT" or name in _RHO:
+        return "rho"
+    return "ip"
+
+
+class SectionView(FigureView):
+    """Soundings side by side: the measurements, then the layers."""
+
+    follows_size = True
+
+    def __init__(
+        self, section: CrossSection, project: Project, parent=None
+    ) -> None:
+        super().__init__(parent)
+        self.item, self.project = section, project
+
+    def draw(self) -> None:
+        soundings = [
+            s
+            for s in self.project.members(self.item)
+            if len(s.used()) > 1
+        ]
+        if len(soundings) < 2:
+            self.write("A section needs at least two soundings")
+            return
+        placed = all(s.position is not None for s in soundings)
+        x = np.array(
+            [s.position for s in soundings]
+            if placed
+            else range(len(soundings)),
+            dtype=float,
+        )
+        if placed and np.unique(x).size < len(x):
+            self.write("Two soundings have the same position")
+            return
+        # Each sounding has a column, to the middle of the next one.
+        middle = (x[1:] + x[:-1]) / 2
+        edges = np.concatenate(
+            [[2 * x[0] - middle[0]], middle, [2 * x[-1] - middle[-1]]]
+        )
+        layers = [
+            s.model.resistivity
+            for s in soundings
+            if s.model is not None
+        ]
+        axes = self.stack([UNDER_SCALE] * (2 if layers else 1))
+        # The ground has more contrast than what is measured, so each
+        # one has its own colors.
+        self._draw_curves(
+            axes[0],
+            soundings,
+            x,
+            section_levels(
+                np.concatenate(
+                    [s.used()["resistivity"] for s in soundings]
+                )
+            ),
+        )
+        if layers:
+            self._draw_layers(
+                axes[1],
+                soundings,
+                edges,
+                section_levels(np.concatenate(layers)),
+            )
+        for ax in axes:
+            ax.set_xlim(edges[0], edges[-1])
+            ax.set_xticks(x, [s.name for s in soundings])
+            ax.tick_params(labelsize="small")
+            if placed:
+                over = ax.secondary_xaxis("top")
+                over.tick_params(labelsize="small", pad=1)
+        title = "Apparent resistivity"
+        title += "" if placed else " (positions not given)"
+        axes[0].set_title(
+            f"{self.item.name}: {title}",
+            loc="left",
+            fontsize="medium",
+            pad=18 if placed else 6,
+        )
+
+    def _draw_curves(self, ax, soundings, x, levels) -> None:
+        curves = []
+        for one in soundings:
+            rows = one.used()
+            curves.append(
+                np.log(rows["resistivity"]).groupby(rows["ab2"]).mean()
+            )
+        low = max(c.index.min() for c in curves)
+        high = min(c.index.max() for c in curves)
+        draw_scale(ax, levels, "Apparent resistivity (ohm.m)")
+        ax.set_ylabel("AB/2 (m)")
+        ax.set_yscale("log")
+        if low >= high:
+            ax.text(
+                0.5,
+                0.5,
+                "These soundings have no AB/2 in common",
+                transform=ax.transAxes,
+                ha="center",
+            )
+            return
+        depth = np.geomspace(low, high, 80)
+        grid = np.column_stack(
+            [
+                np.interp(np.log(depth), np.log(c.index), c.to_numpy())
+                for c in curves
+            ]
+        )
+        colors, _ = section_colors(levels)
+        ends = np.concatenate([[1e-9], levels, [1e12]])
+        ax.contourf(
+            x,
+            depth,
+            np.exp(grid),
+            levels=ends,
+            colors=[colors(i) for i in range(len(ends) - 1)],
+        )
+        fit_log_axis(ax.yaxis, depth)
+        ax.set_ylim(high, low)
+        for place, curve in zip(x, curves, strict=True):
+            shown = curve.index[
+                (curve.index >= low) & (curve.index <= high)
+            ]
+            ax.plot(
+                np.full(len(shown), place),
+                shown,
+                "k.",
+                markersize=2.5,
+                clip_on=False,
+            )
+
+    def _draw_layers(self, ax, soundings, edges, levels) -> None:
+        colors, norm = section_colors(levels)
+        draw_scale(ax, levels, "Resistivity of the layers (ohm.m)")
+        deepest = [
+            s.model.depth[-1]
+            for s in soundings
+            if s.model is not None and len(s.model.thickness)
+        ]
+        bottom = 1.4 * max(deepest, default=10.0)
+        for i, one in enumerate(soundings):
+            left, wide = edges[i], edges[i + 1] - edges[i]
+            if one.model is None:
+                ax.text(
+                    left + wide / 2,
+                    bottom / 2,
+                    "Not inverted",
+                    ha="center",
+                    color="#666666",
+                )
+                continue
+            tops = [0.0, *one.model.depth, bottom]
+            for j, rho in enumerate(one.model.resistivity):
+                top, end = tops[j], tops[j + 1]
+                color = colors(norm(rho))
+                ax.add_patch(
+                    Rectangle(
+                        (left, top),
+                        wide,
+                        end - top,
+                        facecolor=color,
+                        edgecolor="black",
+                        linewidth=0.6,
+                    )
+                )
+                if end - top < 0.06 * bottom:
+                    continue
+                light = np.dot(color[:3], (0.3, 0.59, 0.11)) > 0.5
+                ax.text(
+                    left + wide / 2,
+                    (top + end) / 2,
+                    f"{rho:.0f}" if rho >= 100 else f"{rho:.3g}",
+                    ha="center",
+                    va="center",
+                    fontsize="small",
+                    color="black" if light else "white",
+                )
+        ax.set_ylim(bottom, 0)
+        ax.set_ylabel("Depth (m)")
+        ax.set_title(
+            "Layers (ohm.m)", loc="left", fontsize="medium", pad=18
+        )
+
+    def describe(self, event) -> str:
+        return f"Depth or AB/2 {event.ydata:.4g} m"
