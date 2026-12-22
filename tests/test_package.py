@@ -23,21 +23,24 @@ LAYERS = {
     "api": 3,
     "utils": 3,
     "base": 4,
-    "io": 5,
-    "datasets": 5,
-    "forward": 5,
-    "inversion": 5,
-    "plotting": 5,
-    "geophysics": 6,
-    "hydrogeology": 6,
-    "learning": 6,
-    "petrophysics": 6,
-    "uncertainty": 6,
-    "workflows": 7,
-    "model_selection": 6,
+    "plotting": 4,
+    "survey": 5,
+    "mesh": 5,
+    "io": 6,
+    "datasets": 6,
+    "forward": 6,
+    "inversion": 6,
+    "geophysics": 7,
+    "hydrogeology": 7,
+    "learning": 7,
+    "petrophysics": 7,
+    "uncertainty": 7,
+    "model_selection": 7,
+    "workflows": 8,
 }
-# ``utils`` uses the type names of ``api``, never the opposite.
-SAME_LAYER = {("utils", "api")}
+# ``utils`` uses the type names of ``api``, never the opposite. A mesh
+# is made for a survey.
+SAME_LAYER = {("utils", "api"), ("mesh", "survey")}
 # ``requires`` loads its helper only when the decorated function runs.
 ON_USE = {("decorators", "utils")}
 

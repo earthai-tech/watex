@@ -44,6 +44,15 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "northing": ("north", "y", "utmy"),
     "longitude": ("lon", "long"),
     "latitude": ("lat",),
+    "x": ("distance", "station", "position", "pk"),
+    "elevation": (
+        "z",
+        "elev",
+        "altitude",
+        "alt",
+        "height",
+        "topography",
+    ),
     "time": ("t", "temps", "duree", "durée"),
     "drawdown": ("s", "rabattement", "rab"),
     "water_level": (

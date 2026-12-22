@@ -1,0 +1,292 @@
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ..api.docs import SHARED_DOCS
+from ..api.typing import NDArray, SurveyLike
+from ..decorators import with_docs
+from ..exceptions import SurveyError
+from ..survey import ElectricalSurvey
+from ..utils.validation import find_columns
+from ._table import read_table
+
+_NAN = float("nan")
+_GENERAL = 11
+# Res2dinv number of an array: its positions a, b, m and n, for the
+# first electrode at 0, a dipole s and a separation n.
+_ARRAYS = {
+    1: ("Wenner", lambda s, n: (0, 3 * s, s, 2 * s)),
+    2: ("pole-pole", lambda s, n: (0, _NAN, s, _NAN)),
+    3: (
+        "dipole-dipole",
+        lambda s, n: (s, 0, s + n * s, 2 * s + n * s),
+    ),
+    6: ("pole-dipole", lambda s, n: (0, _NAN, n * s, n * s + s)),
+    7: (
+        "Wenner-Schlumberger",
+        lambda s, n: (0, 2 * n * s + s, n * s, n * s + s),
+    ),
+}
+_WITHOUT_N = (1, 2)
+_OPTIONAL = ["b", "n", "resistance", "resistivity", "phase", "error"]
+
+
+@with_docs(SHARED_DOCS)
+def read_ert(
+    data: SurveyLike,
+    *,
+    topography: SurveyLike | None = None,
+    columns: Mapping[str, str] | None = None,
+    sheet: str | int | None = None,
+) -> ElectricalSurvey:
+    """Read a section measured with many electrodes.
+
+    Parameters
+    ----------
+    data : str, path-like or DataFrame
+        A Res2dinv file (``.dat``), or a table with the positions of
+        the electrodes ``a``, ``b``, ``m`` and ``n`` (m), and
+        ``resistance`` or ``resistivity``. Files with a phase or a
+        chargeability are read too.
+    topography : str, path-like or DataFrame, optional
+        A table with ``x`` and ``elevation`` (m). By default, the one
+        of the Res2dinv file, if there is one.
+    %(columns)s
+    %(sheet)s
+
+    Returns
+    -------
+    ElectricalSurvey
+        What WATex decided is listed in ``survey.log``.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> import watex as wx
+    >>> field = pd.DataFrame(
+    ...     {"A": [0, 5], "M": [10, 15], "N": [15, 20], "R": [1.1, 1]}
+    ... )
+    >>> wx.read_ert(field, columns={"R": "resistance"})
+    ElectricalSurvey(2 measurements, 5 electrodes from 0 to 20 m)
+    """
+    ground, log = None, []
+    if (
+        isinstance(data, (str, Path))
+        and Path(data).suffix.lower() == ".dat"
+    ):
+        table, ground = _read_res2dinv(Path(data), log)
+    else:
+        frame, log = read_table(data, sheet=sheet)
+        found, renamed = find_columns(
+            frame, ["a", "m"], _OPTIONAL, columns=columns
+        )
+        log += renamed
+        table = frame[list(found.values())]
+        table = table.set_axis(list(found), axis=1)
+        if not {"resistance", "resistivity"} & set(table):
+            raise SurveyError(
+                "The table has no resistance or resistivity. Name it "
+                "with columns={'your column': 'resistance'}."
+            )
+    if topography is not None:
+        frame, _ = read_table(topography)
+        found, _ = find_columns(frame, ["x", "elevation"], [])
+        ground = frame[list(found.values())]
+        ground = ground.set_axis(list(found), axis=1)
+    table = _same_sign(table, log)
+    survey = ElectricalSurvey(table, ground)
+    survey.log[:0] = log
+    return survey
+
+
+def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
+    """Exchange M and N where the expected voltage is negative."""
+    if "resistance" not in table or "n" not in table:
+        return table
+    poles = table.columns.intersection([*"abmn"])
+    probe = ElectricalSurvey(table[poles])
+    turned = probe.geometric_factor < 0
+    if not turned.any():
+        return table
+    table = table.copy()
+    table.loc[turned, ["m", "n"]] = table.loc[
+        turned, ["n", "m"]
+    ].to_numpy()
+    # Many instruments write the size of the voltage without its sign.
+    signed = (table["resistance"] < 0).any()
+    if signed:
+        table.loc[turned, "resistance"] *= -1
+    log.append(
+        f"M and N were exchanged in {turned.sum()} measurement(s), so "
+        "that the expected voltage is positive."
+        + (
+            ""
+            if signed
+            else " The file gives resistances without sign."
+        )
+    )
+    return table
+
+
+def _read_res2dinv(
+    path: Path, log: list[str]
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """Read the format of Res2dinv, with IP, errors and topography."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = [line.strip() for line in text.splitlines()]
+    try:
+        return _parse(lines, log)
+    except (IndexError, ValueError) as error:
+        if isinstance(error, SurveyError):
+            raise
+        raise SurveyError(
+            f"{path.name!r} does not follow the Res2dinv format: "
+            f"{error}."
+        ) from error
+
+
+def _parse(
+    lines: list[str], log: list[str]
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    # Title, spacing, then the number of the array.
+    kind = int(_numbers(lines[2])[0])
+    at = 3
+    resistance = False
+    if kind == _GENERAL:
+        # Sub-array, a line of text, then 0 or 1.
+        resistance = int(_numbers(lines[5])[0]) == 1
+        at = 6
+    elif kind not in _ARRAYS:
+        names = ", ".join(f"{k} ({v[0]})" for k, v in _ARRAYS.items())
+        raise SurveyError(
+            f"Array number {kind} of Res2dinv is not read yet. WATex "
+            f"reads {names} and {_GENERAL} (general)."
+        )
+    elif lines[at].lower().startswith("type of measurement"):
+        resistance = int(_numbers(lines[at + 1])[0]) == 1
+        at += 2
+    count = int(_numbers(lines[at])[0])
+    middle = int(_numbers(lines[at + 1])[0]) == 1
+    polarized = int(_numbers(lines[at + 2])[0]) == 1
+    at += 3
+    name = unit = ""
+    if polarized:
+        name, unit = lines[at].lower(), lines[at + 1].lower()
+        at += 3
+    errors = lines[at].lower().startswith("error estimate")
+    if errors:
+        # The errors have the unit of the data.
+        at += 3
+    rows = [_numbers(line) for line in lines[at : at + count]]
+    if len(rows) < count or len({len(r) for r in rows if r}) > 2:
+        raise SurveyError(
+            f"The file announces {count} measurements, but they could "
+            "not all be read."
+        )
+    at += count
+    if kind == _GENERAL:
+        place, values = _general(rows)
+    else:
+        place, values = _usual(rows, kind, middle)
+    table = pd.DataFrame(place, columns=list("abmn"))
+    value = "resistance" if resistance else "resistivity"
+    table[value] = values[:, 0]
+    at_value = 1
+    if errors:
+        size = np.abs(values[:, 0])
+        table["error"] = np.maximum(values[:, 1], 1e-6 * size) / size
+        at_value = 2
+    if polarized:
+        _add_polarization(table, values[:, at_value], name, unit, log)
+    return table, _ground(lines[at:], place)
+
+
+def _general(rows: list[list[float]]) -> tuple[NDArray, NDArray]:
+    """Read lines: count, x and z of each electrode, then values."""
+    place = np.full((len(rows), 4), np.nan)
+    order = {2: (0, 2), 3: (0, 2, 3), 4: (0, 1, 2, 3)}
+    values = []
+    for i, row in enumerate(rows):
+        n = int(row[0])
+        if n not in order:
+            raise SurveyError(
+                f"Measurement {i} has {n} electrodes. Expected 2 to 4."
+            )
+        place[i, order[n]] = row[1 : 1 + 2 * n : 2]
+        values.append(row[1 + 2 * n :])
+    return place, np.array(values, dtype=float)
+
+
+def _usual(
+    rows: list[list[float]], kind: int, middle: bool
+) -> tuple[NDArray, NDArray]:
+    """Read lines: position, dipole, separation if any, values."""
+    table = np.array(rows, dtype=float)
+    first, dipole = table[:, 0], table[:, 1]
+    n = np.ones(len(table))
+    values = table[:, 2:]
+    if kind not in _WITHOUT_N:
+        n, values = table[:, 2], table[:, 3:]
+    place = np.column_stack(
+        np.broadcast_arrays(*_ARRAYS[kind][1](dipole, np.abs(n)))
+    ).astype(float)
+    # A negative separation is a line measured the other way.
+    place[n < 0] *= -1
+    start = np.nanmin(place, axis=1)
+    if middle:
+        start = (start + np.nanmax(place, axis=1)) / 2
+    return place + (first - start)[:, None], values
+
+
+def _add_polarization(
+    table: pd.DataFrame,
+    values: NDArray,
+    name: str,
+    unit: str,
+    log: list[str],
+) -> None:
+    if "mrad" in unit or "phase" in name:
+        # Res2dinv counts a polarized ground as positive.
+        table["phase"] = -values
+        log.append(
+            "The sign of the phase was changed: in WATex it is "
+            "negative for a polarized ground."
+        )
+        return
+    log.append(
+        f"The column {name!r} ({unit}) was not read. WATex reads the "
+        "phase in mrad for now."
+    )
+
+
+def _ground(lines: list[str], place: NDArray) -> pd.DataFrame | None:
+    """Read the topography after the measurements, if there is one."""
+    start = 0
+    if lines and lines[0].lower().startswith("topography"):
+        start = 1
+    if len(lines) < start + 2:
+        return None
+    flag, count = (_numbers(line) for line in lines[start : start + 2])
+    if not flag or int(flag[0]) not in (1, 2) or not count:
+        return None
+    n = int(count[0])
+    points = [
+        _numbers(line)[:2] for line in lines[start + 2 : start + 2 + n]
+    ]
+    ground = pd.DataFrame(points, columns=["x", "elevation"])
+    if int(flag[0]) == 1:
+        return ground
+    # With 2, distances are measured along the slope.
+    raise SurveyError(
+        "The topography of this file uses distances along the slope. "
+        "Give it as `topography`, with horizontal distances."
+    )
+
+
+def _numbers(line: str) -> list[float]:
+    return [float(part) for part in re.split(r"[,;\s]+", line) if part]

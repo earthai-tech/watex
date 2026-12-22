@@ -5,6 +5,11 @@ from typing import TYPE_CHECKING
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import ticker
+from matplotlib.colors import (
+    LinearSegmentedColormap,
+    LogNorm,
+    Normalize,
+)
 
 from ..api.typing import ArrayLike
 
@@ -18,6 +23,7 @@ __all__ = [
     "MARK",
     "fit_log_axis",
     "new_axes",
+    "plot_values",
     "tidy",
 ]
 
@@ -25,6 +31,10 @@ DATA = "#257de0"
 MARK = "#f47230"
 FORBIDDEN = "#666666"
 _GRID = "#e7e7e7"
+# One hue, dark where the value is low: water is often there.
+_SECTION = LinearSegmentedColormap.from_list(
+    "watex", ["#0a2a55", "#257de0", "#a9cdf5", "#eef5fd"]
+)
 _GRID_FULL = "#cfcfcf"
 
 
@@ -35,6 +45,48 @@ def new_axes(
     if ax is None:
         _, ax = plt.subplots(figsize=size, layout="constrained")
     return ax
+
+
+def plot_values(
+    ax: Axes,
+    values: ArrayLike,
+    label: str,
+    *,
+    points: tuple[ArrayLike, ArrayLike] | None = None,
+    corners: tuple[ArrayLike, ArrayLike] | None = None,
+) -> None:
+    """Draw values as colors, at ``points`` or in cells.
+
+    The scale is logarithmic when the values are positive and cover
+    more than a factor of 3. Low values are dark. For many points, the
+    colors stop at the lowest and highest 1%.
+    """
+    values = np.asarray(values, dtype=float)
+    low, high = np.nanmin(values), np.nanmax(values)
+    extend = "neither"
+    if points is not None and values.size >= 100:
+        # A few bad measurements must not hide all the others.
+        ends = np.nanpercentile(values, [1, 99])
+        sides = 2 * (low < ends[0]) + (high > ends[1])
+        extend = ("neither", "max", "min", "both")[sides]
+        low, high = ends
+    log = 0 < 3 * low < high
+    norm = (LogNorm if log else Normalize)(low, high)
+    if corners is not None:
+        drawn = ax.pcolormesh(
+            *corners, values, norm=norm, cmap=_SECTION
+        )
+    else:
+        drawn = ax.scatter(
+            *points, c=values, norm=norm, cmap=_SECTION, s=14
+        )
+    bar = ax.figure.colorbar(drawn, ax=ax, pad=0.02, extend=extend)
+    bar.set_label(label)
+    bar.outline.set_visible(False)
+    if log:
+        fit_log_axis(bar.ax.yaxis, [low * 1.05, high / 1.05])
+        bar.ax.set_ylim(low, high)
+    ax.spines[["top", "right"]].set_visible(False)
 
 
 def fit_log_axis(axis: Axis, values: ArrayLike) -> None:

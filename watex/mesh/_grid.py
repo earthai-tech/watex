@@ -1,0 +1,265 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import numpy as np
+import pandas as pd
+
+from ..api.docs import SHARED_DOCS
+from ..api.typing import ArrayLike, NDArray
+from ..decorators import with_docs
+from ..exceptions import ValidationError
+from ..utils.validation import check_series
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+
+    from ..survey import ElectricalSurvey
+
+# Cells grow by this factor with depth, and outside of the survey.
+_DEEPER = 1.12
+_OUTSIDE = 1.5
+# The grid goes this many times the length of the line around it.
+_MARGIN = 5.0
+
+
+class Mesh2D:
+    """A section of the ground cut in cells, under the topography.
+
+    Cells are counted from left to right, then down. The properties of
+    the ground are arrays with one value for each cell.
+
+    Parameters
+    ----------
+    x : array-like
+        Limits of the columns (m).
+    depth : array-like
+        Limits of the rows under the ground surface (m), from 0.
+    elevation : array-like, optional
+        Elevation of the ground at each ``x`` (m). Flat by default.
+
+    Attributes
+    ----------
+    n_cells : int
+        Number of cells.
+    shape : tuple of int
+        Rows and columns.
+    centers : DataFrame
+        ``x``, ``depth`` and ``elevation`` of the center of each cell.
+    inside : ndarray of bool
+        Cells under the survey. The others are there so that the
+        current can flow around.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> survey = wx.make_survey(n_electrodes=24, spacing=5)
+    >>> mesh = wx.Mesh2D.from_survey(survey)
+    >>> ground = mesh.fill(100)
+    >>> ground[mesh.box(x=(40, 60), depth=(4, 12))] = 10
+    """
+
+    def __init__(
+        self,
+        x: ArrayLike,
+        depth: ArrayLike,
+        *,
+        elevation: ArrayLike | None = None,
+    ) -> None:
+        self.x = check_series(x, "x", min_size=2, increasing=True)
+        self.depth = check_series(
+            depth, "depth", min_size=2, increasing=True
+        )
+        if self.depth[0] != 0:
+            raise ValidationError(
+                "`depth` must start at 0, the ground surface."
+            )
+        self.elevation = (
+            np.zeros(len(self.x))
+            if elevation is None
+            else check_series(elevation, "elevation")
+        )
+        if len(self.elevation) != len(self.x):
+            raise ValidationError(
+                f"`elevation` needs {len(self.x)} values, one for "
+                f"each `x`. Got {len(self.elevation)}."
+            )
+        self.shape = len(self.depth) - 1, len(self.x) - 1
+        self.n_cells = self.shape[0] * self.shape[1]
+        self.inside = np.ones(self.n_cells, dtype=bool)
+
+    @classmethod
+    def from_survey(
+        cls,
+        survey: ElectricalSurvey,
+        *,
+        cells: int = 4,
+        depth: float | None = None,
+    ) -> Mesh2D:
+        """Make a mesh that suits a survey.
+
+        Parameters
+        ----------
+        survey : ElectricalSurvey
+            Its electrodes and topography are used.
+        cells : int, default=4
+            Cells between two electrodes. More cells are more precise
+            and slower.
+        depth : float, optional
+            Depth of the part to study (m). By default, 1.5 times the
+            deepest measurement.
+
+        Returns
+        -------
+        Mesh2D
+        """
+        if cells < 1:
+            raise ValidationError("`cells` must be 1 or more.")
+        place = survey.electrodes["x"].to_numpy()
+        gaps = np.diff(place)
+        unit = float(np.median(gaps))
+        # Large gaps get more cells, and small ones not fewer.
+        parts = np.maximum(np.ceil(gaps / unit - 0.25), 1) * cells
+        inner = [
+            np.linspace(left, right, int(n), endpoint=False)
+            for left, right, n in zip(
+                place[:-1], place[1:], parts, strict=True
+            )
+        ]
+        far = _MARGIN * np.ptp(place)
+        step = unit / cells
+        side = _growing(step, _OUTSIDE, far)[1:]
+        x = np.concatenate(
+            [
+                place[0] - side[::-1],
+                *inner,
+                place[-1:],
+                place[-1] + side,
+            ]
+        )
+        if depth is None:
+            depth = 1.5 * survey.pseudo_position()["depth"].max()
+        # The potential changes fast under the electrodes.
+        down = _growing(step / 2, _DEEPER, depth)
+        under = _growing(down[-1] - down[-2], _OUTSIDE, far)[1:]
+        rows = np.concatenate([down, down[-1] + under])
+        ground = survey.topography
+        height = np.interp(x, ground["x"], ground["elevation"])
+        mesh = cls(x, rows, elevation=height)
+        mesh.inside = mesh.box(
+            x=(place[0], place[-1]), depth=(0, down[-1])
+        )
+        return mesh
+
+    def __repr__(self) -> str:
+        rows, columns = self.shape
+        return f"Mesh2D({rows} rows, {columns} columns)"
+
+    @property
+    def centers(self) -> pd.DataFrame:
+        """Center of each cell."""
+        x = (self.x[1:] + self.x[:-1]) / 2
+        depth = (self.depth[1:] + self.depth[:-1]) / 2
+        ground = (self.elevation[1:] + self.elevation[:-1]) / 2
+        columns, rows = np.meshgrid(x, depth)
+        return pd.DataFrame(
+            {
+                "x": columns.ravel(),
+                "depth": rows.ravel(),
+                "elevation": (ground - depth[:, None]).ravel(),
+            }
+        )
+
+    @property
+    def nodes(self) -> NDArray[np.float64]:
+        """Position ``x`` and elevation of the corners of the cells."""
+        height = self.elevation - self.depth[:, None]
+        x = np.broadcast_to(self.x, height.shape)
+        return np.column_stack([x.ravel(), height.ravel()])
+
+    def fill(self, value: complex) -> NDArray:
+        """Return an array with the same value in each cell."""
+        return np.full(self.n_cells, value, dtype=type(value * 1.0))
+
+    def box(
+        self,
+        *,
+        x: tuple[float, float] = (-np.inf, np.inf),
+        depth: tuple[float, float] = (0, np.inf),
+    ) -> NDArray[np.bool_]:
+        """Return True for the cells whose center is in a rectangle.
+
+        Parameters
+        ----------
+        x : tuple of float, optional
+            Left and right limits (m). All the line by default.
+        depth : tuple of float, optional
+            Upper and lower limits under the ground surface (m).
+        """
+        place = self.centers
+        return (
+            place["x"].between(*x) & place["depth"].between(*depth)
+        ).to_numpy()
+
+    @with_docs(SHARED_DOCS)
+    def plot(
+        self,
+        values: ArrayLike,
+        ax: Axes | None = None,
+        *,
+        label: str = "Resistivity (ohm.m)",
+    ) -> Axes:
+        """Draw a property of the ground under the survey.
+
+        Parameters
+        ----------
+        values : array-like
+            One value for each cell.
+        %(ax)s
+        label : str, default="Resistivity (ohm.m)"
+            Name of the property.
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        from ..plotting import new_axes, plot_values
+
+        values = np.asarray(values)
+        if values.shape != (self.n_cells,):
+            raise ValidationError(
+                f"`values` needs {self.n_cells} values, one for each "
+                f"cell. Got an array of shape {values.shape}."
+            )
+        ax = new_axes(ax, (9, 3.6))
+        shown = self.inside.reshape(self.shape)
+        rows = np.flatnonzero(shown.any(axis=1))
+        columns = np.flatnonzero(shown.any(axis=0))
+        part = (
+            slice(rows[0], rows[-1] + 2),
+            slice(columns[0], columns[-1] + 2),
+        )
+        grid = self.nodes.reshape(len(self.depth), len(self.x), 2)[
+            part
+        ]
+        plot_values(
+            ax,
+            values.reshape(self.shape)[
+                rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1
+            ],
+            label,
+            corners=(grid[..., 0], grid[..., 1]),
+        )
+        ax.plot(grid[0, :, 0], grid[0, :, 1], color="#333333", lw=1)
+        ax.set_xlabel("Distance (m)")
+        ax.set_ylabel("Elevation (m)")
+        return ax
+
+
+def _growing(step: float, factor: float, end: float) -> NDArray:
+    """Return limits from 0 to ``end`` or more, further and further."""
+    out = [0.0]
+    while out[-1] < end:
+        out.append(out[-1] + step)
+        step *= factor
+    return np.array(out)

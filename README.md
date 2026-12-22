@@ -2,7 +2,7 @@
 
 Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
 
-**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests, prediction models and the ranking of new sites work.
+**Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests, prediction models, the ranking of new sites and the simulation of electrical sections work.
 
 ## Read field data
 
@@ -50,6 +50,21 @@ steps.efficiency(4)
 ```
 
 `PumpingTest(method=...)` accepts `"theis"`, `"cooper_jacob"` and `"recovery"`.
+
+## Read or simulate an electrical section
+
+```python
+survey = wx.read_ert("L22.dat", topography="elevation.csv")
+survey.plot()  # or survey.plot("phase")
+
+plan = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+mesh = wx.Mesh2D.from_survey(plan)
+rho = mesh.fill(800)
+rho[mesh.box(x=(140, 160), depth=(2, 50))] = 60  # a fracture zone
+wx.Ground2D(mesh, rho).simulate(plan, noise=0.03).plot()
+```
+
+Simulate before you go to the field: it shows if a survey can see your target. The inversion of a section comes next.
 
 ## Rank new sites
 

@@ -12,10 +12,13 @@ __version__ = "2.0.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
+    "ElectricalSurvey": "survey",
+    "Ground2D": "forward",
     "GroundwaterClassifier": "learning",
     "GroundwaterExploration": "workflows",
     "GroundwaterRegressor": "learning",
     "MXS": "learning",
+    "Mesh2D": "mesh",
     "PumpingTest": "hydrogeology",
     "ResistivityProfiling": "geophysics.erp",
     "SpatialBlockKFold": "model_selection",
@@ -25,9 +28,11 @@ _PUBLIC = {
     "collect_features": "learning",
     "flow_classes": "learning",
     "get_options": "api.options",
+    "make_survey": "survey",
     "option_context": "api.options",
     "permeability_classes": "learning",
     "read_erp": "io",
+    "read_ert": "io",
     "read_pumping": "io",
     "read_soundings": "io",
     "read_ves": "io",

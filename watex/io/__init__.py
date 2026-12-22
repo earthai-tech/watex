@@ -1,7 +1,14 @@
-"""Read field files: profiles, soundings and pumping tests."""
+"""Read field files: profiles, soundings, sections, pumping tests."""
 
 from ._erp import read_erp
+from ._ert import read_ert
 from ._pumping import read_pumping
 from ._ves import read_soundings, read_ves
 
-__all__ = ["read_erp", "read_pumping", "read_soundings", "read_ves"]
+__all__ = [
+    "read_erp",
+    "read_ert",
+    "read_pumping",
+    "read_soundings",
+    "read_ves",
+]

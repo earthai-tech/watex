@@ -1,0 +1,343 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
+
+import numpy as np
+import pandas as pd
+
+from ..api.docs import SHARED_DOCS
+from ..api.typing import ArrayLike, NDArray
+from ..decorators import with_docs
+from ..exceptions import SurveyError
+from ..utils.validation import check_option, check_series, find_columns
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+
+# Current goes in at A and out at B. The voltage is M minus N.
+POLES = ("a", "b", "m", "n")
+FAR = -1
+_VALUES = ("resistance", "resistivity", "phase", "error")
+_LABELS = {
+    "resistivity": "Apparent resistivity (ohm.m)",
+    "phase": "Minus phase (mrad)",
+    "error": "Error (part of the value)",
+    "resistance": "Resistance (ohm)",
+}
+
+
+@with_docs(SHARED_DOCS)
+class ElectricalSurvey:
+    """Measurements with four electrodes along a line.
+
+    It is the common input of ERT, IP and SIP. You normally get one
+    from :func:`~watex.read_ert` or :func:`~watex.make_survey`.
+
+    Parameters
+    ----------
+    table : DataFrame
+        One row for each measurement. ``a``, ``b``, ``m`` and ``n`` are
+        the positions of the electrodes along the line (m). Leave an
+        electrode empty (NaN), or its column out, when it is far away.
+        Optional columns: ``resistance`` (ohm), ``resistivity``
+        (apparent, ohm.m), ``phase`` of the resistivity (mrad,
+        negative when the ground is polarized) and ``error`` (part of
+        the value: 0.03 is 3%%).
+    topography : DataFrame, optional
+        ``x`` and ``elevation`` of points of the ground (m). It is
+        flat by default.
+
+    Attributes
+    ----------
+    electrodes : DataFrame
+        ``x`` and ``elevation`` of each electrode.
+    topography : DataFrame
+        ``x`` and ``elevation`` of the ground, also between and around
+        the electrodes.
+    data : DataFrame
+        The measurements. ``a``, ``b``, ``m`` and ``n`` are rows of
+        ``electrodes``, or -1 for a far electrode.
+    log : list of str
+        What WATex decided when it read the data.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from watex.survey import ElectricalSurvey
+    >>> table = pd.DataFrame(
+    ...     {"a": [0], "m": [10], "n": [20], "resistance": [0.8]}
+    ... )
+    >>> survey = ElectricalSurvey(table)
+    >>> survey.geometric_factor.round(1)
+    array([125.7])
+    >>> survey.data["resistivity"].round(1).tolist()
+    [100.5]
+    """
+
+    def __init__(
+        self,
+        table: pd.DataFrame,
+        topography: pd.DataFrame | None = None,
+    ) -> None:
+        self.log: list[str] = []
+        places = _places(table)
+        x = np.unique(places[np.isfinite(places)])
+        rows = np.searchsorted(x, places)
+        rows[np.isnan(places)] = FAR
+        self.electrodes = pd.DataFrame({"x": x, "elevation": 0.0})
+        self.data = pd.DataFrame(rows, columns=list(POLES))
+        for name in _VALUES:
+            if name in table:
+                self.data[name] = check_series(
+                    table[name], name, positive=name == "error"
+                )
+        self.topography = self.electrodes
+        if topography is not None:
+            self._set_topography(topography)
+        self._complete()
+
+    def _set_topography(self, topography: pd.DataFrame) -> None:
+        found, _ = find_columns(
+            topography, ["x", "elevation"], [], columns=None
+        )
+        points = topography.sort_values(found["x"])
+        x = check_series(points[found["x"]], "x", increasing=True)
+        z = check_series(points[found["elevation"]], "elevation")
+        known = self.electrodes["x"]
+        if known.min() < x[0] or known.max() > x[-1]:
+            self.log.append(
+                f"The topography goes from {x[0]:g} to {x[-1]:g} m "
+                "and does not reach all the electrodes. Its ends "
+                "were extended flat."
+            )
+        self.electrodes["elevation"] = np.interp(known, x, z)
+        self.topography = pd.DataFrame({"x": x, "elevation": z})
+
+    def _complete(self) -> None:
+        """Add resistance or resistivity when only one is known."""
+        factor = self.geometric_factor
+        if not np.isfinite(factor).all():
+            row = int(np.flatnonzero(~np.isfinite(factor))[0])
+            raise SurveyError(
+                f"Measurement {row} can not have a voltage: M and N "
+                "are at the same distance from the current. Remove it."
+            )
+        if "resistance" in self.data:
+            if "resistivity" not in self.data:
+                self.data["resistivity"] = (
+                    self.data["resistance"] * factor
+                )
+        elif "resistivity" in self.data:
+            self.data["resistance"] = self.data["resistivity"] / factor
+
+    def __len__(self) -> int:
+        return len(self.data)
+
+    def __repr__(self) -> str:
+        x = self.electrodes["x"]
+        return (
+            f"ElectricalSurvey({len(self)} measurements, {len(x)} "
+            f"electrodes from {x.min():g} to {x.max():g} m)"
+        )
+
+    @property
+    def geometric_factor(self) -> NDArray[np.float64]:
+        """Apparent resistivity for a resistance of 1 ohm (m).
+
+        It is exact on flat ground. With topography, it uses the
+        straight distances between electrodes, and
+        :class:`~watex.forward.Ground2D` corrects the rest.
+        """
+        total = np.zeros(len(self))
+        for sign, _, distance in self._pairs():
+            total += sign / distance
+        with np.errstate(divide="ignore"):
+            factor = 2 * np.pi / total
+        nearest = np.min([d for *_, d in self._pairs()], axis=0)
+        factor[np.abs(total) * nearest < 1e-9] = np.inf
+        return factor
+
+    def _pairs(self) -> list[tuple[int, str, NDArray]]:
+        """Return sign, names and distance of the four pairs."""
+        place = self.electrodes.to_numpy()
+        out = []
+        for current, potential, sign in (
+            ("a", "m", 1),
+            ("a", "n", -1),
+            ("b", "m", -1),
+            ("b", "n", 1),
+        ):
+            i, j = self.data[current], self.data[potential]
+            gap = np.linalg.norm(place[i] - place[j], axis=1)
+            far = (i == FAR) | (j == FAR)
+            out.append((sign, current + potential, gap))
+            gap[far] = np.inf
+        return out
+
+    def pseudo_position(self) -> pd.DataFrame:
+        """Return where to draw each measurement.
+
+        Returns
+        -------
+        DataFrame
+            ``x``, between the current and the potential electrodes,
+            and ``depth``: in a uniform ground, half of the signal
+            comes from above it.
+        """
+        x = np.append(self.electrodes["x"].to_numpy(), np.nan)
+        rows = self.data[list(POLES)].to_numpy()
+        place = x[rows]
+        middle = (
+            np.nanmean(place[:, :2], axis=1)
+            + np.nanmean(place[:, 2:], axis=1)
+        ) / 2
+        pairs = self._pairs()
+        total = sum(s / d for s, _, d in pairs)
+
+        def above(depth: NDArray) -> NDArray:
+            deep = sum(
+                s / np.sqrt(d**2 + 4 * depth**2) for s, _, d in pairs
+            )
+            return 1 - deep / total
+
+        low = np.zeros(len(self))
+        high = np.full(len(self), 2 * np.ptp(x[:-1]))
+        for _ in range(50):
+            depth = (low + high) / 2
+            less = above(depth) < 0.5
+            low, high = (
+                np.where(less, depth, low),
+                np.where(less, high, depth),
+            )
+        return pd.DataFrame({"x": middle, "depth": depth})
+
+    def select(self, rows: ArrayLike) -> ElectricalSurvey:
+        """Return a survey with some of the measurements.
+
+        Parameters
+        ----------
+        rows : array-like
+            True for each measurement to keep, or their positions.
+        """
+        return self._with(self.data.iloc[np.asarray(rows)])
+
+    def with_data(self, **values: ArrayLike) -> ElectricalSurvey:
+        """Return a survey with other values, such as ``phase``."""
+        for name in values:
+            check_option(name, _VALUES, "values")
+        data = self.data
+        if {"resistance", "resistivity"} & set(values):
+            data = data.drop(
+                columns=["resistance", "resistivity"], errors="ignore"
+            )
+        return self._with(data.assign(**values))
+
+    def _with(self, data: pd.DataFrame) -> ElectricalSurvey:
+        new = object.__new__(ElectricalSurvey)
+        new.electrodes = self.electrodes.copy()
+        new.topography = self.topography.copy()
+        new.data = data.reset_index(drop=True)
+        new.log = list(self.log)
+        new._complete()
+        return new
+
+    def to_frame(self) -> pd.DataFrame:
+        """Return the measurements with positions in metres."""
+        x = np.append(self.electrodes["x"].to_numpy(), np.nan)
+        out = self.data.copy()
+        for name in POLES:
+            out[name] = x[self.data[name]]
+        return out
+
+    @with_docs(SHARED_DOCS)
+    def plot(
+        self, kind: str = "resistivity", ax: Axes | None = None
+    ) -> Axes:
+        """Draw the pseudosection.
+
+        It shows the measurements, not the true ground.
+
+        Parameters
+        ----------
+        kind : str, default="resistivity"
+            Column of ``data`` to draw.
+        %(ax)s
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        from ..plotting import new_axes, plot_values
+
+        check_option(
+            kind, [n for n in _VALUES if n in self.data], "kind"
+        )
+        ax = new_axes(ax, (9, 3.6))
+        place = self.pseudo_position()
+        values = self.data[kind].to_numpy()
+        plot_values(
+            ax,
+            -values if kind == "phase" else values,
+            _LABELS[kind],
+            points=(place["x"], place["depth"]),
+        )
+        ax.plot(
+            self.electrodes["x"],
+            np.zeros(len(self.electrodes)),
+            "v",
+            color="#333333",
+            markersize=4,
+            clip_on=False,
+        )
+        ax.set_ylim(place["depth"].max() * 1.08, 0)
+        ax.set_xlabel("Distance (m)")
+        ax.set_ylabel("Pseudo-depth (m)")
+        ax.set_title("Pseudosection", loc="left", pad=12)
+        return ax
+
+
+def _places(table: pd.DataFrame) -> NDArray[np.float64]:
+    """Return the positions of a, b, m and n, and check them."""
+    table = _as_columns(table)
+    missing = {"a", "m"} - set(table)
+    if missing:
+        raise SurveyError(
+            f"Column {missing.pop()!r} not found. A survey needs the "
+            "positions of a and m, and of b and n if they are near."
+        )
+    if table.empty:
+        raise SurveyError("The survey has no measurement.")
+    places = np.column_stack(
+        [
+            table[name].to_numpy(dtype=float)
+            if name in table
+            else np.full(len(table), np.nan)
+            for name in POLES
+        ]
+    )
+    if np.isnan(places[:, [0, 2]]).any():
+        raise SurveyError(
+            "Each measurement needs a and m. If only one current "
+            "electrode is near, call it a."
+        )
+    for i in range(4):
+        for j in range(i):
+            same = np.flatnonzero(places[:, i] == places[:, j])
+            if same.size:
+                raise SurveyError(
+                    f"Measurement {same[0]} has two electrodes at "
+                    f"{places[same[0], i]:g} m."
+                )
+    return places
+
+
+def _as_columns(table: Any) -> pd.DataFrame:
+    if isinstance(table, Mapping):
+        return pd.DataFrame(table)
+    if not isinstance(table, pd.DataFrame):
+        raise SurveyError(
+            "Give a DataFrame with the columns a, b, m and n, not an "
+            f"object of type {type(table).__name__}."
+        )
+    return table
