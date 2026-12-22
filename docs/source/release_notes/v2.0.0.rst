@@ -38,6 +38,9 @@ Highlights
   seen.
 - |Feature| **Slow simulators.** :class:`~watex.Surrogate` learns a 3D model or another
   program, says how wrong its copy is, and searches with it.
+- |Feature| **Water supply of villages.** :class:`~watex.SupplyForecast` compares needs and
+  capacity for the next years, :class:`~watex.PriorityIndex` ranks the villages, and
+  :func:`~watex.write_water4all` prepares files for WATER4ALL-Africa.
 - |Feature| **Pipelines and plug-ins.** :class:`~watex.SurveyPipeline` chains the steps,
   :class:`~watex.SurveyFeatures` turns the files of many sites into one table, and other
   packages add their own methods.
@@ -59,6 +62,8 @@ Known limits
 
 - Self-potential, pumping tests, rock physics and water quality were checked with
   simulated data and published formulas, not yet with new field data.
+- The forecast of the water supply was checked with exact calculations, not yet with
+  villages followed for years. The weights and the starting errors are choices.
 - The sections are in two dimensions. A structure beside the line can appear under it.
 
 Install it

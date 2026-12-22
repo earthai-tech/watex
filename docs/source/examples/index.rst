@@ -214,6 +214,14 @@ Hydrogeology and water quality
 
       Drinking and irrigation limits, and the choice of a treatment.
 
+   .. grid-item-card:: Water supply of villages
+      :img-top: /images/user_guide/supply_risk.png
+      :img-alt: Chance of a water deficit for six villages, now and in 1, 3 and 5 years.
+      :link: /user_guide/supply
+      :link-type: doc
+
+      Which villages will lack water, and where to act first.
+
 Machine learning and choice of sites
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

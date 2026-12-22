@@ -77,6 +77,20 @@ Water quality
 
    WaterQuality
 
+Water supply of villages
+------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   SupplyForecast
+   PriorityIndex
+   write_water4all
+   read_water4all
+
 Predict and choose
 ------------------
 

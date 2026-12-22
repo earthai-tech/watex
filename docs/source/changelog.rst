@@ -58,6 +58,10 @@ Added
   helps to plan the tests.
 - |Feature| :class:`~watex.WaterQuality`: checks an analysis, compares it with the limits
   for drinking and irrigation, and suggests treatments.
+- |Feature| :class:`~watex.SupplyForecast` and :class:`~watex.PriorityIndex`: which villages
+  will lack water in the next years, and where to act first.
+- |Feature| :func:`~watex.write_water4all` and :func:`~watex.read_water4all`: files for the
+  WATER4ALL-Africa platform, and from it.
 - |Feature| ``watex.petrophysics``: Archie, Waxman-Smits, Cole-Cole and other laws of the
   rocks.
 

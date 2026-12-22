@@ -91,6 +91,36 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     ),
     "depth": ("profondeur", "prof"),
     "flow": ("q", "rate", "pumpingrate", "debit", "débit"),
+    # Villages and their water points.
+    "population": ("pop", "inhabitants", "habitants", "people"),
+    "growth": (
+        "growthrate",
+        "populationgrowth",
+        "croissance",
+        "tauxdecroissance",
+    ),
+    "litres": ("litresperperson", "lpcd", "litresparpersonne"),
+    "decline": ("flowdecline", "yielddecline", "baisse"),
+    "hours": (
+        "pumpinghours",
+        "hoursperday",
+        "hoursperdayopen",
+        "heures",
+        "heuresparjour",
+    ),
+    "dry_season": ("dryseasonshare", "saisonseche", "saisonsèche"),
+    "outage_days": (
+        "outagedayslast12mo",
+        "outages",
+        "joursdepanne",
+        "pannes",
+    ),
+    "queue_time": ("queueminutes", "peakqueueminutes", "attente"),
+    "collection_time": (
+        "collectiontimeminutes",
+        "tempsdecollecte",
+    ),
+    "people_per_point": ("usersperpoint", "personnesparpoint"),
     # Water analyses. "NO3-N" is not here: it is not in mg/L of NO3.
     "calcium": ("ca", "ca2+", "ca++", "ca+2"),
     "magnesium": ("mg", "mg2+", "mg++", "mg+2", "magnésium"),

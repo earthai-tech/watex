@@ -3,7 +3,7 @@
 Hydrogeology and water quality
 ==============================
 
-Geophysics chooses the place. After the drilling, a test tells how much water the borehole can give, and an analysis tells if people can drink it.
+Geophysics chooses the place. After the drilling, a test tells how much water the borehole can give, and an analysis tells if people can drink it. With the population of the villages, WATex then says how long this water will be enough.
 
 .. list-table::
    :header-rows: 1
@@ -25,6 +25,9 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
    * - Check an analysis and choose a treatment
      - The file of the laboratory
      - :doc:`water_quality`
+   * - Know which villages will lack water, and where to act first
+     - Population and flow of each village
+     - :doc:`supply`
 
 .. toctree::
    :maxdepth: 3
@@ -34,3 +37,4 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
    between_boreholes
    permeability
    water_quality
+   supply
