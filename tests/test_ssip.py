@@ -4,6 +4,7 @@ import struct
 
 import matplotlib
 import numpy as np
+import pandas as pd
 import pytest
 
 import watex as wx
@@ -313,3 +314,22 @@ def test_the_views_and_the_signal_are_drawn(fitted):
 def test_a_survey_keeps_its_own_options(survey):
     with pytest.raises(ValidationError, match="read_srs"):
         wx.SSIP().fit(survey, b=100)
+
+
+def test_recordings_on_another_ground():
+    shot = make_shot(ground([1, 0.5], [-10, -10]), [10, 20])
+    line = SpreadSpectrumSurvey([shot])
+    hill = pd.DataFrame({"x": [0, 40], "elevation": [0, 24]})
+    same = line.with_topography(hill).shots[0]
+    assert same.m.tolist() == [10, 20]
+    moved = line.with_topography(hill, along_ground=True)
+    assert moved.shots[0].m.tolist() == [8, 16]
+    assert moved.shots[0].b == np.inf
+    assert moved.topography["x"].tolist() == [0, 32]
+    found = SpreadSpectrumProcessor().fit(moved).spectral_survey_
+    assert found.electrodes["elevation"].iloc[-1] == 18
+    flat = pd.DataFrame({"x": [0, 40], "elevation": [5, 5]})
+    back = found.with_topography(flat)
+    assert (back.electrodes["elevation"] == 5).all()
+    np.testing.assert_allclose(back.resistance, found.resistance)
+    np.testing.assert_allclose(back.phase, found.phase)

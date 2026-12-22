@@ -2,19 +2,30 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
 
-from watex.survey import ElectricalSurvey
+import watex as wx
+from watex.exceptions import ValidationError, WatexError
+from watex.processing import SpreadSpectrumProcessor
+from watex.survey import (
+    ElectricalSurvey,
+    SpectralSurvey,
+    SpreadSpectrumSurvey,
+)
+
+from .storage import StorageError, pack, unpack
 
 SUFFIX = ".sbc"
-_FORMAT = 1
+_FORMAT = 2
 
 
 class ProjectError(Exception):
@@ -132,6 +143,7 @@ class Sounding:
     name: str
     data: pd.DataFrame
     position: float | None = None
+    elevation: float | None = None
     array: str = "schlumberger"
     n_layers: int = 3
     error: float = 0.05
@@ -171,6 +183,7 @@ class Sounding:
             "name": self.name,
             "data": _pack(self.data),
             "position": self.position,
+            "elevation": self.elevation,
             "array": self.array,
             "n_layers": self.n_layers,
             "error": self.error,
@@ -228,59 +241,250 @@ class Profile:
 
 @dataclass
 class Line:
-    """One line of many electrodes, for ERT and IP."""
+    """One line of many electrodes, for ERT, IP, SIP and SSIP.
+
+    ``data`` is what the file holds: one survey, the same one at
+    several frequencies, or the recordings of a spread-spectrum
+    current. ``survey`` is what the tables and the pseudosections
+    show: one row for each measurement, on the ground that the person
+    chose.
+
+    ``ground`` has ``x`` and ``elevation`` (m). Without it, the one
+    of the file is used. ``b`` is the far electrode of the
+    recordings.
+    """
 
     kind: ClassVar[str] = "line"
 
     name: str
-    survey: ElectricalSurvey
+    data: ElectricalSurvey | SpectralSurvey | SpreadSpectrumSurvey
     use: np.ndarray | None = None
-    method: str = "ERT"
+    method: str | None = None
     style: str = "smooth"
     robust: bool = True
     error: float = 0.03
+    phase_error: float = 1.0
     flatness: float = 1.0
     depth: float | None = None
     max_iter: int = 10
+    n_bands: int = 4
+    remove_coupling: bool = True
+    b: float | None = None
+    ground: pd.DataFrame | None = None
+    along_ground: bool = False
     stations: bool = False
     views: list[str] | None = None
+    frequency: float | None = None
     result: Any = field(default=None, repr=False)
+    survey: ElectricalSurvey = field(init=False, repr=False)
+    notes: list[str] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        if self.use is None:
-            self.use = np.ones(len(self.survey), dtype=bool)
+        self.prepare()
+        if self.method is None:
+            self.method = self.methods[-1]
 
     @property
-    def is_polarized(self) -> bool:
-        """Whether the file has what IP needs."""
-        return bool({"phase", "chargeability"} & set(self.survey.data))
+    def methods(self) -> list[str]:
+        """The inversions that the data allow, the richest last."""
+        out = ["ERT"]
+        if {"phase", "chargeability"} & set(self.survey.data):
+            out.append("IP")
+        if isinstance(self.data, SpectralSurvey):
+            out.append("SIP")
+        if isinstance(self.data, SpreadSpectrumSurvey):
+            out.append("SSIP")
+        return out
 
-    def used(self) -> ElectricalSurvey:
+    @property
+    def own_ground(self) -> pd.DataFrame:
+        """The ground of the file. It is flat if the file has none."""
+        data = self.data
+        if isinstance(data, SpectralSurvey):
+            data = data.surveys[0]
+        if data.topography is not None:
+            return data.topography
+        x = self.places
+        return pd.DataFrame({"x": [x[0], x[-1]], "elevation": 0.0})
+
+    @property
+    def places(self) -> np.ndarray:
+        """Distances of the electrodes, as the file has them (m)."""
+        if not isinstance(self.data, SpreadSpectrumSurvey):
+            return self.data.electrodes["x"].to_numpy()
+        shots = self.data.shots
+        every = np.concatenate(
+            [[s.a for s in shots]]
+            + [np.append(s.m, s.n) for s in shots]
+        )
+        return np.unique(every[np.isfinite(every)])
+
+    @property
+    def has_hills(self) -> bool:
+        return bool(np.ptp(self.survey.topography["elevation"]) > 0)
+
+    def prepare(self) -> None:
+        """Put the data on the ground, and find what to show.
+
+        Call it after a change of ``data``, ``b`` or ``ground``. If
+        it fails, the line is as before.
+        """
+        placed = self._placed()
+        if isinstance(placed, SpreadSpectrumSurvey):
+            work = SpreadSpectrumProcessor().fit(placed)
+            # For a survey, a far electrode has no position.
+            table = work.table_.replace([np.inf, -np.inf], np.nan)
+            survey = ElectricalSurvey(table, placed.topography)
+            notes = work.fit_log_
+        elif isinstance(placed, SpectralSurvey):
+            survey = placed.surveys[0].with_data(
+                phase=np.median(placed.phase, axis=1)
+            )
+            notes = placed.log
+        else:
+            survey, notes = placed, placed.log
+        self._ready, self.survey = placed, survey
+        self.notes = [*notes]
+        self.result = None
+        if self.use is None or len(self.use) != len(survey):
+            self.use = np.ones(len(survey), dtype=bool)
+
+    def _placed(self):
+        data = self.data
+        if self.b is not None:
+            if not isinstance(data, SpreadSpectrumSurvey):
+                raise ValidationError(
+                    "Only recordings can have another electrode B."
+                )
+            moved = SpreadSpectrumSurvey(
+                [
+                    replace(shot, b=float(self.b))
+                    for shot in data.shots
+                ],
+                data.topography,
+            )
+            moved.log.append(
+                f"The second current electrode is at {self.b:g} m."
+            )
+            data = moved
+        if self.ground is None:
+            return data
+        return data.with_topography(
+            self.ground, along_ground=self.along_ground
+        )
+
+    def change(self, **values: Any) -> None:
+        """Change ``b`` or the ground, or nothing if it is wrong."""
+        before = {name: getattr(self, name) for name in values}
+        for name, value in values.items():
+            setattr(self, name, value)
+        try:
+            self.prepare()
+        except Exception:
+            for name, value in before.items():
+                setattr(self, name, value)
+            raise
+
+    def used(self):
+        """Return what the chosen method needs, without the masked."""
+        if not self.use.any():
+            raise ValidationError(
+                f"{self.name} has no measurement in use."
+            )
+        if self.method == "SIP":
+            return self._ready.select(self.use)
+        if self.method == "SSIP":
+            return self._recordings()
         return self.survey.select(self.use)
 
+    def _recordings(self) -> SpreadSpectrumSurvey:
+        """Return the recordings without the masked channels."""
+        every = self._ready
+        if self.use.all():
+            return every
+        table = self.survey.to_frame()[~self.use]
+        masked = {
+            tuple(row)
+            for row in table[["a", "m", "n"]].round(3).to_numpy()
+        }
+        shots = []
+        for shot in every.shots:
+            a = round(shot.a, 3)
+            places = np.round(np.column_stack([shot.m, shot.n]), 3)
+            keep = np.array(
+                [(a, m, n) not in masked for m, n in places]
+            )
+            if keep.any():
+                shots.append(
+                    replace(
+                        shot,
+                        m=shot.m[keep],
+                        n=shot.n[keep],
+                        voltage=shot.voltage[keep],
+                    )
+                )
+        out = SpreadSpectrumSurvey(shots, every.topography)
+        out.log = list(every.log)
+        return out
+
     def to_dict(self) -> dict[str, Any]:
-        plain = (
-            *("name", "method", "style", "robust", "error"),
-            *("flatness", "depth", "max_iter", "stations", "views"),
-        )
+        try:
+            result = pack(self.result)
+        except StorageError:
+            result = None
         return {
-            **{name: getattr(self, name) for name in plain},
+            **{name: getattr(self, name) for name in _LINE},
+            "data": pack(self.data),
+            "ground": pack(self.ground),
             "use": self.use.tolist(),
-            "table": _pack(self.survey.to_frame()),
-            "topography": _pack(self.survey.topography),
-            "frequency": self.survey.frequency,
+            "result": result,
         }
 
     @classmethod
     def from_dict(cls, saved: dict[str, Any]) -> Line:
         saved = dict(saved)
+        if "table" in saved:
+            return cls._from_first_format(saved)
+        result = saved.pop("result")
+        line = cls(
+            data=unpack(saved.pop("data")),
+            ground=unpack(saved.pop("ground")),
+            use=np.array(saved.pop("use"), dtype=bool),
+            **saved,
+        )
+        # A result of another watex can be different: the data stay.
+        with contextlib.suppress(Exception):
+            line.result = unpack(result)
+        if line.result is not None:
+            line.restore()
+        return line
+
+    def restore(self) -> None:
+        """Give back what a saved result does not hold."""
+        if isinstance(self.result, wx.SSIP):
+            with contextlib.suppress(WatexError):
+                self.result.processor_ = SpreadSpectrumProcessor(
+                    n_bands=self.result.n_bands,
+                    remove_coupling=self.result.remove_coupling,
+                ).fit(self._recordings())
+
+    @classmethod
+    def _from_first_format(cls, saved: dict[str, Any]) -> Line:
         survey = ElectricalSurvey(
             _unpack(saved.pop("table")),
             _unpack(saved.pop("topography")),
         )
         survey.frequency = saved.pop("frequency")
         use = np.array(saved.pop("use"), dtype=bool)
-        return cls(survey=survey, use=use, **saved)
+        return cls(data=survey, use=use, **saved)
+
+
+# Settings of a line that JSON can write as they are.
+_LINE = (
+    *("name", "method", "style", "robust", "error", "phase_error"),
+    *("flatness", "depth", "max_iter", "n_bands", "remove_coupling"),
+    *("b", "along_ground", "stations", "views", "frequency"),
+)
 
 
 @dataclass
@@ -310,7 +514,19 @@ class Project:
     def __init__(self) -> None:
         self.items: list[Item] = []
         self.path: Path | None = None
-        self.changed = False
+        #: Number of changes, to know when a copy is out of date.
+        self.edits = 0
+        self._changed = False
+
+    @property
+    def changed(self) -> bool:
+        """Whether something is not in the file yet."""
+        return self._changed
+
+    @changed.setter
+    def changed(self, value: bool) -> None:
+        self._changed = value
+        self.edits += value
 
     def __iter__(self) -> Iterator[Item]:
         return iter(self.items)
@@ -371,6 +587,11 @@ class Project:
 
     def save(self, path: str | Path) -> None:
         path = Path(path)
+        self.write(path)
+        self.path, self.changed = path, False
+
+    def write(self, path: Path) -> None:
+        """Write a file. The project stays the one of its own file."""
         content = {
             "format": _FORMAT,
             "items": [
@@ -381,9 +602,12 @@ class Project:
         text = json.dumps(content, allow_nan=False)
         # A failure while writing must not destroy the old project.
         draft = path.with_name(path.name + ".tmp")
-        draft.write_text(text, encoding="utf-8")
+        with open(draft, "w", encoding="utf-8") as file:
+            file.write(text)
+            # The text must be on the disk before the old file goes.
+            file.flush()
+            os.fsync(file.fileno())
         draft.replace(path)
-        self.path, self.changed = path, False
 
     @classmethod
     def load(cls, path: str | Path) -> Project:
@@ -391,6 +615,8 @@ class Project:
         try:
             saved = json.loads(path.read_text(encoding="utf-8"))
             version = saved["format"]
+            if not isinstance(version, int):
+                raise TypeError
         except (ValueError, KeyError, TypeError) as error:
             raise ProjectError(
                 f"{path.name} is not an SBC project."
@@ -405,7 +631,8 @@ class Project:
             for one in saved["items"]:
                 kind = _KINDS[one.pop("kind")]
                 project.items.append(kind.from_dict(one))
-        except (KeyError, TypeError, ValueError) as error:
+        except Exception as error:
+            # The file can be wrong in any way.
             raise ProjectError(
                 f"{path.name} is damaged: {error}"
             ) from error

@@ -1,14 +1,21 @@
+import shutil
+import sys
+
+import numpy as np
 import pandas as pd
 import pytest
 from PySide6.QtCore import Qt
-from sbc.panels import ImportDialog
+from PySide6.QtWidgets import QApplication
+from sbc.help import SETTINGS
+from sbc.panels import HelpButton, ImportDialog
 from sbc.project import Project
+from sbc.topography import TopographyDialog, read_points
 from sbc.views import SectionView
 
 from sbc import app as sbc_app
 from sbc import reading
 
-VES, ERP, ERT = reading.EXAMPLES
+VES, ERP, ERT, SSIP = reading.EXAMPLES
 BOX = Qt.ItemDataRole.CheckStateRole
 
 
@@ -229,3 +236,279 @@ def test_import_dialog(app, tmp_path):
     assert dialog.columns() == {"AB": "ab", "x": "resistivity"}
     dialog.kind.setCurrentIndex(dialog.kind.findData("profile"))
     assert set(dialog._choices) >= {"station", "resistivity"}
+
+
+def words(view):
+    """Return the titles and the messages of a figure."""
+    found = [t.get_text() for t in view.figure.texts]
+    return found + [a.get_title(loc="left") for a in view.figure.axes]
+
+
+def test_ssip_from_start_to_project(window, tmp_path):
+    window.example(SSIP)
+    item = window.item
+    assert item.method == "SSIP"
+    assert "Topography" in words(window.view)
+    assert window._panel._phase_error.isEnabled()
+    window.item.max_iter = 3
+    window.invert()
+    sbc_app.wait(window)
+    assert not window.errors
+    assert "mrad" in window.rms.text()
+    found = window.item.result
+    assert found.phases_.shape[1] == 4
+
+    # The spectrum under the mouse, and the signal over it.
+    view = window.view
+    window._panel._ticks["measured"].setChecked(True)
+    ground, measured = (
+        next(a for a, n in view._shown.items() if n == name)
+        for name in ("phase", "measured")
+    )
+    top = np.interp(230, found.mesh_.x, found.mesh_.elevation)
+    ((text, see),) = view.offers(Mouse(ground, 230, top - 30))
+    assert text == "Spectrum at 230 m, 30 m deep"
+    see()
+    assert "Spectrum" in " ".join(words(window.beside.view))
+    ((text, see),) = view.offers(Mouse(measured, 200, 40))
+    assert text.startswith("Signal")
+    see()
+    assert len(window.beside.view.figure.axes)
+
+    window._panel._set("frequency", float(found.frequency_[0]))
+    assert "0.156 Hz" in " ".join(words(view))
+    window.export_to(tmp_path / "s.csv")
+    assert "phase_0.1562_Hz" in pd.read_csv(tmp_path / "s.csv")
+
+    # The project keeps the section, and what it needs to be drawn.
+    window._save_to(tmp_path / "field.sbc")
+    window.load(tmp_path / "field.sbc")
+    assert window.item is not item
+    again = window.item.result
+    np.testing.assert_allclose(again.phases_, found.phases_)
+    assert words(window.view) == words(view)
+    window.show_signal(0, 60)
+    assert len(window.beside.view.figure.axes)
+
+
+def test_far_electrode(window):
+    window.example(SSIP)
+    before = window.item.survey.data["resistivity"]
+    window._panel._b.setText("-4000")
+    window._panel._b.editingFinished.emit()
+    sbc_app.settle(50)
+    assert window.item.b == -4000
+    after = window.item.survey.data["resistivity"]
+    assert not np.allclose(before, after, rtol=1e-4)
+    # An electrode can not be at the place of another one.
+    window._panel._b.setText("100")
+    window._panel._b.editingFinished.emit()
+    sbc_app.settle(50)
+    assert "Nothing was changed" in window.errors.pop()
+    assert window.item.b == -4000
+    assert window._panel._b.text() == "-4000"
+
+
+def test_topography(window, tmp_path):
+    window.example(ERT)
+    item = window.item
+    item.max_iter = 2
+    dialog = TopographyDialog(item)
+    assert dialog.values == {"ground": None, "along_ground": False}
+    path = tmp_path / "ground.csv"
+    path.write_text("Point,Along,Level\n1,155,130\n2,0,100\n")
+    dialog.read(path)
+    assert "Choose" in dialog.note.text()
+    dialog._chosen["x"].setCurrentText("Along")
+    dialog._chosen["elevation"].setCurrentText("Level")
+    assert "cover all" in dialog.note.text()
+    window.set_ground(**dialog.values)
+    assert item.has_hills
+    assert "Topography" in words(window.view)
+    assert item.survey.electrodes["elevation"].iloc[-1] == 130
+    window.invert()
+    sbc_app.wait(window)
+    assert not window.errors
+    assert item.result.mesh_.elevation.max() == 130
+
+    # Another ground makes this section wrong.
+    dialog = TopographyDialog(item)
+    assert len(dialog.points) == 2
+    dialog.slope.setChecked(True)
+    window.set_ground(**dialog.values)
+    assert item.result is None
+    end = item.survey.electrodes["x"].iloc[-1]
+    assert end == pytest.approx((155**2 - 30**2) ** 0.5)
+    dialog = TopographyDialog(item)
+    dialog.clear()
+    window.set_ground(**dialog.values)
+    assert not item.has_hills
+    assert item.survey.electrodes["x"].iloc[-1] == 155
+
+
+def test_write_the_topography(window):
+    window.example(ERT)
+    dialog = TopographyDialog(window.item)
+    dialog.refused.connect(window.errors.append)
+    QApplication.clipboard().setText("x\tz\n0\t10,5\n50\t12\n")
+    dialog.paste()
+    assert dialog.points["elevation"].tolist() == [10.5, 12]
+    assert "taken as flat" in dialog.note.text()
+    table = dialog.table
+    assert table.setData(table.index(1, 1), "20")
+    dialog.add_row()
+    assert len(dialog.values["ground"]) == 2
+    dialog.view.selectRow(0)
+    dialog.delete_rows()
+    dialog.accept()
+    assert "two points" in window.errors.pop()
+    assert not dialog.result()
+    QApplication.clipboard().setText("hello")
+    dialog.paste()
+    assert "two columns" in window.errors.pop()
+
+
+def test_points_that_are_pasted():
+    assert read_points("0,100\n5,101").to_numpy().tolist() == [
+        [0, 100],
+        [5, 101],
+    ]
+    assert read_points("0 1,5\n5 2,5")["elevation"].tolist() == [
+        1.5,
+        2.5,
+    ]
+    assert read_points("1 2 3") is None
+    assert read_points("") is None
+
+
+def test_section_with_elevations(window):
+    window.example(VES)
+    for i, one in enumerate(window.project.of_kind("sounding")):
+        window.open_item(one)
+        window.start_by_hand()
+        one.elevation = 200.0 + 10 * i
+    window.tree.clearSelection()
+    window.make_section()
+    layers = window.view.figure.axes[1]
+    assert layers.get_ylabel() == "Elevation (m)"
+    tops = [p.get_y() + p.get_height() for p in layers.patches]
+    assert max(tops) == pytest.approx(230)
+
+
+def test_every_setting_has_its_help(window):
+    seen = set()
+    for name in (VES, ERP, SSIP):
+        window.example(name)
+        buttons = window.right.findChildren(HelpButton)
+        assert len(buttons) > 4
+        seen |= {b.topic for b in buttons}
+        buttons[0].explain()
+    seen |= {
+        b.topic
+        for b in TopographyDialog(window.item).findChildren(HelpButton)
+    }
+    # The frequency is offered after the inversion.
+    assert seen == set(SETTINGS) - {"frequency"}
+
+
+def test_help_window(window):
+    window.show_help()
+    assert "First steps" in window.help.text.toPlainText()
+    window.example(SSIP)
+    window.do_help.trigger()
+    assert "relaxation time" in window.help.text.toPlainText()
+    window.show_help("about")
+    assert "BSD 3-Clause" in window.help.text.toPlainText()
+    window.show_help("methods")
+    assert "10.1190/geo2016-0109.1" in window.help.text.toPlainText()
+    window.help.copy_versions()
+    assert "NumPy" in QApplication.clipboard().text()
+
+
+def test_unexpected_problem(window, monkeypatch, tmp_path):
+    told = []
+    monkeypatch.setattr(
+        "sbc.window.tell_problem", lambda *a: told.append(a)
+    )
+    monkeypatch.setattr(sys, "excepthook", sys.excepthook)
+    window.protect(tmp_path)
+    try:
+        raise RuntimeError("bad luck")
+    except RuntimeError:
+        sys.excepthook(*sys.exc_info())
+    ((_, text, details, log),) = told
+    assert text == "RuntimeError: bad luck"
+    assert "test_unexpected_problem" in details
+    with open(log, encoding="utf-8") as file:
+        assert "bad luck" in file.read()
+
+
+def test_work_comes_back_after_an_accident(
+    window, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(sys, "excepthook", sys.excepthook)
+    window.protect(tmp_path)
+    window.example(VES)
+    window.start_by_hand()
+    window.backup.save()
+    copy = window.backup.path
+    assert copy.exists()
+    # The copy of a window that is open belongs to it.
+    assert window.backup.lost() == []
+    left = copy.with_name("0-0.sbc")
+    shutil.copy(copy, left)
+    window._save_to(tmp_path / "field.sbc")
+    assert not copy.exists()
+    window._set_project(Project())
+    window.recover()
+    assert len(window.project) == 4
+    assert window.item.model.n_layers == 3
+    assert window.project.changed
+    assert window.project.path is None
+    assert not left.exists()
+    # A copy that is damaged is kept, and the next one is offered.
+    left.write_text("{}")
+    window.recover()
+    assert "not an SBC project" in window.errors.pop()
+    assert left.with_suffix(".damaged").exists()
+
+
+@pytest.mark.parametrize(
+    "name", ["a.dat", "a.srs", "a.wda", "a.csv", "a.xlsx", "a.sbc"]
+)
+@pytest.mark.parametrize(
+    "content", [b"", b"\x00\xff\x07" * 99, b"1,2\n3"]
+)
+def test_files_that_are_wrong(window, tmp_path, name, content):
+    path = tmp_path / name
+    path.write_bytes(content)
+    window._ask_columns = lambda p, k, s, error: window.complain(
+        str(error)
+    )
+    window.open_paths([str(path)])
+    assert len(window.errors) == 1
+    assert len(window.project) == 0
+
+
+def test_one_bad_file_of_a_group(window, tmp_path):
+    good, bad = tmp_path / "good.dat", tmp_path / "bad.dat"
+    rows = [f"{x} 5 100" for x in range(5)]
+    good.write_text("\n".join(["L", "5", "1", "5", "0", "0", *rows]))
+    bad.write_text("L\n5\n1\n5")
+    window._ask_columns = lambda p, k, s, error: window.complain(
+        str(error)
+    )
+    window.open_paths([str(good), str(bad)])
+    assert [i.name for i in window.project] == ["good"]
+    assert "bad.dat" in " ".join(window.errors)
+
+
+def test_drawing_that_fails(window, caplog):
+    window.example(ERT)
+    window.item.result = "nonsense"
+    window.view.refresh()
+    assert "can not be drawn" in words(window.view)[0]
+    window.item.result = None
+    window.view.refresh()
+    assert "measured resistivity" in " ".join(words(window.view))
+    caplog.clear()

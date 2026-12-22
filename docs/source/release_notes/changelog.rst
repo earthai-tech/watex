@@ -42,6 +42,10 @@ Added
   :class:`~watex.Ground2D`: the simulation of a survey.
 - |New| :meth:`~watex.ERT.explore`, for ERT and IP: many sections that explain the same
   data, the interval of a zone and the chance of a value.
+- |New| ``with_topography`` of :class:`~watex.ElectricalSurvey`,
+  ``SpectralSurvey`` and ``SpreadSpectrumSurvey``: the same measurements on another
+  ground, also with distances measured on the slope. Res2dinv files with such distances
+  are read too.
 - |New| ``constraints`` of :class:`~watex.ResistivityProfiling`: places where you cannot
   drill, with the reason.
 - |New| Readers of field files: :func:`~watex.read_erp`, :func:`~watex.read_ves`,

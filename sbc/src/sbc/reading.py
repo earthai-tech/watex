@@ -2,18 +2,31 @@
 
 from __future__ import annotations
 
+import contextlib
+import os
+import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import watex as wx
 from watex.exceptions import WatexError
+from watex.io._table import read_table
+from watex.survey import (
+    ElectricalSurvey,
+    Shot,
+    SpectralSurvey,
+    SpreadSpectrumSurvey,
+)
+from watex.utils.validation import find_columns
 
 from .project import Item, Line, Profile, Sounding
 
 FILTER = (
-    "Field data (*.csv *.txt *.xlsx *.xlsm *.xls *.dat *.wda *.WDA);;"
+    "Field data (*.csv *.txt *.xlsx *.xlsm *.xls *.dat *.wda *.WDA "
+    "*.srs *.SRS);;"
     "All files (*)"
 )
 #: Fields that each kind of file can have. The first ones are needed.
@@ -24,7 +37,7 @@ FIELDS = {
         ["a", "m"],
         [
             *("b", "n", "resistance", "resistivity"),
-            *("chargeability", "phase", "error"),
+            *("chargeability", "phase", "error", "frequency"),
         ],
     ),
 }
@@ -39,6 +52,8 @@ def open_file(
 ) -> list[Item]:
     """Read a file. Without ``kind``, find out what it holds."""
     path = Path(path)
+    if path.suffix.lower() == ".srs":
+        return open_together([path])
     if kind is None and path.suffix.lower() in (".dat", ".wda"):
         kind = "line"
     if kind is not None:
@@ -58,11 +73,129 @@ def open_file(
 def _read_line(
     path: Path, columns: Mapping[str, str] | None, sheet: str | None
 ) -> list[Item]:
+    if path.suffix.lower() not in (".dat", ".wda"):
+        # A table with a column of frequencies is a SIP line.
+        with contextlib.suppress(WatexError):
+            found = wx.read_sip(path, columns=columns, sheet=sheet)
+            return [Line(path.stem, found)]
     survey = wx.read_ert(path, columns=columns, sheet=sheet)
-    line = Line(path.stem, survey)
-    if line.is_polarized:
-        line.method = "IP"
-    return [line]
+    return [Line(path.stem, survey)]
+
+
+def sort_files(
+    paths: list[Path],
+) -> tuple[list[Path], list[list[Path]]]:
+    """Separate single files from those that make one line together.
+
+    The recordings of a folder are one line, and so can be several
+    Res2dinv files, one for each frequency.
+    """
+    single, groups = [], {}
+    for path in paths:
+        if path.is_dir():
+            inside = sorted(
+                p for p in path.iterdir() if p.suffix.lower() == ".srs"
+            )
+            if not inside:
+                raise WatexError(f"{path.name} has no .SRS file.")
+            groups.setdefault((path, ".srs"), []).extend(inside)
+        elif path.suffix.lower() in (".srs", ".dat"):
+            key = path.parent, path.suffix.lower()
+            groups.setdefault(key, []).append(path)
+        else:
+            single.append(path)
+    together = []
+    for (_, suffix), files in groups.items():
+        if suffix == ".dat" and len(files) == 1:
+            single += files
+        else:
+            together.append(files)
+    return single, together
+
+
+def open_together(paths: list[Path]) -> list[Item]:
+    """Read recordings, or Res2dinv files, as few lines."""
+    if paths[0].suffix.lower() == ".srs":
+        return [Line(_shared_name(paths), wx.read_srs(paths))]
+    surveys = {path: wx.read_ert(path) for path in paths}
+    found = _join(surveys)
+    if found is not None:
+        return [found]
+    # Several lines, whose files end with F1, F2 and so on.
+    lines: dict[str, dict[Path, ElectricalSurvey]] = {}
+    for path, survey in surveys.items():
+        name = re.sub(r"\d+$", "", path.stem)
+        lines.setdefault(name, {})[path] = survey
+    out = []
+    for files in lines.values():
+        found = _join(files) if len(files) > 1 else None
+        if found is not None:
+            out.append(found)
+        else:
+            out += [Line(path.stem, s) for path, s in files.items()]
+    return out
+
+
+def _join(surveys: dict[Path, ElectricalSurvey]) -> Line | None:
+    """Make a SIP line. None if these files are not the same line."""
+    known = [s.frequency for s in surveys.values()]
+    if None in known or len(set(known)) < len(known):
+        return None
+    try:
+        found = SpectralSurvey(
+            {s.frequency: s for s in surveys.values()}
+        )
+    except WatexError:
+        return None
+    return Line(_shared_name(list(surveys)), found)
+
+
+def _shared_name(paths: list[Path]) -> str:
+    """Return the start that the names share, or the folder."""
+    name = os.path.commonprefix([p.stem for p in paths])
+    if paths[0].suffix.lower() == ".srs" and len(paths) > 1:
+        name = paths[0].parent.name
+    return re.sub(r"[\W_]+F?$", "", name) or paths[0].parent.name
+
+
+def read_ground(
+    path: str | Path,
+    *,
+    columns: tuple[str, str] | None = None,
+    sheet: str | None = None,
+) -> pd.DataFrame:
+    """Read ``x`` and ``elevation``, in order and without repeats.
+
+    ``columns`` has the names of both columns. Without them, watex
+    looks for the usual names.
+    """
+    table, _ = read_table(path, sheet=sheet)
+    if columns is None:
+        found, _ = find_columns(table, ["x", "elevation"], [])
+        columns = found["x"], found["elevation"]
+    return clean_ground(
+        pd.DataFrame(
+            {
+                name: pd.to_numeric(
+                    table[column], errors="coerce"
+                ).to_numpy()
+                for name, column in zip(
+                    ("x", "elevation"), columns, strict=True
+                )
+            }
+        )
+    )
+
+
+def clean_ground(table: pd.DataFrame) -> pd.DataFrame:
+    """Order the points, and take the mean of the repeated ones."""
+    table = table.dropna()
+    if table["x"].nunique() < 2:
+        raise WatexError(
+            "A topography needs at least two points, each with a "
+            "distance and an elevation."
+        )
+    return table.groupby("x", as_index=False)["elevation"].mean()
 
 
 def _read_soundings(
@@ -119,13 +252,69 @@ def _simulated() -> list[Item]:
     rho[clay], charge[clay] = 40, 70
     ground = wx.Ground2D(mesh, rho, chargeability=charge)
     survey = ground.simulate(plan, noise=0.02, random_state=0)
-    return [Line("Simulated fracture and clay", survey, method="IP")]
+    return [Line("Simulated fracture and clay", survey)]
+
+
+def _recorded() -> list[Item]:
+    """Return a polarized zone under a hill, measured with SSIP.
+
+    The cables add a phase that grows with the frequency and with
+    their length, as in the field.
+    """
+    random = np.random.default_rng(0)
+    plan = wx.make_survey("pole_dipole", n_electrodes=24, spacing=20)
+    x = np.arange(0, 461, 20.0)
+    hill = pd.DataFrame(
+        {
+            "x": x,
+            "elevation": 100 + 35 * np.exp(-(((x - 230) / 90) ** 2)),
+        }
+    )
+    plan = plan.with_topography(hill)
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho, m = mesh.fill(300), mesh.fill(0.03)
+    zone = mesh.box(x=(200, 270), depth=(15, 60))
+    rho[zone], m[zone] = 120, 0.25
+    ground = wx.SpectralGround2D(mesh, rho, m, 1.0, 0.2)
+    # Between these ones, the spectrum is a smooth curve.
+    base = np.array([0.0625, 0.25, 0.5, 1.0])
+    line = ground.simulate(plan, base, noise=0, phase_noise=0)
+    frequency = 0.0625 * np.arange(1, 17)
+    ratio = np.log(line.resistance) + 0.001j * line.phase
+    curve = np.polynomial.polynomial.polyfit(np.log(base), ratio.T, 3)
+    ratio = np.exp(
+        np.polynomial.polynomial.polyval(np.log(frequency), curve)
+    )
+    place = plan.to_frame()
+    far = place[["m", "n"]].mean(axis=1) - place["a"]
+    cables = -4e-7 * far.to_numpy()[:, None] ** 2 * frequency
+    true = ratio + 1j * np.abs(ratio) * cables
+    shots = []
+    for a, rows in place.groupby("a").indices.items():
+        current = np.full((10, len(frequency)), 2 + 0j)
+        voltage = true[rows][:, None] * current
+        noise = random.normal(0, 0.002, (2, *voltage.shape))
+        shots.append(
+            Shot(
+                name=f"at {a:g} m",
+                a=float(a),
+                b=np.inf,
+                m=place["m"].to_numpy()[rows],
+                n=place["n"].to_numpy()[rows],
+                frequency=frequency,
+                current=current,
+                voltage=voltage * (1 + noise[0] + 1j * noise[1]),
+            )
+        )
+    survey = SpreadSpectrumSurvey(shots, hill)
+    return [Line("Simulated SSIP line on a hill", survey)]
 
 
 EXAMPLES: dict[str, Callable[[], list[Item]]] = {
     "Four soundings of Boundiali": _boundiali,
     "Three profiles of Gbalo": _gbalo,
     "Simulated ERT and IP line": _simulated,
+    "Simulated SSIP line on a hill": _recorded,
 }
 
 

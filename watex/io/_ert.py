@@ -84,14 +84,16 @@ def read_ert(
     >>> wx.read_ert(field, columns={"R": "resistance"})
     ElectricalSurvey(2 measurements, 5 electrodes from 0 to 20 m)
     """
-    ground, frequency, log = None, None, []
+    ground, slope, frequency, log = None, False, None, []
     kind = (
         Path(data).suffix.lower()
         if isinstance(data, (str, Path))
         else ""
     )
     if kind == ".dat":
-        table, ground, frequency = _read_res2dinv(Path(data), log)
+        table, ground, slope, frequency = _read_res2dinv(
+            Path(data), log
+        )
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
@@ -108,9 +110,19 @@ def read_ert(
                 "with columns={'your column': 'resistance'}."
             )
     if topography is not None:
-        ground = read_ground(topography)
+        ground, slope = read_ground(topography), False
     table = _same_sign(table, log)
-    survey = ElectricalSurvey(table, ground)
+    if slope:
+        # Without the hill, the file has the distances of the tape.
+        survey = ElectricalSurvey(table).with_topography(
+            ground, along_ground=True
+        )
+        log.append(
+            "The distances of this file follow the slope. They were "
+            "changed into horizontal ones."
+        )
+    else:
+        survey = ElectricalSurvey(table, ground)
     survey.log[:0] = log
     survey.frequency = frequency
     return survey
@@ -189,7 +201,7 @@ def _read_wda(path: Path) -> pd.DataFrame:
 
 def _read_res2dinv(
     path: Path, log: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame | None, float | None]:
+) -> tuple[pd.DataFrame, pd.DataFrame | None, bool, float | None]:
     """Read the format of Res2dinv, with IP, errors and topography."""
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = [line.strip() for line in text.splitlines()]
@@ -206,7 +218,7 @@ def _read_res2dinv(
 
 def _parse(
     lines: list[str], log: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame | None, float | None]:
+) -> tuple[pd.DataFrame, pd.DataFrame | None, bool, float | None]:
     # Title, spacing, then the number of the array.
     kind = int(_numbers(lines[2])[0])
     at = 3
@@ -265,7 +277,7 @@ def _parse(
     spectral = "phase" in table and len(window) > 1 and window[1] > 0
     return (
         table,
-        _ground(lines[at:], place),
+        *_ground(lines[at:]),
         window[1] if spectral else None,
     )
 
@@ -341,28 +353,25 @@ def _add_polarization(
     )
 
 
-def _ground(lines: list[str], place: NDArray) -> pd.DataFrame | None:
-    """Read the topography after the measurements, if there is one."""
+def _ground(lines: list[str]) -> tuple[pd.DataFrame | None, bool]:
+    """Read the topography after the measurements, if there is one.
+
+    Tell also if its distances are measured along the slope.
+    """
     start = 0
     if lines and lines[0].lower().startswith("topography"):
         start = 1
     if len(lines) < start + 2:
-        return None
+        return None, False
     flag, count = (_numbers(line) for line in lines[start : start + 2])
     if not flag or int(flag[0]) not in (1, 2) or not count:
-        return None
+        return None, False
     n = int(count[0])
     points = [
         _numbers(line)[:2] for line in lines[start + 2 : start + 2 + n]
     ]
     ground = pd.DataFrame(points, columns=["x", "elevation"])
-    if int(flag[0]) == 1:
-        return ground
-    # With 2, distances are measured along the slope.
-    raise SurveyError(
-        "The topography of this file uses distances along the slope. "
-        "Give it as `topography`, with horizontal distances."
-    )
+    return ground, int(flag[0]) == 2
 
 
 def _numbers(line: str) -> list[float]:

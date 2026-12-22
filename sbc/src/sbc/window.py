@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -37,22 +38,23 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-import watex as wx
 from watex.exceptions import WatexError
 from watex.io._table import read_table
 
-from . import __version__, calculations, reading
+from . import calculations, reading
 from .canvas import FigureView
 from .contents import (
-    HELP,
     LAYER_TITLES,
     layer_table,
     measurements,
     reading_notes,
     result_table,
 )
+from .dialogs import FigureWindow, HelpWindow, tell_problem
+from .help import PAGES
 from .icons import icon
 from .panels import (
+    HelpButton,
     ImportDialog,
     LinePanel,
     ProfilePanel,
@@ -70,7 +72,9 @@ from .project import (
     ProjectError,
     Sounding,
 )
+from .safety import LOG, Backup, catch_errors, home, start_log
 from .tables import DataTable
+from .topography import TopographyDialog, ask_sheet
 from .views import (
     LineView,
     ProfileView,
@@ -83,7 +87,7 @@ _GROUPS = {
     "sounding": "Soundings",
     "section": "Sections between soundings",
     "profile": "Profiles",
-    "line": "ERT and IP lines",
+    "line": "ERT, IP, SIP and SSIP lines",
 }
 _ICONS = {
     "sounding": "sounding",
@@ -91,8 +95,18 @@ _ICONS = {
     "profile": "profile",
     "line": "line",
 }
-_LAYOUT = 1
+# Settings that change the figure, and not the calculation.
+_DRAWN = ("array", "views", "stations", "members", "frequency")
+_LAYOUT = 2
 _FOUND = Qt.ItemDataRole.UserRole
+
+
+def _quality(result: Any) -> str:
+    """Return how well a section explains the data."""
+    out = f"RMS {result.misfit_:.2f}%"
+    if hasattr(result, "phase_misfit_"):
+        out += f", phase {result.phase_misfit_:.2g} mrad"
+    return out
 
 
 @contextlib.contextmanager
@@ -118,6 +132,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.project = Project()
         self.worker: Worker | None = None
+        self.help: HelpWindow | None = None
+        self.backup: Backup | None = None
         self.settings = QSettings("earthai-tech", "SBC")
         self.remember = remember
         self.setWindowIcon(icon("app"))
@@ -189,7 +205,11 @@ class MainWindow(QMainWindow):
         self.model_page = QWidget()
         box = QVBoxLayout(self.model_page)
         box.setContentsMargins(4, 4, 4, 4)
-        box.addWidget(QLabel("Layers (ohm.m, m). Click to change"))
+        head = QHBoxLayout()
+        head.addWidget(QLabel("Layers (ohm.m, m). Click to change"))
+        head.addStretch()
+        head.addWidget(HelpButton("layers"))
+        box.addLayout(head)
         box.addWidget(self.model_view)
         self.right = QSplitter(Qt.Orientation.Vertical)
         self.right.setChildrenCollapsible(False)
@@ -281,7 +301,8 @@ class MainWindow(QMainWindow):
             self.open_data,
             key=key.Open,
             picture="open",
-            tip="Open field data: soundings, profiles, ERT and IP",
+            tip="Open field data: soundings, profiles, ERT, IP, SIP "
+            "and SSIP",
         )
         self.do_open = make("Open &project...", self.open_project)
         self.do_save = make(
@@ -344,6 +365,20 @@ class MainWindow(QMainWindow):
             picture="section",
             tip="See several soundings side by side",
         )
+        self.do_ground = make(
+            "&Topography...",
+            self.edit_ground,
+            picture="ground",
+            tip="Read or write the elevations of the line",
+        )
+        self.do_help = make(
+            "&Help",
+            self.show_help,
+            key="F1",
+            picture="help",
+            tip="Explain what is open: the data, the settings and "
+            "the methods",
+        )
         self.do_log = make("&Logarithmic AB/2 and depth", self._log)
         self.do_log.setCheckable(True)
         self.do_next = make(
@@ -370,11 +405,14 @@ class MainWindow(QMainWindow):
         for kind, text in (
             ("sounding", "Sounding..."),
             ("profile", "Profile..."),
-            ("line", "ERT or IP line..."),
+            ("line", "ERT, IP or SIP line..."),
         ):
             as_kind.addAction(
                 self._action(text, lambda k=kind: self.open_data(k))
             )
+        as_kind.addAction(
+            self._action("SSIP recordings (.SRS)...", self.open_srs)
+        )
         file.addAction(self.do_sounding)
         self.examples = file.addMenu("E&xamples")
         for name in reading.EXAMPLES:
@@ -414,6 +452,9 @@ class MainWindow(QMainWindow):
             ]
         )
 
+        line = bar.addMenu("&Line")
+        line.addAction(self.do_ground)
+
         section = bar.addMenu("&Section")
         section.addAction(self.do_section)
 
@@ -438,10 +479,14 @@ class MainWindow(QMainWindow):
         window.addActions([self.do_previous, self.do_next])
 
         help_menu = bar.addMenu("&Help")
-        help_menu.addAction(
-            self._action("&How to use SBC", self.show_help, key="F1")
-        )
-        help_menu.addAction(self._action("&About SBC", self.about))
+        help_menu.addAction(self.do_help)
+        help_menu.addSeparator()
+        for name, title in PAGES.items():
+            if name == "about":
+                help_menu.addSeparator()
+            help_menu.addAction(
+                self._action(title, lambda n=name: self.show_help(n))
+            )
 
         tools = self.addToolBar("Tools")
         tools.setObjectName("Tools")
@@ -462,6 +507,9 @@ class MainWindow(QMainWindow):
             (self.do_equivalent, "Equivalent"),
             None,
             (self.do_section, "Section"),
+            (self.do_ground, "Topography"),
+            None,
+            (self.do_help, "Help"),
         ):
             if entry is None:
                 tools.addSeparator()
@@ -568,7 +616,10 @@ class MainWindow(QMainWindow):
         if isinstance(item, Profile):
             return ProfileView(item)
         if isinstance(item, Line):
-            return LineView(item)
+            view = LineView(item)
+            view.asked_spectrum.connect(self.show_spectrum)
+            view.asked_signal.connect(self.show_signal)
+            return view
         return SectionView(item, self.project)
 
     def _activated(self, window: QMdiSubWindow | None) -> None:
@@ -586,6 +637,8 @@ class MainWindow(QMainWindow):
             panel = ProfilePanel(item)
         elif isinstance(item, Line):
             panel = LinePanel(item)
+            panel.asked_ground.connect(self.edit_ground)
+            panel.asked_b.connect(lambda b: self._move_line(b=b))
         elif isinstance(item, CrossSection):
             panel = SectionPanel(item, self.project)
         else:
@@ -641,7 +694,7 @@ class MainWindow(QMainWindow):
         elif isinstance(item, Line):
             points = f"{int(item.use.sum())} measurements"
             if item.result is not None:
-                rms = f"RMS {item.result.misfit_:.2f}%"
+                rms = _quality(item.result)
         for label, text in (
             (self.points, points),
             (self.layers, layers),
@@ -669,6 +722,7 @@ class MainWindow(QMainWindow):
                 self.do_section,
                 len(self.project.of_kind("sounding")) > 1,
             ),
+            (self.do_ground, isinstance(item, Line)),
             (self.do_rename, item is not None),
             (self.do_remove, item is not None),
             (self.do_open, True),
@@ -767,14 +821,65 @@ class MainWindow(QMainWindow):
     def _setting_changed(self, name: str) -> None:
         item, view = self.item, self.view
         if isinstance(item, Line) and name == "method":
+            self._panel.show_method()
             self._panel.show_views()
-        if name in ("array", "views", "stations", "members"):
+        if name in _DRAWN:
             view.refresh()
         if name == "array":
             self._fill_tables()
-        if name == "position":
+        if name in ("position", "elevation"):
             self._refresh_sections()
         self._changed()
+
+    def _move_line(self, **values: Any) -> None:
+        """Change the ground or the far electrode of the open line."""
+        item = self.item
+        try:
+            with _patience():
+                item.change(**values)
+        except WatexError as error:
+            self.complain(f"Nothing was changed. {error}")
+        else:
+            self.view.refresh()
+            self._changed()
+        self._soon(lambda: self._show_item(self.item))
+
+    def edit_ground(self) -> None:
+        """Read or write the topography of the open line."""
+        dialog = TopographyDialog(self.item, self._folder(), self)
+        dialog.refused.connect(self.complain)
+        if dialog.exec():
+            self.set_ground(**dialog.values)
+
+    def set_ground(
+        self, ground: pd.DataFrame | None, along_ground: bool
+    ) -> None:
+        had_result = self.item.result is not None
+        self._move_line(ground=ground, along_ground=along_ground)
+        self.say(
+            f"{self.item.name}: the ground was changed."
+            + (" Press Invert again." if had_result else "")
+        )
+
+    def show_spectrum(self, x: float, depth: float) -> None:
+        """Show the phase of a block at each frequency."""
+        found = self.item.result
+        self._beside(
+            f"Spectrum - {self.item.name}",
+            lambda ax: found.plot_spectrum(x, depth, ax),
+        )
+
+    def show_signal(self, a: float, m: float) -> None:
+        """Show the phase of a measurement, and the coupling."""
+        found = self.item.result
+        self._beside(
+            f"Signal - {self.item.name}",
+            lambda ax: found.plot_signal(a, m, ax),
+        )
+
+    def _beside(self, title: str, draw: Callable[[Any], Any]) -> None:
+        self.beside = FigureWindow(title, draw, self)
+        self.beside.show()
 
     def _refresh_sections(self) -> None:
         for view in self.views():
@@ -1062,7 +1167,7 @@ class MainWindow(QMainWindow):
                 text = (
                     f"station {result.station_:g} m"
                     if isinstance(item, Profile)
-                    else f"RMS {result.misfit_:.2f}%"
+                    else _quality(result)
                 )
             self.say(f"{item.name}: {text}")
             for note in notes:
@@ -1082,7 +1187,13 @@ class MainWindow(QMainWindow):
             self.say("Stopped. Nothing was changed.")
         elif isinstance(error, WatexError):
             self.complain(str(error))
+        elif isinstance(error, MemoryError):
+            self.complain(
+                "There is not enough memory for this line. Close "
+                "other programs, or leave out some measurements."
+            )
         else:
+            LOG.error("The calculation failed", exc_info=error)
             self.complain(
                 "The calculation failed: "
                 f"{type(error).__name__}: {error}"
@@ -1147,8 +1258,57 @@ class MainWindow(QMainWindow):
         )
         if paths:
             self._remember(paths[0])
-        for path in paths:
+            self.open_paths(paths, kind)
+
+    def open_srs(self) -> None:
+        paths, _ = QFileDialog.getOpenFileNames(
+            self,
+            "All the recordings of one line",
+            self._folder(),
+            "Recordings (*.srs *.SRS)",
+        )
+        if paths:
+            self._remember(paths[0])
+            self.open_paths(paths)
+
+    def open_paths(
+        self, paths: list[str], kind: str | None = None
+    ) -> None:
+        """Open files. Those of the same line are opened together."""
+        try:
+            single, groups = reading.sort_files(
+                [Path(p) for p in paths]
+            )
+        except (WatexError, OSError) as error:
+            self.complain(str(error))
+            return
+        if kind not in (None, "line"):
+            # The person said what they are.
+            single, groups = [Path(p) for p in paths], []
+        for path in single:
             self.open_path(path, kind)
+        for files in groups:
+            name = files[0].name
+            if len(files) > 1:
+                name += f" and {len(files) - 1} more"
+            self._open(
+                name,
+                lambda files=files: reading.open_together(files),
+                lambda error, files=files: self._one_by_one(
+                    files, error
+                ),
+            )
+
+    def _one_by_one(
+        self, files: list[Path], error: Exception
+    ) -> list[Item]:
+        """Open the good files of a group, and name the bad ones."""
+        if files[0].suffix.lower() == ".srs":
+            self.complain(str(error))
+            return []
+        for path in files:
+            self.open_path(path)
+        return []
 
     def open_path(self, path: str, kind: str | None = None) -> None:
         """Open one file of data, or a project."""
@@ -1156,32 +1316,44 @@ class MainWindow(QMainWindow):
         if path.suffix.lower() == SUFFIX:
             self.load(path)
             return
-        sheet = None
         try:
-            if path.suffix.lower() in (".xlsx", ".xlsm", ".xls"):
-                with pd.ExcelFile(path) as book:
-                    names = book.sheet_names
-                if len(names) > 1:
-                    sheet, good = QInputDialog.getItem(
-                        self,
-                        path.name,
-                        "Sheet to open",
-                        names,
-                        editable=False,
-                    )
-                    if not good:
-                        return
-            with _patience():
-                items = reading.open_file(path, kind, sheet=sheet)
-        except WatexError as error:
-            items = self._ask_columns(path, kind, sheet, error)
-        except (OSError, ValueError, ImportError) as error:
+            sheet, good = ask_sheet(path, self)
+        except Exception as error:
             self.complain(f"{path.name} can not be read: {error}")
+            return
+        if good:
+            self._open(
+                path.name,
+                lambda: reading.open_file(path, kind, sheet=sheet),
+                lambda error: self._ask_columns(
+                    path, kind, sheet, error
+                ),
+            )
+
+    def _open(
+        self,
+        name: str,
+        read: Callable[[], list[Item]],
+        ask: Callable[[Exception], list[Item]] | None = None,
+    ) -> None:
+        """Read items and show them, or say what is wrong."""
+        try:
+            with _patience():
+                items = read()
+        except WatexError as error:
+            if ask is None:
+                self.complain(str(error))
+                return
+            items = ask(error)
+        except Exception as error:
+            # A file can be wrong in ways that nobody thought of.
+            LOG.exception("Reading %s failed", name)
+            self.complain(f"{name} can not be read: {error}")
             return
         if items:
             with _patience():
                 self.add(items)
-            self.say(f"Opened {path.name}")
+            self.say(f"Opened {name}")
             for note in reading_notes(items):
                 self.say(f"  {note}")
 
@@ -1209,7 +1381,7 @@ class MainWindow(QMainWindow):
                     columns=dialog.columns(),
                     sheet=sheet,
                 )
-            except WatexError as wrong:
+            except Exception as wrong:
                 self.complain(str(wrong))
         return []
 
@@ -1234,11 +1406,6 @@ class MainWindow(QMainWindow):
             return
         self._set_project(project)
         self.say(f"Opened {Path(path).name}")
-        if project.of_kind("line"):
-            self.say(
-                "  The ERT and IP sections are not in the file. "
-                "Press Invert to calculate them again."
-            )
 
     def save(self) -> bool:
         if self.project.path is None:
@@ -1262,9 +1429,12 @@ class MainWindow(QMainWindow):
     def _save_to(self, path: str | Path) -> bool:
         try:
             self.project.save(path)
-        except OSError as error:
+        except Exception as error:
+            LOG.exception("Saving failed")
             self.complain(f"The project was not saved: {error}")
             return False
+        if self.backup is not None:
+            self.backup.forget()
         self.say(f"Saved {Path(path).name}")
         self._update_state()
         return True
@@ -1282,7 +1452,7 @@ class MainWindow(QMainWindow):
         self._remember(path)
         try:
             self.view.figure.savefig(path, dpi=300)
-        except (OSError, ValueError) as error:
+        except Exception as error:
             self.complain(f"The figure was not saved: {error}")
             return
         self.say(f"Saved {Path(path).name}")
@@ -1307,36 +1477,81 @@ class MainWindow(QMainWindow):
                 table.to_excel(path, index=False)
             else:
                 table.to_csv(path, index=False)
-        except OSError as error:
+        except Exception as error:
             self.complain(f"The table was not saved: {error}")
             return
         self.say(f"Saved {Path(path).name}")
 
     # Help and events
 
-    def show_help(self) -> None:
-        QMessageBox.information(self, "How to use SBC", HELP)
+    def show_help(self, name: str | None = None) -> None:
+        """Open a page, or the one of what is open."""
+        if self.help is None:
+            self.help = HelpWindow(self)
+        item = self.item
+        if name is None:
+            name = item.kind if item is not None else "start"
+            name = "sounding" if name == "section" else name
+            if isinstance(item, Line) and item.method.endswith("SIP"):
+                name = "spectral"
+        self.help.open_page(name)
 
-    def about(self) -> None:
-        QMessageBox.about(
-            self,
-            "About SBC",
-            f"<h3>SBC {__version__}</h3>"
-            "<p>Resistivity soundings, profiles, ERT and IP, "
-            f"calculated by watex {wx.__version__}.</p>"
-            "<p>BSD 3-Clause license. "
-            "<a href='https://github.com/earthai-tech/watex'>"
-            "github.com/earthai-tech/watex</a></p>",
+    # Accidents
+
+    def protect(self, folder: Path | None = None) -> None:
+        """Keep a log and copies, and offer those of an accident."""
+        folder = folder or home()
+        log = start_log(folder)
+        catch_errors(
+            lambda text, details: tell_problem(
+                self, text, details, str(log or "no file")
+            )
         )
+        try:
+            self.backup = Backup(
+                folder / "copies", lambda: self.project, self
+            )
+        except OSError:
+            self.say("SBC can not keep copies on this disk.")
+            return
+        self.recover()
+
+    def recover(self) -> None:
+        """Offer the work of a program that did not close well."""
+        for path in self.backup.lost():
+            when = datetime.fromtimestamp(path.stat().st_mtime)
+            if not self.confirm(
+                "SBC did not close well. Open the copy of your work "
+                f"of {when:%Y-%m-%d, %H:%M}? If you answer No, it is "
+                "deleted."
+            ):
+                path.unlink()
+                continue
+            try:
+                project = Project.load(path)
+            except (ProjectError, OSError) as error:
+                self.complain(str(error))
+                path.replace(path.with_suffix(".damaged"))
+                continue
+            # It is not saved anywhere that the person knows.
+            project.path, project.changed = None, True
+            self._set_project(project)
+            self.say("Your work is back. Save it now.")
+            self.backup.save()
+            if self.backup.path.exists():
+                path.unlink()
+            # The older copies are offered at the next start.
+            return
 
     def dragEnterEvent(self, event) -> None:  # noqa: N802
         if event.mimeData().hasUrls() and self.worker is None:
             event.acceptProposedAction()
 
     def dropEvent(self, event) -> None:  # noqa: N802
-        for url in event.mimeData().urls():
-            if url.isLocalFile():
-                self.open_path(url.toLocalFile())
+        urls = event.mimeData().urls()
+        self.open_paths(
+            [url.toLocalFile() for url in urls if url.isLocalFile()]
+        )
 
     def closeEvent(self, event) -> None:  # noqa: N802
         if self.worker is not None:
@@ -1352,4 +1567,6 @@ class MainWindow(QMainWindow):
             return
         if self.remember:
             self.settings.setValue("layout", self.saveState(_LAYOUT))
+        if self.backup is not None:
+            self.backup.close()
         event.accept()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -21,6 +22,12 @@ QPushButton#run {
 QPushButton#run:hover { background: #1b69c2; }
 QPushButton#run:disabled { background: #a9b4c0; }
 QTreeWidget::item:selected { background: #d6e6fb; color: black; }
+QToolButton#help {
+    border: 1px solid #a9b4c0; border-radius: 8px; color: #257de0;
+    font-weight: bold; min-width: 14px; max-width: 14px;
+    min-height: 14px; max-height: 14px;
+}
+QToolButton#help:hover { background: #d6e6fb; }
 QToolBar { spacing: 2px; padding: 3px; }
 """
 
@@ -66,13 +73,25 @@ def self_test(folder: Path) -> None:
     window = MainWindow(remember=False)
     window.complain = _raise
     window.show()
+    logging.getLogger("sbc").addHandler(_Strict())
     for i, name in enumerate(reading.EXAMPLES, 1):
         window.example(name)
         window.invert()
         wait(window)
         window.grab().save(str(folder / f"{i}.png"))
+    window.show_help("about")
+    settle()
+    window.help.grab().save(str(folder / "about.png"))
     window.project.changed = False
     window.close()
+
+
+class _Strict(logging.Handler):
+    """Make an error that SBC only writes stop the test."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.levelno >= logging.ERROR:
+            raise RuntimeError(record.getMessage())
 
 
 def _raise(text: str) -> None:
@@ -105,8 +124,9 @@ def main(arguments: list[str] | None = None) -> int:
         return 0
     window = MainWindow()
     window.show()
-    for path in options.files:
-        window.open_path(path)
+    window.protect()
+    if options.files:
+        window.open_paths(options.files)
     return app.exec()
 
 

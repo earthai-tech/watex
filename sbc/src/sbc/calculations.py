@@ -162,16 +162,15 @@ def read_places(text: str) -> dict[float, str] | None:
 
 def invert_line(line: Line) -> wx.ERT:
     """Find the section under a line of electrodes."""
-    method = {"ERT": wx.ERT, "IP": wx.IP}[line.method]
-    result = method(
-        style=line.style,
-        robust=line.robust,
-        error=line.error,
-        flatness=line.flatness,
-        depth=line.depth,
-        max_iter=line.max_iter,
-    ).fit(line.used())
-    return result
+    names = ["style", "robust", "error", "flatness", "depth"]
+    names.append("max_iter")
+    if line.method in ("SIP", "SSIP"):
+        names.append("phase_error")
+    if line.method == "SSIP":
+        names += ["n_bands", "remove_coupling"]
+    method = getattr(wx, line.method)
+    options = {name: getattr(line, name) for name in names}
+    return method(**options).fit(line.used())
 
 
 def _measured(sounding: Sounding) -> pd.DataFrame:

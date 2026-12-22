@@ -39,6 +39,11 @@ _SHAPES = {
     f'<path d="M6 8l4 1 3 7 3-6 4-1" stroke="{BLUE}"/>',
     "line": f'<path d="M3 6h18l-5 13H8z" stroke="{BLUE}"/>'
     f'<path d="M7 3v3M12 3v3M17 3v3" stroke="{INK}"/>',
+    "ground": f'<path d="M3 16l5-6 4 3 5-7 4 5" stroke="{ORANGE}"/>'
+    f'<path d="M3 20h18" stroke="{INK}"/>',
+    "help": f'<path d="M12 3a9 9 0 100 18 9 9 0 000-18z" '
+    f'stroke="{BLUE}"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.8-2.5 '
+    f'1.8-2.5 4M12 16.8v.2" stroke="{BLUE}"/>',
     "app": '<path d="M2 2h20v20H2z" fill="#16324f" stroke="none"/>'
     '<path d="M5 6c4 12 8 12 14 0" stroke="#7fd0ff"/>'
     '<path d="M5 18h14" stroke="#f47230"/>',

@@ -174,6 +174,22 @@ class SpectralSurvey:
         new.log = list(self.log)
         return new
 
+    def with_topography(
+        self, topography: pd.DataFrame, *, along_ground: bool = False
+    ) -> SpectralSurvey:
+        """Return the same measurements on another ground.
+
+        See :meth:`ElectricalSurvey.with_topography`.
+        """
+        new = object.__new__(SpectralSurvey)
+        new.frequency = self.frequency
+        new.surveys = [
+            s.with_topography(topography, along_ground=along_ground)
+            for s in self.surveys
+        ]
+        new.log = list(self.log)
+        return new
+
     def independent(self) -> SpectralSurvey:
         """Return a survey without measurements that repeat others.
 

@@ -11,9 +11,12 @@ SBC is a desktop application for resistivity surveys. It opens your field files,
 | Soundings (VES) | Layers with their 95% intervals. Drag them with the mouse, split or delete them, and see the equivalent models |
 | Several soundings | The measured section and the section of the layers, along the line |
 | Profiles (ERP) | The station to drill, with the places to avoid |
-| Lines of electrodes (ERT, IP) | Measured, calculated and true sections, with topography |
+| Lines of electrodes (ERT, IP) | Measured, calculated and true sections |
+| Several frequencies (SIP) and spread-spectrum recordings (SSIP) | Sections of the resistivity and of the phase, without the coupling between the cables, and the spectrum of each block |
 
-![Resistivity and polarization of a line in SBC](images/line.png)
+Every line can have a topography. The section and the calculation follow the ground.
+
+![An SSIP line on a hill in SBC](images/ssip.png)
 
 ## Start it
 
@@ -28,18 +31,28 @@ On Windows without Python, each run of the [SBC workflow](https://github.com/ear
 
 ## Use it
 
-1. **Open the data** with `File > Open data`, or drop the files on the window. `File > Examples` has data to try. SBC finds out what a file holds, and asks for the columns when it can not.
+1. **Open the data** with `File > Open data`, or drop the files on the window. `File > Examples` has data to try. SBC finds out what a file holds, and asks for the columns when it can not. Select the `.SRS` files of a line together, or drop their folder.
 2. **Check the measurements** in the table. Untick `Use` to leave one out.
 3. **Press Invert** (F5). `Stop` ends a long calculation at its next step.
-4. **Change the layers** of a sounding: drag them on the graph, click with the right button, or write in the table. `Undo` goes back.
-5. **Save** the project (`.sbc`), the figure, or the results as a table.
+4. **Give the topography** of a line with the button `Topography`: open a table, paste it from Excel, or write it. The distances can be horizontal, or measured on the slope.
+5. **Change the layers** of a sounding: drag them on the graph, click with the right button, or write in the table. `Undo` goes back.
+6. **Save** the project (`.sbc`), the figure, or the results as a table.
+
+A `?` beside each setting explains it. The button `Help` (F1) opens the page of the method that you are using, the references of the methods, and the versions of the software.
 
 | Files | Formats |
 | --- | --- |
 | Soundings and profiles | CSV, text, Excel |
 | ERT and IP lines | Res2dinv `.dat`, `.WDA`, or a table of electrodes |
+| SIP lines | One Res2dinv `.dat` for each frequency, or a table with a column `frequency` |
+| SSIP lines | `.SRS` recordings |
+| Topography | CSV, text, Excel |
 
-A project keeps the data, the settings and the layers of the soundings. It does not keep the ERT and IP sections: press Invert to calculate them again.
+A project keeps the data, the settings, the layers and the sections. SBC never changes a field file.
+
+## If something goes wrong
+
+SBC keeps a copy of an unsaved project every two minutes. After an accident, it offers this copy at the next start. A problem that nobody expected shows a message and SBC stays open. The details are in `sbc.log`, whose place is in the message. Join it, with `Help > About SBC > Copy the versions`, to an [issue](https://github.com/earthai-tech/watex/issues).
 
 ## Layout
 
@@ -52,4 +65,4 @@ pip install -e . -e "./sbc[dev]"
 pytest sbc/tests -c sbc/pyproject.toml
 ```
 
-`project.py`, `calculations.py` and `reading.py` have no window, so they can be tested and used alone. To build the program for Windows: `pip install "./sbc[exe]"`, then `pyinstaller sbc/packaging/SBC.spec`.
+`project.py`, `storage.py`, `calculations.py`, `reading.py` and `help.py` have no window, so they can be tested and used alone. To build the program for Windows: `pip install "./sbc[exe]"`, then `pyinstaller sbc/packaging/SBC.spec`.
