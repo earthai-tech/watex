@@ -156,6 +156,16 @@ html[data-theme="dark"] {
   font-size: 1.1rem;
 }
 
+/* The methods of the user guide show their whole figure. */
+.wx-methods .sd-card .sd-card-img-top,
+.wx-methods .sd-col:first-child .sd-card-img-top,
+.wx-methods .sd-col:last-child .sd-card-img-top {
+  height: 165px;
+  padding: 0.5rem;
+  object-fit: contain;
+  object-position: center;
+}
+
 /* --- Text ------------------------------------------------------ */
 .bd-main .bd-content .bd-article-container {
   max-width: 56rem;

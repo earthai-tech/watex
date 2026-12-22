@@ -1,7 +1,7 @@
 .. _guide-self-potential:
 
-Follow the water with natural voltages
-======================================
+Self-potential (SP)
+===================
 
 The other electrical methods send a current and look at the rock. The
 self-potential (:term:`SP`) sends nothing. Water that moves through the ground

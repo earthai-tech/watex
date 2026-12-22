@@ -1,6 +1,6 @@
 .. _guide-survey-design:
 
-Test a survey before the field
+Survey planning and simulation
 ==============================
 
 A day in the field costs more than an hour of calculation. If you have an idea of

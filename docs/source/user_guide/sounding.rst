@@ -1,7 +1,7 @@
 .. _guide-sounding:
 
-Find the layers under a point
-=============================
+Vertical electrical sounding (VES)
+==================================
 
 A profile tells where to drill. A vertical electrical sounding (:term:`VES`)
 tells what the drill will cross. The center does not move, and the current
@@ -114,6 +114,217 @@ the distances that they share, and keeps the factors in ``segments_``.
    above 10 percent, or if two crossed soundings disagree, measure a
    :ref:`section <guide-ert>`.
 
+How a curve is made
+-------------------
+
+A sounding cannot be read like a borehole. To see why, calculate the curve of a ground that you
+choose, with :class:`~watex.forward.LayeredEarth`, and change one thing at a time:
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> from watex.forward import LayeredEarth
+   >>> ab2 = np.array([2, 10, 50, 200])
+   >>> grounds = {
+   ...     "reference": ([150, 30, 1000], [2, 20]),
+   ...     "deeper rock": ([150, 30, 1000], [2, 40]),
+   ...     "drier middle": ([150, 60, 1000], [2, 20]),
+   ... }
+   >>> for name, (rho, thickness) in grounds.items():
+   ...     curve = LayeredEarth(rho, thickness).response(ab2)
+   ...     print(f"{name:13}", curve.round(0))
+   reference     [134.  37.  69. 233.]
+   deeper rock   [134.  37.  41. 131.]
+   drier middle  [139.  70. 129. 386.]
+
+.. figure:: /images/user_guide/sounding_effects.png
+   :alt: Curves of three grounds when the thickness or the resistivity changes.
+   :align: center
+   :width: 95%
+
+   Left: the rock goes down from 10 to 40 m, and the end of the curve moves to the right. Right: the middle
+   layer goes from 15 to 60 ohm.m, and the bottom of the curve moves up.
+
+At AB/2 = 2 m, the three grounds are almost the same. The rock is felt much farther than its own depth: at AB/2 = 50 m
+the current is still a mix of all the layers. This is why the depth of a layer is never AB/2, and never a fixed
+part of it. It must be calculated.
+
+WATex looks for the layers with the smallest
+
+.. math::
+   :label: eq-sounding-misfit
+
+   \chi^2 = \sum_i
+   \left( \frac{\ln \rho_{a,i} - \ln f_i(\rho, h)}{\varepsilon} \right)^2
+
+where :math:`\rho_{a,i}` is the measurement at the distance :math:`i`, :math:`f_i` the calculated curve, and :math:`\varepsilon`
+the option ``error``. The logarithm gives the same weight to 5 percent of 30 ohm.m and to 5 percent of 1000 ohm.m.
+``misfit_`` is the same difference in percent. :ref:`theory-layers` gives :math:`f`.
+
+Look at the residuals
+---------------------
+
+One number can hide a problem at one end of the curve. ``predicted_`` holds the calculated values, so the
+difference is one line:
+
+.. code-block:: pycon
+
+   >>> ves = wx.VerticalSounding(n_layers=3).fit(data)
+   >>> two = wx.VerticalSounding(n_layers=2).fit(data)
+   >>> measured = ves.data_["resistivity"].to_numpy()
+   >>> for name, model in {"3 layers": ves, "2 layers": two}.items():
+   ...     away = 100 * (measured / model.predicted_ - 1)
+   ...     print(f"{name}: from {away.min():.0f} to {away.max():.0f} %")
+   3 layers: from -4 to 5 %
+   2 layers: from -31 to 83 %
+
+.. figure:: /images/user_guide/sounding_residuals.png
+   :alt: The residuals of two and three layers against AB/2.
+   :align: center
+   :width: 85%
+
+   The difference between the measurements and the model. With three layers, the points are on both sides of zero.
+   With two, they follow a wave.
+
+Residuals that jump from one side to the other are noise. A wave, as with two layers, says that the model lacks something: add a
+layer. One point alone, far from the others, is a bad measurement. Remove its row and fit again.
+
+Four soundings along one valley
+-------------------------------
+
+One sounding is a point. Several of them show if a layer continues. The four soundings of Boundiali give:
+
+.. code-block:: pycon
+
+   >>> soundings = {}
+   >>> for name in ("SE1", "SE2", "SE3", "SE4"):
+   ...     one = wx.datasets.load_boundiali(sounding=name)
+   ...     soundings[name] = wx.VerticalSounding(n_layers=3).fit(one)
+   >>> for name, one in soundings.items():
+   ...     low, high = one.layers_.loc[2, ["thickness_low", "thickness_high"]]
+   ...     rho, ratio = one.resistivity_[1], one.ohmic_ratio_
+   ...     print(
+   ...         f"{name}: {rho:.0f} ohm.m, {low:.0f} to {high:.0f} m thick, "
+   ...         f"ohmic ratio {ratio:.2f}"
+   ...     )
+   SE1: 34 ohm.m, 37 to 55 m thick, ohmic ratio 0.16
+   SE2: 34 ohm.m, 31 to 42 m thick, ohmic ratio 0.08
+   SE3: 38 ohm.m, 35 to 50 m thick, ohmic ratio 0.12
+   SE4: 35 ohm.m, 25 to 35 m thick, ohmic ratio 0.09
+
+.. figure:: /images/user_guide/sounding_boundiali_all.png
+   :alt: Four soundings with their models, and the four columns of layers.
+   :align: center
+   :width: 95%
+
+   Top: the four curves and their models. Bottom: the layers side by side. The thin black lines are the 95 percent
+   intervals of the depth of the rock.
+
+The middle layer is the same everywhere: 34 to 38 ohm.m. Its thickness changes more, and the intervals say
+how much of the change is real. SE1 is thicker than SE4, because their intervals do not touch. SE1, SE2 and SE3 share
+the values from 37 to 42 m, so the data cannot rank them. ``layers_`` holds all the intervals.
+
+The ohmic area, step by step
+----------------------------
+
+The straight line of an insulating basement has a slope of 45 degrees on two logarithmic axes. On the linear axis of the
+default figure it is a curve. Draw both with ``xscale``:
+
+.. code-block:: pycon
+
+   >>> ax = ves.plot(xscale="log")
+
+.. figure:: /images/user_guide/sounding_ohmic_area.png
+   :alt: The ohmic area of SE4 on a linear and on a logarithmic axis.
+   :align: center
+   :width: 95%
+
+   The same sounding on a linear axis (left) and on a logarithmic one (right). The ohmic area lies between
+   the dashed line of the insulating basement and the curve.
+
+The area starts at ``search_depth``. This choice matters more than any other:
+
+.. code-block:: pycon
+
+   >>> for start in (30, 45, 60):
+   ...     model = wx.VerticalSounding(search_depth=start)
+   ...     ratios = []
+   ...     for name in soundings:
+   ...         one = wx.datasets.load_boundiali(sounding=name)
+   ...         ratios.append(float(model.fit(one).ohmic_ratio_))
+   ...     print(start, "m:", np.round(ratios, 2))
+   30 m: [0.36 0.24 0.33 0.22]
+   45 m: [0.16 0.08 0.12 0.09]
+   60 m: [0.04 0.02 0.02 0.02]
+
+SE1 has the largest ratio for each start, so the order of the best sounding is safe. The values are not: they fall
+quickly when the line starts deeper. Compare only ratios that were made with the same ``search_depth``, and write it
+in the report.
+
+A Wenner sounding
+-----------------
+
+In a Wenner array, the four electrodes are at equal distances and all of them move. Say so with ``array``, and give AB/2 as
+usual. Here the measurements are simulated, with an error of 3 percent:
+
+.. code-block:: pycon
+
+   >>> import pandas as pd
+   >>> ab2 = np.geomspace(1.5, 150, 16)
+   >>> true = LayeredEarth([80, 300, 40], [3, 12])
+   >>> noise = np.random.default_rng(1).normal(0, 0.03, ab2.size)
+   >>> rho = true.response(ab2, ab2 / 3) * np.exp(noise)
+   >>> field = pd.DataFrame({"ab2": ab2, "resistivity": rho})
+   >>> wenner = wx.VerticalSounding(array="wenner", error=0.03).fit(field)
+   >>> wenner.resistivity_.round(0), wenner.thickness_.round(1)
+   (array([ 81., 340.,  41.]), array([ 3.2, 10.3]))
+
+Compare with the true ground: 80, 300 and 40 ohm.m, with 3 and 12 m. The first and the last layers are well found. The
+middle one has 340 ohm.m and 10.3 m, two errors that cancel: its product :math:`\rho h` is right within 3 percent. The reason is in
+:ref:`guide-sounding-layers`.
+
+All the options
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 20 58
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``n_layers``
+     - 3
+     - The residuals make a wave, or an interval is very wide
+   * - ``array``
+     - ``"schlumberger"``
+     - ``"wenner"`` when MN is one third of AB
+   * - ``error``
+     - 0.05
+     - 0.03 on a quiet place, 0.1 near cables or a village
+   * - ``initial_model``
+     - none
+     - A borehole gives resistivities and thicknesses
+   * - ``search_depth``
+     - 45 m
+     - The fractured rock starts at another depth in your region
+   * - ``area_method``
+     - ``"basement"``
+     - ``"watex1"`` to continue a study made with 0.3
+   * - ``max_iter``
+     - 100
+     - WATex says that the solver did not finish
+
+A script for your own soundings
+-------------------------------
+
+This script reads all the soundings of a file, tries two to four layers, keeps the smallest number that explains the
+data, and writes a table and the figures: ``python study_ves.py my_soundings.csv``. Without a file, it uses Boundiali.
+
+.. code-dropdown:: /../scripts/study_ves.py
+   :language: python
+   :title: View the script: study_ves.py
+
 Go further
 ----------
 
@@ -125,4 +336,4 @@ Go further
 
 .. code-dropdown:: /../scripts/generate_user_guide_sounding.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

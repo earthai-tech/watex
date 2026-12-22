@@ -1,7 +1,7 @@
 .. _guide-uncertainty-limits:
 
-When an interval cannot be trusted
-==================================
+Uncertainty: when an interval cannot be trusted
+===============================================
 
 An interval keeps its promise for sites that look like the known ones. This page shows how to choose its size,
 then breaks the promise on purpose, to see what the failure looks like.

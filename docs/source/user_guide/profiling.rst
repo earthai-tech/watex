@@ -1,7 +1,7 @@
 .. _guide-profiling:
 
-Choose a drilling point on a profile
-====================================
+Resistivity profiling (ERP)
+===========================
 
 In hard rock, water is found where the rock is weathered or fractured. These
 places conduct the current better than the fresh rock around them, so a line of
@@ -115,6 +115,276 @@ columns were used. Check it once for each new kind of file.
    :ref:`sounding <guide-sounding>` at the chosen station, or with a
    :ref:`section <guide-ert>` across it, before you drill.
 
+From the voltage to the resistivity
+-----------------------------------
+
+The instrument gives a current and a voltage. The resistivity comes from both, with the
+:term:`geometric factor` of the electrodes. For a Schlumberger array, whose four electrodes share one
+center,
+
+.. math::
+   :label: eq-profiling-factor
+
+   \rho_a = K \, \frac{\Delta V}{I},
+   \qquad
+   K = \pi \, \frac{(AB/2)^2 - (MN/2)^2}{MN}
+
+with the distances in metres, :math:`\Delta V` in volts and :math:`I` in amperes. If your instrument
+writes only :math:`\Delta V` and :math:`I`, calculate the column before you call WATex. Three stations
+measured with AB = 200 m and MN = 20 m give:
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> notes = pd.DataFrame(
+   ...     {
+   ...         "station": [0, 10, 20],
+   ...         "millivolt": [310.0, 124.0, 265.0],
+   ...         "milliampere": [100.0, 98.0, 101.0],
+   ...     }
+   ... )
+   >>> ab2, mn2 = 100, 10
+   >>> K = np.pi * (ab2**2 - mn2**2) / (2 * mn2)
+   >>> notes["resistivity"] = K * notes["millivolt"] / notes["milliampere"]
+   >>> notes.round(0)
+      station  millivolt  milliampere  resistivity
+   0        0      310.0        100.0       4821.0
+   1       10      124.0         98.0       1968.0
+   2       20      265.0        101.0       4080.0
+
+Keep AB and MN the same from the first station to the last. A change of AB changes the depth that is
+measured, and the curve then shows two grounds at once.
+
+The numbers, one by one
+-----------------------
+
+The attributes that end with an underscore hold the results. ``to_frame`` puts them in a table with one
+row, ready for a spreadsheet, and ``zone_`` holds the stations of the anomaly:
+
+.. code-block:: pycon
+
+   >>> erp = wx.ResistivityProfiling().fit(line)
+   >>> erp.to_frame().round(2)
+      station  resistivity  power  magnitude shape type   sfi
+   0    360.0        500.0   40.0     1130.0     V   NC  1.21
+   >>> erp.zone_[["station", "resistivity"]]
+      station  resistivity
+   0    340.0       1450.0
+   1    350.0        950.0
+   2    360.0        500.0
+   3    370.0       1300.0
+   4    380.0       1630.0
+
+.. figure:: /images/user_guide/profiling_anatomy.png
+   :alt: The anomaly of Gbalo with its power, its magnitude and the two parts of sfi.
+   :align: center
+   :width: 85%
+
+   The anomaly of line 3. The dashed line starts from the lower shoulder and stops on the other flank. ``sfi``
+   compares the part under this line with the whole anomaly.
+
+The figure shows where the numbers come from, and they can be calculated by hand. The low shoulder is at
+340 m, with 1450 ohm.m. On the other side, the curve reaches 1450 ohm.m between 370 and 380 m:
+
+.. code-block:: pycon
+
+   >>> crossing = 370 + 10 * (1450 - 1300) / (1630 - 1300)
+   >>> width = (crossing - 340) / erp.power_
+   >>> depth = (1450 - 500) / erp.magnitude_
+   >>> round(crossing, 1), round(width, 2), round(depth, 2)
+   (374.5, 0.86, 0.84)
+   >>> round(float(np.hypot(width, depth)), 3), round(erp.sfi_, 3)
+   (1.205, 1.205)
+
+Both parts are above 0.8, so the two sides are almost equal. When one shoulder is half as high as the other,
+``sfi`` falls: the low is then more a step than a fracture.
+
+.. list-table:: The results of a profile
+   :header-rows: 1
+   :widths: 22 14 64
+
+   * - Attribute
+     - Unit
+     - What it is
+   * - ``station_``
+     - m
+     - The place to drill
+   * - ``resistivity_``
+     - ohm.m
+     - The apparent resistivity there
+   * - ``power_``
+     - m
+     - Width of the anomaly, from shoulder to shoulder
+   * - ``magnitude_``
+     - ohm.m
+     - Its highest value minus its lowest
+   * - ``shape_``, ``type_``
+     -
+     - The letters of :ref:`guide-profiling-shapes`
+   * - ``sfi_``
+     -
+     - From 0 to 1.41
+   * - ``zone_``, ``data_``
+     -
+     - The stations of the anomaly, and the whole line as it was read
+   * - ``coordinates_``
+     - m
+     - Easting and northing of the station, when the file has them
+   * - ``fit_log_``
+     -
+     - What WATex decided
+
+Several lines, and a file that joins them
+-----------------------------------------
+
+The village of Tankesse has three lines. Fit them in a loop and compare them in one table:
+
+.. code-block:: pycon
+
+   >>> import warnings
+   >>> lines = {}
+   >>> with warnings.catch_warnings(record=True) as caught:
+   ...     warnings.simplefilter("always")
+   ...     for number in (1, 2, 3):
+   ...         data = wx.datasets.load_tankesse(line=number)
+   ...         lines[number] = wx.ResistivityProfiling().fit(data)
+   >>> table = pd.concat(
+   ...     {number: erp.to_frame() for number, erp in lines.items()}
+   ... ).droplevel(1)
+   >>> table[["station", "resistivity", "power", "shape", "type"]]
+      station  resistivity  power shape type
+   1     50.0         36.0  100.0     V   EC
+   2    220.0         34.0   80.0     C   EC
+   3    930.0         41.0   30.0     V   NC
+
+.. figure:: /images/user_guide/profiling_tankesse.png
+   :alt: Three profiles of Tankesse with their anomalies.
+   :align: center
+   :width: 95%
+
+   The three lines of Tankesse on the same scale. The lowest values are close to each other, but the anomalies
+   are not.
+
+The three lowest resistivities differ by a few ohm.m only, so the resistivity alone cannot choose. Line 1 has a ``V``
+with two sides. Line 2 is a step, and line 3 has a narrow zone with a small magnitude. The first line is a good
+place to start with a sounding.
+
+One of the files also gave a warning:
+
+.. code-block:: pycon
+
+   >>> print(str(caught[0].message)[:74])
+   The coordinates jump 2 time(s). The first jump is 1012 m between stations
+
+The distances of the file say 10 m and the coordinates say one kilometre. An anomaly that crosses such a
+jump would join two villages. Cut the file at the jump, and read each part alone.
+
+The line on a map
+-----------------
+
+A station is a distance along a line, and the driller needs a place. When the file has the columns
+``easting`` and ``northing``, the coordinates of the station come with the result:
+
+.. code-block:: pycon
+
+   >>> erp = wx.ResistivityProfiling().fit(line)
+   >>> erp.coordinates_
+   {'easting': 790232.0, 'northing': 1093057.0}
+
+.. figure:: /images/user_guide/profiling_map.png
+   :alt: A map of the Gbalo lines, colored by resistivity.
+   :align: center
+   :width: 75%
+
+   The three lines of Gbalo on a map. The color is the resistivity, and the triangles are the stations to
+   drill.
+
+With longitude and latitude, :func:`watex.utils.geo.to_utm` gives metres. Write the coordinates in the report together with
+their UTM zone, and put a peg in the ground on the day of the survey: a GPS of a phone can miss the
+station by one or two times the distance between stations.
+
+How far from the obstacle?
+--------------------------
+
+The distance around a constraint changes the answer, so it is worth a test. The waste site is at 360 m:
+
+.. code-block:: pycon
+
+   >>> for buffer in (0, 30, 60):
+   ...     erp = wx.ResistivityProfiling(constraints=[360], buffer=buffer)
+   ...     erp = erp.fit(line)
+   ...     print(f"{buffer} m away: {erp.station_:g} m, {erp.resistivity_:g} ohm.m")
+   0 m away: 320 m, 930 ohm.m
+   30 m away: 320 m, 930 ohm.m
+   60 m away: 430 m, 1130 ohm.m
+
+Up to 30 m, the second low of the line is chosen. At 60 m it is lost too, and the station that remains is a poor one.
+The right distance is a question of health, not of geophysics: ask the water service for the rule
+of your country, and give it in ``buffer``.
+
+Results made with version 0.3
+-----------------------------
+
+WATex 0.3 always took three stations on each side of the lowest one. Version 2.0 climbs to the shoulders. Compare them on the
+three lines of Gbalo:
+
+.. code-block:: pycon
+
+   >>> for number in (1, 2, 3):
+   ...     data = wx.datasets.load_gbalo(line=number)
+   ...     for method in ("shoulders", "watex1"):
+   ...         erp = wx.ResistivityProfiling(method=method).fit(data)
+   ...         print(
+   ...             f"line {number} {method:9} {erp.power_:g} m {erp.shape_} "
+   ...             f"{erp.type_:4} {erp.sfi_:.2f}"
+   ...         )
+   line 1 shoulders 50 m C CP   0.00
+   line 1 watex1    30 m C EC   0.04
+   line 2 shoulders 40 m V NC   0.92
+   line 2 watex1    50 m C CB2P 1.05
+   line 3 shoulders 40 m V NC   1.21
+   line 3 watex1    60 m V CB2P 0.08
+
+The station does not change, but the width, the type and ``sfi`` do. Never mix the two in one table: a model that learned
+with one definition would read the other as a different ground. For a new study, use the default. To continue a study
+made with 0.3, use ``"watex1"`` for all the lines.
+
+All the options
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 20 60
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``station``
+     - lowest value
+     - The place is already decided
+   * - ``constraints``
+     - none
+     - A road, a house, a latrine, a waste site
+   * - ``buffer``
+     - 3 dipoles
+     - The rule of your country says another distance
+   * - ``dipole``
+     - from the stations
+     - The stations are not one dipole apart
+   * - ``method``
+     - ``"shoulders"``
+     - ``"watex1"`` to continue a study made with 0.3
+
+A script for your own lines
+---------------------------
+
+This script reads all the profiles of a folder, writes one table and draws one figure for each line. Copy it,
+and give it your folder: ``python study_erp.py my_folder``. Without a folder, it uses the lines of Gbalo.
+
+.. code-dropdown:: /../scripts/study_erp.py
+   :language: python
+   :title: View the script: study_erp.py
+
 Go further
 ----------
 
@@ -126,4 +396,4 @@ Go further
 
 .. code-dropdown:: /../scripts/generate_user_guide_profiling.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

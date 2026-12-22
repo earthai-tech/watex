@@ -1,7 +1,7 @@
 .. _guide-ert-field:
 
-From a field file to a clean section
-====================================
+ERT: from a field file to a clean section
+=========================================
 
 A section is as good as its measurements. Three problems of the field make structures
 that do not exist: columns that are read wrongly, a hill that is forgotten, and an

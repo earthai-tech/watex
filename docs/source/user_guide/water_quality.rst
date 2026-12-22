@@ -1,7 +1,7 @@
 .. _guide-water:
 
-Check the water before people drink it
-======================================
+Water quality
+=============
 
 A borehole can give plenty of water that nobody should drink. The laboratory returns
 twenty numbers for each sample, and two questions matter first: is the analysis itself

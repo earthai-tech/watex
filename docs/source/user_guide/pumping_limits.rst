@@ -1,7 +1,7 @@
 .. _guide-pumping-limits:
 
-When the aquifer has a limit
-============================
+Pumping: when the aquifer has a limit
+=====================================
 
 A test of two hours looks at the aquifer near the borehole. A dry rock wall at 150 m is not seen
 yet, and it will lower the water for the next ten years. This page shows how a limit appears in a

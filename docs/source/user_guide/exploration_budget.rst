@@ -1,7 +1,7 @@
 .. _guide-exploration-budget:
 
-How many boreholes to drill?
-============================
+Ranking: how many boreholes to drill?
+=====================================
 
 A ranking says where to start. A budget asks another question: if we drill the first ten sites, how many will
 give enough water? The column ``chance`` answers it, because chances can be added.

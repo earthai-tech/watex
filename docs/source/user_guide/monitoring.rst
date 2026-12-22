@@ -1,7 +1,7 @@
 .. _guide-monitoring:
 
-Follow the ground from one date to the next
-===========================================
+Time-lapse ERT
+==============
 
 Water that enters the ground, a leak or salt that moves lowers the resistivity. Measure
 the same line again, with the electrodes at the same places, and the difference shows

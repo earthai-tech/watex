@@ -1,7 +1,7 @@
 .. _guide-petrophysics:
 
-From resistivity to rock properties
-===================================
+Rock physics
+============
 
 A section gives ohm.m, and a hydrogeologist asks for porosity, clay or
 permeability. Rock samples make the link between them: measure both on the same

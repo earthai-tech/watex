@@ -1,7 +1,7 @@
 .. _guide-ert-settings:
 
-Test the settings of a section
-==============================
+ERT: test the settings of a section
+===================================
 
 The options of :class:`~watex.ERT` do not change the data. They say which section to keep
 among all those that explain them. A structure that stays when you change them comes from

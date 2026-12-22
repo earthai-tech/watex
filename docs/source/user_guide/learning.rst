@@ -1,7 +1,7 @@
 .. _guide-learning:
 
-Learn from known boreholes
-==========================
+Machine learning for the flow
+=============================
 
 A region where many boreholes were drilled holds a lesson: which anomalies gave
 water, and which did not. A model can learn it from the geophysics that was

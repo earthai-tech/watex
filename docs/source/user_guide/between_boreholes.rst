@@ -1,7 +1,7 @@
 .. _guide-between-boreholes:
 
-Find where the water flows between boreholes
-============================================
+Hydraulic section between boreholes
+===================================
 
 A pumping test tells how easily water flows, but as one mean value around the borehole. An
 electrical section shows all the ground, but not its :term:`hydraulic conductivity`.

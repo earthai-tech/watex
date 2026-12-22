@@ -1,7 +1,7 @@
 .. _guide-pipeline-campaign:
 
-From a folder of files to one table
-===================================
+Pipelines: from a folder of files to one table
+==============================================
 
 A campaign ends with a folder: one profile and one sounding for each village, named by hand, and
 always one file with a mistake. This page reads the whole folder, finds the bad file, and makes the table that a

@@ -1,7 +1,7 @@
 .. _guide-petrophysics-section:
 
-From a section to the porosity
-==============================
+Rock physics: from a section to the porosity
+============================================
 
 The laws of :ref:`guide-petrophysics` were fitted on samples. This page applies them to an ERT
 section, and shows the two mistakes that change the answer most: to forget the clay, and to guess the

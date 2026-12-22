@@ -1,7 +1,7 @@
 .. _guide-survey-limits:
 
-Find the limit of a survey
-==========================
+Planning: find the limit of a survey
+====================================
 
 Every survey stops seeing somewhere. It is better to know this depth before the field than to
 explain a dry borehole after it. This page moves one target down, step by step, until the

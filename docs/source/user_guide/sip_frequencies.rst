@@ -1,7 +1,7 @@
 .. _guide-sip-frequencies:
 
-Choose the frequencies
-======================
+SIP: choose the frequencies
+===========================
 
 A low frequency takes time. One period at 0.05 Hz lasts 20 seconds, and an instrument needs
 several of them for each measurement. This page shows what each frequency brings, so that the

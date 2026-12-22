@@ -1,7 +1,7 @@
 .. _guide-profiling-line:
 
-Fracture or pocket of clay?
-===========================
+ERP: fracture or pocket of clay?
+================================
 
 The lowest resistivity of a profile is the best station only if it comes from the rock. A pocket of clay near the
 surface can give a lower value, and a dry borehole. This page puts both on one line, and shows

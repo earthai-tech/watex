@@ -1,7 +1,7 @@
 .. _guide-ip-clay:
 
-Is a chargeable zone clay?
-==========================
+IP: is a chargeable zone clay?
+==============================
 
 Clay is chargeable, but a chargeable zone is not always clay. A hard rock with a few
 grains of clay or of metal can have a higher :term:`chargeability` than the clay itself.

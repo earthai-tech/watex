@@ -1,7 +1,7 @@
 .. _guide-exploration:
 
-Rank new sites
-==============
+Ranking of drilling sites
+=========================
 
 A campaign often ends with this question: 20 villages were surveyed, there is
 money for five boreholes, where do we go first?

@@ -1,7 +1,7 @@
 .. _guide-water-file:
 
-Read a laboratory file without a mistake
-========================================
+Water quality: read a laboratory file
+=====================================
 
 Most errors in water quality are not in the water. They are in the units. An arsenic in µg/L that is read
 in mg/L makes every sample a poison, and a nitrate written as nitrogen hides a real danger. This

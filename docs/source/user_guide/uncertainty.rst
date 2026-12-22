@@ -1,7 +1,7 @@
 .. _guide-uncertainty:
 
-Say how sure a prediction is
-============================
+Uncertainty of a prediction
+===========================
 
 A model that announces 2.1 m3/h does not say if 0.5 is possible. The person who
 pays for the borehole needs to know. :mod:`watex.uncertainty` adds an interval to
