@@ -175,6 +175,14 @@ Survey planning and rock physics
 
       Learn a slow program, then search with it.
 
+   .. grid-item-card:: Check with pyGIMLi and SimPEG
+      :img-top: /images/user_guide/solvers_same_line.png
+      :img-alt: The same section with three solvers
+      :link: /user_guide/planning/solvers
+      :link-type: doc
+
+      One line, three programs, the same section.
+
 Hydrogeology and water quality
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
