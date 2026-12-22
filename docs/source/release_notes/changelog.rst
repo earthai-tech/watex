@@ -165,3 +165,5 @@ Documentation and tools
 - |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
   versions of the libraries.
 - |Build| The package is described in ``pyproject.toml`` only.
+- |Build| A pushed tag sends the package to TestPyPI, then to PyPI: see
+  :ref:`release`. The coverage of the tests is on Codecov.

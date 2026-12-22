@@ -1,13 +1,23 @@
-# Runs only when someone publishes a release on GitHub.
+# Runs only when a tag of a version is pushed, such as v2.0.0rc1.
+# TestPyPI comes first, then PyPI. A tag with "dev" stops at TestPyPI.
 name: release
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v[0-9]*"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -19,32 +29,82 @@ jobs:
       - run: python -m build
       - run: twine check --strict dist/*
       - name: Compare the tag with the version
-        env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: ls "dist/watex-${TAG#v}.tar.gz"
-      - name: Try the package alone
         run: |
-          python -m venv /tmp/alone
-          /tmp/alone/bin/pip install dist/*.whl
-          cd /tmp
-          alone/bin/python -c "
-          import watex as wx
-          erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
-          assert erp.station_ == 360
-          "
+          if [ ! -f "dist/watex-${GITHUB_REF_NAME#v}.tar.gz" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but watex/__init__.py has another version:"
+            ls dist
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
-  publish:
-    needs: build
+
+  testpypi:
+    needs: [tests, build]
     runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
+    environment: testpypi
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist/
+      - name: Look for the token
+        env:
+          TOKEN: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::The secret TEST_PYPI_API_TOKEN is missing."; exit 1; }
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
+          attestations: false
+          # A second run of the same tag must be able to go on.
+          skip-existing: true
+
+  try:
+    needs: testpypi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # Only watex comes from TestPyPI: anyone can put a package there
+      # under the name of a library that watex needs.
+      - name: Install from TestPyPI
+        run: |
+          for wait in 15 30 60 120 0; do
+            pip download --no-deps --no-cache-dir --dest wheel \
+              --index-url https://test.pypi.org/simple/ \
+              "watex==${GITHUB_REF_NAME#v}" && break
+            sleep "$wait"
+          done
+          pip install wheel/*.whl
+      - name: Use it
+        run: |
+          python -c "
+          import watex as wx
+          print(wx.__version__)
+          erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
+          assert erp.station_ == 360
+          "
+
+  pypi:
+    if: ${{ !contains(github.ref_name, 'dev') }}
+    needs: try
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Look for the token
+        env:
+          TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::The secret PYPI_API_TOKEN is missing."; exit 1; }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          attestations: false

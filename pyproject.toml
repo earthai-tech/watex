@@ -40,7 +40,7 @@ geo = ["pyproj>=3.6"]
 # Other solvers for ERT, IP, SIP and SSIP. The usual one needs nothing.
 pygimli = ["pygimli>=1.6"]
 simpeg = ["simpeg>=0.26"]
-dev = ["pytest>=8", "ruff>=0.6", "pyproj>=3.6"]
+dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.6", "pyproj>=3.6"]
 docs = [
     "sphinx>=8",
     "pydata-sphinx-theme>=0.16",
@@ -76,6 +76,12 @@ filterwarnings = [
     # Matplotlib 3.8 with a recent pyparsing.
     "ignore:.*deprecated.* use '.*_.*':DeprecationWarning",
 ]
+
+[tool.coverage.run]
+source_pkgs = ["watex"]
+
+[tool.coverage.report]
+exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.ruff]
 line-length = 71

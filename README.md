@@ -5,6 +5,7 @@
   </picture>
   <br/>
   <a href="https://github.com/earthai-tech/watex/actions/workflows/tests.yml?query=branch%3Av2"><img alt="Tests" src="https://github.com/earthai-tech/watex/actions/workflows/tests.yml/badge.svg?branch=v2"/></a>
+  <a href="https://codecov.io/gh/earthai-tech/watex/tree/v2"><img alt="Coverage" src="https://codecov.io/gh/earthai-tech/watex/branch/v2/graph/badge.svg"/></a>
   <img alt="Version 2.0 in development" src="https://img.shields.io/badge/v2.0-in%20development-orange"/>
   <a href="https://github.com/earthai-tech/watex/blob/v2/LICENSE"><img alt="License BSD-3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-blue"/></a>
   <a href="https://doi.org/10.1016/j.softx.2023.101367"><img alt="Paper in SoftwareX" src="https://img.shields.io/badge/paper-SoftwareX%202023-0b7285"/></a>

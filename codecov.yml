@@ -1,0 +1,14 @@
+# The coverage informs. It never blocks a change.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+comment:
+  require_changes: true
+ignore:
+  - "sbc"
+  - "tests"

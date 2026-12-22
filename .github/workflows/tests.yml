@@ -1,7 +1,13 @@
 name: tests
 on:
   push:
+    # A tag runs these tests from release.yml.
+    branches: ["**"]
   pull_request:
+  workflow_call:
+    secrets:
+      CODECOV_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -19,6 +25,10 @@ jobs:
           - os: ubuntu-latest
             python-version: "3.11"
             versions: oldest
+          - os: ubuntu-latest
+            python-version: "3.14"
+            versions: newest
+            coverage: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,8 +42,19 @@ jobs:
           scikit-learn==1.6.0 matplotlib==3.8.0 openpyxl==3.1.0 pyproj==3.6.1
       - run: ruff check . && ruff format --check .
       - name: Tests
-        if: matrix.versions == 'newest'
+        if: matrix.versions == 'newest' && !matrix.coverage
         run: pytest
+      - name: Tests with the coverage
+        if: matrix.coverage
+        run: pytest --cov --cov-report=xml --cov-report=term
+      - uses: codecov/codecov-action@v7
+        if: matrix.coverage
+        with:
+          files: coverage.xml
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+          # Codecov that is down must not fail the tests.
+          fail_ci_if_error: false
       # Old versions print the examples of the documentation otherwise.
       - name: Tests without the documentation
         if: matrix.versions == 'oldest'
