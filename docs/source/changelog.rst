@@ -67,6 +67,8 @@ Added
   :class:`~watex.GroundwaterRegressor`: the flow of a borehole before it is drilled.
 - |Feature| :class:`~watex.GroundwaterExploration`: from known boreholes to ranked sites.
 - |Feature| ``watex.uncertainty``: an interval around every prediction.
+- |Feature| :class:`~watex.Surrogate`: a fast copy of a slow simulator, which also finds the
+  parameters that explain a measurement.
 - |New| :func:`~watex.validate_spatially` and :class:`~watex.SpatialBlockKFold`: scores in
   areas that the model did not see.
 

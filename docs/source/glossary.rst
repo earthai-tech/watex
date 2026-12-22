@@ -97,6 +97,10 @@ Glossary
       The same survey repeated at several dates, to see what changes. See
       :ref:`guide-monitoring`.
 
+   surrogate
+      Fast copy of a slow calculation, learned from examples of its results. See
+      :ref:`guide-surrogate`.
+
    ohmic area
       Area between the curve of a sounding and the line of a perfectly resistive basement
       (ohm.m\ :sup:`2`). It grows with the water in the fractures. See

@@ -36,6 +36,8 @@ Highlights
 - |Feature| **Test a survey before the field.** :func:`~watex.make_survey` and
   :class:`~watex.Ground2D` simulate the measurements, so that you know if a target can be
   seen.
+- |Feature| **Slow simulators.** :class:`~watex.Surrogate` learns a 3D model or another
+  program, says how wrong its copy is, and searches with it.
 - |Feature| **Pipelines and plug-ins.** :class:`~watex.SurveyPipeline` chains the steps,
   :class:`~watex.SurveyFeatures` turns the files of many sites into one table, and other
   packages add their own methods.

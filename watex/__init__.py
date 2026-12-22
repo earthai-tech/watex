@@ -31,6 +31,7 @@ _PUBLIC = {
     "ResistivityProfiling": "geophysics.erp",
     "SpatialBlockKFold": "model_selection",
     "StepDrawdownTest": "hydrogeology",
+    "Surrogate": "learning",
     "SurveyFeatures": "pipeline",
     "SurveyPipeline": "pipeline",
     "TimeLapse": "geophysics.ert",

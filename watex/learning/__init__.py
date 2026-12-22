@@ -7,11 +7,13 @@ from ._features import (
 )
 from ._mixture import MXS
 from ._models import GroundwaterClassifier, GroundwaterRegressor
+from ._surrogate import Surrogate
 
 __all__ = [
     "MXS",
     "GroundwaterClassifier",
     "GroundwaterRegressor",
+    "Surrogate",
     "collect_features",
     "flow_classes",
     "permeability_classes",

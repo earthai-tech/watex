@@ -150,6 +150,14 @@ Learn and decide
 
       Give an interval with each prediction, and check that it keeps its promise.
 
+   .. grid-item-card:: Fast copy of a slow simulator
+      :img-top: /images/user_guide/surrogate.png
+      :img-alt: Fast copy of a slow simulator
+      :link: surrogate
+      :link-type: doc
+
+      Learn a slow program, then search with it.
+
    .. grid-item-card:: Ranking of drilling sites
       :img-top: /images/user_guide/exploration_bagoue_ranking.png
       :img-alt: Ranking of drilling sites
@@ -206,6 +214,7 @@ All the pages
    water_quality
    learning
    uncertainty
+   surrogate
    exploration
    permeability
    pipeline

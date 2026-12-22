@@ -93,6 +93,7 @@ Predict and choose
    collect_features
    flow_classes
    permeability_classes
+   Surrogate
 
 Test a model
 ------------
