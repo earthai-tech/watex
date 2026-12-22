@@ -217,12 +217,10 @@ def test_examples_of_the_pages(page, capsys):
 def assert_same_words(found, wanted, line):
     """Another version of SciPy can change the last digits."""
     assert len(found) == len(wanted), line
-    # The random forest changes a little with scikit-learn too.
-    near_by = 0.08 if line.startswith("watex rank") else 0.03
     for a, b in zip(found, wanted, strict=True):
         try:
             near = pytest.approx(
-                float(b.strip(",")), rel=0.03, abs=near_by
+                float(b.strip(",")), rel=0.03, abs=0.03
             )
             same = float(a.strip(",")) == near
         except ValueError:

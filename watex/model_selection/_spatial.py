@@ -5,7 +5,6 @@ from typing import Any
 
 import numpy as np
 from sklearn.metrics import pairwise_distances_argmin_min
-from sklearn.model_selection import GroupKFold
 
 from ..api.typing import ArrayLike, NDArray
 from ..exceptions import SurveyError, ValidationError
@@ -104,8 +103,12 @@ class SpatialBlockKFold:
                 f"block(s) for {self.n_splits} folds. Use smaller "
                 "blocks or fewer folds."
             )
-        folds = GroupKFold(self.n_splits).split(places, groups=blocks)
-        for train, test in folds:
+        fold_of = _share_out(np.bincount(blocks), self.n_splits)[
+            blocks
+        ]
+        for fold in range(self.n_splits):
+            train = np.flatnonzero(fold_of != fold)
+            test = np.flatnonzero(fold_of == fold)
             if self.buffer:
                 near = pairwise_distances_argmin_min(
                     places[train], places[test]
@@ -117,6 +120,20 @@ class SpatialBlockKFold:
                         "training site. Use a smaller one."
                     )
             yield train, test
+
+
+def _share_out(sizes: NDArray, n_folds: int) -> NDArray[np.int64]:
+    """Give each block, largest first, to the lightest fold.
+
+    ``GroupKFold`` of scikit-learn 1.6 does the same, but blocks of
+    equal size change place from one processor to another.
+    """
+    weight = np.zeros(n_folds)
+    fold_of = np.zeros(len(sizes), dtype=np.int64)
+    for block in np.argsort(sizes, kind="stable")[::-1]:
+        fold_of[block] = np.argmin(weight)
+        weight[fold_of[block]] += sizes[block]
+    return fold_of
 
 
 def check_places(places: ArrayLike | None) -> NDArray[np.float64]:

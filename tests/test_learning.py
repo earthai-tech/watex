@@ -242,3 +242,14 @@ def test_collect_features_feeds_a_model():
         wx.collect_features({"a": [3]})
     with pytest.raises(ValidationError, match="as a dict"):
         wx.collect_features([erp])
+
+
+def test_equal_blocks_always_go_to_the_same_fold():
+    # Ten blocks of three sites: only their order can decide.
+    places = np.repeat(np.arange(10.0), 3)[:, None] * [1000, 0]
+    cv = wx.SpatialBlockKFold(block_size=500)
+    tests = [
+        sorted({int(b) for b in places[test, 0] // 1000})
+        for _, test in cv.split(places, groups=places)
+    ]
+    assert tests == [[4, 9], [3, 8], [2, 7], [1, 6], [0, 5]]
