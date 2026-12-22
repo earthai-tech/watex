@@ -38,7 +38,7 @@ WATex: water exploration in Python
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
-         <p class="wx-hero-title"><em>Water</em> exploration<br>
+         <p class="wx-hero-title"><em>water</em> exploration<br>
            in Python</p>
          <p class="wx-hero-text">Geophysics, machine learning and
            hydrogeology, from field data to decisions, with their
@@ -60,11 +60,6 @@ WATex: water exploration in Python
              <code>pip install <b>watex</b></code>
              <button type="button" data-copy="pip install watex"
                      aria-label="Copy the install command" hidden>Copy</button></p>
-           <p class="wx-command-note">This installs version 0.3 until
-             2.0 is released. To try 2.0 today:
-             <button type="button" data-copy='pip install "git+https://github.com/earthai-tech/watex@v2"'
-                     hidden>Copy the 2.0 command</button>
-             <a href="install/index.html">or see how</a></p>
          </div>
        </div>
        <nav class="wx-path" aria-label="From the survey to the pump">
@@ -85,28 +80,18 @@ WATex: water exploration in Python
             <span>and test the yield</span></a>
        </nav>
        <ul class="wx-points">
-         <li>
-           <div class="wx-mini wx-mini--chips" aria-hidden="true">
-             <span>ERT</span><span>VES</span><span>IP</span><span>Learning</span><span>Pumping</span><span>Quality</span></div>
-           <b>From the first survey to the water</b>
-           <p>Images of the ground, predictions, pumping tests and water
-             quality live in one package, and pass their results to each
-             other.</p></li>
-         <li>
-           <div class="wx-mini wx-mini--code" aria-hidden="true"><code>ert
-             = wx.<em>ERT</em>()</code><code>ert.<em>fit</em>(line)</code><code>ert.<em>plot</em>()</code></div>
-           <b>Learn it once, use it everywhere</b>
-           <p>Create, fit, read. Every method follows the same three steps,
-             as in scikit-learn.</p></li>
-         <li>
-           <div class="wx-mini" aria-hidden="true"><svg viewBox="0 0 240 64"
-             class="wx-doubt"><path class="wx-doubt-area" d="M20 54C70 54
-             82 10 120 10S170 54 220 54Z"/><path class="wx-doubt-axis"
-             d="M12 54H228"/><path class="wx-doubt-range" d="M74 54H166M74
-             48V60M166 48V60"/><circle cx="120" cy="54" r="5"/></svg></div>
-           <b>Results that say how sure they are</b>
-           <p>Depths come with their interval, and predictions are tested
-             in areas that the model never saw.</p></li>
+         <li><i class="fa-solid fa-droplet" aria-hidden="true"></i>
+           <div><b>From the first survey to the water</b>
+           <p>Images, predictions, pumping tests and water quality work
+             together.</p></div></li>
+         <li><i class="fa-solid fa-repeat" aria-hidden="true"></i>
+           <div><b>Learn it once, use it everywhere</b>
+           <p>Create, fit, read: every method works like
+             scikit-learn.</p></div></li>
+         <li><i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+           <div><b>Results that say how sure they are</b>
+           <p>Depths have intervals, and predictions are tested in new
+             areas.</p></div></li>
        </ul>
      </div>
      <button class="wx-still" type="button" hidden>Pause</button>
