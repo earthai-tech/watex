@@ -126,6 +126,9 @@ Documentation and tools
   :ref:`guide-uncertainty-limits`, :ref:`guide-exploration-budget` and
   :ref:`guide-pipeline-campaign`.
 - |Docs| The :ref:`user guide <user-guide>` shows each method with its name and its picture.
+- |Docs| Complete chapters for :ref:`ERP <guide-profiling>`, :ref:`VES <guide-sounding>`,
+  :ref:`ERT <guide-ert>`, :ref:`IP <guide-ip>`, :ref:`SIP <guide-sip>` and
+  :ref:`SSIP <guide-ssip>`: equations, all the views and options, and a script for your own data.
 - |Docs| Two pages that go further with a profile: :ref:`guide-profiling-shapes` and
   :ref:`guide-profiling-line`.
 - |Tests| Every example of the documentation is run as a test, and its output compared.

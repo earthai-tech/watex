@@ -107,6 +107,189 @@ or say which file has which frequency:
 To measure all the frequencies at once, with the raw signals of an instrument, see
 :ref:`guide-ssip`.
 
+The same line at three frequencies
+----------------------------------
+
+A single frequency gives a wrong idea of the two zones. ``frequency`` chooses the one to draw, and the table ``phases_``
+has a column for each of them:
+
+.. code-block:: pycon
+
+   >>> deep = section["depth"].between(4, 11)
+   >>> for name, x in {"slow": (27, 43), "fast": (72, 88)}.items():
+   ...     zone = deep & section["x"].between(*x)
+   ...     phase = sip.phases_[zone].median()
+   ...     print(name, phase.round(0).astype(int).tolist())
+   slow [-55, -64, -58, -48, -35, -24, -15, -12]
+   fast [-16, -25, -38, -51, -60, -59, -48, -39]
+   >>> ax = sip.plot("phase", frequency=100)
+
+.. figure:: /images/user_guide/sip_three_frequencies.png
+   :alt: The phase section at 0.05, 5 and 100 Hz.
+   :align: center
+   :width: 95%
+
+   The phase at 0.05, 5 and 100 Hz, with the same colors. At 0.05 Hz the left zone is the strongest, at 100 Hz the right one.
+   The ground is the same.
+
+At 0.05 Hz, somebody would drill or avoid the left zone. At 100 Hz, the right one. Both are polarized with the same strength, and only their time
+differs. This is why an IP survey at one frequency must never be compared with a survey at another one.
+
+Four numbers for each block
+---------------------------
+
+WATex describes the spectrum of each block with the model of Cole and Cole, :eq:`eq-cole-cole`:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 18 52
+
+   * - Column of ``section_``
+     - Unit
+     - What it says
+   * - ``resistivity``
+     - ohm.m
+     - The water and its path, as in ERT
+   * - ``chargeability``
+     - 0 to 1
+     - How strong the polarization is, at all frequencies together
+   * - ``relaxation_time``
+     - s
+     - How long the charges take, which follows the size of the grains or pores
+   * - ``frequency_exponent``
+     - 0 to 1
+     - Near 1 for one size, small for many sizes together
+
+Compare with the ground that was simulated, 0.25 for the chargeability, 0.5 for the exponent, and 1 and 0.03 s:
+
+.. code-block:: pycon
+
+   >>> names = ["chargeability", "relaxation_time", "frequency_exponent"]
+   >>> for name, x in {"slow": (27, 43), "fast": (72, 88)}.items():
+   ...     zone = deep & section["x"].between(*x)
+   ...     low, high = sip.relaxation_[zone][["low", "high"]].median()
+   ...     print(name, section[zone][names].median().round(2).tolist())
+   ...     print(f"   time between {low:.2g} and {high:.2g} s")
+   slow [0.28, 1.05, 0.45]
+      time between 0.93 and 1.5 s
+   fast [0.27, 0.03, 0.5]
+      time between 0.023 and 0.037 s
+
+The chargeability and the exponent are the same in both zones, and the times differ by a factor of 40. The true times are inside
+their intervals. ``low`` and ``high`` are the shortest and the longest time that explain the phases of the block.
+
+A block against its model
+-------------------------
+
+``spectrum`` gives a table that :class:`~watex.petrophysics.ColeCole` can read. The fit of one block, with its intervals, is the number to
+write in a report:
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> from watex.petrophysics import ColeCole
+   >>> table = sip.spectrum(x=35, depth=7)
+   >>> complex_rho = table["resistivity"] * np.exp(1j * table["phase"] / 1000)
+   >>> model = ColeCole().fit(table["frequency"], complex_rho)
+   >>> model.intervals_.round(2)
+                        value     low    high
+   resistivity         131.31  120.40  143.22
+   chargeability         0.32    0.26    0.38
+   relaxation_time       1.19    0.51    2.77
+   frequency_exponent    0.49    0.38    0.60
+
+.. figure:: /images/user_guide/sip_against_truth.png
+   :alt: Phases of two blocks with the true curves.
+   :align: center
+   :width: 85%
+
+   Points: the phase of one block in the middle of each zone. Lines: the true ground. The background has the
+   same small phase at all frequencies.
+
+The peaks are at the right frequencies, but the points are about a third too high: a smooth section makes the middle of a zone too strong and its
+border too weak. So the time is safer than the strength. For the same reason, the interval of the chargeability of this one block, 0.26 to 0.38, misses the
+true 0.25. Use the median of the zone, as above, and take the resistivity from the section, which has one value for all
+the frequencies.
+
+Check the data
+--------------
+
+The same views as for :ref:`IP <guide-ip>` exist here. Look at the measured and the calculated phases first:
+
+.. code-block:: pycon
+
+   >>> figure = sip.plot("all")
+
+.. figure:: /images/user_guide/sip_all_views.png
+   :alt: Measured and calculated phases, and the phase of the ground.
+   :align: center
+   :width: 95%
+
+   Measured phase, calculated phase, and the ground. The values are the middle ones of the eight frequencies.
+
+Then compare the phase with the resistances. A ground that polarizes has a resistance that falls when the frequency grows, and
+``expected_phase`` calculates the phase that goes with this fall:
+
+.. code-block:: pycon
+
+   >>> survey = sip.spectral_survey_
+   >>> away = survey.phase.mean(axis=1) - survey.expected_phase()
+   >>> print(f"half of the measurements: within {np.median(abs(away)):.1f} mrad")
+   half of the measurements: within 2.0 mrad
+
+The two agree, so the phases come from the ground. On long lines they often do not:
+:ref:`guide-ssip-cables` shows the case.
+
+All the views
+-------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 42 58
+
+   * - Name
+     - What it shows
+   * - ``"phase"``
+     - The phase of the ground, the middle one or at ``frequency``
+   * - ``"measured"``, ``"calculated"``
+     - The apparent phase
+   * - ``"normalized"``
+     - The quadrature conductivity, which follows the surface of the grains
+   * - ``"relaxation_time"``, ``"chargeability"``, ``"frequency_exponent"``
+     - The numbers of Cole and Cole, only where the time is known
+   * - ``"section"``, ``"measured_resistivity"``, ``"calculated_resistivity"``, ``"misfit"``, ``"coverage"``
+     - The resistivity, as in :ref:`ERT <guide-ert>`
+
+All the options
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 18 58
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``phase_error``
+     - 1 mrad
+     - 0.3 with a very good instrument, 3 or more on dry ground
+   * - ``style``
+     - ``"smooth"``
+     - ``"blocky"`` for bodies with sharp limits
+   * - ``error``, ``robust``, ``flatness``, ``depth``, ``max_iter``
+     - as in ERT
+     - See :ref:`the options of ERT <guide-ert-settings>`
+
+A script for your own line
+--------------------------
+
+This script reads one file for each frequency, writes the views, the spectra at the places that you name, and a table:
+``python study_sip.py 0.1=a.dat 1=b.dat 10=c.dat --at 35,7 --at 80,7``. Without files, it uses the line of this page.
+
+.. code-dropdown:: /../scripts/study_sip.py
+   :language: python
+   :title: View the script: study_sip.py
+
 Go further
 ----------
 

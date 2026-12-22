@@ -93,6 +93,194 @@ resistivity, so they are a little too narrow.
    resistivity. When many measurements are doubtful, look at
    ``ip.plot("ip_misfit")`` before the section.
 
+What the instrument measures
+----------------------------
+
+In the time domain, the instrument sends a current, stops it, and measures how the voltage dies. The chargeability is the mean
+of this small voltage during a window, divided by the voltage before the current stopped:
+
+.. math::
+   :label: eq-chargeability
+
+   m_a = \frac{1}{V_0 \, (t_2 - t_1)} \int_{t_1}^{t_2} V(t) \, dt
+
+With :math:`V(t)` in mV and :math:`V_0` in volts, :math:`m_a` is in mV/V. In the frequency domain, the voltage comes late after an
+alternating current, and the delay is a phase in mrad. The two speak of the same property, so
+:class:`~watex.IP` reads both and says which one it found. Take the same ground, with a phase:
+
+.. code-block:: pycon
+
+   >>> phase = mesh.fill(-4)
+   >>> phase[clay] = -40
+   >>> twin = wx.Ground2D(mesh, rho, phase=phase)
+   >>> other = wx.IP().fit(twin.simulate(plan, random_state=0))
+   >>> other.ip_, round(other.ip_misfit_, 2)
+   ('phase', 0.48)
+   >>> middle = other.section_["depth"].between(3, 14)
+   >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
+   ...     body = middle & other.section_["x"].between(*x)
+   ...     print(name, round(other.section_["phase"][body].median(), 1), "mrad")
+   clay -25.0 mrad
+   salt -4.1 mrad
+
+A phase is negative over a polarized ground. The clay stands out as before. Do not compare a chargeability with a phase, or two
+chargeabilities measured in different windows: the numbers have other sizes.
+
+All the views of one line
+-------------------------
+
+.. code-block:: pycon
+
+   >>> figure = ip.plot("all")
+   >>> figure = ip.plot(["ip_misfit", "coverage"])
+
+.. figure:: /images/user_guide/ip_all_views.png
+   :alt: The measured and calculated chargeability with the section, the misfit and the coverage.
+   :align: center
+   :width: 95%
+
+   From top to bottom: measured, calculated, the ground, the differences and the coverage. In the
+   measurements, the clay draws an inclined band, because each value depends on two pairs of electrodes. The section
+   brings it back to one body.
+
+The differences have the unit of the data, mV/V. They should look like dust, without a shape. A shape that follows one electrode
+is a bad contact. A shape around the target means that the section is too smooth: try ``style="blocky"``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Name
+     - What it shows
+   * - ``"ip"``
+     - The chargeability or the phase of the ground
+   * - ``"measured"``, ``"calculated"``
+     - Its apparent values
+   * - ``"normalized"``
+     - The polarization divided by the resistivity
+   * - ``"ip_misfit"``
+     - The differences, for each measurement
+   * - ``"ip_low"``, ``"ip_median"``, ``"ip_high"``
+     - The likely values, after ``explore``
+   * - ``"section"``, ``"measured_resistivity"``, ``"calculated_resistivity"``, ``"misfit"``, ``"coverage"``
+     - The resistivity, as in :ref:`ERT <guide-ert>`
+
+Two numbers, three grounds
+--------------------------
+
+Draw each block with its two values, and the ground separates by itself:
+
+.. figure:: /images/user_guide/ip_crossplot.png
+   :alt: Chargeability against resistivity, one point for each block, and the section with three classes.
+   :align: center
+   :width: 95%
+
+   Left: one point for each block that the data see. Right: the same three groups on the section. The boxes are the
+   true bodies.
+
+Two limits, read on the figure, are enough to name the groups:
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> section = ip.section_
+   >>> seen = section["coverage"] > 0.02
+   >>> low = section["resistivity"] < 80
+   >>> polarized = section["chargeability"] > 20
+   >>> section["ground"] = np.select(
+   ...     [low & polarized, low], ["clay", "salt water"], "rock"
+   ... )
+   >>> groups = section[seen].groupby("ground")
+   >>> groups[["resistivity", "chargeability"]].median().round(0)
+               resistivity  chargeability
+   ground
+   clay               43.0           44.0
+   rock              196.0            5.0
+   salt water         44.0            5.0
+   >>> print(groups["x"].agg(["min", "max"]).round(0).drop("rock"))
+                min    max
+   ground
+   clay        36.0   59.0
+   salt water  96.0  119.0
+
+The limits of the two bodies, 35 to 60 m and 95 to 120 m, are found within a block. The points between the groups are the borders of the
+bodies, where the smoothing mixes them with the rock. These limits, 80 ohm.m and 20 mV/V, belong to this line only. Read
+yours on your own figure, or from a borehole.
+
+How sure is the polarization?
+-----------------------------
+
+.. code-block:: pycon
+
+   >>> ip = ip.explore(30, random_state=0)
+   >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
+   ...     zone = ip.zone(x=x, depth=(4, 12), value="chargeability")
+   ...     print(f"{name}: {zone['low']:.0f} to {zone['high']:.0f} mV/V")
+   clay: 55 to 60 mV/V
+   salt: 5 to 6 mV/V
+   >>> axes = ip.plot(["ip_low", "ip_high"])
+
+.. figure:: /images/user_guide/ip_intervals.png
+   :alt: The low and the high ends of the chargeability.
+   :align: center
+   :width: 95%
+
+   The low end and the high end of the chargeability. The clay is in both. The salt water is in neither.
+
+The intervals of the two bodies are far from each other, so the answer does not depend on the choice of one section. On a real line,
+if the intervals of two zones touch, say that they cannot be separated.
+
+The error of the polarization
+-----------------------------
+
+``ip_error`` says how much difference to accept, in the unit of the data. By default it is a tenth of the middle value of the line. Try
+other values:
+
+.. code-block:: pycon
+
+   >>> for error in (0.2, 0.5, 3):
+   ...     test = wx.IP(ip_error=error).fit(line)
+   ...     values = test.section_["chargeability"]
+   ...     print(f"{error} mV/V: {values.min():.0f} to {values.max():.0f}")
+   0.2 mV/V: 2 to 107
+   0.5 mV/V: 2 to 92
+   3 mV/V: 5 to 70
+
+The largest true value is 60 mV/V. With 0.2, the section follows the noise and one block goes above 100. With 3, it is
+quieter, and the clay is still there. In each case, one block alone can be far too high: report the mean of a zone,
+as above, and never the highest block. If you measured some points twice, the usual difference between the two is
+the right number.
+
+All the options
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 22 60
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``ip_error``
+     - a tenth of the middle value
+     - You know the difference between repeated measurements
+   * - ``style``
+     - ``"smooth"``
+     - ``"blocky"`` for a lens of clay with sharp limits
+   * - ``error``, ``robust``, ``flatness``, ``depth``, ``max_iter``
+     - as in ERT
+     - See :ref:`the options of ERT <guide-ert-settings>`
+
+A script for your own line
+--------------------------
+
+This script reads a file, draws every view, names the blocks with two limits that you choose, and writes a table:
+``python study_ip.py my_line.dat --rho 80 --ip 20``. Without a file, it uses the line of this page.
+
+.. code-dropdown:: /../scripts/study_ip.py
+   :language: python
+   :title: View the script: study_ip.py
+
 Go further
 ----------
 
@@ -104,4 +292,4 @@ Go further
 
 .. code-dropdown:: /../scripts/generate_user_guide_ip.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page
