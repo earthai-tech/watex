@@ -28,6 +28,23 @@ BLOCK = re.compile(
 )
 
 
+FILE = re.compile(
+    r"^\.\. code-block:: text\n   :caption: (.*)\n\n"
+    r"((?:   .*\n|\n(?=   ))+)",
+    flags=re.MULTILINE,
+)
+
+
+def write_files(text, folder):
+    """Write the files that a page shows, under their captions."""
+    for name, lines in FILE.findall(text):
+        content = "".join(
+            f"{line[3:]}\n" for line in lines.splitlines()
+        )
+        path = Path(folder, name)
+        path.write_text(content, encoding="utf8")
+
+
 def answer(line):
     """Return what ``watex`` prints, with its messages."""
     out = io.StringIO()
@@ -53,6 +70,7 @@ def update_page(page):
     start = Path.cwd()
     with tempfile.TemporaryDirectory() as folder:
         os.chdir(folder)
+        write_files(text, folder)
         text = BLOCK.sub(run_block, text)
         for figure in Path(folder).glob("*.png"):
             name = f"{page.stem}_{figure.name}"

@@ -82,7 +82,7 @@ The files
 ---------
 
 - **Known sites:** one row for each borehole, with its parameters, its ``flow``, and its ``easting`` and
-  ``northing``. :ref:`cli-erp` and :ref:`cli-ves` give the parameters.
+  ``northing``. :ref:`cli-collect` makes this table.
 - **Candidates:** the same columns, without the flow.
 
 When the flows are in another file, give it after the first one. The names of the sites join them:

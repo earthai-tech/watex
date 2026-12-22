@@ -145,7 +145,7 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
     if name == "columns":
         return {
             "action": "append",
-            "type": _pair(str),
+            "type": pair(str),
             "metavar": "YOURS=WATEX",
         }
     if name == "constraints":
@@ -157,7 +157,7 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
     if annotation.startswith("Mapping[str, float]"):
         return {
             "action": "append",
-            "type": _pair(float),
+            "type": pair(float),
             "metavar": "NAME=VALUE",
         }
     if annotation.startswith("Sequence[str]"):
@@ -189,7 +189,7 @@ def _number_or_name(text: str) -> int | str:
         return text
 
 
-def _pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:
+def pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:
     def read(text: str) -> tuple:
         name, equal, value = text.partition("=")
         if not (name and equal and value):

@@ -12,6 +12,7 @@ from docutils.statemachine import StringList
 from sphinx.util.docutils import SphinxDirective
 
 from watex.cli._main import _parser
+from watex.utils.validation import COLUMN_ALIASES
 
 
 def find_groups(command):
@@ -85,6 +86,32 @@ class CliOptions(SphinxDirective):
         return holder.children
 
 
+class ColumnNames(SphinxDirective):
+    """List the names that a file can use, from a column to another."""
+
+    required_arguments = 2
+
+    def run(self):
+        known = list(COLUMN_ALIASES)
+        first, last = map(known.index, self.arguments)
+        lines = [
+            ".. list-table::",
+            "   :header-rows: 1",
+            "   :widths: 24 76",
+            "",
+            "   * - Name in WATex",
+            "     - Also found as",
+        ]
+        for name in known[first : last + 1]:
+            words = ", ".join(f"``{o}``" for o in COLUMN_ALIASES[name])
+            lines += [f"   * - ``{name}``", f"     - {words}"]
+        holder = nodes.container()
+        content = StringList(lines, source=self.name)
+        self.state.nested_parse(content, 0, holder)
+        return holder.children
+
+
 def setup(app):
+    app.add_directive("column-names", ColumnNames)
     app.add_directive("cli-options", CliOptions)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

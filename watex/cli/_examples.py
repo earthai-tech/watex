@@ -9,7 +9,13 @@ import numpy as np
 import pandas as pd
 
 from .. import datasets
-from ..forward import Ground2D, SpectralGround2D
+from ..forward import (
+    Ground2D,
+    LayeredEarth,
+    SpectralGround2D,
+    source_response,
+)
+from ..hydrogeology import simulate_flow_tests
 from ..mesh import Mesh2D
 from ..survey import make_survey
 
@@ -28,6 +34,12 @@ def make_ip() -> pd.DataFrame:
 
 
 def _two_bodies() -> pd.DataFrame:
+    plan, mesh, resistivity, chargeability = _two_bodies_ground()
+    ground = Ground2D(mesh, resistivity, chargeability=chargeability)
+    return _table(ground.simulate(plan, random_state=0))
+
+
+def _two_bodies_ground() -> tuple[Any, ...]:
     plan = make_survey("dipole_dipole", n_electrodes=32, spacing=5)
     mesh = Mesh2D.from_survey(plan)
     clay = mesh.box(x=(35, 60), depth=(3, 14))
@@ -35,8 +47,7 @@ def _two_bodies() -> pd.DataFrame:
     resistivity, chargeability = mesh.fill(200), mesh.fill(5)
     resistivity[clay | salt] = 30
     chargeability[clay] = 60
-    ground = Ground2D(mesh, resistivity, chargeability=chargeability)
-    return _table(ground.simulate(plan, random_state=0))
+    return plan, mesh, resistivity, chargeability
 
 
 def make_timelapse(date: str = "March") -> pd.DataFrame:
@@ -80,6 +91,80 @@ def make_sp() -> pd.DataFrame:
     noise = np.random.default_rng(3).normal(0, 1.5, station.size)
     potential = (body + 0.03 * station + noise).round(1)
     return pd.DataFrame({"station": station, "potential": potential})
+
+
+def make_sp_section() -> pd.DataFrame:
+    """Water that leaves at 48 m and arrives at 107 m, 8 m deep.
+
+    The ground is that of :func:`make_ert`.
+    """
+    _, mesh, resistivity, _ = _two_bodies_ground()
+    station = np.arange(0, 156, 5.0)
+    response = source_response(mesh, np.ravel(resistivity), station)
+    current = np.zeros(response.shape[1])
+    for x, sign in ((48, -1), (107, 1)):
+        body = np.ravel(mesh.box(x=(x - 4, x + 4), depth=(6, 10)))
+        current[body] = sign / body.sum()
+    potential = response @ current
+    potential *= 60 / np.abs(potential).max()
+    noise = np.random.default_rng(0).normal(0, 1, station.size)
+    potential = (potential - potential[0] + noise).round(1)
+    return pd.DataFrame({"station": station, "potential": potential})
+
+
+def make_hydraulic(part: str = "tests") -> pd.DataFrame:
+    """A layer of sand that a channel of clay cuts at 30 m."""
+    plan = make_survey("dipole_dipole", n_electrodes=25, spacing=2.5)
+    mesh = Mesh2D.from_survey(plan)
+    k = mesh.fill(3e-5)
+    k[mesh.box(depth=(3, 9))] = 3e-4
+    k[mesh.box(x=(30, 60), depth=(3, 9))] = 5e-5
+    k[mesh.box(depth=(9, np.inf))] = 1e-5
+    if part == "line":
+        ground = Ground2D(mesh, 100 * (k / 1e-4) ** 0.4)
+        return _table(ground.simulate(plan, random_state=0))
+    places = [
+        (x, depth)
+        for x in (17.5, 30, 42.5)
+        for depth in (2.5, 5, 7.5, 10, 12.5)
+    ]
+    tests = simulate_flow_tests(mesh, k, places, random_state=0)
+    return tests.round(4)
+
+
+#: Places of the campaign: rock, station of the fracture (m), its
+#: width (m), its contrast (ohm.m), and depth of the fresh rock (m).
+_PLACES = {
+    "Village_A": ("GRANITES", 120, 25, 260, 24),
+    "Village_B": ("GRANITES", 60, 12, 60, 9),
+    "Village_C": ("VOLCANO-SEDIM. SCHISTS", 150, 40, 420, 32),
+    "Village_D": ("GNEISS-MIGMATITES", 90, 18, 110, 14),
+}
+
+
+def make_campaign() -> dict[str, pd.DataFrame]:
+    """The files of four villages, and the boreholes of Bagoue."""
+    random = np.random.default_rng(0)
+    station = np.arange(0, 201, 10.0)
+    ab2 = np.array(
+        [1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150.0]
+    )
+    files = {"known.csv": load_bagoue("known")}
+    rows = []
+    for name, (rock, place, width, drop, rock_top) in _PLACES.items():
+        fracture = drop * np.exp(-(((station - place) / width) ** 2))
+        rho = 600 - fracture + random.normal(0, 8, station.size)
+        files[f"profiles/{name}.csv"] = pd.DataFrame(
+            {"station": station, "resistivity": rho.round()}
+        )
+        layers = LayeredEarth([250, 60, 1500], [1.5, rock_top - 1.5])
+        rho = layers.response(ab2) * random.normal(1, 0.02, ab2.size)
+        files[f"soundings/{name}.csv"] = pd.DataFrame(
+            {"AB/2": ab2, "resistivity": rho.round(1)}
+        )
+        rows.append({"site": name, "geology": rock})
+    files["places.csv"] = pd.DataFrame(rows)
+    return files
 
 
 def make_pumping() -> pd.DataFrame:
@@ -159,8 +244,10 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "ip": make_ip,
     "sip": make_sip,
     "sp": make_sp,
+    "sp-section": make_sp_section,
     "pumping": make_pumping,
     "step-test": make_step_test,
+    "hydraulic-section": make_hydraulic,
     "water": make_water,
 }
 

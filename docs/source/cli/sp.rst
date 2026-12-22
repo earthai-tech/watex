@@ -96,5 +96,5 @@ Messages
 
 .. seealso::
 
-   :ref:`guide-self-potential` explains the method. The section of the flow needs the resistivity and
-   Python: :ref:`guide-sp-resistivity`.
+   :ref:`guide-self-potential` explains the method. :ref:`cli-sp-section` finds where the water leaves
+   and arrives, with the resistivity of the ground.

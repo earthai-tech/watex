@@ -73,12 +73,21 @@ truth. The page of each command describes its ground.
    * - ``sp``
      - One source under a profile
      - :ref:`cli-sp`
+   * - ``sp-section``
+     - Water that leaves and arrives, in the ground of ``ert``
+     - :ref:`cli-sp-section`
    * - ``pumping``
      - A test of 12 hours
      - :ref:`cli-pumping`
    * - ``step-test``
      - Four steps
      - :ref:`cli-step-test`
+   * - ``hydraulic-section``
+     - Tests between three boreholes (``--part tests``) and their line (``--part line``)
+     - :ref:`cli-hydraulic-section`
+   * - ``campaign``
+     - A folder with the surveys of four villages, and real boreholes
+     - :ref:`cli-campaign`
    * - ``water``
      - Four invented samples
      - :ref:`cli-water`

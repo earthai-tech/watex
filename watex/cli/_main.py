@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 import re
 import sys
 import textwrap
 import warnings
 from collections.abc import Sequence
+from glob import glob
 from pathlib import Path
 from typing import Any
 
-from ..exceptions import WatexError, WatexWarning
-from ._options import add_options, describe_views, given
+from ..exceptions import SurveyError, WatexError, WatexWarning
+from ._options import add_options, describe_views, given, pair
 
 #: Commands that run one method: name of the method, and its help.
 METHODS = {
@@ -22,11 +24,19 @@ METHODS = {
     "ssip": ("ssip", "the same, from raw .SRS recordings"),
     "timelapse": ("", "what changed under a line between two dates"),
     "sp": ("sp", "sources of a self-potential profile"),
+    "sp-section": ("sp_section", "where water leaves and arrives"),
     "pumping": ("pumping", "properties of an aquifer"),
     "step-test": ("step_test", "losses and efficiency of a borehole"),
+    "hydraulic-section": (
+        "hydraulic_section",
+        "hydraulic conductivity between boreholes",
+    ),
     "water": ("water", "quality of water samples"),
 }
+#: Commands that also need the electrical section of the line.
+GUIDED = ("sp-section", "hydraulic-section")
 OTHERS = {
+    "collect": "join the surveys of many sites in one table",
     "rank": "rank the sites of a survey before you drill",
     "check": "show how WATex reads a file, without any calculation",
     "example": "write a field dataset of WATex in a file",
@@ -166,6 +176,8 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
     )
     reading = parser.add_argument_group("reading of the file")
     fit = add_options(reading, method.fit, skip={"surveys"})
+    if name in GUIDED:
+        _add_guide(reading, name)
     settings = parser.add_argument_group("settings of the method")
     init = add_options(settings, method.__init__, doc=method)
     results = parser.add_argument_group("results")
@@ -200,6 +212,56 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         _names={"init": init, "fit": fit, "plot": plot},
         _options=[*init, *fit, *plot],
     )
+
+
+def _add_guide(group: argparse._ArgumentGroup, name: str) -> None:
+    """Ask for the electrical section, or for what replaces it."""
+    choice = group.add_mutually_exclusive_group(required=True)
+    choice.add_argument(
+        "--ert",
+        metavar="FILE",
+        help="Resistivity line at the same place, as watex ert "
+        "reads it. Its section is found first.",
+    )
+    if name == "sp-section":
+        choice.add_argument(
+            "--resistivity",
+            type=float,
+            metavar="NUMBER",
+            help="One resistivity for all the ground (ohm.m), when "
+            "there is no line.",
+        )
+    else:
+        choice.add_argument(
+            "--ip",
+            metavar="FILE",
+            help="Polarization line at the same place, as watex ip "
+            "reads it. Better than --ert with clay or salt water.",
+        )
+    group.add_argument(
+        "--topography",
+        metavar="FILE",
+        help="A table with x and elevation (m), for this line.",
+    )
+
+
+def _find_guide(values: argparse.Namespace) -> dict[str, Any]:
+    """Return the section that ``fit`` needs, under its name."""
+    from ..geophysics.ert import ERT
+    from ..geophysics.ip import IP
+
+    if getattr(values, "resistivity", None) is not None:
+        return {"resistivity": values.resistivity}
+    kind, file = (ERT, values.ert) if values.ert else (IP, values.ip)
+    section = kind(verbose=values.verbose).fit(
+        file, topography=values.topography
+    )
+    print(
+        f"{kind.__name__} of {Path(file).name}: "
+        f"misfit {section.misfit_:.3g} %"
+    )
+    sp = values._method.__name__ == "SPSection"
+    return {"resistivity" if sp else "guide": section}
 
 
 def _add_files(group: argparse._ArgumentGroup) -> None:
@@ -253,8 +315,11 @@ def _run_method(values: argparse.Namespace) -> None:
     _check_files(values)
     settings = given(values, names["init"])
     model = values._method(verbose=values.verbose, **settings)
-    model.fit(_data(values), **given(values, names["fit"]))
-    _show_summary(model)
+    more = _find_guide(values) if hasattr(values, "ert") else {}
+    model.fit(_data(values), **given(values, names["fit"]), **more)
+    _show_summary(model, values._options)
+    if hasattr(model, "zones_"):
+        print(model.zones_.round(2).to_string(index=False))
     if getattr(values, "available_drawdown", None) is not None:
         flow = model.long_term_yield(
             available_drawdown=values.available_drawdown,
@@ -346,13 +411,160 @@ def _run_rank(values: argparse.Namespace) -> None:
         **given(values, values._names["fit"]),
     )
     sites = study.predict(values.candidates)
-    _show_summary(study)
+    _show_summary(study, values._options)
     print()
     print(sites.to_string(float_format="%.2f"))
     if values.table:
         _write_table(sites, values.table, index=True)
     if values.figure:
         _save_figure(lambda: study.plot(sites), values.figure)
+
+
+def _build_collect(parser: argparse.ArgumentParser) -> None:
+    from ..geophysics.erp import ResistivityProfiling
+    from ..geophysics.ves import VerticalSounding
+
+    parser.description = (
+        "Join the surveys of many sites in one table, ready for "
+        "watex rank. The name of a file is that of its site."
+    )
+    parser.add_argument(
+        "file",
+        metavar="TABLE",
+        type=Path,
+        help="Table to write, .csv or .xlsx.",
+    )
+    reading = parser.add_argument_group("surveys")
+    for name, text in (
+        ("--erp", "Resistivity profiles, one for each site."),
+        ("--ves", "Soundings, one for each site."),
+    ):
+        reading.add_argument(
+            name, nargs="+", default=[], metavar="FILE", help=text
+        )
+    reading.add_argument(
+        "--sites",
+        metavar="FILE",
+        help="Table with a column site, and what you know about each "
+        "one, such as geology, easting and northing.",
+    )
+    reading.add_argument(
+        "--skip-errors",
+        action="store_true",
+        help="Leave out the files that cannot be used, and name them.",
+    )
+    names = {}
+    for title, method, keep in (
+        ("profiles", ResistivityProfiling, {"method"}),
+        ("soundings", VerticalSounding, _VES_OPTIONS),
+    ):
+        group = parser.add_argument_group(f"settings of the {title}")
+        every = inspect.signature(method).parameters
+        names[title] = add_options(
+            group, method.__init__, doc=method, skip={*every} - keep
+        )
+    for kind, title in (("erp", "profiles"), ("ves", "soundings")):
+        reading.add_argument(
+            f"--{kind}-columns",
+            action="append",
+            type=pair(str),
+            default=[],
+            metavar="YOURS=WATEX",
+            help=f"Your names of the columns of the {title}. Repeat "
+            "it for each column.",
+        )
+    parser.set_defaults(
+        _run=_run_collect,
+        _names=names,
+        _options=sum(names.values(), []),
+    )
+
+
+_VES_OPTIONS = {"n_layers", "array", "search_depth", "area_method"}
+
+
+def _run_collect(values: argparse.Namespace) -> None:
+    from ..geophysics.erp import ResistivityProfiling
+    from ..geophysics.ves import VerticalSounding
+    from ..io._table import read_table
+    from ..learning import collect_features
+
+    if not values.erp and not values.ves:
+        raise _usage("give the files of --erp, of --ves or of both")
+    _check_output(values.file, "TABLE")
+    sites: dict[str, list[Any]] = {}
+    for name, kind, title in (
+        ("erp", ResistivityProfiling, "profiles"),
+        ("ves", VerticalSounding, "soundings"),
+    ):
+        files = getattr(values, name)
+        columns = dict(getattr(values, f"{name}_columns")) or None
+        settings = given(values, values._names[title])
+        for file in _find_files(files):
+            try:
+                model = kind(**settings).fit(file, columns=columns)
+            except (WatexError, OSError) as error:
+                text = _for_terminal(
+                    str(error).replace(
+                        "columns={", f"{name}_columns={{"
+                    ),
+                    values._options,
+                )
+                if not values.skip_errors:
+                    raise type(error)(f"{file}: {text}") from error
+                _tell("warning", f"{file} is left out: {text}")
+                continue
+            sites.setdefault(Path(file).stem, []).append(model)
+    if not sites:
+        raise SurveyError("No file could be used.")
+    table = collect_features(sites).rename_axis("site").reset_index()
+    if values.sites:
+        known, _ = read_table(values.sites)
+        if "site" not in known:
+            raise SurveyError(
+                f"{values.sites} has no column 'site'. Columns are: "
+                f"{', '.join(map(str, known))}."
+            )
+        known["site"] = known["site"].astype(str)
+        missing = sorted(set(table["site"]) - set(known["site"]))
+        if missing:
+            _tell(
+                "warning",
+                f"{values.sites} does not have {', '.join(missing)}",
+            )
+        # What the author of the table wrote has priority.
+        same = [c for c in table if c in known and c != "site"]
+        table = table.drop(columns=same).merge(
+            known, on="site", how="left"
+        )
+    count = "site" if len(table) == 1 else "sites"
+    print(f"{len(table)} {count}, {table.shape[1] - 1} columns")
+    print(_short_table(table))
+    _write_table(table, values.file)
+
+
+def _short_table(table: Any) -> str:
+    """The first columns, as many as a terminal shows."""
+    text = ""
+    for count in range(2, table.shape[1] + 1):
+        wider = table.iloc[:10, :count].to_string(
+            index=False, float_format="%.4g"
+        )
+        if len(wider.partition("\n")[0]) > 78:
+            break
+        text = wider
+    return text
+
+
+def _find_files(names: list[str]) -> list[str]:
+    """Replace each star, which Windows leaves to the program."""
+    files: list[str] = []
+    for name in names:
+        found = sorted(glob(name)) if "*" in name else [name]
+        if not found:
+            raise SurveyError(f"No file matches {name!r}.")
+        files += found
+    return files
 
 
 def _reader_of(name: str) -> Any:
@@ -412,12 +624,15 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "name",
         metavar="NAME",
-        choices=[*FIELD, *SIMULATED],
+        choices=[*FIELD, *SIMULATED, "campaign"],
         help=f"from the field: {', '.join(FIELD)}; "
-        f"simulated: {', '.join(SIMULATED)}",
+        f"simulated: {', '.join(SIMULATED)}, campaign",
     )
     parser.add_argument(
-        "file", metavar="FILE", type=Path, help="File to write."
+        "file",
+        metavar="FILE",
+        type=Path,
+        help="File to write. A folder for campaign.",
     )
     parser.add_argument(
         "--line",
@@ -435,18 +650,27 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--part",
-        choices=["known", "new"],
-        help="Part of bagoue: the boreholes with their flow, or 20 "
-        "others without it.",
+        choices=["known", "new", "tests", "line"],
+        help="Part of bagoue: the boreholes with their flow (known), "
+        "or 20 others without it (new). Part of hydraulic-section: "
+        "the pumping tests or the resistivity line.",
     )
     parser.set_defaults(_run=_run_example)
 
 
 def _run_example(values: argparse.Namespace) -> None:
-    import inspect
+    from ._examples import FIELD, SIMULATED, make_campaign
 
-    from ._examples import FIELD, SIMULATED
-
+    if values.name == "campaign":
+        _check_folder(values.file)
+        for name, table in make_campaign().items():
+            path = values.file / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            table.to_csv(path, index=False)
+        print(
+            f"Written: {len(make_campaign())} files in {values.file}"
+        )
+        return
     make = (FIELD | SIMULATED)[values.name]
     options = {}
     for name in ("line", "sounding", "date", "part"):
@@ -473,6 +697,7 @@ def _run_methods(values: argparse.Namespace) -> None:
 
 _BUILD = {
     "rank": _build_rank,
+    "collect": _build_collect,
     "example": _build_example,
     "methods": _build_methods,
 }
@@ -480,15 +705,24 @@ _BUILD = {
 
 def _check_files(values: argparse.Namespace) -> None:
     """Refuse a bad result file before a long calculation."""
-    if values.table and values.table.suffix not in (".csv", ".xlsx"):
-        raise _usage("--table needs a .csv or .xlsx file")
+    if values.table:
+        _check_output(values.table, "--table")
     if values.figure:
         kinds = (".png", ".pdf", ".svg", ".jpg")
         if values.figure.suffix not in kinds:
             raise _usage("--figure needs a .png, .pdf or .svg file")
-    for path in (values.table, values.figure):
-        if path and not path.parent.is_dir():
-            raise _usage(f"the folder {path.parent} does not exist")
+        _check_folder(values.figure)
+
+
+def _check_output(path: Path, name: str) -> None:
+    if path.suffix not in (".csv", ".xlsx"):
+        raise _usage(f"{name} needs a .csv or .xlsx file")
+    _check_folder(path)
+
+
+def _check_folder(path: Path) -> None:
+    if not path.parent.is_dir():
+        raise _usage(f"the folder {path.parent} does not exist")
 
 
 def _table_of(model: Any) -> Any:
@@ -532,8 +766,20 @@ def _usage(message: str) -> SystemExit:
 def _for_terminal(message: str, options: list[str]) -> str:
     """Name the options as they are typed, not as in Python."""
     message = re.sub(
-        r"columns=\{'([^']*)': '([^']*)'\}",
-        r'--columns "\1=\2"',
+        r"(erp_|ves_|)columns=\{'([^']*)': '([^']*)'\}",
+        lambda m: f'--{m[1].replace("_", "-")}columns "{m[2]}={m[3]}"',
+        message,
+    )
+    message = message.replace(
+        ", or read them all with read_soundings", ""
+    )
+    message = re.sub(
+        r"(\w+)='([^']*)'",
+        lambda m: (
+            f'--{m[1].replace("_", "-")} "{m[2]}"'
+            if m[1] in options
+            else m[0]
+        ),
         message,
     )
     return re.sub(
@@ -545,10 +791,11 @@ def _for_terminal(message: str, options: list[str]) -> str:
     )
 
 
-def _show_summary(model: Any) -> None:
+def _show_summary(model: Any, options: list[str]) -> None:
     """Print the results, with the long notes on several lines."""
     renamed = r"Column '([^']*)' was read as '([^']*)'\. ?"
-    for line in str(model.summary()).splitlines():
+    text = _for_terminal(str(model.summary()), options)
+    for line in text.splitlines():
         columns = re.findall(renamed, line)
         if len(columns) > 1:
             names = ", ".join(f"{a} as {b}" for a, b in columns)

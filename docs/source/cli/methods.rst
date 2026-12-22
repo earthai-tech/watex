@@ -21,8 +21,10 @@ First run
    ssip         the same, from raw .SRS recordings
    timelapse    what changed under a line between two dates
    sp           sources of a self-potential profile
+   sp-section   where water leaves and arrives
    pumping      properties of an aquifer
    step-test    losses and efficiency of a borehole
+   hydraulic-section hydraulic conductivity between boreholes
    water        quality of water samples
 
 Each name is a command: ``watex erp --help`` explains the first one.

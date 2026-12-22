@@ -36,7 +36,7 @@ Surveys
 
 .. list-table::
    :header-rows: 1
-   :widths: 6 26 68
+   :widths: 6 32 62
    :class: wx-components
 
    * - No.
@@ -66,30 +66,39 @@ Surveys
    * - 8
      - :ref:`cli-sp`
      - The sources of a :ref:`self-potential profile <guide-self-potential>`
+   * - 9
+     - :ref:`cli-sp-section`
+     - Where :ref:`water leaves and arrives <guide-sp-resistivity>` under this profile
 
 Boreholes and water
 -------------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 6 26 68
+   :widths: 6 32 62
    :class: wx-components
 
    * - No.
      - Command
      - What it finds
-   * - 9
+   * - 10
      - :ref:`cli-pumping`
      - The properties of an aquifer, from a :ref:`pumping test <guide-pumping>`, and the flow
        that the borehole can keep for years
-   * - 10
+   * - 11
      - :ref:`cli-step-test`
      - The losses and the efficiency of a borehole, from a :ref:`step test
        <guide-pumping-steps>`
-   * - 11
+   * - 12
+     - :ref:`cli-hydraulic-section`
+     - How easily water moves :ref:`between the boreholes <guide-between-boreholes>` of a line
+   * - 13
      - :ref:`cli-water`
      - The :ref:`quality of water samples <guide-water>`, and the treatments that they need
-   * - 12
+   * - 14
+     - :ref:`cli-collect`
+     - One table with the surveys of many sites
+   * - 15
      - :ref:`cli-rank`
      - The :ref:`order in which to drill <guide-exploration>` the sites of a campaign
 
@@ -98,23 +107,41 @@ Tools
 
 .. list-table::
    :header-rows: 1
-   :widths: 6 26 68
+   :widths: 6 32 62
    :class: wx-components
 
    * - No.
      - Command
      - What it does
-   * - 13
+   * - 16
      - :ref:`cli-check`
      - Shows how WATex reads a file, before any calculation
-   * - 14
+   * - 17
      - :ref:`cli-example`
-     - Writes a field dataset of WATex in a file, to try the commands
-   * - 15
+     - Writes a file from the field or a simulated one, to try the commands
+   * - 18
      - :ref:`cli-methods`
      - Lists the methods, also those of :ref:`other packages <guide-plugins>`
 
 Each command has its page, with an example that you can run and all its options.
+
+Practical guides
+----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 38 62
+
+   * - Page
+     - What it shows
+   * - :ref:`cli-campaign`
+     - Five commands, from the files of the field to the order in which to drill
+   * - :ref:`cli-files`
+     - What a file must look like, the names that are found, and the units
+   * - :ref:`cli-outputs`
+     - Kinds of figures, views, and what the tables hold
+   * - :ref:`cli-many-files`
+     - All the files of a folder, scripts, and codes at the end of a command
 
 Parts of a command
 ------------------
@@ -160,44 +187,6 @@ result without any error:
     4.0  0.4         39.0
     3.0  1.0         53.0
 
-Several files
--------------
-
-``sip`` and ``ssip`` take the files of one line together, by their names or with a pattern.
-``timelapse`` takes a date before each file. In Git Bash, in PowerShell and on Linux:
-
-.. code-block:: bash
-
-   watex sip "L1_F*.dat" --topography elevation.csv --figure phase.png
-   watex timelapse March=march.dat June=june.dat --figure changes.png
-
-To treat each file of a folder on its own, repeat the command. In Git Bash and on Linux:
-
-.. code-block:: bash
-
-   for file in profiles/*.csv; do
-     watex erp "$file" --table "${file%.csv}_result.csv"
-   done
-
-End of a command
-----------------
-
-Results go to the standard output. Warnings and errors go to the standard error, after ``watex:``.
-A script can read the exit code:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 14 86
-
-   * - Code
-     - Meaning
-   * - 0
-     - The calculation is done.
-   * - 1
-     - The file or a value is not correct. The message says what to change.
-   * - 2
-     - The command is not correct, such as an option that does not exist.
-
 Terminal, window or Python
 --------------------------
 
@@ -219,6 +208,15 @@ All three do the same calculations, so you can start in one and continue in anot
 
 .. toctree::
    :hidden:
+   :caption: Practical guides
+
+   campaign
+   files
+   outputs
+   many_files
+
+.. toctree::
+   :hidden:
    :caption: Surveys
 
    erp
@@ -229,6 +227,7 @@ All three do the same calculations, so you can start in one and continue in anot
    sip
    ssip
    sp
+   sp_section
 
 .. toctree::
    :hidden:
@@ -236,7 +235,9 @@ All three do the same calculations, so you can start in one and continue in anot
 
    pumping
    step_test
+   hydraulic_section
    water
+   collect
    rank
 
 .. toctree::
