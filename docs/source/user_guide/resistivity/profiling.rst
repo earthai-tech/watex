@@ -241,13 +241,10 @@ The village of Tankesse has three lines. Fit them in a loop and compare them in 
 
 .. code-block:: pycon
 
-   >>> import warnings
    >>> lines = {}
-   >>> with warnings.catch_warnings(record=True) as caught:
-   ...     warnings.simplefilter("always")
-   ...     for number in (1, 2, 3):
-   ...         data = wx.datasets.load_tankesse(line=number)
-   ...         lines[number] = wx.ResistivityProfiling().fit(data)
+   >>> for number in (1, 2, 3):
+   ...     data = wx.datasets.load_tankesse(line=number)
+   ...     lines[number] = wx.ResistivityProfiling().fit(data)
    >>> table = pd.concat(
    ...     {number: erp.to_frame() for number, erp in lines.items()}
    ... ).droplevel(1)
@@ -269,15 +266,19 @@ The three lowest resistivities differ by a few ohm.m only, so the resistivity al
 with two sides. Line 2 is a step, and line 3 has a narrow zone with a small magnitude. The first line is a good
 place to start with a sounding.
 
-One of the files also gave a warning:
+A file that joins several lines gives a warning when it is read as one:
 
 .. code-block:: pycon
 
-   >>> print(str(caught[0].message)[:74])
-   The coordinates jump 2 time(s). The first jump is 1012 m between stations
+   >>> import warnings
+   >>> with warnings.catch_warnings(record=True) as caught:
+   ...     warnings.simplefilter("always")
+   ...     together = wx.ResistivityProfiling().fit(wx.datasets.load_tankesse())
+   >>> print(str(caught[0].message)[:93])
+   The coordinates jump 2 time(s). The first jump is 131 m between stations 180 and 190. If the
 
-The distances of the file say 10 m and the coordinates say one kilometre. An anomaly that crosses such a
-jump would join two villages. Cut the file at the jump, and read each part alone.
+The distances of the file say 10 m and the coordinates say much more. An anomaly that crosses such a
+jump is not real. Cut the file at the jumps, and read each line alone. :ref:`example-errors` shows how.
 
 Map of the line
 ---------------

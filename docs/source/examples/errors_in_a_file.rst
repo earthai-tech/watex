@@ -3,13 +3,14 @@
 Errors in a field file
 ======================
 
-The profiles of Tankesse, in Ivory Coast, come with WATex as they were published: one table of 100 stations. Read as one line,
-they give a wrong station to drill. This study finds the reason, corrects the file, and shows what changes.
+The profiles of Tankesse, in Ivory Coast, were published as one table of 100 stations. It has a typing error, and nothing says that it
+joins three lines. This study finds both, corrects the file, and shows what changes.
 
 Reading as it is
 ----------------
 
-The file has no word about the lines, so leave out the ``line`` column that WATex added:
+WATex has the corrected table, with a ``line`` column. Go back to the published file: leave out this column, and put the wrong
+number in its place again:
 
 .. code-block:: pycon
 
@@ -18,6 +19,7 @@ The file has no word about the lines, so leave out the ``line`` column that WATe
    >>> import watex as wx
    >>> table = wx.datasets.load_tankesse()
    >>> raw = table.drop(columns="line")
+   >>> raw.loc[raw["station"] == 980, "northing"] = 894887
    >>> with warnings.catch_warnings(record=True) as caught:
    ...     warnings.simplefilter("always")
    ...     erp = wx.ResistivityProfiling().fit(raw)
@@ -72,8 +74,8 @@ Compare the wrong station with its neighbours:
    98      980    894887
    99      990    895879
 
-The value is about 1000 m less than its neighbours: 894887 was probably written for 895887, which
-is halfway between them. Correct a copy, and keep the first
+The value is about 1000 m less than its neighbours: 894887 was written for 895887, which
+is halfway between them. The author of the data confirmed it. Correct a copy, and keep the first
 file as it is, with a note:
 
 .. code-block:: pycon

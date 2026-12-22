@@ -112,6 +112,8 @@ Fixed
 - |Fix| Soundings are really inverted, and each layer has a 95 percent interval.
   ``invertVES`` of 0.3 was only a sketch of the
   calculation.
+- |Fix| The northing of station 980 in :func:`~watex.datasets.load_tankesse` is 895887. The
+  published value, 894887, was a typing error.
 
 Removed
 ~~~~~~~
