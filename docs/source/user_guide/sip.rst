@@ -37,7 +37,7 @@ their relaxation times differ: 1 s on the left and 0.03 s on the right.
      n_data        234
      n_doubtful    0
      n_iter        1
-     (note: The phases agree with the change of the amplitude between frequencies, within 0.8 mrad for half of the measurements. So they come from the ground.)
+     (note: The phases agree with the change of the amplitude between frequencies, within 0.8 mrad for half of the measurements. So most of the phase comes from the ground.)
 
 The note at the end is a check of the data. A ground that polarizes also changes
 its resistivity with the frequency, in a way that can be calculated. When the
@@ -91,7 +91,7 @@ the two zones are close to the truth:
 These spectra also show the condition of the method. With frequencies from 0.1
 to 1 Hz only, both curves would be parts of a slope and their peaks would be
 unknown. Plan at least two decades of frequency, around the times that you
-expect.
+expect. :ref:`guide-sip-frequencies` compares three choices on this line.
 
 Several files, one for each frequency
 -------------------------------------
@@ -123,7 +123,8 @@ It compares the voltage with the current at each frequency, takes the errors
 from the repeats of the signal, and removes the :term:`coupling` between the
 cables. The table holds one resistance and one phase for each measurement, with
 their errors. ``plot_signal`` shows one of them, and how much of its phase came
-from the cables.
+from the cables. :ref:`guide-ssip-cables` follows a whole line, with and without the
+correction.
 
 For another instrument, :func:`watex.processing.shot_from_signals` makes the same
 spectra from the recorded currents and voltages.
@@ -134,6 +135,15 @@ spectra from the recorded currents and voltages.
    of the line. For long lines it can be larger than the signal of the ground,
    and no correction is perfect. Measure some points twice, and trust the short
    distances first.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   sip_frequencies
+   ssip_cables
 
 .. code-dropdown:: /../scripts/generate_user_guide_sip.py
    :language: python

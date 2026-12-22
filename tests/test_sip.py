@@ -245,3 +245,19 @@ def test_plot_spectrum(fitted):
     ax = fitted.plot_spectrum(42, 6)
     assert len(ax.lines) == 2
     matplotlib.pyplot.close("all")
+
+
+def test_a_table_keeps_the_errors_of_the_phases():
+    table = pd.DataFrame(
+        {
+            "frequency": [0.1, 1.0],
+            "a": 0,
+            "m": 10,
+            "n": 20,
+            "resistance": [1.0, 0.99],
+            "phase": [-5.0, -6.0],
+            "phase_error": [0.5, 2.0],
+        }
+    )
+    survey = wx.read_sip(table)
+    assert survey.phase_error.tolist() == [[0.5, 2.0]]

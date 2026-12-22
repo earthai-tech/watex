@@ -104,6 +104,10 @@ class SIP(ERT):
     phase_misfit_ : float
         Usual difference between measured and calculated phases
         (mrad). Doubtful measurements count less.
+    relaxation_ : DataFrame
+        One row for each block: the Cole-Cole parameters, and
+        ``low`` and ``high``, the shortest and the longest relaxation
+        time that explain its phases (s).
     known_ : float
         Part of the blocks that are drawn whose relaxation time is
         known.
@@ -301,8 +305,8 @@ class SIP(ERT):
             log.append(
                 "The phases agree with the change of the amplitude "
                 f"between frequencies, within {usual:.1f} mrad for "
-                "half of the measurements. So they come from the "
-                "ground."
+                "half of the measurements. So most of the phase "
+                "comes from the ground."
             )
 
     def _find_relaxation(self, log: list[str]) -> None:
