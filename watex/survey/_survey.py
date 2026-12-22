@@ -18,10 +18,17 @@ if TYPE_CHECKING:
 # Current goes in at A and out at B. The voltage is M minus N.
 POLES = ("a", "b", "m", "n")
 FAR = -1
-_VALUES = ("resistance", "resistivity", "phase", "error")
+_VALUES = (
+    "resistance",
+    "resistivity",
+    "phase",
+    "chargeability",
+    "error",
+)
 _LABELS = {
     "resistivity": "Apparent resistivity (ohm.m)",
     "phase": "Minus phase (mrad)",
+    "chargeability": "Apparent chargeability (mV/V)",
     "error": "Error (part of the value)",
     "resistance": "Resistance (ohm)",
 }
@@ -42,8 +49,9 @@ class ElectricalSurvey:
         electrode empty (NaN), or its column out, when it is far away.
         Optional columns: ``resistance`` (ohm), ``resistivity``
         (apparent, ohm.m), ``phase`` of the resistivity (mrad,
-        negative when the ground is polarized) and ``error`` (part of
-        the value: 0.03 is 3%%).
+        negative when the ground is polarized), ``chargeability``
+        (mV/V) and ``error`` of the resistance (part of the value:
+        0.03 is 3%%).
     topography : DataFrame, optional
         ``x`` and ``elevation`` of points of the ground (m). It is
         flat by default.
@@ -222,6 +230,38 @@ class ElectricalSurvey:
         """
         return self._with(self.data.iloc[np.asarray(rows)])
 
+    def independent(self) -> ElectricalSurvey:
+        """Return a survey without the measurements that repeat others.
+
+        For the same current, the voltage between M1 and M3 is the sum
+        of M1 to M2 and M2 to M3. Large files often hold all of them.
+        The measurements that are kept have a dipole MN of about one
+        sixth of its distance to the current, which is a good balance
+        between detail and signal.
+        """
+        rows = self.data[list(POLES)].to_numpy()
+        gaps = np.array([d for *_, d in self._pairs()])
+        away = gaps.min(axis=0)
+        x = np.append(self.electrodes["x"].to_numpy(), np.inf)
+        dipole = np.abs(x[rows[:, 2]] - x[rows[:, 3]])
+        with np.errstate(divide="ignore"):
+            rank = np.abs(np.log(6 * dipole / away))
+        joined: dict[tuple[int, int, int], int] = {}
+
+        def root(a: int, b: int, m: int) -> int:
+            while joined.get((a, b, m), m) != m:
+                m = joined[a, b, m]
+            return m
+
+        keep = []
+        for i in np.argsort(rank, kind="stable"):
+            a, b, m, n = rows[i]
+            first, last = root(a, b, m), root(a, b, n)
+            if first != last:
+                joined[a, b, first] = last
+                keep.append(i)
+        return self.select(np.sort(keep))
+
     def with_data(self, **values: ArrayLike) -> ElectricalSurvey:
         """Return a survey with other values, such as ``phase``."""
         for name in values:
@@ -252,7 +292,12 @@ class ElectricalSurvey:
 
     @with_docs(SHARED_DOCS)
     def plot(
-        self, kind: str = "resistivity", ax: Axes | None = None
+        self,
+        kind: str = "resistivity",
+        ax: Axes | None = None,
+        *,
+        style: str = "contours",
+        levels: ArrayLike | None = None,
     ) -> Axes:
         """Draw the pseudosection.
 
@@ -263,38 +308,40 @@ class ElectricalSurvey:
         kind : str, default="resistivity"
             Column of ``data`` to draw.
         %(ax)s
+        style : {"contours", "points"}, default="contours"
+            Colored zones, or one point for each measurement.
+        %(levels)s
 
         Returns
         -------
         matplotlib Axes
         """
-        from ..plotting import new_axes, plot_values
+        from ..plotting import new_axes, plot_section, section_levels
 
         check_option(
             kind, [n for n in _VALUES if n in self.data], "kind"
         )
-        ax = new_axes(ax, (9, 3.6))
-        place = self.pseudo_position()
+        check_option(style, ("contours", "points"), "style")
         values = self.data[kind].to_numpy()
-        plot_values(
-            ax,
-            -values if kind == "phase" else values,
-            _LABELS[kind],
-            points=(place["x"], place["depth"]),
+        if kind == "phase":
+            values = -values
+        if levels is None:
+            levels = section_levels(
+                values, log=kind not in ("phase", "chargeability")
+            )
+        place = self.pseudo_position()
+        return plot_section(
+            new_axes(ax, (10, 3.4)),
+            place["x"].to_numpy(),
+            place["depth"].to_numpy(),
+            values,
+            levels,
+            label=_LABELS[kind],
+            title="Measured pseudosection",
+            electrodes=self.electrodes["x"].to_numpy(),
+            depth_name="Pseudo-depth (m)",
+            points=style == "points",
         )
-        ax.plot(
-            self.electrodes["x"],
-            np.zeros(len(self.electrodes)),
-            "v",
-            color="#333333",
-            markersize=4,
-            clip_on=False,
-        )
-        ax.set_ylim(place["depth"].max() * 1.08, 0)
-        ax.set_xlabel("Distance (m)")
-        ax.set_ylabel("Pseudo-depth (m)")
-        ax.set_title("Pseudosection", loc="left", pad=12)
-        return ax
 
 
 def _places(table: pd.DataFrame) -> NDArray[np.float64]:

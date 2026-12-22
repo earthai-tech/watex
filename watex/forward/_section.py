@@ -12,8 +12,6 @@ from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import splu
 from scipy.special import k0e, k1e
 from sklearn.utils import check_random_state
 
@@ -33,6 +31,9 @@ __all__ = ["Ground2D", "SectionSolver"]
 # The two ways to cut a cell in triangles. Corners: top left, top
 # right, bottom left, bottom right. Their mean favors no direction.
 _TRIANGLES = ((0, 1, 2), (1, 3, 2), (0, 1, 3), (0, 3, 2))
+
+# Bytes for the potentials that are kept at the same time.
+_MEMORY = 2e8
 
 
 class SectionSolver:
@@ -90,37 +91,50 @@ class SectionSolver:
         return self._combine(table) / self._uniform
 
     def sensitivity(
-        self, resistivity: NDArray
+        self, resistivity: NDArray, blocks: NDArray | None = None
     ) -> tuple[NDArray, NDArray]:
         """Return the response and its derivatives.
+
+        Parameters
+        ----------
+        resistivity : ndarray of shape (n_cells,)
+            Real or complex.
+        blocks : ndarray of int of shape (n_cells,), optional
+            Block of each cell, from 0. By default, each cell is one.
 
         Returns
         -------
         response : ndarray of shape (n_data,)
             Apparent resistivity.
-        derivatives : ndarray of shape (n_data, n_cells)
+        derivatives : ndarray of shape (n_data, n_blocks)
             Change of the logarithm of the response for a change of
-            the logarithm of the resistivity in each cell. Each row
+            the logarithm of the resistivity in each block. Each row
             has a sum of 1.
         """
         current = 1 / resistivity
-        a, b, m, n = self.survey.data[list("abmn")].to_numpy().T
-        size = len(a), self.mesh.n_cells
-        change = np.zeros(size, dtype=current.dtype)
+        if blocks is None:
+            blocks = np.arange(self.mesh.n_cells)
+        order = np.argsort(blocks, kind="stable")
+        ends = np.cumsum(np.bincount(blocks))
+        size = len(self._sources)
+        # Change of the potential between each pair of electrodes. It
+        # does not depend on the number of measurements.
+        pairs = np.zeros((len(ends), size, size), current.dtype)
         table = 0.0
         for weight, element, field in self._solve(current):
             table = table + weight * field[self._sources]
-            # A last column of zeros stands for the far electrodes.
-            near = np.pad(field, ((0, 0), (0, 1)))[self._corners]
-            push = np.einsum("cij,cje->cie", element, near)
-            change += weight * np.einsum(
-                "cid,cid->dc",
-                near[..., a] - near[..., b],
-                push[..., m] - push[..., n],
-                optimize=True,
-            )
+            near = field[self._corners[order]]
+            push = (element * current[:, None, None])[order] @ near
+            near, push = near.reshape(-1, size), push.reshape(-1, size)
+            start = 0
+            for block, end in enumerate(4 * ends):
+                pairs[block] += weight * (
+                    near[start:end].T @ push[start:end]
+                )
+                start = end
         voltage = self._combine(table)
-        change *= 2 * current / voltage[:, None]
+        change = np.stack([self._combine(p) for p in pairs], axis=1)
+        change *= 2 / voltage[:, None]
         return voltage / self._uniform, change
 
     def _potentials(self, conductivity: NDArray) -> NDArray:
@@ -134,37 +148,74 @@ class SectionSolver:
         self, conductivity: NDArray
     ) -> Iterator[tuple[float, NDArray, NDArray]]:
         """Yield weight, element matrices and field of each wave."""
-        n_nodes = len(self.mesh.x) * len(self.mesh.depth)
-        rows = np.repeat(self._corners, 4, axis=1).ravel()
-        columns = np.tile(self._corners, 4).ravel()
-        push = np.zeros((n_nodes, len(self._sources)))
-        push[self._sources, np.arange(len(self._sources))] = 0.5
-        push = push.astype(conductivity.dtype)
-        for wave, weight in zip(
-            self._waves, self._weights, strict=True
-        ):
-            element = self._stiff + wave**2 * self._mass
-            for cells, pair, size, cosine, distance in self._edges:
+        nodes = len(self.mesh.x) * len(self.mesh.depth)
+        size = nodes * len(self._sources) * conductivity.itemsize
+        together = max(1, int(_MEMORY / size))
+        for start in range(0, len(self._waves), together):
+            waves = self._waves[start : start + together]
+            element = (
+                self._stiff
+                + waves[:, None, None, None] ** 2 * self._mass
+            )
+            for cells, pair, side, cosine, distance in self._edges:
                 # The potential of a source fades like K0 far away.
-                fade = k1e(wave * distance) / k0e(wave * distance)
-                leak = wave * fade * cosine * size / 6
+                away = np.outer(waves, distance)
+                leak = waves[:, None] * k1e(away) / k0e(away)
+                leak *= cosine * side / 6
                 for i in pair:
                     for j in pair:
-                        element[cells, i, j] += leak * (1 + (i == j))
-            matrix = coo_matrix(
-                (
-                    (element * conductivity[:, None, None]).ravel(),
-                    (rows, columns),
-                ),
-                shape=(n_nodes, n_nodes),
-            ).tocsc()
-            solver = splu(
-                matrix,
-                permc_spec="MMD_AT_PLUS_A",
-                diag_pivot_thresh=0.0,
-                options={"SymmetricMode": True},
+                        element[:, cells, i, j] += leak * (
+                            1 + (i == j)
+                        )
+            fields = self._sweep(element * conductivity[:, None, None])
+            yield from zip(
+                self._weights[start : start + together],
+                element,
+                fields,
+                strict=True,
             )
-            yield weight, element, solver.solve(push)
+
+    def _sweep(self, element: NDArray) -> NDArray:
+        """Solve for all the waves and sources at once.
+
+        A node depends only on its own column and on the two next to
+        it. So the columns are eliminated one by one, from left to
+        right, and found again from right to left.
+        """
+        rows, columns = self.mesh.shape
+        many, dtype = len(element), element.dtype
+        element = element.reshape(many, rows, columns, 4, 4)
+        shape = many, columns + 1, rows + 1, rows + 1
+        own, next_to = np.zeros(shape, dtype), np.zeros(shape, dtype)
+        line = np.arange(rows)
+        for i in range(4):
+            for j in range(4):
+                part = element[..., i, j].transpose(0, 2, 1)
+                up, left = line + i // 2, line + j // 2
+                if i % 2 == j % 2:
+                    where = slice(i % 2, columns + i % 2)
+                    own[:, where, up, left] += part
+                elif i % 2:
+                    next_to[:, :columns, up, left] += part
+        count = len(self._sources)
+        push = np.zeros((many, columns + 1, rows + 1, count), dtype)
+        push[:, self._sources, 0, np.arange(count)] = 0.5
+
+        inverse = [np.linalg.inv(own[:, 0])]
+        for k in range(1, columns + 1):
+            link = next_to[:, k - 1]
+            pull = link @ inverse[-1]
+            push[:, k] -= pull @ push[:, k - 1]
+            rest = own[:, k] - pull @ link.transpose(0, 2, 1)
+            inverse.append(np.linalg.inv(rest))
+        field = push
+        field[:, columns] = inverse[-1] @ push[:, columns]
+        for k in range(columns - 1, -1, -1):
+            link = next_to[:, k].transpose(0, 2, 1)
+            field[:, k] = inverse[k] @ (
+                push[:, k] - link @ field[:, k + 1]
+            )
+        return field.transpose(0, 2, 1, 3).reshape(many, -1, count)
 
     def _combine(self, table: NDArray) -> NDArray:
         """Return the voltage of each measurement."""
@@ -209,6 +260,10 @@ class Ground2D:
         Phase of the resistivity of each cell (mrad), negative for a
         polarized ground, as in :class:`~watex.petrophysics.ColeCole`.
         With it, the response is computed with complex values.
+    chargeability : float or array-like, optional
+        Chargeability of each cell (mV/V), from 0 to 1000, for a
+        survey in the time domain. Give a phase or a chargeability,
+        not both.
 
     Examples
     --------
@@ -228,6 +283,7 @@ class Ground2D:
         mesh: Mesh2D,
         resistivity: ArrayLike,
         phase: ArrayLike | None = None,
+        chargeability: ArrayLike | None = None,
     ) -> None:
         self.mesh = mesh
         self.resistivity = _cells(mesh, resistivity, "resistivity")
@@ -236,6 +292,18 @@ class Ground2D:
         self.phase = (
             None if phase is None else _cells(mesh, phase, "phase")
         )
+        self.chargeability = None
+        if chargeability is not None:
+            if phase is not None:
+                raise ValidationError(
+                    "Give `phase` or `chargeability`, not both."
+                )
+            part = _cells(mesh, chargeability, "chargeability")
+            if (part < 0).any() or (part >= 1000).any():
+                raise ValidationError(
+                    "`chargeability` must be from 0 to 1000 mV/V."
+                )
+            self.chargeability = part
 
     def response(self, survey: ElectricalSurvey) -> NDArray:
         """Return the apparent resistivity that would be measured.
@@ -248,12 +316,17 @@ class Ground2D:
         Returns
         -------
         ndarray of shape (n_data,)
-            In ohm.m. Complex if the ground has a phase.
+            In ohm.m, corrected for the topography. Complex if the
+            ground has a phase.
         """
+        solver = SectionSolver(self.mesh, survey)
+        return self._respond(solver)
+
+    def _respond(self, solver: SectionSolver) -> NDArray:
         rho = self.resistivity
         if self.phase is not None:
             rho = rho * np.exp(1e-3j * self.phase)
-        return SectionSolver(self.mesh, survey).response(rho)
+        return solver.response(rho)
 
     @with_docs(SHARED_DOCS)
     def simulate(
@@ -262,6 +335,7 @@ class Ground2D:
         *,
         noise: float = 0.03,
         phase_noise: float = 0.5,
+        chargeability_noise: float = 0.5,
         random_state: Any = None,
     ) -> ElectricalSurvey:
         """Return the survey with simulated measurements.
@@ -274,25 +348,41 @@ class Ground2D:
             Usual error of the resistivity, as a part of its value.
         phase_noise : float, default=0.5
             Usual error of the phase (mrad), if the ground has one.
+        chargeability_noise : float, default=0.5
+            Usual error of the chargeability (mV/V), if the ground has
+            one.
         %(random_state)s
 
         Returns
         -------
         ElectricalSurvey
         """
-        if noise < 0 or phase_noise < 0:
+        if min(noise, phase_noise, chargeability_noise) < 0:
             raise ValidationError("The noise can not be negative.")
-        exact = self.response(survey)
+        solver = SectionSolver(self.mesh, survey)
+        exact = self._respond(solver)
         rng = check_random_state(random_state)
         size = np.real(exact) if self.phase is None else np.abs(exact)
         error = noise * rng.standard_normal(len(size))
-        values = {"resistivity": size * (1 + error)}
+        # An instrument measures the resistance. The usual factor turns
+        # it into a resistivity that keeps the effect of the hills.
+        values = {"resistance": size * (1 + error)}
+        values["resistance"] /= solver.geometric_factor
         if noise > 0:
             values["error"] = np.full(len(size), noise)
         if self.phase is not None:
             values["phase"] = 1e3 * np.angle(exact)
             values["phase"] += phase_noise * rng.standard_normal(
                 len(size)
+            )
+        if self.chargeability is not None:
+            # At the start and the end of the current, a polarized
+            # ground conducts better than under a steady current.
+            part = 1 - self.chargeability / 1000
+            instant = solver.response(self.resistivity * part)
+            values["chargeability"] = 1000 * (1 - instant / exact)
+            values["chargeability"] += (
+                chargeability_noise * rng.standard_normal(len(size))
             )
         return survey.with_data(**values)
 

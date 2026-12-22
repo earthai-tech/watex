@@ -1,0 +1,250 @@
+"""Inversion of a section: many blocks, tied to their neighbors."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.linalg import cho_factor, eigh, solve_triangular
+
+from ..api.typing import NDArray
+
+__all__ = ["SmoothInversion", "invert_smooth", "solve_smooth"]
+
+# Weights of the smoothing that are tried, in decades.
+_TRIED = np.logspace(-5, 5, 101)
+# A residual above this many errors counts less in a robust fit.
+_LIMIT = 2.0
+# A blocky ground lets differences above this part change freely.
+_EDGE = 0.05
+# Residual that the first model leaves, as a part of the data, and how
+# much the smoothing can decrease at each iteration.
+_BEGIN, _COOLER = 0.7, 5.0
+# Largest change of a logarithm in one iteration.
+_STEP = 4.0
+# After these first iterations, stop once the misfit gains less than
+# this part. More iterations would only add extreme values.
+_WARM, _GAIN = 4, 0.05
+
+
+@dataclass(frozen=True)
+class SmoothInversion:
+    """Result of :func:`invert_smooth`.
+
+    Attributes
+    ----------
+    model : ndarray
+        Logarithm of the resistivity of each block.
+    predicted : ndarray
+        Logarithm of the response of this model.
+    weight : ndarray
+        Weight of each measurement at the end, 1 for a good one.
+    change : ndarray
+        Derivatives of the response at the end.
+    history : list of float
+        Misfit after each iteration, in errors of the data.
+    converged : bool
+        Whether the model stopped changing.
+    """
+
+    model: NDArray
+    predicted: NDArray
+    weight: NDArray
+    change: NDArray
+    history: list[float]
+    converged: bool
+
+
+def solve_smooth(
+    change: NDArray,
+    data: NDArray,
+    rough: NDArray,
+    *,
+    least: float | None = None,
+    most: float | None = None,
+) -> tuple[NDArray, float]:
+    """Solve a linear problem with the best amount of smoothing.
+
+    Generalized cross-validation chooses it: the model must predict
+    measurements that it did not use. It needs no exact knowledge of
+    the errors, which field files rarely give. If the errors are
+    right, the data are not fitted better than them.
+
+    Parameters
+    ----------
+    change, data : ndarray
+        Derivatives and data, both divided by the errors.
+    rough : ndarray of shape (n_blocks, n_blocks)
+        Matrix of the smoothing.
+    least : float, optional
+        Smallest amount of smoothing. By default, that of a first
+        model: only what the data see best.
+    most : float, optional
+        Largest amount that cross-validation can choose. Only data
+        that are already well fitted get more.
+
+    Returns
+    -------
+    model : ndarray
+    amount : float
+        The amount of smoothing.
+    """
+    lower = cho_factor(rough, lower=True)[0]
+    plain = solve_triangular(lower, change.T, lower=True).T
+    # There are often more blocks than data, so this square matrix is
+    # small and its eigenvectors are faster than an SVD.
+    power, left = eigh(plain @ plain.T)
+    power, left = np.maximum(power[::-1], 0), left[:, ::-1]
+    seen = left.T @ data
+    tried = _TRIED * power[0] * 1e-3
+    first = least is None
+    if first:
+        least = 0.0
+    tried = tried[tried >= min(least, tried[-1])]
+    keep = power / (power + tried[:, None])
+    misfit = (((1 - keep) * seen) ** 2).sum(axis=1)
+    free = len(data) - keep.sum(axis=1)
+    # Below 1, close to the end of the data, the score has no sense.
+    score = misfit / np.maximum(free, 1) ** 2
+    score[free <= 1] = np.inf
+    if most is not None:
+        score[tried > max(most, tried[0])] = np.inf
+    if first:
+        # Explain a part of the data, as large steps can go wrong.
+        part = np.flatnonzero(misfit <= _BEGIN**2 * (data @ data))
+        score[: part.max(initial=0)] = np.inf
+        score[part.max(initial=0) + 1 :] = np.inf
+    best = int(score.argmin())
+    # Nor fit the data better than their errors: that would be noise.
+    enough = np.flatnonzero(misfit <= len(data))
+    if enough.size:
+        best = max(best, int(enough[tried[enough].argmax()]))
+    model = plain.T @ (left @ (seen / (power + tried[best])))
+    return (
+        solve_triangular(lower, model, lower=True, trans="T"),
+        float(tried[best]),
+    )
+
+
+def invert_smooth(
+    predict: Callable[[NDArray], NDArray],
+    derive: Callable[[NDArray], tuple[NDArray, NDArray]],
+    observed: NDArray,
+    *,
+    error: NDArray,
+    links: NDArray,
+    start: NDArray,
+    robust: bool = True,
+    blocky: bool = False,
+    max_iter: int = 10,
+) -> SmoothInversion:
+    """Find the smoothest section that explains the data.
+
+    Parameters
+    ----------
+    predict : callable
+        Response of a model.
+    derive : callable
+        Response of a model and its derivatives.
+    observed, error : ndarray
+        Data and their usual error.
+    links : ndarray of shape (n_links, n_blocks)
+        Differences between neighbors that must stay small.
+    start : ndarray
+        First model.
+    robust : bool, default=True
+        Give less weight to measurements that do not fit the others.
+    blocky : bool, default=False
+        Accept sharp limits between zones.
+    max_iter : int, default=10
+        Largest number of iterations.
+    """
+    model, history = start, []
+    response, change = derive(model)
+    converged = False
+    least = None
+    for count in range(max_iter):
+        left = (observed - response) / error
+        weight = _trust(left) if robust else np.ones(len(left))
+        steep = links @ model
+        tie = (
+            1 / np.sqrt(steep**2 + _EDGE**2)
+            if blocky
+            else np.ones(len(steep))
+        )
+        rough = links.T @ (links * tie[:, None])
+        rough /= np.trace(rough) / len(rough)
+        # It keeps blocks that no measurement sees near the start.
+        rough[np.diag_indices_from(rough)] += 1e-4
+        part = np.sqrt(weight) / error
+        aim, amount = solve_smooth(
+            change * part[:, None],
+            (observed - response + change @ (model - start)) * part,
+            rough,
+            least=least,
+            # A uniform section often looks best to cross-validation
+            # at first, even when the data say that it is wrong.
+            most=least if count < _WARM else least and 25 * least,
+        )
+        # The derivatives are those of the previous model, so detail
+        # comes little by little.
+        least = amount / _COOLER
+        # Extreme changes come from the linear problem, not from data.
+        step = np.clip(start + aim - model, -_STEP, _STEP)
+
+        def cost(
+            tried: NDArray,
+            found: NDArray,
+            weight: NDArray = weight,
+            rough: NDArray = rough,
+            amount: float = amount,
+        ) -> float:
+            gap = (observed - found) / error
+            away = tried - start
+            return weight @ gap**2 + amount * away @ rough @ away
+
+        before = cost(model, response)
+        for part_of_step in (1.0, 0.5, 0.25, 0.1):
+            tried = model + part_of_step * step
+            found = predict(tried)
+            after = cost(tried, found)
+            if after < before:
+                break
+        else:
+            if count < _WARM:
+                continue
+            converged = True
+            break
+        moved = np.sqrt(np.mean((tried - model) ** 2))
+        model = tried
+        response, change = derive(model)
+        left = (observed - response) / error
+        weight = _trust(left) if robust else np.ones(len(left))
+        size = np.sqrt(np.average(left**2, weights=weight))
+        history.append(float(size))
+        gain = (
+            1 - history[-1] / history[-2] if len(history) > 1 else 1.0
+        )
+        still = moved < 0.02 or gain < _GAIN
+        if still and (count >= _WARM or history[-1] <= 1):
+            converged = True
+            break
+    left = (observed - response) / error
+    return SmoothInversion(
+        model=model,
+        predicted=response,
+        weight=_trust(left) if robust else np.ones(len(left)),
+        change=change,
+        history=history,
+        converged=converged,
+    )
+
+
+def _trust(left: NDArray) -> NDArray:
+    """Return a weight for each residual, given in errors."""
+    # The errors of a file can be too small, so measure them too.
+    usual = max(1.0, 1.4826 * float(np.median(np.abs(left))))
+    away = np.abs(left) / usual
+    # With the square, a value cannot pull more when it is worse.
+    return np.minimum(1, (_LIMIT / np.maximum(away, 1e-12)) ** 2)

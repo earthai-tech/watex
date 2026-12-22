@@ -49,7 +49,8 @@ def read_ert(
     Parameters
     ----------
     data : str, path-like or DataFrame
-        A Res2dinv file (``.dat``), or a table with the positions of
+        A Res2dinv file (``.dat``), a file of a WDA resistivity meter
+        (``.WDA``, Wenner array), or a table with the positions of
         the electrodes ``a``, ``b``, ``m`` and ``n`` (m), and
         ``resistance`` or ``resistivity``. Files with a phase or a
         chargeability are read too.
@@ -75,11 +76,15 @@ def read_ert(
     ElectricalSurvey(2 measurements, 5 electrodes from 0 to 20 m)
     """
     ground, log = None, []
-    if (
-        isinstance(data, (str, Path))
-        and Path(data).suffix.lower() == ".dat"
-    ):
+    kind = (
+        Path(data).suffix.lower()
+        if isinstance(data, (str, Path))
+        else ""
+    )
+    if kind == ".dat":
         table, ground = _read_res2dinv(Path(data), log)
+    elif kind == ".wda":
+        table = _read_wda(Path(data))
     else:
         frame, log = read_table(data, sheet=sheet)
         found, renamed = find_columns(
@@ -133,6 +138,40 @@ def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     return table
 
 
+# Layout of a WDA file, found by comparison with its Res2dinv export.
+_WDA_HEADER, _WDA_ROW = 524, 148
+
+
+def _read_wda(path: Path) -> pd.DataFrame:
+    """Read the binary file of a WDA resistivity meter."""
+    raw = path.read_bytes()
+    body = raw[_WDA_HEADER:]
+    if not raw.startswith(b"WDA") or len(body) % _WDA_ROW:
+        raise SurveyError(f"{path.name!r} is not a WDA file.")
+    if not body:
+        raise SurveyError(f"{path.name!r} has no measurement.")
+    spacing = float(np.frombuffer(raw, "<f4", 1, 132)[0])
+    rows = np.frombuffer(body, np.uint8).reshape(-1, _WDA_ROW)
+    numbers = rows[:, 60:76].copy().view("<i4")
+    voltage, current, _, resistivity = (
+        rows[:, 12:28].copy().view("<f4").astype(float).T
+    )
+    table = pd.DataFrame(
+        numbers * spacing - spacing, columns=["a", "m", "n", "b"]
+    )
+    table["resistivity"] = resistivity
+    # The other arrays of this instrument were never seen, so check.
+    dipole = (table["n"] - table["m"]).to_numpy()
+    expected = 2 * np.pi * dipole * voltage / current
+    if not np.allclose(expected, resistivity, rtol=1e-3):
+        raise SurveyError(
+            f"{path.name!r} does not hold a Wenner array. Export it "
+            "to the Res2dinv format with the software of the "
+            "instrument, and read the .dat file."
+        )
+    return table
+
+
 def _read_res2dinv(
     path: Path, log: list[str]
 ) -> tuple[pd.DataFrame, pd.DataFrame | None]:
@@ -177,6 +216,7 @@ def _parse(
     name = unit = ""
     if polarized:
         name, unit = lines[at].lower(), lines[at + 1].lower()
+        window = _numbers(lines[at + 2])
         at += 3
     errors = lines[at].lower().startswith("error estimate")
     if errors:
@@ -202,7 +242,9 @@ def _parse(
         table["error"] = np.maximum(values[:, 1], 1e-6 * size) / size
         at_value = 2
     if polarized:
-        _add_polarization(table, values[:, at_value], name, unit, log)
+        _add_polarization(
+            table, values[:, at_value], name, unit, window, log
+        )
     return table, _ground(lines[at:], place)
 
 
@@ -248,6 +290,7 @@ def _add_polarization(
     values: NDArray,
     name: str,
     unit: str,
+    window: list[float],
     log: list[str],
 ) -> None:
     if "mrad" in unit or "phase" in name:
@@ -258,9 +301,21 @@ def _add_polarization(
             "negative for a polarized ground."
         )
         return
+    if "mv/v" in unit.replace(" ", ""):
+        table["chargeability"] = values
+        return
+    if unit.startswith("ms") and len(window) > 1 and window[1] > 0:
+        # The file gives the area under the decay curve: its mean
+        # height is this area divided by the length of the window.
+        table["chargeability"] = values / window[1]
+        log.append(
+            "The chargeability was changed from ms to mV/V with the "
+            f"window of {window[1]:g} s written in the file."
+        )
+        return
     log.append(
-        f"The column {name!r} ({unit}) was not read. WATex reads the "
-        "phase in mrad for now."
+        f"The column {name!r} ({unit}) was not read. WATex reads a "
+        "phase in mrad and a chargeability in mV/V or ms."
     )
 
 

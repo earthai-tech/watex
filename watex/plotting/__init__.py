@@ -1,12 +1,18 @@
-"""Colors and axes shared by all the figures."""
+"""Colors, axes and sections shared by all the figures."""
 
+from ._section import (
+    draw_scale,
+    plot_section,
+    section_colors,
+    section_levels,
+)
 from ._style import (
     DATA,
     FORBIDDEN,
     MARK,
+    SECTION,
     fit_log_axis,
     new_axes,
-    plot_values,
     tidy,
 )
 
@@ -14,8 +20,12 @@ __all__ = [
     "DATA",
     "FORBIDDEN",
     "MARK",
+    "SECTION",
+    "draw_scale",
     "fit_log_axis",
     "new_axes",
-    "plot_values",
+    "plot_section",
+    "section_colors",
+    "section_levels",
     "tidy",
 ]

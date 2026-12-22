@@ -208,6 +208,7 @@ class Mesh2D:
         ax: Axes | None = None,
         *,
         label: str = "Resistivity (ohm.m)",
+        levels: ArrayLike | None = None,
     ) -> Axes:
         """Draw a property of the ground under the survey.
 
@@ -218,12 +219,18 @@ class Mesh2D:
         %(ax)s
         label : str, default="Resistivity (ohm.m)"
             Name of the property.
+        %(levels)s
 
         Returns
         -------
         matplotlib Axes
         """
-        from ..plotting import new_axes, plot_values
+        from ..plotting import (
+            draw_scale,
+            new_axes,
+            section_colors,
+            section_levels,
+        )
 
         values = np.asarray(values)
         if values.shape != (self.n_cells,):
@@ -242,14 +249,16 @@ class Mesh2D:
         grid = self.nodes.reshape(len(self.depth), len(self.x), 2)[
             part
         ]
-        plot_values(
-            ax,
-            values.reshape(self.shape)[
-                rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1
-            ],
-            label,
-            corners=(grid[..., 0], grid[..., 1]),
+        shown = values.reshape(self.shape)[
+            rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1
+        ]
+        if levels is None:
+            levels = section_levels(shown, log=bool(shown.min() > 0))
+        colors, norm = section_colors(levels)
+        ax.pcolormesh(
+            grid[..., 0], grid[..., 1], shown, cmap=colors, norm=norm
         )
+        draw_scale(ax, levels, label)
         ax.plot(grid[0, :, 0], grid[0, :, 1], color="#333333", lw=1)
         ax.set_xlabel("Distance (m)")
         ax.set_ylabel("Elevation (m)")

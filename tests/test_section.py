@@ -345,6 +345,25 @@ def test_simulate():
         wx.Ground2D(mesh, [1, 2, 3])
 
 
+def test_simulate_on_a_hill():
+    flat = wx.make_survey(n_electrodes=20)
+    x = flat.electrodes["x"]
+    hill = pd.DataFrame(
+        {"x": x, "elevation": 20 * np.exp(-(((x - 45) / 15) ** 2))}
+    )
+    survey = ElectricalSurvey(flat.to_frame()[POLES], hill)
+    mesh = wx.Mesh2D.from_survey(survey)
+    ground = wx.Ground2D(mesh, 100)
+    np.testing.assert_allclose(ground.response(survey), 100)
+    measured = ground.simulate(survey, noise=0).data
+    # The hill changes the resistance of a uniform ground.
+    solver = SectionSolver(mesh, survey)
+    np.testing.assert_allclose(
+        measured["resistance"] * solver.geometric_factor, 100
+    )
+    assert np.ptp(measured["resistivity"]) > 10
+
+
 def test_plots():
     survey = wx.make_survey(n_electrodes=14)
     mesh = wx.Mesh2D.from_survey(survey)

@@ -1,0 +1,133 @@
+"""Induced polarization of a section."""
+
+import matplotlib
+import numpy as np
+import pytest
+
+import watex as wx
+from watex.exceptions import SurveyError, ValidationError
+
+matplotlib.use("Agg")
+
+
+@pytest.fixture(scope="module")
+def plan():
+    return wx.make_survey(
+        "dipole_dipole", n_electrodes=24, separations=range(1, 7)
+    )
+
+
+def ground_with(plan, kind):
+    """Clay on the left, salt water on the right."""
+    mesh = wx.Mesh2D.from_survey(plan)
+    clay = mesh.box(x=(30, 45), depth=(2, 12))
+    salt = mesh.box(x=(75, 90), depth=(2, 12))
+    rho, part = mesh.fill(300), mesh.fill(5)
+    rho[clay | salt] = 40
+    part[clay] = 60
+    if kind == "phase":
+        part = -part
+    return wx.Ground2D(mesh, rho, **{kind: part})
+
+
+@pytest.fixture(scope="module", params=["chargeability", "phase"])
+def fitted(request, plan):
+    ground = ground_with(plan, request.param)
+    return wx.IP().fit(ground.simulate(plan, random_state=0))
+
+
+def value(ip, name, x, depth=6):
+    table = ip.section_
+    row = np.hypot(table["x"] - x, table["depth"] - depth).idxmin()
+    return abs(table[name][row])
+
+
+def test_separates_clay_from_salt_water(fitted):
+    kind = fitted.ip_
+    assert value(fitted, "resistivity", 37) < 80
+    assert value(fitted, "resistivity", 82) < 80
+    # The middle of a small body can be up to half too strong, but
+    # its mean is right.
+    assert 40 < value(fitted, kind, 37) < 95
+    table = fitted.section_
+    body = table["x"].between(30, 45) & table["depth"].between(2, 12)
+    assert 45 < table.loc[body, kind].abs().mean() < 75
+    assert value(fitted, kind, 82) < 10
+    clay = value(fitted, "normalized", 37)
+    assert clay > 5 * value(fitted, "normalized", 82)
+    assert fitted.ip_misfit_ < 1.5
+    sign = -1 if kind == "phase" else 1
+    assert (sign * fitted.section_[kind] > 0).all()
+
+
+def test_same_resistivity_as_ert(fitted):
+    ert = wx.ERT().fit(fitted.survey_)
+    np.testing.assert_allclose(
+        ert.section_["resistivity"], fitted.section_["resistivity"]
+    )
+
+
+def test_uniform_polarization_is_exact(plan):
+    mesh = wx.Mesh2D.from_survey(plan)
+    ground = wx.Ground2D(mesh, 100, chargeability=200)
+    data = ground.simulate(plan, noise=0, chargeability_noise=0).data
+    np.testing.assert_allclose(data["chargeability"], 200)
+    ip = wx.IP(ip_error=1).fit(ground.simulate(plan, random_state=0))
+    assert ip.section_["chargeability"].between(195, 205).all()
+
+
+def test_bad_values_and_wrong_signs(plan):
+    data = ground_with(plan, "chargeability").simulate(
+        plan, random_state=0
+    )
+    values = data.data["chargeability"].to_numpy().copy()
+    values[::10] *= -20
+    ip = wx.IP().fit(data.with_data(chargeability=values))
+    assert ip.n_ip_doubtful_ >= len(values[::10])
+    assert any("sign" in line for line in ip.fit_log_)
+    assert 40 < value(ip, "chargeability", 37) < 85
+    with pytest.raises(SurveyError, match="wrong sign"):
+        wx.IP().fit(data.with_data(chargeability=-np.abs(values)))
+
+
+def test_checks(plan):
+    ground = wx.Ground2D(wx.Mesh2D.from_survey(plan), 100)
+    data = ground.simulate(plan)
+    with pytest.raises(SurveyError, match="Use ERT"):
+        wx.IP().fit(data)
+    with pytest.raises(ValidationError, match="ip_error"):
+        wx.IP(ip_error=0).fit(data)
+    with pytest.raises(ValidationError, match="not both"):
+        wx.Ground2D(ground.mesh, 1, phase=-1, chargeability=1)
+    with pytest.raises(ValidationError, match="0 to 1000"):
+        wx.Ground2D(ground.mesh, 1, chargeability=1000)
+
+
+def test_plots(fitted):
+    for kind in ("ip", "normalized", "ip_misfit", "section"):
+        fitted.plot(kind)
+    assert len(fitted.plot("all").axes) >= 3
+    fitted.survey_.plot(fitted.ip_)
+    with pytest.raises(ValidationError, match="kind"):
+        fitted.plot("clay")
+    matplotlib.pyplot.close("all")
+
+
+@pytest.mark.parametrize(
+    ("unit", "window", "expected"),
+    [("mV/V", "0.1, 1.0", 24.0), ("msec", "0.1, 2.0", 12.0)],
+)
+def test_reads_chargeability(tmp_path, unit, window, expected):
+    plan = wx.make_survey("wenner", n_electrodes=6, spacing=5)
+    x = plan.electrodes["x"].to_numpy()
+    place = x[plan.data[list("abmn")]]
+    rows = [
+        f"{row.min():g}, {np.ptp(row) / 3:g}, 100, 24" for row in place
+    ]
+    lines = ["Line", "5", "1", str(len(rows)), "0", "1"]
+    lines += ["Chargeability", unit, window, *rows, "0", "0"]
+    path = tmp_path / "line.dat"
+    path.write_text("\n".join(lines))
+    survey = wx.read_ert(path)
+    np.testing.assert_allclose(survey.data["chargeability"], expected)
+    assert (unit == "msec") == any("from ms" in t for t in survey.log)

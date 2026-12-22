@@ -32,6 +32,11 @@ SHARED_DOCS: dict[str, str] = {
         random_state : int, RandomState instance or None, default=None
             Fix it to get the same result at each run.
         """,
+    "levels": """
+        levels : array-like, optional
+            Limits between the colors. Give the same ones to figures
+            that you want to compare.
+        """,
     "ax": """
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.

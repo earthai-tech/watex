@@ -64,7 +64,30 @@ rho[mesh.box(x=(140, 160), depth=(2, 50))] = 60  # a fracture zone
 wx.Ground2D(mesh, rho).simulate(plan, noise=0.03).plot()
 ```
 
-Simulate before you go to the field: it shows if a survey can see your target. The inversion of a section comes next.
+Simulate before you go to the field: it shows if a survey can see your target.
+
+## Find the resistivity section (ERT)
+
+```python
+ert = wx.ERT().fit("line1.dat")  # Res2dinv file, .WDA file or table
+print(ert.summary())
+ert.plot()  # the section
+ert.plot("all")  # measured, calculated and section
+ert.plot("misfit")  # find the bad measurements
+ert.section_.to_csv("line1_section.csv")
+```
+
+Add `topography="elevation.csv"` for hills, and `style="blocky"` for sharp limits.
+
+## Separate clay from salt water (IP)
+
+```python
+ip = wx.IP().fit("line1.dat")  # with chargeability or phase
+ip.plot("all")
+ip.plot("normalized")
+```
+
+Clay and salt water both have a low resistivity, but only clay is clearly polarized.
 
 ## Rank new sites
 
