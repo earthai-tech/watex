@@ -45,39 +45,68 @@ WATex: water exploration in Python
            uncertainty.</p>
          <p class="wx-actions">
            <a class="wx-btn" href="getting_started/quickstart.html">Get
-             started</a>
+             started <i class="fa-solid fa-arrow-right"
+             aria-hidden="true"></i></a>
+           <a class="wx-btn wx-btn--plain wx-btn--app"
+              href="app/install.html"><img alt=""
+              src="_static/logo/sbc-symbol.svg">Download SBC <i
+              class="fa-solid fa-download" aria-hidden="true"></i></a>
            <a class="wx-btn wx-btn--plain"
-              href="examples/index.html">See examples</a>
-           <a class="wx-btn wx-btn--plain"
-              href="user_guide/index.html">User guide</a>
+              href="user_guide/index.html"><i class="fa-solid
+              fa-book-open" aria-hidden="true"></i> User guide</a>
          </p>
-         <p class="wx-install"><code>pip install
-           "git+https://github.com/earthai-tech/watex@v2"</code>
-           <button type="button" data-copy='pip install "git+https://github.com/earthai-tech/watex@v2"'
-                   aria-label="Copy the install command" hidden>Copy</button></p>
+         <div class="wx-install">
+           <p class="wx-command"><span aria-hidden="true">$</span>
+             <code>pip install <b>watex</b></code>
+             <button type="button" data-copy="pip install watex"
+                     aria-label="Copy the install command" hidden>Copy</button></p>
+           <p class="wx-command-note">This installs version 0.3 until
+             2.0 is released. To try 2.0 today:
+             <button type="button" data-copy='pip install "git+https://github.com/earthai-tech/watex@v2"'
+                     hidden>Copy the 2.0 command</button>
+             <a href="install/index.html">or see how</a></p>
+         </div>
        </div>
        <nav class="wx-path" aria-label="From the survey to the pump">
          <a class="wx-to-line" href="user_guide/resistivity/profiling.html"><i
-            class="fa-solid fa-wave-square" aria-hidden="true"></i>Measure</a>
+            class="fa-solid fa-wave-square" aria-hidden="true"></i><b>Measure</b>
+            <span>the field</span></a>
          <a class="wx-to-image" href="user_guide/resistivity/ert.html"><i
-            class="fa-solid fa-layer-group" aria-hidden="true"></i>Image</a>
+            class="fa-solid fa-layer-group" aria-hidden="true"></i><b>Image</b>
+            <span>the ground</span></a>
          <a class="wx-to-sites" href="user_guide/prediction/exploration.html"><i
-            class="fa-solid fa-location-dot" aria-hidden="true"></i>Predict</a>
+            class="fa-solid fa-location-dot" aria-hidden="true"></i><b>Predict</b>
+            <span>the best sites</span></a>
          <a class="wx-to-depth" href="user_guide/resistivity/sounding.html"><i
-            class="fa-solid fa-ruler-vertical" aria-hidden="true"></i>Drill</a>
+            class="fa-solid fa-ruler-vertical" aria-hidden="true"></i><b>Drill</b>
+            <span>to the right depth</span></a>
          <a class="wx-to-map" href="user_guide/hydrogeology/pumping.html"><i
-            class="fa-solid fa-faucet-drip" aria-hidden="true"></i>Pump</a>
+            class="fa-solid fa-faucet-drip" aria-hidden="true"></i><b>Pump</b>
+            <span>and test the yield</span></a>
        </nav>
        <ul class="wx-points">
-         <li><b>All the steps in one package</b>
-           <span>Sections of the ground, predictions, pumping tests and
-             water quality work together.</span></li>
-         <li><b>One pattern to learn</b>
-           <span>Create, fit, read. Every method works like
-             scikit-learn.</span></li>
-         <li><b>Answers that show their doubt</b>
-           <span>Depths have intervals. Predictions are tested in areas the
-             model never saw.</span></li>
+         <li>
+           <div class="wx-mini wx-mini--chips" aria-hidden="true">
+             <span>ERT</span><span>VES</span><span>IP</span><span>Learning</span><span>Pumping</span><span>Quality</span></div>
+           <b>From the first survey to the water</b>
+           <p>Images of the ground, predictions, pumping tests and water
+             quality live in one package, and pass their results to each
+             other.</p></li>
+         <li>
+           <div class="wx-mini wx-mini--code" aria-hidden="true"><code>ert
+             = wx.<em>ERT</em>()</code><code>ert.<em>fit</em>(line)</code><code>ert.<em>plot</em>()</code></div>
+           <b>Learn it once, use it everywhere</b>
+           <p>Create, fit, read. Every method follows the same three steps,
+             as in scikit-learn.</p></li>
+         <li>
+           <div class="wx-mini" aria-hidden="true"><svg viewBox="0 0 240 64"
+             class="wx-doubt"><path class="wx-doubt-area" d="M20 54C70 54
+             82 10 120 10S170 54 220 54Z"/><path class="wx-doubt-axis"
+             d="M12 54H228"/><path class="wx-doubt-range" d="M74 54H166M74
+             48V60M166 48V60"/><circle cx="120" cy="54" r="5"/></svg></div>
+           <b>Results that say how sure they are</b>
+           <p>Depths come with their interval, and predictions are tested
+             in areas that the model never saw.</p></li>
        </ul>
      </div>
      <button class="wx-still" type="button" hidden>Pause</button>

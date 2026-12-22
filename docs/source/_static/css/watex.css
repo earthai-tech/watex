@@ -23,6 +23,7 @@ html[data-theme="light"] {
   --wx-hero-orange: #a94e05;
   --wx-hero-line: rgb(11 111 148 / 26%);
   --wx-hero-glass: rgb(255 255 255 / 74%);
+  --wx-hero-tint: rgb(27 159 212 / 9%);
 }
 
 html[data-theme="dark"] {
@@ -45,6 +46,7 @@ html[data-theme="dark"] {
   --wx-hero-orange: var(--wx-night-orange);
   --wx-hero-line: var(--wx-night-line);
   --wx-hero-glass: var(--wx-night-glass);
+  --wx-hero-tint: rgb(111 214 242 / 9%);
 }
 
 html[data-theme="light"],
