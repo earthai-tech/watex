@@ -31,6 +31,7 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "resistivity": (
         "rho",
         "rhoa",
+        "roa",
         "resapprho",
         "res",
         "appres",

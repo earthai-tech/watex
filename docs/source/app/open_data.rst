@@ -70,7 +70,8 @@ When the names of the columns are not clear, SBC shows the table and asks.
 
 1. Say what the file holds: a sounding, a profile or a line.
 2. Choose the column of each value. ``Find it`` lets SBC look for it.
-3. For a sounding, tick ``The spacings are AB and MN, not half`` if your table has the full distances.
+3. For a sounding, say if the ``Distances of the table`` are AB/2 and MN/2, AB/2 and MN, or AB and MN. A
+   wrong choice changes the depths.
 
 If a choice is not possible, SBC says why and asks again.
 
@@ -97,4 +98,5 @@ Try the examples
    * - Simulated SSIP line on a hill
      - Topography, and the coupling between the cables
 
-SBC reads your files and never changes them.
+SBC reads your files and never changes them. :ref:`app-other-software` says how to bring those of another
+program.

@@ -54,7 +54,16 @@ def open_file(
     path = Path(path)
     if path.suffix.lower() == ".srs":
         return open_together([path])
-    if kind is None and path.suffix.lower() in (".dat", ".wda"):
+    if kind is None and path.suffix.lower() == ".dat":
+        # Usually Res2dinv, but also the soundings of other programs.
+        try:
+            return _read_line(path, columns, sheet)
+        except WatexError:
+            for read in (_read_soundings, _read_profile):
+                with contextlib.suppress(WatexError):
+                    return read(path, columns, sheet)
+            raise
+    if kind is None and path.suffix.lower() == ".wda":
         kind = "line"
     if kind is not None:
         return _READERS[kind](path, columns, sheet)

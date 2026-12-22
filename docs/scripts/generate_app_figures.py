@@ -594,6 +594,21 @@ def draw_files():
     keep(dialog, "columns_window")
     dialog.close()
 
+    table = pd.DataFrame(
+        {
+            "AB/2": [1.5, 3, 10, 20, 40],
+            "MN": [1, 1, 1, 10, 10],
+            "Ro_a": [357, 242, 143, 190, 295],
+        }
+    )
+    reason = "Column 'MN' can be the full spacing or half of it."
+    dialog = ImportDialog(Path("village.txt"), table, reason)
+    dialog.resize(560, 470)
+    dialog.show()
+    settle()
+    keep(dialog, "table_of_ipi2win")
+    dialog.close()
+
 
 DRAWINGS = {
     "start": draw_start,

@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from watex.survey import SpreadSpectrumSurvey
+from watex.utils.validation import COLUMN_ALIASES, normalize_name
 
 from .help import SETTINGS, setting
 from .project import (
@@ -449,8 +450,8 @@ _KINDS = {
     "line": "Line of electrodes (ERT, IP, SIP)",
 }
 _FIELD_NAMES = {
-    "ab2": "AB/2 (m)",
-    "mn2": "MN/2 (m)",
+    "ab2": "AB/2 or AB (m)",
+    "mn2": "MN/2 or MN (m)",
     "resistivity": "Apparent resistivity (ohm.m)",
     "station": "Station (m)",
     "easting": "Easting (m)",
@@ -462,6 +463,20 @@ _FIELD_NAMES = {
     "frequency": "Frequency (Hz), for SIP",
     **{p: f"Electrode {p.upper()} (m)" for p in "abmn"},
 }
+
+
+#: What the distances of a sounding can be, and the full ones.
+_SPACINGS = {
+    "AB/2 and MN/2": (),
+    "AB/2 and MN": ("mn2",),
+    "AB and MN": ("ab2", "mn2"),
+}
+
+
+def _usual_names(field: str) -> set[str]:
+    """Return how a column is often called, also for a full AB."""
+    known = {field, *COLUMN_ALIASES.get(field, ())}
+    return known | {field[:2]} if field in ("ab2", "mn2") else known
 
 
 class ImportDialog(QDialog):
@@ -492,8 +507,16 @@ class ImportDialog(QDialog):
         box.addLayout(form)
         self._form = QFormLayout()
         box.addLayout(self._form)
-        self.full = QCheckBox("The spacings are AB and MN, not half")
-        box.addWidget(self.full)
+        self.spacing = QComboBox()
+        for text, full in _SPACINGS.items():
+            self.spacing.addItem(text, full)
+        names = {normalize_name(c) for c in table}
+        if "mn" in names:
+            # IPI2Win and many field sheets have AB/2 beside MN.
+            self.spacing.setCurrentIndex(2 if "ab" in names else 1)
+        self._half = QFormLayout()
+        self._half.addRow("Distances of the table", self.spacing)
+        box.addLayout(self._half)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Open
             | QDialogButtonBox.StandardButton.Cancel
@@ -513,9 +536,13 @@ class ImportDialog(QDialog):
             choice.addItem("Find it" if name in needed else "", None)
             for column in self._columns:
                 choice.addItem(str(column), column)
+                if normalize_name(column) in _usual_names(name):
+                    choice.setCurrentIndex(choice.count() - 1)
             self._choices[name] = choice
             self._form.addRow(_FIELD_NAMES[name], choice)
-        self.full.setVisible(self.kind.currentData() == "sounding")
+        self._half.setRowVisible(
+            self.spacing, self.kind.currentData() == "sounding"
+        )
 
     def columns(self) -> dict[Any, str]:
         """Return the choices as watex wants them."""
@@ -523,7 +550,7 @@ class ImportDialog(QDialog):
         for name, choice in self._choices.items():
             if choice.currentData() is None:
                 continue
-            if self.full.isChecked() and name in ("ab2", "mn2"):
+            if name in self.spacing.currentData():
                 name = name[:2]
             out[choice.currentData()] = name
         return out
