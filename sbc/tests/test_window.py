@@ -589,3 +589,11 @@ def test_drawing_that_fails(window, caplog):
     window.view.refresh()
     assert "measured resistivity" in " ".join(words(window.view))
     caplog.clear()
+
+
+def test_messages_use_the_names_of_the_window(window):
+    window.say("Look at them with plot('ip_misfit').")
+    window.say("Increase `max_iter`. `unknown` stays.")
+    log = window.messages.toPlainText()
+    assert "the section 'Misfit of the polarization'" in log
+    assert "Increase 'Iterations'. `unknown` stays." in log

@@ -170,7 +170,7 @@ SETTINGS: dict[str, tuple[str, str]] = {
 }
 
 #: Settings of each part of the page "Settings".
-_PARTS = {
+PARTS = {
     "Soundings": (
         *("array", "position", "elevation", "n_layers", "error"),
         "layers",
@@ -373,7 +373,7 @@ def page(name: str) -> str:
 
 def _settings() -> str:
     parts = ["<h2>All the settings</h2>"]
-    for title, names in _PARTS.items():
+    for title, names in PARTS.items():
         parts.append(f"<h3>{title}</h3>")
         parts += [
             f"<p><b>{SETTINGS[n][0]}.</b> {SETTINGS[n][1]}</p>"

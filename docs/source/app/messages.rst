@@ -1,0 +1,68 @@
+.. _app-messages:
+
+Messages and progress
+=====================
+
+Is the calculation going well, and how long will it take? The tab ``Messages`` opens alone when a
+calculation lasts more than a second, and shows each of its steps.
+
+.. figure:: /images/app/messages_during_inversion.png
+   :alt: The bar, the log and the curve of the misfit during an inversion.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The fourth iteration of a line. The misfit goes from 16 to 1.9.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Part
+     - What it shows
+   * - Bar
+     - The current iteration, and the largest number allowed. The calculation often ends before
+   * - Clock
+     - The time since the start
+   * - Stop
+     - Ends after the current step, and changes nothing
+   * - Log
+     - One line for each iteration, then the result and its remarks
+   * - Curve
+     - The misfit of each iteration
+
+Read a line of the log
+----------------------
+
+``inversion 4/10   misfit 1.94   change 0.14   0.5 s`` says four things:
+
+- **4/10**: the fourth iteration, of 10 at most.
+- **misfit**: the difference between the measured and the calculated values, divided by the error
+  of the data. At 1, the section explains the data as well as their error allows.
+- **change**: how much the section moved. The inversion ends when it is small.
+- the time of this iteration.
+
+An IP, SIP or SSIP line has two parts: the resistivity (``inversion``), then the ``polarization``.
+The curve begins again with the second part.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 44 56
+
+   * - What you see
+     - What to do
+   * - The misfit goes down, then stays near 1
+     - Nothing: this is a good inversion
+   * - It stays at 3 or more
+     - Look for bad measurements, or increase the error of the data
+   * - It is far below 1
+     - The error of the data is too large: reduce it to see more detail
+   * - The last iteration still changes a lot
+     - Increase *Iterations*
+
+After the calculation
+---------------------
+
+The log keeps the result, such as ``RMS 3.01%``, and the remarks. If one says that some values do
+not fit the others, it also names the section to look at. The log also says what SBC did when it
+opened a file. It is not saved in the project.

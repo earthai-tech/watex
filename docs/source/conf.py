@@ -34,6 +34,7 @@ extensions = [
     "code_dropdown",
     "guide_outline",
     "method_table",
+    "sbc_settings",
 ]
 exclude_patterns = ["images/README.md"]
 templates_path = ["_templates"]
@@ -123,7 +124,7 @@ html_theme_options = {
     "navbar_align": "content",
     "navbar_persistent": ["search-button"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],
-    "header_links_before_dropdown": 4,
+    "header_links_before_dropdown": 5,
     "icon_links": [
         {
             "name": "GitHub",

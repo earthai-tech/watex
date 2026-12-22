@@ -1,0 +1,100 @@
+.. _app-open:
+
+Opening data
+============
+
+Drop a file on the window, and SBC finds out what it holds. You can also press **Open**, and select
+several files together.
+
+Formats
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 44 34
+
+   * - Data
+     - Formats
+     - Columns of a table
+   * - Soundings
+     - CSV, text, Excel
+     - AB/2, resistivity; MN/2 if you have it
+   * - Profiles
+     - CSV, text, Excel
+     - Station, resistivity; coordinates if you have them
+   * - ERT and IP lines
+     - Res2dinv ``.dat``, ``.WDA``, or a table
+     - A, B, M, N, and a resistance or a resistivity; chargeability or phase for IP
+   * - SIP lines
+     - One Res2dinv ``.dat`` for each frequency, or a table
+     - The same, with ``frequency`` and ``phase``
+   * - SSIP lines
+     - ``.SRS`` recordings, or their folder
+     -
+   * - Topography
+     - CSV, text, Excel, in :ref:`its own window <app-topography>`
+     - Distance, elevation
+
+If an Excel file has several sheets, SBC asks which one to open.
+
+Files that belong together
+--------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - You open together
+     - You get
+   * - All the ``.SRS`` files of a folder
+     - One SSIP line
+   * - Res2dinv files of one line, at several frequencies
+     - One SIP line
+   * - Res2dinv files of several lines
+     - One item for each line
+   * - Tables
+     - One item or more for each file
+
+Choose the columns
+------------------
+
+When the names of the columns are not clear, SBC shows the table and asks.
+
+.. figure:: /images/app/columns_window.png
+   :alt: A table without clear names, and the choice of its columns.
+   :align: center
+   :width: 65%
+   :figclass: wx-window
+
+   A sounding whose columns have no useful name.
+
+1. Say what the file holds: a sounding, a profile or a line.
+2. Choose the column of each value. ``Find it`` lets SBC look for it.
+3. For a sounding, tick ``The spacings are AB and MN, not half`` if your table has the full distances.
+
+If a choice is not possible, SBC says why and asks again.
+
+``File > Open data as`` is useful when SBC takes a file for something else, for example a profile for
+a sounding.
+
+Try the examples
+----------------
+
+``File > Examples`` has four sets of data:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 44 56
+
+   * - Example
+     - What to learn with it
+   * - Four soundings of Boundiali
+     - Layers, equivalent models, section between soundings
+   * - Three profiles of Gbalo
+     - The choice of a drilling station
+   * - Simulated ERT and IP line
+     - Water or clay, in the :ref:`first inversion <app-first-line>`
+   * - Simulated SSIP line on a hill
+     - Topography, and the coupling between the cables
+
+SBC reads your files and never changes them.
