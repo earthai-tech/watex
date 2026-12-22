@@ -1,7 +1,7 @@
 .. _guide-ert:
 
-See a section of the ground
-===========================
+Electrical resistivity tomography (ERT)
+=======================================
 
 A fracture zone is narrow and nearly vertical. A profile sees it at one depth,
 and a sounding supposes that it does not exist. Electrical resistivity

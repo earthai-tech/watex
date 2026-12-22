@@ -1,7 +1,7 @@
 .. _guide-sounding:
 
-Find the layers under a point
-=============================
+Vertical electrical sounding (VES)
+==================================
 
 A profile tells where to drill. A vertical electrical sounding (:term:`VES`)
 tells what the drill will cross. The center does not move, and the current

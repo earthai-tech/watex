@@ -1,7 +1,7 @@
 .. _guide-ip:
 
-Separate clay from salt water
-=============================
+Induced polarization (IP)
+=========================
 
 A low resistivity is good news only if it comes from water. Clay is as
 conductive as many aquifers and gives nothing to a borehole, and salt water is

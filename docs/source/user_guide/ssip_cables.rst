@@ -1,7 +1,7 @@
 .. _guide-ssip-cables:
 
-Remove the effect of the cables
-===============================
+SSIP: remove the effect of the cables
+=====================================
 
 On a long line, the cables act on each other and add a phase that is not in the ground. This
 :term:`coupling` can draw a polarized zone at depth, where people look for clay or for ore.

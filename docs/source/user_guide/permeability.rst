@@ -1,7 +1,7 @@
 .. _guide-permeability:
 
-Predict the permeability between boreholes
-==========================================
+Permeability between boreholes (MXS)
+====================================
 
 Pumping tests are expensive, so the :term:`permeability coefficient` K is measured
 in a few layers and unknown in the others. The logs, on the other hand, exist for

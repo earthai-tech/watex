@@ -125,6 +125,7 @@ Documentation and tools
   :ref:`guide-pumping-limits`, :ref:`guide-water-file`, :ref:`guide-learning-surveys`,
   :ref:`guide-uncertainty-limits`, :ref:`guide-exploration-budget` and
   :ref:`guide-pipeline-campaign`.
+- |Docs| The :ref:`user guide <user-guide>` shows each method with its name and its picture.
 - |Docs| Two pages that go further with a profile: :ref:`guide-profiling-shapes` and
   :ref:`guide-profiling-line`.
 - |Tests| Every example of the documentation is run as a test, and its output compared.

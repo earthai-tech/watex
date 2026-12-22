@@ -1,7 +1,7 @@
 .. _guide-ip-field:
 
-Check the polarization data
-===========================
+IP: check the polarization data
+===============================
 
 The voltage of the polarization is about a hundred times smaller than the voltage of the
 resistivity. The same line can therefore give a good resistivity and a poor

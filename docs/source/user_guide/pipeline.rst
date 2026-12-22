@@ -1,7 +1,7 @@
 .. _guide-pipeline:
 
-Chain the steps
-===============
+Survey pipelines
+================
 
 A line of the field is rarely ready: a bad electrode gives a peak, two files must
 be joined, a column has the wrong unit. The corrections are often made by hand in

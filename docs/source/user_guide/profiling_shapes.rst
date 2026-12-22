@@ -1,7 +1,7 @@
 .. _guide-profiling-shapes:
 
-Read the shape and the type
-===========================
+ERP: read the shape and the type
+================================
 
 Two profiles can have the same lowest resistivity and tell two different stories: one crosses a
 fracture, the other enters a wide plane of clay. The letters in ``shape`` and ``type`` keep this

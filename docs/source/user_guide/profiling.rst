@@ -1,7 +1,7 @@
 .. _guide-profiling:
 
-Choose a drilling point on a profile
-====================================
+Resistivity profiling (ERP)
+===========================
 
 In hard rock, water is found where the rock is weathered or fractured. These
 places conduct the current better than the fresh rock around them, so a line of

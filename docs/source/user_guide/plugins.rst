@@ -1,7 +1,7 @@
 .. _guide-plugins:
 
-Add your own method
-===================
+Plug-ins: add your own method
+=============================
 
 Your laboratory has a method that WATex does not have, or a correction that every
 line needs. A :term:`plug-in` gives it a name. It then works like the methods of

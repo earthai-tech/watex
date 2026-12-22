@@ -1,7 +1,7 @@
 .. _guide-pumping:
 
-Measure what a borehole can give
-================================
+Pumping tests
+=============
 
 Three boreholes each give 5 m3/h. The water falls by 2 m in the first one, by
 10 m in the second and by 25 m in the third. The same flow hides three very

@@ -1,7 +1,7 @@
 .. _guide-sounding-curves:
 
-Read a sounding curve
-=====================
+VES: read a sounding curve
+==========================
 
 Look at a curve before you calculate anything. Its shape already says if the
 ground becomes more or less conductive with the depth, and its jumps say if the

@@ -1,7 +1,7 @@
 .. _guide-sounding-layers:
 
-Choose the layers of a sounding
-===============================
+VES: choose the layers
+======================
 
 Several models can explain the same curve. This page shows how to choose the number
 of layers, and what to do when two very different grounds give the same measurements.

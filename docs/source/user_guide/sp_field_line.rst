@@ -1,7 +1,7 @@
 .. _guide-sp-field:
 
-Measure a profile that can be trusted
-=====================================
+SP: measure a profile that can be trusted
+=========================================
 
 A self-potential survey needs two electrodes, a cable and a voltmeter. It is cheap, and easy to
 spoil: the values are small, and every move of the base changes them. This page shows what a

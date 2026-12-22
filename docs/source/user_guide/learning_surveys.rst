@@ -1,7 +1,7 @@
 .. _guide-learning-surveys:
 
-Which survey teaches the most?
-==============================
+Learning: which survey teaches the most?
+========================================
 
 A profile, a sounding and a geological map do not cost the same. When the boreholes are known, a model
 can tell what each of them adds, and how many boreholes are needed before it learns anything. This page asks these two
