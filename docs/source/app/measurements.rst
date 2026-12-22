@@ -20,6 +20,14 @@ Leave out a measurement
 Untick **Use**. The row stays in the table and in the project, but the inversion and the figure
 ignore it. On a sounding, the point becomes gray.
 
+.. figure:: /images/app/sounding_point_left_out.png
+   :alt: A sounding with one gray point, and its row without a tick.
+   :align: center
+   :width: 85%
+   :figclass: wx-window
+
+   The point at AB/2 = 100 m is left out. It is gray on the curve, and the layers no longer depend on it after a new inversion.
+
 Which ones should you leave out?
 
 - A resistivity far from its neighbors, above and below on a line, or before and after on a

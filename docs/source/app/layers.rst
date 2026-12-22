@@ -75,6 +75,11 @@ them.
 
    Other layers for Boundiali SE1, in green, with almost the same RMS.
 
-All of them put the rock between 44 and 51 m, so its depth is well known. Its resistivity goes from
-about 700 to 10 000 ohm.m, so it is not. When the green lines are far from each other at the depth
+With three layers, all of them put the rock between 44 and 51 m. Its resistivity goes from about 700
+to 10 000 ohm.m, so it is not known. When the green lines are far from each other at the depth
 that matters to you, only another measurement can choose: a longer AB, or a borehole.
+
+.. important::
+
+   The equivalent layers all have the same number of layers. With four layers instead of three, the
+   rock of this sounding rises to 32 m: see :ref:`app-sounding`.

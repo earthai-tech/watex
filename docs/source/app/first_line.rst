@@ -7,6 +7,9 @@ Two places on a line conduct the current equally well. One is a fracture with wa
 is clay. Which one do you drill? This page answers with an example that is inside SBC. It takes
 five minutes, and your own line follows the same steps.
 
+You need SBC, :ref:`started once <app-install>`, and no file. At the end, you can open a line, judge
+its section, and say why one place is better than the other.
+
 1. Open the data
 ----------------
 
@@ -70,7 +73,52 @@ Before you believe a section, make three checks with ``Sections to show``:
   electrode.
 - **What the measurements see** must not be low at the place that you want to drill.
 
-4. Keep the result
+The number at the bottom right sums it up: ``RMS 3.01%``. The data of this example have an error of 2%,
+and SBC was told 3%, so nothing is left to explain. :ref:`app-ert` says what to think of other
+values.
+
+4. Ask the same question twice
+------------------------------
+
+One inversion gives one ground, but others can explain the same data. Ask for another one: in the
+settings, change ``Limits of the zones`` from *Smooth* to *Sharp*, and press **Invert** again.
+
+.. figure:: /images/app/line_smooth_and_sharp.png
+   :alt: The same line inverted with smooth limits, then with sharp limits.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The same data twice. The RMS is 3.0% with smooth limits and 2.9% with sharp ones.
+
+This ground is simulated, so the truth is known, and you can compare:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 20 20 20
+
+   * - Place
+     - True
+     - Smooth
+     - Sharp
+   * - Fracture, from 40 to 52 m
+     - 45 ohm.m
+     - 57
+     - 53
+   * - Clay, from 95 to 120 m
+     - 40 ohm.m
+     - 57
+     - 41
+   * - Rock under the clay, at 18 to 26 m
+     - 700 ohm.m
+     - 231
+     - 434
+
+What both sections show is solid: two conductive zones, their places and their tops near 4 m. What
+changes from one to the other is not: here, the rock under the clay. The data see it badly, and no
+setting can replace them. Do this second inversion on your own lines before you choose a place.
+
+5. Keep the result
 ------------------
 
 ``File > Save project`` writes a project (``.sbc``) with the data, the settings and the sections.
@@ -87,6 +135,15 @@ the same button brings them back.
    :figclass: wx-window
 
    The same line with all the panels folded.
+
+Now your own line
+-----------------
+
+1. Drop the file on the window. If SBC asks for the columns, see :ref:`app-open`.
+2. Look at the measured section, and leave out what is clearly wrong.
+3. Give the :ref:`topography <app-topography>` if the ground is not flat.
+4. Invert with the usual settings, then with sharp limits.
+5. Make the three checks, and save the project.
 
 :ref:`app-ert` explains each choice for your own lines, and the study
 :doc:`/examples/water_or_clay` answers the same question in Python.

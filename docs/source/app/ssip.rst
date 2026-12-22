@@ -49,8 +49,20 @@ choose ``Signal of the measurement``.
    One measurement, with 300 m between the current and the voltage. The dashed line is the ground alone.
 
 At 1 Hz the measured phase is 46 mrad, and only 3 mrad come from the ground. Without the correction,
-this measurement would draw a strong polarized zone that does not exist. Untick **Remove the
-coupling** to see this effect on the whole section.
+this measurement would draw a polarized zone that does not exist. Untick **Remove the coupling** to see
+this effect on the whole section:
+
+.. figure:: /images/app/ssip_with_and_without_coupling.png
+   :alt: The phase with the coupling removed, then with the coupling kept.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Above: the coupling is removed. Below: it is kept, and a strong zone appears at the bottom.
+
+The zone at the bottom of the second section is false: the simulated ground has nothing there. The misfit is the
+same, 1.2 mrad, so it does not warn you. When you see a polarized zone at the bottom of your own
+section, think first of the cables.
 
 Settings of SSIP
 ----------------

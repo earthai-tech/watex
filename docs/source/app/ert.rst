@@ -39,6 +39,28 @@ Most lines need only these three. :ref:`app-settings` explains all of them.
   shows many small spots, increase it.
 - **Flatness**: more than 1 for horizontal layers, less than 1 for fractures.
 
+What they change
+----------------
+
+The first inversion compares :ref:`smooth and sharp limits <app-first-line>`. Here is the flatness, on the
+same example:
+
+.. figure:: /images/app/line_flatness.png
+   :alt: The same line with a flatness of 0.25, 1 and 4.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Flatness 0.25, 1 and 4. The RMS is 3.0, 3.0 and 2.9%.
+
+The true ground has a vertical fracture on the left and a flat pocket of clay on the right. A small
+flatness draws the first one better, a large one the second. The RMS does not choose for you, so
+use what you know of the geology, and trust what stays in all of them.
+
+The *Error of the data* acts in the same way as a filter. With 1% instead of 3%, this section follows
+the noise and the RMS goes down to 2.1%. With 10%, it is simpler, and the two zones become less
+conductive: 75 and 72 ohm.m instead of 57.
+
 Sections to show
 ----------------
 
@@ -65,8 +87,8 @@ Sections to show
    * - What the measurements see
      - Know which zones are only guessed
 
-Is the section right?
----------------------
+Check the section
+-----------------
 
 First, the measured and the calculated sections must look the same.
 
