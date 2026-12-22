@@ -97,6 +97,10 @@ Glossary
       The same survey repeated at several dates, to see what changes. See
       :ref:`guide-monitoring`.
 
+   Gaussian process
+      Method that learns a smooth function from a few examples. Near an example it follows it,
+      and it learns how far each parameter counts. See :ref:`guide-surrogate`.
+
    surrogate
       Fast copy of a slow calculation, learned from examples of its results. See
       :ref:`guide-surrogate`.
