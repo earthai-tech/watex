@@ -153,7 +153,8 @@ under 160 m.
      - The flow. No electrical survey measures it: only a :ref:`pumping test <guide-pumping>` does
 
 Then save the project, and make the figures: ``Resistivity of the ground`` and ``Polarization of the ground``
-for the line, both answers for the profile. :ref:`app-results` explains how.
+for the line, both answers for the profile. :ref:`app-report` makes a report of this study, with a Word file
+to download.
 
 What was really there
 ---------------------

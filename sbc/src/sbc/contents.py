@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+from datetime import date
+from typing import Any
+
 import numpy as np
 import pandas as pd
+from scipy.spatial import Delaunay
 
-from . import calculations
+import watex as wx
+
+from . import __version__, calculations
+from .help import SETTINGS
 from .project import Item, LayerModel, Line, Profile, Sounding
 
 LAYER_TITLES = {
@@ -136,7 +143,95 @@ def result_table(item: Item) -> pd.DataFrame:
         phases = item.result.phases_
         names = [f"phase_{float(f):.4g}_Hz" for f in phases]
         table = table.join(phases.set_axis(names, axis=1))
-    return table
+    # The blocks go deeper than the measurements see.
+    return table.assign(in_figure=_in_figure(item, table))
+
+
+def _in_figure(line: Line, table: pd.DataFrame) -> np.ndarray:
+    """Tell which blocks are in the zone that the figure draws."""
+    place = line.result.survey_.pseudo_position()
+    x = place["x"].to_numpy()
+    top = [[x.min(), 0.0], [x.max(), 0.0]]
+    zone = np.vstack([top, np.column_stack([x, place["depth"]])])
+    return Delaunay(zone).find_simplex(table[["x", "depth"]]) >= 0
+
+
+def method_table(item: Item) -> pd.DataFrame:
+    """Return how a result was found, for the report."""
+    rows: list[tuple[str, Any]] = [("Name", item.name)]
+    if isinstance(item, Line):
+        rows += _line_method(item)
+    else:
+        used, every = len(item.used()), len(item.data)
+        rows.append(("Measurements", f"{used} of {every}"))
+    if isinstance(item, Sounding):
+        model = item.model
+        by_hand = model.table is None
+        rows += [
+            ("Calculation", "VES"),
+            ("Array", item.array),
+            ("Layers", model.n_layers),
+            ("Layers changed by hand", "yes" if by_hand else "no"),
+            ("RMS (%)", round(calculations.misfit(item, model), 2)),
+        ]
+    elif isinstance(item, Profile):
+        rows += [("Calculation", "ERP"), *_options(item.result)]
+    rows += [
+        ("SBC", __version__),
+        ("watex", wx.__version__),
+        ("Date of the export", date.today().isoformat()),
+    ]
+    return pd.DataFrame(rows, columns=["what", "value"])
+
+
+def _line_method(line: Line) -> list[tuple[str, Any]]:
+    result, survey = line.result, line.result.survey_
+    x = np.sort(survey.electrodes["x"].to_numpy())
+    height = survey.topography["elevation"]
+    flat = np.ptp(height) == 0
+    rows = [
+        ("Measurements", f"{len(survey)} of {len(line.survey)}"),
+        ("Electrodes", len(x)),
+        ("First and last electrode (m)", f"{x[0]:g} to {x[-1]:g}"),
+        ("Electrode spacing (m)", float(np.median(np.diff(x)))),
+        (
+            "Topography (m)",
+            "flat"
+            if flat
+            else f"{height.min():g} to {height.max():g}",
+        ),
+        ("Calculation", type(result).__name__),
+        *_options(result),
+        ("Iterations done", result.n_iter_),
+        ("RMS (%)", round(result.misfit_, 2)),
+    ]
+    for name, title in (
+        ("ip_misfit_", "Misfit of the polarization"),
+        ("phase_misfit_", "Misfit of the phase (mrad)"),
+    ):
+        if hasattr(result, name):
+            rows.append(
+                (title, round(float(getattr(result, name)), 2))
+            )
+    return rows
+
+
+def _options(result: Any) -> list[tuple[str, Any]]:
+    """Return the settings, as the window names them."""
+    rows = []
+    for name, value in result.get_params().items():
+        if name not in SETTINGS:
+            continue
+        if value is None:
+            value = "automatic"
+        elif isinstance(value, bool):
+            value = "yes" if value else "no"
+        elif name == "error":
+            value = f"{100 * value:g}%"
+        elif isinstance(value, dict):
+            value = "; ".join(f"{k:g} {v}" for k, v in value.items())
+        rows.append((SETTINGS[name][0], value))
+    return rows
 
 
 def _title(name: str) -> str:
