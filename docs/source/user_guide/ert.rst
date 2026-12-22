@@ -88,8 +88,8 @@ How sure is each part?
 
 The section is only one of those that explain the data. ``explore`` finds many
 others, and the parts where they differ are those that the data cannot decide. It
-takes about half a minute here. A line of several hundred electrodes can take half an
-hour:
+takes about half a minute here. A line with thousands of measurements can take an
+hour, so save the figures that you need:
 
 .. code-block:: pycon
 
