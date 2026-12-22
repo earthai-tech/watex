@@ -72,10 +72,9 @@ def main():
         print("have clay, or fractures, or several rocks.")
 
     if given.spectrum is not None:
-        curve = pd.read_csv(given.spectrum)
-        curve = [
-            curve[n] for n in ("frequency", "resistivity", "phase")
-        ]
+        table = pd.read_csv(given.spectrum)
+        names = ("frequency", "resistivity", "phase")
+        curve = [table[name] for name in names]
         for model in (ColeCole(), DebyeDecomposition()):
             print(model.fit(*curve).summary())
             save(model, results / f"{type(model).__name__}.png")

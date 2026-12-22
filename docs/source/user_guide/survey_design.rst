@@ -120,9 +120,11 @@ The line always covers 155 to 160 m. Only the spacing changes:
    >>> for spacing, count in ((2.5, 63), (5, 32), (10, 17)):
    ...     plan = wx.make_survey(n_electrodes=count, spacing=spacing)
    ...     found, _ = study(plan, noise=0.03)
-   ...     deepest = max(plan.pseudo_position()[1])
+   ...     deepest = plan.pseudo_position()["depth"].max()
    ...     print(f"{spacing:4} m: {len(plan.to_frame())} measurements, down to {deepest:.0f} m, zone {found}")
-   !!FAIL KeyError(1)
+    2.5 m: 936 measurements, down to 13 m, zone 77
+      5 m: 378 measurements, down to 26 m, zone 82
+     10 m: 120 measurements, down to 35 m, zone 82
 
 With twice the electrodes, there are more than twice the measurements, but the depth is divided by two: the separations are counted in
 spacings. A spacing equal to the width of the target, 10 m here, is the largest that still finds it, and it draws it with two or three

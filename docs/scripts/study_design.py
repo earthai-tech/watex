@@ -63,14 +63,13 @@ def main():
             zone &= section["depth"].between(
                 given.top, given.top + given.width
             )
-            table = line.to_frame()
+            resistance = line.to_frame()["resistance"].abs()
             rows.append(
                 {
                     "array": array,
                     "spacing": spacing,
-                    "measurements": len(table),
-                    "weakest_mohm": 1000
-                    * table["resistance"].abs().min(),
+                    "measurements": len(resistance),
+                    "weakest_mohm": 1000 * resistance.min(),
                     "found": section[zone]["resistivity"].median(),
                 }
             )

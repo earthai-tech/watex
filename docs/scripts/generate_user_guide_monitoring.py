@@ -52,10 +52,8 @@ def draw_together(lines):
     lapse = wx.TimeLapse().fit(field)
     first, last = (wx.ERT().fit(field[d]) for d in ("March", "July"))
     alone = copy.deepcopy(lapse)
-    ratio = (
-        last.section_["resistivity"] / first.section_["resistivity"]
-    )
-    alone.changes_["July"] = 100 * (ratio - 1)
+    before, after = (e.section_["resistivity"] for e in (first, last))
+    alone.changes_["July"] = 100 * (after / before - 1)
     figure, axes = plt.subplots(
         2, 1, figsize=(9, 7.5), layout="constrained"
     )
