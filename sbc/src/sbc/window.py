@@ -83,6 +83,7 @@ from .views import (
     ProfileView,
     SectionView,
     SoundingView,
+    in_words,
 )
 from .worker import StoppedError, Worker
 
@@ -320,11 +321,11 @@ class MainWindow(QMainWindow):
             "&Save project", self.save, key=key.Save, picture="save"
         )
         self.do_save_as = make(
-            "Save project &as...", self.save_as, key=key.SaveAs
+            "Save project &as...", self.save_as, key="Ctrl+Shift+S"
         )
         self.do_figure = make("Save the &figure...", self.save_figure)
         self.do_export = make("&Export results...", self.export)
-        self.do_quit = make("&Quit", self.close, key=key.Quit)
+        self.do_quit = make("&Quit", self.close, key="Ctrl+Q")
         self.do_undo = make(
             "&Undo the change of layers",
             self.undo,
@@ -632,13 +633,14 @@ class MainWindow(QMainWindow):
     # Messages
 
     def say(self, text: str) -> None:
+        text = in_words(text)
         self.progress.say(text)
         LOG.info(text)
 
     def complain(self, text: str) -> None:
         """Show an error that the person must read."""
         self.say(text)
-        QMessageBox.warning(self, "SBC", text)
+        QMessageBox.warning(self, "SBC", in_words(text))
 
     def confirm(self, text: str) -> bool:
         yes = QMessageBox.StandardButton.Yes

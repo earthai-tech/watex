@@ -1,0 +1,112 @@
+.. _app-menus:
+
+Menus and keys
+==============
+
+Where is an action that has no button? The menus hold all of them. An action in gray does not fit
+what is open: ``Split a layer``, for example, waits for a sounding with layers.
+
+.. figure:: /images/app/file_menu.png
+   :alt: The menu File of SBC, with its keys.
+   :align: center
+   :width: 45%
+   :figclass: wx-window
+
+   The menu ``File``. The keys are on the right.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 82
+
+   * - Menu
+     - What it holds
+   * - File
+     - Projects, data, examples, the figure and the results
+   * - Edit
+     - Undo a change of layers, rename, remove from the project
+   * - View
+     - Logarithmic AB/2 and depth for the soundings, fold each panel, *Figure alone*
+   * - Calculate
+     - Invert, invert all the soundings, stop
+   * - Model
+     - Layers to edit by hand, split, delete, equivalent models
+   * - Line
+     - Topography
+   * - Section
+     - Section between soundings
+   * - Window
+     - Tabs or separate windows, tile, cascade, previous and next item
+   * - Help
+     - Each page of the help, and *About SBC*
+
+File
+----
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 20 46
+
+   * - Action
+     - Key
+     - What it does
+   * - New project
+     - Ctrl+N
+     - Closes all, after a question if something is not saved
+   * - Open project
+     -
+     - Opens a file ``.sbc``
+   * - Save project
+     - Ctrl+S
+     - Writes the project
+   * - Save project as
+     - Ctrl+Shift+S
+     - Writes it with another name
+   * - Open data
+     - Ctrl+O
+     - Opens one or more files of the field
+   * - Open data as
+     -
+     - The same, when you want to say yourself what the files hold
+   * - New sounding
+     -
+     - An empty table, to write a sounding by hand
+   * - Examples
+     -
+     - Four sets of data to try
+   * - Save the figure
+     -
+     - PNG, PDF or SVG
+   * - Export results
+     -
+     - CSV or Excel
+   * - Quit
+     - Ctrl+Q
+     - Closes SBC, after a question if something is not saved
+
+All the other keys
+------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Key
+     - Action
+   * - F1
+     - Help on what is open
+   * - F2
+     - Rename
+   * - F5
+     - Invert
+   * - F6
+     - Invert all the soundings
+   * - F11
+     - Figure alone, or all the panels again
+   * - Ctrl+Z
+     - Undo the last change of layers
+   * - Ctrl+1, Ctrl+2, Ctrl+3
+     - Fold or open the project, the settings, the data
+   * - Ctrl+Up, Ctrl+Down
+     - Previous or next item of the project
+
+In a menu, press Alt and the letter that is underlined: Alt+F opens ``File``.

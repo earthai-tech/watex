@@ -1,0 +1,47 @@
+.. _app-project-panel:
+
+Project panel
+=============
+
+A day in the field gives many files. The panel on the left lists all that is open, in four groups,
+and one click shows an item with its settings and its data.
+
+.. figure:: /images/app/project_panel.png
+   :alt: The project panel with soundings, a section, profiles and lines.
+   :align: center
+   :width: 40%
+   :figclass: wx-window
+
+   All the examples of SBC in one project.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Group
+     - What it holds
+   * - Soundings
+     - :ref:`Vertical electrical soundings <app-sounding>`
+   * - Sections between soundings
+     - :ref:`Sections <app-section>` that you made with several soundings
+   * - Profiles
+     - :ref:`Resistivity profiles <app-profile>`
+   * - ERT, IP, SIP and SSIP lines
+     - :ref:`Lines of electrodes <app-ert>`
+
+What you can do
+---------------
+
+- **Look at an item.** Click on it. Ctrl+Up and Ctrl+Down go to the previous and to the next one.
+- **Select several soundings.** Click with Ctrl or Shift, then press **Section**. SBC takes only
+  these soundings. If fewer than two are selected, it takes all of them.
+- **Rename.** Press F2, or use the right button. The name is also the title of the figure and the
+  name that SBC proposes for its file. Two items cannot have the same name.
+- **Remove.** Use the right button, then ``Remove from the project``. SBC asks first. Your field file
+  stays on the disk.
+
+The menu of the right button acts on the item that is open in the middle of the window, so click
+on an item first.
+
+A section only refers to its soundings. If you change the layers of a sounding, the section
+follows. If you remove a sounding, it leaves the section too.

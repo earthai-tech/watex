@@ -1,40 +1,87 @@
 """Pictures of SBC for the pages of the section App.
 
 SBC opens its own examples, calculates them, and keeps pictures of
-its windows. Nothing appears on the screen. It needs SBC::
+its windows and of their parts. Nothing appears on the screen. It
+needs SBC::
 
     pip install -e . -e ./sbc
     python docs/scripts/generate_app_figures.py
+
+Add names to draw only some of them: soundings, profile, line, sip,
+recordings, files.
 """
 
 import os
+import sys
 from io import BytesIO
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
 
-from PIL import Image
-from PySide6.QtCore import QBuffer
+import pandas as pd
+from PIL import Image, ImageDraw, ImageFont
+from PySide6.QtCore import QBuffer, QPoint
+from PySide6.QtWidgets import QToolBar
 from sbc.app import make_app, settle, wait
+from sbc.panels import ImportDialog
+from sbc.project import Line
 from sbc.topography import TopographyDialog
 from sbc.window import MainWindow
 
+import watex as wx
 from sbc import reading
 
 FOLDER = Path(__file__).parents[1] / "source" / "images" / "app"
 SOUNDINGS, PROFILES, LINE, RECORDINGS = reading.EXAMPLES
 
 
-def keep(widget, name):
-    """Save the picture of a window, with few colors to be light."""
+def picture(widget):
     buffer = QBuffer()
     buffer.open(QBuffer.OpenModeFlag.ReadWrite)
     widget.grab().save(buffer, "PNG")
-    picture = Image.open(BytesIO(bytes(buffer.data())))
-    picture.convert("RGB").quantize(
-        256, dither=Image.Dither.NONE
-    ).save(FOLDER / f"{name}.png", optimize=True)
+    return Image.open(BytesIO(bytes(buffer.data()))).convert("RGB")
+
+
+def keep(source, name):
+    """Save a window or a picture, with few colors to be light."""
+    if not isinstance(source, Image.Image):
+        source = picture(source)
+    light = source.quantize(256, dither=Image.Dither.NONE)
+    light.save(FOLDER / f"{name}.png", optimize=True)
+
+
+def join(pictures, *, down=False, gap=24):
+    """Put pictures side by side, or one under the other."""
+    sizes = [p.size[::-1] if down else p.size for p in pictures]
+    size = (
+        sum(w for w, _ in sizes) + gap * (len(sizes) - 1),
+        max(h for _, h in sizes),
+    )
+    out = Image.new("RGB", size[::-1] if down else size, "white")
+    place = 0
+    for one, (length, _) in zip(pictures, sizes, strict=True):
+        out.paste(one, (0, place) if down else (place, 0))
+        place += length + gap
+    return out
+
+
+def number_parts(window, places):
+    """Write 1, 2, 3 on the parts of a window."""
+    out = picture(window)
+    draw = ImageDraw.Draw(out)
+    font = ImageFont.load_default(25)
+    ratio = out.width / window.width()
+    for i, (x, y) in enumerate(places, 1):
+        x, y, r = x * ratio, y * ratio, 19
+        draw.ellipse(
+            (x - r, y - r, x + r, y + r),
+            fill="#b85505",
+            outline="white",
+            width=4,
+        )
+        draw.text((x, y), str(i), "white", font, anchor="mm")
+    return out
 
 
 def open_window(width=1280, height=800):
@@ -49,18 +96,43 @@ def close(window):
     window.close()
 
 
+def invert(window, act=None):
+    (act or window.invert)()
+    wait(window)
+    settle(700)
+
+
 def draw_soundings():
     window = open_window()
     window.example(SOUNDINGS)
-    window.invert_all()
-    wait(window)
+    keep(window.view, "sounding_measured")
+    invert(window, window.invert_all)
     window.bottom.setCurrentIndex(0)
     settle()
     keep(window, "sounding_and_layers")
+    keep(window.model_page, "layers_table")
     window.find_equivalents()
     settle()
-    keep(window, "sounding_equivalent_layers")
+    keep(window.view, "sounding_equivalent_layers")
+    # The rock at 30 m, as if it was dragged there.
+    model = window.item.model
+    window.item.set_model(model.edited(model.resistivity, [1.5, 28.5]))
+    window._model_changed()
+    settle()
+    keep(window.view, "sounding_changed_by_hand")
+    window.undo()
+    window._arrange("tile")
+    for item in window.project.of_kind("sounding"):
+        window.open_item(item)
+    window._arrange("tile")
+    window.show_whole()
+    window._arrange("tile")
+    settle(700)
+    keep(window, "figures_side_by_side")
+    window.show_whole()
     window.make_section()
+    settle(700)
+    window._mode(window.area.ViewMode.TabbedView)
     window.bottom_dock.hide()
     settle(700)
     keep(window, "section_between_soundings")
@@ -71,9 +143,13 @@ def draw_profile():
     window = open_window()
     window.example(PROFILES)
     window.open_item(window.project.items[-1])
-    window.invert()
-    wait(window)
+    invert(window)
     keep(window, "profile_and_station")
+    free = picture(window.view)
+    window.item.constraints = "360 cemetery"
+    window._show_item(window.item)
+    invert(window)
+    keep(join([free, picture(window.view)]), "profile_with_constraint")
     close(window)
 
 
@@ -88,22 +164,135 @@ def draw_line():
         if step["stage"] == "inversion" and step["step"] == 4:
             settle(150)
             keep(window, "line_during_inversion")
+            keep(window.bottom_dock, "messages_during_inversion")
 
     window.worker.progressed.connect(look)
     wait(window)
     settle(1200)
     keep(window, "line_result")
+    keep(numbered(window), "window_parts")
+    keep_parts(window)
     window.show_whole()
     settle(700)
     keep(window, "line_figure_alone")
+    names = {
+        "ert_measured_and_calculated": [
+            "measured_resistivity",
+            "calculated_resistivity",
+        ],
+        "ert_what_the_data_see": ["section", "coverage"],
+    }
+    for name, views in names.items():
+        window.item.views = views
+        window.view.refresh()
+        settle()
+        keep(window.view, name)
     close(window)
+
+
+def numbered(window):
+    def inside(widget, x, y):
+        place = widget.mapTo(window, QPoint(0, 0))
+        return (
+            place.x() + x * widget.width(),
+            place.y() + y * widget.height(),
+        )
+
+    tools = window.findChild(QToolBar, "Tools")
+    edge = window.findChild(QToolBar, "Edge of the settings")
+    tabs = window.bottom.tabBar()
+
+    def tab(i):
+        place = tabs.mapTo(window, tabs.tabRect(i).topRight())
+        return place.x() - 2, place.y() + 2
+
+    return number_parts(
+        window,
+        [
+            inside(window.menuBar(), 0.5, 0.5),
+            inside(tools, 0.65, 0.5),
+            inside(window.tree_dock, 0.5, 0.5),
+            inside(window.area, 0.5, 0.42),
+            inside(window.panel_dock, 0.93, 0.13),
+            tab(0),
+            tab(1),
+            inside(edge, 0.5, 0.12),
+            inside(tools, 0.992, 0.25),
+        ],
+    )
+
+
+def keep_parts(window):
+    whole = picture(window)
+    ratio = whole.width / window.width()
+
+    def cut(x0, y0, x1, y1):
+        return whole.crop([int(v * ratio) for v in (x0, y0, x1, y1)])
+
+    high = window.centralWidget().mapTo(window, QPoint(0, 0)).y()
+    keep(cut(0, 0, window.width(), high - 4), "menus_and_toolbar")
+    file, *_ = (
+        a.menu()
+        for a in window.menuBar().actions()
+        if a.text() == "&File"
+    )
+    file.ensurePolished()
+    file.adjustSize()
+    keep(file, "file_menu")
+    keep(window.panel_dock, "settings_of_a_line")
+    window.bottom.setCurrentIndex(0)
+    for row in (3, 4):
+        window.item.use[row] = False
+    window._fill_tables()
+    settle()
+    keep(window.bottom_dock, "measurements_table")
+    window.item.use[:] = True
+    window._fill_tables()
+    window.bottom.setCurrentIndex(1)
+    keep(
+        cut(0, window.height() - 27, window.width(), window.height()),
+        "status_bar",
+    )
+
+
+def draw_sip():
+    """The ground of the user guide: slow on the left, then fast."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=24, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    left = mesh.box(x=(25, 45), depth=(3, 12))
+    right = mesh.box(x=(70, 90), depth=(3, 12))
+    m, time = mesh.fill(0.02), mesh.fill(0.1)
+    m[left | right] = 0.25
+    time[left], time[right] = 1, 0.03
+    ground = wx.SpectralGround2D(mesh, 100, m, time)
+    frequencies = [0.05, 0.15, 0.5, 1.5, 5, 15, 50, 100]
+    survey = ground.simulate(plan, frequencies, random_state=0)
+
+    window = open_window(1360, 900)
+    window.add([Line("Simulated SIP line", survey)])
+    window.item.views = ["phase", "relaxation_time"]
+    invert(window)
+    window.bottom_dock.hide()
+    settle(700)
+    keep(window, "sip_line")
+    keep(spectra(window, [(35, 7), (80, 7)]), "sip_two_spectra")
+    close(window)
+
+
+def spectra(window, places):
+    out = []
+    for x, depth in places:
+        window.show_spectrum(x, depth)
+        settle()
+        out.append(picture(window.beside))
+        window.beside.close()
+    return join(out)
 
 
 def draw_recordings():
     window = open_window(1360, 960)
     window.example(RECORDINGS)
-    window.invert()
-    wait(window)
+    invert(window)
     window.bottom_dock.hide()
     settle(700)
     keep(window, "ssip_line_on_a_hill")
@@ -113,21 +302,66 @@ def draw_recordings():
     keep(dialog, "topography_window")
     dialog.close()
     # The middle of the polarized zone, under the top of the hill.
-    window.show_spectrum(235, 25)
+    keep(spectra(window, [(235, 25)]), "ssip_spectrum_of_a_block")
+    window.show_signal(60, 380)
     settle()
-    keep(window.beside, "ssip_spectrum_of_a_block")
+    keep(window.beside, "ssip_signal_of_a_measurement")
     window.beside.close()
-    window.show_help("settings")
+    window.show_help("spectral")
     settle()
     keep(window.help, "help_window")
     window.help.close()
     close(window)
 
 
+def draw_files():
+    """All the examples in a project, then a table without names."""
+    window = open_window()
+    for name in reading.EXAMPLES:
+        window.example(name)
+        if name == SOUNDINGS:
+            window.make_section()
+    settle()
+    panel = picture(window.tree_dock)
+    keep(panel.crop((0, 0, panel.width, 480)), "project_panel")
+    close(window)
+
+    table = pd.DataFrame(
+        {
+            "Col 1": [1, 2, 3, 5, 8, 13],
+            "Col 2": [0.4, 0.4, 0.4, 1, 1, 1],
+            "Col 3": [182, 164, 141, 96, 63, 47],
+        }
+    )
+    path = Path("village_north.csv")
+    reason = (
+        f"SBC did not recognize {path.name}. Tell it what the "
+        "columns are."
+    )
+    dialog = ImportDialog(path, table, reason)
+    for name, column in zip(
+        ("ab2", "mn2", "resistivity"), table, strict=True
+    ):
+        choice = dialog._choices[name]
+        choice.setCurrentIndex(choice.findData(column))
+    dialog.resize(560, 470)
+    dialog.show()
+    settle()
+    keep(dialog, "columns_window")
+    dialog.close()
+
+
+DRAWINGS = {
+    "soundings": draw_soundings,
+    "profile": draw_profile,
+    "line": draw_line,
+    "sip": draw_sip,
+    "recordings": draw_recordings,
+    "files": draw_files,
+}
+
 if __name__ == "__main__":
     FOLDER.mkdir(parents=True, exist_ok=True)
     make_app()
-    draw_soundings()
-    draw_profile()
-    draw_line()
-    draw_recordings()
+    for name in sys.argv[1:] or DRAWINGS:
+        DRAWINGS[name]()

@@ -1,0 +1,51 @@
+.. _app-results:
+
+Figures and tables of results
+=============================
+
+The work ends in a report. SBC gives the figure as you see it, and the numbers behind it.
+
+Save the figure
+---------------
+
+``File > Save the figure`` writes the open figure:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 84
+
+   * - Format
+     - Use it for
+   * - PNG
+     - Word, PowerPoint and the web. SBC writes 300 dots per inch
+   * - PDF
+     - A document to print
+   * - SVG
+     - A drawing program such as Inkscape, to add geology or names
+
+Prepare the figure first: choose the ``Sections to show``, press F11 for a wide figure, and rename the
+item with F2, because its name is in the title.
+
+Export the results
+------------------
+
+``File > Export results`` writes a table in CSV or Excel. What it holds depends on the item:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Item
+     - Rows and columns
+   * - Sounding
+     - One row for each layer: resistivity, thickness, depth, and the 95% intervals if the layers come
+       from an inversion
+   * - Profile
+     - One row: the station, the resistivity, and the numbers of the anomaly
+   * - ERT and IP line
+     - One row for each block of the ground: its place, its depth and its values
+   * - SIP and SSIP line
+     - The same, with one column of phase for each frequency
+
+In the table of a line, ``x`` is the distance along the line. To put several lines on a map, add the
+coordinates of each line first. In Python, ``pandas.read_csv`` reads these tables.

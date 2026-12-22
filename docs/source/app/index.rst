@@ -22,56 +22,115 @@ calculations are those of WATex.
 
       First inversion
 
-.. figure:: /images/app/ssip_line_on_a_hill.png
-   :alt: The window of SBC with two sections under a hill, and the settings on the right.
+The components of SBC are listed below, and each one has its own page. New to SBC? Do the
+:ref:`first inversion <app-first-line>` before you read them.
+
+Parts of the window
+-------------------
+
+.. figure:: /images/app/window_parts.png
+   :alt: The window of SBC, with a number from 1 to 9 on each part.
    :align: center
    :width: 100%
    :figclass: wx-window
 
-   An SSIP line on a hill, from the examples of SBC. The same zone is conductive (above)
-   and polarized (below).
+   The numbers are those of the table.
 
-What it does
-------------
+.. list-table::
+   :header-rows: 1
+   :widths: 6 32 62
+   :class: wx-components
 
-.. grid:: 1 2 2 2
-   :gutter: 4
-   :class-container: wx-gallery wx-screens
+   * - No.
+     - Component
+     - What it is for
+   * - 1
+     - :ref:`app-menus`
+     - All the actions, and the keys that do the same
+   * - 2
+     - :ref:`app-toolbar`
+     - The actions of every day, in one click
+   * - 3
+     - :ref:`app-project-panel`
+     - What is open: soundings, sections, profiles and lines
+   * - 4
+     - :ref:`app-figures`
+     - The curves and the sections, with zoom, tabs and separate windows
+   * - 5
+     - :ref:`app-settings`
+     - What the calculation needs, and the explanation of each setting
+   * - 6
+     - :ref:`app-measurements`
+     - The data: look at them, correct them, leave some out
+   * - 7
+     - :ref:`app-messages`
+     - The progress of a calculation, its log and the curve of the misfit
+   * - 8
+     - :ref:`app-panels`
+     - Fold, move or close the panels, and read the status bar
+   * - 9
+     - :ref:`app-help`
+     - The pages of the help, the **?** and the versions
 
-   .. grid-item-card:: Soundings (VES)
-      :img-top: /images/app/sounding_equivalent_layers.png
-      :img-alt: The curve of a sounding beside its layers.
-      :link: soundings
-      :link-type: doc
+Methods
+-------
 
-      The layers under a point. Drag them with the mouse, and see which other layers
-      explain the same curve.
+.. list-table::
+   :header-rows: 1
+   :widths: 6 32 62
+   :class: wx-components
 
-   .. grid-item-card:: Profiles (ERP)
-      :img-top: /images/app/profile_and_station.png
-      :img-alt: A resistivity profile with its drilling station.
-      :link: app-profiles
-      :link-type: ref
+   * - No.
+     - Component
+     - What it is for
+   * - 10
+     - :ref:`app-sounding`
+     - The layers under one point
+   * - 11
+     - :ref:`app-layers`
+     - Change the layers with the mouse or in a table, and see the equivalent ones
+   * - 12
+     - :ref:`app-section`
+     - Several soundings side by side
+   * - 13
+     - :ref:`app-profile`
+     - The best station to drill on a line
+   * - 14
+     - :ref:`app-ert`
+     - Sections of the resistivity and of the polarization
+   * - 15
+     - :ref:`app-sip`
+     - The polarization at several frequencies
+   * - 16
+     - :ref:`app-ssip`
+     - The recordings of a spread-spectrum current
+   * - 17
+     - :ref:`app-topography`
+     - The hills and the valleys of a line
 
-      The lows of a line, and the best station to drill away from the places that are
-      forbidden.
+Files
+-----
 
-   .. grid-item-card:: ERT, IP, SIP and SSIP lines
-      :img-top: /images/app/line_result.png
-      :img-alt: The sections of the resistivity and of the chargeability of a line.
-      :link: lines
-      :link-type: doc
+.. list-table::
+   :header-rows: 1
+   :widths: 6 32 62
+   :class: wx-components
 
-      Sections of the resistivity and of the polarization, with the colors of Res2dinv.
-
-   .. grid-item-card:: Topography
-      :img-top: /images/app/topography_window.png
-      :img-alt: A table of elevations and the drawing of a hill.
-      :link: app-topography
-      :link-type: ref
-
-      Open, paste or write the elevations. The section and the calculation follow the
-      ground.
+   * - No.
+     - Component
+     - What it is for
+   * - 18
+     - :ref:`app-open`
+     - The formats, and the choice of the columns
+   * - 19
+     - :ref:`app-projects`
+     - Save your work, and find it again after an accident
+   * - 20
+     - :ref:`app-results`
+     - Figures for a report, and tables for Excel
+   * - 21
+     - :ref:`app-problems`
+     - What a message means, and what to do
 
 SBC or Python
 -------------
@@ -109,17 +168,45 @@ continue in the other: SBC exports its results as tables.
    important decision, and `tell us
    <https://github.com/earthai-tech/watex/issues>`__ what differs.
 
-Pages of this section
----------------------
-
 .. toctree::
-   :maxdepth: 1
-   :class: wx-outline
+   :hidden:
+   :caption: Start
 
    install
    first_line
-   window
-   soundings
-   lines
+
+.. toctree::
+   :hidden:
+   :caption: Parts of the window
+
+   menus
+   toolbar
+   project_panel
+   figures
    settings
-   files
+   measurements
+   messages
+   panels
+   help
+
+.. toctree::
+   :hidden:
+   :caption: Methods
+
+   sounding
+   layers
+   section
+   profile
+   ert
+   sip
+   ssip
+   topography
+
+.. toctree::
+   :hidden:
+   :caption: Files
+
+   open_data
+   projects
+   results
+   problems

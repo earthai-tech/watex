@@ -665,3 +665,10 @@ button.wx-badge[aria-pressed="true"] {
   aspect-ratio: 8 / 5;
   object-position: left top;
 }
+
+/* The numbers are those of the picture of the window. */
+.bd-article table.wx-components td:first-child {
+  color: var(--wx-orange);
+  font-weight: 700;
+  text-align: center;
+}

@@ -88,5 +88,5 @@ the same button brings them back.
 
    The same line with all the panels folded.
 
-:ref:`app-lines` explains each choice for your own lines, and the study
+:ref:`app-ert` explains each choice for your own lines, and the study
 :doc:`/examples/water_or_clay` answers the same question in Python.

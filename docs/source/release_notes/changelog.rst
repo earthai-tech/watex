@@ -134,8 +134,8 @@ Removed
 Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-- |Docs| A new section, :ref:`App <app>`, for the application SBC: download, first inversion
-  and every setting.
+- |Docs| A new section, :ref:`App <app>`, for the application SBC: a first inversion, and one
+  page for each of its 21 components.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
   :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.

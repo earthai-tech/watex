@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 import numpy as np
@@ -25,6 +26,7 @@ from watex.plotting import (
 
 from . import calculations
 from .canvas import UNDER_AXIS, UNDER_SCALE, FigureView
+from .help import SETTINGS
 from .project import (
     CrossSection,
     LayerModel,
@@ -48,7 +50,7 @@ ERT_VIEWS = {
     "measured": "Measured apparent resistivity",
     "calculated": "Calculated apparent resistivity",
     "section": "Resistivity of the ground",
-    "misfit": "Misfit of each measurement",
+    "misfit": "Misfit of the resistivity",
     "coverage": "What the measurements see",
 }
 IP_VIEWS = {
@@ -116,6 +118,25 @@ def chosen_views(line: Line) -> list[str]:
     known = known_views(line)
     chosen = [name for name in line.views or [] if name in known]
     return chosen or USUAL[_shown_method(line)]
+
+
+def in_words(text: str) -> str:
+    """Return a message of watex with the names that SBC shows.
+
+    watex speaks to people who write Python: ``plot('misfit')`` and
+    ```max_iter```.
+    """
+
+    def view(found: re.Match) -> str:
+        name = IP_VIEWS.get(found[1])
+        return found[0] if name is None else f"the section {name!r}"
+
+    def setting(found: re.Match) -> str:
+        known = SETTINGS.get(found[1])
+        return found[0] if known is None else repr(known[0])
+
+    text = re.sub(r"plot\('(\w+)'\)", view, text)
+    return re.sub(r"`(\w+)`", setting, text)
 
 
 def _grid(ax: Axes) -> None:
