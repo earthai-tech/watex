@@ -76,7 +76,7 @@ Electrical resistivity methods
    .. grid-item-card:: ERP: resistivity profiling
       :img-top: /images/user_guide/profiling_gbalo_constraint.png
       :img-alt: Resistivity profiling (ERP)
-      :link: /user_guide/profiling
+      :link: /user_guide/resistivity/profiling
       :link-type: doc
 
       A line of measurements finds the most conductive station, and describes the anomaly around it.
@@ -84,7 +84,7 @@ Electrical resistivity methods
    .. grid-item-card:: VES: electrical sounding
       :img-top: /images/user_guide/sounding_boundiali_se4.png
       :img-alt: Vertical electrical sounding (VES)
-      :link: /user_guide/sounding
+      :link: /user_guide/resistivity/sounding
       :link-type: doc
 
       One point, and the resistivity and thickness of each layer under it.
@@ -92,7 +92,7 @@ Electrical resistivity methods
    .. grid-item-card:: ERT: resistivity section
       :img-top: /images/user_guide/ert_fracture_zone.png
       :img-alt: Electrical resistivity tomography (ERT)
-      :link: /user_guide/ert
+      :link: /user_guide/resistivity/ert
       :link-type: doc
 
       A section of the ground, with topography and with the measured, calculated and model views.
@@ -100,7 +100,7 @@ Electrical resistivity methods
    .. grid-item-card:: Time-lapse ERT
       :img-top: /images/user_guide/ert_changes.png
       :img-alt: Time-lapse ERT
-      :link: /user_guide/monitoring
+      :link: /user_guide/resistivity/monitoring
       :link-type: doc
 
       The same line on several dates, and what changed under it.
@@ -115,7 +115,7 @@ Polarization and self-potential methods
    .. grid-item-card:: IP: induced polarization
       :img-top: /images/user_guide/ip_clay_salt_water.png
       :img-alt: Induced polarization (IP)
-      :link: /user_guide/ip
+      :link: /user_guide/polarization/ip
       :link-type: doc
 
       Two places conduct equally well. The polarization says which one is clay.
@@ -123,7 +123,7 @@ Polarization and self-potential methods
    .. grid-item-card:: SIP: several frequencies
       :img-top: /images/user_guide/sip_relaxation_time.png
       :img-alt: Spectral induced polarization (SIP)
-      :link: /user_guide/sip
+      :link: /user_guide/polarization/sip
       :link-type: doc
 
       Several frequencies, and the relaxation time of each zone.
@@ -131,7 +131,7 @@ Polarization and self-potential methods
    .. grid-item-card:: SSIP: spread-spectrum signals
       :img-top: /images/user_guide/ssip_cables.png
       :img-alt: Spread-spectrum induced polarization (SSIP)
-      :link: /user_guide/ssip
+      :link: /user_guide/polarization/ssip
       :link-type: doc
 
       All the frequencies in one signal, from the ``.SRS`` recordings to the section.
@@ -139,7 +139,7 @@ Polarization and self-potential methods
    .. grid-item-card:: SP: self-potential
       :img-top: /images/user_guide/sp_water_flow.png
       :img-alt: Self-potential (SP)
-      :link: /user_guide/self_potential
+      :link: /user_guide/polarization/self_potential
       :link-type: doc
 
       Natural voltages show where the water leaves and arrives.
@@ -154,7 +154,7 @@ Survey planning and rock physics
    .. grid-item-card:: Survey planning and simulation
       :img-top: /images/user_guide/survey_design_two_arrays.png
       :img-alt: Survey planning and simulation
-      :link: /user_guide/survey_design
+      :link: /user_guide/planning/survey_design
       :link-type: doc
 
       Test an array on a simulated ground before the field.
@@ -162,7 +162,7 @@ Survey planning and rock physics
    .. grid-item-card:: Rock physics
       :img-top: /images/user_guide/petrophysics_archie_cole_cole.png
       :img-alt: Rock physics
-      :link: /user_guide/petrophysics
+      :link: /user_guide/planning/petrophysics
       :link-type: doc
 
       From resistivity to porosity, water and clay.
@@ -170,7 +170,7 @@ Survey planning and rock physics
    .. grid-item-card:: Fast copy of a slow simulator
       :img-top: /images/user_guide/surrogate.png
       :img-alt: Fast copy of a slow simulator
-      :link: /user_guide/surrogate
+      :link: /user_guide/planning/surrogate
       :link-type: doc
 
       Learn a slow program, then search with it.
@@ -185,7 +185,7 @@ Hydrogeology and water quality
    .. grid-item-card:: Pumping tests
       :img-top: /images/user_guide/pumping_and_step_tests.png
       :img-alt: Pumping tests
-      :link: /user_guide/pumping
+      :link: /user_guide/hydrogeology/pumping
       :link-type: doc
 
       What the aquifer carries and stores, and what the borehole can give.
@@ -193,7 +193,7 @@ Hydrogeology and water quality
    .. grid-item-card:: Hydraulic section between boreholes
       :img-top: /images/user_guide/hydraulic_section.png
       :img-alt: Hydraulic section between boreholes
-      :link: /user_guide/between_boreholes
+      :link: /user_guide/hydrogeology/between_boreholes
       :link-type: doc
 
       Where the water flows between two boreholes.
@@ -201,7 +201,7 @@ Hydrogeology and water quality
    .. grid-item-card:: Permeability between boreholes (MXS)
       :img-top: /images/user_guide/permeability_groups.png
       :img-alt: Permeability
-      :link: /user_guide/permeability
+      :link: /user_guide/hydrogeology/permeability
       :link-type: doc
 
       Join logs and pumping tests with the mixture learning strategy.
@@ -209,7 +209,7 @@ Hydrogeology and water quality
    .. grid-item-card:: Water quality
       :img-top: /images/user_guide/water_piper_and_limits.png
       :img-alt: Water quality
-      :link: /user_guide/water_quality
+      :link: /user_guide/hydrogeology/water_quality
       :link-type: doc
 
       Drinking and irrigation limits, and the choice of a treatment.
@@ -217,7 +217,7 @@ Hydrogeology and water quality
    .. grid-item-card:: Water supply of villages
       :img-top: /images/user_guide/supply_risk.png
       :img-alt: Chance of a water deficit for six villages, now and in 1, 3 and 5 years.
-      :link: /user_guide/supply
+      :link: /user_guide/hydrogeology/supply
       :link-type: doc
 
       Which villages will lack water, and where to act first.
@@ -232,7 +232,7 @@ Machine learning and choice of sites
    .. grid-item-card:: Machine learning for the flow
       :img-top: /images/user_guide/learning_surveys.png
       :img-alt: Machine learning for the flow
-      :link: /user_guide/learning
+      :link: /user_guide/prediction/learning
       :link-type: doc
 
       Predict the class of flow, and test the model in new areas.
@@ -240,7 +240,7 @@ Machine learning and choice of sites
    .. grid-item-card:: Uncertainty of a prediction
       :img-top: /images/user_guide/uncertainty_intervals.png
       :img-alt: Uncertainty
-      :link: /user_guide/uncertainty
+      :link: /user_guide/prediction/uncertainty
       :link-type: doc
 
       Give an interval with each prediction, and check that it keeps its promise.
@@ -248,7 +248,7 @@ Machine learning and choice of sites
    .. grid-item-card:: Ranking of drilling sites
       :img-top: /images/user_guide/exploration_bagoue_ranking.png
       :img-alt: Ranking of drilling sites
-      :link: /user_guide/exploration
+      :link: /user_guide/prediction/exploration
       :link-type: doc
 
       Rank the sites by their chance of enough water.
@@ -263,7 +263,7 @@ Pipelines and plug-ins
    .. grid-item-card:: Survey pipelines
       :img-top: /images/user_guide/pipeline_steps.png
       :img-alt: Pipeline
-      :link: /user_guide/pipeline
+      :link: /user_guide/automation/pipeline
       :link-type: doc
 
       Clean, measure and join the surveys of many sites, always in the same way.
@@ -271,7 +271,7 @@ Pipelines and plug-ins
    .. grid-item-card:: Plug-ins
       :img-top: /images/user_guide/plugin_roughness.png
       :img-alt: Plugins
-      :link: /user_guide/plugins
+      :link: /user_guide/automation/plugins
       :link-type: doc
 
       Give your own method a name, and use it everywhere in WATex.

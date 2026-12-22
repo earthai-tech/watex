@@ -77,7 +77,7 @@ Show the output of each example, and say what it means in the text after it. Nev
 `pytest` runs every `pycon` example of the documentation, and fails if an output is different:
 
 ```bash
-pytest docs/source/user_guide/pumping.rst
+pytest docs/source/user_guide/hydrogeology/pumping.rst
 ```
 
 - Round the numbers. This is easier to read, and the same on all computers.
@@ -268,9 +268,11 @@ On the day of a release, the date replaces "Not released yet" in both pages, and
 - The home page shows and links. It does not explain: explanations go to the user guide.
 - The five steps of the home page come from `docs/scripts/generate_home_figures.py`. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.
 
-## 29. Theme
+## 29. Sections and themes
 
-The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. The right sidebar has the contents of the page and the card `docs/source/_templates/support-card.html`; the pages of the API have no right sidebar and use the whole width (`widen_api` in `conf.py`). Check a new page in both themes and on a phone.
+Each section is a folder with an `index.rst`, and each part of the user guide too. This first page says in a few lines what the section holds, then lists its pages in a `toctree` with the class `wx-outline`. No other page stays at the top of `docs/source`, except the home page. Link to a page with `:ref:` and its label, so that a page can move.
+
+The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. The right sidebar has the contents of the page and the link to edit it. The card `docs/source/_templates/support-card.html` is only on the `index.rst` of each section; the pages of the API have no right sidebar and use the whole width (`set_right_sidebar` in `conf.py`). Check a new page in both themes and on a phone.
 
 ## 30. Last check of a page
 

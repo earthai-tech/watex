@@ -18,9 +18,9 @@ in the :ref:`scientific background <theory>`, and :ref:`complete studies
    :maxdepth: 4
    :class: wx-outline wx-outline-root
 
-   resistivity_methods
-   polarization_methods
-   modelling
-   hydrogeology
-   prediction
-   automation
+   resistivity/index
+   polarization/index
+   planning/index
+   hydrogeology/index
+   prediction/index
+   automation/index

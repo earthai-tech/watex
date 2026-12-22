@@ -57,15 +57,15 @@ WATex: water exploration in Python
                    aria-label="Copy the install command" hidden>Copy</button></p>
        </div>
        <nav class="wx-path" aria-label="From the survey to the pump">
-         <a class="wx-to-line" href="user_guide/profiling.html"><i
+         <a class="wx-to-line" href="user_guide/resistivity/profiling.html"><i
             class="fa-solid fa-wave-square" aria-hidden="true"></i>Measure</a>
-         <a class="wx-to-image" href="user_guide/ert.html"><i
+         <a class="wx-to-image" href="user_guide/resistivity/ert.html"><i
             class="fa-solid fa-layer-group" aria-hidden="true"></i>Image</a>
-         <a class="wx-to-sites" href="user_guide/exploration.html"><i
+         <a class="wx-to-sites" href="user_guide/prediction/exploration.html"><i
             class="fa-solid fa-location-dot" aria-hidden="true"></i>Predict</a>
-         <a class="wx-to-depth" href="user_guide/sounding.html"><i
+         <a class="wx-to-depth" href="user_guide/resistivity/sounding.html"><i
             class="fa-solid fa-ruler-vertical" aria-hidden="true"></i>Drill</a>
-         <a class="wx-to-map" href="user_guide/pumping.html"><i
+         <a class="wx-to-map" href="user_guide/hydrogeology/pumping.html"><i
             class="fa-solid fa-faucet-drip" aria-hidden="true"></i>Pump</a>
        </nav>
        <ul class="wx-points">
@@ -97,14 +97,14 @@ WATex: water exploration in Python
              <path class="wx-t-mark" d="M118 74L134 74 150 110H140Z"/>
            </svg>
            <h3>See the ground</h3>
-           <p><a href="user_guide/profiling.html">Profiles</a>
-             <a href="user_guide/sounding.html">Soundings</a>
-             <a href="user_guide/ert.html">ERT</a>
-             <a href="user_guide/ip.html">IP</a>
-             <a href="user_guide/sip.html">SIP</a>
-             <a href="user_guide/self_potential.html">Self-potential</a>
-             <a href="user_guide/survey_design.html">Simulation</a>
-             <a href="user_guide/petrophysics.html">Rock physics</a></p>
+           <p><a href="user_guide/resistivity/profiling.html">Profiles</a>
+             <a href="user_guide/resistivity/sounding.html">Soundings</a>
+             <a href="user_guide/resistivity/ert.html">ERT</a>
+             <a href="user_guide/polarization/ip.html">IP</a>
+             <a href="user_guide/polarization/sip.html">SIP</a>
+             <a href="user_guide/polarization/self_potential.html">Self-potential</a>
+             <a href="user_guide/planning/survey_design.html">Simulation</a>
+             <a href="user_guide/planning/petrophysics.html">Rock physics</a></p>
          </article>
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
@@ -118,10 +118,10 @@ WATex: water exploration in Python
                0 1 147 38C147 46 142 52 132 68Z"/>
            </svg>
            <h3>Learn and predict</h3>
-           <p><a href="user_guide/learning.html">Machine learning</a>
-             <a href="user_guide/uncertainty.html">Uncertainty</a>
-             <a href="user_guide/permeability.html">Permeability</a>
-             <a href="user_guide/exploration.html">Ranked sites</a></p>
+           <p><a href="user_guide/prediction/learning.html">Machine learning</a>
+             <a href="user_guide/prediction/uncertainty.html">Uncertainty</a>
+             <a href="user_guide/hydrogeology/permeability.html">Permeability</a>
+             <a href="user_guide/prediction/exploration.html">Ranked sites</a></p>
          </article>
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
@@ -133,9 +133,9 @@ WATex: water exploration in Python
              <path class="wx-t-mark" d="M124 8H136V104H124Z"/>
            </svg>
            <h3>Manage the water</h3>
-           <p><a href="user_guide/pumping.html">Pumping tests</a>
-             <a href="user_guide/pumping.html#how-much-for-ten-years">Safe yield</a>
-             <a href="user_guide/water_quality.html">Water quality</a></p>
+           <p><a href="user_guide/hydrogeology/pumping.html">Pumping tests</a>
+             <a href="user_guide/hydrogeology/pumping.html#long-term-yield">Safe yield</a>
+             <a href="user_guide/hydrogeology/water_quality.html">Water quality</a></p>
          </article>
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
@@ -150,8 +150,8 @@ WATex: water exploration in Python
                    rx="6"/>
            </svg>
            <h3>Make it yours</h3>
-           <p><a href="user_guide/pipeline.html">Pipelines</a>
-             <a href="user_guide/plugins.html">Plug-ins</a>
+           <p><a href="user_guide/automation/pipeline.html">Pipelines</a>
+             <a href="user_guide/automation/plugins.html">Plug-ins</a>
              <a href="api/index.html">API</a></p>
          </article>
        </div>
@@ -207,7 +207,7 @@ WATex: water exploration in Python
 .. raw:: html
 
              <figcaption><span>Measured at Gbalo, line 3</span>
-               <a href="user_guide/profiling.html">Profiles</a></figcaption>
+               <a href="user_guide/resistivity/profiling.html">Profiles</a></figcaption>
            </figure>
            <figure class="wx-scene" role="tabpanel" id="scene-section"
                    aria-labelledby="step-section">
@@ -218,7 +218,7 @@ WATex: water exploration in Python
 .. raw:: html
 
              <figcaption><span>Simulated ground, <code>ERT</code></span>
-               <a href="user_guide/ert.html">Sections</a></figcaption>
+               <a href="user_guide/resistivity/ert.html">Sections</a></figcaption>
            </figure>
            <figure class="wx-scene" role="tabpanel" id="scene-polarization"
                    aria-labelledby="step-polarization">
@@ -352,18 +352,18 @@ WATex: water exploration in Python
            <li><a href="examples/index.html">Examples</a></li></ul></div>
          <div><h3>Understand</h3><ul>
            <li><a href="theory/index.html">Scientific background</a></li>
-           <li><a href="glossary.html">Glossary</a></li>
-           <li><a href="references.html">References</a></li></ul></div>
+           <li><a href="resources/glossary.html">Glossary</a></li>
+           <li><a href="resources/references.html">References</a></li></ul></div>
          <div><h3>Look up</h3><ul>
            <li><a href="api/index.html">API reference</a></li>
-           <li><a href="theory/index.html#theory-methods">Assumptions of
+           <li><a href="theory/methods.html">Assumptions of
              each method</a></li>
            <li><a href="release_notes/index.html">Release notes</a></li>
-           <li><a href="changelog.html">Changelog</a></li>
+           <li><a href="release_notes/changelog.html">Changelog</a></li>
            </ul></div>
          <div><h3>Extend</h3><ul>
-           <li><a href="user_guide/pipeline.html">Pipelines</a></li>
-           <li><a href="user_guide/plugins.html">Plug-ins</a></li>
+           <li><a href="user_guide/automation/pipeline.html">Pipelines</a></li>
+           <li><a href="user_guide/automation/plugins.html">Plug-ins</a></li>
            <li><a href="development/index.html">Development</a></li>
            </ul></div>
        </div>
@@ -379,13 +379,11 @@ WATex: water exploration in Python
    :hidden:
    :maxdepth: 2
 
-   Install <getting_started/index>
+   Install <install/index>
    API <api/index>
    User Guide <user_guide/index>
    Examples <examples/index>
    Theory <theory/index>
    Release notes <release_notes/index>
-   Changelog <changelog>
    Development <development/index>
-   Glossary <glossary>
-   References <references>
+   Resources <resources/index>

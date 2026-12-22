@@ -86,11 +86,7 @@ html_favicon = "_static/logo/watex-symbol.svg"
 html_static_path = ["_static"]
 html_css_files = ["css/watex.css", "css/watex-home.css"]
 html_js_files = [("js/watex.js", {"defer": "defer"})]
-# These pages have no other page beside them.
-html_sidebars = {
-    name: []
-    for name in ("index", "changelog", "glossary", "references")
-}
+html_sidebars = {"index": []}
 html_show_sourcelink = False
 html_context = {
     "default_mode": "light",
@@ -127,7 +123,6 @@ html_theme_options = {
     "secondary_sidebar_items": [
         "page-toc",
         "edit-this-page",
-        "support-card",
     ],
     "show_toc_level": 2,
     "pygments_light_style": "a11y-high-contrast-light",
@@ -138,11 +133,10 @@ html_theme_options = {
 }
 
 
-def remove_right_sidebar(
-    app, pagename, templatename, context, doctree
-):
-    """Give the pages of the API the whole width.
+def set_right_sidebar(app, pagename, templatename, context, doctree):
+    """Add the support card to the first page of each section.
 
+    The pages of the API have no right sidebar, for the whole width.
     Patterns in ``secondary_sidebar_items`` cannot do it: "all" and
     "api" both match these pages, and the theme then warns.
     """
@@ -150,10 +144,13 @@ def remove_right_sidebar(
         meta = dict(context.get("meta") or {})
         meta["html_theme.sidebar_secondary.remove"] = ""
         context["meta"] = meta
+    elif pagename.endswith("/index"):
+        context["theme_secondary_sidebar_items"] = [
+            *context["theme_secondary_sidebar_items"],
+            "support-card",
+        ]
 
 
 def setup(app):
     # Before the theme reads the same setting, at 500.
-    app.connect(
-        "html-page-context", remove_right_sidebar, priority=400
-    )
+    app.connect("html-page-context", set_right_sidebar, priority=400)

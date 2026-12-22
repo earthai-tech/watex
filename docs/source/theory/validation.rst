@@ -1,7 +1,7 @@
 .. _theory-validation:
 
-What a score really measures
-============================
+Validation of a prediction
+==========================
 
 A model that learned by heart gives perfect answers to the questions that it has
 seen. A test needs new ones. In geology it is easy to believe that a question is new
@@ -71,8 +71,8 @@ honest. Nothing makes it true in another geology.
 
 .. _theory-mxs:
 
-Learning from layers without an answer
---------------------------------------
+Layers without a measured answer
+--------------------------------
 
 The mixture learning strategy (Kouadio et al., 2025) sorts all the layers in groups
 from their logs alone, then asks how the measured classes of K fall in these groups.

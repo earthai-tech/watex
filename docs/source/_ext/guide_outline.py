@@ -1,4 +1,4 @@
-"""Close the long branches of the outline of the user guide.
+"""Close the long branches of the outline of a section.
 
 A ``toctree`` with the class ``wx-outline`` lists every section of
 every chapter. This extension puts the sections of a chapter in a
@@ -14,9 +14,16 @@ def close_chapters(soup, chapters):
     """Move the sections of each chapter to a closed panel."""
     for chapter in chapters.find_all("li", recursive=False):
         sections = chapter.find("ul", recursive=False)
+        link = chapter.find("a", recursive=False)
+        # The link of a section has a fragment, not that of a page.
+        if sections is not None or "#" not in link["href"]:
+            chapter["class"] = [
+                *chapter.get("class", []),
+                "wx-chapter",
+            ]
         if sections is None:
             continue
-        title = chapter.find("a", recursive=False).get_text()
+        title = link.get_text()
         summary = soup.new_tag(
             "summary", attrs={"aria-label": f"Sections of {title}"}
         )
@@ -32,7 +39,6 @@ def close_chapters(soup, chapters):
         panel = soup.new_tag("details", attrs={"name": "wx-outline"})
         panel.append(summary)
         panel.append(sections.extract())
-        chapter["class"] = [*chapter.get("class", []), "wx-chapter"]
         chapter.append(panel)
 
 

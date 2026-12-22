@@ -1,7 +1,7 @@
 .. _theory-pumping:
 
-How the water falls in a pumped borehole
-========================================
+Drawdown of a pumped borehole
+=============================
 
 The current of ERT and the water of a pumping test follow the same kind of law:
 both flow from high to low, and both slow down with the distance. The difference is
@@ -58,8 +58,8 @@ times where :math:`u < 0.01`, and needs enough of them. In simulations its inter
 held the true value 87 percent of the time, against 92 to 96 for the whole curve. Use
 the line to check a test, and Theis to measure it.
 
-After the pump stops
---------------------
+Recovery after the pumping
+--------------------------
 
 Stopping a pump is the same as leaving it on and adding water at the same flow. With
 :math:`t` the time since the pumping began and :math:`t'` the time since it stopped,
@@ -89,8 +89,8 @@ and in the borehole, and grows with the square of the flow. A step test gives bo
 An efficiency that falls over the years, at the same flow, tells that the screen is
 getting blocked.
 
-What the models leave out
--------------------------
+Limits of the models
+--------------------
 
 Many aquifers of West Africa are fractured rock under a weathered layer. The water
 comes first from the fractures and later from the rock, or the fracture ends and the

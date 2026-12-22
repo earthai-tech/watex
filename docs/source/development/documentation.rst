@@ -1,7 +1,7 @@
 .. _writing-docs:
 
-Write the documentation
-=======================
+Writing of the documentation
+============================
 
 A page goes from a question of the field to a result that the reader can use. The
 complete rules are in `the guidelines
@@ -32,7 +32,7 @@ Test a page
 
 .. code-block:: bash
 
-   pytest docs/source/user_guide/ert.rst
+   pytest docs/source/user_guide/resistivity/ert.rst
 
 An output that is not the same is an error, with both versions in the report. Leave an
 example out of the test, with ``# doctest: +SKIP``, only if it needs a file that is not
