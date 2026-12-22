@@ -14,6 +14,8 @@ results. Nothing is on PyPI yet. The interface can still change before the relea
 - Sections of the ground, with topography: :class:`~watex.ERT`, :class:`~watex.IP`,
   :class:`~watex.SIP` and :class:`~watex.SSIP`, and the simulation of a survey before
   the field.
+- :meth:`~watex.ERT.explore`, which finds many sections that explain the same data, and
+  gives the interval of a zone or the chance of a value. :class:`~watex.IP` has it too.
 - Self-potential: simple sources, and where the water leaves and arrives.
 - Pumping tests, step tests and the long-term yield of a borehole.
 - :class:`~watex.WaterQuality`, which checks an analysis and compares it with the limits

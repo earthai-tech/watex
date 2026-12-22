@@ -225,6 +225,47 @@ def _panels(
     return out
 
 
+def _end(name: str, text: str) -> View:
+    return View(
+        RHO,
+        lambda ert: (ert._explored(), ert.section_[name])[1],
+        lambda ert: text,
+        blocks=True,
+    )
+
+
+def _factor(ert: ERT) -> ArrayLike:
+    ert._explored()
+    table = ert.section_
+    return np.sqrt(table["high"] / table["low"])
+
+
+def chance_view(
+    chance: ArrayLike,
+    above: float | None,
+    below: float | None,
+    value: str,
+) -> View:
+    """Return the view of the chance of a range of values."""
+    unit = {"resistivity": "ohm.m", "phase": "mrad"}.get(value, "mV/V")
+    if above is None:
+        limits = f"below {below:g}"
+    elif below is None:
+        limits = f"above {above:g}"
+    else:
+        limits = f"from {above:g} to {below:g}"
+    return View(
+        "Chance (%)",
+        lambda ert: 100 * np.asarray(chance),
+        lambda ert: f"Chance of a {value} {limits} {unit}",
+        blocks=True,
+        log=False,
+        levels=lambda ert: np.array(
+            [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99]
+        ),
+    )
+
+
 def _headline(ert: ERT) -> str:
     return (
         f"Resistivity, iteration {ert.n_iter_}, weighted RMS = "
@@ -255,6 +296,18 @@ VIEWS = {
         lambda ert: "What the measurements can see",
         blocks=True,
         levels=lambda ert: np.geomspace(1e-4, 0.5, 9),
+    ),
+    "low": _end("low", "Low end of the resistivity (5%)"),
+    "median": _end("median", "Middle of the likely sections"),
+    "high": _end("high", "High end of the resistivity (95%)"),
+    "uncertainty": View(
+        "Known within a factor of",
+        _factor,
+        lambda ert: "Uncertainty of the resistivity",
+        blocks=True,
+        levels=lambda ert: np.array(
+            [1.05, 1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 4, 6, 10]
+        ),
     ),
     "misfit": View(
         "Difference (%)",

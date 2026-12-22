@@ -25,6 +25,7 @@ from ...mesh import Mesh2D
 from ...survey import ElectricalSurvey
 from ...utils.validation import check_option
 from ._blocks import make_blocks
+from ._explore import SectionExplorer
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -62,7 +63,7 @@ _DOUBT = 0.5
     ),
 )
 @with_docs(SHARED_DOCS)
-class ERT(BaseSurveyModel):
+class ERT(SectionExplorer, BaseSurveyModel):
     """Find the resistivity section under a line of electrodes.
 
     Parameters
@@ -110,6 +111,10 @@ class ERT(BaseSurveyModel):
         Weight of each measurement, 1 for a good one.
     mesh_ : Mesh2D
         The mesh of the calculation.
+    sections_ : ndarray of shape (n_sections, n_blocks)
+        After :meth:`explore`: many sections that explain the data
+        (ohm.m). ``section_`` then has ``low``, ``median`` and
+        ``high`` too.
     fit_log_ : list of str
         What WATex decided, and what to check.
 
@@ -266,7 +271,9 @@ class ERT(BaseSurveyModel):
         self.n_doubtful_ = int((found.weight < _DOUBT).sum())
         self.n_iter_ = len(found.history)
         self.blocks_ = blocks
-        self._solver = solver
+        self._solver, self._error = solver, error
+        # Those of an earlier fit are not for this line.
+        vars(self).pop("sections_", None)
         self.section_ = self._table(
             found.model, found.change / error[:, None]
         )
@@ -352,10 +359,11 @@ class ERT(BaseSurveyModel):
             ``"section"`` for the ground; ``"measured"`` or
             ``"calculated"`` for the apparent resistivity;
             ``"misfit"``, to find bad measurements; or
-            ``"coverage"``. Give a list to draw several of them in
-            one figure, such as ``["measured", "section"]``.
-            ``"all"`` draws the measured, the calculated and the
-            section, as Res2dinv does.
+            ``"coverage"``. After :meth:`explore`: ``"low"``,
+            ``"median"``, ``"high"`` and ``"uncertainty"``. Give
+            a list to draw several of them in one figure, such as
+            ``["measured", "section"]``. ``"all"`` draws the measured,
+            the calculated and the section, as Res2dinv does.
         ax : matplotlib Axes or sequence of them, optional
             Axes to draw on, one for each view. New ones are created
             by default.
@@ -378,6 +386,55 @@ class ERT(BaseSurveyModel):
             kind,
             ax,
             levels,
+            title,
+            stations,
+        )
+
+    @with_docs(SHARED_DOCS)
+    def plot_chance(
+        self,
+        ax: Axes | None = None,
+        *,
+        above: float | None = None,
+        below: float | None = None,
+        value: str = "resistivity",
+        title: str | None = None,
+        stations: Stations = False,
+    ) -> Axes:
+        """Draw the chance that the ground is above or below a value.
+
+        Call :meth:`explore` first.
+
+        Parameters
+        ----------
+        %(ax)s
+        above, below : float, optional
+            One of them, or both for a range.
+        value : str, default="resistivity"
+            As in :meth:`chance`.
+        title : str, optional
+            Name of the line. By default, that of the file.
+        %(stations)s
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        from . import _plot
+
+        view = _plot.chance_view(
+            self.chance(above=above, below=below, value=value),
+            above,
+            below,
+            value,
+        )
+        return _plot.draw_views(
+            self,
+            {"chance": view},
+            (),
+            "chance",
+            ax,
+            None,
             title,
             stations,
         )

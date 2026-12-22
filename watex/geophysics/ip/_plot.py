@@ -35,6 +35,16 @@ def _misfit_levels(ip: IP) -> NDArray:
     return size * np.concatenate([-steps[::-1], steps])
 
 
+def _end(label: str, name: str, text: str) -> View:
+    return View(
+        label,
+        lambda ip: (ip._explored(), _shown(ip, ip.section_[name]))[1],
+        lambda ip: text,
+        blocks=True,
+        log=False,
+    )
+
+
 def views(ip: IP) -> dict[str, View]:
     """Return the views of the resistivity and of what was measured.
 
@@ -65,6 +75,14 @@ def views(ip: IP) -> dict[str, View]:
             blocks=True,
             log=False,
         ),
+        **{
+            name: _end(label, name, text)
+            for name, text in (
+                ("ip_low", "Low end (5%)"),
+                ("ip_median", "Middle of the likely sections"),
+                ("ip_high", "High end (95%)"),
+            )
+        },
         "normalized": View(
             "Normalized polarization (mS/m)",
             lambda ip: ip.section_["normalized"],
