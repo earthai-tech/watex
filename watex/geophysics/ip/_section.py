@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
-from ...api.typing import ArrayLike, NDArray, SurveyLike
+from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
 from ...inversion import invert_smooth
 from ...survey import ElectricalSurvey
-from ...utils.validation import check_option
 from ..ert import ERT
 
 if TYPE_CHECKING:
@@ -269,37 +268,52 @@ class IP(ERT):
     @with_docs(SHARED_DOCS)
     def plot(
         self,
-        kind: str = "ip",
-        ax: Axes | None = None,
+        kind: str | Sequence[str] = "ip",
+        ax: Axes | Sequence[Axes] | None = None,
         *,
         levels: ArrayLike | None = None,
         title: str | None = None,
+        stations: Stations = False,
     ) -> Axes | Figure:
-        """Draw the section, or compare it with the measurements.
+        """Draw the section and the measurements.
 
         Parameters
         ----------
-        kind : str, default="ip"
-            ``"ip"`` for the chargeability or the phase;
-            ``"normalized"``; ``"all"`` for the measured and
-            calculated pseudosections over the section;
-            ``"ip_misfit"``; or ``"section"``, ``"coverage"`` and
-            ``"misfit"`` for the resistivity.
-        %(ax)s
-            Not used by ``"all"``.
+        kind : str or list of str, default="ip"
+            ``"ip"`` for the chargeability or the phase of the ground;
+            ``"measured"`` or ``"calculated"`` for its apparent
+            value; ``"normalized"``; or ``"ip_misfit"``. For the
+            resistivity: ``"section"``, ``"measured_resistivity"``,
+            ``"calculated_resistivity"``, ``"misfit"`` and
+            ``"coverage"``. Give a list to draw several of them in
+            one figure, such as ``["section", "ip"]``. ``"all"``
+            draws the measured, the calculated and the ground.
+        ax : matplotlib Axes or sequence of them, optional
+            Axes to draw on, one for each view. New ones are created
+            by default.
         %(levels)s
         title : str, optional
-            Title of the section.
+            Name of the line. By default, that of the file.
+        %(stations)s
 
         Returns
         -------
-        matplotlib Axes, or Figure for ``"all"``
+        matplotlib Axes for one view, Figure for several
         """
+        from ..ert._plot import draw_views
         from . import _plot
 
         self._check_fitted()
-        check_option(kind, tuple(_plot.KINDS), "kind")
-        return _plot.KINDS[kind](self, ax, levels, title)
+        return draw_views(
+            self,
+            _plot.views(self),
+            _plot.ALL,
+            kind,
+            ax,
+            levels,
+            title,
+            stations,
+        )
 
 
 def _to_size(values: NDArray | float, kind: str) -> NDArray:

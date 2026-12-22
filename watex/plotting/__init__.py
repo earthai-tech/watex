@@ -5,6 +5,7 @@ from ._section import (
     plot_section,
     section_colors,
     section_levels,
+    station_names,
 )
 from ._style import (
     DATA,
@@ -27,5 +28,6 @@ __all__ = [
     "plot_section",
     "section_colors",
     "section_levels",
+    "station_names",
     "tidy",
 ]

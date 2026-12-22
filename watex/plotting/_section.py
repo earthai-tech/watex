@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 import numpy as np
 from matplotlib import patches
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.path import Path
+from matplotlib.ticker import MaxNLocator
 from matplotlib.tri import LinearTriInterpolator, Triangulation
 from scipy.spatial import ConvexHull
 
-from ..api.typing import ArrayLike, NDArray
+from ..api.typing import ArrayLike, NDArray, Stations
+from ..exceptions import ValidationError
 from ._style import SECTION, new_axes
 
 if TYPE_CHECKING:
@@ -20,9 +23,12 @@ __all__ = [
     "plot_section",
     "section_colors",
     "section_levels",
+    "station_names",
 ]
 
 _INK = "#222222"
+# Distances on the ground surface: more than on a usual axis.
+_ON_GROUND = MaxNLocator(18, steps=[1, 2, 5, 10])
 
 
 def section_levels(values: ArrayLike, *, log: bool = True) -> NDArray:
@@ -63,7 +69,7 @@ def draw_scale(ax: Axes, levels: ArrayLike, label: str) -> None:
     count = len(levels) + 1
     fig = ax.figure
     height = fig.get_size_inches()[1] * ax.get_position().height
-    box = ax.inset_axes([0, -0.62 / height, 0.62, 0.15 / height])
+    box = ax.inset_axes([0, -0.72 / height, 0.62, 0.15 / height])
     for i in range(count):
         box.add_patch(
             patches.Rectangle(
@@ -109,6 +115,7 @@ def plot_section(
     note: str = "",
     points: bool = False,
     scale: bool = True,
+    stations: Stations = False,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -133,8 +140,14 @@ def plot_section(
         Draw the points only.
     scale : bool, default=True
         Draw the scale of colors.
+    stations : bool, sequence or mapping, default=False
+        Names to write on the ground surface, as in
+        :func:`station_names`. Without them, a surface with hills
+        gets the distances.
     """
     ax = new_axes(ax, (10, 3.4))
+    pad = 6.0
+    names = station_names(stations, electrodes)
     levels = np.asarray(levels, dtype=float)
     colors, norm = section_colors(levels)
     if ground is None:
@@ -167,24 +180,39 @@ def plot_section(
         zorder=5,
         clip_on=False,
     )
+    # The distances are under the section if something else, hills or
+    # names, is over it.
+    over = ground is None and not names
     if ground is None:
         ax.set_ylim(-1.04 * bottom, 0)
         ax.yaxis.set_major_formatter(lambda v, _: f"{abs(v):g}")
-        ax.xaxis.tick_top()
-        ax.xaxis.set_label_position("top")
-        ax.spines[["bottom", "right"]].set_visible(False)
+        ax.spines[["top", "right"]].set_visible(False)
         ax.set_ylabel(depth_name)
+        if over:
+            ax.xaxis.tick_top()
+            ax.xaxis.set_label_position("top")
+            ax.spines["bottom"].set_visible(False)
+            ax.spines["top"].set_visible(True)
+        else:
+            pad += _write_on_ground(ax, names, height, inside=False)
     else:
         lowest = (height(outline[:, 0]) - outline[:, 1]).min()
         highest = height(line).max()
-        room = highest - lowest
-        ax.set_ylim(lowest - 0.05 * room, highest + 0.12 * room)
+        ax.set_ylim(lowest - 0.05 * (highest - lowest), highest)
+        if not names:
+            marks = _ON_GROUND.tick_values(left, right)
+            names = [
+                (f"{mark:g}", mark)
+                for mark in marks
+                if left <= mark <= right
+            ]
+        _write_on_ground(ax, names, height, upright=bool(stations))
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_ylabel("Elevation (m)")
     ax.set_xlabel("Distance (m)", fontsize="small", labelpad=3)
     ax.tick_params(labelsize="small")
-    ax.set_title(title, loc="left", fontsize="medium", pad=6)
-    under = -0.36 if ground is None else -0.62
+    ax.set_title(title, loc="left", fontsize="medium", pad=pad)
+    under = -0.36 if over else -0.72
     tall = ax.figure.get_size_inches()[1] * ax.get_position().height
     if note:
         ax.text(
@@ -199,6 +227,95 @@ def plot_section(
     if scale:
         draw_scale(ax, levels, label)
     return ax
+
+
+def station_names(
+    stations: Stations, electrodes: NDArray
+) -> list[tuple[str, float]]:
+    """Return the name and the position of each station.
+
+    ``True`` gives S1, S2 and so on, one for each electrode. A
+    sequence has one name for each electrode. A mapping gives the
+    position of each name, on an electrode or not.
+    """
+    if stations is None or stations is False:
+        return []
+    if stations is True:
+        stations = [f"S{i + 1}" for i in range(len(electrodes))]
+    if isinstance(stations, Mapping):
+        low, high = electrodes.min(), electrodes.max()
+        for name, x in stations.items():
+            if not low <= x <= high:
+                raise ValidationError(
+                    f"Station {name!r} is at {x:g} m, but the line "
+                    f"goes from {low:g} to {high:g} m."
+                )
+        return [(str(name), float(x)) for name, x in stations.items()]
+    names = [stations] if isinstance(stations, str) else list(stations)
+    if len(names) != len(electrodes):
+        raise ValidationError(
+            f"`stations` has {len(names)} names for "
+            f"{len(electrodes)} electrodes. To name only some places, "
+            "give their positions: {'BH1': 120}."
+        )
+    return [
+        (str(name), float(x))
+        for name, x in zip(names, electrodes, strict=True)
+    ]
+
+
+def _write_on_ground(
+    ax: Axes,
+    names: list[tuple[str, float]],
+    height: Callable[[NDArray], NDArray],
+    *,
+    upright: bool = True,
+    inside: bool = True,
+) -> float:
+    """Write names over the surface, and return their height (points).
+
+    ``inside`` makes room for them in the axes.
+    """
+    size = 7.5
+    longest = 0.62 * size * max(len(name) for name, _ in names)
+    wide, tall = (size, longest) if upright else (longest, size)
+    box = ax.get_position()
+    inches = ax.figure.get_size_inches()
+    left, right = ax.get_xlim()
+    point = (right - left) / (72 * inches[0] * box.width)
+    places = np.array([x for _, x in names])
+    order = np.argsort(places)
+    # Names that touch can not be read, so keep one of two, or three.
+    gap = np.diff(places[order]).min(initial=np.inf)
+    every = max(1, int(np.ceil((wide + 2) * point / gap - 1e-9)))
+    around = np.linspace(-0.5, 0.5, 9) * wide * point
+    top = []
+    for i in order[::every]:
+        name, x = names[i]
+        # On a slope, the highest ground under the name counts.
+        base = float(height(x + around).max())
+        ax.annotate(
+            name,
+            (x, base),
+            xytext=(0, 5),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            rotation=90 if upright else 0,
+            fontsize=size,
+            color=_INK,
+            annotation_clip=False,
+            zorder=6,
+        )
+        top.append(base)
+    room = tall + 8
+    if inside:
+        low, high = ax.get_ylim()
+        full = 72 * inches[1] * box.height
+        part = min(room / full, 0.6)
+        # The highest name must stay under the top of the axes.
+        ax.set_ylim(low, low + (max(high, *top) - low) / (1 - part))
+    return room
 
 
 def _outline(x: NDArray, depth: NDArray) -> NDArray:

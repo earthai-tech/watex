@@ -106,7 +106,13 @@ def test_checks(plan):
 def test_plots(fitted):
     for kind in ("ip", "normalized", "ip_misfit", "section"):
         fitted.plot(kind)
-    assert len(fitted.plot("all").axes) >= 3
+    assert len(fitted.plot("all").axes) == 3
+    for kind in ("measured", "calculated"):
+        assert fitted.ip_ in fitted.plot(kind).get_title(loc="left")
+        ax = fitted.plot(f"{kind}_resistivity")
+        assert "resistivity" in ax.get_title(loc="left")
+    figure = fitted.plot(["section", "ip", "normalized"])
+    assert all(len(ax.child_axes) == 1 for ax in figure.axes)
     fitted.survey_.plot(fitted.ip_)
     with pytest.raises(ValidationError, match="kind"):
         fitted.plot("clay")

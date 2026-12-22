@@ -221,3 +221,68 @@ def test_reads_wda(tmp_path):
     path.write_bytes(b"not a survey" * 80)
     with pytest.raises(SurveyError):
         wx.read_ert(path)
+
+
+def test_choice_of_views(fitted):
+    for kind in ("measured", "calculated"):
+        ax = fitted.plot(kind, title="L1")
+        text = ax.get_title(loc="left")
+        assert text == f"L1: {kind.capitalize()} apparent resistivity"
+    figure = fitted.plot(["measured", "section"])
+    # Two views with the same unit: one scale, under the last one.
+    assert len(figure.axes) == 2
+    assert not figure.axes[0].child_axes
+    assert len(figure.axes[1].child_axes) == 1
+    figure = fitted.plot(["section", "coverage"])
+    assert all(len(ax.child_axes) == 1 for ax in figure.axes)
+    figure, axes = matplotlib.pyplot.subplots(2, 1)
+    out = fitted.plot(["measured", "calculated"], axes)
+    assert out is figure
+    with pytest.raises(ValidationError, match="2 axes"):
+        fitted.plot(["measured", "calculated"], axes[0])
+    with pytest.raises(ValidationError, match="different units"):
+        fitted.plot(["section", "coverage"], levels=[1, 2])
+    with pytest.raises(ValidationError, match="no view"):
+        fitted.plot([])
+    with pytest.raises(ValidationError, match="kind"):
+        fitted.plot(["section", "3d"])
+    matplotlib.pyplot.close("all")
+
+
+def texts(ax):
+    return [t.get_text() for t in ax.texts]
+
+
+def test_distances_and_stations_on_a_hill():
+    ground, plan = ground_and_plan(
+        lambda x: 12 * np.exp(-(((x - 35) / 15) ** 2))
+    )
+    ert = wx.ERT(max_iter=2)
+    with pytest.warns(match="iterations"):
+        ert.fit(ground.simulate(plan, random_state=0))
+    ax = ert.plot()
+    assert {"0", "20", "100"} <= set(texts(ax))
+    over = [t for t in ax.texts if t.get_text() == "40"][0]
+    assert over.xy[1] >= 12 * np.exp(-((5 / 15) ** 2)) - 0.1
+    assert ax.get_ylim()[1] > 13
+    ax = ert.plot(stations=True)
+    assert "S1" in texts(ax)
+    assert "20" not in texts(ax)
+    places = {"BH1": 42, "Village": 100}
+    figure = ert.plot("all", stations=places)
+    assert {"BH1", "Village"} <= set(texts(figure.axes[2]))
+    matplotlib.pyplot.close("all")
+
+
+def test_stations_on_flat_ground(fitted):
+    count = len(fitted.survey_.electrodes)
+    ax = fitted.plot(stations=[f"P{i}" for i in range(count)])
+    assert "P0" in texts(ax)
+    # The distances go under the section.
+    assert ax.xaxis.get_label_position() == "bottom"
+    assert ax.get_ylim()[1] == 0
+    with pytest.raises(ValidationError, match="names for"):
+        fitted.plot(stations=["P1", "P2"])
+    with pytest.raises(ValidationError, match="BH9"):
+        fitted.plot(stations={"BH9": 1e4})
+    matplotlib.pyplot.close("all")

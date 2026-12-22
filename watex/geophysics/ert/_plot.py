@@ -1,13 +1,16 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from ...api.typing import ArrayLike, NDArray
+from ...api.typing import ArrayLike, NDArray, Stations
+from ...exceptions import ValidationError
 from ...plotting import plot_section, section_levels
+from ...utils.validation import check_option
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -15,7 +18,43 @@ if TYPE_CHECKING:
 
     from ._section import ERT
 
-_RHO = "Resistivity (ohm.m)"
+RHO = "Resistivity (ohm.m)"
+_AWAY = np.array([-100, -50, -20, -10, -5, 5, 10, 20, 50, 100])
+
+# Sizes of a figure with several views (inches).
+_WIDTH, _TALL, _LEFT, _RIGHT = 10.0, 2.2, 0.8, 0.2
+_OVER, _UNDER, _AXIS, _SCALE = 0.68, 0.1, 0.4, 0.75
+
+
+@dataclass(frozen=True)
+class View:
+    """One way to look at a fitted section.
+
+    Attributes
+    ----------
+    unit : str
+        Text of the scale. Views with the same one share their colors.
+    values : callable
+        One value for each block, or for each measurement.
+    title : callable
+        Text after the name of the line.
+    blocks : bool
+        Whether the values are those of the ground.
+    log : bool
+        Whether the colors have regular steps in logarithm.
+    levels : callable, optional
+        Limits between the colors, if they are not found from values.
+    points : bool
+        Draw one point for each measurement.
+    """
+
+    unit: str
+    values: Callable[[Any], ArrayLike]
+    title: Callable[[Any], str]
+    blocks: bool = False
+    log: bool = True
+    levels: Callable[[Any], NDArray] | None = None
+    points: bool = False
 
 
 def _covered(ert: ERT) -> tuple[NDArray, NDArray]:
@@ -24,7 +63,7 @@ def _covered(ert: ERT) -> tuple[NDArray, NDArray]:
     return place["x"].to_numpy(), place["depth"].to_numpy()
 
 
-def visible(ert: ERT) -> NDArray:
+def _visible(ert: ERT) -> NDArray:
     """Tell which blocks are in the zone that is drawn."""
     x, depth = _covered(ert)
     table = ert.section_
@@ -32,201 +71,187 @@ def visible(ert: ERT) -> NDArray:
     return (inside & (table["depth"] < depth.max())).to_numpy()
 
 
-def _ground(ert: ERT) -> tuple[NDArray, NDArray] | None:
-    mesh = ert.mesh_
-    flat = np.ptp(mesh.elevation) == 0
-    return None if flat else (mesh.x, mesh.elevation)
+def _has_hills(ert: ERT) -> bool:
+    return bool(np.ptp(ert.mesh_.elevation) > 0)
 
 
-def _spacing(ert: ERT) -> str:
-    unit = np.median(np.diff(ert.survey_.electrodes["x"]))
-    return f"Electrode spacing {unit:g} m"
+def _find_levels(ert: ERT, views: Sequence[View]) -> NDArray:
+    """Return the same limits for views of the same unit."""
+    if views[0].levels is not None:
+        return views[0].levels(ert)
+    shown = []
+    for view in views:
+        values = np.asarray(view.values(ert), dtype=float)
+        shown.append(values[_visible(ert)] if view.blocks else values)
+    return section_levels(np.concatenate(shown), log=views[0].log)
 
 
-def draw(
+def _draw(
     ert: ERT,
+    view: View,
     ax: Axes | None,
-    values: NDArray,
     levels: ArrayLike,
-    label: str,
-    title: str,
-) -> Axes:
-    """Draw one value for each block."""
-    table = ert.section_
-    return plot_section(
-        ax,
-        table["x"].to_numpy(),
-        table["depth"].to_numpy(),
-        np.asarray(values),
-        levels,
-        label=label,
-        title=title,
-        electrodes=ert.survey_.electrodes["x"].to_numpy(),
-        zone=_covered(ert),
-        ground=_ground(ert),
-        note=_spacing(ert),
-    )
-
-
-def _headline(ert: ERT, title: str | None) -> str:
-    name = title or ert._name
-    text = (
-        f"Iteration {ert.n_iter_}, weighted RMS = {ert.misfit_:.1f}%, "
-        f"abs. error = {ert.abs_error_:.1f}%"
-    )
-    return (
-        f"{name}: {text}" if name else f"Resistivity section: {text}"
-    )
-
-
-def plot_model(
-    ert: ERT,
-    ax: Axes | None,
-    levels: ArrayLike | None,
     title: str | None,
-) -> Axes:
-    """Draw the resistivity of the ground."""
-    if levels is None:
-        levels = section_levels(
-            ert.section_["resistivity"][visible(ert)]
-        )
-    return draw(
-        ert,
-        ax,
-        ert.section_["resistivity"],
-        levels,
-        _RHO,
-        _headline(ert, title),
-    )
-
-
-def plot_coverage(
-    ert: ERT,
-    ax: Axes | None,
-    levels: ArrayLike | None,
-    title: str | None,
-) -> Axes:
-    """Draw where the data say something about the ground."""
-    if levels is None:
-        levels = np.geomspace(1e-4, 0.5, 9)
-    return draw(
-        ert,
-        ax,
-        ert.section_["coverage"],
-        levels,
-        "Coverage (1 is the best seen block)",
-        title or "What the measurements can see",
-    )
-
-
-def pseudo(
-    ert: ERT,
-    ax: Axes | None,
-    values: NDArray,
-    levels: ArrayLike,
-    title: str,
-    label: str = _RHO,
-    *,
-    points: bool = False,
+    stations: Stations,
     scale: bool = True,
 ) -> Axes:
-    """Draw one value for each measurement."""
+    name, text = title or ert._name, view.title(ert)
     x, depth = _covered(ert)
+    options: dict[str, Any] = {"depth_name": "Pseudo-depth (m)"}
+    if view.blocks:
+        mesh, table = ert.mesh_, ert.section_
+        options = {"zone": (x, depth)}
+        if _has_hills(ert):
+            options["ground"] = mesh.x, mesh.elevation
+        x, depth = table["x"].to_numpy(), table["depth"].to_numpy()
+    place = ert.survey_.electrodes["x"].to_numpy()
     return plot_section(
         ax,
         x,
         depth,
-        values,
+        np.asarray(view.values(ert), dtype=float),
         levels,
-        label=label,
-        title=title,
-        electrodes=ert.survey_.electrodes["x"].to_numpy(),
-        depth_name="Pseudo-depth (m)",
-        points=points,
+        label=view.unit,
+        title=f"{name}: {text}" if name else text,
+        electrodes=place,
+        note=(
+            f"Electrode spacing {np.median(np.diff(place)):g} m"
+            if scale
+            else ""
+        ),
+        points=view.points,
         scale=scale,
+        stations=stations,
+        **options,
     )
 
 
-def plot_misfit(
+def draw_views(
     ert: ERT,
-    ax: Axes | None,
+    known: dict[str, View],
+    usual: tuple[str, ...],
+    kind: str | Sequence[str],
+    ax: Axes | Sequence[Axes] | None,
     levels: ArrayLike | None,
     title: str | None,
-) -> Axes:
-    """Draw how far each measurement is from the section."""
-    if levels is None:
-        levels = np.array(
-            [-100, -50, -20, -10, -5, 5, 10, 20, 50, 100]
+    stations: Stations,
+) -> Axes | Figure:
+    """Draw one view, or several of them in one figure.
+
+    ``usual`` has the names of the views of ``"all"``.
+    """
+    if isinstance(kind, str) and kind != "all":
+        check_option(kind, ("all", *known), "kind")
+        view = known[kind]
+        if levels is None:
+            levels = _find_levels(ert, [view])
+        return _draw(ert, view, ax, levels, title, stations)
+    names = usual if isinstance(kind, str) else list(kind)
+    if not names:
+        raise ValidationError("`kind` has no view to draw.")
+    for name in names:
+        check_option(name, tuple(known), "kind")
+    views = [known[name] for name in names]
+    units = [view.unit for view in views]
+    if levels is not None and len(set(units)) > 1:
+        raise ValidationError(
+            "These views have different units, so they can not have "
+            "the same `levels`. Draw them one by one to choose them."
         )
-    return pseudo(
-        ert,
-        ax,
-        100 * (ert.measured_ / ert.predicted_ - 1),
-        levels,
-        title or "Measured minus calculated",
+    limits = {
+        unit: _find_levels(ert, [v for v in views if v.unit == unit])
+        if levels is None
+        else levels
+        for unit in units
+    }
+    # Neighbors of the same unit share the scale of the last one.
+    last = [
+        i + 1 == len(units) or units[i + 1] != unit
+        for i, unit in enumerate(units)
+    ]
+    if ax is None:
+        axes = _panels(ert, views, last, bool(stations))
+    else:
+        axes = np.ravel(ax)
+        if len(axes) != len(views):
+            raise ValidationError(
+                f"{len(views)} views need {len(views)} axes, got "
+                f"{len(axes)}."
+            )
+    for one, view, scale in zip(axes, views, last, strict=True):
+        _draw(
+            ert, view, one, limits[view.unit], title, stations, scale
+        )
+    return axes[0].figure
+
+
+def _panels(
+    ert: ERT, views: list[View], scales: list[bool], named: bool
+) -> list[Axes]:
+    """Return axes with the room that each view needs."""
+    hills = _has_hills(ert)
+    under = [
+        _UNDER
+        + _AXIS * (named or (view.blocks and hills))
+        + _SCALE * scale
+        for view, scale in zip(views, scales, strict=True)
+    ]
+    height = sum(under) + len(views) * (_OVER + _TALL)
+    fig = plt.figure(figsize=(_WIDTH, height))
+    out, top = [], height
+    for room in under:
+        top -= _OVER + _TALL
+        out.append(
+            fig.add_axes(
+                (
+                    _LEFT / _WIDTH,
+                    top / height,
+                    1 - (_LEFT + _RIGHT) / _WIDTH,
+                    _TALL / height,
+                )
+            )
+        )
+        top -= room
+    return out
+
+
+def _headline(ert: ERT) -> str:
+    return (
+        f"Resistivity, iteration {ert.n_iter_}, weighted RMS = "
+        f"{ert.misfit_:.1f}%, abs. error = {ert.abs_error_:.1f}%"
+    )
+
+
+VIEWS = {
+    "measured": View(
+        RHO,
+        lambda ert: ert.measured_,
+        lambda ert: "Measured apparent resistivity",
+    ),
+    "calculated": View(
+        RHO,
+        lambda ert: ert.predicted_,
+        lambda ert: "Calculated apparent resistivity",
+    ),
+    "section": View(
+        RHO,
+        lambda ert: ert.section_["resistivity"],
+        _headline,
+        blocks=True,
+    ),
+    "coverage": View(
+        "Coverage (1 is the best seen block)",
+        lambda ert: ert.section_["coverage"],
+        lambda ert: "What the measurements can see",
+        blocks=True,
+        levels=lambda ert: np.geomspace(1e-4, 0.5, 9),
+    ),
+    "misfit": View(
         "Difference (%)",
+        lambda ert: 100 * (ert.measured_ / ert.predicted_ - 1),
+        lambda ert: "Measured minus calculated resistivity",
+        levels=lambda ert: _AWAY,
         points=True,
-    )
-
-
-def plot_all(
-    ert: ERT,
-    ax: Axes | None,
-    levels: ArrayLike | None,
-    title: str | None,
-) -> Figure:
-    """Draw measured, calculated and section with the same colors."""
-    if levels is None:
-        both = np.concatenate(
-            [
-                ert.measured_,
-                ert.predicted_,
-                ert.section_["resistivity"][visible(ert)],
-            ]
-        )
-        levels = section_levels(both)
-    del ax
-    return three_panels(
-        ert,
-        ert.measured_,
-        ert.predicted_,
-        levels,
-        "apparent resistivity",
-        lambda axes: plot_model(ert, axes, levels, title),
-    )
-
-
-def three_panels(
-    ert: ERT,
-    measured: NDArray,
-    predicted: NDArray,
-    levels: ArrayLike,
-    name: str,
-    draw_section: Callable[[Axes], Axes],
-) -> Figure:
-    """Draw two pseudosections over a section."""
-    fig, axes = plt.subplots(3, 1, figsize=(10, 9.2))
-    fig.subplots_adjust(
-        left=0.08, right=0.98, top=0.93, bottom=0.09, hspace=0.45
-    )
-    pseudo(
-        ert, axes[0], measured, levels, f"Measured {name}", scale=False
-    )
-    pseudo(
-        ert,
-        axes[1],
-        predicted,
-        levels,
-        f"Calculated {name}",
-        scale=False,
-    )
-    draw_section(axes[2])
-    return fig
-
-
-KINDS = {
-    "section": plot_model,
-    "all": plot_all,
-    "coverage": plot_coverage,
-    "misfit": plot_misfit,
+    ),
 }
+ALL = ("measured", "calculated", "section")

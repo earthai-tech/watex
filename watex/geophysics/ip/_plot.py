@@ -5,20 +5,16 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ...api.typing import ArrayLike, NDArray
-from ...plotting import section_levels
-from ..ert import _plot as ert_plot
+from ..ert._plot import VIEWS as ERT_VIEWS
+from ..ert._plot import View
 
 if TYPE_CHECKING:
-    from matplotlib.axes import Axes
-    from matplotlib.figure import Figure
-
     from ._section import IP
 
 _LABELS = {
     "chargeability": "Chargeability (mV/V)",
     "phase": "Minus phase (mrad)",
 }
-_NAMES = {"chargeability": "Chargeability", "phase": "Phase"}
 
 
 def _shown(ip: IP, values: ArrayLike) -> NDArray:
@@ -27,103 +23,65 @@ def _shown(ip: IP, values: ArrayLike) -> NDArray:
     return -values if ip.ip_ == "phase" else values
 
 
-def plot_ip(
-    ip: IP,
-    ax: Axes | None,
-    levels: ArrayLike | None,
-    title: str | None,
-) -> Axes:
-    """Draw the chargeability or the phase of the ground."""
-    values = _shown(ip, ip.section_[ip.ip_])
-    if levels is None:
-        seen = ert_plot.visible(ip)
-        levels = section_levels(values[seen], log=False)
+def _headline(ip: IP) -> str:
     unit = "mrad" if ip.ip_ == "phase" else "mV/V"
-    name = title or ip._name
-    text = f"{_NAMES[ip.ip_]}, misfit = {ip.ip_misfit_:.2g} {unit}"
-    return ert_plot.draw(
-        ip,
-        ax,
-        values,
-        levels,
-        _LABELS[ip.ip_],
-        f"{name}: {text}" if name else text,
-    )
+    name = ip.ip_.capitalize()
+    return f"{name}, misfit = {ip.ip_misfit_:.2g} {unit}"
 
 
-def plot_normalized(
-    ip: IP,
-    ax: Axes | None,
-    levels: ArrayLike | None,
-    title: str | None,
-) -> Axes:
-    """Draw the polarization without the effect of the fluid."""
-    values = ip.section_["normalized"].to_numpy()
-    if levels is None:
-        levels = section_levels(values[ert_plot.visible(ip)])
-    return ert_plot.draw(
-        ip,
-        ax,
-        values,
-        levels,
-        "Normalized polarization (mS/m)",
-        title or "Polarization divided by the resistivity",
-    )
+def _misfit_levels(ip: IP) -> NDArray:
+    size = max(float(ip.ip_misfit_), 1e-3)
+    steps = np.array([1, 2, 3, 5, 10])
+    return size * np.concatenate([-steps[::-1], steps])
 
 
-def plot_misfit(
-    ip: IP,
-    ax: Axes | None,
-    levels: ArrayLike | None,
-    title: str | None,
-) -> Axes:
-    """Draw how far each measurement is from the section."""
-    away = _shown(ip, ip.survey_.data[ip.ip_] - ip.ip_predicted_)
-    if levels is None:
-        size = max(float(ip.ip_misfit_), 1e-3)
-        steps = np.array([1, 2, 3, 5, 10])
-        levels = size * np.concatenate([-steps[::-1], steps])
-    return ert_plot.pseudo(
-        ip,
-        ax,
-        away,
-        levels,
-        title or "Measured minus calculated",
-        _LABELS[ip.ip_],
-        points=True,
-    )
+def views(ip: IP) -> dict[str, View]:
+    """Return the views of the resistivity and of what was measured.
+
+    ``"measured"`` and ``"calculated"`` are those of the
+    polarization, so the resistivity has longer names.
+    """
+    label = _LABELS[ip.ip_]
+    out = dict(ERT_VIEWS)
+    out["measured_resistivity"] = out.pop("measured")
+    out["calculated_resistivity"] = out.pop("calculated")
+    return {
+        "measured": View(
+            label,
+            lambda ip: _shown(ip, ip.survey_.data[ip.ip_]),
+            lambda ip: f"Measured apparent {ip.ip_}",
+            log=False,
+        ),
+        "calculated": View(
+            label,
+            lambda ip: _shown(ip, ip.ip_predicted_),
+            lambda ip: f"Calculated apparent {ip.ip_}",
+            log=False,
+        ),
+        "ip": View(
+            label,
+            lambda ip: _shown(ip, ip.section_[ip.ip_]),
+            _headline,
+            blocks=True,
+            log=False,
+        ),
+        "normalized": View(
+            "Normalized polarization (mS/m)",
+            lambda ip: ip.section_["normalized"],
+            lambda ip: "Polarization divided by the resistivity",
+            blocks=True,
+        ),
+        "ip_misfit": View(
+            f"Difference, {label}",
+            lambda ip: _shown(
+                ip, ip.survey_.data[ip.ip_] - ip.ip_predicted_
+            ),
+            lambda ip: f"Measured minus calculated {ip.ip_}",
+            levels=_misfit_levels,
+            points=True,
+        ),
+        **out,
+    }
 
 
-def plot_all(
-    ip: IP,
-    ax: Axes | None,
-    levels: ArrayLike | None,
-    title: str | None,
-) -> Figure:
-    """Draw measured, calculated and section with the same colors."""
-    del ax
-    measured = _shown(ip, ip.survey_.data[ip.ip_])
-    predicted = _shown(ip, ip.ip_predicted_)
-    if levels is None:
-        ground = _shown(ip, ip.section_[ip.ip_])
-        both = [measured, predicted, ground[ert_plot.visible(ip)]]
-        levels = section_levels(np.concatenate(both), log=False)
-    return ert_plot.three_panels(
-        ip,
-        measured,
-        predicted,
-        levels,
-        f"apparent {ip.ip_}",
-        lambda axes: plot_ip(ip, axes, levels, title),
-    )
-
-
-KINDS = {
-    "ip": plot_ip,
-    "normalized": plot_normalized,
-    "all": plot_all,
-    "ip_misfit": plot_misfit,
-    "section": ert_plot.plot_model,
-    "coverage": ert_plot.plot_coverage,
-    "misfit": ert_plot.plot_misfit,
-}
+ALL = ("measured", "calculated", "ip")

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -10,7 +10,7 @@ import pandas as pd
 
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
-from ...api.typing import ArrayLike, NDArray, SurveyLike
+from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...base import BaseSurveyModel
 from ...decorators import with_docs
 from ...exceptions import (
@@ -336,35 +336,50 @@ class ERT(BaseSurveyModel):
     @with_docs(SHARED_DOCS)
     def plot(
         self,
-        kind: str = "section",
-        ax: Axes | None = None,
+        kind: str | Sequence[str] = "section",
+        ax: Axes | Sequence[Axes] | None = None,
         *,
         levels: ArrayLike | None = None,
         title: str | None = None,
+        stations: Stations = False,
     ) -> Axes | Figure:
-        """Draw the section, or compare it with the measurements.
+        """Draw the section and the measurements.
 
         Parameters
         ----------
-        kind : str, default="section"
-            ``"section"``; ``"all"`` for the measured and calculated
-            pseudosections over the section, as Res2dinv does;
-            ``"coverage"``; or ``"misfit"``, to find bad measurements.
-        %(ax)s
-            Not used by ``"all"``.
+        kind : str or list of str, default="section"
+            ``"section"`` for the ground; ``"measured"`` or
+            ``"calculated"`` for the apparent resistivity;
+            ``"misfit"``, to find bad measurements; or
+            ``"coverage"``. Give a list to draw several of them in
+            one figure, such as ``["measured", "section"]``.
+            ``"all"`` draws the measured, the calculated and the
+            section, as Res2dinv does.
+        ax : matplotlib Axes or sequence of them, optional
+            Axes to draw on, one for each view. New ones are created
+            by default.
         %(levels)s
         title : str, optional
-            Title of the section.
+            Name of the line. By default, that of the file.
+        %(stations)s
 
         Returns
         -------
-        matplotlib Axes, or Figure for ``"all"``
+        matplotlib Axes for one view, Figure for several
         """
         from . import _plot
 
         self._check_fitted()
-        check_option(kind, tuple(_plot.KINDS), "kind")
-        return _plot.KINDS[kind](self, ax, levels, title)
+        return _plot.draw_views(
+            self,
+            _plot.VIEWS,
+            _plot.ALL,
+            kind,
+            ax,
+            levels,
+            title,
+            stations,
+        )
 
 
 def _usable(

@@ -37,6 +37,13 @@ SHARED_DOCS: dict[str, str] = {
             Limits between the colors. Give the same ones to figures
             that you want to compare.
         """,
+    "stations": """
+        stations : bool, sequence or mapping, default=False
+            Names to write on the ground surface. ``True`` writes S1,
+            S2 and so on. Or give one name for each electrode, or the
+            position of some places: ``{"BH1": 120}``. If there is no
+            room for all the electrodes, some names are skipped.
+        """,
     "ax": """
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.

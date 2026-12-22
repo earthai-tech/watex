@@ -73,17 +73,22 @@ ert = wx.ERT().fit("line1.dat")  # Res2dinv file, .WDA file or table
 print(ert.summary())
 ert.plot()  # the section
 ert.plot("all")  # measured, calculated and section
+ert.plot("measured")  # or "calculated", alone
+ert.plot(["measured", "section"])  # the views you want
 ert.plot("misfit")  # find the bad measurements
 ert.section_.to_csv("line1_section.csv")
 ```
 
 Add `topography="elevation.csv"` for hills, and `style="blocky"` for sharp limits.
 
+Hills show the distances on the ground surface. Write names there instead with `ert.plot(stations=True)` for S1, S2 and so on, or `ert.plot(stations={"BH1": 120, "BH2": 240})`.
+
 ## Separate clay from salt water (IP)
 
 ```python
 ip = wx.IP().fit("line1.dat")  # with chargeability or phase
 ip.plot("all")
+ip.plot(["section", "ip"])  # resistivity over chargeability
 ip.plot("normalized")
 ```
 
