@@ -9,7 +9,6 @@
   <img alt="Version 2.0 in development" src="https://img.shields.io/badge/v2.0-in%20development-orange"/>
   <a href="https://github.com/earthai-tech/watex/blob/v2/LICENSE"><img alt="License BSD-3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-blue"/></a>
   <a href="https://doi.org/10.1016/j.softx.2023.101367"><img alt="Paper in SoftwareX" src="https://img.shields.io/badge/paper-SoftwareX%202023-0b7285"/></a>
-  <a href="https://doi.org/10.5281/zenodo.7744732"><img alt="Zenodo DOI" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.7744732-blue"/></a>
   <br/>
   <img alt="Python 3.11 or later" src="https://img.shields.io/badge/python-3.11%2B-blue?logo=python&logoColor=white"/>
   <img alt="Linux, macOS and Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey"/>
@@ -17,6 +16,7 @@
   <a href="https://github.com/astral-sh/ruff"><img alt="Code style: ruff" src="https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black"/></a>
   <br/>
   <a href="https://github.com/earthai-tech/watex/commits/v2"><img alt="Last commit" src="https://img.shields.io/github/last-commit/earthai-tech/watex/v2"/></a>
+  <a href="https://doi.org/10.5281/zenodo.7744732"><img alt="Zenodo DOI" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.7744732-blue"/></a>
   <a href="https://github.com/earthai-tech/watex/issues"><img alt="Issues" src="https://img.shields.io/github/issues/earthai-tech/watex"/></a>
   <a href="https://github.com/earthai-tech/watex/pulls"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen"/></a>
   <a href="https://github.com/earthai-tech/watex/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/earthai-tech/watex?style=flat&color=yellow"/></a>
