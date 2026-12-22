@@ -29,6 +29,7 @@ LAYERS = {
     "io": 6,
     "datasets": 6,
     "forward": 6,
+    "processing": 6,
     "inversion": 6,
     "geophysics": 7,
     "hydrogeology": 7,

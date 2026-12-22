@@ -24,6 +24,7 @@ _VALUES = (
     "phase",
     "chargeability",
     "error",
+    "phase_error",
 )
 _LABELS = {
     "resistivity": "Apparent resistivity (ohm.m)",
@@ -51,7 +52,7 @@ class ElectricalSurvey:
         (apparent, ohm.m), ``phase`` of the resistivity (mrad,
         negative when the ground is polarized), ``chargeability``
         (mV/V) and ``error`` of the resistance (part of the value:
-        0.03 is 3%%).
+        0.03 is 3%%) and ``phase_error`` (mrad).
     topography : DataFrame, optional
         ``x`` and ``elevation`` of points of the ground (m). It is
         flat by default.
@@ -101,7 +102,7 @@ class ElectricalSurvey:
         for name in _VALUES:
             if name in table:
                 self.data[name] = check_series(
-                    table[name], name, positive=name == "error"
+                    table[name], name, positive=name.endswith("error")
                 )
         self.topography = self.electrodes
         if topography is not None:

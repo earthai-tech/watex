@@ -99,10 +99,7 @@ def read_ert(
                 "with columns={'your column': 'resistance'}."
             )
     if topography is not None:
-        frame, _ = read_table(topography)
-        found, _ = find_columns(frame, ["x", "elevation"], [])
-        ground = frame[list(found.values())]
-        ground = ground.set_axis(list(found), axis=1)
+        ground = read_ground(topography)
     table = _same_sign(table, log)
     survey = ElectricalSurvey(table, ground)
     survey.log[:0] = log
@@ -141,6 +138,14 @@ def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
 
 # Layout of a WDA file, found by comparison with its Res2dinv export.
 _WDA_HEADER, _WDA_ROW = 524, 148
+
+
+def read_ground(topography: SurveyLike) -> pd.DataFrame:
+    """Read ``x`` and ``elevation`` of points of the ground."""
+    frame, _ = read_table(topography)
+    found, _ = find_columns(frame, ["x", "elevation"], [])
+    ground = frame[list(found.values())]
+    return ground.set_axis(list(found), axis=1)
 
 
 def _read_wda(path: Path) -> pd.DataFrame:

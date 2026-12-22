@@ -220,7 +220,15 @@ class SIP(ERT):
     def _find_phases(self, change: NDArray, log: list[str]) -> None:
         survey = self.spectral_survey_
         size = -survey.phase
-        middle = np.median(size, axis=1)
+        known = survey.phase_error
+        if known is None:
+            error = np.hypot(self.phase_error, _scatter(survey))
+            middle, best = np.median(size, axis=1), error
+            error = np.broadcast_to(error[:, None], size.shape)
+        else:
+            error = np.hypot(self.phase_error, known)
+            middle = np.average(size, axis=1, weights=error**-2)
+            best = error.min(axis=1)
         usual = float(np.median(middle))
         if usual <= 0:
             raise SurveyError(
@@ -228,7 +236,6 @@ class SIP(ERT):
                 "ground. Check the sign in the files."
             )
         self._compare_with_amplitude(middle, log)
-        error = np.hypot(self.phase_error, _scatter(survey))
         options = {
             "links": self.blocks_.links,
             "robust": self.robust,
@@ -239,23 +246,23 @@ class SIP(ERT):
         shared = invert_polarization(
             change,
             middle,
-            error=error,
+            error=best,
             start=np.full(change.shape[1], np.log(usual)),
             **options,
         )
         phases, predicted, weights = [], [], []
-        for seen in size.T:
+        for seen, spread in zip(size.T, error.T, strict=True):
             found = invert_polarization(
                 change,
                 seen,
-                error=error,
+                error=spread,
                 start=shared.model,
                 amount=shared.amount,
                 **options,
             )
             phases.append(-np.exp(found.model))
             predicted.append(-found.predicted)
-            weights.append(found.weight / error**2)
+            weights.append(found.weight / spread**2)
         self.phases_ = pd.DataFrame(
             np.column_stack(phases), columns=self.frequency_
         )

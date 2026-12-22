@@ -22,6 +22,7 @@ _PUBLIC = {
     "MXS": "learning",
     "Mesh2D": "mesh",
     "SIP": "geophysics.sip",
+    "SSIP": "geophysics.ssip",
     "SpectralGround2D": "forward",
     "PumpingTest": "hydrogeology",
     "ResistivityProfiling": "geophysics.erp",
@@ -39,6 +40,7 @@ _PUBLIC = {
     "read_ert": "io",
     "read_pumping": "io",
     "read_sip": "io",
+    "read_srs": "io",
     "read_soundings": "io",
     "read_ves": "io",
     "set_options": "api.options",
@@ -49,7 +51,13 @@ _PUBLIC = {
 }
 
 # Subpackages available as ``wx.datasets`` without another import.
-_SUBPACKAGES = ("datasets", "io", "petrophysics", "uncertainty")
+_SUBPACKAGES = (
+    "datasets",
+    "io",
+    "petrophysics",
+    "processing",
+    "uncertainty",
+)
 
 __all__ = ["__version__", *_PUBLIC, *_SUBPACKAGES]
 

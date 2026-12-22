@@ -142,6 +142,15 @@ class SpectralSurvey:
             [s.data["resistance"] for s in self.surveys]
         )
 
+    @property
+    def phase_error(self) -> NDArray[np.float64] | None:
+        """Error of each phase (mrad), if the data give it."""
+        if any("phase_error" not in s.data for s in self.surveys):
+            return None
+        return np.column_stack(
+            [s.data["phase_error"] for s in self.surveys]
+        )
+
     def at(self, frequency: float) -> ElectricalSurvey:
         """Return the survey at the nearest frequency (Hz)."""
         return self.surveys[self.nearest(frequency)]

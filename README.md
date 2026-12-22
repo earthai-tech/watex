@@ -106,6 +106,17 @@ sip.plot_spectrum(x=55, depth=8)
 
 A relaxation time needs a wide band, usually more than two decades of frequency. Plan it first with `wx.SpectralGround2D`.
 
+## Start from the raw signals (SSIP)
+
+```python
+ssip = wx.SSIP().fit("L22/*.SRS", topography="elevation.csv")
+ssip.processor_.table_  # resistance and phase, with their errors
+ssip.plot_signal(a=540, m=860)  # the ground and the cables
+ssip.plot(["section", "phase"])
+```
+
+WATex removes the coupling between the cables, and takes the errors from the repeats of the signal.
+
 ## Rank new sites
 
 ```python
