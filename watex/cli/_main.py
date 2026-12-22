@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
+import textwrap
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from ..exceptions import WatexError
-from ._options import TEXTS, add_options, describe, given
+from ..exceptions import WatexError, WatexWarning
+from ._options import add_options, describe_views, given
 
 #: Commands that run one method: name of the method, and its help.
 METHODS = {
@@ -62,17 +64,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     1
     """
     words = list(sys.argv[1:] if argv is None else argv)
+    options: list[str] = []
     try:
         values = _parser(words).parse_args(words)
+        options = values._options
         with warnings.catch_warnings():
-            warnings.simplefilter("default")
-            warnings.showwarning = _show_warning
+            # Those of other packages say nothing about the data.
+            warnings.simplefilter("ignore")
+            warnings.simplefilter("default", WatexWarning)
+            warnings.showwarning = lambda message, *_, **__: _tell(
+                "warning", _for_terminal(str(message), options)
+            )
             values._run(values)
     except SystemExit as stop:
         # argparse stops this way, also after --help.
         return int(stop.code or 0)
     except (WatexError, OSError) as error:
-        _tell("error", error)
+        _tell("error", _for_terminal(str(error), options))
         return 1
     except KeyboardInterrupt:
         _tell("error", "stopped")
@@ -109,7 +117,14 @@ def _parser(words: list[str]) -> argparse.ArgumentParser:
             name, help=text, formatter_class=_Help
         )
         if name == asked:
-            _BUILD[name](command)
+            command.set_defaults(_options=[])
+            if name == "check":
+                _build_check(
+                    command,
+                    next((w for w in words if w in METHODS), ""),
+                )
+            else:
+                _BUILD[name](command)
     known = {*METHODS, *OTHERS}
     if asked and asked not in known and asked in _plugins():
         _add_method(
@@ -145,7 +160,9 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         "data",
         metavar="DATE=FILE" if name == "timelapse" else "FILE",
         nargs="+" if several else None,
-        help="files of the field" if several else "file of the field",
+        help="Files of the field."
+        if several
+        else "File of the field.",
     )
     reading = parser.add_argument_group("reading of the file")
     fit = add_options(reading, method.fit, skip={"surveys"})
@@ -181,6 +198,7 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         _run=_run_method,
         _method=method,
         _names={"init": init, "fit": fit, "plot": plot},
+        _options=[*init, *fit, *plot],
     )
 
 
@@ -210,14 +228,14 @@ def _add_plot(
     group: argparse._ArgumentGroup, method: Any
 ) -> list[str]:
     names = add_options(group, method.plot, skip={"kind", "dates"})
-    kind, _ = describe(method.plot).get("kind", ("", ""))
-    if kind:
+    views = describe_views(method.plot)
+    if views:
         group.add_argument(
             "--view",
             dest="kind",
             default=argparse.SUPPRESS,
             metavar="NAME[,NAME]",
-            help=TEXTS["kind"],
+            help=views,
         )
         names.append("kind")
     return names
@@ -236,7 +254,7 @@ def _run_method(values: argparse.Namespace) -> None:
     settings = given(values, names["init"])
     model = values._method(verbose=values.verbose, **settings)
     model.fit(_data(values), **given(values, names["fit"]))
-    print(model.summary())
+    _show_summary(model)
     if getattr(values, "available_drawdown", None) is not None:
         flow = model.long_term_yield(
             available_drawdown=values.available_drawdown,
@@ -249,11 +267,7 @@ def _run_method(values: argparse.Namespace) -> None:
     if getattr(values, "treatment", None):
         plan = model.treatment(values.treatment)
         print()
-        print(
-            plan.to_string(index=False)
-            if len(plan)
-            else "Nothing to treat."
-        )
+        _show_treatment(plan)
     if values.table:
         _write_table(_table_of(model), values.table)
     if values.figure:
@@ -291,13 +305,13 @@ def _build_rank(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "surveys",
         metavar="SURVEYS",
-        help="table of the parameters of the known sites",
+        help="Table of the parameters of the known sites.",
     )
     parser.add_argument(
         "boreholes",
         metavar="BOREHOLES",
         nargs="?",
-        help="table of their flows, if the first one has none",
+        help="Table of their flows, if the first one has none.",
     )
     parser.add_argument(
         "--candidates",
@@ -317,6 +331,7 @@ def _build_rank(parser: argparse.ArgumentParser) -> None:
         _run=_run_rank,
         _method=Study,
         _names={"init": init, "fit": fit},
+        _options=[*init, *fit],
     )
 
 
@@ -331,36 +346,54 @@ def _run_rank(values: argparse.Namespace) -> None:
         **given(values, values._names["fit"]),
     )
     sites = study.predict(values.candidates)
-    print(study.summary())
+    _show_summary(study)
     print()
-    print(sites.to_string(float_format="%.6g"))
+    print(sites.to_string(float_format="%.2f"))
     if values.table:
         _write_table(sites, values.table, index=True)
     if values.figure:
         _save_figure(lambda: study.plot(sites), values.figure)
 
 
-def _build_check(parser: argparse.ArgumentParser) -> None:
+def _reader_of(name: str) -> Any:
+    return _class_of(name)._reader
+
+
+def _build_check(
+    parser: argparse.ArgumentParser, name: str = ""
+) -> None:
     parser.description = "Show how WATex reads a file."
-    names = [m for m in METHODS if m != "timelapse"]
+    methods = [m for m in METHODS if m != "timelapse"]
     parser.add_argument(
-        "name", metavar="METHOD", choices=names, help=", ".join(names)
+        "name",
+        metavar="METHOD",
+        choices=methods,
+        help=", ".join(methods),
     )
-    parser.add_argument("data", metavar="FILE", nargs="+", help="file")
+    parser.add_argument(
+        "data", metavar="FILE", nargs="+", help="Files."
+    )
     parser.add_argument(
         "--table",
         type=Path,
         metavar="FILE",
         help="Write what was read in a .csv or .xlsx file.",
     )
-    parser.set_defaults(_run=_run_check, figure=None)
+    names = []
+    if name in methods:
+        group = parser.add_argument_group("reading of the file")
+        names = add_options(group, _reader_of(name), skip={"by", "b"})
+    parser.set_defaults(
+        _run=_run_check, _options=names, _names=names, figure=None
+    )
 
 
 def _run_check(values: argparse.Namespace) -> None:
     _check_files(values)
-    method = _class_of(values.name)
     data = values.data if len(values.data) > 1 else values.data[0]
-    found = method._reader(data)
+    found = _reader_of(values.name)(
+        data, **given(values, values._names)
+    )
     table = getattr(found, "data", found)
     rows = "row" if len(table) == 1 else "rows"
     print(f"{len(table)} {rows}, read as {values.name}")
@@ -373,21 +406,38 @@ def _run_check(values: argparse.Namespace) -> None:
 
 
 def _build_example(parser: argparse.ArgumentParser) -> None:
-    from .. import datasets
+    from ._examples import DATES, FIELD, SIMULATED
 
-    parser.description = "Write a field dataset of WATex in a file."
-    names = [n.removeprefix("load_") for n in datasets.__all__]
+    parser.description = "Write a file to try the commands."
     parser.add_argument(
-        "name", metavar="NAME", choices=names, help=", ".join(names)
+        "name",
+        metavar="NAME",
+        choices=[*FIELD, *SIMULATED],
+        help=f"from the field: {', '.join(FIELD)}; "
+        f"simulated: {', '.join(SIMULATED)}",
     )
     parser.add_argument(
-        "file", metavar="FILE", type=Path, help="file to write"
+        "file", metavar="FILE", type=Path, help="File to write."
     )
     parser.add_argument(
-        "--line", type=int, metavar="N", help="One line of a profile."
+        "--line",
+        type=int,
+        metavar="N",
+        help="One line of gbalo or tankesse.",
     )
     parser.add_argument(
-        "--sounding", metavar="NAME", help="One sounding."
+        "--sounding",
+        metavar="NAME",
+        help="One sounding of boundiali, gbalo or semien.",
+    )
+    parser.add_argument(
+        "--date", choices=list(DATES), help="Date of timelapse."
+    )
+    parser.add_argument(
+        "--part",
+        choices=["known", "new"],
+        help="Part of bagoue: the boreholes with their flow, or 20 "
+        "others without it.",
     )
     parser.set_defaults(_run=_run_example)
 
@@ -395,18 +445,18 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
 def _run_example(values: argparse.Namespace) -> None:
     import inspect
 
-    from .. import datasets
+    from ._examples import FIELD, SIMULATED
 
-    load = getattr(datasets, f"load_{values.name}")
+    make = (FIELD | SIMULATED)[values.name]
     options = {}
-    for name in ("line", "sounding"):
+    for name in ("line", "sounding", "date", "part"):
         value = getattr(values, name)
         if value is None:
             continue
-        if name not in inspect.signature(load).parameters:
+        if name not in inspect.signature(make).parameters:
             raise _usage(f"{values.name} has no --{name}")
         options[name] = value
-    _write_table(load(**options), values.file)
+    _write_table(make(**options), values.file)
 
 
 def _build_methods(parser: argparse.ArgumentParser) -> None:
@@ -423,7 +473,6 @@ def _run_methods(values: argparse.Namespace) -> None:
 
 _BUILD = {
     "rank": _build_rank,
-    "check": _build_check,
     "example": _build_example,
     "methods": _build_methods,
 }
@@ -480,8 +529,60 @@ def _usage(message: str) -> SystemExit:
     return SystemExit(2)
 
 
-def _show_warning(message, *_: Any, **__: Any) -> None:
-    _tell("warning", message)
+def _for_terminal(message: str, options: list[str]) -> str:
+    """Name the options as they are typed, not as in Python."""
+    message = re.sub(
+        r"columns=\{'([^']*)': '([^']*)'\}",
+        r'--columns "\1=\2"',
+        message,
+    )
+    return re.sub(
+        r"`(\w+)`",
+        lambda m: (
+            f"--{m[1].replace('_', '-')}" if m[1] in options else m[0]
+        ),
+        message,
+    )
+
+
+def _show_summary(model: Any) -> None:
+    """Print the results, with the long notes on several lines."""
+    renamed = r"Column '([^']*)' was read as '([^']*)'\. ?"
+    for line in str(model.summary()).splitlines():
+        columns = re.findall(renamed, line)
+        if len(columns) > 1:
+            names = ", ".join(f"{a} as {b}" for a, b in columns)
+            line = re.sub(renamed, "", line).replace(
+                "(note: ", f"(note: Columns were read: {names}. "
+            )
+            line = line.replace(". )", ".)")
+        note = line.startswith("  (") and len(line) > 78
+        print(
+            textwrap.fill(line, 78, subsequent_indent="   ")
+            if note
+            else line
+        )
+
+
+def _show_treatment(plan: Any) -> None:
+    """Print the treatments below each limit that is passed."""
+    if plan.empty:
+        print("No treatment is needed.")
+    for (site, substance), rows in plan.groupby(
+        ["site", "substance"], sort=False
+    ):
+        needed = rows["needed"].iloc[0]
+        print(f"{site}, {substance}: remove {needed:.0f}% or more")
+        for row in rows.itertuples():
+            removes = (
+                "no usual figure"
+                if row.removes != row.removes
+                else f"removes {row.removes:.0f}%"
+            )
+            print(
+                f"  {row.treatment}: {removes}, enough: {row.enough}"
+            )
+            print(f"    {row.caution}")
 
 
 def _tell(kind: str, message: object) -> None:

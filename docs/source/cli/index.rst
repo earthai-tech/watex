@@ -24,7 +24,8 @@ where to drill on a line:
      shape        V
      type         NC
      sfi          1.073
-     (note: Station 360 is more conductive, but it is within 30 m of a constraint.)
+     (note: Station 360 is more conductive, but it is within 30 m of a
+      constraint.)
    Written: line.png
 
 The first command writes a line of the field, Gbalo in Côte d'Ivoire, in a file. The second one
@@ -42,28 +43,28 @@ Surveys
      - Command
      - What it finds
    * - 1
-     - ``watex erp``
+     - :ref:`cli-erp`
      - The best place to drill on a :ref:`resistivity profile <guide-profiling>`
    * - 2
-     - ``watex ves``
+     - :ref:`cli-ves`
      - The layers under a :ref:`vertical electrical sounding <guide-sounding>`
    * - 3
-     - ``watex ert``
+     - :ref:`cli-ert`
      - The :ref:`section of the resistivity <guide-ert>` under a line
    * - 4
-     - ``watex timelapse``
+     - :ref:`cli-timelapse`
      - What :ref:`changed under a line <guide-monitoring>` between two dates or more
    * - 5
-     - ``watex ip``
+     - :ref:`cli-ip`
      - The :ref:`section of the polarization <guide-ip>`, to separate clay from water
    * - 6
-     - ``watex sip``
+     - :ref:`cli-sip`
      - The :ref:`phase at several frequencies <guide-sip>`
    * - 7
-     - ``watex ssip``
+     - :ref:`cli-ssip`
      - The same, from :ref:`raw .SRS recordings <guide-ssip>`
    * - 8
-     - ``watex sp``
+     - :ref:`cli-sp`
      - The sources of a :ref:`self-potential profile <guide-self-potential>`
 
 Boreholes and water
@@ -78,18 +79,18 @@ Boreholes and water
      - Command
      - What it finds
    * - 9
-     - ``watex pumping``
+     - :ref:`cli-pumping`
      - The properties of an aquifer, from a :ref:`pumping test <guide-pumping>`, and the flow
        that the borehole can keep for years
    * - 10
-     - ``watex step-test``
+     - :ref:`cli-step-test`
      - The losses and the efficiency of a borehole, from a :ref:`step test
        <guide-pumping-steps>`
    * - 11
-     - ``watex water``
+     - :ref:`cli-water`
      - The :ref:`quality of water samples <guide-water>`, and the treatments that they need
    * - 12
-     - ``watex rank``
+     - :ref:`cli-rank`
      - The :ref:`order in which to drill <guide-exploration>` the sites of a campaign
 
 Tools
@@ -104,14 +105,16 @@ Tools
      - Command
      - What it does
    * - 13
-     - ``watex check``
+     - :ref:`cli-check`
      - Shows how WATex reads a file, before any calculation
    * - 14
-     - ``watex example``
+     - :ref:`cli-example`
      - Writes a field dataset of WATex in a file, to try the commands
    * - 15
-     - ``watex methods``
+     - :ref:`cli-methods`
      - Lists the methods, also those of :ref:`other packages <guide-plugins>`
+
+Each command has its page, with an example that you can run and all its options.
 
 Parts of a command
 ------------------
@@ -213,3 +216,33 @@ All three do the same calculations, so you can start in one and continue in anot
    * - :ref:`Python <user-guide>`
      - You need the results in another calculation, such as the :ref:`interval of a zone
        <guide-ert-explore>` or a :ref:`pipeline <guide-pipeline>`
+
+.. toctree::
+   :hidden:
+   :caption: Surveys
+
+   erp
+   ves
+   ert
+   timelapse
+   ip
+   sip
+   ssip
+   sp
+
+.. toctree::
+   :hidden:
+   :caption: Boreholes and water
+
+   pumping
+   step_test
+   water
+   rank
+
+.. toctree::
+   :hidden:
+   :caption: Tools
+
+   check
+   example
+   methods

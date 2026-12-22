@@ -51,7 +51,9 @@ def test_same_result_as_python(capsys):
     erp = wx.ResistivityProfiling(
         constraints={360: "road", 420: ""}, buffer=20, method="watex1"
     ).fit("line.csv")
-    assert str(erp.summary()) in capsys.readouterr().out
+    # The command writes its long notes on several lines.
+    printed = " ".join(capsys.readouterr().out.split())
+    assert " ".join(str(erp.summary()).split()) in printed
     table = pd.read_csv("out.csv")
     pd.testing.assert_frame_equal(
         table, erp.to_frame(), check_dtype=False
@@ -195,6 +197,65 @@ def test_examples_of_the_pages(page, capsys):
     for part in "\n".join(blocks).split("   $ ")[1:]:
         line, _, wanted = part.partition("\n")
         assert line.startswith("watex ")
-        assert run(line.removeprefix("watex ")) == 0, line
-        found = capsys.readouterr().out
-        assert found.split() == wanted.split(), line
+        code = run(line.removeprefix("watex "))
+        assert (code != 0) == ("watex: error:" in wanted), line
+        printed = capsys.readouterr()
+        found = printed.out + printed.err
+        assert_same_words(found.split(), wanted.split(), line)
+
+
+def assert_same_words(found, wanted, line):
+    """Another version of SciPy can change the last digits."""
+    assert len(found) == len(wanted), line
+    for a, b in zip(found, wanted, strict=True):
+        try:
+            near = pytest.approx(
+                float(b.strip(",")), rel=0.03, abs=0.03
+            )
+            same = float(a.strip(",")) == near
+        except ValueError:
+            same = a == b
+        assert same or a == b, f"{line}: {a} instead of {b}"
+
+
+def test_each_command_has_a_page():
+    pages = {p.stem for p in (DOCS / "cli").glob("*.rst")}
+    names = {n.replace("-", "_") for n in [*METHODS, *OTHERS]}
+    assert pages == names | {"index"}
+
+
+@pytest.mark.parametrize("name", ["sp", "step-test", "water"])
+def test_simulated_examples(name):
+    assert run(f"example {name} file.csv") == 0
+    assert run(f"example {name} other.xlsx") == 0
+    table = pd.read_csv("file.csv")
+    assert not table.isna().any(axis=None)
+    pd.testing.assert_frame_equal(
+        table, pd.read_excel("other.xlsx"), check_dtype=False
+    )
+
+
+def test_messages_name_the_options(capsys):
+    run("example pumping test.csv")
+    assert run("pumping test.csv --pumping-rate 6") == 1
+    assert "--static-level" in capsys.readouterr().err
+    assert run("erp test.csv") == 1
+    assert '--columns "your column=' in capsys.readouterr().err
+    assert run("example ert line.csv --date May") == 2
+
+
+def test_parts_of_bagoue(capsys):
+    run("example bagoue known.csv --part known")
+    run("example bagoue new.csv --part new")
+    known, new = pd.read_csv("known.csv"), pd.read_csv("new.csv")
+    assert (len(known), len(new)) == (411, 20)
+    assert "flow" in known and "flow" not in new
+    assert not set(known["borehole"]) & set(new["borehole"])
+
+
+def test_water_without_problem(capsys):
+    pd.DataFrame({"site": ["F1"], "F": [0.4]}).to_csv(
+        "lab.csv", index=False
+    )
+    assert run("water lab.csv --treatment home") == 0
+    assert "No treatment is needed" in capsys.readouterr().out

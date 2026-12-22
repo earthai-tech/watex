@@ -33,11 +33,12 @@ TEXTS = {
     "names are found without it.",
     "constraints": "Distance along the line where you cannot drill, "
     "with the reason if you want: 360=road. Repeat it for each place.",
-    "kind": "What to draw, such as section, measured or all. With "
-    "commas, the views share one figure: measured,section. See the "
-    "page of the method in the user guide.",
+    "estimator": "Model that learns the flow, such as random_forest. "
+    "See GroundwaterRegressor.",
     "limits": "Your own limit for one element, such as nitrate=50. "
     "Repeat it for each element.",
+    "pumping_rate": "Constant flow of the pump, in the unit of "
+    "--flow-unit.",
     "stations": "Write S1, S2 and so on along the ground.",
 }
 
@@ -99,6 +100,32 @@ def add_options(
         )
         names.append(name)
     return names
+
+
+#: Views that need ``explore``, which a terminal does not have.
+_NEED_EXPLORE = {
+    *("low", "median", "high", "uncertainty"),
+    *("ip_low", "ip_median", "ip_high"),
+}
+
+
+def describe_views(function: Callable[..., Any]) -> str:
+    """Return the help of ``--view``, or "" without any choice."""
+    kind, text = describe(function).get("kind", ("", ""))
+    names = dict.fromkeys(re.findall(r'"(\w+)"', f"{kind} {text}"))
+    names = [n for n in names if n not in _NEED_EXPLORE]
+    if not names:
+        return ""
+    several = (
+        " With commas, the views share one figure: "
+        f"{names[1]},{names[0]}."
+        if "list of str" in kind
+        else ""
+    )
+    return (
+        f"What to draw: {', '.join(names)}.{several} "
+        f"[default: {names[0]}]"
+    )
 
 
 def given(values: argparse.Namespace, names: list[str]) -> dict:
