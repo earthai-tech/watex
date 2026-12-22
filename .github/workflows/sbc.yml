@@ -37,16 +37,39 @@ jobs:
           python-version: "3.13"
       - run: pip install . "./sbc[exe]"
       - run: pyinstaller sbc/packaging/SBC.spec
-      - name: Try the program
+      - name: Make the installer
         shell: pwsh
         run: |
-          $run = Start-Process dist/SBC/SBC.exe -Wait -PassThru `
+          $version = python -c "import sbc; print(sbc.__version__)"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "/DVersion=$version" sbc\packaging\SBC.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install SBC and try it
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist/SBC-*-setup.exe
+          $run = Start-Process $setup -Wait -PassThru `
+            -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", `
+              "/LOG=setup.log", "/DIR=$pwd\installed"
+          if ($run.ExitCode -ne 0) { Get-Content setup.log; exit 1 }
+          $run = Start-Process installed/SBC.exe -Wait -PassThru `
             -ArgumentList "--self-test", "pictures"
           Get-ChildItem pictures
           if (Test-Path pictures/error.txt) {
             Get-Content pictures/error.txt
           }
           exit $run.ExitCode
+      - name: Remove it
+        shell: pwsh
+        run: |
+          Start-Process installed/unins000.exe -Wait `
+            -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
+          # The program that removes goes on a moment by itself.
+          foreach ($i in 1..30) {
+            if (-not (Test-Path installed/SBC.exe)) { exit 0 }
+            Start-Sleep 1
+          }
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -55,4 +78,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SBC for Windows
+          path: dist/SBC-*-setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SBC without installation
           path: dist/SBC

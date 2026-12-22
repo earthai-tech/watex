@@ -29,5 +29,8 @@ version = { attr = "sbc.__version__" }
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+sbc = ["pictures/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

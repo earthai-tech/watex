@@ -6,13 +6,16 @@ import argparse
 import logging
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import matplotlib
 from PySide6.QtCore import QEventLoop, QTimer
 from PySide6.QtWidgets import QApplication
 
 from . import __version__
-from .window import MainWindow
+from .loading import Splash, load, open_window
+
+if TYPE_CHECKING:
+    from .window import MainWindow
 
 _STYLE = """
 QPushButton#run {
@@ -34,8 +37,6 @@ QToolBar { spacing: 2px; padding: 3px; }
 
 def make_app(arguments: list[str] | None = None) -> QApplication:
     app = QApplication.instance() or QApplication(arguments or ["SBC"])
-    # The figures must not depend on a file of matplotlib.
-    matplotlib.rcdefaults()
     app.setApplicationName("SBC")
     app.setApplicationVersion(__version__)
     app.setStyle("Fusion")
@@ -67,9 +68,13 @@ def self_test(folder: Path) -> None:
 
     It tells if a packaged SBC has all that it needs.
     """
-    from . import reading
-
     folder.mkdir(parents=True, exist_ok=True)
+    splash = Splash()
+    load(splash)
+    splash.grab().save(str(folder / "splash.png"))
+    from . import reading
+    from .window import MainWindow
+
     window = MainWindow(remember=False)
     window.complain = _raise
     window.show()
@@ -107,6 +112,11 @@ def main(arguments: list[str] | None = None) -> int:
         "--version", action="version", version=__version__
     )
     parser.add_argument(
+        "--no-splash",
+        action="store_true",
+        help="open the window without the first picture",
+    )
+    parser.add_argument(
         "--self-test",
         metavar="FOLDER",
         type=Path,
@@ -122,8 +132,7 @@ def main(arguments: list[str] | None = None) -> int:
             (options.self_test / "error.txt").write_text(text)
             return 1
         return 0
-    window = MainWindow()
-    window.show()
+    window = open_window(picture=not options.no_splash)
     window.protect()
     if options.files:
         window.open_paths(options.files)

@@ -1,10 +1,12 @@
-"""Icons of the toolbar, drawn here so that no file is needed."""
+"""Icons of the toolbar, drawn here, and the symbol of SBC."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
+
+from .loading import PICTURES
 
 INK, BLUE, ORANGE = "#4a5a6a", "#257de0", "#f47230"
 GREEN, RED = "#2a9d5c", "#d43c3c"
@@ -50,19 +52,20 @@ _SHAPES = {
     "up": f'<path d="M6 14l6-6 6 6M6 19l6-6 6 6" stroke="{INK}"/>',
     "whole": f'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" '
     f'stroke="{BLUE}"/>',
-    "app": '<path d="M2 2h20v20H2z" fill="#16324f" stroke="none"/>'
-    '<path d="M5 6c4 12 8 12 14 0" stroke="#7fd0ff"/>'
-    '<path d="M5 18h14" stroke="#f47230"/>',
 }
 
 
 def icon(name: str) -> QIcon:
-    svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
-        'fill="none" stroke-width="1.8" stroke-linejoin="round" '
-        f'stroke-linecap="round">{_SHAPES[name]}</svg>'
-    )
-    renderer = QSvgRenderer(QByteArray(svg.encode()))
+    if name == "app":
+        svg = (PICTURES / "symbol.svg").read_bytes()
+    else:
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" '
+            'viewBox="0 0 24 24" fill="none" stroke-width="1.8" '
+            'stroke-linejoin="round" stroke-linecap="round">'
+            f"{_SHAPES[name]}</svg>"
+        ).encode()
+    renderer = QSvgRenderer(QByteArray(svg))
     out = QIcon()
     for size in (16, 24, 32, 48, 64, 128, 256):
         image = QPixmap(size, size)

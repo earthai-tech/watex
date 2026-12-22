@@ -11,7 +11,8 @@ analysis = Analysis(
     pathex=[str(here.parents[1]), str(here.parent / "src")],
     # watex loads its modules by name, so PyInstaller can not see them.
     hiddenimports=collect_submodules("watex"),
-    datas=collect_data_files("watex"),
+    datas=collect_data_files("watex")
+    + [(str(here.parent / "src/sbc/pictures"), "sbc/pictures")],
     excludes=["tkinter", "IPython", "pygimli", "simpeg", "pytest"],
 )
 program = EXE(
@@ -19,7 +20,7 @@ program = EXE(
     analysis.scripts,
     exclude_binaries=True,
     name="SBC",
-    icon=str(here / "sbc.png"),
+    icon=str(here / "setup/sbc.ico"),
     console=False,
 )
 COLLECT(program, analysis.binaries, analysis.datas, name="SBC")

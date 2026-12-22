@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 from PySide6.QtCore import QBuffer, QPoint
 from PySide6.QtWidgets import QMenu, QTableView, QToolBar
 from sbc.app import make_app, settle, wait
+from sbc.loading import Splash
 from sbc.panels import ImportDialog
 from sbc.project import Line
 from sbc.topography import TopographyDialog
@@ -108,6 +109,9 @@ def invert(window, act=None):
 
 def draw_start():
     """SBC as it opens, and the page with its versions."""
+    splash = Splash()
+    splash.tell("Loading the calculations", 0.4)
+    keep(splash, "splash")
     window = open_window(1120, 700)
     settle(700)
     keep(window, "first_start")
