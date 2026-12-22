@@ -59,7 +59,16 @@ to both. On a place with strong electrical noise, simulate it with a larger one,
 The same objects simulate :ref:`IP <guide-ip>`, with ``chargeability`` or
 ``phase``, and :ref:`SIP <guide-sip>`, with :class:`~watex.SpectralGround2D`.
 Change the depth and the width of the target until you lose it: this is the
-limit of your survey, and it is worth writing in the report.
+limit of your survey, and it is worth writing in the report. :ref:`guide-survey-limits` does
+it step by step.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   survey_design_limits
 
 .. code-dropdown:: /../scripts/generate_user_guide_survey_design.py
    :language: python

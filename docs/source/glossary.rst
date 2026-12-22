@@ -140,6 +140,10 @@ Glossary
       Volume of water that one square metre of aquifer gives when the level falls by one
       metre. It has no unit.
 
+   surface conductivity
+      Part of the conductivity of a rock that follows the surface of its grains, and not
+      the water of its pores (S/m). It is large in clay. See :eq:`eq-surface-conductivity`.
+
    transmissivity
       Permeability coefficient times the thickness of the aquifer (m\ :sup:`2`/s). See
       :ref:`theory-pumping`.

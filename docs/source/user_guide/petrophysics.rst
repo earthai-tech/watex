@@ -5,7 +5,8 @@ From resistivity to rock properties
 
 A section gives ohm.m, and a hydrogeologist asks for porosity, clay or
 permeability. Rock samples make the link between them: measure both on the same
-samples, fit a law, then apply it to the section. :mod:`watex.petrophysics` holds
+samples, fit a law, then apply it to the section, as in
+:ref:`guide-petrophysics-section`. :mod:`watex.petrophysics` holds
 the usual laws.
 
 Porosity of a clean rock
@@ -155,6 +156,14 @@ powers of ten: the permeability is known within a factor of 1.6.
    No exponent of the literature is built in, because they change with the rock.
    A law that was fitted on sandstone says nothing about a weathered granite.
    Use samples of your area, and stay within the range that they cover.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   petrophysics_section
 
 .. code-dropdown:: /../scripts/generate_user_guide_petrophysics.py
    :language: python
