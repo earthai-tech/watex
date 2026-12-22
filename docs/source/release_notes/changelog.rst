@@ -171,3 +171,4 @@ Documentation and tools
 - |Build| The package is described in ``pyproject.toml`` only.
 - |Build| A pushed tag sends the package to TestPyPI, then to PyPI: see
   :ref:`release`. The coverage of the tests is on Codecov.
+- |Build| Read the Docs builds this site from ``.readthedocs.yaml``.

@@ -49,6 +49,9 @@ and stops at the first one that fails:
 #. It sends the package to TestPyPI, installs it from there and tries it.
 #. It sends the same files to PyPI.
 
+Read the Docs builds the site from ``.readthedocs.yaml``. On the day of the final 2.0.0, make this
+version the default in its settings. A candidate leaves the pages of 0.3 as the default.
+
 To rehearse without PyPI, use a development version, such as ``2.0.0.dev1`` with the tag
 ``v2.0.0.dev1``: the workflow stops after TestPyPI.
 
