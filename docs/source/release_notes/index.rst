@@ -17,7 +17,7 @@ results. Nothing is on PyPI yet. The interface can still change before the relea
 - Self-potential: simple sources, and where the water leaves and arrives.
 - Pumping tests, step tests and the long-term yield of a borehole.
 - :class:`~watex.WaterQuality`, which checks an analysis and compares it with the limits
-  for drinking and for irrigation.
+  for drinking and for irrigation, and suggests treatments.
 - Intervals around every prediction, and tests in areas that the model did not see.
 - :class:`~watex.GroundwaterExploration`, from known boreholes to ranked sites.
 - Pipelines that start from field files, and plug-ins of other packages.

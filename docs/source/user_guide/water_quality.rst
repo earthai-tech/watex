@@ -113,6 +113,37 @@ is above a limit for health too:
    in your file, and no chemical analysis sees germs. Have *E. coli* counted before
    people drink the water. A column ``e_coli`` is compared as well.
 
+Which treatment can help?
+-------------------------
+
+``treatment()`` compares the part to remove with what each treatment usually removes.
+``"home"`` keeps only what a family can use, ``"village"`` adds what a small supply can
+run, and by default every treatment is shown:
+
+.. code-block:: pycon
+
+   >>> plan = water.treatment()
+   >>> columns = ["treatment", "needed", "removes", "enough"]
+   >>> plan.loc[plan["substance"] == "fluoride", columns].round()
+                       treatment  needed  removes   enough
+   6            bone char filter    42.0      NaN  to test
+   7           activated alumina    42.0     80.0      yes
+   8  coagulation and filtration    42.0     50.0      yes
+   9             reverse osmosis    42.0     80.0      yes
+
+F3 must lose almost half of its fluoride. ``"to test"`` means that the sources give no
+figure, not that the treatment is weak: bone char is common in villages. The ``caution``
+column says what each treatment needs, and ``also_treats`` which other limits of the
+sample it helps with.
+
+Some treatments harm. Boiling kills germs but concentrates nitrate, so it is marked
+``"avoid"`` for a sample such as F2 if it also has *E. coli*.
+
+.. warning::
+
+   This is a first choice, not a design. Test the treatment on your own water, and ask a
+   specialist before you build it.
+
 Can it water a field?
 ---------------------
 
