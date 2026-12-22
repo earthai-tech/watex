@@ -9,6 +9,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.path import Path
 from matplotlib.ticker import MaxNLocator
 from matplotlib.tri import LinearTriInterpolator, Triangulation
+from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import ConvexHull
 
 from ..api.typing import ArrayLike, NDArray, Stations
@@ -334,6 +335,16 @@ def _outline(x: NDArray, depth: NDArray) -> NDArray:
     return place[ConvexHull(place).vertices]
 
 
+def _interpolate(x, y, values):
+    """Return a function that gives the values between the points."""
+    try:
+        return LinearTriInterpolator(Triangulation(x, y), values)
+    except RuntimeError:
+        # On a slope, the points of a row are almost on one line.
+        # Matplotlib refuses such thin triangles, and SciPy does not.
+        return LinearNDInterpolator(np.column_stack([x, y]), values)
+
+
 def _contours(ax, x, depth, values, levels, outline, height) -> None:
     """Draw smooth zones of one color, cut to the outline."""
     log = np.all(levels > 0) and np.all(values > 0)
@@ -342,8 +353,7 @@ def _contours(ax, x, depth, values, levels, outline, height) -> None:
     # Rows are far closer than columns, so stretch them for the
     # triangles to be regular.
     stretch = np.ptp(x) / max(np.ptp(depth), 1e-9) / 3
-    mesh = Triangulation(x, depth * stretch)
-    find = LinearTriInterpolator(mesh, shown)
+    find = _interpolate(x, depth * stretch, shown)
     across = np.linspace(outline[:, 0].min(), outline[:, 0].max(), 500)
     down = np.linspace(0, outline[:, 1].max(), 160)
     grid_x, grid_depth = np.meshgrid(across, down)

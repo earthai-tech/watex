@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -8,6 +11,7 @@ from sbc.project import (
     ProjectError,
     Sounding,
 )
+from sbc.storage import StorageError, pack, unpack
 
 import watex as wx
 from sbc import calculations, reading
@@ -141,6 +145,110 @@ def test_save_and_load(tmp_path):
     pd.testing.assert_frame_equal(
         survey.to_frame(), line.used().to_frame(), check_like=True
     )
+
+
+def test_projects_of_the_first_version(tmp_path):
+    line = reading.EXAMPLES["Simulated ERT and IP line"]()[0]
+    survey = line.survey
+
+    def old(table):
+        table = table.astype(object).where(table.notna(), None)
+        return {c: table[c].tolist() for c in table}
+
+    names = ("name", "style", "robust", "error", "flatness", "depth")
+    saved = {name: getattr(line, name) for name in names}
+    saved |= {
+        "kind": "line",
+        "method": "IP",
+        "max_iter": 10,
+        "stations": False,
+        "views": None,
+        "use": line.use.tolist(),
+        "table": old(survey.to_frame()),
+        "topography": old(survey.topography),
+        "frequency": None,
+    }
+    path = tmp_path / "old.sbc"
+    path.write_text(json.dumps({"format": 1, "items": [saved]}))
+    (back,) = Project.load(path)
+    assert back.method == "IP"
+    pd.testing.assert_frame_equal(
+        back.survey.to_frame(), survey.to_frame(), check_like=True
+    )
+
+
+def test_masked_channels_of_the_recordings():
+    line = reading.EXAMPLES["Simulated SSIP line on a hill"]()[0]
+    assert line.used() is line._ready
+    place = line.survey.to_frame()
+    line.use = (place["a"] != 40).to_numpy(copy=True)
+    line.use[0] = False
+    left = line.used()
+    assert 40 not in left.summary()["a"].tolist()
+    assert left.summary()["channels"].sum() == line.use.sum()
+    line.use[:] = False
+    with pytest.raises(ValidationError, match="in use"):
+        line.used()
+
+
+def test_files_of_one_line(tmp_path):
+    plan = wx.make_survey("wenner", n_electrodes=8)
+    ground = wx.SpectralGround2D(
+        wx.Mesh2D.from_survey(plan), 100, 0.1, 1.0, 0.5
+    )
+    line = ground.simulate(plan, [0.1, 1], random_state=0)
+    paths = []
+    for i, one in enumerate(line.surveys):
+        table = one.to_frame()
+        rows = [
+            f"4 {r.a} 0 {r.b} 0 {r.m} 0 {r.n} 0 {r.resistance} "
+            f"{-r.phase}"
+            for r in table.itertuples()
+        ]
+        head = ["L1", "5", "11", "0", "Type of measurement", "1"]
+        head += [str(len(rows)), "1", "1", "Phase Angle", "mrad"]
+        head.append(f"0,{line.frequency[i]}")
+        path = tmp_path / f"L1_F{i}.dat"
+        path.write_text("\n".join([*head, *rows, "0", "0"]))
+        paths.append(path)
+    single, (group,) = reading.sort_files(paths)
+    assert not single
+    (item,) = reading.open_together(group)
+    assert (item.name, item.method) == ("L1", "SIP")
+    np.testing.assert_allclose(item.data.phase, line.phase)
+    # The same frequency twice: these are different lines.
+    second = paths[1].read_text()
+    paths[1].write_text(paths[0].read_text())
+    assert len(reading.open_together(group)) == 2
+    # Two lines in the same folder.
+    paths[1].write_text(second)
+    more = [p.with_name(p.name.replace("L1", "L2")) for p in paths]
+    for old, new in zip(paths, more, strict=True):
+        new.write_text(old.read_text())
+    found = reading.open_together([*paths, *more])
+    assert [i.name for i in found] == ["L1", "L2"]
+    assert reading.sort_files(paths[:1]) == (paths[:1], [])
+
+    table = pd.concat(
+        [
+            s.to_frame().assign(frequency=f)
+            for f, s in zip(line.frequency, line.surveys, strict=True)
+        ]
+    )
+    table.to_csv(tmp_path / "sip.csv", index=False)
+    (item,) = reading.open_file(tmp_path / "sip.csv")
+    assert item.method == "SIP"
+
+
+def test_storage_refuses_what_it_does_not_know():
+    with pytest.raises(StorageError, match="Path"):
+        pack(Path("x"))
+    with pytest.raises(StorageError, match="not known"):
+        unpack({"!": "Popen", "is": {"args": "ls"}})
+    with pytest.raises(StorageError, match="type"):
+        unpack({"!": "array", "type": "|O", "shape": [1], "is": ""})
+    values = [np.inf, None, "a", 1, True]
+    assert unpack(json.loads(json.dumps(pack(values)))) == values
 
 
 def test_wrong_project_files(tmp_path):

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
 
 from ..api.typing import NDArray
 from ..exceptions import SurveyError
+from ._ground import check_ground, flatten
 
 
 @dataclass(frozen=True, eq=False)
@@ -114,6 +115,36 @@ class SpreadSpectrumSurvey:
             f"measurements, {len(f)} frequencies from {f[0]:g} to "
             f"{f[-1]:g} Hz)"
         )
+
+    def with_topography(
+        self, topography: pd.DataFrame, *, along_ground: bool = False
+    ) -> SpreadSpectrumSurvey:
+        """Return the same recordings on another ground.
+
+        Parameters
+        ----------
+        topography : DataFrame
+            ``x`` and ``elevation`` of points of the ground (m).
+        along_ground : bool, default=False
+            True if the distances of the electrodes and of the points
+            were measured on the slope, with a tape.
+        """
+        shots = self.shots
+        if along_ground:
+            topography, move = flatten(topography)
+            shots = [
+                replace(
+                    shot,
+                    a=float(move(shot.a)),
+                    b=float(move(shot.b)),
+                    m=move(shot.m),
+                    n=move(shot.n),
+                )
+                for shot in shots
+            ]
+        new = SpreadSpectrumSurvey(shots, check_ground(topography))
+        new.log = list(self.log)
+        return new
 
     def summary(self) -> pd.DataFrame:
         """Return one row for each shot."""

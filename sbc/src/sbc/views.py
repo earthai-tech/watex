@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
+import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
@@ -60,10 +63,59 @@ IP_VIEWS = {
     "ip_misfit": "Misfit of the polarization",
     "coverage": "What the measurements see",
 }
+SIP_VIEWS = {
+    "measured_resistivity": "Measured apparent resistivity",
+    "calculated_resistivity": "Calculated apparent resistivity",
+    "section": "Resistivity of the ground",
+    "measured": "Measured phase",
+    "calculated": "Calculated phase",
+    "phase": "Phase of the ground",
+    "normalized": "Normalized polarization",
+    "misfit": "Misfit of the resistivity",
+    "coverage": "What the measurements see",
+}
+_COLE = {
+    "relaxation_time": "Relaxation time",
+    "chargeability": "Chargeability (Cole-Cole)",
+    "frequency_exponent": "Frequency exponent",
+}
+_VIEWS = {
+    "ERT": ERT_VIEWS,
+    "IP": IP_VIEWS,
+    "SIP": SIP_VIEWS,
+    "SSIP": SIP_VIEWS,
+}
 USUAL = {
     "ERT": ["measured", "calculated", "section"],
     "IP": ["section", "ip"],
+    "SIP": ["section", "phase"],
+    "SSIP": ["section", "phase"],
 }
+# Views of the ground. The others are pseudosections.
+_GROUND = {
+    *("section", "ip", "phase", "normalized", "coverage"),
+    *_COLE,
+}
+
+
+def _shown_method(line: Line) -> str:
+    # The result has its own method, whatever is chosen now.
+    found = line.result
+    return line.method if found is None else type(found).__name__
+
+
+def known_views(line: Line) -> dict[str, str]:
+    """Return the views that a line can show, with their names."""
+    known = _VIEWS[_shown_method(line)]
+    if getattr(line.result, "known_", 0) > 0:
+        return known | _COLE
+    return known
+
+
+def chosen_views(line: Line) -> list[str]:
+    known = known_views(line)
+    chosen = [name for name in line.views or [] if name in known]
+    return chosen or USUAL[_shown_method(line)]
 
 
 def _grid(ax: Axes) -> None:
@@ -402,42 +454,58 @@ class ProfileView(FigureView):
 
 
 class LineView(FigureView):
-    """The sections of a line, one over the other."""
+    """The sections of a line, one over the other.
+
+    ``asked_spectrum`` has the distance and the depth of a place of
+    the ground, and ``asked_signal`` the electrodes A and M of a
+    measurement.
+    """
 
     follows_size = True
+    asked_spectrum = Signal(float, float)
+    asked_signal = Signal(float, float)
 
     def __init__(self, line: Line, parent=None) -> None:
         super().__init__(parent)
         self.item = line
+        self._shown: dict[Axes, str] = {}
+        self.canvas.mpl_connect("button_press_event", self._press)
 
     def draw(self) -> None:
+        self._shown = {}
         if self.item.result is None:
             self._draw_measured()
         else:
             self._draw_found()
 
     def _draw_measured(self) -> None:
-        survey = self.item.used()
+        survey = self.item.survey.select(self.item.use)
         kinds = ["resistivity"]
         kinds += [
             k for k in ("chargeability", "phase") if k in survey.data
         ][:1]
-        axes = self.stack([UNDER_SCALE] * len(kinds))
-        for ax, kind in zip(axes, kinds, strict=True):
+        hills = self.item.has_hills
+        room = [UNDER_SCALE] * len(kinds) + [UNDER_AXIS] * hills
+        axes = self.stack(room)
+        for ax, kind in zip(axes, kinds, strict=False):
             survey.plot(kind, ax)
             ax.set_title(
                 f"{self.item.name}: measured {kind}",
                 loc="left",
                 fontsize="medium",
             )
+        if hills:
+            draw_ground(
+                axes[-1],
+                survey.topography,
+                survey.electrodes,
+                limits=axes[0].get_xlim(),
+            )
 
     def _draw_found(self) -> None:
         item = self.item
-        # The result has its own method, whatever is chosen now.
-        method = type(item.result).__name__
-        known = IP_VIEWS if method == "IP" else ERT_VIEWS
-        names = [n for n in item.views or [] if n in known]
-        names = names or USUAL[method]
+        method = _shown_method(item)
+        names = chosen_views(item)
         units = [_unit(method, name) for name in names]
         under = [
             UNDER_AXIS if following == unit else UNDER_SCALE
@@ -445,12 +513,18 @@ class LineView(FigureView):
                 units, [*units[1:], None], strict=True
             )
         ]
+        axes = self.stack(under)
+        options = {}
+        if method in ("SIP", "SSIP"):
+            options["frequency"] = item.frequency
         item.result.plot(
             names,
-            self.stack(under),
+            axes,
             title=item.name,
             stations=item.stations,
+            **options,
         )
+        self._shown = dict(zip(axes, names, strict=True))
         self._fit_titles()
 
     def _fit_titles(self) -> None:
@@ -475,13 +549,108 @@ class LineView(FigureView):
         name = name.removesuffix(" (m)")
         return f"Distance {event.xdata:.4g} m, {name} {value:.4g} m"
 
+    def _press(self, event) -> None:
+        if event.button != 3 or self.toolbar.mode:
+            return
+        menu = QMenu(self)
+        for text, run in self.offers(event):
+            menu.addAction(text).triggered.connect(run)
+        if not menu.isEmpty():
+            menu.popup(QCursor.pos())
+
+    def offers(self, event) -> list[tuple[str, Callable[[], None]]]:
+        """Return what can be seen at a place: texts and actions."""
+        name = self._shown.get(event.inaxes)
+        method = _shown_method(self.item)
+        if name is None or method not in ("SIP", "SSIP"):
+            return []
+        x, depth = event.xdata, self._depth(event)
+        if name in _GROUND:
+            return [
+                (
+                    f"Spectrum at {x:.4g} m, {depth:.3g} m deep",
+                    lambda *_: self.asked_spectrum.emit(x, depth),
+                )
+            ]
+        if method != "SSIP":
+            return []
+        survey = self.item.result.survey_
+        place = survey.pseudo_position()
+        size = np.ptp(place, axis=0)
+        away = np.hypot(
+            (place["x"] - x) / size["x"],
+            (place["depth"] - depth) / size["depth"],
+        )
+        row = survey.to_frame().iloc[int(away.argmin())]
+        a, m = float(row["a"]), float(row["m"])
+        return [
+            (
+                f"Signal of the measurement A {a:g} m, M {m:g} m",
+                lambda *_: self.asked_signal.emit(a, m),
+            )
+        ]
+
+    def _depth(self, event) -> float:
+        if not event.inaxes.get_ylabel().startswith("Elevation"):
+            return abs(event.ydata)
+        mesh = self.item.result.mesh_
+        top = np.interp(event.xdata, mesh.x, mesh.elevation)
+        return max(float(top - event.ydata), 0.0)
+
+
+def draw_ground(
+    ax: Axes,
+    ground: pd.DataFrame,
+    electrodes: pd.DataFrame,
+    *,
+    limits: tuple[float, float] | None = None,
+) -> None:
+    """Draw the surface of the ground, and the electrodes on it."""
+    low = ground["elevation"].min()
+    room = max(np.ptp(ground["elevation"]), 1.0)
+    # Outside of its points, the ground is taken as flat.
+    x = np.unique([*ground["x"], *electrodes["x"]])
+    height = np.interp(x, ground["x"], ground["elevation"])
+    ax.fill_between(x, height, low - 0.2 * room, color="#e8dcc8")
+    ax.plot(x, height, color="#7a5c3a", linewidth=1.5)
+    ax.plot(
+        electrodes["x"],
+        electrodes["elevation"],
+        linestyle="none",
+        marker="v",
+        markersize=4,
+        color=DATA,
+    )
+    ax.set_ylim(low - 0.2 * room, low + 1.2 * room)
+    if limits is not None:
+        ax.set_xlim(limits)
+    ax.set_xlabel("Distance (m)")
+    ax.set_ylabel("Elevation (m)")
+    ax.set_title("Topography", loc="left", fontsize="medium")
+    _grid(ax)
+
 
 def _unit(method: str, name: str) -> str:
     if name in ("misfit", "ip_misfit", "coverage", "normalized"):
         return name
+    if name in _COLE:
+        return name
     if method == "ERT" or name in _RHO:
         return "rho"
     return "ip"
+
+
+class DrawnView(FigureView):
+    """A figure that a function draws, for a window beside."""
+
+    def __init__(
+        self, function: Callable[[Axes], None], parent=None
+    ) -> None:
+        super().__init__(parent)
+        self._function = function
+
+    def draw(self) -> None:
+        self._function(self.figure.add_subplot())
 
 
 class SectionView(FigureView):
@@ -620,32 +789,38 @@ class SectionView(FigureView):
             if s.model is not None and len(s.model.thickness)
         ]
         bottom = 1.4 * max(deepest, default=10.0)
+        # With all the elevations, the depths become heights.
+        high = all(s.elevation is not None for s in soundings)
+        lowest = -bottom
+        if high:
+            lowest = min(s.elevation for s in soundings) - bottom
         for i, one in enumerate(soundings):
             left, wide = edges[i], edges[i + 1] - edges[i]
+            ground = one.elevation if high else 0.0
             if one.model is None:
                 ax.text(
                     left + wide / 2,
-                    bottom / 2,
+                    (ground + lowest) / 2,
                     "Not inverted",
                     ha="center",
                     color="#666666",
                 )
                 continue
-            tops = [0.0, *one.model.depth, bottom]
+            tops = [ground, *(ground - one.model.depth), lowest]
             for j, rho in enumerate(one.model.resistivity):
                 top, end = tops[j], tops[j + 1]
                 color = colors(norm(rho))
                 ax.add_patch(
                     Rectangle(
-                        (left, top),
+                        (left, end),
                         wide,
-                        end - top,
+                        top - end,
                         facecolor=color,
                         edgecolor="black",
                         linewidth=0.6,
                     )
                 )
-                if end - top < 0.06 * bottom:
+                if top - end < 0.06 * bottom:
                     continue
                 light = np.dot(color[:3], (0.3, 0.59, 0.11)) > 0.5
                 ax.text(
@@ -657,11 +832,20 @@ class SectionView(FigureView):
                     fontsize="small",
                     color="black" if light else "white",
                 )
-        ax.set_ylim(bottom, 0)
-        ax.set_ylabel("Depth (m)")
+        ax.set_ylabel("Elevation (m)" if high else "Depth (m)")
+        if high:
+            top = max(s.elevation for s in soundings)
+            ax.set_ylim(lowest, top + 0.05 * (top - lowest))
+        else:
+            ax.set_ylim(lowest, 0)
+            ax.yaxis.set_major_formatter(lambda y, _: f"{abs(y):g}")
         ax.set_title(
             "Layers (ohm.m)", loc="left", fontsize="medium", pad=18
         )
 
     def describe(self, event) -> str:
-        return f"Depth or AB/2 {event.ydata:.4g} m"
+        name = event.inaxes.get_ylabel().removesuffix(" (m)")
+        value = event.ydata
+        if name == "Depth":
+            value = abs(value)
+        return f"{name} {value:.4g} m"

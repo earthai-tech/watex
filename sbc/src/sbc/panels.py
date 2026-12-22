@@ -14,16 +14,22 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
     QScrollArea,
     QSpinBox,
     QTableView,
+    QToolButton,
     QVBoxLayout,
+    QWhatsThis,
     QWidget,
 )
 
+from watex.survey import SpreadSpectrumSurvey
+
+from .help import SETTINGS, setting
 from .project import (
     CrossSection,
     Item,
@@ -34,7 +40,34 @@ from .project import (
 )
 from .reading import FIELDS
 from .tables import DataTable, read_number, write_number
-from .views import ERT_VIEWS, IP_VIEWS, USUAL
+from .views import chosen_views, known_views
+
+
+class HelpButton(QToolButton):
+    """A "?" that explains one setting."""
+
+    def __init__(self, topic: str, parent=None) -> None:
+        super().__init__(parent)
+        self.topic = topic
+        self.setObjectName("help")
+        self.setText("?")
+        self.setToolTip(setting(topic))
+        self.setAccessibleName(f"Help: {SETTINGS[topic][0]}")
+        self.clicked.connect(self.explain)
+
+    def explain(self) -> None:
+        place = self.mapToGlobal(self.rect().bottomLeft())
+        QWhatsThis.showText(place, setting(self.topic), self)
+
+
+def with_help(widget: QWidget, topic: str) -> QWidget:
+    """Return the widget with its "?" on the right."""
+    out = QWidget()
+    box = QHBoxLayout(out)
+    box.setContentsMargins(0, 0, 0, 0)
+    box.addWidget(widget, 1)
+    box.addWidget(HelpButton(topic))
+    return out
 
 
 class Panel(QScrollArea):
@@ -64,6 +97,20 @@ class Panel(QScrollArea):
         self.box.addWidget(frame)
         return form
 
+    def row(
+        self,
+        form: QFormLayout,
+        widget: QWidget,
+        topic: str,
+        title: str | None = None,
+    ) -> None:
+        """Add a setting with its name and its "?"."""
+        if isinstance(widget, QCheckBox):
+            form.addRow(with_help(widget, topic))
+            return
+        title = title or SETTINGS[topic][0]
+        form.addRow(title, with_help(widget, topic))
+
     def button(self, text: str) -> None:
         button = QPushButton(text)
         button.setObjectName("run")
@@ -87,6 +134,14 @@ class Panel(QScrollArea):
 
     def whole(self, name: str, low: int, high: int) -> QSpinBox:
         out = QSpinBox(minimum=low, maximum=high)
+        out.setValue(getattr(self.item, name))
+        out.valueChanged.connect(lambda v: self._set(name, v))
+        return out
+
+    def decimal(
+        self, name: str, low: float, high: float, **options: Any
+    ) -> QDoubleSpinBox:
+        out = QDoubleSpinBox(minimum=low, maximum=high, **options)
         out.setValue(getattr(self.item, name))
         out.valueChanged.connect(lambda v: self._set(name, v))
         return out
@@ -132,21 +187,24 @@ class SoundingPanel(Panel):
     def __init__(self, item: Sounding, parent=None) -> None:
         super().__init__(item, parent)
         form = self.group("Sounding")
-        form.addRow(
-            "Array",
-            self.choice(
-                "array",
-                {"schlumberger": "Schlumberger", "wenner": "Wenner"},
-            ),
-        )
-        form.addRow(
-            "Position on the line (m)",
+        arrays = {"schlumberger": "Schlumberger", "wenner": "Wenner"}
+        self.row(form, self.choice("array", arrays), "array")
+        self.row(
+            form,
             self.number("position", "not given"),
+            "position",
+            "Position on the line (m)",
+        )
+        self.row(
+            form,
+            self.number("elevation", "not given"),
+            "elevation",
+            "Elevation (m)",
         )
         form = self.group("Inversion")
         self.layers = self.whole("n_layers", 1, 8)
-        form.addRow("Layers", self.layers)
-        form.addRow("Error of the data", self.percent("error"))
+        self.row(form, self.layers, "n_layers")
+        self.row(form, self.percent("error"), "error")
         self.button("Invert")
         self.box.addStretch()
 
@@ -155,24 +213,26 @@ class ProfilePanel(Panel):
     def __init__(self, item: Profile, parent=None) -> None:
         super().__init__(item, parent)
         form = self.group("Drilling station")
-        form.addRow("Station (m)", self.number("station", "the best"))
+        self.row(
+            form,
+            self.number("station", "the best"),
+            "station",
+            "Station (m)",
+        )
         places = QLineEdit(item.constraints)
         places.setPlaceholderText("120 waste site; 250 road")
         places.editingFinished.connect(
             lambda: self._set("constraints", places.text())
         )
-        form.addRow("No drilling at (m)", places)
-        form.addRow(
-            "Distance to keep (m)",
+        self.row(form, places, "constraints", "No drilling at (m)")
+        self.row(
+            form,
             self.number("buffer", "3 dipoles", least=0),
+            "buffer",
+            "Distance to keep (m)",
         )
-        form.addRow(
-            "Measure of the anomaly",
-            self.choice(
-                "method",
-                {"shoulders": "Shoulders", "watex1": "WATex 0.3"},
-            ),
-        )
+        ways = {"shoulders": "Shoulders", "watex1": "WATex 0.3"}
+        self.row(form, self.choice("method", ways), "anomaly")
         self.button("Find the station")
         self.results = QLabel()
         self.results.setWordWrap(True)
@@ -204,64 +264,146 @@ class ProfilePanel(Panel):
         )
 
 
+_METHODS = {
+    "ERT": "Resistivity (ERT)",
+    "IP": "Resistivity and IP",
+    "SIP": "Spectral IP (SIP)",
+    "SSIP": "Spread-spectrum IP (SSIP)",
+}
+
+
 class LinePanel(Panel):
+    """Settings of a line.
+
+    ``asked_ground`` opens the topography, and ``asked_b`` has
+    another place of the far electrode.
+    """
+
+    asked_ground = Signal()
+    asked_b = Signal(object)
+
     def __init__(self, item: Line, parent=None) -> None:
         super().__init__(item, parent)
+        recorded = isinstance(item.data, SpreadSpectrumSurvey)
+        self._make_ground()
+        if recorded:
+            form = self.group("Recordings")
+            self._b = self.number("b", "very far")
+            self.row(form, self._b, "b", "Electrode B (m)")
+            self._recorded = [
+                self.whole("n_bands", 2, self._most_bands()),
+                self.tick("remove_coupling", "Remove the coupling"),
+            ]
+            for widget, topic in zip(
+                self._recorded,
+                ("n_bands", "remove_coupling"),
+                strict=True,
+            ):
+                self.row(form, widget, topic)
         form = self.group("Inversion")
-        options = {"ERT": "Resistivity (ERT)"}
-        if item.is_polarized:
-            options["IP"] = "Resistivity and IP"
-        form.addRow("Method", self.choice("method", options))
-        form.addRow(
-            "Limits of the zones",
-            self.choice(
-                "style",
-                {"smooth": "Smooth", "blocky": "Sharp (blocky)"},
-            ),
+        options = {name: _METHODS[name] for name in item.methods}
+        self.row(form, self.choice("method", options), "method")
+        styles = {"smooth": "Smooth", "blocky": "Sharp (blocky)"}
+        self.row(form, self.choice("style", styles), "style")
+        self.row(form, self.percent("error"), "error")
+        self._phase_error = None
+        if {"SIP", "SSIP"} & set(item.methods):
+            self._phase_error = self.decimal(
+                "phase_error", 0.1, 100, decimals=1, suffix=" mrad"
+            )
+            self.row(form, self._phase_error, "phase_error")
+        flat = self.decimal(
+            "flatness", 0.1, 10, decimals=2, singleStep=0.25
         )
-        form.addRow("Error of the data", self.percent("error"))
-        flat = QDoubleSpinBox(
-            minimum=0.1, maximum=10, decimals=2, singleStep=0.25
+        self.row(form, flat, "flatness")
+        self.row(
+            form,
+            self.number("depth", "automatic", least=0.1),
+            "depth",
+            "Depth (m)",
         )
-        flat.setValue(item.flatness)
-        flat.setToolTip(
-            "More than 1 for horizontal layers, less than 1 for "
-            "vertical structures such as fractures"
-        )
-        flat.valueChanged.connect(lambda v: self._set("flatness", v))
-        form.addRow("Flatness", flat)
-        form.addRow(
-            "Depth (m)", self.number("depth", "automatic", least=0.1)
-        )
-        form.addRow("Iterations", self.whole("max_iter", 1, 50))
-        form.addRow(
-            self.tick("robust", "Less weight to doubtful data")
+        self.row(form, self.whole("max_iter", 1, 50), "max_iter")
+        self.row(
+            form,
+            self.tick("robust", "Less weight to doubtful data"),
+            "robust",
         )
         self.button("Invert")
         self._views = QGroupBox("Sections to show")
         self._boxes = QVBoxLayout(self._views)
         self.box.addWidget(self._views)
         self.box.addStretch()
+        self.show_method()
         self.show_views()
+
+    def _set(self, name: str, value: Any) -> None:
+        if name != "b":
+            super()._set(name, value)
+        elif value != self.item.b:
+            # The data are processed again, and this can be refused.
+            self.asked_b.emit(value)
+            self._b.setText(write_number(self.item.b))
+
+    def _most_bands(self) -> int:
+        return len(self.item.data.frequency) // 2
+
+    def _make_ground(self) -> None:
+        form = self.group("Topography")
+        ground = self.item.survey.topography
+        text = "Flat ground"
+        if self.item.has_hills:
+            height = ground["elevation"]
+            text = (
+                f"{len(ground)} points, from {height.min():.5g} to "
+                f"{height.max():.5g} m"
+            )
+        button = QPushButton("Open or change...")
+        button.clicked.connect(self.asked_ground)
+        form.addRow(with_help(QLabel(text), "topography"))
+        form.addRow(button)
+
+    def show_method(self) -> None:
+        """Turn off what the chosen method does not use."""
+        method = self.item.method
+        if self._phase_error is not None:
+            self._phase_error.setEnabled(method in ("SIP", "SSIP"))
+        for widget in getattr(self, "_recorded", ()):
+            widget.setEnabled(method == "SSIP")
 
     def show_views(self) -> None:
         """Offer the views of the result, or of the method."""
         while self._boxes.count():
-            self._boxes.takeAt(0).widget().deleteLater()
-        found = self.item.result
-        method = type(found).__name__ if found else self.item.method
-        known = IP_VIEWS if method == "IP" else ERT_VIEWS
-        chosen = [n for n in self.item.views or [] if n in known]
-        chosen = chosen or USUAL[method]
+            old = self._boxes.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
+        known, chosen = known_views(self.item), chosen_views(self.item)
         self._ticks = {}
-        for name, text in known.items():
+        for i, (name, text) in enumerate(known.items()):
             box = QCheckBox(text)
             box.setChecked(name in chosen)
             box.toggled.connect(self._choose_views)
             self._ticks[name] = box
-            self._boxes.addWidget(box)
+            self._boxes.addWidget(
+                with_help(box, "views") if i == 0 else box
+            )
+        found = self.item.result
+        if type(found).__name__ in ("SIP", "SSIP"):
+            every = {None: "Phases of all the frequencies"} | {
+                float(f): f"Phases at {f:.3g} Hz"
+                for f in found.frequency_
+            }
+            if self.item.frequency not in every:
+                self.item.frequency = None
+            choice = self.choice("frequency", every)
+            choice.setCurrentIndex(
+                list(every).index(self.item.frequency)
+            )
+            self._boxes.addWidget(with_help(choice, "frequency"))
         self._boxes.addWidget(
-            self.tick("stations", "Names of the electrodes")
+            with_help(
+                self.tick("stations", "Names of the electrodes"),
+                "stations",
+            )
         )
 
     def _choose_views(self) -> None:
@@ -286,7 +428,9 @@ class SectionPanel(Panel):
             form.addRow(box)
         note = QLabel(
             "Give each sounding its position on the line to see the "
-            "true distances. Otherwise they are at equal distances."
+            "true distances. Otherwise they are at equal distances. "
+            "With an elevation for each one, the layers follow the "
+            "ground."
         )
         note.setWordWrap(True)
         self.box.addWidget(note)
@@ -302,7 +446,7 @@ class SectionPanel(Panel):
 _KINDS = {
     "sounding": "Sounding (VES)",
     "profile": "Profile (ERP)",
-    "line": "Line of electrodes (ERT, IP)",
+    "line": "Line of electrodes (ERT, IP, SIP)",
 }
 _FIELD_NAMES = {
     "ab2": "AB/2 (m)",
@@ -315,6 +459,7 @@ _FIELD_NAMES = {
     "chargeability": "Chargeability (mV/V)",
     "phase": "Phase (mrad)",
     "error": "Error (part of the value)",
+    "frequency": "Frequency (Hz), for SIP",
     **{p: f"Electrode {p.upper()} (m)" for p in "abmn"},
 }
 

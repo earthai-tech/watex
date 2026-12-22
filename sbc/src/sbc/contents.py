@@ -72,12 +72,17 @@ def _of_line(item: Line):
     found = item.result
     # watex can leave out measurements that repeat others.
     if found is not None and found.n_data_ == item.use.sum():
-        titles["calculated"] = "Calculated (ohm.m)"
-        titles["weight"] = "Weight"
-        for name, values in (
-            ("calculated", found.predicted_),
-            ("weight", found.weight_),
-        ):
+        columns = {
+            "calculated": ("Calculated (ohm.m)", found.predicted_),
+            "weight": ("Weight", found.weight_),
+        }
+        if hasattr(found, "phase_predicted_"):
+            columns["phase_calculated"] = (
+                "Phase, calculated (mrad)",
+                np.median(found.phase_predicted_, axis=1),
+            )
+        for name, (title, values) in columns.items():
+            titles[name] = title
             data[name] = np.nan
             data.loc[item.use, name] = values
     return titles, ("use",), data
@@ -126,7 +131,12 @@ def result_table(item: Item) -> pd.DataFrame:
         return table
     if isinstance(item, Profile):
         return item.result.to_frame()
-    return item.result.section_
+    table = item.result.section_
+    if hasattr(item.result, "phases_"):
+        phases = item.result.phases_
+        names = [f"phase_{float(f):.4g}_Hz" for f in phases]
+        table = table.join(phases.set_axis(names, axis=1))
+    return table
 
 
 def _title(name: str) -> str:
@@ -142,24 +152,5 @@ def reading_notes(items: list[Item]) -> list[str]:
         note
         for item in items
         if isinstance(item, Line)
-        for note in item.survey.log
+        for note in item.notes
     ]
-
-
-HELP = """\
-<p><b>1. Open your data.</b> File &gt; Open data reads soundings \
-and profiles (CSV, text, Excel), and ERT and IP lines (Res2dinv \
-.dat, WDA, or a table of electrodes). You can also drop files \
-here.</p>
-<p><b>2. Check the measurements.</b> Untick "Use" to leave a bad \
-one out.</p>
-<p><b>3. Press Invert (F5).</b> The settings are on the right. Stop \
-works at the next step.</p>
-<p><b>4. Change the layers of a sounding.</b> On the graph of the \
-layers, drag a vertical side to change a resistivity and a horizontal \
-one to change a depth. Click with the right button to split or delete \
-a layer. The table of the layers does the same. Undo goes back.</p>
-<p><b>5. Press Equivalent</b> to see other layers that explain the \
-sounding almost as well.</p>
-<p><b>6. Press Section</b> to see several soundings side by side.</p>
-"""

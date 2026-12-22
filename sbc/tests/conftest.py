@@ -15,7 +15,7 @@ def app():
 
 
 @pytest.fixture
-def window(app):
+def window(app, caplog):
     found = MainWindow(remember=False)
     found.errors = []
     found.complain = found.errors.append
@@ -27,3 +27,6 @@ def window(app):
         found.worker.wait()
     found.project.changed = False
     found.close()
+    # A figure that fails only writes in the log.
+    failed = [r for r in caplog.records if r.name == "sbc"]
+    assert not [r.getMessage() for r in failed if r.levelno >= 40]

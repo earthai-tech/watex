@@ -1,6 +1,7 @@
 """Electrical sections: survey, mesh and 2D response."""
 
 import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -212,6 +213,50 @@ def test_table_and_topography(tmp_path):
     assert read.data["resistance"].gt(0).all()
     assert read.electrodes["elevation"].iloc[2] == 105
     assert "extended flat" in " ".join(read.log)
+
+
+def test_another_ground_keeps_the_resistances():
+    plan = wx.make_survey("wenner", n_electrodes=8, spacing=5)
+    line = plan.with_data(resistivity=np.full(len(plan), 100.0))
+    hill = pd.DataFrame({"x": [35, 0], "elevation": [21, 0]})
+    after = line.with_topography(hill)
+    for name in ("resistance", "a"):
+        np.testing.assert_allclose(after.data[name], line.data[name])
+    assert after.electrodes["elevation"].iloc[-1] == 21
+    assert (after.data["resistivity"] > 101).all()
+
+    # With a tape, 35 m on this slope are 28 m on the map.
+    tape = line.with_topography(hill, along_ground=True)
+    assert tape.electrodes["x"].iloc[-1] == pytest.approx(28)
+    np.testing.assert_allclose(tape.data["resistivity"], 100)
+    steep = pd.DataFrame({"x": [0, 10], "elevation": [0, 11]})
+    with pytest.raises(SurveyError, match="horizontal distances"):
+        line.with_topography(steep, along_ground=True)
+
+
+@pytest.mark.parametrize("height", [0.1, 7, 30, 31])
+def test_draw_measurements_on_a_slope(height):
+    # The rows of the pseudosection are not exactly level.
+    plan = wx.make_survey("dipole_dipole", n_electrodes=32, spacing=5)
+    line = plan.with_data(resistivity=np.arange(1.0, len(plan) + 1))
+    slope = pd.DataFrame(
+        {"x": [0, 155], "elevation": [100, 100 + height]}
+    )
+    ax = line.with_topography(slope).plot()
+    assert ax.get_ylabel() == "Pseudo-depth (m)"
+    plt.close(ax.figure)
+
+
+def test_file_with_distances_on_the_slope(tmp_path):
+    path = tmp_path / "slope.dat"
+    rows = ["3 0 0 10 0 20 0 1 0.01 8 0.5"]
+    path.write_text(
+        general(rows, topography=["2", "2", "0 100", "20 112", "1"])
+    )
+    survey = wx.read_ert(path)
+    assert survey.electrodes["x"].tolist() == [0, 8, 16]
+    assert survey.electrodes["elevation"].tolist() == [100, 106, 112]
+    assert "follow the slope" in " ".join(survey.log)
 
 
 def test_reader_errors(tmp_path):

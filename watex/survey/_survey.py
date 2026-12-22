@@ -10,7 +10,8 @@ from ..api.docs import SHARED_DOCS
 from ..api.typing import ArrayLike, NDArray
 from ..decorators import with_docs
 from ..exceptions import SurveyError
-from ..utils.validation import check_option, check_series, find_columns
+from ..utils.validation import check_option, check_series
+from ._ground import check_ground, flatten
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -110,12 +111,8 @@ class ElectricalSurvey:
         self._complete()
 
     def _set_topography(self, topography: pd.DataFrame) -> None:
-        found, _ = find_columns(
-            topography, ["x", "elevation"], [], columns=None
-        )
-        points = topography.sort_values(found["x"])
-        x = check_series(points[found["x"]], "x", increasing=True)
-        z = check_series(points[found["elevation"]], "elevation")
+        ground = check_ground(topography)
+        x, z = ground["x"].to_numpy(), ground["elevation"].to_numpy()
         known = self.electrodes["x"]
         if known.min() < x[0] or known.max() > x[-1]:
             self.log.append(
@@ -124,7 +121,7 @@ class ElectricalSurvey:
                 "were extended flat."
             )
         self.electrodes["elevation"] = np.interp(known, x, z)
-        self.topography = pd.DataFrame({"x": x, "elevation": z})
+        self.topography = ground
 
     def _complete(self) -> None:
         """Add resistance or resistivity when only one is known."""
@@ -279,6 +276,49 @@ class ElectricalSurvey:
                 columns=["resistance", "resistivity"], errors="ignore"
             )
         return self._with(data.assign(**values))
+
+    def with_topography(
+        self, topography: pd.DataFrame, *, along_ground: bool = False
+    ) -> ElectricalSurvey:
+        """Return the same measurements on another ground.
+
+        The voltages and the currents were measured, so the
+        resistances do not change. The apparent resistivities do.
+
+        Parameters
+        ----------
+        topography : DataFrame
+            ``x`` and ``elevation`` of points of the ground (m).
+        along_ground : bool, default=False
+            True if the distances of the electrodes and of the points
+            were measured on the slope, with a tape. They are changed
+            into horizontal ones.
+
+        Examples
+        --------
+        >>> import pandas as pd
+        >>> import watex as wx
+        >>> plan = wx.make_survey("wenner", n_electrodes=8)
+        >>> hill = pd.DataFrame({"x": [0, 35], "elevation": [0, 21]})
+        >>> plan.with_topography(hill, along_ground=True)
+        ElectricalSurvey(7 measurements, 8 electrodes from 0 to 28 m)
+        """
+        table = self.to_frame()
+        if along_ground:
+            topography, move = flatten(topography)
+            for name in POLES:
+                table[name] = move(table[name])
+        if "resistance" in table:
+            table = table.drop(columns="resistivity", errors="ignore")
+        new = ElectricalSurvey(table, topography)
+        # What was said about the ground before is not true any more.
+        new.log[:0] = [
+            note
+            for note in self.log
+            if not note.startswith("The topography goes")
+        ]
+        new.frequency = self.frequency
+        return new
 
     def _with(self, data: pd.DataFrame) -> ElectricalSurvey:
         new = object.__new__(ElectricalSurvey)

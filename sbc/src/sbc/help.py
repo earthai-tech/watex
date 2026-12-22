@@ -1,0 +1,461 @@
+"""The texts behind each "?", and the pages of the help window."""
+
+from __future__ import annotations
+
+import platform
+
+import watex as wx
+from watex.api import cite, show_methods
+
+from . import __version__
+
+#: A setting: its name, then what it does and when to change it.
+SETTINGS: dict[str, tuple[str, str]] = {
+    "array": (
+        "Array",
+        "How the four electrodes were placed. In a Schlumberger "
+        "sounding, MN stays small and AB grows. In a Wenner sounding, "
+        "the three distances between the electrodes are equal. A "
+        "wrong array gives wrong thicknesses.",
+    ),
+    "position": (
+        "Position on the line",
+        "Distance of the sounding along the line (m). It is only used "
+        "to draw a section between soundings.",
+    ),
+    "elevation": (
+        "Elevation",
+        "Height of the ground at the sounding (m). When all the "
+        "soundings of a section have one, the layers are drawn at "
+        "their true height.",
+    ),
+    "n_layers": (
+        "Layers",
+        "Number of layers to look for. Start with 3. Add one only if "
+        "the calculated curve misses the points in the same way over "
+        "several of them: with too many layers, their limits mean "
+        "nothing.",
+    ),
+    "error": (
+        "Error of the data",
+        "Usual error of a resistivity, in percent of its value. With "
+        "a small error, the result follows the data closely, also "
+        "their noise. With a large one, it is simpler. 3 to 5% is "
+        "usual in the field. If the repeats of your instrument differ "
+        "by more, write that.",
+    ),
+    "station": (
+        "Station",
+        "The place that you want to study (m). Leave it empty and SBC "
+        "looks for the best one.",
+    ),
+    "constraints": (
+        "No drilling at",
+        "Places where nobody can drill, with the reason, such as: "
+        "120 waste site; 250 road. Separate them with a semicolon.",
+    ),
+    "buffer": (
+        "Distance to keep",
+        "Smallest distance between the drilling station and a place "
+        "without drilling (m). By default, 3 times the length of the "
+        "dipole.",
+    ),
+    "anomaly": (
+        "Measure of the anomaly",
+        "How the width and the magnitude of a low are measured. "
+        "<i>Shoulders</i> goes from one side of the low to the other. "
+        "<i>WATex 0.3</i> gives the numbers of the old version.",
+    ),
+    "method": (
+        "Method",
+        "What to find in the ground. <b>ERT</b>: the resistivity. "
+        "<b>IP</b>: the resistivity and one polarization. "
+        "<b>SIP</b>: the polarization at each frequency. "
+        "<b>SSIP</b>: the same, from the recordings of a "
+        "spread-spectrum current, with the coupling between the "
+        "cables removed. SBC only offers what your data allow.",
+    ),
+    "style": (
+        "Limits of the zones",
+        "<i>Smooth</i> for gradual changes, such as weathering. "
+        "<i>Sharp</i> for clear limits, such as a dyke or the top of "
+        "the rock. The data often allow both, so compare them.",
+    ),
+    "phase_error": (
+        "Error of the phase",
+        "Smallest error of a phase (mrad). The errors found in the "
+        "data are added to it. Increase it if the polarization shows "
+        "small spots near the surface.",
+    ),
+    "flatness": (
+        "Flatness",
+        "1 treats both directions in the same way. More than 1 "
+        "favors horizontal layers, less than 1 vertical structures, "
+        "such as fractures.",
+    ),
+    "depth": (
+        "Depth",
+        "Bottom of the section (m). By default, 1.5 times the depth "
+        "of the deepest measurement. A larger number does not make "
+        "the data see deeper.",
+    ),
+    "max_iter": (
+        "Iterations",
+        "Largest number of steps. The calculation stops before if "
+        "the section does not change any more. Increase it if a "
+        "message says that it still changed.",
+    ),
+    "robust": (
+        "Less weight to doubtful data",
+        "A measurement that does not agree with the others counts "
+        "less. Keep it on for field data. The column "
+        "<i>Weight</i> of the table shows which ones.",
+    ),
+    "b": (
+        "Electrode B",
+        "Position of the second current electrode on the line (m). "
+        "Leave it empty when it is very far, as in a pole-dipole "
+        "survey. The position written in the files is often a "
+        "default value, so SBC does not use it.",
+    ),
+    "n_bands": (
+        "Groups of frequencies",
+        "The recordings hold many frequencies. They are averaged in "
+        "this many groups before the inversion. More groups show more "
+        "detail of the spectrum, with more noise.",
+    ),
+    "remove_coupling": (
+        "Remove the coupling of the cables",
+        "Long cables add a phase that grows with the frequency and "
+        "looks like a polarization. SBC finds it from the change of "
+        "the amplitude, and removes it. Turn it off to see its size.",
+    ),
+    "topography": (
+        "Topography",
+        "Elevation of the ground along the line. The calculation "
+        "follows it: a hill or a valley that is forgotten draws false "
+        "zones near the surface. You need a table with a distance "
+        "and an elevation (m). It does not need one row for each "
+        "electrode: SBC draws straight lines between the points.",
+    ),
+    "along_ground": (
+        "Distances measured on the slope",
+        "Tick this box if the distances come from a tape laid on the "
+        "ground. SBC changes them into horizontal ones, also those "
+        "of the electrodes. Leave it empty for distances of a GPS, a "
+        "total station or a map.",
+    ),
+    "views": (
+        "Sections to show",
+        "<b>Measured</b> and <b>calculated</b> must look the same. "
+        "If they do not, the section does not explain the data. "
+        "<b>What the measurements see</b> tells which zones are only "
+        "guessed: do not interpret those with a low value.",
+    ),
+    "frequency": (
+        "Frequency",
+        "The frequency of the phases that are drawn. <i>All</i> draws "
+        "their middle value, which has less noise.",
+    ),
+    "stations": (
+        "Names of the electrodes",
+        "Write the number of the electrodes on the ground surface.",
+    ),
+    "layers": (
+        "Table of the layers",
+        "Click on a number to change it. The curve follows. The 95% "
+        "intervals come from the inversion. They disappear when you "
+        "change a layer by hand, because they are not true any more.",
+    ),
+}
+
+#: Settings of each part of the page "Settings".
+_PARTS = {
+    "Soundings": (
+        *("array", "position", "elevation", "n_layers", "error"),
+        "layers",
+    ),
+    "Profiles": ("station", "constraints", "buffer", "anomaly"),
+    "Lines of electrodes": (
+        *("method", "style", "error", "phase_error", "flatness"),
+        *("depth", "max_iter", "robust", "views", "frequency"),
+        "stations",
+    ),
+    "Recordings (SSIP)": ("b", "n_bands", "remove_coupling"),
+    "Topography": ("topography", "along_ground"),
+}
+
+_START = """
+<h2>First steps</h2>
+<ol>
+<li><b>Open your data</b> with File &gt; Open data, or drop the files
+on the window. File &gt; Examples has data to try.</li>
+<li><b>Check the measurements</b> in the table. Untick <i>Use</i> to
+leave a bad one out.</li>
+<li><b>Press Invert</b> (F5). The settings are on the right, and each
+<b>?</b> explains one of them. Stop works at the next step.</li>
+<li><b>Follow a long calculation</b> in the tab <i>Messages</i>:
+the bar, each iteration, the time, and the curve of the misfit. The
+misfit is compared with the error of the data, so about 1 is as good
+as the data allow.</li>
+<li><b>Look at the measured and at the calculated values.</b> They
+must agree before you interpret the ground.</li>
+<li><b>Save</b> the project, the figure, or the results as a
+table.</li>
+</ol>
+<p><b>More room for the figure.</b> The double arrows at the edges of
+the window fold the project (Ctrl+1), the settings (Ctrl+2) and the
+data (Ctrl+3). <i>Figure alone</i> (F11) folds them all. The other
+symbols on a panel separate it from the window, for example to put it
+on a second screen, or close it.</p>
+"""
+
+_VES = """
+<h2>Soundings (VES)</h2>
+<p>A sounding gives the layers under one point. The curve is on the
+left and the layers are on the right.</p>
+<ul>
+<li>Drag a vertical side of the layers to change a resistivity, and a
+horizontal one to change a depth.</li>
+<li>Click with the right button to split or delete a layer. The table
+does the same. Undo goes back.</li>
+<li><b>Equivalent</b> shows other layers that explain the sounding
+almost as well. If they are very different, the sounding alone can
+not choose: use a borehole.</li>
+<li><b>Section</b> puts several soundings side by side. Give them a
+position, and an elevation if the ground is not flat.</li>
+</ul>
+"""
+
+_ERP = """
+<h2>Profiles (ERP)</h2>
+<p>A profile compares stations along a line, with a fixed distance
+between the electrodes. SBC finds the lows of the resistivity, and
+proposes a station to drill. A low can be a fracture with water, and
+also clay. Check it with a sounding or a line.</p>
+"""
+
+_ERT = """
+<h2>ERT and IP</h2>
+<p>A line of electrodes gives a section of the ground. IP adds the
+polarization, which helps to separate clay from water: both have a low
+resistivity, but clay polarizes more.</p>
+<ul>
+<li><b>RMS</b>: difference between the measured and the calculated
+values. Below 5% is good. Above 15%, look at the view of the
+misfit: a bad electrode makes a diagonal of bad points.</li>
+<li><b>What the measurements see</b>: the ends and the bottom of a
+section are the least known.</li>
+<li>The calculation supposes that the ground does not change across
+the line.</li>
+</ul>
+"""
+
+_SIP = """
+<h2>SIP and SSIP</h2>
+<p><b>SIP</b> measures the phase at several frequencies. Select
+together the Res2dinv files of the line, one for each frequency, or
+open a table with a column <i>frequency</i>.</p>
+<p><b>SSIP</b> measures them all at once, with a current that has many
+frequencies. Select all the <i>.SRS</i> files of the line, or drop
+their folder on the window. SBC does these steps:</p>
+<ol>
+<li>it compares the voltage with the current at each frequency, for
+each repeat of the signal. A repeat with a disturbance counts
+less;</li>
+<li>it separates the polarization of the ground from the coupling
+between the cables. The coupling grows with the frequency, and
+changes the amplitude much less;</li>
+<li>it leaves out the measurements with more noise than signal;</li>
+<li>it finds the resistivity, then the phase of each block.</li>
+</ol>
+<p>In SBC, a polarized ground has a <b>negative</b> phase, and the
+sections draw <i>minus phase</i>. The files of Res2dinv have the
+opposite sign, and SBC changes it.</p>
+<p>Click with the right button on a section to see the spectrum at
+that place. On a measured section of SSIP, the same click shows the
+signal of the nearest measurement, with and without the coupling.</p>
+<p><b>Take care.</b> A relaxation time needs a wide band, usually more
+than two decades. When the data do not give it, SBC does not draw it.
+Phases measured far from the current have the most coupling, so the
+deepest polarized zones are the least sure.</p>
+"""
+
+_TOPOGRAPHY = """
+<h2>Topography</h2>
+<p>Open a line, then press <b>Topography</b> in the toolbar or in the
+settings. You can:</p>
+<ul>
+<li>open a table (CSV, text or Excel) and choose its columns;</li>
+<li>write the points, or paste them from Excel with Ctrl+V;</li>
+<li>see the ground and the electrodes before you accept.</li>
+</ul>
+<p>The section then follows the ground, and the inversion too. The
+voltages that you measured do not change, but the apparent
+resistivities do, so the line must be inverted again.</p>
+<p>A Res2dinv file can hold its own topography. SBC uses it until you
+give another one.</p>
+<p>For soundings, write the elevation of each one. The section between
+soundings uses them.</p>
+"""
+
+_FILES = """
+<h2>Files</h2>
+<table cellpadding="4">
+<tr><td><b>Soundings</b></td><td>CSV, text or Excel with AB/2,
+resistivity, and MN/2 if you have it</td></tr>
+<tr><td><b>Profiles</b></td><td>CSV, text or Excel with the station
+and the resistivity</td></tr>
+<tr><td><b>ERT, IP</b></td><td>Res2dinv .dat, .WDA, or a table with
+the positions A, B, M, N and a resistance or a resistivity</td></tr>
+<tr><td><b>SIP</b></td><td>several Res2dinv .dat with a phase, or a
+table with a column <i>frequency</i></td></tr>
+<tr><td><b>SSIP</b></td><td>.SRS recordings</td></tr>
+<tr><td><b>Topography</b></td><td>CSV, text or Excel with a distance
+and an elevation</td></tr>
+</table>
+<p>If SBC does not know the columns, it asks for them.</p>
+<h3>Projects</h3>
+<p>A project (.sbc) keeps the data, the settings, the layers and the
+sections. It does not need your field files any more. SBC never
+changes a field file.</p>
+<p>While you work, SBC keeps a copy of the project every two minutes.
+If it closes by accident, it offers this copy at the next start.</p>
+"""
+
+PAGES = {
+    "start": "First steps",
+    "sounding": "Soundings (VES)",
+    "profile": "Profiles (ERP)",
+    "line": "ERT and IP",
+    "spectral": "SIP and SSIP",
+    "topography": "Topography",
+    "settings": "All the settings",
+    "files": "Files and projects",
+    "methods": "Methods and references",
+    "about": "About SBC",
+}
+_WRITTEN = {
+    "start": _START,
+    "sounding": _VES,
+    "profile": _ERP,
+    "line": _ERT,
+    "spectral": _SIP,
+    "topography": _TOPOGRAPHY,
+    "files": _FILES,
+}
+_USED = {
+    "ves.inversion": "Soundings (VES)",
+    "erp.anomaly": "Profiles (ERP)",
+    "ert.inversion": "ERT",
+    "ip.inversion": "IP",
+    "sip.inversion": "SIP",
+    "ssip.inversion": "SSIP",
+}
+
+
+def setting(name: str) -> str:
+    """Return the text of one "?"."""
+    title, text = SETTINGS[name]
+    return f"<p><b>{title}</b></p><p>{text}</p>"
+
+
+def page(name: str) -> str:
+    """Return a page of the help window."""
+    if name == "settings":
+        return _settings()
+    if name == "methods":
+        return _methods()
+    if name == "about":
+        return _about()
+    return _WRITTEN[name]
+
+
+def _settings() -> str:
+    parts = ["<h2>All the settings</h2>"]
+    for title, names in _PARTS.items():
+        parts.append(f"<h3>{title}</h3>")
+        parts += [
+            f"<p><b>{SETTINGS[n][0]}.</b> {SETTINGS[n][1]}</p>"
+            for n in names
+        ]
+    return "".join(parts)
+
+
+def _methods() -> str:
+    # A method is known once its class was asked for.
+    for name in ("VerticalSounding", "ResistivityProfiling", "SSIP"):
+        getattr(wx, name)
+    table = show_methods().set_index("name")
+    parts = [
+        "<h2>Methods and references</h2>"
+        "<p>SBC calculates nothing alone: each number comes from "
+        "watex. <i>Experimental</i> means that the method still "
+        "needs more comparisons with independent values.</p>"
+    ]
+    for name, title in _USED.items():
+        row = table.loc[name]
+        text = (
+            f"<h3>{title}</h3><p>{row['summary']} ({row['status']})."
+        )
+        if row["assumptions"]:
+            text += f" {row['assumptions']}"
+        parts.append(f"{text}</p>")
+        if row["doi"]:
+            parts.append(f"<p><i>{_linked(cite(name))}</i></p>")
+    parts.append(
+        "<h3>To cite watex</h3>"
+        f"<p><i>{_linked(cite())}</i></p>"
+        "<p>The layout follows programs that geophysicists know: "
+        "IX1D, IPI2Win and RES2DINV. SBC has no code of them.</p>"
+    )
+    return "".join(parts)
+
+
+def _linked(text: str) -> str:
+    words, _, doi = text.rpartition(" ")
+    return f'{words} <a href="{doi}">{doi}</a>'
+
+
+def versions() -> dict[str, str]:
+    """Return the versions, to join to a question or a problem."""
+    import matplotlib
+    import numpy
+    import pandas
+    import PySide6
+    import scipy
+
+    return {
+        "SBC": __version__,
+        "watex": wx.__version__,
+        "Python": platform.python_version(),
+        "Qt (PySide6)": PySide6.__version__,
+        "NumPy": numpy.__version__,
+        "SciPy": scipy.__version__,
+        "pandas": pandas.__version__,
+        "Matplotlib": matplotlib.__version__,
+        "System": platform.platform(),
+    }
+
+
+def _about() -> str:
+    rows = "".join(
+        f"<tr><td>{name}</td><td>{value}</td></tr>"
+        for name, value in versions().items()
+    )
+    site = "https://github.com/earthai-tech/watex"
+    return (
+        f"<h2>SBC {__version__}</h2>"
+        "<p>A desktop application for resistivity and induced "
+        "polarization surveys: soundings, profiles, ERT, IP, SIP and "
+        "SSIP, with topography. watex does the calculations.</p>"
+        "<p>Author: Laurent Kouadio (earthai-tech)<br>"
+        "License: BSD 3-Clause, free to use and to change<br>"
+        f'Code and new versions: <a href="{site}">{site}</a><br>'
+        f'Questions and problems: <a href="{site}/issues">'
+        f"{site}/issues</a></p>"
+        f"<h3>Versions</h3><table cellpadding='3'>{rows}</table>"
+        "<h3>What SBC can not promise</h3><p>Several grounds can "
+        "explain the same measurements. Compare a result with the "
+        "geology and with boreholes before you drill.</p>"
+    )

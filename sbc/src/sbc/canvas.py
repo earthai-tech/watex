@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from matplotlib.backends.backend_qtagg import (
     FigureCanvasQTAgg,
     NavigationToolbar2QT,
@@ -71,7 +73,13 @@ class FigureView(QWidget):
         """Draw everything again."""
         self.toolbar.update()
         self.figure.clear()
-        self.draw()
+        try:
+            self.draw()
+        except Exception as error:
+            # One figure that fails must not stop the rest of SBC.
+            logging.getLogger("sbc").exception("Drawing failed")
+            self.figure.clear()
+            self.write(f"This figure can not be drawn:\n{error}")
         self.canvas.draw_idle()
 
     def draw(self) -> None:
