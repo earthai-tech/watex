@@ -80,6 +80,18 @@ intersphinx_mapping = {
 if os.environ.get("WATEX_DOCS_OFFLINE"):
     intersphinx_mapping = {}
 
+# The menu beside the logo, newest first. The switcher of the theme
+# reads a file from the website, so it stays empty in a copy of the
+# site on a computer. This one is written in the pages.
+VERSIONS = [
+    {"name": "2.0", "note": "In development", "url": None},
+    {
+        "name": "0.3",
+        "note": "On PyPI, no longer developed",
+        "url": "https://watex.readthedocs.io/en/latest/",
+    },
+]
+
 html_theme = "pydata_sphinx_theme"
 html_title = f"WATex {version}"
 html_favicon = "_static/logo/watex-symbol.svg"
@@ -94,6 +106,8 @@ html_context = {
     "github_repo": "watex",
     "github_version": "v2",
     "doc_path": "docs/source",
+    "wx_version": version,
+    "wx_versions": VERSIONS,
     "wx_bibtex": watex.cite(format="bibtex"),
 }
 html_theme_options = {
@@ -103,6 +117,7 @@ html_theme_options = {
         "text": "WATex",
         "alt_text": "WATex home",
     },
+    "navbar_start": ["navbar-logo", "version-menu"],
     "navbar_align": "content",
     "navbar_persistent": ["search-button"],
     "navbar_end": ["theme-switcher", "navbar-icon-links"],

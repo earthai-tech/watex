@@ -261,7 +261,7 @@ A new method is in the documentation in the same pull request as its code:
 
 The code of a method reports its progress with `current_tracker()`, and `verbose` is the last option of its `__init__`. A test checks it for every estimator.
 
-On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
+For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
 
 ## 28. Examples and home page
 

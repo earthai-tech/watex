@@ -122,6 +122,7 @@ Removed
 Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
+- |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| A new site: user guide, theory, glossary, API, and five complete
   :ref:`examples <examples>`.
 - |Docs| Two pages on soundings, :ref:`guide-sounding-curves` and
