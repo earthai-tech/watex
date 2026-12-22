@@ -109,6 +109,8 @@ Documentation and tools
 - |Docs| Two pages on soundings, :ref:`guide-sounding-curves` and
   :ref:`guide-sounding-layers`, and two on sections, :ref:`guide-ert-field` and
   :ref:`guide-ert-settings`.
+- |Docs| Two pages on induced polarization, :ref:`guide-ip-field` and
+  :ref:`guide-ip-clay`.
 - |Tests| Every example of the documentation is run as a test, and its output compared.
 - |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
   versions of the libraries.

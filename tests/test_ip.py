@@ -137,3 +137,14 @@ def test_reads_chargeability(tmp_path, unit, window, expected):
     survey = wx.read_ert(path)
     np.testing.assert_allclose(survey.data["chargeability"], expected)
     assert (unit == "msec") == any("from ms" in t for t in survey.log)
+
+
+@pytest.mark.parametrize("kind", ["chargeability", "phase"])
+def test_reads_a_table(plan, kind):
+    line = ground_with(plan, kind).simulate(plan, random_state=0)
+    names = ["a", "b", "m", "n", "resistance", kind]
+    table = line.to_frame()[names].rename(columns={kind: "IP"})
+    survey = wx.read_ert(table, columns={"IP": kind})
+    np.testing.assert_allclose(survey.data[kind], line.data[kind])
+    with pytest.raises(SurveyError, match="name the column"):
+        wx.IP().fit(table)

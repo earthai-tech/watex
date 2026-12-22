@@ -42,7 +42,8 @@ left one is clay, with 60 mV/V, and the right one is salt water, with the same
 
 :class:`~watex.IP` finds the resistivity first, then the polarization that
 explains the second set of data. A field file needs only one more column than for
-ERT, the chargeability (mV/V) or the phase (mrad).
+ERT, the chargeability (mV/V) or the phase (mrad). :ref:`guide-ip-field` explains
+the units and the noise.
 
 .. figure:: /images/user_guide/ip_clay_salt_water.png
    :alt: Two equal conductive bodies, of which only the left one is polarized.
@@ -56,7 +57,7 @@ ERT, the chargeability (mV/V) or the phase (mrad).
 The last view, the :term:`normalized chargeability`, answers another question.
 The chargeability depends on the resistivity as well as on the grains. Divided by
 the resistivity, it follows the surface of the grains, and so the amount of
-clay. The table gives the numbers:
+clay. :ref:`guide-ip-clay` shows why this matters. The table gives the numbers:
 
 .. code-block:: pycon
 
@@ -91,6 +92,15 @@ resistivity, so they are a little too narrow.
    are not clay. The signal is small, so good contacts matter more than for the
    resistivity. When many measurements are doubtful, look at
    ``ip.plot("ip_misfit")`` before the section.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   ip_field_data
+   ip_clay_or_rock
 
 .. code-dropdown:: /../scripts/generate_user_guide_ip.py
    :language: python
