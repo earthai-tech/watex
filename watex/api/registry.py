@@ -46,6 +46,7 @@ class Reference:
         body = ",\n".join(
             f"  {k} = {{{v}}}" for k, v in fields.items() if v
         )
+        body = body.replace("&", r"\&")  # LaTeX stops at a bare one
         return f"@article{{{key},\n{body}\n}}"
 
     def to_text(self) -> str:

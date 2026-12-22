@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Source of docs/source/images/readme/banner-light.webp and
+     banner-dark.webp. Open it with #dark for the second one, then take a
+     picture of .banner at twice its size, without background. -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: transparent; }
+  .banner {
+    --title: #0b4f6c; --text: #35505c;
+    position: relative; width: 1280px; height: 420px; overflow: hidden;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  }
+  .dark { --title: #e8f7fb; --text: #b4cdd6; }
+  .art { position: absolute; right: -40px; top: -30px; width: 800px; }
+  .words { position: absolute; left: 24px; top: 74px; width: 560px; }
+  .name { display: flex; align-items: center; gap: 24px; }
+  .name img { width: 124px; }
+  .name b { font-size: 104px; font-weight: 800; letter-spacing: -4px;
+            color: var(--title); line-height: 1; }
+  .line { margin: 26px 0 0; font-size: 34px; font-weight: 700;
+          color: var(--title); }
+  .more { margin: 10px 0 0; font-size: 22px; line-height: 1.4;
+          color: var(--text); width: 480px; }
+</style>
+<div class="banner">
+  <img class="art" src="watex-2.0-docs-hero.svg" alt="">
+  <div class="words">
+    <div class="name">
+      <img src="../source/_static/logo/watex-symbol.svg" alt=""><b>WATex</b>
+    </div>
+    <p class="line">Water exploration in Python</p>
+    <p class="more">Geophysics, machine learning and hydrogeology, from
+      field data to decisions.</p>
+  </div>
+</div>
+<script>
+  if (location.hash === "#dark")
+    document.querySelector(".banner").classList.add("dark");
+</script>
