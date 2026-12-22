@@ -1,0 +1,178 @@
+.. _guide-ert-field:
+
+From a field file to a clean section
+====================================
+
+A section is as good as its measurements. Three problems of the field make structures
+that do not exist: columns that are read wrongly, a hill that is forgotten, and an
+electrode with a bad contact. This page takes them one after the other.
+
+Read the file
+-------------
+
+:func:`~watex.read_ert` accepts these files, and ``ERT().fit`` calls it for you:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - What it must contain
+   * - Res2dinv, ``.dat``
+     - The usual arrays or the general format, with the topography and the IP if they are
+       there
+   * - WDA resistivity meter, ``.WDA``
+     - A Wenner line
+   * - CSV or Excel table
+     - The positions of A, B, M and N in metres, and the resistance or the apparent
+       resistivity
+
+A table can have any names if you say what they mean. For this page, the line is
+simulated: a uniform rock of 300 ohm.m under 3 m of soil at 100 ohm.m, on a hill 12 m
+high.
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> import pandas as pd
+   >>> import watex as wx
+   >>> x = np.arange(0, 156, 5)
+   >>> hill = pd.DataFrame(
+   ...     {"x": x, "elevation": 100 + 12 * np.exp(-(((x - 75) / 22) ** 2))}
+   ... )
+   >>> plan = wx.make_survey("dipole_dipole", n_electrodes=32)
+   >>> plan = wx.ElectricalSurvey(plan.to_frame(), topography=hill)
+   >>> mesh = wx.Mesh2D.from_survey(plan)
+   >>> rho = mesh.fill(300)
+   >>> rho[mesh.box(depth=(0, 3))] = 100
+   >>> line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
+   >>> field = line.to_frame()[["a", "b", "m", "n", "resistance"]]
+   >>> field.columns = ["C1", "C2", "P1", "P2", "R"]
+   >>> names = {"C1": "a", "C2": "b", "P1": "m", "P2": "n", "R": "resistance"}
+   >>> wx.read_ert(field, columns=names)
+   ElectricalSurvey(378 measurements, 32 electrodes from 0 to 155 m)
+
+Give the resistance when you have it. The apparent resistivity of the instrument was
+calculated with a :term:`geometric factor` for the distances that somebody typed, and
+WATex cannot see if they were wrong.
+
+Do not forget the hill
+----------------------
+
+A hill changes the way of the current. If the calculation supposes a flat ground, this
+effect becomes a false structure. Compare the rock under the slopes and
+under the top, first without and then with the elevations:
+
+.. code-block:: pycon
+
+   >>> def rock(ert, left, right):
+   ...     table = ert.section_
+   ...     part = table["x"].between(left, right)
+   ...     part &= table["depth"].between(6, 12)
+   ...     return round(table[part]["resistivity"].median(), -1)
+   >>> for name, topography in {"flat": None, "hill": hill}.items():
+   ...     ert = wx.ERT().fit(field, columns=names, topography=topography)
+   ...     slope, top = rock(ert, 30, 50), rock(ert, 65, 85)
+   ...     misfit = f"misfit {ert.misfit_:.1f} %"
+   ...     print(f"{name}: slope {slope:.0f}, top {top:.0f} ohm.m, {misfit}")
+   flat: slope 280, top 460 ohm.m, misfit 3.0 %
+   hill: slope 280, top 280 ohm.m, misfit 3.1 %
+
+.. figure:: /images/user_guide/ert_with_and_without_topography.png
+   :alt: Two sections of the same line, without and with the hill.
+   :align: center
+   :width: 95%
+
+   The same measurements. Top: a flat ground is supposed. A resistive block and, below it, a
+   conductive one appear under the top of the hill. Bottom: with the elevations, both are
+   gone.
+
+The upper block is more than one and a half times as resistive as the rock, and somebody could
+drill into the lower one. The misfit says nothing: 3 percent in both cases. The elevations are a table with ``x`` and
+``elevation``, measured at the electrodes. Take them when the slope is more than about 10
+degrees, or when the ground has a clear top or a valley.
+
+Find a bad electrode
+--------------------
+
+Now take a flat line, the fracture zone of :ref:`guide-ert`, and spoil one electrode: at
+60 m, a dry contact multiplies the resistances by 1.5 to 4.
+
+.. code-block:: pycon
+
+   >>> plan = wx.make_survey("dipole_dipole", n_electrodes=32)
+   >>> mesh = wx.Mesh2D.from_survey(plan)
+   >>> rho = mesh.fill(600)
+   >>> rho[mesh.box(depth=(0, 4))] = 120
+   >>> rho[mesh.box(x=(70, 85), depth=(4, 40))] = 60
+   >>> line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
+   >>> field = line.to_frame()[["a", "b", "m", "n", "resistance"]]
+   >>> bad = (field[["a", "b", "m", "n"]] == 60).any(axis=1)
+   >>> spoiled = np.random.default_rng(1).uniform(1.5, 4, bad.sum())
+   >>> field.loc[bad, "resistance"] *= spoiled
+   >>> ert = wx.ERT().fit(field)
+   >>> print(ert.summary())
+   Electrical resistivity tomography
+     misfit      4.074 %
+     abs_error   13.39 %
+     n_data      378
+     n_doubtful  73
+     n_iter      7
+     (note: 19% of the measurements do not fit the others. Look at them with plot('misfit').)
+
+Two signs show the problem. ``n_doubtful`` is high, and ``abs_error``, which counts all the
+measurements equally, is far above the misfit. ``plot("misfit")`` shows where: the bad
+measurements draw two diagonals that meet at the electrode. The weights give its name:
+
+.. code-block:: pycon
+
+   >>> survey = ert.survey_
+   >>> electrodes = survey.data[["a", "b", "m", "n"]]
+   >>> weight = {
+   ...     position: ert.weight_[(electrodes == number).any(axis=1)].mean()
+   ...     for number, position in survey.electrodes["x"].items()
+   ... }
+   >>> pd.Series(weight).sort_values().head(3).round(1)
+   60.0    0.2
+   55.0    0.6
+   65.0    0.6
+   dtype: float64
+
+The electrode at 60 m has by far the lowest weight. Its neighbors are lower than the rest
+only because they share measurements with it. Leave out this electrode, and fit
+again:
+
+.. code-block:: pycon
+
+   >>> number = survey.electrodes.index[survey.electrodes["x"] == 60][0]
+   >>> good = ~(electrodes == number).any(axis=1)
+   >>> clean = wx.ERT().fit(survey.select(good))
+   >>> clean.n_data_, clean.n_doubtful_, round(clean.abs_error_, 1)
+   (319, 3, 2.5)
+
+.. figure:: /images/user_guide/ert_bad_electrode.png
+   :alt: The misfit of each measurement, and the sections before and after the cleaning.
+   :align: center
+   :width: 95%
+
+   Top: the misfit points to the electrode at 60 m. Middle: the section with
+   ``robust=False``, which believes every measurement. Bottom: the section without this
+   electrode.
+
+``robust=True``, the default, already protects the section: it gives the bad measurements
+less weight. With ``robust=False`` they draw a resistive column
+that reaches the surface at 60 m. Remove an
+electrode when you know which one is bad, and let ``robust`` take care of the isolated
+errors.
+
+.. warning::
+
+   Do not remove measurements only to lower the misfit. If the doubtful ones do not share
+   an electrode and are together at one depth, they may be the target, or a sign that the
+   ground changes across the line.
+
+With a clean line, :ref:`guide-ert-settings` says which options to change.
+
+.. code-dropdown:: /../scripts/generate_user_guide_ert_field_line.py
+   :language: python
+   :title: View the script of the figures on this page

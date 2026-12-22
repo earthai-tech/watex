@@ -55,7 +55,7 @@ Res2dinv file, a ``.WDA`` file or a table.
 The section finds the top layer and the conductive zone, at its place and with
 its width. The limits are gradual, because many sections explain the same data
 and WATex keeps the smoothest one. Where you expect sharp limits, compare with
-``ERT(style="blocky")``.
+``ERT(style="blocky")``. :ref:`guide-ert-settings` compares the options.
 
 How far to trust a section
 --------------------------
@@ -155,13 +155,23 @@ appear as a diagonal. The table goes to a map or to another program.
 On a slope, give the elevations with ``fit(..., topography="elevation.csv")``, a
 table with the columns ``x`` and ``elevation``. The calculation then follows the
 hill. ``plot(stations={"BH1": 120})`` writes the name of a borehole on the
-ground surface.
+ground surface. :ref:`guide-ert-field` shows what a forgotten hill does, and how to find a
+bad electrode.
 
 .. warning::
 
    The calculation supposes that the ground does not change across the line. A
    zone that the line crosses at a sharp angle looks wider than it is, and an
    object beside the line can appear under it.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   ert_field_line
+   ert_settings
 
 .. code-dropdown:: /../scripts/generate_user_guide_ert.py
    :language: python
