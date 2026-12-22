@@ -38,7 +38,7 @@ WATex: water exploration in Python
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
-         <p class="wx-hero-title"><em>Water</em> exploration<br>
+         <p class="wx-hero-title"><em>water</em> exploration<br>
            in Python</p>
          <p class="wx-hero-text">Geophysics, machine learning and
            hydrogeology, from field data to decisions, with their
