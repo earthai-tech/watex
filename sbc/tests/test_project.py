@@ -310,3 +310,19 @@ def test_file_that_is_not_clear(tmp_path):
     assert item.data["ab2"].tolist() == [2, 4, 6]
     (item,) = reading.open_file(path, "sounding", columns={"AB": "ab"})
     assert item.data["ab2"].tolist() == [1, 2, 3]
+
+
+def test_files_of_the_study_of_the_documentation():
+    folder = Path(__file__).parents[2] / "docs/source/app/data"
+    if not folder.exists():
+        pytest.skip("The documentation is not here.")
+    (profile,) = reading.open_file(folder / "village_profile.csv")
+    assert calculations.study_profile(profile).station_ == 70
+    profile.constraints = "70 clay"
+    assert calculations.study_profile(profile).station_ == 160
+    (line,) = reading.open_file(folder / "village_line.csv")
+    points = reading.read_ground(folder / "village_topography.csv")
+    line.change(ground=points)
+    assert line.method == "IP" and line.has_hills
+    (sounding,) = reading.open_file(folder / "village_sounding.csv")
+    assert sounding.kind == "sounding"

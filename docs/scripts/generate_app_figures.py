@@ -8,7 +8,7 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, choices, sip, recordings, files.
+line, choices, study, sip, recordings, files.
 """
 
 import os
@@ -19,6 +19,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
 
+import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw, ImageFont
 from PySide6.QtCore import QBuffer, QPoint
@@ -31,8 +32,11 @@ from sbc.window import MainWindow
 
 import watex as wx
 from sbc import reading
+from watex.survey import ElectricalSurvey
 
-FOLDER = Path(__file__).parents[1] / "source" / "images" / "app"
+SOURCE = Path(__file__).parents[1] / "source"
+FOLDER = SOURCE / "images" / "app"
+DATA = SOURCE / "app" / "data"
 SOUNDINGS, PROFILES, LINE, RECORDINGS = reading.EXAMPLES
 
 
@@ -388,6 +392,111 @@ def draw_choices():
     close(window)
 
 
+def village():
+    """Write the files of the study, from a simulated ground.
+
+    Under a thin weathered layer, a pocket of clay is at 60 m, and a
+    fracture with water at 150 m, below a deeper weathering.
+    """
+    x = np.arange(0, 236, 5.0)
+    hill = pd.DataFrame(
+        {
+            "x": x,
+            "elevation": (
+                312 + 5 * np.exp(-(((x - 110) / 45) ** 2)) - 0.012 * x
+            ).round(1),
+        }
+    )
+
+    def measure(survey, cells, seed):
+        mesh = wx.Mesh2D.from_survey(survey, cells=cells, depth=60)
+        rho, charge = mesh.fill(1500), mesh.fill(5)
+        for place, depth, value, part in (
+            ((-np.inf, np.inf), (0, 2), 300, 5),
+            ((-np.inf, np.inf), (2, 8), 120, 8),
+            ((145, 170), (2, 20), 120, 8),
+            ((60, 85), (2, 20), 25, 60),
+            ((150, 165), (20, 60), 150, 6),
+        ):
+            zone = mesh.box(x=place, depth=depth)
+            rho[zone], charge[zone] = value, part
+        ground = wx.Ground2D(mesh, rho, chargeability=charge)
+        return ground.simulate(survey, noise=0.02, random_state=seed)
+
+    def four(a, b, m, n):
+        table = pd.DataFrame({"a": a, "b": b, "m": m, "n": n})
+        return ElectricalSurvey(table, hill)
+
+    DATA.mkdir(exist_ok=True)
+    hill.to_csv(DATA / "village_topography.csv", index=False)
+
+    x = np.arange(50, 186, 10.0)
+    found = measure(four(x - 50, x + 50, x - 5, x + 5), 2, 1)
+    pd.DataFrame(
+        {
+            "station": x,
+            "resistivity": found.data["resistivity"].round(0),
+        }
+    ).to_csv(DATA / "village_profile.csv", index=False)
+
+    plan = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+    found = measure(plan.with_topography(hill), 4, 2).to_frame()
+    found["resistance"] = found["resistance"].map("{:.5g}".format)
+    found["chargeability"] = found["chargeability"].round(2)
+    names = ["a", "b", "m", "n", "resistance", "chargeability"]
+    found[names].to_csv(DATA / "village_line.csv", index=False)
+
+    half = np.array([1.5, 2, 3, 4, 5, 7, 10, 14, 20, 28, 40, 55, 70])
+    mn = np.where(half <= 10, 0.5, 5)
+    survey = four(160 - half, 160 + half, 160 - mn, 160 + mn)
+    found = measure(survey, 2, 3)
+    pd.DataFrame(
+        {
+            "ab2": half,
+            "mn2": mn,
+            "resistivity": found.data["resistivity"].round(1),
+        }
+    ).to_csv(DATA / "village_sounding.csv", index=False)
+
+
+def draw_study():
+    """A study of one site, from its files to the drilling place."""
+    village()
+    window = open_window(1360, 860)
+    window.open_paths([str(DATA / "village_profile.csv")])
+    invert(window)
+    first = picture(window.view)
+    window.item.constraints = "70 clay"
+    window._show_item(window.item)
+    invert(window)
+    keep(join([first, picture(window.view)]), "study_profile")
+
+    window.open_paths([str(DATA / "village_line.csv")])
+    points = reading.read_ground(DATA / "village_topography.csv")
+    window._move_line(ground=points)
+    window.item.views = ["section", "ip"]
+    invert(window)
+    window.bottom_dock.hide()
+    settle(700)
+    keep(window, "study_line")
+    window.item.style = "blocky"
+    window.item.views = ["section"]
+    window.resize(1200, 520)
+    invert(window)
+    window.show_whole()
+    settle(700)
+    keep(window.view, "study_sharp")
+    window.show_whole()
+
+    window.open_paths([str(DATA / "village_sounding.csv")])
+    invert(window)
+    window.resize(1200, 640)
+    window.bottom_dock.hide()
+    settle(700)
+    keep(window.view, "study_sounding")
+    close(window)
+
+
 def draw_sip():
     """The ground of the user guide: slow on the left, then fast."""
     plan = wx.make_survey("dipole_dipole", n_electrodes=24, spacing=5)
@@ -492,6 +601,7 @@ DRAWINGS = {
     "profile": draw_profile,
     "line": draw_line,
     "choices": draw_choices,
+    "study": draw_study,
     "sip": draw_sip,
     "recordings": draw_recordings,
     "files": draw_files,
