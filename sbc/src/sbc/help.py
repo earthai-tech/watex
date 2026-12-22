@@ -194,11 +194,20 @@ on the window. File &gt; Examples has data to try.</li>
 leave a bad one out.</li>
 <li><b>Press Invert</b> (F5). The settings are on the right, and each
 <b>?</b> explains one of them. Stop works at the next step.</li>
+<li><b>Follow a long calculation</b> in the tab <i>Messages</i>:
+the bar, each iteration, the time, and the curve of the misfit. The
+misfit is compared with the error of the data, so about 1 is as good
+as the data allow.</li>
 <li><b>Look at the measured and at the calculated values.</b> They
 must agree before you interpret the ground.</li>
 <li><b>Save</b> the project, the figure, or the results as a
 table.</li>
 </ol>
+<p><b>More room for the figure.</b> The double arrows at the edges of
+the window fold the project (Ctrl+1), the settings (Ctrl+2) and the
+data (Ctrl+3). <i>Figure alone</i> (F11) folds them all. The other
+symbols on a panel separate it from the window, for example to put it
+on a second screen, or close it.</p>
 """
 
 _VES = """

@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QToolBar
 from sbc.help import SETTINGS
 from sbc.panels import HelpButton, ImportDialog
+from sbc.progress import describe_step, write_time
 from sbc.project import Project
 from sbc.topography import TopographyDialog, read_points
 from sbc.views import SectionView
@@ -175,6 +176,67 @@ def test_line(window):
     data.setData(data.index(0, 0), unticked, BOX)
     sbc_app.settle(50)
     assert window.item.result is None
+
+
+def test_follow_an_inversion(window):
+    window.example(ERT)
+    window.item.max_iter = 3
+    page = window.progress
+    window.invert()
+    assert page.head.isVisibleTo(page)
+    seen = []
+    window.worker.progressed.connect(
+        lambda step: seen.append(page.name.text())
+    )
+    page._tick()
+    assert window.bottom.currentWidget() is page
+    assert "0:00" in window.place.text()
+    sbc_app.wait(window)
+    assert "inversion 2/3, misfit" in " ".join(seen)
+    text = page.log.toPlainText()
+    assert "started" in text
+    assert text.count("  inversion ") == 3
+    assert "ended after 0:" in text
+    assert not page.head.isVisibleTo(page)
+    # The curve stays, to look at it after the end.
+    (axes,) = page.figure.axes
+    assert len(axes.lines[0].get_xdata()) >= 2
+
+
+def test_lines_of_the_log():
+    step = {"stage": "shots", "step": 3, "total": 60, "seconds": 0.1}
+    assert describe_step(step) is None
+    assert describe_step(step | {"step": 60}) == "  shots 60/60"
+    step |= {"misfit": 1.234, "seconds": 61}
+    assert describe_step(step) == "  shots 3/60   misfit 1.23   61.0 s"
+    assert write_time(65) == "1:05"
+    assert write_time(3725) == "1:02:05"
+
+
+def test_fold_the_panels(window):
+    window.resize(1300, 800)
+    window.example(ERT)
+    sbc_app.settle(50)
+    docks = window.tree_dock, window.panel_dock, window.bottom_dock
+    before = window.area.width()
+    size = window.panel_dock.width()
+    fold = window.folds[1]
+    assert fold.text() == "Fold the settings"
+    fold.trigger()
+    sbc_app.settle(50)
+    assert window.panel_dock.isHidden()
+    assert window.area.width() >= before + 0.9 * size
+    assert fold.text() == "Unfold the settings"
+    fold.trigger()
+    sbc_app.settle(50)
+    assert abs(window.panel_dock.width() - size) < 5
+
+    # Only what was open comes back.
+    window.folds[0].trigger()
+    window.do_whole.trigger()
+    assert all(d.isHidden() for d in docks)
+    window.do_whole.trigger()
+    assert [d.isHidden() for d in docks] == [True, False, False]
 
 
 def test_stop(window):

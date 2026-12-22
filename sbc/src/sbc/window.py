@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtCore import QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -26,13 +26,14 @@ from PySide6.QtWidgets import (
     QMdiSubWindow,
     QMenu,
     QMessageBox,
-    QPlainTextEdit,
     QProgressBar,
     QPushButton,
     QSizePolicy,
     QSplitter,
     QTableView,
     QTabWidget,
+    QToolBar,
+    QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -62,6 +63,7 @@ from .panels import (
     SectionPanel,
     SoundingPanel,
 )
+from .progress import ProgressPage
 from .project import (
     SUFFIX,
     CrossSection,
@@ -98,7 +100,7 @@ _ICONS = {
 }
 # Settings that change the figure, and not the calculation.
 _DRAWN = ("array", "views", "stations", "members", "frequency")
-_LAYOUT = 2
+_LAYOUT = 3
 _FOUND = Qt.ItemDataRole.UserRole
 
 
@@ -135,6 +137,8 @@ class MainWindow(QMainWindow):
         self.worker: Worker | None = None
         self.help: HelpWindow | None = None
         self.backup: Backup | None = None
+        self.folds: list[QAction] = []
+        self._folded: list[QDockWidget] = []
         self.settings = QSettings("earthai-tech", "SBC")
         self.remember = remember
         self.setWindowIcon(icon("app"))
@@ -161,6 +165,7 @@ class MainWindow(QMainWindow):
         self._make_actions()
         self._make_menus()
         self._make_status()
+        self._make_edges()
         self._panel = None
         self._refresh_tree()
         self._show_item(None)
@@ -243,11 +248,16 @@ class MainWindow(QMainWindow):
         buttons.addWidget(self.remove_rows)
         buttons.addStretch()
         box.addLayout(buttons)
-        self.messages = QPlainTextEdit(readOnly=True)
-        self.messages.setMaximumBlockCount(2000)
+        self.progress = ProgressPage()
+        self.progress.asked_stop.connect(self.stop)
+        self.progress.ticked.connect(self._tick)
+        self.progress.lasted.connect(
+            lambda: self.bottom.setCurrentWidget(self.progress)
+        )
+        self.messages = self.progress.log
         self.bottom = QTabWidget()
         self.bottom.addTab(page, "Measurements")
-        self.bottom.addTab(self.messages, "Messages")
+        self.bottom.addTab(self.progress, "Messages")
         self.bottom_dock = self._dock(
             "Data and messages",
             self.bottom,
@@ -380,6 +390,13 @@ class MainWindow(QMainWindow):
             tip="Explain what is open: the data, the settings and "
             "the methods",
         )
+        self.do_whole = make(
+            "Figure alone",
+            self.show_whole,
+            key="F11",
+            picture="whole",
+            tip="Fold all the panels, or bring them back (F11)",
+        )
         self.do_log = make("&Logarithmic AB/2 and depth", self._log)
         self.do_log.setCheckable(True)
         self.do_next = make(
@@ -428,15 +445,8 @@ class MainWindow(QMainWindow):
         edit = bar.addMenu("&Edit")
         edit.addActions([self.do_undo, self.do_rename, self.do_remove])
 
-        view = bar.addMenu("&View")
+        view = self.view_menu = bar.addMenu("&View")
         view.addAction(self.do_log)
-        view.addSeparator()
-        for dock in (
-            self.tree_dock,
-            self.panel_dock,
-            self.bottom_dock,
-        ):
-            view.addAction(dock.toggleViewAction())
 
         run = bar.addMenu("&Calculate")
         run.addActions(
@@ -522,6 +532,8 @@ class MainWindow(QMainWindow):
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
         )
         tools.addWidget(space)
+        self.do_whole.setIconText("Figure alone")
+        tools.addAction(self.do_whole)
         self.do_help.setIconText("Help")
         tools.addAction(self.do_help)
 
@@ -532,16 +544,87 @@ class MainWindow(QMainWindow):
         self.layers = QLabel()
         self.rms = QLabel()
         self.bar = QProgressBar()
-        self.bar.setMaximumWidth(260)
+        # The text is on the left, where it has room.
+        self.bar.setFixedWidth(160)
+        self.bar.setTextVisible(False)
         self.bar.hide()
         bar.addWidget(self.place, 1)
         for label in (self.points, self.layers, self.rms, self.bar):
             bar.addPermanentWidget(label)
 
+    def _make_edges(self) -> None:
+        """Put a button beside each panel, to fold and unfold it.
+
+        It stays at the edge of the window when the panel is away, so
+        that the person always finds the way back.
+        """
+        areas = Qt.ToolBarArea
+        for dock, name, key, away, back, area in (
+            (
+                *(self.tree_dock, "project", "Ctrl+1"),
+                *("left", "right", areas.LeftToolBarArea),
+            ),
+            (
+                *(self.panel_dock, "settings", "Ctrl+2"),
+                *("right", "left", areas.RightToolBarArea),
+            ),
+            (
+                *(self.bottom_dock, "data and the messages"),
+                *("Ctrl+3", "down", "up", None),
+            ),
+        ):
+            action = self._action(
+                f"Fold the {name}",
+                lambda d=dock: d.setVisible(d.isHidden()),
+                key=key,
+            )
+            shown = dock.toggleViewAction()
+            shown.toggled.connect(
+                lambda on, a=action, n=name, s=(back, away): (
+                    self._mark_fold(a, n, s[on], on)
+                )
+            )
+            self._mark_fold(action, name, away, True)
+            self.folds.append(action)
+            if area is None:
+                button = QToolButton()
+                button.setAutoRaise(True)
+                button.setDefaultAction(action)
+                self.statusBar().addPermanentWidget(button)
+                continue
+            edge = QToolBar(f"Edge of the {name}")
+            edge.setObjectName(edge.windowTitle())
+            edge.setMovable(False)
+            edge.setIconSize(QSize(14, 14))
+            # Without it, the menu of the bars could hide the button.
+            edge.toggleViewAction().setVisible(False)
+            edge.addAction(action)
+            self.addToolBar(area, edge)
+        self.view_menu.addSeparator()
+        self.view_menu.addActions([*self.folds, self.do_whole])
+
+    def _mark_fold(
+        self, action: QAction, name: str, picture: str, on: bool
+    ) -> None:
+        verb = "Fold" if on else "Unfold"
+        action.setText(f"{verb} the {name}")
+        key = action.shortcut().toString()
+        action.setToolTip(f"{verb} the {name} ({key})")
+        action.setIcon(icon(picture))
+
+    def show_whole(self) -> None:
+        """Give all the window to the figure, or give it back."""
+        docks = (self.tree_dock, self.panel_dock, self.bottom_dock)
+        shown = [dock for dock in docks if not dock.isHidden()]
+        for dock in shown or self._folded or docks:
+            dock.setVisible(not shown)
+        self._folded = shown
+
     # Messages
 
     def say(self, text: str) -> None:
-        self.messages.appendPlainText(text)
+        self.progress.say(text)
+        LOG.info(text)
 
     def complain(self, text: str) -> None:
         """Show an error that the person must read."""
@@ -1141,26 +1224,26 @@ class MainWindow(QMainWindow):
         self.worker.failed.connect(self._failed)
         self.worker.finished.connect(self._finished)
         self.bar.setRange(0, 0)
-        self.bar.setFormat(name)
         self.bar.show()
-        self.say(f"{name}: calculation started")
+        self.progress.start(name)
         self._update_state()
         self.worker.start()
 
     def stop(self) -> None:
         if self.worker is not None:
             self.worker.stop()
-            self.place.setText("Stopping at the next step...")
+            self.progress.stopping()
 
     def _progress(self, step: dict[str, Any]) -> None:
+        self.progress.follow(step)
         total = step["total"]
         self.bar.setRange(0, total or 0)
         self.bar.setValue(step["step"])
-        text = f"{step['stage']} {step['step']}"
-        text += f"/{total}" if total else ""
-        if "misfit" in step:
-            text += f", misfit {step['misfit']:.3g}"
-        self.bar.setFormat(text)
+        self.place.setText(self.progress.name.text())
+
+    def _tick(self, text: str) -> None:
+        """Show, each second, that the calculation goes on."""
+        self.place.setText(text)
 
     def _succeeded(self, found: list[tuple[Item, Any]]) -> None:
         for item, result in found:
@@ -1209,6 +1292,7 @@ class MainWindow(QMainWindow):
     def _finished(self) -> None:
         self.worker.deleteLater()
         self.worker = None
+        self.progress.finish()
         self.bar.hide()
         self.place.clear()
         self._show_item(self.item)

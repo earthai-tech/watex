@@ -33,7 +33,7 @@ On Windows without Python, each run of the [SBC workflow](https://github.com/ear
 
 1. **Open the data** with `File > Open data`, or drop the files on the window. `File > Examples` has data to try. SBC finds out what a file holds, and asks for the columns when it can not. Select the `.SRS` files of a line together, or drop their folder.
 2. **Check the measurements** in the table. Untick `Use` to leave one out.
-3. **Press Invert** (F5). `Stop` ends a long calculation at its next step.
+3. **Press Invert** (F5). The tab `Messages` shows each iteration, the time and the curve of the misfit. `Stop` ends a long calculation at its next step. The double arrows at the edges fold the panels, and `Figure alone` (F11) folds them all.
 4. **Give the topography** of a line with the button `Topography`: open a table, paste it from Excel, or write it. The distances can be horizontal, or measured on the slope.
 5. **Change the layers** of a sounding: drag them on the graph, click with the right button, or write in the table. `Undo` goes back.
 6. **Save** the project (`.sbc`), the figure, or the results as a table.

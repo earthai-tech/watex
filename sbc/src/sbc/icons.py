@@ -44,6 +44,12 @@ _SHAPES = {
     "help": f'<path d="M12 3a9 9 0 100 18 9 9 0 000-18z" '
     f'stroke="{BLUE}"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.8-2.5 '
     f'1.8-2.5 4M12 16.8v.2" stroke="{BLUE}"/>',
+    "left": f'<path d="M14 6l-6 6 6 6M19 6l-6 6 6 6" stroke="{INK}"/>',
+    "right": f'<path d="M10 6l6 6-6 6M5 6l6 6-6 6" stroke="{INK}"/>',
+    "down": f'<path d="M6 10l6 6 6-6M6 5l6 6 6-6" stroke="{INK}"/>',
+    "up": f'<path d="M6 14l6-6 6 6M6 19l6-6 6 6" stroke="{INK}"/>',
+    "whole": f'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" '
+    f'stroke="{BLUE}"/>',
     "app": '<path d="M2 2h20v20H2z" fill="#16324f" stroke="none"/>'
     '<path d="M5 6c4 12 8 12 14 0" stroke="#7fd0ff"/>'
     '<path d="M5 18h14" stroke="#f47230"/>',
