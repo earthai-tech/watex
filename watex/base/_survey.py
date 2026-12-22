@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import Any, ClassVar
 
 import numpy as np
@@ -20,7 +21,8 @@ class BaseSurveyModel(BaseEstimator):
 
     A subclass sets ``_kind`` and ``_results``, stores its constructor
     arguments unchanged, and ends ``fit`` with ``return
-    self._finish(log)``.
+    self._finish(log)``. It can also set ``_reader``, the function that
+    reads its files, so that a pipeline can prepare the data first.
 
     Attributes
     ----------
@@ -31,6 +33,8 @@ class BaseSurveyModel(BaseEstimator):
     _kind: ClassVar[str] = ""
     #: Result name without its final underscore, and its SI unit or "".
     _results: ClassVar[dict[str, str]] = {}
+    #: Function that reads the files, inside ``staticmethod``.
+    _reader: ClassVar[Callable[..., Any] | None] = None
 
     def _finish(self, log: list[str]):
         """Mark the object as fitted and publish its log."""

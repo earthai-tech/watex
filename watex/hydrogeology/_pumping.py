@@ -107,6 +107,7 @@ class PumpingTest(BaseSurveyModel):
     """
 
     _kind = "Pumping test"
+    _reader = staticmethod(read_pumping)
     _results = {
         "transmissivity": "m2/s",
         "storativity": "",

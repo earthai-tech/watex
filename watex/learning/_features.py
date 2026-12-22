@@ -12,6 +12,17 @@ from ..utils.validation import check_series
 
 # Results that describe the survey, not the ground.
 _NOT_FEATURES = ("station", "misfit", "depth")
+_QUALITY = {
+    "abs_error",
+    "coupling",
+    "ip_misfit",
+    "phase_misfit",
+    "known",
+    "n_data",
+    "n_doubtful",
+    "n_ip_doubtful",
+    "n_iter",
+}
 
 
 def collect_features(
@@ -62,7 +73,14 @@ def collect_features(
                 name: value
                 for name, value in values.items()
                 if not name.startswith(_NOT_FEATURES)
+                and name not in _QUALITY
             }
+            if not found:
+                raise ValidationError(
+                    f"{type(survey).__name__} gives no feature of a "
+                    f"site, so leave it out of site {site!r}. Its "
+                    "results describe a whole section."
+                )
             twice = sorted(set(found) & set(row))
             if twice:
                 raise ValidationError(

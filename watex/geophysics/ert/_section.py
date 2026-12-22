@@ -127,6 +127,7 @@ class ERT(BaseSurveyModel):
     """
 
     _kind = "Electrical resistivity tomography"
+    _reader = staticmethod(read_ert)
     _results = {
         "misfit": "%",
         "abs_error": "%",

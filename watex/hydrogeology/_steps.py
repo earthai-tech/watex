@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import partial
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -80,6 +81,7 @@ class StepDrawdownTest(BaseSurveyModel):
     """
 
     _kind = "Step-drawdown test"
+    _reader = staticmethod(partial(read_pumping, by="flow"))
     _results = {
         "aquifer_loss": "s/m2",
         "well_loss": "s2/m5",

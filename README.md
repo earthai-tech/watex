@@ -132,6 +132,79 @@ Each site has its chance to pass the minimum flow, and its expected flow with a 
 
 `watex.uncertainty` gives the same intervals to any other model.
 
+## Chain the steps, from field files to a model
+
+`SurveyPipeline` prepares one survey, then applies a method. The last step is the method.
+
+```python
+def cut_peaks(profile):
+    profile["resistivity"] = profile["resistivity"].clip(upper=5000)
+    return profile
+
+
+line = wx.SurveyPipeline([cut_peaks, "erp"]).fit("line1.csv")
+print(line.summary())  # also says what each step did
+line.plot()
+```
+
+`SurveyFeatures` measures all your sites and gives one table. It is the first step of a scikit-learn pipeline.
+
+```python
+from sklearn.pipeline import make_pipeline
+
+sites = {
+    "S1": {"erp": "s1_erp.csv", "ves": "s1_ves.csv"},
+    "S2": {"erp": "s2_erp.csv", "ves": "s2_ves.csv"},
+}  # and so on, or a DataFrame with the columns erp and ves
+
+model = make_pipeline(wx.SurveyFeatures(), wx.GroundwaterRegressor())
+model.fit(sites, flow)
+model.predict(new_sites)
+```
+
+Choose the options of each method with `wx.SurveyFeatures({"erp": "erp", "ves": wx.VerticalSounding(n_layers=4)})`.
+
+## Add your own method or step
+
+`wx.show_plugins()` lists the names that you can use. Add yours for one session:
+
+```python
+wx.register_plugin("cut_peaks", cut_peaks)
+wx.SurveyPipeline(["cut_peaks", "erp"])
+```
+
+A package adds its own without any change in WATex. In its `pyproject.toml`:
+
+```toml
+[project.entry-points."watex.methods"]
+refraction = "my_package:Refraction"
+
+[project.entry-points."watex.steps"]
+cut_peaks = "my_package:cut_peaks"
+```
+
+A step is a function, or a class with `transform`. A method is a class like this one:
+
+```python
+from watex.base import BaseSurveyModel
+
+
+class Refraction(BaseSurveyModel):
+    """Velocity of the ground."""
+
+    _kind = "Seismic refraction"  # title of the summary
+    _results = {"velocity": "m/s"}  # results and their units
+
+    def __init__(self, *, spacing=5.0):
+        self.spacing = spacing
+
+    def fit(self, data):
+        self.velocity_ = float((self.spacing / data["time"]).mean())
+        return self._finish([])  # what you decided for the user
+```
+
+`wx.check_plugin("refraction", data)` tests that it follows the rules.
+
 ## Predict at new sites
 
 ```python
