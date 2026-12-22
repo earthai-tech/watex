@@ -389,7 +389,8 @@ html .bd-main .bd-content .wx-btn--app img {
 .wx-points {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
+  /* Wider than the text, but never wider than the window. */
+  margin: 0 calc(-1 * clamp(0rem, (100vw - 1104px) / 2 - 2rem, 5.5rem));
   padding: 0;
   border: 1px solid var(--wx-hero-line);
   border-radius: 14px;
@@ -400,8 +401,8 @@ html .bd-main .bd-content .wx-btn--app img {
 
 .wx-points li {
   display: flex;
-  gap: 0.8rem;
-  padding: 0.9rem 1.1rem;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
 }
 
 .wx-points li + li {
@@ -410,8 +411,8 @@ html .bd-main .bd-content .wx-btn--app img {
 
 .wx-points i {
   display: grid;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.6rem;
+  height: 2.6rem;
   flex: none;
   border-radius: 10px;
   background: var(--wx-hero-tint);
@@ -421,6 +422,7 @@ html .bd-main .bd-content .wx-btn--app img {
 
 .wx-points b {
   display: block;
+  font-size: 1.05rem;
   line-height: 1.35;
 }
 
