@@ -141,6 +141,8 @@ Documentation and tools
   page for each of its 21 components, a :ref:`complete study <app-study>` with its files, and a page for the users of
   :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>`.
 - |Enhancement| SBC opens a sounding saved as ``.dat``, and a table with AB/2 beside the full MN.
+- |Feature| SBC has a logo, a first picture with the steps of its start, and an installer for
+  Windows with the license and the list of the installed files.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
   :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.

@@ -446,6 +446,8 @@ def _about() -> str:
     site = "https://github.com/earthai-tech/watex"
     return (
         f"<h2>SBC {__version__}</h2>"
+        "<p><b>SBC, Geophysical Imaging</b><br>Named in memory of "
+        "Professor Sombo Boko Celestin.</p>"
         "<p>A desktop application for resistivity and induced "
         "polarization surveys: soundings, profiles, ERT, IP, SIP and "
         "SSIP, with topography. watex does the calculations.</p>"

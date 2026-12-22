@@ -3,11 +3,19 @@
 SBC, the desktop application
 ============================
 
+.. image:: /images/app/sbc_logo.svg
+   :alt: SBC, Geophysical Imaging
+   :width: 340px
+   :align: center
+   :class: wx-app-logo
+
 .. rst-class:: wx-app-lead
 
 SBC inverts resistivity and polarization surveys in a window, without any code. Open the
 files of the field, press **Invert**, and read the layers or the section of the ground. The
 calculations are those of WATex.
+
+SBC is named in memory of Professor Sombo Boko Celestin.
 
 .. container:: wx-app-actions
 

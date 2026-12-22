@@ -1,4 +1,8 @@
-# SBC
+![SBC, Geophysical Imaging](design/logo.svg)
+
+# SBC, Geophysical Imaging
+
+SBC is named in memory of Professor Sombo Boko Celestin.
 
 SBC is a desktop application for resistivity surveys. It opens your field files, finds the layers or the section, and lets you change the result by hand. [WATex](https://github.com/earthai-tech/watex/tree/v2) does the calculations.
 
@@ -29,7 +33,7 @@ pip install -e . -e ./sbc
 sbc
 ```
 
-On Windows without Python, each run of the [SBC workflow](https://github.com/earthai-tech/watex/actions/workflows/sbc.yml) builds a folder named `SBC for Windows`. Download it (this needs a GitHub account), extract it, and open `SBC.exe`. The program is not signed, so Windows can show a warning the first time.
+On Windows without Python, each run of the [SBC workflow](https://github.com/earthai-tech/watex/actions/workflows/sbc.yml) builds an installer, `SBC for Windows`. Download it (this needs a GitHub account), extract it, and open it: license, folder, installation, and SBC opens. `SBC without installation` is the program alone, in a folder. The program is not signed, so Windows can show a warning the first time.
 
 ## Use it
 
@@ -67,4 +71,4 @@ pip install -e . -e "./sbc[dev]"
 pytest sbc/tests -c sbc/pyproject.toml
 ```
 
-`project.py`, `storage.py`, `calculations.py`, `reading.py` and `help.py` have no window, so they can be tested and used alone. To build the program for Windows: `pip install "./sbc[exe]"`, then `pyinstaller sbc/packaging/SBC.spec`.
+`project.py`, `storage.py`, `calculations.py`, `reading.py` and `help.py` have no window, so they can be tested and used alone. To build the program for Windows: `pip install "./sbc[exe]"`, then `pyinstaller sbc/packaging/SBC.spec`. The installer comes from `sbc/packaging/SBC.iss`, with [Inno Setup](https://jrsoftware.org/isinfo.php). The logo and the splash are in `design/`: after a change there, `node sbc/design/render.js` draws the pictures again.

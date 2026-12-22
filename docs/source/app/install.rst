@@ -3,9 +3,9 @@
 Download and start SBC
 ======================
 
-Can you try SBC on the computer that you have, today and without help? On Windows, yes: it is a
-folder with a program inside, and it needs no Python, no installation and no administrator. On
-Linux, or if you already use Python, install it like a package.
+Can you try SBC on the computer that you have, today and without help? On Windows, yes: one file
+installs it, without Python and without an administrator. On Linux, or if you already use Python,
+install it like a package.
 
 Choose your way
 ---------------
@@ -38,25 +38,44 @@ internet, and it sends nothing: your data stay on your computer.
 The Windows program
 -------------------
 
-GitHub builds the program after each change of SBC. It then opens it, calculates each example, and
-keeps the build only if all of them work.
+GitHub builds the program after each change of SBC. It then installs it, calculates each example,
+and removes it. The list below shows only the builds where all of this worked.
 
 1. **Sign in** to `GitHub <https://github.com/login>`__. GitHub asks for an account before a
    download of this kind. Without it, the name of the file is there but you can not press it.
 2. Open the `list of the builds
    <https://github.com/earthai-tech/watex/actions/workflows/sbc.yml?query=branch%3Av2+is%3Asuccess>`__
    and choose the first line, which is the newest.
-3. Go down to **Artifacts** and press **SBC for Windows**. The other file, *SBC pictures*, is only
-   for the developers.
-4. In your folder of downloads, click on ``SBC for Windows.zip`` with the right button, then choose
-   **Extract All**. Pick a place that you can find again, such as ``Documents\SBC``.
-5. Open the new folder, then ``SBC.exe``.
+3. Go down to **Artifacts** and press **SBC for Windows**. *SBC pictures* is only for the
+   developers.
+4. In your folder of downloads, open ``SBC for Windows.zip``, then the file inside. Its name has
+   the version, for example ``SBC-0.3.0-setup.exe``.
 
-.. important::
+The installation
+~~~~~~~~~~~~~~~~
 
-   Keep all the files of the folder together. ``SBC.exe`` needs those beside it, so it does not
-   start from inside the ``.zip`` file, or if you move it alone to the desktop. For an icon on the
-   desktop, click on ``SBC.exe`` with the right button and make a shortcut.
+.. figure:: /images/app/installer.png
+   :alt: Four pages of the installer: welcome, license, installation with the list of the files, and end.
+   :align: center
+   :width: 100%
+
+   The pages of the installer. The borders and the letters are a little different on each version
+   of Windows.
+
+1. After a picture and the welcome page, read the **license**. Choose *I accept the agreement*,
+   then **Next**. SBC is free to use, to share and to change.
+2. Choose the **folder**, or keep the one that is proposed. It is in your own account, so Windows
+   does not ask for an administrator.
+3. Choose if you want an **icon on the desktop**, and if a double click on a project (``.sbc``)
+   opens SBC.
+4. Press **Install**. The bar advances, and each file is written in the list under it.
+5. Press **Finish**. SBC opens.
+
+.. note::
+
+   Where you can not install a program, take **SBC without installation** in the same list of
+   files. Extract the whole folder and open ``SBC.exe`` in it. Keep its files together: the
+   program does not start from inside the ``.zip`` file, or if you move it alone.
 
 The warning of Windows
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -113,6 +132,16 @@ a copy of the repository:
 The first start
 ---------------
 
+.. figure:: /images/app/splash.png
+   :alt: The first picture of SBC, with a block of ground, a borehole and a bar at the bottom.
+   :align: center
+   :width: 80%
+
+   SBC while it starts. The bar at the bottom says what it is loading.
+
+The picture stays a few seconds, and longer the first time. If you do not want it, start SBC with
+``sbc --no-splash``. Then the window opens:
+
 .. figure:: /images/app/first_start.png
    :alt: The window of SBC at its first start, without data.
    :align: center
@@ -135,7 +164,8 @@ Open a file directly
 You do not need the menu to open your own data:
 
 - **Drop** the files, or a folder of SSIP recordings, on the window of SBC.
-- **Drop** them on ``SBC.exe`` or on its shortcut: SBC starts with them.
+- **Drop** them on the icon of SBC on the desktop: SBC starts with them.
+- **Double click** on a project (``.sbc``), if you chose it in the installer.
 - In a terminal, write their names after the command:
 
   .. code-block:: bash
@@ -165,7 +195,8 @@ SBC does not look for new versions by itself. The :ref:`changelog <changelog>` s
    * - You use
      - To update
    * - The Windows program
-     - Download the new folder, try it, then delete the old one. Your projects are not in it
+     - Close SBC, then open the new installer. It replaces the old version, and it does not touch
+       your projects
    * - The Python package
      - Repeat the ``pip install`` above with ``--force-reinstall --no-deps`` after ``install``.
        Without these words, ``pip`` can keep the old code when the version has the same number
@@ -188,7 +219,8 @@ What SBC writes on your computer
    * - The place of the panels, and the last folder
      - The settings of your Windows or Linux account
 
-To remove SBC, delete its folder, or the environment ``sbc-env``. Delete the folder of the log too
+To remove SBC, use ``Settings > Apps`` of Windows, or delete the environment ``sbc-env`` if you used
+Python. Delete the folder of the log too
 if you want nothing left. Look first that no safety copy in it is still useful.
 
 If SBC does not start
@@ -205,7 +237,7 @@ If SBC does not start
    * - There is no *Artifacts* on the page
      - GitHub keeps a build for 90 days. Choose a newer line of the list
    * - A message about a missing file or ``.dll``
-     - Extract the whole ``.zip`` file again, and open ``SBC.exe`` in the new folder
+     - Open the installer again. Without installation, extract the whole ``.zip`` file again
    * - The antivirus removes ``SBC.exe``
      - Ask the person who manages the computer, or use the Python package
    * - ``sbc`` is not a known command
