@@ -15,3 +15,5 @@ All these figures were drawn with WATex 2.0, from its example datasets or from s
 | `sip_simulated_spectrum.png` | `SIP`: spectrum of one block | Simulated |
 | `sp_sources_simulated.png` | `SelfPotential`: two sources, and one wrong reading | Simulated |
 | `sp_section_simulated.png` | `SPSection`: where the water leaves and arrives | Simulated |
+| `water_piper_simulated.png` | `WaterQuality`: Piper diagram of five boreholes | Simulated |
+| `water_limits_simulated.png` | `WaterQuality`: each value against its limit | Simulated |

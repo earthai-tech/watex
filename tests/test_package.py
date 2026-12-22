@@ -36,6 +36,7 @@ LAYERS = {
     "learning": 7,
     "petrophysics": 7,
     "uncertainty": 7,
+    "water": 7,
     "model_selection": 7,
     "pipeline": 8,
     "workflows": 9,
