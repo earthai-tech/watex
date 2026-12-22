@@ -81,6 +81,65 @@ html[data-theme="dark"] {
   font-weight: 600;
 }
 
+/* The titles are in the middle of the page, not of the free space. */
+@media (min-width: 960px) {
+  .bd-header .bd-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .bd-header .navbar-header-items {
+    display: contents;
+  }
+
+  .bd-header .navbar-header-items__start {
+    width: auto;
+    margin: 0;
+  }
+
+  .bd-header .navbar-header-items__center {
+    margin: 0 !important;
+  }
+
+  .bd-header .navbar-header-items__end {
+    justify-content: flex-end;
+  }
+}
+
+/* --- Gallery of examples --------------------------------------- */
+.wx-gallery .sd-card {
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+}
+
+.wx-gallery .sd-card:hover {
+  border-color: var(--wx-aqua);
+  box-shadow: var(--wx-shadow) !important;
+}
+
+.wx-gallery .sd-card-img-top {
+  height: 230px;
+  border-bottom: 1px solid var(--wx-line);
+  background: #fff;
+  object-fit: cover;
+  object-position: right top;
+}
+
+.wx-gallery .sd-col:first-child .sd-card-img-top {
+  height: 245px;
+}
+
+.wx-gallery .sd-col:last-child .sd-card-img-top {
+  object-position: left top;
+}
+
+.wx-gallery .sd-card-title {
+  color: var(--wx-deep);
+  font-size: 1.1rem;
+}
+
 /* --- Text ------------------------------------------------------ */
 .bd-main .bd-content .bd-article-container {
   max-width: 56rem;

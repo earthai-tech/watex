@@ -201,60 +201,408 @@ a.wx-question:hover span {
   color: var(--wx-orange);
 }
 
-/* --- Cards ----------------------------------------------------- */
-.wx-cards {
+/* --- From the field to the borehole ---------------------------- */
+.wx-story {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.3rem;
+  grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 2fr);
+  gap: clamp(1rem, 3vw, 2.2rem);
+  align-items: start;
 }
 
-a.wx-card {
-  display: flex;
+/* Without JavaScript, all the scenes follow each other. */
+.wx-steps {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.wx-step {
+  position: relative;
   overflow: hidden;
-  flex-direction: column;
-  border: 1px solid var(--wx-line);
-  border-radius: 14px;
-  background: var(--wx-surface);
+  padding: 0.8rem 1.1rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
   color: var(--wx-ink);
-  text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
+  text-align: left;
 }
 
-a.wx-card:hover {
-  border-color: var(--wx-aqua);
-  box-shadow: var(--wx-shadow);
-  color: var(--wx-ink);
+.wx-step b {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
-.wx-card img {
-  width: 100%;
-  height: 190px;
-  padding: 0.6rem;
-  border-bottom: 1px solid var(--wx-line);
-  background: #fff;
-  object-fit: contain;
+.wx-step span {
+  color: var(--wx-muted);
+  font-size: 0.94rem;
 }
 
-.wx-card div {
-  padding: 1rem 1.2rem 1.2rem;
-}
-
-.wx-card h3 {
-  margin: 0 0 0.35rem;
-  color: var(--wx-deep);
-  font-size: 1.12rem;
-}
-
-.wx-card:hover h3 {
+.wx-step:hover b {
   color: var(--wx-orange);
 }
 
-.wx-card p {
+.wx-step:focus-visible {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: -3px;
+}
+
+.wx-step[aria-selected="true"] {
+  background: var(--wx-surface);
+  box-shadow: var(--wx-shadow);
+}
+
+.wx-step[aria-selected="true"] b {
+  color: var(--wx-water);
+}
+
+/* Only the chosen step keeps its text, so the list stays short. */
+.wx-step[aria-selected="false"] span {
+  display: none;
+}
+
+.wx-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--wx-orange-fill);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.wx-stage {
+  position: relative;
+  min-width: 0;
+}
+
+.wx-scene {
+  overflow: hidden;
   margin: 0;
+  border: 1px solid var(--wx-line);
+  border-radius: 16px;
+  background: var(--wx-surface);
+  box-shadow: var(--wx-shadow);
+}
+
+.wx-scene + .wx-scene {
+  margin-top: 1rem;
+}
+
+.wx-story.is-ready .wx-scene {
+  margin: 0;
+}
+
+.wx-scene-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.8rem 0.8rem 0;
+}
+
+.wx-scene figcaption {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.7rem 6.5rem 0.9rem 1.2rem;
   color: var(--wx-muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+}
+
+.wx-pause {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.6rem;
+  width: 5rem;
+  padding: 0.25rem 0;
+  border: 1px solid var(--wx-line);
+  border-radius: 8px;
+  background: var(--wx-surface);
+  color: var(--wx-water);
+  font-size: 0.88rem;
+}
+
+.wx-pause:hover {
+  border-color: var(--wx-orange);
+  color: var(--wx-orange);
+}
+
+.wx-scene-svg text {
+  fill: var(--wx-muted);
+  font-size: 16px;
+}
+
+.wx-scene-svg .wx-big {
+  fill: var(--wx-ink);
+  font-size: 21px;
+  font-weight: 750;
+}
+
+/* Text over the colors of a section. */
+.wx-scene-svg .wx-on {
+  fill: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.wx-scene-svg path {
+  fill: none;
+}
+
+.wx-grid {
+  stroke: var(--wx-line);
+}
+
+.wx-axis {
+  stroke: var(--wx-muted);
+  stroke-width: 1.5;
+}
+
+.wx-line,
+.wx-bad {
+  stroke: var(--wx-aqua);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.wx-bad {
+  stroke: var(--wx-orange-fill);
+}
+
+.wx-scene-svg .wx-area {
+  fill: var(--wx-aqua);
+  opacity: 0.1;
+}
+
+.wx-dot {
+  fill: var(--wx-surface);
+  stroke: var(--wx-water);
+  stroke-width: 3;
+}
+
+.wx-band-found {
+  fill: var(--wx-orange-fill);
+  opacity: 0.18;
+}
+
+.wx-scene-svg .wx-mark,
+.wx-bad-end {
+  fill: var(--wx-orange-fill);
+}
+
+.wx-soil {
+  stroke: var(--wx-ink);
+  stroke-width: 2;
+}
+
+.wx-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+.wx-pipe {
+  stroke: var(--wx-ink);
+  stroke-width: 9;
+}
+
+.wx-pipe-in {
+  stroke: var(--wx-orange-fill);
+  stroke-width: 5;
+}
+
+.wx-scan {
+  stroke: var(--wx-orange-fill);
+  stroke-width: 4;
+  opacity: 0;
+}
+
+.wx-known {
+  fill: var(--wx-muted);
+  opacity: 0.35;
+}
+
+.wx-new {
+  fill: var(--wx-aqua);
+  stroke: var(--wx-surface);
+}
+
+.wx-best {
+  fill: var(--wx-orange-fill);
+  stroke: var(--wx-surface);
+  stroke-width: 2;
+}
+
+.wx-range {
+  fill: var(--wx-aqua);
+  opacity: 0.35;
+}
+
+.wx-dry {
+  fill: var(--wx-orange-fill);
+  opacity: 0.12;
+}
+
+.wx-limit {
+  stroke: var(--wx-orange-fill);
+  stroke-dasharray: 8 7;
+  stroke-width: 2;
+}
+
+/* Only the last iteration stays when nothing moves. */
+.wx-frame {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-ready .wx-trace {
+    animation: wx-draw 2.2s ease-in-out backwards;
+    stroke-dasharray: 1;
+  }
+
+  .is-ready .wx-pop {
+    animation: wx-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .is-ready .wx-late,
+  .is-ready .wx-area {
+    animation: wx-appear 0.6s ease-out backwards;
+  }
+
+  .is-ready .wx-area {
+    animation-delay: 1.8s;
+  }
+
+  .is-ready .wx-drop {
+    animation: wx-drop 0.7s cubic-bezier(0.4, 1.5, 0.6, 1) backwards;
+  }
+
+  .is-ready .wx-grow,
+  .is-ready .wx-band-found {
+    animation: wx-grow 0.7s ease-out backwards;
+    transform-box: fill-box;
+    transform-origin: left;
+  }
+
+  .is-ready .wx-band-found {
+    transform-origin: center;
+  }
+
+  .is-ready .wx-frame {
+    animation: wx-frame 1.2s linear backwards;
+  }
+
+  .is-ready .wx-frame-last {
+    animation: wx-appear 0.5s ease-out backwards;
+  }
+
+  .is-ready .wx-wipe {
+    animation: wx-wipe 2.4s ease-in-out 0.8s backwards;
+  }
+
+  .is-ready .wx-scan {
+    animation: wx-scan 2.4s ease-in-out 0.8s;
+  }
+
+  .is-ready .wx-drill {
+    animation: wx-drill 0.9s ease-in backwards;
+  }
+
+  .is-playing [aria-selected="true"] .wx-progress {
+    animation: wx-progress 9s linear;
+  }
+
+  /* Reading a step stops the clock, and so does the button. */
+  .wx-story:hover .wx-progress,
+  .wx-story:has(:focus-visible) .wx-progress,
+  .is-away .wx-progress {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes wx-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes wx-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+}
+
+@keyframes wx-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes wx-frame {
+  0% {
+    opacity: 0;
+  }
+
+  25%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wx-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes wx-scan {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+
+  95% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(760px);
+  }
+}
+
+@keyframes wx-drill {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 -10px 0 -10px);
+  }
+}
+
+@keyframes wx-progress {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* --- Code ------------------------------------------------------ */
@@ -318,15 +666,31 @@ a.wx-card:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .wx-cards,
+  .wx-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .wx-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 600px) {
-  .wx-cards {
-    grid-template-columns: minmax(0, 1fr);
+  .wx-step {
+    padding: 0.55rem 0.9rem;
+  }
+
+  .wx-scene-svg text {
+    font-size: 25px;
+  }
+
+  .wx-scene-svg .wx-big,
+  .wx-scene-svg .wx-on {
+    font-size: 30px;
+  }
+
+  .wx-scene-svg .wx-minor {
+    display: none;
   }
 
   a.wx-question {

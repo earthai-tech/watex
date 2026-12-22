@@ -20,6 +20,7 @@ results. Nothing is on PyPI yet. The interface can still change before the relea
   for drinking and for irrigation, and suggests treatments.
 - Intervals around every prediction, and tests in areas that the model did not see.
 - :class:`~watex.GroundwaterExploration`, from known boreholes to ranked sites.
+- Five complete :ref:`examples <examples>`, from the data to a decision.
 - Pipelines that start from field files, and plug-ins of other packages.
 - Rock physics: Archie, Waxman-Smits, Cole-Cole and others.
 
