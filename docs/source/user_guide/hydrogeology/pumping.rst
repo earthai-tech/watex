@@ -308,6 +308,7 @@ Detailed guides
 .. toctree::
    :maxdepth: 1
 
+   pumping_steps
    pumping_limits
 
 .. code-dropdown:: /../scripts/generate_user_guide_pumping.py

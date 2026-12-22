@@ -304,6 +304,7 @@ Detailed guides
    :maxdepth: 1
 
    learning_surveys
+   learning_tuning
 
 .. code-dropdown:: /../scripts/generate_user_guide_learning.py
    :language: python
