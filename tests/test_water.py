@@ -237,3 +237,74 @@ def test_the_file_is_not_changed(lab):
     before = lab.copy()
     wx.WaterQuality().fit(lab)
     pd.testing.assert_frame_equal(lab, before)
+
+
+def test_every_limit_has_a_treatment():
+    from watex.water._limits import ACCEPTABILITY, HEALTH
+    from watex.water._treatment import METHODS, OPTIONS
+
+    limits = {*HEALTH, *ACCEPTABILITY, "e_coli", "nitrate + nitrite"}
+    assert set(OPTIONS) == limits
+    for options in OPTIONS.values():
+        assert options and set(options) <= set(METHODS)
+
+
+def test_treatment_compares_the_need_with_the_performance(lab):
+    lab["fluoride"], lab["arsenic"] = 3.0, 0.025
+    plan = wx.WaterQuality().fit(lab).treatment()
+    fluoride = plan[plan["substance"].eq("fluoride")]
+    assert fluoride["needed"].tolist() == pytest.approx([50] * 4)
+    # Arsenic needs 60%: coagulation usually removes only 50%.
+    arsenic = plan[plan["substance"].eq("arsenic")].set_index(
+        "treatment"
+    )
+    assert arsenic["enough"]["coagulation and filtration"] == "no"
+    assert arsenic["enough"]["activated alumina"] == "yes"
+    assert arsenic["also_treats"]["activated alumina"] == "fluoride"
+    # A treatment that solves both comes first, "no" comes last.
+    assert arsenic.index[0] == "activated alumina"
+    assert arsenic["enough"].iloc[-1] == "no"
+
+
+def test_a_value_out_of_reach_is_never_enough(lab):
+    lab["nitrate"] = 80.0
+    water = wx.WaterQuality(limits={"nitrate": 10.0}).fit(lab)
+    plan = water.treatment().set_index("treatment")
+    assert plan["enough"]["anion exchange"] == "no"
+    assert plan["enough"]["mixing with a better water"] == "to test"
+
+
+def test_boiling_is_avoided_when_nitrate_is_high(lab):
+    lab["E. coli"] = 20
+    plan = wx.WaterQuality().fit(lab).treatment("home")
+    assert plan["enough"].tolist() == ["yes"] * 4
+    lab["nitrate"] = 90.0
+    plan = wx.WaterQuality().fit(lab).treatment("home")
+    germs = plan[plan["substance"].eq("e_coli")]
+    assert germs["treatment"].iloc[-1] == "boiling"
+    assert germs["enough"].iloc[-1] == "avoid"
+    assert "concentrates" in germs["caution"].iloc[-1]
+
+
+def test_scale_and_empty_plan(lab):
+    water = wx.WaterQuality().fit(lab)
+    assert water.treatment().empty
+    assert "enough" in water.treatment()
+    lab["nitrate"] = 90.0
+    water = wx.WaterQuality().fit(lab)
+    sizes = [
+        len(water.treatment(s)) for s in ("home", "village", "plant")
+    ]
+    assert sizes == [1, 3, 4]
+    with pytest.raises(ValidationError, match="scale"):
+        water.treatment("city")
+
+
+def test_ph_treatment_follows_the_side(lab):
+    lab = pd.concat([lab, lab], ignore_index=True)
+    lab["pH"] = [5.5, 9.4]
+    plan = wx.WaterQuality().fit(lab).treatment()
+    assert plan["treatment"].tolist() == [
+        "limestone filter",
+        "acid or carbon dioxide",
+    ]

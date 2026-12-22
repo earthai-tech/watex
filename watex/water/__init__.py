@@ -1,4 +1,4 @@
-"""Water analyses: quality for drinking and for irrigation."""
+"""Water analyses: quality for drinking and farming, treatment."""
 
 from ._quality import WaterQuality
 

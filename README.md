@@ -138,6 +138,9 @@ print(water.summary())  # balance, water type, hardness, status
 water.exceedances_  # each limit passed, the worst first
 water.irrigation_  # salinity, sodium, chloride, boron
 
+water.treatment()  # what can bring each sample under its limits
+water.treatment("home")  # only what a family can use
+
 water.plot()  # Piper diagram
 water.plot("limits")  # each value against its limit
 ```

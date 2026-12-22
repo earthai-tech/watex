@@ -21,6 +21,7 @@ from ._limits import (
     PH_RANGE,
     irrigation_table,
 )
+from ._treatment import SCALES, suggest
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -207,6 +208,7 @@ class WaterQuality(BaseSurveyModel):
         ).set_axis(self.site_)
         self.ratios_ = self._ratios(frame, health, log)
         passed = self._exceedances()
+        self._passed = passed
         self.status_ = self._status(passed)
         self.exceedances_ = passed.reset_index(drop=True)
         if "e_coli" not in frame:
@@ -358,6 +360,50 @@ class WaterQuality(BaseSurveyModel):
         health = passed.index[passed["kind"].eq("health")]
         status[health] = "above a health limit"
         return status
+
+    def treatment(self, scale: str = "plant") -> pd.DataFrame:
+        """Suggest treatments for each limit that a sample passes.
+
+        Parameters
+        ----------
+        scale : {"home", "village", "plant"}, default="plant"
+            Largest installation to propose. ``"home"`` keeps what a
+            family or a small borehole can use.
+
+        Returns
+        -------
+        DataFrame
+            One row for each treatment, the most useful first:
+            ``needed``, the part to remove (%); ``removes``, what the
+            treatment usually removes (%), or NaN if the sources give
+            no figure; ``enough``, ``"yes"``, ``"no"``,
+            ``"to test"`` or ``"avoid"``; ``also_treats``, the other
+            limits of the sample that it helps with; and a
+            ``caution``.
+
+        Notes
+        -----
+        It is a first choice, not a design. Test the treatment on your
+        own water, and ask a specialist before you build it. Whatever
+        the treatment, disinfect the water that people drink.
+
+        The usual performances come from the WHO guidelines (2026).
+
+        Examples
+        --------
+        >>> import pandas as pd
+        >>> import watex as wx
+        >>> lab = pd.DataFrame({"site": ["F3"], "F": [3.0]})
+        >>> plan = wx.WaterQuality().fit(lab).treatment("home")
+        >>> plan[["treatment", "needed", "removes", "enough"]]
+                   treatment  needed  removes   enough
+        0   bone char filter    50.0      NaN  to test
+        1  activated alumina    50.0     80.0      yes
+        2    reverse osmosis    50.0     80.0      yes
+        """
+        self._check_fitted()
+        check_option(scale, SCALES, "scale")
+        return suggest(self._passed, scale)
 
     def to_frame(self) -> pd.DataFrame:
         """Return the results, one row for each sample."""
