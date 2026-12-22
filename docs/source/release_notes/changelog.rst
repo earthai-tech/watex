@@ -136,7 +136,9 @@ Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 - |Docs| A new section, :ref:`App <app>`, for the application SBC: a first inversion, and one
-  page for each of its 21 components, and a :ref:`complete study <app-study>` with its files.
+  page for each of its 21 components, a :ref:`complete study <app-study>` with its files, and a page for the users of
+  :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>`.
+- |Enhancement| SBC opens a sounding saved as ``.dat``, and a table with AB/2 beside the full MN.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
   :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.

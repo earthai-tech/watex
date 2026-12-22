@@ -294,10 +294,30 @@ def test_import_dialog(app, tmp_path):
     dialog._choices["ab2"].setCurrentText("AB")
     dialog._choices["resistivity"].setCurrentText("x")
     assert dialog.columns() == {"AB": "ab2", "x": "resistivity"}
-    dialog.full.setChecked(True)
+    dialog.spacing.setCurrentText("AB and MN")
     assert dialog.columns() == {"AB": "ab", "x": "resistivity"}
     dialog.kind.setCurrentIndex(dialog.kind.findData("profile"))
     assert set(dialog._choices) >= {"station", "resistivity"}
+
+
+def test_table_of_ipi2win(window, tmp_path, monkeypatch):
+    path = tmp_path / "village.txt"
+    path.write_text(
+        "AB/2\tMN\tSP\tV\tI\tK\tRo_a\n"
+        "1.5\t1\t0\t56\t1\t6.3\t350\n"
+        "10\t1\t0\t0.4\t1\t313\t140\n"
+        "20\t10\t0\t1.6\t1\t118\t190\n"
+    )
+    # The right choices are made before the dialog opens.
+    answers = iter([True])
+    monkeypatch.setattr(
+        ImportDialog, "exec", lambda self: next(answers, False)
+    )
+    window.open_path(path)
+    assert not window.errors
+    assert window.item.kind == "sounding"
+    assert window.item.data["mn2"].tolist() == [0.5, 0.5, 5]
+    assert window.item.data["resistivity"].tolist() == [350, 140, 190]
 
 
 def words(view):

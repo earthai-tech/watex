@@ -326,3 +326,16 @@ def test_files_of_the_study_of_the_documentation():
     assert line.method == "IP" and line.has_hills
     (sounding,) = reading.open_file(folder / "village_sounding.csv")
     assert sounding.kind == "sounding"
+
+
+def test_sounding_in_a_dat_file(tmp_path):
+    # IPI2Win and IX1D use the same ending as Res2dinv.
+    path = tmp_path / "s1.dat"
+    path.write_text(
+        "AB/2,MN/2,Rho\n1.5,0.5,350\n10,0.5,140\n20,5,190\n"
+    )
+    (sounding,) = reading.open_file(path)
+    assert sounding.kind == "sounding" and len(sounding.data) == 3
+    path.write_text("Line 1\n5\n3\n20\n")
+    with pytest.raises(WatexError, match="Res2dinv|announces"):
+        reading.open_file(path)
