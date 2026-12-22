@@ -146,6 +146,7 @@ Documentation and tools
 - |Docs| :ref:`app-report`: from the results of SBC to a report, with an example in Word.
 - |Enhancement| The Excel files of SBC have a sheet with the settings and the versions, and the table
   of a line tells which blocks are in the figure.
+- |Docs| The top of the home page is light in the light theme.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
   :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.

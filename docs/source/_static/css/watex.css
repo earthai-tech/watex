@@ -13,6 +13,16 @@ html[data-theme="light"] {
   --wx-wash: #eff8fc;
   --wx-line: #cfe3ec;
   --wx-shadow: 0 10px 30px rgb(10 61 86 / 10%);
+
+  /* The top of the home page. */
+  --wx-hero-back: #f1f9fc;
+  --wx-hero-glow: #bfe5f3;
+  --wx-hero-ink: #0a3148;
+  --wx-hero-muted: #41606f;
+  --wx-hero-aqua: #0a7ca8;
+  --wx-hero-orange: #a94e05;
+  --wx-hero-line: rgb(11 111 148 / 26%);
+  --wx-hero-glass: rgb(255 255 255 / 74%);
 }
 
 html[data-theme="dark"] {
@@ -27,11 +37,19 @@ html[data-theme="dark"] {
   --wx-wash: #132833;
   --wx-line: #28485a;
   --wx-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+  --wx-hero-back: var(--wx-night);
+  --wx-hero-glow: var(--wx-night-glow);
+  --wx-hero-ink: var(--wx-night-ink);
+  --wx-hero-muted: var(--wx-night-muted);
+  --wx-hero-aqua: var(--wx-night-aqua);
+  --wx-hero-orange: var(--wx-night-orange);
+  --wx-hero-line: var(--wx-night-line);
+  --wx-hero-glass: var(--wx-night-glass);
 }
 
 html[data-theme="light"],
 html[data-theme="dark"] {
-  /* The top of the home page is dark in both themes. */
+  /* Dark in both themes, for the card and the words on orange. */
   --wx-night: #04202f;
   --wx-night-glow: #0d5b7c;
   --wx-night-ink: #f2fbff;
