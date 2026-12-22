@@ -31,6 +31,15 @@ html[data-theme="dark"] {
 
 html[data-theme="light"],
 html[data-theme="dark"] {
+  /* The top of the home page is dark in both themes. */
+  --wx-night: #04202f;
+  --wx-night-glow: #0d5b7c;
+  --wx-night-ink: #f2fbff;
+  --wx-night-muted: #b9d7e4;
+  --wx-night-aqua: #6fd6f2;
+  --wx-night-orange: #ffc27a;
+  --wx-night-line: rgb(160 215 236 / 32%);
+  --wx-night-glass: rgb(4 32 47 / 62%);
   --pst-color-primary: var(--wx-water);
   --pst-color-secondary: var(--wx-orange);
   --pst-color-accent: var(--wx-orange);
@@ -308,4 +317,82 @@ dl.py > dt.sig {
 
 .toctree-wrapper.wx-outline li.toctree-l2 > a:hover {
   color: var(--wx-orange);
+}
+
+/* --- Card of the right sidebar --------------------------------- */
+.wx-support {
+  margin-top: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+  background: var(--wx-surface);
+  font-size: 0.88rem;
+}
+
+.wx-support-title {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: linear-gradient(
+    100deg,
+    var(--wx-night),
+    var(--wx-night-glow)
+  );
+  color: var(--wx-night-ink);
+  font-weight: 700;
+}
+
+.wx-support-row {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr);
+  gap: 0 0.6rem;
+  align-items: center;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--wx-line);
+  color: var(--wx-ink);
+  text-decoration: none;
+}
+
+a.wx-support-row:hover {
+  background: var(--wx-wash);
+  color: var(--wx-orange);
+}
+
+.wx-support-row i {
+  color: var(--wx-water);
+}
+
+.wx-support-row b,
+.wx-support-row span {
+  grid-column: 2;
+}
+
+.wx-support-row i + b {
+  grid-row: 1;
+}
+
+.wx-support-row span {
+  color: var(--wx-muted);
+  font-size: 0.8rem;
+}
+
+.wx-support button {
+  margin: 0.6rem 0.9rem 0;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 7px;
+  background: none;
+  color: var(--wx-water);
+  font-size: 0.82rem;
+}
+
+.wx-support button:hover {
+  border-color: var(--wx-orange);
+  color: var(--wx-orange);
+}
+
+.wx-support-note {
+  margin: 0;
+  padding: 0.6rem 0.9rem 0.8rem;
+  color: var(--wx-muted);
+  font-size: 0.82rem;
 }

@@ -74,6 +74,7 @@ html_context = {
     "github_repo": "watex",
     "github_version": "v2",
     "doc_path": "docs/source",
+    "wx_bibtex": watex.cite(format="bibtex"),
 }
 html_theme_options = {
     "logo": {
@@ -99,7 +100,11 @@ html_theme_options = {
         },
     ],
     "use_edit_page_button": True,
-    "secondary_sidebar_items": ["page-toc", "edit-this-page"],
+    "secondary_sidebar_items": [
+        "page-toc",
+        "edit-this-page",
+        "support-card",
+    ],
     "show_toc_level": 2,
     "pygments_light_style": "a11y-high-contrast-light",
     "pygments_dark_style": "a11y-high-contrast-dark",
@@ -107,3 +112,24 @@ html_theme_options = {
     "footer_end": ["theme-version"],
     "search_bar_text": "Search the WATex docs...",
 }
+
+
+def remove_right_sidebar(
+    app, pagename, templatename, context, doctree
+):
+    """Give the pages of the API the whole width.
+
+    Patterns in ``secondary_sidebar_items`` cannot do it: "all" and
+    "api" both match these pages, and the theme then warns.
+    """
+    if pagename.startswith(("api/", "_modules/")) or doctree is None:
+        meta = dict(context.get("meta") or {})
+        meta["html_theme.sidebar_secondary.remove"] = ""
+        context["meta"] = meta
+
+
+def setup(app):
+    # Before the theme reads the same setting, at 500.
+    app.connect(
+        "html-page-context", remove_right_sidebar, priority=400
+    )

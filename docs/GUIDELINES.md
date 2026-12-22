@@ -259,11 +259,13 @@ A new method is in the documentation in the same pull request as its code:
 ## 28. Examples and home page
 
 - A chapter of the user guide teaches one method. A page of `examples/` is a complete study that joins several methods, ends with a decision, and has a card with its figure in `examples/index.rst`.
-- The drawings of the home page come from `docs/scripts/generate_home_figures.py`. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.
+- The picture at the top of the home page is `docs/design/watex-2.0-docs-hero.svg`. After a change of it, run `docs/scripts/generate_hero.py`, which cuts it into light layers that can move. It is dark behind in both themes, and its text stays short.
+- The home page shows and links. It does not explain: explanations go to the user guide.
+- The five steps of the home page come from `docs/scripts/generate_home_figures.py`. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.
 
 ## 29. Theme
 
-The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. Check a new page in both themes and on a phone.
+The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. The right sidebar has the contents of the page and the card `docs/source/_templates/support-card.html`; the pages of the API have no right sidebar and use the whole width (`widen_api` in `conf.py`). Check a new page in both themes and on a phone.
 
 ## 30. Last check of a page
 

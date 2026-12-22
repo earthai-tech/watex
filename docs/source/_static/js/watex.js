@@ -14,6 +14,43 @@ document.querySelectorAll("details.wx-code").forEach((panel) => {
   panel.append(button);
 });
 
+/* Buttons that copy a command or a reference. */
+document.querySelectorAll("button[data-copy]").forEach((button) => {
+  if (!navigator.clipboard) return;
+  const label = button.textContent;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Not copied";
+    }
+    setTimeout(() => (button.textContent = label), 1800);
+  });
+});
+
+/* The picture of the home page stops on demand, and out of sight. */
+const hero = document.querySelector(".wx-hero");
+if (hero && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const still = hero.querySelector(".wx-still");
+  let stopped = false;
+  let visible = true;
+  const update = () => {
+    hero.classList.toggle("is-still", stopped || !visible);
+    still.textContent = stopped ? "Play" : "Pause";
+  };
+  still.hidden = false;
+  still.addEventListener("click", () => {
+    stopped = !stopped;
+    update();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(hero);
+}
+
 /* The steps of the home page. An animation of CSS starts again each
  * time its scene is shown, and the progress bar is the clock. */
 const story = document.querySelector(".wx-story");

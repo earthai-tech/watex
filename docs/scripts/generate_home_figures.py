@@ -1,8 +1,6 @@
-"""Draw the pictures of the home page.
+"""Draw the five steps of the home page.
 
-The curve at the top is the measured profile of Gbalo, line 3. The
-station with the drill is the one that ``ResistivityProfiling``
-finds. The ground under the curve is only a drawing.
+``generate_hero.py`` prepares the picture at the top of the page.
 """
 
 import warnings
@@ -17,82 +15,12 @@ from watex.exceptions import ConvergenceWarning
 from watex.plotting._style import SECTION
 
 OUTPUT = Path(__file__).parents[1] / "source" / "_static" / "home"
-WIDTH, HEIGHT = 640, 470
-SURFACE, WEATHERED, FRESH = 205, 268, 372
 
 
 def path_of(x, y):
     """Return the SVG path of a line."""
     points = [f"{a:.1f} {b:.1f}" for a, b in zip(x, y, strict=True)]
     return "M" + " L".join(points)
-
-
-def layer(x, top, shift, waves):
-    """Return a layer that goes from ``top`` to the bottom."""
-    y = top + waves * np.sin(x / 90 + shift)
-    return f"{path_of(x, y)} L{WIDTH} {HEIGHT} L0 {HEIGHT} Z"
-
-
-def make_ground():
-    erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
-    profile = erp.data_
-    station = profile["station"].to_numpy()
-    rho = profile["resistivity"].to_numpy()
-
-    def to_x(value):
-        part = (value - station[0]) / (station[-1] - station[0])
-        return 40 + part * (WIDTH - 80)
-
-    x = to_x(station)
-    y = 160 - (rho - rho.min()) / (rho.max() - rho.min()) * 100
-    drill = to_x(erp.station_)
-    left, right = to_x(erp.zone_["station"].iloc[[0, -1]].to_numpy())
-    lowest = y.max()
-    across = np.arange(0, WIDTH + 1, 8)
-    electrodes = "".join(
-        f'<path d="M{a:.0f} {SURFACE - 9} v16"/>' for a in x
-    )
-    text = 'font-family="system-ui, sans-serif" font-size="13"'
-    return f"""\
-<svg class="wx-ground" viewBox="0 0 {WIDTH} {HEIGHT}" role="img"
- aria-label="A measured resistivity profile. Its lowest value, at \
-{erp.station_:.0f} metres, is where to drill.">
-<rect width="{WIDTH}" height="{HEIGHT}" fill="#f6fbfe"/>
-<rect x="{left:.0f}" y="34" width="{right - left:.0f}"
- height="{SURFACE - 34}" fill="#f7931e" opacity=".16"/>
-<path d="{layer(across, SURFACE, 0, 0)}" fill="#e2b77c"/>
-<path d="{layer(across, WEATHERED, 1, 7)}" fill="#b98a5c"/>
-<path d="{layer(across, FRESH, 2, 9)}" fill="#6d6a70"/>
-<path d="M{drill - 34:.0f} 262 L{drill + 26:.0f} 262 \
-L{drill + 12:.0f} 360 L{drill + 34:.0f} {HEIGHT} \
-L{drill - 14:.0f} {HEIGHT} L{drill - 24:.0f} 350 Z" fill="#1b9fd4"/>
-<g fill="none" stroke="#d8f2fd" stroke-width="2.5"
- stroke-linecap="round" stroke-dasharray="8 20">
-<path class="wx-flow" d="M{drill - 24:.0f} 455 V275"/>
-<path class="wx-flow" d="M{drill + 22:.0f} 460 V280"/>
-</g>
-<path d="M{drill:.0f} {SURFACE - 46} V420" stroke="#0a3d56"
- stroke-width="7"/>
-<path d="M{drill:.0f} {SURFACE - 46} V420" stroke="#ffffff"
- stroke-width="2"/>
-<path d="M0 {SURFACE} H{WIDTH}" stroke="#5f7d3a" stroke-width="5"/>
-<g stroke="#0a3d56" stroke-width="3">{electrodes}</g>
-<path class="wx-curve" pathLength="1" d="{path_of(x, y)}" fill="none"
- stroke="#0b6f94" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="{drill:.0f}" cy="{lowest:.0f}" r="7" fill="#f7931e"
- stroke="#ffffff" stroke-width="2.5"/>
-<g {text} fill="#10303f">
-<text x="40" y="24">Resistivity measured at Gbalo, line 3</text>
-<text x="{right + 12:.0f}" y="{lowest + 5:.0f}" font-weight="700">\
-{erp.resistivity_:.0f} ohm.m at {erp.station_:.0f} m: drill here</text>
-<text x="40" y="243">Weathered layer</text>
-<text x="40" y="330" fill="#ffffff">Fissured rock</text>
-<text x="40" y="440" fill="#ffffff">Fresh rock</text>
-<text x="{drill + 48:.0f}" y="440" fill="#ffffff">Fracture zone \
-with water</text>
-</g>
-</svg>
-"""
 
 
 # --- The five steps from the field to the borehole -------------------
@@ -480,8 +408,6 @@ def draw_pumping():
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    file = OUTPUT / "ground.svg"
-    file.write_text(make_ground(), encoding="utf-8")
     draw_profile()
     draw_sections()
     draw_map()

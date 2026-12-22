@@ -7,68 +7,151 @@ WATex documentation
 
    <div class="wx-home">
    <section class="wx-hero">
-     <div class="wx-wrap wx-hero-grid">
-       <div>
+     <div class="wx-art" aria-hidden="true">
+       <img class="wx-layer wx-map" src="_static/hero/hero-map.svg" alt="">
+
+.. raw:: html
+   :file: _static/hero/hero-sites.svg
+
+.. raw:: html
+
+       <div class="wx-lift">
+         <img class="wx-layer" src="_static/hero/hero-surface.webp" alt="">
+
+.. raw:: html
+   :file: _static/hero/hero-lines.svg
+
+.. raw:: html
+
+       </div>
+
+.. raw:: html
+   :file: _static/hero/hero-loose.svg
+
+.. raw:: html
+
+     </div>
+     <div class="wx-wrap wx-hero-body">
+       <div class="wx-hero-copy">
+         <ul class="wx-badges">
+           <li>v2.0 in development</li>
+           <li>Python 3.11+</li>
+           <li>Open source, BSD-3</li>
+         </ul>
          <p class="wx-hero-title">Find <em>groundwater</em>
            before you drill</p>
-         <p class="wx-hero-text">WATex reads your electrical surveys and
-           pumping tests, shows what is under the ground, and ranks the
-           places to drill. It says how sure it is of each answer.</p>
+         <p class="wx-hero-text">WATex turns electrical surveys and pumping
+           tests into a place to drill, a depth and a safe yield.</p>
          <p class="wx-actions">
-           <a class="wx-btn" href="getting_started/quickstart.html">Run a
-             first study</a>
+           <a class="wx-btn" href="getting_started/quickstart.html">Get
+             started</a>
            <a class="wx-btn wx-btn--plain"
-              href="getting_started/index.html">Install</a>
+              href="examples/index.html">See examples</a>
            <a class="wx-btn wx-btn--plain"
               href="user_guide/index.html">User guide</a>
          </p>
+         <p class="wx-install"><code>pip install
+           "git+https://github.com/earthai-tech/watex@v2"</code>
+           <button type="button" data-copy='pip install "git+https://github.com/earthai-tech/watex@v2"'
+                   aria-label="Copy the install command" hidden>Copy</button></p>
        </div>
-       <div>
-
-.. raw:: html
-   :file: _static/home/ground.svg
-
-.. raw:: html
-
-         <p class="wx-ground-note">The curve is measured. The ground under
-           it is a drawing of what the low resistivity may mean.</p>
-       </div>
+       <nav class="wx-path" aria-label="From the survey to the pump">
+         <a class="wx-to-line" href="user_guide/profiling.html"><i
+            class="fa-solid fa-wave-square" aria-hidden="true"></i>Measure</a>
+         <a class="wx-to-image" href="user_guide/ert.html"><i
+            class="fa-solid fa-layer-group" aria-hidden="true"></i>Image</a>
+         <a class="wx-to-sites" href="user_guide/exploration.html"><i
+            class="fa-solid fa-location-dot" aria-hidden="true"></i>Predict</a>
+         <a class="wx-to-depth" href="user_guide/sounding.html"><i
+            class="fa-solid fa-ruler-vertical" aria-hidden="true"></i>Drill</a>
+         <a class="wx-to-map" href="user_guide/pumping.html"><i
+            class="fa-solid fa-faucet-drip" aria-hidden="true"></i>Pump</a>
+       </nav>
+       <ul class="wx-points">
+         <li><b>From the first profile to the pump</b>
+           <span>Surveys, predictions and pumping tests in one
+             package.</span></li>
+         <li><b>One pattern to learn</b>
+           <span>Create, fit, read. Every method works like
+             scikit-learn.</span></li>
+         <li><b>Answers that show their doubt</b>
+           <span>Depths have intervals. Predictions are tested in areas the
+             model never saw.</span></li>
+       </ul>
      </div>
+     <button class="wx-still" type="button" hidden>Pause</button>
    </section>
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <h2>What do you want to know?</h2>
-       <p class="wx-lead">Start from your question. Each one leads to a
-         method, with an example that runs as it is.</p>
-       <div class="wx-questions">
-         <a class="wx-question" href="user_guide/profiling.html">
-           <b>Where should I drill on this line?</b>
-           <span>Resistivity profile (ERP)</span></a>
-         <a class="wx-question" href="user_guide/sounding.html">
-           <b>How deep is the rock?</b>
-           <span>Vertical sounding (VES)</span></a>
-         <a class="wx-question" href="user_guide/ert.html">
-           <b>What does the ground look like in section?</b>
-           <span>Tomography (ERT)</span></a>
-         <a class="wx-question" href="user_guide/ip.html">
-           <b>Is it clay or water?</b>
-           <span>Induced polarization (IP, SIP)</span></a>
-         <a class="wx-question" href="user_guide/self_potential.html">
-           <b>Where does the water move?</b>
-           <span>Self-potential (SP)</span></a>
-         <a class="wx-question" href="user_guide/survey_design.html">
-           <b>Will my survey see the target?</b>
-           <span>Simulation</span></a>
-         <a class="wx-question" href="user_guide/pumping.html">
-           <b>How much can this borehole give for years?</b>
-           <span>Pumping tests</span></a>
-         <a class="wx-question" href="user_guide/water_quality.html">
-           <b>Can people drink this water?</b>
-           <span>Water quality</span></a>
-         <a class="wx-question" href="user_guide/exploration.html">
-           <b>Which village should we drill first?</b>
-           <span>Prediction and ranking</span></a>
+       <h2>One toolkit for the whole borehole</h2>
+       <div class="wx-tools">
+         <article class="wx-tool">
+           <svg viewBox="0 0 260 110" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 40Q65 28 130 40T260 38V110H0Z"/>
+             <path class="wx-t-fill" d="M0 72Q60 58 118 74L140 110H0ZM150
+               110L134 74Q200 60 260 72V110Z"/>
+             <path class="wx-t-line" d="M40 34V22M85 32V20M130 38V26M175
+               44V32M220 43V31M40 22Q130 2 220 31"/>
+             <path class="wx-t-mark" d="M118 74L134 74 150 110H140Z"/>
+           </svg>
+           <h3>See the ground</h3>
+           <p><a href="user_guide/profiling.html">Profiles</a>
+             <a href="user_guide/sounding.html">Soundings</a>
+             <a href="user_guide/ert.html">ERT</a>
+             <a href="user_guide/ip.html">IP</a>
+             <a href="user_guide/sip.html">SIP</a>
+             <a href="user_guide/self_potential.html">Self-potential</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg viewBox="0 0 260 110" aria-hidden="true">
+             <path class="wx-t-soft" d="M20 92L78 18 246 30 190 100Z"/>
+             <path class="wx-t-line" d="M66 78Q88 38 130 42T196 70Q160 92
+               118 88T66 78ZM96 74Q108 54 132 56T166 70Q140 80 96 74Z"/>
+             <circle class="wx-t-dot" cx="62" cy="54" r="5"/>
+             <circle class="wx-t-dot" cx="206" cy="46" r="5"/>
+             <circle class="wx-t-dot" cx="180" cy="86" r="5"/>
+             <path class="wx-t-mark" d="M132 68C122 52 117 46 117 38A15 15 0
+               0 1 147 38C147 46 142 52 132 68Z"/>
+           </svg>
+           <h3>Choose the site</h3>
+           <p><a href="user_guide/survey_design.html">Survey design</a>
+             <a href="user_guide/exploration.html">Ranked sites</a>
+             <a href="user_guide/learning.html">Flow prediction</a>
+             <a href="user_guide/uncertainty.html">Uncertainty</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg viewBox="0 0 260 110" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 24H260V110H0Z"/>
+             <path class="wx-t-fill" d="M0 48C70 50 112 60 124 92H136C148 60
+               190 50 260 48V110H0Z"/>
+             <path class="wx-t-line" d="M0 48C70 50 112 60 124 92M136 92C148
+               60 190 50 260 48"/>
+             <path class="wx-t-mark" d="M124 8H136V104H124Z"/>
+           </svg>
+           <h3>Manage the water</h3>
+           <p><a href="user_guide/pumping.html">Pumping tests</a>
+             <a href="user_guide/permeability.html">Permeability</a>
+             <a href="user_guide/petrophysics.html">Rock physics</a>
+             <a href="user_guide/water_quality.html">Water quality</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg viewBox="0 0 260 110" aria-hidden="true">
+             <path class="wx-t-line" d="M62 55H100M160 55H198M130 32V14"/>
+             <rect class="wx-t-soft" x="14" y="32" width="50" height="46"
+                   rx="9"/>
+             <rect class="wx-t-fill" x="100" y="32" width="60" height="46"
+                   rx="9"/>
+             <rect class="wx-t-soft" x="196" y="32" width="50" height="46"
+                   rx="9"/>
+             <rect class="wx-t-mark" x="117" y="4" width="26" height="22"
+                   rx="6"/>
+           </svg>
+           <h3>Make it yours</h3>
+           <p><a href="user_guide/pipeline.html">Pipelines</a>
+             <a href="user_guide/plugins.html">Plug-ins</a>
+             <a href="api/index.html">API</a></p>
+         </article>
        </div>
      </div>
    </section>
