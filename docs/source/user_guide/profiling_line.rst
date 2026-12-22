@@ -1,14 +1,14 @@
 .. _guide-profiling-line:
 
-ERP: fracture or pocket of clay?
-================================
+ERP: Fracture or pocket of clay
+===============================
 
 The lowest resistivity of a profile is the best station only if it comes from the rock. A pocket of clay near the
 surface can give a lower value, and a dry borehole. This page puts both on one line, and shows
 which measurement tells them apart. It ends with the distance between the stations.
 
-Two lows on one line
---------------------
+Two anomalies on one line
+-------------------------
 
 The ground is simulated, so the right answer is known. Under 3 m of soil, the rock has 1000 ohm.m. A
 pocket of clay lies from 60 to 75 m, only 4 m deep. A fractured zone goes down from 155 to 170 m. Both have
@@ -65,8 +65,8 @@ station is then neither of them.
    From AB 15 to 45 m, the two lows weaken by almost the same factor. So a second profile with a longer AB
    does not tell a pocket of clay from a narrow fracture.
 
-The measurement that decides
-----------------------------
+Section to decide
+-----------------
 
 An :ref:`ERT section <guide-ert>` of the same line separates the depths. Read it under each low:
 
@@ -85,8 +85,8 @@ Rock is found under the clay, and the fractured zone goes on. This is a simple g
 is the same: *does the low continue in depth?* Without an ERT, make a :ref:`sounding <guide-sounding>` on each
 low.
 
-The distance between the stations
----------------------------------
+Distance between the stations
+-----------------------------
 
 To walk faster, some teams measure every 20 m in place of every 10 m. The second line of Gbalo was measured every 10 m. Take
 one station out of two, first the even ones and then the odd ones:

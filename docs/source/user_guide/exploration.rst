@@ -5,7 +5,7 @@ Ranking of drilling sites
 
 A campaign often ends with this question: 20 villages were surveyed, there is
 money for five boreholes, where do we go first?
-:class:`~watex.GroundwaterExploration` joins the last two chapters in one object.
+:class:`~watex.GroundwaterExploration` joins the prediction and its uncertainty in one object.
 It learns from known boreholes, tests itself in areas that it did not see, and
 puts the new sites in order.
 
@@ -71,8 +71,8 @@ These are the numbers of boreholes above 1 m3/h among the first 15 sites and
 among the last 15. The column ``caution`` names the features that are outside
 those of the known boreholes. Such a site is a guess, whatever its rank.
 
-From files
-----------
+Study from field files
+----------------------
 
 In a real study, the surveys and the boreholes are in files. They are joined by
 the name of the site:
@@ -99,8 +99,135 @@ more are better.
    cannot predict one. Keep the records of your dry boreholes: they teach as much
    as the others.
 
-Go further
-----------
+Quality of the model
+--------------------
+
+``validation_`` has the three lines of :ref:`the chapter on learning <guide-learning>`, and ``plot`` without sites draws each known
+borehole against the prediction that was made without it:
+
+.. code-block:: pycon
+
+   >>> study.validation_.round(2)
+                 score  spread
+   simple guess  -0.07    0.08
+   random sites   0.83    0.03
+   new areas      0.83    0.06
+   >>> ax = study.plot()
+
+.. figure:: /images/user_guide/exploration_quality.png
+   :alt: Known flows against predicted flows.
+   :align: center
+   :width: 70%
+
+   Each point is a known borehole, predicted while its area was hidden. On the line, the prediction is
+   right.
+
+If ``new areas`` is near the simple guess, stop here. No ranking is better than an honest answer: "the surveys do not tell yet". The
+usual reasons are too few boreholes, several geologies in one table, or features measured in different ways.
+
+Reliability of the chance
+-------------------------
+
+A chance of 80 percent must be right four times out of five. The 50 hidden boreholes can check it. Put them in three groups of chance,
+and count the good ones:
+
+.. code-block:: pycon
+
+   >>> import pandas as pd
+   >>> group = pd.cut(sites["chance"], [-0.01, 0.33, 0.66, 1])
+   >>> check = pd.DataFrame({"announced": sites["chance"], "found": wet, "sites": 1})
+   >>> check.groupby(group, observed=True).agg(
+   ...     {"announced": "mean", "found": "mean", "sites": "sum"}
+   ... ).round(2)
+                  announced  found  sites
+   chance
+   (-0.01, 0.33]       0.21   0.27     11
+   (0.33, 0.66]        0.46   0.33     12
+   (0.66, 1.0]         0.90   0.89     27
+
+The high chances are right. The others are within what a dozen sites can show: with 11 or 12 boreholes, one more or one less changes the
+result by 8 points.
+
+Map of the ranking
+------------------
+
+The table keeps the coordinates, so the first sites can be seen among the others:
+
+.. code-block:: pycon
+
+   >>> ax = sites.plot.scatter("easting", "northing", c="chance", cmap="viridis")
+
+.. figure:: /images/user_guide/exploration_map.png
+   :alt: The 50 sites on a map, colored by their chance.
+   :align: center
+   :width: 75%
+
+   Small points: the known boreholes. Large ones: the 50 sites, colored by their chance to pass 1 m3/h. The
+   numbers are the ranks of the first ten.
+
+Two good sites beside each other often test the same fracture. If the first borehole fails, the second probably fails too. Choose the
+first five boreholes in different places, even if you go a little lower in the ranking.
+
+Sites outside the known range
+-----------------------------
+
+A profile gave an anomaly of 700 m, wider than all the known ones:
+
+.. code-block:: pycon
+
+   >>> strange = hidden.drop(columns="flow").head(1).assign(power=700)
+   >>> study.predict(strange)[["chance", "flow", "caution"]].round(2)
+         chance  flow caution
+   site
+   b13      1.0  13.3   power
+
+The chance is excellent, and it means nothing. ``caution`` says why. Go back to the profile first: such a width can be an error in the
+positions, or a large zone of clay.
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 24 52
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``estimator``
+     - ``"random_forest"``
+     - ``"ridge"`` with few boreholes
+   * - ``minimum_flow``
+     - 1
+     - What the village needs, in the unit of your table
+   * - ``coverage``
+     - 0.9
+     - 0.8 for shorter intervals that fail more often
+   * - ``features``
+     - chosen
+     - To leave out a doubtful column
+   * - ``block_size``
+     - a tenth of the region
+     - The distance between the known boreholes and the new sites
+   * - ``random_state``
+     - none
+     - A number, to get the same ranking each time
+   * - ``plot(n_sites=)``
+     - 20
+     - To draw more or fewer sites
+
+Complete script for your data
+-----------------------------
+
+This script learns from the known boreholes, refuses to rank when the model is no better than a guess, and writes the ranking and its
+figures: ``python study_exploration.py boreholes.csv sites.csv --minimum 1``. Without files, it uses Bagoue.
+
+.. code-dropdown:: /../scripts/study_exploration.py
+   :language: python
+   :title: View the script: study_exploration.py
+
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

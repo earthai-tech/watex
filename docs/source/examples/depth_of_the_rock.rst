@@ -1,7 +1,7 @@
 .. _example-rock-depth:
 
-How deep must the drill go?
-===========================
+Depth of the rock and metres to drill
+=====================================
 
 The price of a borehole is mostly a price for each metre. Four soundings
 were measured at Boundiali, in the north of Ivory Coast. Before the contract is signed,

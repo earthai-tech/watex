@@ -1,13 +1,13 @@
 .. _guide-uncertainty-limits:
 
-Uncertainty: when an interval cannot be trusted
-===============================================
+Uncertainty: Limits of an interval
+==================================
 
 An interval keeps its promise for sites that look like the known ones. This page shows how to choose its size,
 then breaks the promise on purpose, to see what the failure looks like.
 
-Choose the coverage
--------------------
+Choice of the coverage
+----------------------
 
 A higher :term:`coverage` costs a wider interval. Compare four of them on all the boreholes of Bagoue:
 
@@ -36,8 +36,8 @@ The real coverage follows the one that was asked. The low flows are below it, mo
 small. For a village pump, ask for
 0.95 rather than 0.9: the interval grows by a few tenths of m³/h only.
 
-Sites that do not look alike
-----------------------------
+Sites of different kinds
+------------------------
 
 Now learn from the narrow anomalies only, and predict the wide ones. This is what happens when a model of one campaign is
 used in a place with larger structures:
@@ -57,8 +57,8 @@ used in a place with larger structures:
 The interval is wrong more often than promised, and nothing in the numbers warns you: they look like the others.
 The mistakes also have a direction: most of these flows are higher than the interval.
 
-Change of rock
---------------
+Change of geology
+-----------------
 
 A new geology is the usual fear. Hide one rock after the other, learn from the rest, and count:
 
@@ -78,8 +78,8 @@ A new geology is the usual fear. Hide one rock after the other, learn from the r
 In Bagoue the promise nearly holds from one rock to another. It could have failed, and only this
 test can say so. Do it on your own data before you use a model on a rock that it does not know.
 
-A check before each prediction
-------------------------------
+Control before a prediction
+---------------------------
 
 Compare the new sites with the known ones. A value outside the known range is a guess:
 

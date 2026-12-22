@@ -1,4 +1,4 @@
-"""Draw the figure of the example "Which of three lines?"."""
+"""Draw the figure of the example "Best station of three lines"."""
 
 from pathlib import Path
 

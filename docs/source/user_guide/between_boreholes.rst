@@ -8,8 +8,8 @@ electrical section shows all the ground, but not its :term:`hydraulic conductivi
 :class:`~watex.HydraulicSection` joins them: the section gives the shapes, and the pumping
 tests give the values.
 
-What you need
--------------
+Data to collect
+---------------
 
 - An :ref:`ERT <guide-ert>` or :ref:`IP <guide-ip>` section that passes by the boreholes.
 - Two boreholes or more on the line, better three. Pump at one depth, and measure the
@@ -42,8 +42,8 @@ them. The sand between 3 and 9 m is cut by clay after 30 m:
    >>> len(tests)
    75
 
-Join them
----------
+Join the section and the tests
+------------------------------
 
 .. code-block:: pycon
 
@@ -64,8 +64,8 @@ The sand and its end are at their place. In the middle of the sand, the values a
 twice the true one. ``section_`` has the value of each block, and ``law`` is what the
 electrical section alone gives.
 
-The law of your site
---------------------
+Law of the site
+---------------
 
 The method supposes that the hydraulic conductivity is a power of the electrical property.
 It does not take the exponent from a book, because no published law holds everywhere. The
@@ -83,8 +83,8 @@ Read ``fit_log_`` after each fit. It says when:
 The best protection is an electrical section that goes well below the deepest tested
 interval.
 
-Salt water
-----------
+Effect of salt water
+--------------------
 
 Salt water lowers the resistivity and changes nothing in the flow. With an
 :class:`~watex.IP` section, the :term:`normalized chargeability` is the guide instead,
@@ -118,6 +118,122 @@ With salt water, an ERT guide is no better than none, and an IP guide still help
    conductivity changes by more than 100 times between two zones, the error can reach a
    factor of 7. The tested intervals must be short: a borehole that is open over its whole
    depth gives one mean value, which :class:`~watex.PumpingTest` interprets.
+
+File of the tests
+-----------------
+
+One row is one pump place and one observed place. The first rows of the example:
+
+.. code-block:: pycon
+
+   >>> tests.head(3).round(3)
+      pump_x  pump_depth     x  depth  flow  drawdown
+   0    17.5         2.5  30.0    2.5   1.0     0.100
+   1    17.5         2.5  30.0    5.0   1.0     0.095
+   2    17.5         2.5  30.0    7.5   1.0     0.098
+
+The drawdowns are small, 10 cm for 1 m³/h, so the levels need a pressure sensor and not a tape. Fifteen intervals in three boreholes give
+75 pairs, because only pairs in two different boreholes are used.
+
+Equation of the method
+----------------------
+
+:eq:`eq-hydraulic-law` joins the two properties: a law for the whole line, and a change in each block that moves only as far as the
+drawdowns ask. ``law`` is the result without this change, and ``conductivity`` the result with it:
+
+.. code-block:: pycon
+
+   >>> section = water.section_
+   >>> zones = {"sand": (18, 29, 3.5, 8.5), "clay": (31, 42, 3.5, 8.5), "base": (18, 42, 9.5, 13)}
+   >>> for name, (left, right, top, bottom) in zones.items():
+   ...     zone = section[section["x"].between(left, right) & section["depth"].between(top, bottom)]
+   ...     middle = zone[["law", "conductivity"]].median()
+   ...     print(f"{name}: law {middle['law']:.0e}, section {middle['conductivity']:.0e} m/s")
+   sand: law 4e-04, section 6e-04 m/s
+   clay: law 3e-05, section 3e-05 m/s
+   base: law 1e-05, section 8e-06 m/s
+   >>> print(water.exponent_, water.fit_log_[-1])
+   4.0 The exponent of the law is at its limit of 4: the electrical section shows less contrast than the ground, or not the same layers. The values are uncertain, and the section can even be upside down. Compare with the drill cuttings.
+
+The true values are 3e-4, 5e-5 and 1e-5 m/s. The order is right, and the numbers are within a factor of about two. The exponent
+is at its limit here, and the note asks for the drill cuttings. Do as it says: the cuttings of one borehole are enough to know
+which layer is the permeable one.
+
+Quality of the result
+---------------------
+
+``data_`` has the measured drawdown and that of the section, side by side:
+
+.. code-block:: pycon
+
+   >>> away = water.data_["predicted"] / water.data_["drawdown"] - 1
+   >>> print(f"usual {100 * away.std():.0f} %, largest {100 * away.abs().max():.0f} %")
+   usual 5 %, largest 13 %
+
+.. figure:: /images/user_guide/hydraulic_check.png
+   :alt: Measured against calculated drawdowns, and two profiles of the section.
+   :align: center
+   :width: 95%
+
+   Left: each drawdown against that of the section. Middle and right: the section under 24 m, in the sand, and
+   under 36 m, in the clay, with the simulated ground.
+
+The error that was added is 5 percent, and the section explains the rest. If a pair is far from the line
+on the left, check its packers first. The profiles show the limit of the method: the layers are at their depth, but their borders are smooth and the
+best layer is too strong.
+
+Number of boreholes
+-------------------
+
+Take the middle one away and fit again:
+
+.. code-block:: pycon
+
+   >>> ends = tests[tests["pump_x"].isin([17.5, 42.5]) & tests["x"].isin([17.5, 42.5])]
+   >>> two = wx.HydraulicSection().fit(ends, guide=ert)
+   >>> len(ends), two.exponent_
+   (25, 3.25)
+   >>> print(two.fit_log_[-1])
+   The tests do not tell whether k rises or falls with the resistivity: both explain them nearly as well. Compare with the drill cuttings before using the section.
+
+The misfit is as good, but now WATex cannot tell if the sand is the permeable layer or the clay. A small misfit does not
+show that a section is right. The third borehole, or the cuttings of the first two, decide it.
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 18 54
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``error``
+     - 0.05
+     - 0.1 or more with a tape, or when the level was not steady
+   * - ``flow_unit``
+     - ``"m3/h"``
+     - Any of the flow units
+   * - ``max_iter``
+     - 15
+     - WATex says that the section still changed
+   * - ``fit(guide=)``
+     - needed
+     - An ``IP`` section where the water is salty
+   * - ``fit(water_table=)``
+     - 0
+     - Always, when you know the depth of the water
+
+Complete script for your data
+-----------------------------
+
+This script reads the electrical line and the tests, and writes the section and its checks:
+``python study_hydraulic_section.py line.dat tests.csv --water-table 2``. Without files, it uses the ground of this page.
+
+.. code-dropdown:: /../scripts/study_hydraulic_section.py
+   :language: python
+   :title: View the script: study_hydraulic_section.py
 
 .. code-dropdown:: /../scripts/generate_user_guide_between_boreholes.py
    :language: python

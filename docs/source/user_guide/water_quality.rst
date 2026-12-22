@@ -33,8 +33,8 @@ Values are in mg/L, unless a column names another unit, as the arsenic does here
 ``"<1"`` means below what the laboratory can detect, and WATex takes half of it.
 French names such as ``Chlorures`` are recognized too.
 
-Is the analysis correct?
-------------------------
+Control of the analysis
+-----------------------
 
 Water has no electrical charge, so its positive and negative ions must balance. In
 milliequivalents per litre, the :term:`ionic balance` error is
@@ -63,8 +63,8 @@ The first three are within 5 percent, which is good. F4 is not: it has more calc
 its anions can carry. Above 10 percent, ask for a new analysis before you
 use the numbers.
 
-Does it pass a limit?
----------------------
+Limits for drinking water
+-------------------------
 
 ``exceedances_`` gives each limit that a sample passes, those for health first:
 
@@ -113,8 +113,8 @@ is above a limit for health too:
    in your file, and no chemical analysis sees germs. Have *E. coli* counted before
    people drink the water. A column ``e_coli`` is compared as well.
 
-Which treatment can help?
--------------------------
+Choice of a treatment
+---------------------
 
 ``treatment()`` compares the part to remove with what each treatment usually removes.
 ``"home"`` keeps only what a family can use, ``"village"`` adds what a small supply can
@@ -144,7 +144,7 @@ Some treatments harm. Boiling kills germs but concentrates nitrate, so it is mar
    This is a first choice, not a design. Test the treatment on your own water, and ask a
    specialist before you build it.
 
-Can it water a field?
+Limits for irrigation
 ---------------------
 
 Plants and soils have other limits. ``irrigation_`` gives the restriction for each
@@ -165,8 +165,154 @@ The second result is the :term:`sodium adsorption ratio`. F3 has much sodium for
 calcium and magnesium, and is a problem for sensitive plants. The effect on the soil
 needs the conductivity, which these analyses do not have, so that column stays empty.
 
-Go further
-----------
+Results of a sample
+-------------------
+
+``to_frame`` has one row for each sample, and ``ratios_`` one row for each value and limit, also for those that pass. A table with the
+samples in columns is easier to give to a town hall:
+
+.. code-block:: pycon
+
+   >>> water.to_frame()[["site", "tds", "hardness", "sar"]].round(1)
+     site    tds  hardness  sar
+   0   F1  205.7     169.3  0.5
+   1   F2  405.1     223.9  1.3
+   2   F3  305.2      38.9  7.7
+   3   F4  288.5     269.6  0.8
+   >>> table = water.ratios_.pivot_table(index="substance", columns="site", values="ratio")
+   >>> table.round(2)
+   site         F1    F2    F3    F4
+   substance
+   arsenic    0.05  0.05  0.40  0.05
+   chloride   0.05  0.34  0.06  0.10
+   fluoride   0.27  0.20  1.73  0.80
+   hardness   0.85  1.12  0.19  1.35
+   nitrate    0.08  1.84  0.04  0.20
+   sodium     0.07  0.22  0.55  0.15
+   sulfate    0.03  0.10  0.05  0.08
+   tds        0.21  0.41  0.31  0.29
+
+A value of 0.8 is under the limit and near it. The fluoride of F4 is such a case: no status speaks of it, and a dry year can bring
+it above. Look at everything over 0.5, and analyze it again next season.
+
+The ions in milliequivalents show why the balance of F4 is wrong:
+
+.. code-block:: pycon
+
+   >>> ions = ["calcium", "magnesium", "bicarbonate", "chloride", "sulfate"]
+   >>> water.milliequivalents_[ions].round(1)
+       calcium  magnesium  bicarbonate  chloride  sulfate
+   F1      2.4        1.0          3.5       0.3      0.2
+   F2      3.0        1.5          2.5       2.4      0.5
+   F3      0.4        0.3          4.9       0.4      0.2
+   F4      3.7        1.6          3.4       0.7      0.4
+
+The calcium of F4, 3.7 meq/L, is higher than its bicarbonate, 3.4, and there is little chloride or sulfate to carry the rest. Either the
+calcium is too high or the bicarbonate too low.
+
+Change with time
+----------------
+
+Give one row for each date. The names of the samples can hold the date:
+
+.. code-block:: pycon
+
+   >>> dates = pd.DataFrame(
+   ...     {
+   ...         "site": ["2023", "2024", "2025", "2026"],
+   ...         "Ca": [52, 55, 58, 60],
+   ...         "Mg": [13, 14, 16, 18],
+   ...         "Na": [20, 28, 36, 45],
+   ...         "K": [3, 4, 5, 6],
+   ...         "HCO3": [205, 190, 170, 150],
+   ...         "Cl": [18, 38, 60, 85],
+   ...         "SO4": [10, 15, 20, 25],
+   ...         "NO3": [15, 38, 64, 92],
+   ...     }
+   ... )
+   >>> years = wx.WaterQuality().fit(dates)
+   >>> years.status_.tolist()
+   ['no limit passed', 'no limit passed', 'above a health limit', 'above a health limit']
+   >>> years.water_type_.tolist()
+   ['Ca-HCO3', 'Ca-HCO3', 'mixed-mixed', 'mixed-Cl']
+
+.. figure:: /images/user_guide/water_with_time.png
+   :alt: The values of four years divided by their limits, and the Piper diagram.
+   :align: center
+   :width: 95%
+
+   The same borehole over four years, with invented values. Left: nitrate, chloride and hardness, each divided by its
+   limit. Right: the point moves on the Piper diagram.
+
+The nitrate passed its limit in 2025, but it was already rising in 2024, together with the chloride. When you follow a borehole, the
+direction matters before the limit does. Here somebody should look for a latrine or a field uphill.
+
+Treatments at home and in a plant
+---------------------------------
+
+``scale`` changes the list of treatments:
+
+.. code-block:: pycon
+
+   >>> for scale in ("home", "village", "plant"):
+   ...     plan = water.treatment(scale)
+   ...     nitrate = plan[plan["substance"] == "nitrate"]
+   ...     print(scale, nitrate["treatment"].tolist())
+   home ['reverse osmosis']
+   village ['mixing with a better water', 'anion exchange', 'reverse osmosis']
+   plant ['mixing with a better water', 'anion exchange', 'reverse osmosis', 'biological treatment']
+
+Nitrate is dissolved and does not settle, so the list is short. For F2, a new borehole away from the source can be cheaper than the
+treatment. Read ``caution`` before you propose one:
+
+.. code-block:: pycon
+
+   >>> for text in nitrate["caution"].head(2):
+   ...     print("-", text)
+   - It needs a second source, analysed too.
+   - Remove iron, manganese and turbidity first. Sulfate takes the place of others.
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 20 54
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``unit``
+     - ``"mg/L"``
+     - ``"meq/L"`` or ``"mmol/L"``. A unit in the name of a column has priority
+   * - ``limits``
+     - WHO, 2026
+     - The limits of your country, in mg/L
+   * - ``fit(columns=)``
+     - found alone
+     - A substance was not recognized: ``{"my name": "nitrate"}``
+   * - ``fit(sheet=)``
+     - the first
+     - The analyses are on another sheet of the Excel file
+   * - ``plot(kind)``
+     - ``"piper"``
+     - ``"limits"`` for the values divided by their limits
+   * - ``treatment(scale)``
+     - ``"plant"``
+     - ``"home"`` or ``"village"``
+
+Complete script for your data
+-----------------------------
+
+This script reads the file, writes the notes, the tables and the two figures, and one text for each sample:
+``python study_water.py laboratory.xlsx --scale village``. Without a file, it uses the four samples of this page.
+
+.. code-dropdown:: /../scripts/study_water.py
+   :language: python
+   :title: View the script: study_water.py
+
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

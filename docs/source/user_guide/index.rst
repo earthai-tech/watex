@@ -3,18 +3,36 @@
 User guide
 ==========
 
-One chapter for each method. Choose yours by its name or by its picture. The examples
-use the data that come with WATex, or a ground that is simulated on the page, so you
-can run them as they are. They all follow the same pattern: create an object, call
-``fit``, read the results that end with an underscore.
+The guide has six parts, from the field to the choice of a site. Open a chapter with its
+arrow to see what it holds, or choose a method :ref:`by its picture <guide-pictures>`.
 
-The reasoning behind each method is in the :ref:`scientific background <theory>`, and
-complete studies are in the :ref:`examples <examples>`.
+The examples use the data that come with WATex, or a ground that is simulated on the page,
+so you can run them as they are. They all follow the same pattern: create an object, call
+``fit``, read the results that end with an underscore. The reasoning behind each method is
+in the :ref:`scientific background <theory>`, and complete studies are in the
+:ref:`examples <examples>`.
 
-Look at the ground
-------------------
+.. toctree::
+   :numbered: 3
+   :maxdepth: 4
+   :class: wx-outline wx-outline-root
 
-.. grid:: 1 2 2 3
+   resistivity_methods
+   polarization_methods
+   modelling
+   hydrogeology
+   prediction
+   automation
+
+.. _guide-pictures:
+
+.. rubric:: Methods in pictures
+   :class: wx-rubric
+
+.. rubric:: Electrical resistivity methods
+   :class: wx-subrubric
+
+.. grid:: 1 2 3 4
    :gutter: 3
    :class-container: wx-gallery wx-methods
 
@@ -41,6 +59,21 @@ Look at the ground
       :link-type: doc
 
       A section of the ground, with topography and with the measured, calculated and model views.
+
+   .. grid-item-card:: Time-lapse ERT
+      :img-top: /images/user_guide/ert_changes.png
+      :img-alt: Time-lapse ERT
+      :link: monitoring
+      :link-type: doc
+
+      The same line on several dates, and what changed under it.
+
+.. rubric:: Polarization and self-potential methods
+   :class: wx-subrubric
+
+.. grid:: 1 2 3 4
+   :gutter: 3
+   :class-container: wx-gallery wx-methods
 
    .. grid-item-card:: IP: induced polarization
       :img-top: /images/user_guide/ip_clay_salt_water.png
@@ -74,13 +107,12 @@ Look at the ground
 
       Natural voltages show where the water leaves and arrives.
 
-   .. grid-item-card:: Time-lapse ERT
-      :img-top: /images/user_guide/ert_changes.png
-      :img-alt: Time-lapse ERT
-      :link: monitoring
-      :link-type: doc
+.. rubric:: Survey planning and rock physics
+   :class: wx-subrubric
 
-      The same line on several dates, and what changed under it.
+.. grid:: 1 2 3 4
+   :gutter: 3
+   :class-container: wx-gallery wx-methods
 
    .. grid-item-card:: Survey planning and simulation
       :img-top: /images/user_guide/survey_design_two_arrays.png
@@ -98,10 +130,18 @@ Look at the ground
 
       From resistivity to porosity, water and clay.
 
-Study the water
----------------
+   .. grid-item-card:: Fast copy of a slow simulator
+      :img-top: /images/user_guide/surrogate.png
+      :img-alt: Fast copy of a slow simulator
+      :link: surrogate
+      :link-type: doc
 
-.. grid:: 1 2 2 3
+      Learn a slow program, then search with it.
+
+.. rubric:: Hydrogeology and water quality
+   :class: wx-subrubric
+
+.. grid:: 1 2 3 4
    :gutter: 3
    :class-container: wx-gallery wx-methods
 
@@ -121,6 +161,14 @@ Study the water
 
       Where the water flows between two boreholes.
 
+   .. grid-item-card:: Permeability between boreholes (MXS)
+      :img-top: /images/user_guide/permeability_groups.png
+      :img-alt: Permeability
+      :link: permeability
+      :link-type: doc
+
+      Join logs and pumping tests with the mixture learning strategy.
+
    .. grid-item-card:: Water quality
       :img-top: /images/user_guide/water_piper_and_limits.png
       :img-alt: Water quality
@@ -129,10 +177,10 @@ Study the water
 
       Drinking and irrigation limits, and the choice of a treatment.
 
-Learn and decide
-----------------
+.. rubric:: Machine learning and choice of sites
+   :class: wx-subrubric
 
-.. grid:: 1 2 2 3
+.. grid:: 1 2 3 4
    :gutter: 3
    :class-container: wx-gallery wx-methods
 
@@ -145,18 +193,12 @@ Learn and decide
       Predict the class of flow, and test the model in new areas.
 
    .. grid-item-card:: Uncertainty of a prediction
+      :img-top: /images/user_guide/uncertainty_intervals.png
+      :img-alt: Uncertainty
       :link: uncertainty
       :link-type: doc
 
       Give an interval with each prediction, and check that it keeps its promise.
-
-   .. grid-item-card:: Fast copy of a slow simulator
-      :img-top: /images/user_guide/surrogate.png
-      :img-alt: Fast copy of a slow simulator
-      :link: surrogate
-      :link-type: doc
-
-      Learn a slow program, then search with it.
 
    .. grid-item-card:: Ranking of drilling sites
       :img-top: /images/user_guide/exploration_bagoue_ranking.png
@@ -166,56 +208,25 @@ Learn and decide
 
       Rank the sites by their chance of enough water.
 
-   .. grid-item-card:: Permeability between boreholes (MXS)
-      :link: permeability
-      :link-type: doc
+.. rubric:: Pipelines and plug-ins
+   :class: wx-subrubric
 
-      Join logs and pumping tests with the mixture learning strategy.
-
-Automate
---------
-
-.. grid:: 1 2 2 3
+.. grid:: 1 2 3 4
    :gutter: 3
    :class-container: wx-gallery wx-methods
 
    .. grid-item-card:: Survey pipelines
+      :img-top: /images/user_guide/pipeline_steps.png
+      :img-alt: Pipeline
       :link: pipeline
       :link-type: doc
 
       Clean, measure and join the surveys of many sites, always in the same way.
 
-   .. grid-item-card:: Plug-ins: add your own method
+   .. grid-item-card:: Plug-ins
+      :img-top: /images/user_guide/plugin_roughness.png
+      :img-alt: Plugins
       :link: plugins
       :link-type: doc
 
       Give your own method a name, and use it everywhere in WATex.
-
-All the pages
--------------
-
-.. toctree::
-   :numbered: 2
-   :maxdepth: 2
-   :class: wx-outline
-
-   profiling
-   sounding
-   ert
-   ip
-   sip
-   ssip
-   self_potential
-   monitoring
-   survey_design
-   petrophysics
-   pumping
-   between_boreholes
-   water_quality
-   learning
-   uncertainty
-   surrogate
-   exploration
-   permeability
-   pipeline
-   plugins

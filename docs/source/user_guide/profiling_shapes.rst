@@ -1,14 +1,14 @@
 .. _guide-profiling-shapes:
 
-ERP: read the shape and the type
-================================
+ERP: Shape and type of the anomaly
+==================================
 
 Two profiles can have the same lowest resistivity and tell two different stories: one crosses a
 fracture, the other enters a wide plane of clay. The letters in ``shape`` and ``type`` keep this
 difference. This page shows a simulated curve for each letter, and when a letter should be doubted.
 
-Seven shapes
-------------
+The seven shapes
+----------------
 
 .. figure:: /images/user_guide/profiling_shapes.png
    :alt: Seven simulated profiles, named V, U, H, W, C, K and M.
@@ -54,8 +54,8 @@ The last column gives a first idea, not a proof. Other grounds can give the same
    The shapes and types come from the drawings of Kouadio et al. (2022). The numbers that turn a drawing
    into a rule, such as "four times the distance between two electrodes", were chosen for WATex.
 
-Does noise change the letter?
------------------------------
+Effect of the noise
+-------------------
 
 Draw a ``V`` and a ``K``, add 5 percent of noise two hundred times, and count the answers:
 
@@ -88,8 +88,8 @@ Draw a ``V`` and a ``K``, add 5 percent of noise two hundred times, and count th
 
 The simple shape is safe. The ``K`` is less sure, because it depends on a small bump between two minima.
 
-A shape needs both sides
-------------------------
+Anomaly at the end of a line
+----------------------------
 
 The first line of Gbalo has its lowest value at the first station:
 
@@ -105,8 +105,8 @@ The first line of Gbalo has its lowest value at the first station:
 The ``C`` here does not say that there is a contact. It says that one side was not measured. An ``sfi`` of 0
 has the same reason. Do not give these values to a model: extend the line first.
 
-What the type adds
-------------------
+Meaning of the type
+-------------------
 
 The type looks at the size of the zone and at the two sides of the line:
 

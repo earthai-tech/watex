@@ -7,6 +7,8 @@ These rules say how the documentation of WATex 2.0 is written, illustrated and k
 A page reads as one story. It starts from a question of the field ("How deep is the rock?"), shows the method, gives a result, and says what the result means.
 
 - Explain **why** a method is used, **what** it computes, **how** it works, and **how to read the result**.
+- Write titles as short names of what they hold, such as "Choice of the settings". A title is never a question: the question goes in the first sentence. A page under a chapter begins with the short name of its method, such as "ERT: Settings of the inversion".
+- Put a new chapter in one of the parts of the user guide (`resistivity_methods`, `polarization_methods`, `modelling`, `hydrogeology`, `prediction`, `automation`), with a row in its table "You want to", and add its picture to `user_guide/index.rst`.
 - Link each idea to the next one. Do not create a section for each small idea.
 - Do not create sections such as "Mathematical formulation", "Analysis", "Interpretation", "Output" or "Discussion" by habit. Put this content in the text, where the reader needs it.
 - Use short sentences and common words. Many readers do not have English as a first language.

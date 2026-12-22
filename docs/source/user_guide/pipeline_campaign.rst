@@ -1,14 +1,14 @@
 .. _guide-pipeline-campaign:
 
-Pipelines: from a folder of files to one table
-==============================================
+Pipelines: Table of a whole campaign
+====================================
 
 A campaign ends with a folder: one profile and one sounding for each village, named by hand, and
 always one file with a mistake. This page reads the whole folder, finds the bad file, and makes the table that a
 model needs.
 
-Name the files in one way
--------------------------
+Names of the files
+------------------
 
 Take a simple rule and keep it from the first day: the site, then the method. Here a small folder is
 made with the lines of Gbalo, and a fourth site has a wrong value on purpose:
@@ -44,8 +44,8 @@ The names then give the sites and the methods:
 
 V4 has no sounding. This is not an error: a site can lack a survey.
 
-Find the bad file
------------------
+Detection of a bad file
+-----------------------
 
 By default, WATex stops at the first file that it cannot use, and names it:
 
@@ -84,8 +84,8 @@ The site stays in the table with empty cells, so nobody forgets it.
    negative resistivity often means a cable that was connected the wrong way, and then the values
    beside it are doubtful too.
 
-Correct all the lines in the same way
--------------------------------------
+Same correction for all the lines
+---------------------------------
 
 If every profile needs the same correction, write it once and give it to the column:
 
@@ -107,8 +107,8 @@ If every profile needs the same correction, write it once and give it to the col
 
 Compare the two tables, as here, before you keep the correction. A difference shows the sites that it changed.
 
-Keep the table
---------------
+Saving the table
+----------------
 
 Measure the surveys once and save the result, with the flow of the boreholes when they are drilled:
 

@@ -1,13 +1,13 @@
 .. _guide-sounding-layers:
 
-VES: choose the layers
-======================
+VES: Number of layers
+=====================
 
 Several models can explain the same curve. This page shows how to choose the number
 of layers, and what to do when two very different grounds give the same measurements.
 
-How many layers?
-----------------
+Choice of the number of layers
+------------------------------
 
 Start with two layers, add one at a time, and stop when the misfit no longer falls. For
 sounding SE1 of Boundiali:
@@ -37,8 +37,8 @@ two thicknesses are no longer known. Three is the answer here.
 when a misfit is good, and it sets the width of the intervals. Set it to 0.03 for a
 careful sounding on a quiet place, and to 0.1 beside a village with cables.
 
-Two grounds, one curve
-----------------------
+Equivalent grounds
+------------------
 
 A thin conductive layer hides a trap. These two grounds differ by a factor of two in
 the middle layer:
@@ -100,8 +100,8 @@ conductance is known, 0.217 S for a true value of 0.2.
 For a layer more resistive than its neighbors, the product :math:`h \rho` is known instead
 of the ratio.
 
-What a borehole adds
---------------------
+Contribution of a borehole
+--------------------------
 
 One depth from a borehole ends the doubt. If the driller crossed 2 m of clay, the
 resistivity follows from :eq:`eq-conductance`:

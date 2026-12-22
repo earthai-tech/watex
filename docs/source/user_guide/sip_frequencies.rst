@@ -1,14 +1,14 @@
 .. _guide-sip-frequencies:
 
-SIP: choose the frequencies
-===========================
+SIP: Choice of the frequencies
+==============================
 
 A low frequency takes time. One period at 0.05 Hz lasts 20 seconds, and an instrument needs
 several of them for each measurement. This page shows what each frequency brings, so that the
 team pays only for what it needs.
 
-Where is the peak?
-------------------
+Position of the phase peak
+--------------------------
 
 The phase is strongest near one frequency, which depends on the :term:`relaxation time`
 :math:`\tau`:
@@ -80,8 +80,8 @@ Measure about one decade on each side of the peak that you expect. If you do not
 measure a few points of the line with many frequencies first, and then the line with the
 ones that count.
 
-What a narrow band still gives
-------------------------------
+Results of a narrow band
+------------------------
 
 The relaxation time is lost, but the polarized zones are not. All three choices find them. For
 clay, a few frequencies are enough, and :ref:`IP <guide-ip>` with one is cheaper still.

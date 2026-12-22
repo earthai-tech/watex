@@ -8,8 +8,8 @@ can take minutes, and a question such as "how deep is the rock, and how sure is 
 thousands of calculations. :class:`~watex.Surrogate` runs your simulator a few hundred
 times, learns it, and answers in its place.
 
-Give it your simulator
-----------------------
+Connection of a simulator
+-------------------------
 
 The simulator is a function of a few parameters. Here it is an ERT line over a fracture
 zone, 10 m wide, under a layer of soil. We ask for the depth of the rock, the place of the
@@ -55,8 +55,8 @@ first:
 
 ``predict`` then gives the results for any values inside the limits.
 
-Find what explains a measurement
---------------------------------
+Parameters that explain a measurement
+-------------------------------------
 
 ``match`` searches with the copy. It then runs the simulator again around the answer, learns
 these results too, and stops when the error of the copy is much smaller than that of the
@@ -85,8 +85,8 @@ Each row has the interval that holds the true value 9 times out of 10. It is rig
 the ground is like your simulator: here, one zone in a uniform rock. A ``misfit`` far above 1
 says that it is not.
 
-How far to trust it
--------------------
+Reliability of the copy
+-----------------------
 
 - On 36 simulated soundings of three layers, the intervals were the same as those of a
   search with the exact calculation. Both held 97 percent of the true values.
@@ -94,8 +94,8 @@ How far to trust it
   intervals.
 - With 8 parameters the copy needs many more simulations. Fix those that you know.
 
-Why not deep learning
----------------------
+Comparison with deep learning
+-----------------------------
 
 Neural networks need thousands of examples. A slow simulator gives a few hundred, and
 Gaussian processes learn more from them. We compared the two on simulations that they did not

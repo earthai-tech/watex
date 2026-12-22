@@ -52,8 +52,8 @@ The resistivity falls to 500 ohm.m at 360 m, while half of the stations are abov
 These five numbers are the features that later predict a flow, in
 :ref:`guide-learning`. :eq:`eq-sfi` gives the formula of ``sfi``.
 
-A place where you cannot drill
-------------------------------
+Places where drilling is not possible
+-------------------------------------
 
 The best station of the curve may be under a road, a house or a waste site.
 Give these places in ``constraints``. WATex keeps a distance from them, three
@@ -80,8 +80,8 @@ The second choice has a higher resistivity, 930 against 500 ohm.m, and a
 smaller magnitude. It is the best place that is left, not a place as good as the
 first one. ``fit_log_`` keeps the reason, so that you can put it in a report.
 
-Your own station and your own file
-----------------------------------
+Fixed station and your own file
+-------------------------------
 
 If the drilling point is already decided, give it with ``station``. WATex then
 describes the anomaly around it, even if a better one exists elsewhere. A file
@@ -115,8 +115,8 @@ columns were used. Check it once for each new kind of file.
    :ref:`sounding <guide-sounding>` at the chosen station, or with a
    :ref:`section <guide-ert>` across it, before you drill.
 
-From the voltage to the resistivity
------------------------------------
+Resistivity from the voltage
+----------------------------
 
 The instrument gives a current and a voltage. The resistivity comes from both, with the
 :term:`geometric factor` of the electrodes. For a Schlumberger array, whose four electrodes share one
@@ -155,8 +155,8 @@ measured with AB = 200 m and MN = 20 m give:
 Keep AB and MN the same from the first station to the last. A change of AB changes the depth that is
 measured, and the curve then shows two grounds at once.
 
-The numbers, one by one
------------------------
+Meaning of each result
+----------------------
 
 The attributes that end with an underscore hold the results. ``to_frame`` puts them in a table with one
 row, ready for a spreadsheet, and ``zone_`` holds the stations of the anomaly:
@@ -234,8 +234,8 @@ Both parts are above 0.8, so the two sides are almost equal. When one shoulder i
      -
      - What WATex decided
 
-Several lines, and a file that joins them
------------------------------------------
+Several lines in one file
+-------------------------
 
 The village of Tankesse has three lines. Fit them in a loop and compare them in one table:
 
@@ -279,8 +279,8 @@ One of the files also gave a warning:
 The distances of the file say 10 m and the coordinates say one kilometre. An anomaly that crosses such a
 jump would join two villages. Cut the file at the jump, and read each part alone.
 
-The line on a map
------------------
+Map of the line
+---------------
 
 A station is a distance along a line, and the driller needs a place. When the file has the columns
 ``easting`` and ``northing``, the coordinates of the station come with the result:
@@ -303,8 +303,8 @@ With longitude and latitude, :func:`watex.utils.geo.to_utm` gives metres. Write 
 their UTM zone, and put a peg in the ground on the day of the survey: a GPS of a phone can miss the
 station by one or two times the distance between stations.
 
-How far from the obstacle?
---------------------------
+Distance to an obstacle
+-----------------------
 
 The distance around a constraint changes the answer, so it is worth a test. The waste site is at 360 m:
 
@@ -322,8 +322,8 @@ Up to 30 m, the second low of the line is chosen. At 60 m it is lost too, and th
 The right distance is a question of health, not of geophysics: ask the water service for the rule
 of your country, and give it in ``buffer``.
 
-Results made with version 0.3
------------------------------
+Comparison with version 0.3
+---------------------------
 
 WATex 0.3 always took three stations on each side of the lowest one. Version 2.0 climbs to the shoulders. Compare them on the
 three lines of Gbalo:
@@ -349,8 +349,8 @@ The station does not change, but the width, the type and ``sfi`` do. Never mix t
 with one definition would read the other as a different ground. For a new study, use the default. To continue a study
 made with 0.3, use ``"watex1"`` for all the lines.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -375,8 +375,8 @@ All the options
      - ``"shoulders"``
      - ``"watex1"`` to continue a study made with 0.3
 
-A script for your own lines
----------------------------
+Complete script for your data
+-----------------------------
 
 This script reads all the profiles of a folder, writes one table and draws one figure for each line. Copy it,
 and give it your folder: ``python study_erp.py my_folder``. Without a folder, it uses the lines of Gbalo.
@@ -385,8 +385,8 @@ and give it your folder: ``python study_erp.py my_folder``. Without a folder, it
    :language: python
    :title: View the script: study_erp.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

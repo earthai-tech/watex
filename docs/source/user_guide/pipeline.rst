@@ -8,8 +8,8 @@ be joined, a column has the wrong unit. The corrections are often made by hand i
 a spreadsheet, and nobody remembers them a year later. A pipeline writes them
 down, applies them in the same way to every line, and ends with the method.
 
-One survey
-----------
+Pipeline of one survey
+----------------------
 
 :class:`~watex.SurveyPipeline` takes a list of steps. A step is a function that
 receives the data and returns it. The last one is the method, by its name or as
@@ -52,8 +52,8 @@ With a path instead of ``line``, the file is read as the method reads it, so you
 function always gets the names of WATex, ``station`` and ``resistivity``, whatever
 the names in the file.
 
-Many sites
-----------
+Features of many sites
+----------------------
 
 :class:`~watex.SurveyFeatures` measures the surveys of many sites and returns a
 table, one row for each site. The columns ``erp`` and ``ves`` hold the surveys,
@@ -116,10 +116,167 @@ before it is measured:
 The names that you can use are those of :func:`~watex.show_plugins`. The next
 chapter adds your own.
 
-Go further
-----------
+Effect of each step
+-------------------
+
+Two corrections in a row, with a name for each. The first cuts the values above a limit, and the second replaces a value by the mean of its neighbours when
+it is more than twice this mean:
+
+.. code-block:: pycon
+
+   >>> def remove_spikes(profile, times=2):
+   ...     rho = profile["resistivity"]
+   ...     near = (rho.shift(1) + rho.shift(-1)) / 2
+   ...     profile["resistivity"] = rho.where(~(rho > times * near), near)
+   ...     return profile
+   >>> field = data.load_gbalo(line=3)
+   >>> field.loc[5, "resistivity"] = 4000
+   >>> both = wx.SurveyPipeline([("spikes", remove_spikes), ("limit", cut_peaks), "erp"])
+   >>> both = both.fit(field)
+   >>> list(both.steps_), both.magnitude_
+   (['spikes', 'limit'], 1000.0)
+   >>> wx.ResistivityProfiling().fit(field).magnitude_
+   3500.0
+
+.. figure:: /images/user_guide/pipeline_steps.png
+   :alt: A profile with a spike, and the profile that the method receives.
+   :align: center
+   :width: 95%
+
+   The profile with a bad value at 350 m, and what the method receives after the two steps. The orange line marks the station
+   that is found.
+
+The bad electrode would give a false magnitude of 3,500 ohm.m to this site, and a model would learn from it. After the steps it is gone. ``fit_log_`` keeps the
+name of each step, so a reader of your report knows what was done:
+
+.. code-block:: pycon
+
+   >>> both.fit_log_
+   ["Step 'spikes' was applied.", "Step 'limit' was applied."]
+
+Control of the corrections
+--------------------------
+
+A correction must repair the bad lines and leave the good ones as they are. Check it on all the lines at once:
+
+.. code-block:: pycon
+
+   >>> lines = pd.DataFrame({"erp": [data.load_gbalo(line=i) for i in (1, 2, 3)] + [field]})
+   >>> lines.index = ["L1", "L2", "L3", "L3 bad"]
+   >>> raw = wx.SurveyFeatures().fit_transform(lines)
+   >>> clean = wx.SurveyFeatures({"erp": both}).fit_transform(lines)
+   >>> pd.DataFrame({"raw": raw["magnitude"], "clean": clean["magnitude"]})
+              raw   clean
+   L1       442.0   399.0
+   L2      1130.0   700.0
+   L3      1130.0  1000.0
+   L3 bad  3500.0  1000.0
+
+The lines without a bad electrode change too, and some of them a lot, because the limit of 1500 ohm.m cuts real rock.
+Take away this step, and look again:
+
+.. code-block:: pycon
+
+   >>> gentle = wx.SurveyPipeline([remove_spikes, "erp"])
+   >>> clean = wx.SurveyFeatures({"erp": gentle}).fit_transform(lines)
+   >>> pd.DataFrame({"raw": raw["magnitude"], "clean": clean["magnitude"]})
+              raw   clean
+   L1       442.0   442.0
+   L2      1130.0  1130.0
+   L3      1130.0  1130.0
+   L3 bad  3500.0  1130.0
+
+Now only the bad line changes, and it gets back the magnitude of the line without the bad value. This is the pipeline to keep.
+
+Several columns with one method
+-------------------------------
+
+Sometimes two profiles cross at a site. Name the columns as you like, give the method of each, and ask for a prefix:
+
+.. code-block:: pycon
+
+   >>> crossed = pd.DataFrame(
+   ...     {"north": [data.load_gbalo(line=1)], "east": [data.load_gbalo(line=2)]}, index=["S1"]
+   ... )
+   >>> two = wx.SurveyFeatures({"north": "erp", "east": "erp"}, prefix=True)
+   >>> two.fit_transform(crossed)[["north_power", "east_power"]]
+       north_power  east_power
+   S1         50.0        40.0
+
+Reuse of the measured features
+------------------------------
+
+An inversion takes longer than a model, and a cross-validation repeats it for each part. ``measure`` does it once, and its result goes to all the
+models:
+
+.. code-block:: pycon
+
+   >>> features = wx.SurveyFeatures()
+   >>> measured = features.measure(sites)
+   >>> features.fit_transform(measured)[["power", "ohmic_ratio"]].round(2)
+       power  ohmic_ratio
+   S1   40.0         0.07
+   S2   40.0         0.29
+
+Saving a pipeline
+-----------------
+
+A pipeline that is saved with its data can be opened by somebody else next year. The steps must be functions in a file, not
+typed in a session:
+
+.. code-block:: pycon
+
+   >>> import joblib
+   >>> joblib.dump(both, "line3.joblib")  # doctest: +SKIP
+   >>> both = joblib.load("line3.joblib")  # doctest: +SKIP
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 18 46
+
+   * - Class and option
+     - Default
+     - When to change it
+   * - ``SurveyPipeline(steps)``
+     - needed
+     - Functions, objects, names, or pairs ``("name", step)``. The last one is the method
+   * - ``SurveyPipeline(reader=)``
+     - ``"auto"``
+     - Your own function, for a format that WATex does not read
+   * - ``SurveyFeatures(methods)``
+     - by column name
+     - The columns have other names, or need a pipeline
+   * - ``prefix``
+     - ``False``
+     - Two columns have the same method
+   * - ``on_error``
+     - ``"raise"``
+     - ``"skip"`` to go on without the files that fail
+   * - ``n_jobs``
+     - 1
+     - -1 to use all the processors
+
+Complete script for your data
+-----------------------------
+
+This script reads a folder whose files are named ``site_method.csv``, removes the spikes of the profiles, and writes the table before and after:
+``python study_campaign.py my_folder``. Without a folder, it writes and reads three sites of Gbalo.
+
+.. code-dropdown:: /../scripts/study_campaign.py
+   :language: python
+   :title: View the script: study_campaign.py
+
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1
 
    pipeline_campaign
+
+.. code-dropdown:: /../scripts/generate_user_guide_pipeline.py
+   :language: python
+   :title: View the script of the figure on this page

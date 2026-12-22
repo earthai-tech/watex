@@ -1,15 +1,15 @@
 .. _guide-sp-field:
 
-SP: measure a profile that can be trusted
-=========================================
+SP: Measurement of a profile
+============================
 
 A self-potential survey needs two electrodes, a cable and a voltmeter. It is cheap, and easy to
 spoil: the values are small, and every move of the base changes them. This page shows what a
 move does, how to repair it, and how far apart the stations can be. All the data are
 simulated, so the right answer is known.
 
-When the base moves
--------------------
+Drift of the base electrode
+---------------------------
 
 One electrode, the base, stays at one place. The other one walks along the line. When the cable
 is too short, the base moves too, and all the next values start from another level. In this
@@ -63,8 +63,8 @@ Only the true source is left. Without the second readings, this step
 cannot be told from a real contact in the ground, so WATex does not remove it by itself. A slow
 drift is different: :class:`~watex.SelfPotential` finds it and removes it.
 
-How far apart?
---------------
+Distance between the stations
+-----------------------------
 
 A shallow source makes a narrow curve, and stations that are too far apart jump over it. Take
 the same line with one station in two, in four, then in six:

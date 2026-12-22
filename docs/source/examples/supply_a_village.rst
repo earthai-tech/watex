@@ -1,7 +1,7 @@
 .. _example-village:
 
-Can this borehole supply the village?
-=====================================
+Water supply of a village
+=========================
 
 The borehole is drilled and gives water. The village has 1500 people. Before a pump is
 bought, two questions remain: can the borehole keep the flow for years, and

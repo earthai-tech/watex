@@ -1,7 +1,7 @@
 .. _example-three-lines:
 
-Which of three lines should we drill?
-=====================================
+Best station of three lines
+===========================
 
 At Gbalo, in the north of Ivory Coast, three resistivity lines were measured around the
 village. Each one has its own best station. Which of the three deserves the borehole?

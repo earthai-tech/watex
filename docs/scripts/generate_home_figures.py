@@ -114,7 +114,7 @@ def draw_profile():
 
 
 def simulate_hill():
-    """The ground of the example "Is it water or clay?"."""
+    """The ground of the example "Water or clay under a hill"."""
     x = np.linspace(0, 235, 60)
     hill = 8 * np.exp(-(((x - 70) / 55) ** 2))
     valley = 3 * np.exp(-(((x - 190) / 40) ** 2))

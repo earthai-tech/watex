@@ -93,8 +93,8 @@ resistivity, so they are a little too narrow.
    resistivity. When many measurements are doubtful, look at
    ``ip.plot("ip_misfit")`` before the section.
 
-What the instrument measures
-----------------------------
+Units and measured quantities
+-----------------------------
 
 In the time domain, the instrument sends a current, stops it, and measures how the voltage dies. The chargeability is the mean
 of this small voltage during a window, divided by the voltage before the current stopped:
@@ -126,8 +126,8 @@ alternating current, and the delay is a phase in mrad. The two speak of the same
 A phase is negative over a polarized ground. The clay stands out as before. Do not compare a chargeability with a phase, or two
 chargeabilities measured in different windows: the numbers have other sizes.
 
-All the views of one line
--------------------------
+Views of a line
+---------------
 
 .. code-block:: pycon
 
@@ -165,8 +165,8 @@ is a bad contact. A shape around the target means that the section is too smooth
    * - ``"section"``, ``"measured_resistivity"``, ``"calculated_resistivity"``, ``"misfit"``, ``"coverage"``
      - The resistivity, as in :ref:`ERT <guide-ert>`
 
-Two numbers, three grounds
---------------------------
+Clay, water and rock on one figure
+----------------------------------
 
 Draw each block with its two values, and the ground separates by itself:
 
@@ -207,8 +207,8 @@ The limits of the two bodies, 35 to 60 m and 95 to 120 m, are found within a blo
 bodies, where the smoothing mixes them with the rock. These limits, 80 ohm.m and 20 mV/V, belong to this line only. Read
 yours on your own figure, or from a borehole.
 
-How sure is the polarization?
------------------------------
+Uncertainty of the polarization
+-------------------------------
 
 .. code-block:: pycon
 
@@ -230,8 +230,8 @@ How sure is the polarization?
 The intervals of the two bodies are far from each other, so the answer does not depend on the choice of one section. On a real line,
 if the intervals of two zones touch, say that they cannot be separated.
 
-The error of the polarization
------------------------------
+Error of the measurements
+-------------------------
 
 ``ip_error`` says how much difference to accept, in the unit of the data. By default it is a tenth of the middle value of the line. Try
 other values:
@@ -251,8 +251,8 @@ quieter, and the clay is still there. In each case, one block alone can be far t
 as above, and never the highest block. If you measured some points twice, the usual difference between the two is
 the right number.
 
-All the options
----------------
+Options
+-------
 
 .. list-table::
    :header-rows: 1
@@ -271,8 +271,8 @@ All the options
      - as in ERT
      - See :ref:`the options of ERT <guide-ert-settings>`
 
-A script for your own line
---------------------------
+Complete script for your data
+-----------------------------
 
 This script reads a file, draws every view, names the blocks with two limits that you choose, and writes a table:
 ``python study_ip.py my_line.dat --rho 80 --ip 20``. Without a file, it uses the line of this page.
@@ -281,8 +281,8 @@ This script reads a file, draws every view, names the blocks with two limits tha
    :language: python
    :title: View the script: study_ip.py
 
-Go further
-----------
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1

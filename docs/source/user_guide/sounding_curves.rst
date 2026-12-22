@@ -1,7 +1,7 @@
 .. _guide-sounding-curves:
 
-VES: read a sounding curve
-==========================
+VES: Shape of a sounding curve
+==============================
 
 Look at a curve before you calculate anything. Its shape already says if the
 ground becomes more or less conductive with the depth, and its jumps say if the
@@ -57,8 +57,8 @@ The numbers of the curve are not those of the layers. In the shape K, the middle
 layer has 400 ohm.m and the curve stops far below. It mixes the three layers at each
 distance (:eq:`eq-schlumberger`).
 
-How long must AB be?
---------------------
+Length of AB
+------------
 
 The current must reach the layer that you look for. Take the ground H again, whose
 rock starts at 17 m, and stop the sounding at different distances. The measurements
@@ -89,7 +89,7 @@ is useful, and a longer AB adds little for the thickness. Plan an AB/2 of at lea
 times the depth that you must know. Other layers need another length, so change these lines
 to your own case before you go to the field.
 
-When the curve jumps
+Jumps between two MN
 --------------------
 
 The voltage between M and N becomes too small when AB grows, so the operator opens MN
@@ -128,8 +128,8 @@ overlap, something is under M or N, or a contact is bad: measure that part again
 correction, the file must have MN.
 Without it, WATex takes the jump for a property of the layers.
 
-Your own file
--------------
+Reading your own file
+---------------------
 
 Give the path of a CSV or Excel file to ``fit``. If your columns have other names,
 say which is which:

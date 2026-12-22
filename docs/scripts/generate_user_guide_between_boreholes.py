@@ -56,5 +56,59 @@ def make_section():
     plt.close(figure)
 
 
+def make_check():
+    """The drawdowns, and two profiles of the section."""
+    _, _, line, tests = simulate()
+    water = wx.HydraulicSection().fit(tests, guide=wx.ERT().fit(line))
+    figure, axes = plt.subplots(
+        1,
+        3,
+        figsize=(13, 4.6),
+        layout="constrained",
+        width_ratios=[1.4, 1, 1],
+    )
+    pairs = 100 * water.data_[["drawdown", "predicted"]]
+    ends = [0.9 * pairs.min().min(), 1.1 * pairs.max().max()]
+    axes[0].plot(ends, ends, color="0.4")
+    axes[0].plot(*pairs.to_numpy().T, "o", color="#0b6f94", alpha=0.7)
+    axes[0].set(
+        xlabel="Measured drawdown (cm)",
+        ylabel="Calculated drawdown (cm)",
+    )
+    section = water.section_
+    for ax, x, inside in ((axes[1], 24, 3e-4), (axes[2], 36, 5e-5)):
+        near = (section["x"] - x).abs()
+        part = section[near == near.min()]
+        part = part.drop_duplicates("depth")
+        truth = [3e-5, 3e-5, inside, inside, 1e-5, 1e-5]
+        depth = [0, 3, 3, 9, 9, 15]
+        ax.plot(truth, depth, "--", color="black", label="Truth")
+        for name, color in (
+            ("law", "#f7931e"),
+            ("conductivity", "#0b6f94"),
+        ):
+            ax.plot(
+                part[name],
+                part["depth"],
+                "o-",
+                color=color,
+                label=name,
+            )
+        ax.set(
+            xscale="log",
+            xlim=(3e-6, 1.5e-3),
+            ylim=(15, 0),
+            xlabel="Hydraulic conductivity (m/s)",
+            title=f"Under {x} m",
+        )
+        ax.grid(color="0.9")
+    axes[1].set_ylabel("Depth (m)")
+    axes[2].legend()
+    file = IMAGES / "user_guide" / "hydraulic_check.png"
+    figure.savefig(file, dpi=150, bbox_inches="tight")
+    plt.close(figure)
+
+
 if __name__ == "__main__":
     make_section()
+    make_check()

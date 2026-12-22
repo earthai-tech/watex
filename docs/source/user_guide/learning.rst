@@ -31,8 +31,8 @@ sounding, the geology and the flow (m3/h):
    Research*, `doi:10.1029/2021WR031623
    <https://doi.org/10.1029/2021WR031623>`__.
 
-Look at the data first
-----------------------
+Check of the training data
+--------------------------
 
 The first question to ask is dry or not. The model answers with a warning:
 
@@ -78,8 +78,8 @@ after drilling. ``features=[...]`` replaces this choice. ``"random_forest"``,
 ``"svm"``, ``"logistic"`` or any model of scikit-learn can take the place of the
 default one, and :class:`~watex.GroundwaterRegressor` predicts the flow itself.
 
-The score in a new area
------------------------
+Score in a new area
+-------------------
 
 A model that is tested on boreholes beside those that it knows gets a score that
 is too good: neighbours look alike. :func:`~watex.validate_spatially` compares
@@ -111,8 +111,8 @@ neighbours. Had it fallen, only the last line would tell what to expect.
    strong. It should be checked in another region. A model of Bagoue also knows
    only the rocks of Bagoue: elsewhere, train it again with local boreholes.
 
-From field files to the table
------------------------------
+Table of features from field files
+----------------------------------
 
 Your own table starts from surveys. :func:`~watex.collect_features` joins the
 fitted surveys of each site, with one row for each:
@@ -134,10 +134,177 @@ For many sites, :ref:`guide-pipeline` does it in one step. If you compare
 boreholes by their :ref:`performance <guide-pumping>`, the target can be the
 specific capacity instead of the flow.
 
-Go further
-----------
+Confusion between classes
+-------------------------
+
+One score hides the kind of errors. Predict each borehole while its square of 10 km is hidden, and count:
+
+.. code-block:: pycon
+
+   >>> import pandas as pd
+   >>> from sklearn.model_selection import cross_val_predict
+   >>> places = X[["easting", "northing"]]
+   >>> blocks = wx.SpatialBlockKFold(block_size=10_000)
+   >>> seen = cross_val_predict(
+   ...     wx.GroundwaterClassifier(random_state=0), X, y, cv=blocks, groups=places
+   ... )
+   >>> pd.crosstab(pd.Series(y, name="real"), pd.Series(seen, name="predicted"))
+   predicted  FR1  FR2  FR3
+   real
+   FR1        122   31    0
+   FR2         27  121    6
+   FR3          0   20   43
+
+.. figure:: /images/user_guide/learning_map_and_classes.png
+   :alt: A map of the boreholes with their test squares, and the table of the classes.
+   :align: center
+   :width: 95%
+
+   Left: the boreholes of Bagoue, each color a group of squares that is hidden together. Right: the real class
+   against the predicted one, in areas that the model did not see.
+
+The errors fall in the class beside the right one. The model never takes a poor borehole for one above 3 m3/h, and this is what matters
+to somebody who pays for it. A third of the best boreholes are announced as average.
+
+Choice of the model
+-------------------
+
+.. code-block:: pycon
+
+   >>> for name in ("random_forest", "svm", "logistic"):
+   ...     table = wx.validate_spatially(
+   ...         wx.GroundwaterClassifier(name, random_state=0),
+   ...         X,
+   ...         y,
+   ...         places=places,
+   ...         block_size=10_000,
+   ...     )
+   ...     score, spread = table.loc["new areas"]
+   ...     print(f"{name:14} {score:.2f} +/- {spread:.2f}")
+   random_forest  0.76 +/- 0.05
+   svm            0.77 +/- 0.02
+   logistic       0.78 +/- 0.04
+
+The three are within their spread, so this table does not choose between them. Take the simplest, ``"logistic"``, unless
+another one is clearly better on your data. Time spent on better soundings usually brings more than time spent on models.
+
+Importance of the features
+--------------------------
+
+Leave one out, and look at how much the score falls. ``sfi`` stays out of this comparison, because it is doubtful in this table:
+
+.. code-block:: pycon
+
+   >>> features = ["power", "magnitude", "shape", "type", "ohmic_area", "geology"]
+   >>> def score(names):
+   ...     model = wx.GroundwaterClassifier("logistic", features=names)
+   ...     table = wx.validate_spatially(
+   ...         model, X, y, places=places, block_size=10_000
+   ...     )
+   ...     return table.loc["new areas", "score"]
+   >>> print(f"all six: {score(features):.2f}")
+   all six: 0.72
+   >>> for name in features:
+   ...     others = [one for one in features if one != name]
+   ...     print(f"without {name}: {score(others):.2f}")
+   without power: 0.63
+   without magnitude: 0.66
+   without shape: 0.74
+   without type: 0.72
+   without ohmic_area: 0.70
+   without geology: 0.69
+
+.. figure:: /images/user_guide/learning_features.png
+   :alt: The score without each feature, and the flow against the power.
+   :align: center
+   :width: 95%
+
+   Left: the score in new areas without each feature. Right: the flow against ``power``, the width of the anomaly,
+   on logarithmic axes.
+
+``power`` and ``magnitude`` carry most of the answer. The others change the score by a few points, which is the size of the spread.
+They are cheap to keep, because the profile gives them, but do not explain a borehole with them.
+
+Prediction of the flow value
+----------------------------
+
+A class loses information: 1.1 and 2.9 m3/h are the same for it. :class:`~watex.GroundwaterRegressor` gives a number, with the
+:term:`R2` as its score:
+
+.. code-block:: pycon
+
+   >>> wx.validate_spatially(
+   ...     wx.GroundwaterRegressor(random_state=0),
+   ...     X,
+   ...     flow[wet],
+   ...     places=places,
+   ...     block_size=10_000,
+   ... ).round(2)
+                 score  spread
+   simple guess  -0.06    0.09
+   random sites   0.90    0.05
+   new areas      0.89    0.06
+
+This is high for a flow in fractured rock, and comes from the strong link of the figure above. Expect less in your region, and
+:ref:`add an interval <guide-uncertainty>` to each number.
+
+Size of the test areas
+----------------------
+
+``block_size`` is the distance at which you want to predict. For a village 10 km away from the known boreholes, use 10 km. With
+squares smaller than the distance between neighbours, the test becomes the random one again. When the squares are so large that only
+five of them have boreholes, each score depends on one area: look at ``spread``.
+
+Options
+-------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 20 44
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``estimator``
+     - ``"random_forest"``
+     - ``"logistic"`` or ``"ridge"`` with less than about 100 boreholes, or your own model
+   * - ``features``
+     - chosen
+     - To leave out a doubtful column, such as ``sfi`` here
+   * - ``random_state``
+     - none
+     - A number, so that two runs give the same model
+   * - ``flow_classes(limits=)``
+     - 0, 1 and 3
+     - The needs of your project, for example 0.7 m3/h for a hand pump
+   * - ``validate_spatially(block_size=)``
+     - needed
+     - The distance at which you will predict
+   * - ``validate_spatially(buffer=)``
+     - 0
+     - To leave an empty strip around the hidden squares
+   * - ``validate_spatially(scoring=)``
+     - by the target
+     - Any score of scikit-learn
+
+Complete script for your data
+-----------------------------
+
+This script reads a table of boreholes, compares the models in new areas, and writes the scores, the table of the classes and the
+value of each feature: ``python study_learning.py boreholes.csv --flow flow --block 10000``. Without a file, it uses Bagoue.
+
+.. code-dropdown:: /../scripts/study_learning.py
+   :language: python
+   :title: View the script: study_learning.py
+
+Detailed guides
+---------------
 
 .. toctree::
    :maxdepth: 1
 
    learning_surveys
+
+.. code-dropdown:: /../scripts/generate_user_guide_learning.py
+   :language: python
+   :title: View the script of the figures on this page

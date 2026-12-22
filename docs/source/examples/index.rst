@@ -11,7 +11,7 @@ learn one method, read its chapter in the :ref:`user guide <user-guide>`.
    :gutter: 4
    :class-container: wx-gallery
 
-   .. grid-item-card:: Is it water or clay under the hill?
+   .. grid-item-card:: Water or clay under a hill
       :columns: 12
       :img-top: /images/examples/hill_water_or_clay.png
       :img-alt: A hill with two conductive zones, of which one is polarized.
@@ -21,7 +21,7 @@ learn one method, read its chapter in the :ref:`user guide <user-guide>`.
       Two places conduct the current equally well. ERT finds them, and IP says which
       one to drill.
 
-   .. grid-item-card:: Which of three lines should we drill?
+   .. grid-item-card:: Best station of three lines
       :img-top: /images/examples/gbalo_three_lines.png
       :img-alt: Three resistivity profiles with their drilling stations.
       :link: three_lines
@@ -29,7 +29,7 @@ learn one method, read its chapter in the :ref:`user guide <user-guide>`.
 
       The three lines of Gbalo, compared with the boreholes of the region.
 
-   .. grid-item-card:: Where are the best sites of the region?
+   .. grid-item-card:: Map of the best sites of a region
       :img-top: /images/examples/bagoue_map.png
       :img-alt: A map of Bagoue with known boreholes and ranked sites.
       :link: map_of_sites
@@ -37,7 +37,7 @@ learn one method, read its chapter in the :ref:`user guide <user-guide>`.
 
       Fifty sites of Bagoue ranked by a model, and drawn on a map.
 
-   .. grid-item-card:: How deep must the drill go?
+   .. grid-item-card:: Depth of the rock and metres to drill
       :img-top: /images/examples/boundiali_rock_depth.png
       :img-alt: The layers under four soundings with their intervals.
       :link: depth_of_the_rock
@@ -45,7 +45,7 @@ learn one method, read its chapter in the :ref:`user guide <user-guide>`.
 
       Four soundings of Boundiali, and a budget for the metres to drill.
 
-   .. grid-item-card:: Can this borehole supply the village?
+   .. grid-item-card:: Water supply of a village
       :img-top: /images/examples/village_supply.png
       :img-alt: Drawdown for ten years, and the water against its limits.
       :link: supply_a_village

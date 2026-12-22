@@ -1,4 +1,4 @@
-"""Draw the figure of the example "How deep must the drill go?"."""
+"""Draw the figure of the example on the depth of the rock."""
 
 from pathlib import Path
 

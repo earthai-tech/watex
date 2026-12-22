@@ -1,7 +1,7 @@
 .. _guide-ip-clay:
 
-IP: is a chargeable zone clay?
-==============================
+IP: Clay or altered rock
+========================
 
 Clay is chargeable, but a chargeable zone is not always clay. A hard rock with a few
 grains of clay or of metal can have a higher :term:`chargeability` than the clay itself.
@@ -38,8 +38,8 @@ The ground has 150 ohm.m and 4 mV/V. Clay lies between 30 and 55 m, with 20 ohm.
 In the second view, the strongest zone is the rock. Somebody who looks for clay in this view
 alone gets the wrong place.
 
-Divide by the resistivity
--------------------------
+Normalized chargeability
+------------------------
 
 The chargeability compares two currents: the one that the grains hold back, and the one that
 crosses the pores. In a hard rock the second one is small, so a few grains are enough for a
@@ -101,8 +101,8 @@ thirty times smaller, close to that of the ground. Read the three columns togeth
 because the values change with the water, the rock and the time window of the instrument.
 The best scale is a borehole on the line.
 
-How sure is it?
----------------
+Reliability of the answer
+-------------------------
 
 :meth:`~watex.IP.explore` finds many sections that explain the data. It takes less than a minute
 here. Ask for the interval of each zone, then for the ground just under the clay, where a
