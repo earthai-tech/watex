@@ -89,10 +89,12 @@ VERSIONS = [
     {
         "name": "0.3",
         "note": "On PyPI, no longer developed",
-        "url": "https://watex.readthedocs.io/en/latest/",
+        "url": "https://watex.readthedocs.io/en/0.3.3/",
     },
 ]
 
+# Read the Docs gives the address of the version it builds.
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
 html_theme = "pydata_sphinx_theme"
 html_title = f"WATex {version}"
 html_favicon = "_static/logo/watex-symbol.svg"
