@@ -23,6 +23,7 @@ _UNITS = {"chargeability": "mV/V", "phase": "mrad"}
 _ERROR = 0.1
 # A measurement with less weight than this does not fit the others.
 _DOUBT = 0.5
+_ENDS = {"ip_low": 5, "ip_median": 50, "ip_high": 95}
 
 
 @register(
@@ -93,6 +94,12 @@ class IP(ERT):
         Polarizations that do not fit the others and count less.
     ip_predicted_ : ndarray
         Chargeability or phase that the section gives.
+    ip_sections_ : ndarray of shape (n_sections, n_blocks)
+        After :meth:`~watex.ERT.explore`: many polarizations that
+        explain the data, for the resistivity of ``section_``. So
+        their intervals leave out the error of the resistivity.
+        ``section_`` then has ``ip_low``, ``ip_median`` and
+        ``ip_high`` too, from the least to the most polarized.
     misfit_, abs_error_, n_data_, n_doubtful_, n_iter_
         For the resistivity, as in :class:`~watex.ERT`.
 
@@ -217,6 +224,7 @@ class IP(ERT):
         else:
             size = self.ip_error / 1000
 
+        self._change, self._ip_error = change, size
         found = invert_polarization(
             change,
             observed,
@@ -255,6 +263,38 @@ class IP(ERT):
                 "others. Look at them with plot('ip_misfit')."
             )
 
+    def _explore(
+        self, count: int, random: np.random.Generator
+    ) -> None:
+        super()._explore(count, random)
+        change = self._change
+        observed = _to_size(
+            self.survey_.data[self.ip_].to_numpy(), self.ip_
+        )
+        best = _to_size(self.section_[self.ip_].to_numpy(), self.ip_)
+        found = self._sample(
+            lambda model: change @ np.exp(model),
+            lambda model: _along(change, model),
+            observed,
+            model=np.log(np.maximum(best, 1e-9)),
+            usual=float(np.log(np.median(observed))),
+            error=np.full(len(observed), self._ip_error),
+            weight=self.ip_weight_,
+            count=count,
+            random=random,
+        )
+        # From the least to the most polarized.
+        size = np.exp(found.models)
+        self.ip_sections_ = _from_size(size, self.ip_)
+        for name, level in _ENDS.items():
+            self.section_[name] = _from_size(
+                np.percentile(size, level, axis=0), self.ip_
+            )
+
+    def _explored(self) -> dict[str, NDArray]:
+        known = super()._explored()
+        return {**known, self.ip_: self.ip_sections_}
+
     @with_docs(SHARED_DOCS)
     def plot(
         self,
@@ -275,9 +315,12 @@ class IP(ERT):
             value; ``"normalized"``; or ``"ip_misfit"``. For the
             resistivity: ``"section"``, ``"measured_resistivity"``,
             ``"calculated_resistivity"``, ``"misfit"`` and
-            ``"coverage"``. Give a list to draw several of them in
-            one figure, such as ``["section", "ip"]``. ``"all"``
-            draws the measured, the calculated and the ground.
+            ``"coverage"``. After :meth:`~watex.ERT.explore`:
+            ``"ip_low"``, ``"ip_median"`` and ``"ip_high"``, and those
+            of :class:`~watex.ERT`. Give a list to draw several of
+            them in one figure, such as ``["section", "ip"]``.
+            ``"all"`` draws the measured, the calculated and the
+            ground.
         ax : matplotlib Axes or sequence of them, optional
             Axes to draw on, one for each view. New ones are created
             by default.
@@ -325,16 +368,12 @@ def invert_polarization(
     ``start`` are logarithms, which keeps the right sign.
     """
 
-    def derive(model: NDArray) -> tuple[NDArray, NDArray]:
-        part = change * np.exp(model)
-        return part.sum(axis=1), part
-
     def predict(model: NDArray) -> NDArray:
         return change @ np.exp(model)
 
     return invert_smooth(
         predict,
-        derive,
+        lambda model: _along(change, model),
         observed,
         error=error,
         links=links,
@@ -344,6 +383,12 @@ def invert_polarization(
         max_iter=max_iter,
         amount=amount,
     )
+
+
+def _along(change: NDArray, model: NDArray) -> tuple[NDArray, NDArray]:
+    """Return the polarizations measured, and their derivatives."""
+    part = change * np.exp(model)
+    return part.sum(axis=1), part
 
 
 def _to_size(values: NDArray | float, kind: str) -> NDArray:

@@ -80,6 +80,11 @@ in the middle of the values instead of 60, for the same reason.
    :ref:`ERT <guide-ert>`, and the measured resistivity is
    ``"measured_resistivity"``.
 
+``ip.explore()`` gives intervals for both, as for :ref:`ERT <guide-ert-explore>`. Ask
+for the polarization with ``ip.zone(..., value="chargeability")``, and draw it with
+``ip.plot(["ip_low", "ip_high"])``. Its intervals leave out the error of the
+resistivity, so they are a little too narrow.
+
 .. warning::
 
    Metal polarizes too: pipes, fences and sulphide ore give strong values that

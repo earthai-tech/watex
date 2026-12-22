@@ -28,10 +28,8 @@ def simulate_line():
     return ground, ground.simulate(plan, noise=0.03, random_state=0)
 
 
-def make_section():
+def make_section(ground, ert):
     """The true ground, then the views of the inversion."""
-    ground, line = simulate_line()
-    ert = wx.ERT().fit(line)
     figure, axes = plt.subplots(
         4, 1, figsize=(9, 12), layout="constrained"
     )
@@ -43,5 +41,19 @@ def make_section():
     save(figure, "user_guide/ert_fracture_zone.png")
 
 
+def make_intervals(ert):
+    """Both ends of the likely sections, and the chance of a zone."""
+    ert.explore(random_state=0)
+    figure, axes = plt.subplots(
+        3, 1, figsize=(9, 10.5), layout="constrained"
+    )
+    ert.plot(["low", "high"], axes[:2])
+    ert.plot_chance(axes[2], below=100)
+    save(figure, "user_guide/ert_intervals.png")
+
+
 if __name__ == "__main__":
-    make_section()
+    ground, line = simulate_line()
+    ert = wx.ERT().fit(line)
+    make_section(ground, ert)
+    make_intervals(ert)

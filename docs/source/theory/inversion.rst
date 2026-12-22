@@ -81,6 +81,66 @@ programs.
    or a deep fracture can hide without any effect on the misfit. Look at
    ``coverage``, and simulate your target (:ref:`guide-survey-design`).
 
+.. _theory-ensemble:
+
+Many sections instead of one
+----------------------------
+
+:meth:`~watex.ERT.explore` looks for the other sections that explain the data. It
+solves the problem again many times, with a random error added to the data and
+another to the smoothness, each of its own size (Blatter and others, 2022):
+
+.. math::
+   :label: eq-ert-ensemble
+
+   \Phi_k(\mathbf{m}) =
+   \left\| \mathbf{W} \left( \mathbf{d} - f(\mathbf{m}) \right)
+   + \boldsymbol{\varepsilon}_k \right\|^2
+   + \left\| \mathbf{A}_k^{1/2} \, \mathbf{C} \, \mathbf{m}
+   - \boldsymbol{\eta}_k \right\|^2
+
+:math:`\boldsymbol{\varepsilon}_k` and :math:`\boldsymbol{\eta}_k` are normal random
+numbers. If :math:`f` were linear, the solutions would follow exactly the probability
+of the sections given the data. It is not, so the result is an approximation.
+
+:math:`\mathbf{A}_k` holds two amounts of smoothing, one between the columns and one
+between the rows, because the ground is often in layers. They are not chosen once:
+many pairs are compared by the probability that they give to the data, and each
+section draws its own pair. A single amount would make the intervals too narrow.
+
+The test on 24 simulated grounds, with 32 electrodes and 3 percent of noise, gives the
+part of the blocks whose true value is in the interval of 90 percent:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Ground
+     - All blocks
+     - Upper half
+     - Lower half
+     - Zones of 20 by 5 m
+   * - 1 to 3 blocks
+     - 91%
+     - 97%
+     - 85%
+     - 88%
+   * - Gradual changes
+     - 95%
+     - 100%
+     - 91%
+     - 98%
+   * - 3 layers
+     - 90%
+     - 95%
+     - 84%
+     - 85%
+
+The intervals are a little too narrow at depth and for whole zones, because a sharp
+limit is less likely for this method than for the geologist.
+
+The method of Yan and others (2026) finds the sections without any smoothing, by
+moving 800 of them together. It does not blur the limits, but it takes hours for one line.
+
 Polarization in the same section
 --------------------------------
 

@@ -81,6 +81,61 @@ The zone comes out at 80 ohm.m instead of 60, because the smoothing mixes it wit
 the rock on both sides. The coverage falls fast with the depth. At the bottom of
 the figure, the section owes more to the smoothing than to the data.
 
+.. _guide-ert-explore:
+
+How sure is each part?
+----------------------
+
+The section is only one of those that explain the data. ``explore`` finds many
+others, and the parts where they differ are those that the data cannot decide. It
+takes about half a minute here. A line of several hundred electrodes can take half an
+hour:
+
+.. code-block:: pycon
+
+   >>> ert = ert.explore(random_state=0)
+   >>> print(ert.zone(x=(70, 85), depth=(4, 15)).round(0).to_string())
+   low       66.0
+   median    78.0
+   high      91.0
+
+``zone`` gives the mean resistivity of a target with its :term:`interval <coverage>`:
+90 percent of the sections are between ``low`` and ``high``. ``chance`` answers a
+question about a limit, such as the resistivity below which you expect a fractured
+rock:
+
+.. code-block:: pycon
+
+   >>> chance = ert.chance(below=100)
+   >>> section = ert.section_
+   >>> zone = section["x"].between(72, 83)
+   >>> for low, high in [(4, 10), (18, 26)]:
+   ...     part = zone & section["depth"].between(low, high)
+   ...     print(f"{low}-{high} m: {chance[part].mean():.0%}")
+   4-10 m: 77%
+   18-26 m: 16%
+   >>> axes = ert.plot(["low", "high"])
+   >>> ax = ert.plot_chance(below=100)
+
+.. figure:: /images/user_guide/ert_intervals.png
+   :alt: Both ends of the likely resistivities and the chance of less than 100 ohm.m.
+   :align: center
+   :width: 95%
+
+   The low end, the high end, and the chance that the resistivity is below
+   100 ohm.m. The zone is there even at the high end, so it is real. Below 20 m,
+   the data no longer decide if it continues.
+
+Look at a structure in both ends. If it is only in one of them, do not drill for it
+without other data.
+
+.. warning::
+
+   The sections share one supposition: neighbors are alike. A narrow or sharp
+   zone can therefore have a stronger contrast than its interval says. Here the
+   true value is 60 ohm.m, below the low end of 66. The interval of one block is
+   wider and does hold it.
+
 Choose the views
 ----------------
 
@@ -110,4 +165,4 @@ ground surface.
 
 .. code-dropdown:: /../scripts/generate_user_guide_ert.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page
