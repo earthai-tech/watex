@@ -91,7 +91,7 @@ Added
 - |New| :func:`~watex.api.listen`: each step of a calculation, for an application with
   windows, which can also stop it.
 - |Feature| :ref:`The command watex <cli>`, to run the methods in a terminal. Each command has its
-  page, and ``watex example`` writes a file to try it. :ref:`cli-collect` joins the surveys of many
+  page, and ``watex example`` writes a file to try it. :ref:`watex collect <cli-collect>` joins the surveys of many
   sites, and :ref:`cli-campaign` goes from the field files to the order in which to drill.
 - |Feature| :ref:`SBC <app>`, a desktop application for soundings, profiles, ERT, IP, SIP
   and SSIP, with topography. No code is needed.

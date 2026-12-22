@@ -1,12 +1,12 @@
 .. _cli-collect:
 
-watex collect
-=============
+watex collect: one table for many sites
+=======================================
 
 .. rst-class:: wx-app-lead
 
 Join the surveys of many sites in one table, with one row for each site. It is the table that
-:ref:`cli-rank` needs.
+:ref:`watex rank <cli-rank>` needs.
 
 First run
 ---------
@@ -25,11 +25,20 @@ First run
    Written: sites.csv
 
 The example writes a folder with the profiles and the soundings of four villages, which are
-**simulated**. The command reads the eight files, measures each one as :ref:`cli-erp` and :ref:`cli-ves` do,
+**simulated**. The command reads the eight files, measures each one as :ref:`watex erp <cli-erp>` and :ref:`watex ves <cli-ves>` do,
 and writes the table.
 
 The screen shows the first columns only. ``sites.csv`` has them all: the parameters of the profile, then
 the layers of the sounding, from ``resistivity_1`` at the top.
+
+What the command does
+---------------------
+
+1. It finds the files, and takes the name of each one as that of the site.
+2. It runs :ref:`watex erp <cli-erp>` on each profile and :ref:`watex ves <cli-ves>` on each sounding, with the same settings
+   for all.
+3. It puts the results of one site in one row, and adds the columns of ``--sites``.
+4. It writes the table, and shows its beginning.
 
 Names of the files
 ------------------
@@ -79,10 +88,57 @@ says so. Here the soundings are given as profiles by mistake:
    Village_A          321    100        282     V   EC 1.365
    Written: sites.csv
 
+Settings of the measures
+------------------------
+
+The settings are the same for all the files, so the sites stay comparable:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Option
+     - Use
+   * - ``--method``
+     - ``watex1`` gives the profile parameters of watex 0.3, for a model that was trained with them.
+   * - ``--n-layers``
+     - Number of layers of the soundings. All the sites get the same number of columns.
+   * - ``--search-depth``
+     - Where the ``ohmic_area`` begins
+
+.. code-block:: console
+
+   $ watex collect sites.csv --ves "bagoue/soundings/*.csv" --n-layers 2 --search-depth 30
+   4 sites, 5 columns
+        site  resistivity_1  resistivity_2  thickness_1  ohmic_area  ohmic_ratio
+   Village_A          102.4           7503         47.7        5518       0.1829
+   Village_B          127.5           2085        19.04   1.614e+04       0.2206
+   Village_C          295.9          94.41        0.917        6085       0.2425
+   Village_D          113.8           3633        28.94        7635       0.1626
+   Written: sites.csv
+
+A model with two layers has three columns of layers for each site: two resistivities and one thickness. These soundings
+were simulated with three layers, so two are not enough: Village_C has no resistive basement any more. Look at one sounding with :ref:`watex ves <cli-ves>` before you choose for all.
+
 Options
 -------
 
 .. cli-options:: collect
+
+The same in Python
+------------------
+
+.. code-block:: python
+
+   import watex as wx
+
+   surveys = {}
+   for site in ("Village_A", "Village_B"):
+       surveys[site] = [
+           wx.ResistivityProfiling().fit(f"bagoue/profiles/{site}.csv"),
+           wx.VerticalSounding().fit(f"bagoue/soundings/{site}.csv"),
+       ]
+   table = wx.collect_features(surveys)
 
 Messages
 --------

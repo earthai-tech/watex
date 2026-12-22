@@ -10,7 +10,7 @@ Run the same command on all the files of a folder, and keep the commands of a st
 One result for each file
 ------------------------
 
-``watex collect`` is enough when you want one table: see :ref:`cli-collect`. To have a figure and a
+``watex collect`` is enough when you want one table: see :ref:`watex collect <cli-collect>`. To have a figure and a
 result for each file, repeat the command. In Git Bash, on Linux and on macOS:
 
 .. code-block:: bash

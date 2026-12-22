@@ -82,7 +82,7 @@ def update_page(page):
 
 
 if __name__ == "__main__":
-    for path in sorted((SOURCE / "cli").glob("*.rst")):
+    for path in sorted((SOURCE / "cli").rglob("*.rst")):
         if len(sys.argv) < 2 or path.stem in sys.argv[1:]:
             print(path.name)
             update_page(path)

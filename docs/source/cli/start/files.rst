@@ -168,5 +168,5 @@ For water samples:
 
 .. seealso::
 
-   :ref:`cli-check` shows how a file is read. :ref:`guide-water-file` and :ref:`guide-ert-field` start from
+   :ref:`watex check <cli-check>` shows how a file is read. :ref:`guide-water-file` and :ref:`guide-ert-field` start from
    real files.

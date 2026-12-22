@@ -1,7 +1,7 @@
 .. _cli-example:
 
-watex example
-=============
+watex example: files to try
+===========================
 
 .. rst-class:: wx-app-lead
 
@@ -31,16 +31,16 @@ Files from the field
      - Command
    * - ``gbalo``
      - Profiles, with ``--line 1`` to ``3``, or one sounding with ``--sounding``
-     - :ref:`cli-erp`, :ref:`cli-ves`
+     - :ref:`watex erp <cli-erp>`, :ref:`watex ves <cli-ves>`
    * - ``tankesse``
      - Profiles, with ``--line``
-     - :ref:`cli-erp`
+     - :ref:`watex erp <cli-erp>`
    * - ``boundiali``, ``semien``
      - One sounding, with ``--sounding``
-     - :ref:`cli-ves`
+     - :ref:`watex ves <cli-ves>`
    * - ``bagoue``
      - 431 boreholes with their parameters. ``--part`` gives two files, to rank places.
-     - :ref:`cli-rank`
+     - :ref:`watex rank <cli-rank>`
    * - ``hongliu``
      - Logs of boreholes, for the :ref:`permeability <guide-permeability>` in Python
      - none
@@ -60,37 +60,75 @@ truth. The page of each command describes its ground.
      - Command
    * - ``ert``
      - Two conductors under a line
-     - :ref:`cli-ert`
+     - :ref:`watex ert <cli-ert>`
    * - ``timelapse``
      - The same line on three dates: ``--date March``, ``May`` or ``July``
-     - :ref:`cli-timelapse`
+     - :ref:`watex timelapse <cli-timelapse>`
    * - ``ip``
      - Clay and salt water
-     - :ref:`cli-ip`
+     - :ref:`watex ip <cli-ip>`
    * - ``sip``
      - Two zones, at four frequencies
-     - :ref:`cli-sip`
+     - :ref:`watex sip <cli-sip>`
    * - ``sp``
      - One source under a profile
-     - :ref:`cli-sp`
+     - :ref:`watex sp <cli-sp>`
    * - ``sp-section``
      - Water that leaves and arrives, in the ground of ``ert``
-     - :ref:`cli-sp-section`
+     - :ref:`watex sp-section <cli-sp-section>`
    * - ``pumping``
      - A test of 12 hours
-     - :ref:`cli-pumping`
+     - :ref:`watex pumping <cli-pumping>`
    * - ``step-test``
      - Four steps
-     - :ref:`cli-step-test`
+     - :ref:`watex step-test <cli-step-test>`
    * - ``hydraulic-section``
      - Tests between three boreholes (``--part tests``) and their line (``--part line``)
-     - :ref:`cli-hydraulic-section`
+     - :ref:`watex hydraulic-section <cli-hydraulic-section>`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`
    * - ``water``
      - Four invented samples
-     - :ref:`cli-water`
+     - :ref:`watex water <cli-water>`
+
+A command for each file
+-----------------------
+
+Each simulated file works at once with the command of the same name:
+
+.. code-block:: bash
+
+   watex example ip line.csv
+   watex ip line.csv --figure line.png
+
+Open the file in a spreadsheet, and replace its values with yours: this is the fastest way to a file that is read without
+any ``--columns``.
+
+Compare with the truth
+----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 44 36
+
+   * - File
+     - Truth
+     - What the command finds
+   * - ``sp``
+     - Source at 90 m, 15 m deep
+     - 90.6 m and 15.0 m
+   * - ``sp-section``
+     - Water leaves at 48 m and arrives at 107 m, 8 m deep
+     - 49.5 m and 105.9 m, but 18 m deep
+   * - ``pumping``
+     - Transmissivity of 0.0004 m²/s
+     - 0.000401 m²/s
+   * - ``sip``
+     - Relaxation times of 1 s and 0.03 s
+     - See :ref:`watex sip <cli-sip>`
+
+A method that finds a simulated ground is not proven on yours, but one that misses it must not be trusted there.
 
 Options
 -------

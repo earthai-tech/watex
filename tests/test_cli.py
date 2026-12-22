@@ -185,7 +185,7 @@ def test_python_m_watex():
 
 
 @pytest.mark.parametrize(
-    "page", sorted((DOCS / "cli").glob("*.rst")), ids=lambda p: p.stem
+    "page", sorted((DOCS / "cli").rglob("*.rst")), ids=lambda p: p.stem
 )
 def test_examples_of_the_pages(page, capsys):
     text = page.read_text(encoding="utf8")
@@ -231,7 +231,7 @@ def assert_same_words(found, wanted, line):
 
 
 def test_each_command_has_a_page():
-    pages = {p.stem for p in (DOCS / "cli").glob("*.rst")}
+    pages = {p.stem for p in (DOCS / "cli").rglob("*.rst")}
     names = {n.replace("-", "_") for n in [*METHODS, *OTHERS]}
     assert names < pages
 
@@ -343,3 +343,24 @@ def test_flow_under_a_profile():
     table = pd.read_csv("out.csv")
     model = wx.SPSection().fit("potential.csv", resistivity=200)
     assert len(table) == len(model.section_)
+
+
+def test_a_warning_comes_once(capsys):
+    run("example bagoue known.csv --part known")
+    run("example bagoue new.csv --part new")
+    capsys.readouterr()
+    columns = "--features power --features sfi"
+    line = f"rank known.csv --candidates new.csv {columns}"
+    assert run(line) == 0
+    assert capsys.readouterr().err.count("watex: warning:") == 1
+
+
+def test_notes_name_the_options(capsys):
+    run("example boundiali sounding.csv --sounding SE4")
+    assert run("ves sounding.csv --n-layers 2") == 0
+    assert "Try --n-layers 3" in capsys.readouterr().out
+    run("example hydraulic-section tests.csv --part tests")
+    run("example hydraulic-section line.csv --part line")
+    line = "hydraulic-section tests.csv --ert line.csv"
+    assert run(f"{line} --view depth --figure out.png") != 0
+    assert "--view" in capsys.readouterr().err

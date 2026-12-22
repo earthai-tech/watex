@@ -254,7 +254,7 @@ A new method is in the documentation in the same pull request as its code:
 1. a chapter in `user_guide/`, or a section in an existing one;
 2. its script and its figure;
 3. its name in `api/index.rst`;
-4. its terms in the glossary, and its command: a line in `watex/cli/_main.py`, an example file in `watex/cli/_examples.py`, and a page in `cli/`. Write only the commands in its `console` blocks: `docs/scripts/generate_cli.py` adds the answers and the figures, and `cli-options` the options;
+4. its terms in the glossary, and its command: a line in `watex/cli/_main.py`, an example file in `watex/cli/_examples.py`, and a page in one of the parts of `cli/`, with what the command does, how to choose its options, its table and the same in Python. Write only the commands in its `console` blocks: `docs/scripts/generate_cli.py` adds the answers and the figures, and `cli-options` the options;
 5. a page or a section in `theory/` if its assumptions need one;
 6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`;
 7. a few words in the page of the version, in `release_notes/`, if users must know it. A function that replaces one of 0.3 is also in the migration table of the changelog.

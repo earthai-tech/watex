@@ -1,7 +1,7 @@
 .. _cli-check:
 
-watex check
-===========
+watex check: reading of a file
+==============================
 
 .. rst-class:: wx-app-lead
 
@@ -75,10 +75,58 @@ pumping test:
 
 ``--table`` writes all the rows that were read, to compare them with your file.
 
+What to look at
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 68
+
+   * - Look at
+     - A problem looks like
+   * - The number of rows
+     - Fewer rows than in the file: a sheet, a blank line or a title in the middle
+   * - The first values
+     - A resistivity below 1 or above 100 000 ohm.m, or distances in km
+   * - The lines with ``-``
+     - A column taken for another one, such as ``pos`` for the station when it is the elevation
+   * - The names
+     - A column that you expected is missing: WATex did not know its name
+
+Methods that can be checked
+---------------------------
+
+``check`` accepts ``erp``, ``ves``, ``ert``, ``ip``, ``sip``, ``ssip``, ``sp``, ``sp-section``, ``pumping``, ``step-test``,
+``hydraulic-section`` and ``water``. For a time-lapse study, check each date as ``ert``. For a line of electrodes, ``a``, ``b``, ``m`` and ``n`` become the numbers of the electrodes, from 0:
+
+.. code-block:: console
+
+   $ watex example ert line.csv
+   Written: line.csv
+   $ watex check ert line.csv
+   378 rows, read as ert
+    a  b  m  n  resistance  resistivity
+    1  0  2  3    2.238779   210.999950
+    2  1  3  4    2.156084   203.206130
+    3  2  4  5    2.204377   207.757638
+    4  3  5  6    2.321785   218.823081
+    5  4  6  7    2.388351   225.096779
+
 Options
 -------
 
 .. cli-options:: check pumping
+
+The same in Python
+------------------
+
+.. code-block:: python
+
+   import watex as wx
+
+   wx.read_erp("line.csv")
+   wx.read_ves("sounding.csv")
+   wx.read_ert("line.csv")
 
 .. seealso::
 

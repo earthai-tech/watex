@@ -6,7 +6,7 @@ import re
 import sys
 import textwrap
 import warnings
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from glob import glob
 from pathlib import Path
 from typing import Any
@@ -82,9 +82,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             # Those of other packages say nothing about the data.
             warnings.simplefilter("ignore")
             warnings.simplefilter("default", WatexWarning)
-            warnings.showwarning = lambda message, *_, **__: _tell(
-                "warning", _for_terminal(str(message), options)
-            )
+            warnings.showwarning = _warn_once(options)
             values._run(values)
     except SystemExit as stop:
         # argparse stops this way, also after --help.
@@ -326,7 +324,8 @@ def _run_method(values: argparse.Namespace) -> None:
             years=values.years,
         )
         print(
-            f"Flow for {values.years:g} years: "
+            f"Flow for {values.years:g} "
+            f"{'year' if values.years == 1 else 'years'}: "
             f"{flow:.3g} {model.flow_unit}"
         )
     if getattr(values, "treatment", None):
@@ -690,9 +689,9 @@ def _build_methods(parser: argparse.ArgumentParser) -> None:
 
 def _run_methods(values: argparse.Namespace) -> None:
     for name, (_, text) in METHODS.items():
-        print(f"{name:12} {text}")
+        print(f"{name:18} {text}")
     for name in sorted(_plugins()):
-        print(f"{name:12} {_first_line(_class_of(name))}")
+        print(f"{name:18} {_first_line(_class_of(name))}")
 
 
 _BUILD = {
@@ -763,6 +762,20 @@ def _usage(message: str) -> SystemExit:
     return SystemExit(2)
 
 
+def _warn_once(options: list[str]) -> Callable[..., None]:
+    """Show a warning that comes back with other numbers only once."""
+    seen = set()
+
+    def show(message: Warning | str, *_: Any, **__: Any) -> None:
+        text = _for_terminal(str(message), options)
+        kind = re.sub(r"\d+(\.\d+)?", "0", text)
+        if kind not in seen:
+            seen.add(kind)
+            _tell("warning", text)
+
+    return show
+
+
 def _for_terminal(message: str, options: list[str]) -> str:
     """Name the options as they are typed, not as in Python."""
     message = re.sub(
@@ -773,20 +786,26 @@ def _for_terminal(message: str, options: list[str]) -> str:
     message = message.replace(
         ", or read them all with read_soundings", ""
     )
+
+    def typed(name: str) -> str:
+        name = "view" if name == "kind" else name
+        return f"--{name.replace('_', '-')}"
+
     message = re.sub(
         r"(\w+)='([^']*)'",
         lambda m: (
-            f'--{m[1].replace("_", "-")} "{m[2]}"'
-            if m[1] in options
-            else m[0]
+            f'{typed(m[1])} "{m[2]}"' if m[1] in options else m[0]
         ),
+        message,
+    )
+    message = re.sub(
+        r"\b(\w+)=(\d+(?:\.\d+)?)",
+        lambda m: f"{typed(m[1])} {m[2]}" if m[1] in options else m[0],
         message,
     )
     return re.sub(
         r"`(\w+)`",
-        lambda m: (
-            f"--{m[1].replace('_', '-')}" if m[1] in options else m[0]
-        ),
+        lambda m: typed(m[1]) if m[1] in options else m[0],
         message,
     )
 

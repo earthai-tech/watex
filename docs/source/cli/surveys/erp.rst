@@ -1,7 +1,7 @@
 .. _cli-erp:
 
-watex erp
-=========
+watex erp: resistivity profile
+==============================
 
 .. rst-class:: wx-app-lead
 
@@ -53,6 +53,19 @@ where the resistivity is the lowest.
      - Form of the curve, as in the :ref:`table of shapes <guide-profiling-shapes>`
    * - ``sfi``
      - Fracturing index, between 0 and 1.41
+
+What the command does
+---------------------
+
+1. It takes the station with the lowest resistivity, because water and fractures make the rock more
+   conductive. Stations beside a constraint are left out.
+2. It follows the curve from this station to the shoulder on each side, where the resistivity stops
+   rising. The distance between the two shoulders is the ``power``.
+3. It compares the bottom with the shoulders for the ``magnitude``, and names the form of the curve.
+4. It calculates ``sfi`` from the two sides: a deep anomaly with regular sides gives a value near 1.41.
+
+A low resistivity can also be clay. The profile shows where to look, and a sounding at that station
+(:ref:`watex ves <cli-ves>`) shows what is below.
 
 The file
 --------
@@ -138,10 +151,107 @@ them:
 
 ``--table`` writes one row, ready for the table of a campaign.
 
+A wide anomaly
+--------------
+
+The example above has a narrow anomaly. A line of Tankesse has a wide one:
+
+.. code-block:: console
+
+   $ watex example tankesse wide.csv --line 1
+   Written: wide.csv
+   $ watex erp wide.csv --figure wide.png
+   Electrical resistivity profiling
+     station      50 m
+     resistivity  36 ohm.m
+     power        100 m
+     magnitude    43 ohm.m
+     shape        V
+     type         EC
+     sfi          1.313
+   Written: wide.png
+
+.. figure:: /images/cli/erp_wide.png
+   :alt: A resistivity profile with a wide anomaly around 50 m.
+   :align: center
+   :width: 100%
+
+   A line of Tankesse. The anomaly covers 100 m, so its type is EC, for a wide conductive zone.
+
+Compare the two results. The resistivity is much lower here, but the ``magnitude`` is small, because all the
+line is conductive. A low value alone does not make a good station: look at its contrast with the sides.
+
+Several constraints
+-------------------
+
+Give each place with its own option. When the first choices are all taken, the command moves further along the
+line, and the anomaly that it finds is often weaker:
+
+.. code-block:: console
+
+   $ watex erp line.csv --constraints 360=road --constraints 320=house
+   Electrical resistivity profiling
+     station      420 m
+     resistivity  930 ohm.m
+     power        40 m
+     magnitude    740 ohm.m
+     shape        V
+     type         NC
+     sfi          0.9156
+     (note: Station 360 is more conductive, but it is within 30 m of a
+      constraint.)
+
+The new station has 930 ohm.m instead of 500. When the result falls that much, ask first if the road or the house
+really forbids the place, or measure a second line.
+
+An anomaly at the end of the line
+---------------------------------
+
+The best station of this line is the first one, so nobody knows what is on its other side:
+
+.. code-block:: console
+
+   $ watex example gbalo short.csv --line 1
+   Written: short.csv
+   $ watex erp short.csv
+   Electrical resistivity profiling
+     station      0 m
+     resistivity  1101 ohm.m
+     power        50 m
+     magnitude    442 ohm.m
+     shape        C
+     type         CP
+     sfi          0
+     (note: The drilling station is at the end of the line, so the anomaly may
+      continue. Extend the line.)
+
+The shape is ``C`` and ``sfi`` is 0, because the anomaly has only one side. Do as the note says: extend the line
+before you choose.
+
+The table of results
+--------------------
+
+``--table`` writes one row, with the same names as on the screen: ``station``, ``resistivity``, ``power``,
+``magnitude``, ``shape``, ``type`` and ``sfi``. For many profiles, :ref:`watex collect <cli-collect>` puts them in one
+table.
+
 Options
 -------
 
 .. cli-options:: erp
+
+The same in Python
+------------------
+
+.. code-block:: python
+
+   import watex as wx
+
+   erp = wx.ResistivityProfiling(constraints={360: "road"}, buffer=15)
+   erp.fit("line.csv")
+   print(erp.summary())
+   erp.station_, erp.power_, erp.sfi_
+   erp.plot().figure.savefig("road.png")
 
 Messages
 --------
@@ -158,7 +268,11 @@ Messages
      - The file joins several lines, or a coordinate is wrong. Keep one line in each file, because the lowest station of one line says nothing about another.
    * - ``'road' is not a distance along the line``
      - Put the distance first, then the reason: ``--constraints 360=road``.
+   * - ``The drilling station is at the end of the line``
+     - Extend the line on that side, then run the command again.
+   * - ``is within 30 m of a constraint``
+     - A better station exists beside the constraint. Change ``--buffer`` if a smaller distance is enough.
 
 .. seealso::
 
-   :ref:`guide-profiling` explains the method, and :ref:`cli-rank` compares the sites of a campaign.
+   :ref:`guide-profiling` explains the method, and :ref:`watex rank <cli-rank>` compares the sites of a campaign.
