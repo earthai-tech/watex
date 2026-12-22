@@ -1,0 +1,27 @@
+{# The versions of the documentation, beside the logo. See conf.py. #}
+<div class="wx-versions dropdown">
+  <button type="button" class="btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown" aria-expanded="false"
+    aria-label="Version {{ wx_version }}, choose another version">
+    v{{ wx_version }}
+  </button>
+  <ul class="dropdown-menu">
+    {%- for item in wx_versions %}
+    {%- set current = item.name == wx_version %}
+    <li>
+      <a class="dropdown-item" {% if current %}aria-current="true"{% endif %}
+        href="{{ pathto(root_doc) if current else item.url }}">
+        <b>v{{ item.name }}</b>
+        <span>{{ item.note }}</span>
+        {%- if current %}
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+        {%- endif %}
+      </a>
+    </li>
+    {%- endfor %}
+    <li><hr class="dropdown-divider"></li>
+    <li>
+      <a class="dropdown-item" href="{{ pathto('release_notes/index') }}">Release notes</a>
+    </li>
+  </ul>
+</div>

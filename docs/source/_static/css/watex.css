@@ -97,6 +97,60 @@ html[data-theme="dark"] {
   font-weight: 600;
 }
 
+.wx-versions .btn {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 999px;
+  background: var(--wx-wash);
+  color: var(--wx-water);
+  font-weight: 700;
+}
+
+.wx-versions .btn:hover,
+.wx-versions .btn[aria-expanded="true"] {
+  border-color: var(--wx-water);
+}
+
+.wx-versions .dropdown-menu {
+  min-width: 15rem;
+  border-color: var(--wx-line);
+  background: var(--wx-surface);
+}
+
+/* On a phone, the menu is wider than the space after the logo. */
+@media (max-width: 599px) {
+  .wx-versions .dropdown-menu {
+    position: fixed;
+    inset: 3.6rem auto auto 1rem;
+  }
+}
+
+.wx-versions .dropdown-divider {
+  border-color: var(--wx-line);
+}
+
+.wx-versions .dropdown-item {
+  color: var(--wx-ink);
+  display: grid;
+  grid-template-columns: 2.8rem 1fr auto;
+  align-items: center;
+}
+
+.wx-versions .dropdown-item span {
+  color: var(--wx-muted);
+  font-size: 0.85rem;
+}
+
+.wx-versions .dropdown-item:hover,
+.wx-versions .dropdown-item[aria-current] {
+  background: var(--wx-wash);
+  color: var(--wx-water);
+}
+
+.wx-versions li:last-child .dropdown-item {
+  display: block;
+}
+
 /* The titles are in the middle of the page, not of the free space. */
 @media (min-width: 960px) {
   .bd-header .bd-header__inner {
