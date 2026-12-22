@@ -1,7 +1,7 @@
 :html_theme.sidebar_secondary.remove: true
 
-WATex documentation
-===================
+WATex: water exploration in Python
+==================================
 
 .. raw:: html
 
@@ -38,10 +38,11 @@ WATex documentation
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
-         <p class="wx-hero-title">Find <em>groundwater</em>
-           before you drill</p>
-         <p class="wx-hero-text">WATex turns electrical surveys and pumping
-           tests into a place to drill, a depth and a safe yield.</p>
+         <p class="wx-hero-title"><em>Water</em> exploration<br>
+           in Python</p>
+         <p class="wx-hero-text">Geophysics, machine learning and
+           hydrogeology, from field data to decisions, with their
+           uncertainty.</p>
          <p class="wx-actions">
            <a class="wx-btn" href="getting_started/quickstart.html">Get
              started</a>
@@ -68,9 +69,9 @@ WATex documentation
             class="fa-solid fa-faucet-drip" aria-hidden="true"></i>Pump</a>
        </nav>
        <ul class="wx-points">
-         <li><b>From the first profile to the pump</b>
-           <span>Surveys, predictions and pumping tests in one
-             package.</span></li>
+         <li><b>All the steps in one package</b>
+           <span>Sections of the ground, predictions, pumping tests and
+             water quality work together.</span></li>
          <li><b>One pattern to learn</b>
            <span>Create, fit, read. Every method works like
              scikit-learn.</span></li>
@@ -84,7 +85,7 @@ WATex documentation
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <h2>One toolkit for the whole borehole</h2>
+       <h2>What you can do with it</h2>
        <div class="wx-tools">
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
@@ -101,7 +102,9 @@ WATex documentation
              <a href="user_guide/ert.html">ERT</a>
              <a href="user_guide/ip.html">IP</a>
              <a href="user_guide/sip.html">SIP</a>
-             <a href="user_guide/self_potential.html">Self-potential</a></p>
+             <a href="user_guide/self_potential.html">Self-potential</a>
+             <a href="user_guide/survey_design.html">Simulation</a>
+             <a href="user_guide/petrophysics.html">Rock physics</a></p>
          </article>
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
@@ -114,11 +117,11 @@ WATex documentation
              <path class="wx-t-mark" d="M132 68C122 52 117 46 117 38A15 15 0
                0 1 147 38C147 46 142 52 132 68Z"/>
            </svg>
-           <h3>Choose the site</h3>
-           <p><a href="user_guide/survey_design.html">Survey design</a>
-             <a href="user_guide/exploration.html">Ranked sites</a>
-             <a href="user_guide/learning.html">Flow prediction</a>
-             <a href="user_guide/uncertainty.html">Uncertainty</a></p>
+           <h3>Learn and predict</h3>
+           <p><a href="user_guide/learning.html">Machine learning</a>
+             <a href="user_guide/uncertainty.html">Uncertainty</a>
+             <a href="user_guide/permeability.html">Permeability</a>
+             <a href="user_guide/exploration.html">Ranked sites</a></p>
          </article>
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
@@ -131,8 +134,7 @@ WATex documentation
            </svg>
            <h3>Manage the water</h3>
            <p><a href="user_guide/pumping.html">Pumping tests</a>
-             <a href="user_guide/permeability.html">Permeability</a>
-             <a href="user_guide/petrophysics.html">Rock physics</a>
+             <a href="user_guide/pumping.html#how-much-for-ten-years">Safe yield</a>
              <a href="user_guide/water_quality.html">Water quality</a></p>
          </article>
          <article class="wx-tool">

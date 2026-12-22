@@ -1,6 +1,6 @@
-# WATex 2.0
+# WATex 2.0: water exploration in Python
 
-Hydrogeophysics and groundwater exploration, with one simple pattern: create, `fit`, read the results.
+Geophysics, machine learning and hydrogeology, from field data to decisions, with their uncertainty. Every method follows one pattern: create, `fit`, read the results.
 
 **Status: in development.** The file readers, the field datasets, resistivity profiling (ERP), vertical sounding (VES), pumping tests, prediction models, the ranking of new sites and the simulation of electrical sections work.
 

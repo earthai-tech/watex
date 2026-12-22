@@ -1,4 +1,4 @@
-"""WATex: hydrogeophysics and groundwater exploration.
+"""WATex: water exploration in Python.
 
 Public names are loaded on first use, so ``import watex`` stays fast.
 """

@@ -62,9 +62,8 @@ Adding a layer does not help here:
    The thickness of layer 2 is uncertain by more than a factor 2.
 
 The misfit stays the same and the thicknesses are no longer known. Keep the
-smallest number of layers that fits the data. If a borehole is near, give its
-layers in ``initial_model``: the solution then stays close to them where the
-data allow it.
+smallest number of layers that fits the data. :ref:`guide-sounding-layers`
+explains why, and what a borehole nearby can add.
 
 Is the rock fractured?
 ----------------------
@@ -106,6 +105,7 @@ or read all of them:
 
 When MN changes during a sounding, the curve jumps. WATex joins the parts with
 the distances that they share, and keeps the factors in ``segments_``.
+:ref:`guide-sounding-curves` shows how to read them.
 
 .. warning::
 
@@ -113,6 +113,15 @@ the distances that they share, and keeps the factors in ``segments_``.
    curve can still fit well with layers that do not exist. If the misfit stays
    above 10 percent, or if two crossed soundings disagree, measure a
    :ref:`section <guide-ert>`.
+
+Go further
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   sounding_curves
+   sounding_layers
 
 .. code-dropdown:: /../scripts/generate_user_guide_sounding.py
    :language: python

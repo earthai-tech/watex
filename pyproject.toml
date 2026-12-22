@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "watex"
 dynamic = ["version"]
-description = "Hydrogeophysics and groundwater exploration with a simple, scikit-learn style API"
+description = "Water exploration in Python: geophysics, machine learning and hydrogeology"
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
