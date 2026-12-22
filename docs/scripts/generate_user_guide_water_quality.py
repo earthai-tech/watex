@@ -44,5 +44,43 @@ def make_piper_and_limits():
     save(figure, "user_guide/water_piper_and_limits.png")
 
 
+def make_years():
+    """One borehole over four years."""
+    dates = pd.DataFrame(
+        {
+            "site": ["2023", "2024", "2025", "2026"],
+            "Ca": [52, 55, 58, 60],
+            "Mg": [13, 14, 16, 18],
+            "Na": [20, 28, 36, 45],
+            "K": [3, 4, 5, 6],
+            "HCO3": [205, 190, 170, 150],
+            "Cl": [18, 38, 60, 85],
+            "SO4": [10, 15, 20, 25],
+            "NO3": [15, 38, 64, 92],
+        }
+    )
+    water = wx.WaterQuality().fit(dates)
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=(13, 6), layout="constrained"
+    )
+    ratio = water.ratios_.pivot_table(
+        index="site", columns="substance", values="ratio"
+    )
+    for name, color in {
+        "nitrate": "#d55e00",
+        "hardness": "#0072b2",
+        "chloride": "#009e73",
+    }.items():
+        left.plot(
+            ratio.index, ratio[name], "o-", color=color, label=name
+        )
+    left.axhline(1, color="0.3", linestyle="--")
+    left.set(xlabel="Year", ylabel="Value divided by its limit")
+    left.legend()
+    water.plot(ax=right)
+    save(figure, "user_guide/water_with_time.png")
+
+
 if __name__ == "__main__":
     make_piper_and_limits()
+    make_years()
