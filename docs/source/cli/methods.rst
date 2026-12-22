@@ -34,13 +34,15 @@ A package can add its own method to WATex. After its installation, the method is
 is a command too, with the options of its Python class. Nothing else is needed. :ref:`guide-plugins`
 explains how to write one.
 
-A method that is installed but not in the list has a problem. Python says which one:
+A method that is installed but not in the list has a problem. Python lists those that have one, and
+``table["problem"]`` says what it is:
 
 .. code-block:: pycon
 
    >>> import watex as wx
-   >>> wx.show_plugins("method")["problem"].eq("").all()
-   True
+   >>> table = wx.show_plugins("method")
+   >>> list(table.index[table["problem"] != ""])
+   []
 
 .. seealso::
 
