@@ -244,6 +244,9 @@ def test_plot_several_views(fitted):
 def test_plot_spectrum(fitted):
     ax = fitted.plot_spectrum(42, 6)
     assert len(ax.lines) == 2
+    low, high = ax.get_ylim()
+    for line in ax.lines:
+        assert low <= 0 and max(line.get_ydata()) < 0.9 * high
     matplotlib.pyplot.close("all")
 
 

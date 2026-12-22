@@ -18,6 +18,8 @@ Every line can have a topography. The section and the calculation follow the gro
 
 ![An SSIP line on a hill in SBC](images/ssip.png)
 
+The [documentation](../docs/source/app/index.rst) has a first inversion with pictures, and explains every setting.
+
 ## Start it
 
 With Python 3.11 or later, from a copy of this repository:

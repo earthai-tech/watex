@@ -135,7 +135,9 @@ def plot_spectrum(
             label=f"Cole-Cole, {row['relaxation_time']:.2g} s",
         )
     fit_log_axis(ax.xaxis, f)
-    ax.set_ylim(bottom=0)
+    # Zero is always seen, and no point is on the edge.
+    drawn = np.concatenate([line.get_ydata() for line in ax.lines])
+    ax.set_ylim(1.15 * min(0, drawn.min()), 1.15 * max(0, drawn.max()))
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel(_PHASE)
     title = f"Spectrum at {x:g} m, {depth:g} m deep"

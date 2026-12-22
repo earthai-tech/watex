@@ -270,6 +270,8 @@ For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu besi
 - The home page shows and links. It does not explain: explanations go to the user guide.
 - The five steps of the home page come from `docs/scripts/generate_home_figures.py`. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.
 
+- The section `app/` is for users of SBC, who may not know Python: no code in it, except to install. Its pictures come from `docs/scripts/generate_app_figures.py`, which opens SBC: run it again when the window changes. The settings are not written there. The directive `sbc-settings` takes the texts of the **?** from `sbc/src/sbc/help.py`.
+
 ## 29. Sections and themes
 
 Each section is a folder with an `index.rst`, and each part of the user guide too. This first page says in a few lines what the section holds, then lists its pages in a `toctree` with the class `wx-outline`. No other page stays at the top of `docs/source`, except the home page. Link to a page with `:ref:` and its label, so that a page can move.
