@@ -83,6 +83,7 @@ class SIP(ERT):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    %(solver)s
 
     Attributes
     ----------
@@ -153,6 +154,7 @@ class SIP(ERT):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        solver: str = "watex",
     ) -> None:
         super().__init__(
             style=style,
@@ -161,6 +163,7 @@ class SIP(ERT):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            solver=solver,
         )
         self.phase_error = phase_error
 

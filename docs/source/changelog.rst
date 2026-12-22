@@ -71,6 +71,9 @@ Added
   :class:`~watex.GroundwaterRegressor`: the flow of a borehole before it is drilled.
 - |Feature| :class:`~watex.GroundwaterExploration`: from known boreholes to ranked sites.
 - |Feature| ``watex.uncertainty``: an interval around every prediction.
+- |Feature| ``solver="pygimli"`` or ``"simpeg"`` in :class:`~watex.ERT`, :class:`~watex.IP`,
+  :class:`~watex.SIP` and :class:`~watex.SSIP`: the voltages of another program, as an option.
+  See :ref:`guide-solvers`.
 - |Feature| :class:`~watex.Surrogate`: a fast copy of a slow simulator, which also finds the
   parameters that explain a measurement.
 - |New| :func:`~watex.validate_spatially` and :class:`~watex.SpatialBlockKFold`: scores in

@@ -22,6 +22,9 @@ A simulation says before the field work if a target can be seen. Rock physics sa
    * - Replace a slow simulator by a fast one
      - A simulator written in Python
      - :doc:`surrogate`
+   * - Check a section with pyGIMLi or SimPEG
+     - A line of measurements
+     - :doc:`solvers`
 
 .. toctree::
    :maxdepth: 3
@@ -30,3 +33,4 @@ A simulation says before the field work if a target can be seen. Rock physics sa
    survey_design
    petrophysics
    surrogate
+   solvers

@@ -29,6 +29,9 @@ dependencies = [
 
 [project.optional-dependencies]
 geo = ["pyproj>=3.6"]
+# Other solvers for ERT, IP, SIP and SSIP. The usual one needs nothing.
+pygimli = ["pygimli>=1.6"]
+simpeg = ["simpeg>=0.26"]
 dev = ["pytest>=8", "ruff>=0.6", "pyproj>=3.6"]
 docs = [
     "sphinx>=8",

@@ -40,6 +40,7 @@ Check the version in Python:
 
 NumPy, SciPy, pandas, scikit-learn, matplotlib and openpyxl come with it. One
 option is separate: ``pip install pyproj`` lets WATex convert coordinates.
+:ref:`guide-solvers` need their own packages too.
 
 To change the code
 ------------------

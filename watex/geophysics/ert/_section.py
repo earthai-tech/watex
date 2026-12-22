@@ -18,7 +18,7 @@ from ...exceptions import (
     SurveyError,
     ValidationError,
 )
-from ...forward import SectionSolver
+from ...forward import make_solver
 from ...inversion import invert_smooth
 from ...io import read_ert
 from ...mesh import Mesh2D
@@ -85,6 +85,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    %(solver)s
 
     Attributes
     ----------
@@ -150,6 +151,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        solver: str = "watex",
     ) -> None:
         self.style = style
         self.robust = robust
@@ -157,6 +159,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self.flatness = flatness
         self.depth = depth
         self.max_iter = max_iter
+        self.solver = solver
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -220,7 +223,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         survey = _usable(survey, log)
 
         mesh = Mesh2D.from_survey(survey, depth=self.depth)
-        solver = SectionSolver(mesh, survey)
+        solver = make_solver(self.solver, mesh, survey)
         unit = float(np.median(np.diff(survey.electrodes["x"])))
         blocks = make_blocks(mesh, unit / 2, self.flatness)
         # With topography, only the mesh knows the geometric factor.

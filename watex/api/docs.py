@@ -28,6 +28,12 @@ SHARED_DOCS: dict[str, str] = {
             Unit of all the flow rates you give and get: ``"m3/s"``,
             ``"m3/h"``, ``"m3/day"``, ``"L/s"`` or ``"L/min"``.
         """,
+    "solver": """
+        solver : {"watex", "pygimli", "simpeg"}, default="watex"
+            Program that computes the voltages. The last two need
+            their package: ``pip install "watex[pygimli]"`` or
+            ``"watex[simpeg]"``.
+        """,
     "random_state": """
         random_state : int, RandomState instance or None, default=None
             Fix it to get the same result at each run.

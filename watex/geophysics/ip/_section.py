@@ -77,6 +77,7 @@ class IP(ERT):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    %(solver)s
 
     Attributes
     ----------
@@ -139,6 +140,7 @@ class IP(ERT):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        solver: str = "watex",
     ) -> None:
         super().__init__(
             style=style,
@@ -147,6 +149,7 @@ class IP(ERT):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            solver=solver,
         )
         self.ip_error = ip_error
 

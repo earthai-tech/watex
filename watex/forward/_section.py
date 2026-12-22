@@ -54,13 +54,7 @@ class SectionSolver:
     def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
         self.mesh, self.survey = mesh, survey
         place = survey.electrodes["x"].to_numpy()
-        self._sources = np.abs(mesh.x[:, None] - place).argmin(axis=0)
-        off = np.abs(mesh.x[self._sources] - place)
-        if off.max() > 1e-6 * np.ptp(mesh.x):
-            raise ValidationError(
-                f"The electrode at {place[off.argmax()]:g} m is not "
-                "on a node of the mesh. Use Mesh2D.from_survey."
-            )
+        self._sources = find_electrodes(mesh, survey)
         self._prepare(
             np.zeros(len(place), dtype=int),
             near=np.diff(place).min(),
@@ -69,12 +63,7 @@ class SectionSolver:
         self._uniform = self._combine(
             self._potentials(np.ones(mesh.n_cells))
         )
-        flat = np.ptp(survey.electrodes["elevation"]) == 0
-        # On flat ground the exact response of a uniform earth is
-        # known. Elsewhere the mesh gives it.
-        self.geometric_factor = (
-            survey.geometric_factor if flat else 1 / self._uniform
-        )
+        self.geometric_factor = find_factor(survey, self._uniform)
 
     def _prepare(self, rows: NDArray, near: float, far: float) -> None:
         """Keep what depends only on the mesh and on the points.
@@ -232,10 +221,40 @@ class SectionSolver:
 
     def _combine(self, table: NDArray) -> NDArray:
         """Return the voltage of each measurement."""
-        # A last row and column of zeros for the far electrodes.
-        table = np.pad(table, (0, 1))
-        a, b, m, n = self.survey.data[list("abmn")].to_numpy().T
-        return table[m, a] - table[n, a] - table[m, b] + table[n, b]
+        return combine(self.survey, table)
+
+
+def find_electrodes(mesh: Mesh2D, survey: ElectricalSurvey) -> NDArray:
+    """Return the column of the mesh under each electrode."""
+    place = survey.electrodes["x"].to_numpy()
+    found = np.abs(mesh.x[:, None] - place).argmin(axis=0)
+    off = np.abs(mesh.x[found] - place)
+    if off.max() > 1e-6 * np.ptp(mesh.x):
+        raise ValidationError(
+            f"The electrode at {place[off.argmax()]:g} m is not "
+            "on a node of the mesh. Use Mesh2D.from_survey."
+        )
+    return found
+
+
+def find_factor(survey: ElectricalSurvey, uniform: NDArray) -> NDArray:
+    """Return the geometric factors, from the voltages over 1 ohm.m."""
+    # On flat ground the exact response of a uniform earth is known.
+    # Elsewhere the mesh gives it.
+    flat = np.ptp(survey.electrodes["elevation"]) == 0
+    return survey.geometric_factor if flat else 1 / uniform
+
+
+def combine(survey: ElectricalSurvey, table: NDArray) -> NDArray:
+    """Return the voltage of each measurement.
+
+    ``table`` has the potential at each electrode (rows) for each
+    source (columns).
+    """
+    # A last row and column of zeros for the far electrodes.
+    table = np.pad(table, (0, 1))
+    a, b, m, n = survey.data[list("abmn")].to_numpy().T
+    return table[m, a] - table[n, a] - table[m, b] + table[n, b]
 
 
 @register(
@@ -318,13 +337,17 @@ class Ground2D:
                 )
             self.chargeability = part
 
-    def response(self, survey: ElectricalSurvey) -> NDArray:
+    @with_docs(SHARED_DOCS)
+    def response(
+        self, survey: ElectricalSurvey, *, solver: str = "watex"
+    ) -> NDArray:
         """Return the apparent resistivity that would be measured.
 
         Parameters
         ----------
         survey : ElectricalSurvey
             Where to measure.
+        %(solver)s Only the solver of WATex accepts a phase.
 
         Returns
         -------
@@ -332,8 +355,13 @@ class Ground2D:
             In ohm.m, corrected for the topography. Complex if the
             ground has a phase.
         """
-        solver = SectionSolver(self.mesh, survey)
-        return self._respond(solver)
+        if self.phase is not None and solver != "watex":
+            raise ValidationError(
+                "Only solver='watex' computes the phase."
+            )
+        from ._adapters import make_solver
+
+        return self._respond(make_solver(solver, self.mesh, survey))
 
     def _respond(self, solver: SectionSolver) -> NDArray:
         rho = self.resistivity

@@ -76,6 +76,7 @@ class SSIP(SIP):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    %(solver)s
     n_bands : int, default=4
         The frequencies are averaged in this many groups.
     remove_coupling : bool, default=True
@@ -112,6 +113,7 @@ class SSIP(SIP):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        solver: str = "watex",
         n_bands: int = 4,
         remove_coupling: bool = True,
     ) -> None:
@@ -123,6 +125,7 @@ class SSIP(SIP):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            solver=solver,
         )
         self.n_bands = n_bands
         self.remove_coupling = remove_coupling

@@ -11,7 +11,12 @@ __all__ = ["import_optional"]
 
 # Packages installed by a WATex extra, for example ``pip install
 # watex[geo]``.
-_EXTRAS = {"pyproj": "geo"}
+_EXTRAS = {
+    "discretize": "simpeg",
+    "pygimli": "pygimli",
+    "pyproj": "geo",
+    "simpeg": "simpeg",
+}
 
 
 def import_optional(name: str, *, purpose: str) -> ModuleType:
