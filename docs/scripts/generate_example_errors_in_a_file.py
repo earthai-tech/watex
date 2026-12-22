@@ -21,8 +21,9 @@ def save(figure, name):
 def make_errors():
     """The map of the stations, and the three lines."""
     table = wx.datasets.load_tankesse()
-    step = np.hypot(table["easting"].diff(), table["northing"].diff())
     wrong = table["station"] == 980
+    table.loc[wrong, "northing"] = 894887  # as published
+    step = np.hypot(table["easting"].diff(), table["northing"].diff())
     figure, (left, right) = plt.subplots(
         1,
         2,

@@ -119,9 +119,9 @@ def load_tankesse(*, line: int | None = None) -> pd.DataFrame:
     Notes
     -----
     The table joins several lines. ``line`` changes where the
-    coordinates jump by more than 100 m. The northing of station 980 is
-    1000 m away from its neighbours, probably a typing error. It is
-    kept as published.
+    coordinates jump by more than 100 m. The northing of station 980
+    was published as 894887, a typing error of 1000 m. It is 895887
+    here.
 
     Examples
     --------

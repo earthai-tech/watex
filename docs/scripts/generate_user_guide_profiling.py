@@ -1,6 +1,5 @@
 """Draw the figures of the page about resistivity profiling."""
 
-import warnings
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -85,10 +84,7 @@ def draw_tankesse():
     )
     for number, ax in enumerate(axes, 1):
         data = wx.datasets.load_tankesse(line=number)
-        with warnings.catch_warnings():
-            # The page speaks of the jump in the coordinates.
-            warnings.simplefilter("ignore")
-            erp = wx.ResistivityProfiling().fit(data)
+        erp = wx.ResistivityProfiling().fit(data)
         erp.plot(ax)
         ax.set_title(
             f"Line {number}: {ax.get_title(loc='left')}", loc="left"
