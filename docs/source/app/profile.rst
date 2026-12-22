@@ -37,6 +37,44 @@ Open a table with the stations and their apparent resistivity, then press **Find
 
 The chapter :ref:`guide-profiling` explains the shapes, the types and the index.
 
+Compare several lines
+---------------------
+
+The example has three lines around the same village. Find the station of each one, and compare:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 16 24 16 14 14
+
+   * - Line
+     - Station
+     - Resistivity
+     - Magnitude
+     - Width
+     - Index
+   * - Line 1
+     - 0 m
+     - 1101 ohm.m
+     - 442
+     - 50 m
+     - 0
+   * - Line 2
+     - 270 m
+     - 800 ohm.m
+     - 1130
+     - 40 m
+     - 0.92
+   * - Line 3
+     - 360 m
+     - 500 ohm.m
+     - 1130
+     - 40 m
+     - 1.21
+
+Line 3 is the first to check: its low is the most conductive, and as deep as the one of line 2. On line 1
+the low is at the first station, so nobody knows how it continues. Measure further on that side before
+you give up the line.
+
 Places where nobody can drill
 -----------------------------
 

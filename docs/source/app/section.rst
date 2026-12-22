@@ -25,7 +25,8 @@ below shows the **layers** of each sounding, with their resistivity. The two sca
 different.
 
 Here the conductive layer is under all the soundings, and the rock is between 30 m (SE4) and
-46 m (SE1).
+46 m (SE1), when each sounding has three layers. Give all of them the same number of layers before you
+compare them.
 
 .. list-table::
    :header-rows: 1

@@ -58,6 +58,17 @@ The right button opens a menu where the figure offers more:
    * - Measured section, SSIP
      - Signal of the nearest measurement
 
+Read the colors
+---------------
+
+- **Resistivity**: blue is conductive, red and purple are resistive. Each color is a constant number
+  of times the one before, because resistivities change by factors.
+- **Polarization**: blue is weak, red and purple are strong.
+- The scale follows the values of each section. The same color can be another number in the next
+  figure, so read the numbers under it before you compare two lines.
+- The measured and the calculated sections of a line have the same scale, to be compared by eye.
+- The section has no color where no measurement passes: below the last ones, and at both ends.
+
 Several figures at the same time
 --------------------------------
 

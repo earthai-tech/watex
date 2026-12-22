@@ -8,7 +8,7 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, sip, recordings, files.
+line, choices, sip, recordings, files.
 """
 
 import os
@@ -22,7 +22,7 @@ os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
 import pandas as pd
 from PIL import Image, ImageDraw, ImageFont
 from PySide6.QtCore import QBuffer, QPoint
-from PySide6.QtWidgets import QToolBar
+from PySide6.QtWidgets import QMenu, QTableView, QToolBar
 from sbc.app import make_app, settle, wait
 from sbc.panels import ImportDialog
 from sbc.project import Line
@@ -134,6 +134,46 @@ def draw_soundings():
     settle()
     keep(window.view, "sounding_changed_by_hand")
     window.undo()
+    settle()
+    whole = picture(window)
+    high = window.centralWidget().mapTo(window, QPoint(0, 0)).y()
+    ratio = whole.width / window.width()
+    bar = window.menuBar().height()
+    keep(
+        whole.crop(
+            (0, int(bar * ratio), whole.width, int((high - 4) * ratio))
+        ),
+        "toolbar_of_a_sounding",
+    )
+    keep(window.panel_dock, "settings_of_a_sounding")
+    several = []
+    for layers in (2, 3, 4):
+        window.item.n_layers = layers
+        invert(window)
+        several.append(picture(window.view))
+    keep(join(several, down=True), "sounding_two_to_four_layers")
+    window.item.n_layers = 3
+    invert(window)
+    data = window.item.data
+    bad = data.index[data["ab2"] == 100][0]
+    data.loc[bad, "use"] = False
+    window._fill_tables()
+    window.view.refresh()
+    window.bottom.setCurrentIndex(0)
+    settle()
+    for table in window.bottom.findChildren(QTableView):
+        table.scrollToBottom()
+    settle()
+    keep(
+        join(
+            [picture(window.view), picture(window.bottom_dock)],
+            down=True,
+        ),
+        "sounding_point_left_out",
+    )
+    data.loc[bad, "use"] = True
+    window._fill_tables()
+    window.view.refresh()
     window._arrange("tile")
     for item in window.project.of_kind("sounding"):
         window.open_item(item)
@@ -253,6 +293,7 @@ def keep_parts(window):
     file.adjustSize()
     keep(file, "file_menu")
     keep(window.panel_dock, "settings_of_a_line")
+    keep(menus(window), "all_the_menus")
     window.bottom.setCurrentIndex(0)
     for row in (3, 4):
         window.item.use[row] = False
@@ -266,6 +307,85 @@ def keep_parts(window):
         cut(0, window.height() - 27, window.width(), window.height()),
         "status_bar",
     )
+
+
+def menus(window):
+    """All the menus but File, side by side."""
+    out = []
+    for action in window.menuBar().actions()[1:]:
+        menu = action.menu()
+        menu.ensurePolished()
+        menu.adjustSize()
+        out.append(picture(menu))
+    return join([join(out[:4]), join(out[4:])], down=True, gap=36)
+
+
+def compare(window, make, changes, views, name):
+    """Invert the same line with several settings, one figure each.
+
+    ``changes`` gives a title and the settings that it changes.
+    """
+    out = []
+    for title, values in changes.items():
+        item = make()[0]
+        item.name = title
+        for key, value in values.items():
+            if key == "ground":
+                item.change(ground=value)
+            else:
+                setattr(item, key, value)
+        window.add([item])
+        item.views = list(views)
+        invert(window)
+        window.show_whole()
+        settle(700)
+        out.append(picture(window.view))
+        window.show_whole()
+    keep(join(out, down=True, gap=0), name)
+
+
+def draw_choices():
+    """What the settings change, on the examples of SBC."""
+    line = reading.EXAMPLES[LINE]
+    slope = reading.EXAMPLES[RECORDINGS]
+    window = open_window(1200, 520)
+    compare(
+        window,
+        line,
+        {"Smooth": {}, "Sharp": {"style": "blocky"}},
+        ["section"],
+        "line_smooth_and_sharp",
+    )
+    compare(
+        window,
+        line,
+        {
+            "Flatness 0.25": {"flatness": 0.25},
+            "Flatness 1": {},
+            "Flatness 4": {"flatness": 4.0},
+        },
+        ["section"],
+        "line_flatness",
+    )
+    flat = pd.DataFrame({"x": [0.0, 460.0], "elevation": 100.0})
+    compare(
+        window,
+        slope,
+        {"With the hill": {}, "Hill forgotten": {"ground": flat}},
+        ["section"],
+        "topography_forgotten",
+    )
+    compare(
+        window,
+        slope,
+        {
+            "Coupling removed": {},
+            "Coupling kept": {"remove_coupling": False},
+        },
+        ["phase"],
+        "ssip_with_and_without_coupling",
+    )
+    close(window)
 
 
 def draw_sip():
@@ -337,6 +457,8 @@ def draw_files():
     settle()
     panel = picture(window.tree_dock)
     keep(panel.crop((0, 0, panel.width, 480)), "project_panel")
+    window._tree_menu(QPoint(5, 5))
+    keep(window.findChildren(QMenu)[-1], "project_menu")
     close(window)
 
     table = pd.DataFrame(
@@ -369,6 +491,7 @@ DRAWINGS = {
     "soundings": draw_soundings,
     "profile": draw_profile,
     "line": draw_line,
+    "choices": draw_choices,
     "sip": draw_sip,
     "recordings": draw_recordings,
     "files": draw_files,

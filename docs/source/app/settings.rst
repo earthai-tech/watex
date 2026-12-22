@@ -30,6 +30,38 @@ How it works
   one back.
 - The settings are saved in the project, separately for each item.
 
+Which one to change
+-------------------
+
+Do not try them all. Start from what you see:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 48 52
+
+   * - What you see
+     - What to change
+   * - The curve of a sounding misses several points in the same way
+     - One more *Layer*
+   * - The thickness of a layer is uncertain by more than a factor 2
+     - One *Layer* less
+   * - Many small spots near the surface of a line
+     - A larger *Error of the data*, or the topography
+   * - The section is too simple, and the RMS is far above the error of the data
+     - Look at the misfit first. Then a smaller *Error of the data*
+   * - You expect layers, or fractures
+     - *Flatness* above 1, or below 1. :ref:`app-ert` shows the difference
+   * - A message says that the section still changed
+     - More *Iterations*
+
+.. figure:: /images/app/settings_of_a_sounding.png
+   :alt: The settings of a sounding, with its layers at the bottom.
+   :align: center
+   :width: 45%
+   :figclass: wx-window
+
+   The settings of a sounding.
+
 Soundings
 ---------
 

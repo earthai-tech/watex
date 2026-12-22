@@ -41,6 +41,9 @@ Calculations
      - Increase *Iterations*
    * - Many small spots near the surface
      - Increase *Error of the data*, or give the :ref:`topography <app-topography>`
+   * - The section changes a lot when you change a setting
+     - The data do not decide there. Look at *What the measurements see*, and keep only what all the
+       sections show
    * - The calculation is too long
      - Press **Stop**. For SSIP, use fewer groups of frequencies
    * - *There is not enough memory*

@@ -15,6 +15,22 @@ settings of a line.
 
    The ground of the SSIP example. The blue marks are the electrodes.
 
+Why it matters
+--------------
+
+.. figure:: /images/app/topography_forgotten.png
+   :alt: A section with its hill, then the same data on a flat ground.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The SSIP example with its hill, 35 m high, then as if the ground were flat.
+
+Without the hill, the top of it seems to be at 77 ohm.m, half of the 164 ohm.m of the correct section,
+and the flat parts on each side are covered with small false spots. The RMS does not show the mistake:
+it is even a little smaller, 2.7% instead of 2.9%. So decide from the field, not from the RMS. A slope of
+a few degrees changes little. A hill, a valley or a dam needs its elevations.
+
 Give the elevations
 -------------------
 

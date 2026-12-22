@@ -53,10 +53,52 @@ step between them is normal, and the inversion takes it into account.
 If the curve misses several points in the same way, add a layer. If it already passes through all
 of them, one more layer adds nothing that you can trust.
 
+Number of layers
+----------------
+
+This choice can move the rock more than anything else. Here is the same sounding with 2, 3 and 4
+layers:
+
+.. figure:: /images/app/sounding_two_to_four_layers.png
+   :alt: The curve and the layers of a sounding with two, three and four layers.
+   :align: center
+   :width: 80%
+   :figclass: wx-window
+
+   Boundiali SE1 with 2, 3 and 4 layers.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 14 22 50
+
+   * - Layers
+     - RMS
+     - Top of the rock
+     - What SBC says
+   * - 2
+     - 11.9%
+     - Not found
+     - The model misses the data: try 3 layers
+   * - 3
+     - 2.9%
+     - 46.5 m
+     - Nothing: all the numbers are known well enough
+   * - 4
+     - 2.1%
+     - 31.7 m
+     - The thickness of layers 2 and 3 is uncertain by more than a factor 2
+
+Two layers are refused by the data. Three and four both explain them better than the usual error of 5%,
+but they do not give the same depth: 46 m or 32 m. The simplest one is the best first answer,
+not a proof. If this depth decides the budget, ask a borehole nearby, or a :ref:`line of electrodes
+<app-ert>`, whether a more conductive layer lies above the rock.
+
 4. Check before you drill
 -------------------------
 
-- The 95% intervals in the :ref:`table of the layers <app-layers>` say how well each number is known.
+- Compare with one layer more, as above.
+- The 95% intervals in the :ref:`table of the layers <app-layers>` say how well each number is known, for
+  this number of layers.
 - **Equivalent** shows other layers that explain the same curve.
 - ``View > Logarithmic AB/2 and depth`` shows the thin layers near the surface better.
 

@@ -39,6 +39,14 @@ what is open: ``Split a layer``, for example, waits for a sounding with layers.
    * - Help
      - Each page of the help, and *About SBC*
 
+.. figure:: /images/app/all_the_menus.png
+   :alt: The menus Edit, View, Calculate, Model, Line, Section, Window and Help.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The other menus, with a line open. The menu ``Model`` is gray, because a line has no layers.
+
 File
 ----
 
@@ -82,6 +90,26 @@ File
    * - Quit
      - Ctrl+Q
      - Closes SBC, after a question if something is not saved
+
+Model
+-----
+
+These actions change the :ref:`layers of a sounding <app-layers>`:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Action
+     - What it does
+   * - Layers to edit by hand
+     - Gives simple layers, without an inversion
+   * - Split a layer
+     - Cuts the selected layer in two, at its middle
+   * - Delete a layer
+     - Gives its place to the layer above
+   * - Equivalent models
+     - Draws other layers that explain the sounding almost as well
 
 All the other keys
 ------------------

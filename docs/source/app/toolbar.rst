@@ -61,6 +61,14 @@ layers, then complete the line.
      - Explains what is open
      - Always
 
+.. figure:: /images/app/toolbar_of_a_sounding.png
+   :alt: The toolbar with the buttons for the layers in color.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   With a sounding open, the buttons for the layers are ready, and *Topography* is gray.
+
 During a calculation, the buttons that change the data are gray, so that the result belongs to the
 data that you see.
 
