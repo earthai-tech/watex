@@ -85,9 +85,9 @@ def __getattr__(name: str) -> Any:
     if name in _SUBPACKAGES:
         return importlib.import_module(f".{name}", __name__)
     if name not in _PUBLIC:
-        raise AttributeError(
-            f"module 'watex' has no attribute {name!r}"
-        )
+        from .compat.legacy import find_old_name
+
+        return find_old_name(__name__, name)
     value = getattr(
         importlib.import_module(f".{_PUBLIC[name]}", __name__), name
     )

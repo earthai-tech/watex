@@ -41,12 +41,14 @@ LAYERS = {
     "supply": 8,
     "pipeline": 8,
     "workflows": 9,
+    "methods": 9,
 }
 # ``utils`` uses the type names of ``api``, never the opposite. A mesh
 # is made for a survey.
 SAME_LAYER = {("utils", "api"), ("mesh", "survey")}
 # ``requires`` loads its helper only when the decorated function runs.
-ON_USE = {("decorators", "utils")}
+# The names of 0.3 lead to the methods, also when they are used.
+ON_USE = {("decorators", "utils"), ("compat", "geophysics")}
 
 MODULES = [
     m.name for m in pkgutil.walk_packages([str(ROOT)], "watex.")
@@ -107,8 +109,8 @@ def test_lazy_names():
     assert set(watex.__all__) <= set(dir(watex))
     for name in watex.__all__:
         assert getattr(watex, name) is not None
-    with pytest.raises(AttributeError, match="no attribute 'EMAP'"):
-        watex.EMAP  # noqa: B018
+    with pytest.raises(AttributeError, match="no attribute 'nothing'"):
+        watex.nothing  # noqa: B018
 
 
 def test_import_is_light_and_has_no_side_effects():

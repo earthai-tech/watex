@@ -320,7 +320,7 @@ Then open `docs/_build/html/index.html`.
 ## 🔁 Coming from version 0.3
 
 - Version 0.3 stays available with `pip install watex`, with its code on the [`v1` branch](https://github.com/earthai-tech/watex/tree/v1) and its [documentation](https://watex.readthedocs.io/en/latest/) online.
-- The names and the results of 2.0 are different. For the profile parameters of 0.3, use `ResistivityProfiling(method="watex1")`, for example with a model trained on them.
+- The names and some results of 2.0 are different. An old name stops your script with a message that gives the new one, and the [migration guide](https://github.com/earthai-tech/watex/blob/v2/docs/source/release_notes/migration.rst) shows each change. For the profile parameters of 0.3, use `ResistivityProfiling(method="watex1")`, for example with a model trained on them.
 - The electromagnetic methods (EDI files, MT, CSAMT) are now in [pyCSAMT](https://github.com/earthai-tech/pycsamt).
 
 ## 📖 Citation

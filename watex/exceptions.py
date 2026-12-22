@@ -12,6 +12,7 @@ __all__ = [
     "ConvergenceWarning",
     "DependencyError",
     "NotFittedError",
+    "RemovedNameError",
     "SurveyError",
     "ValidationError",
     "WatexDeprecationWarning",
@@ -38,6 +39,14 @@ class NotFittedError(WatexError, _SklearnNotFittedError):
 
 class DependencyError(WatexError, ImportError):
     """An optional package is needed but not installed."""
+
+
+class RemovedNameError(WatexError, ImportError):
+    """A name of WATex 0.3 is gone. The message says what to use.
+
+    It is an ``ImportError`` because Python replaces the message of
+    any other error in ``from watex import name``.
+    """
 
 
 class WatexWarning(UserWarning):

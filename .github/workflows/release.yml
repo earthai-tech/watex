@@ -1,0 +1,50 @@
+# Runs only when someone publishes a release on GitHub.
+name: release
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Compare the tag with the version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: ls "dist/watex-${TAG#v}.tar.gz"
+      - name: Try the package alone
+        run: |
+          python -m venv /tmp/alone
+          /tmp/alone/bin/pip install dist/*.whl
+          cd /tmp
+          alone/bin/python -c "
+          import watex as wx
+          erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
+          assert erp.station_ == 360
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

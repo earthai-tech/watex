@@ -53,8 +53,8 @@ What changes for your scripts
 -----------------------------
 
 - |Breaking| **A script written for 0.3 does not run with 2.0.** The names have moved and
-  the options are clearer. The :ref:`migration table <migration>` gives the new name of
-  each common function.
+  the options are clearer. An old name stops the script with a message that gives the new
+  one, and the :ref:`migration guide <migration>` shows the change step by step.
 - |Breaking| **The electromagnetic methods are gone.** They continue in `pyCSAMT
   <https://github.com/earthai-tech/pycsamt>`__.
 - |API Change| **Some numbers are different.** The anomaly of a profile and the ohmic area
