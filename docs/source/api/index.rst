@@ -1,0 +1,252 @@
+.. _api:
+
+API reference
+=============
+
+Everything that you can import, with its options and its results. The names of the
+first groups come directly from ``watex``: ``import watex as wx``, then ``wx.ERT``.
+For an explanation with examples, start from the :ref:`user guide <user-guide>`.
+
+Surveys at a point or along a line
+----------------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   ResistivityProfiling
+   VerticalSounding
+   SelfPotential
+
+Sections of the ground
+----------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   ERT
+   IP
+   SIP
+   SSIP
+   SPSection
+
+Plan and simulate a survey
+--------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   make_survey
+   ElectricalSurvey
+   Mesh2D
+   Ground2D
+   SpectralGround2D
+
+Pumping tests
+-------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   PumpingTest
+   StepDrawdownTest
+   specific_capacity
+
+Water quality
+-------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   WaterQuality
+
+Predict and choose
+------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   GroundwaterExploration
+   GroundwaterClassifier
+   GroundwaterRegressor
+   MXS
+   collect_features
+   flow_classes
+   permeability_classes
+
+Test a model
+------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   validate_spatially
+   validate_boreholes
+   SpatialBlockKFold
+
+Pipelines and plug-ins
+----------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   SurveyPipeline
+   SurveyFeatures
+   show_plugins
+   register_plugin
+   check_plugin
+
+Read files
+----------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   read_erp
+   read_ves
+   read_soundings
+   read_ert
+   read_sip
+   read_srs
+   read_sp
+   read_pumping
+   read_water
+
+Options and references
+----------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   set_options
+   get_options
+   option_context
+   show_methods
+   cite
+
+Uncertainty
+-----------
+
+In :mod:`watex.uncertainty`.
+
+.. currentmodule:: watex.uncertainty
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   ConformalClassifier
+   ConformalRegressor
+   check_coverage
+
+Rock properties
+---------------
+
+In :mod:`watex.petrophysics`.
+
+.. currentmodule:: watex.petrophysics
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   ArchieModel
+   ColeCole
+   DebyeDecomposition
+   DoubleColeCole
+   HavriliakNegami
+   MaximumPhaseAngle
+   SIPPermeabilityRegressor
+   StretchedExponential
+   SurfaceConductivityModel
+   WaxmanSmitsModel
+   archie
+
+Signal processing
+-----------------
+
+In :mod:`watex.processing`.
+
+.. currentmodule:: watex.processing
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   SpreadSpectrumProcessor
+   pseudorandom_signal
+   shot_from_signals
+
+Direct calculations
+-------------------
+
+In :mod:`watex.forward`.
+
+.. currentmodule:: watex.forward
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   LayeredEarth
+
+Example data
+------------
+
+In :mod:`watex.datasets`.
+
+.. currentmodule:: watex.datasets
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   load_bagoue
+   load_boundiali
+   load_gbalo
+   load_hongliu
+   load_semien
+   load_tankesse
+
+Write a method
+--------------
+
+In :mod:`watex.base`.
+
+.. currentmodule:: watex.base
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   BaseSurveyModel
+

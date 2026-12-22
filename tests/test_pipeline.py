@@ -607,3 +607,26 @@ def test_no_warning_for_missing_surveys(line):
         warnings.simplefilter("error")
         table = wx.SurveyFeatures().fit_transform(X)
     assert table["power"].isna().tolist() == [False, True, True]
+
+
+def test_water_of_each_site():
+    lab = pd.DataFrame(
+        {
+            "site": ["F1", "F2"],
+            "Ca": [48, 60],
+            "Mg": [12, 18],
+            "Na": [14, 45],
+            "HCO3": [214, 150],
+            "Cl": [12, 85],
+            "SO4": [8, 25],
+        }
+    )
+    model = wx.SurveyPipeline(["water"]).fit(lab)
+    assert "Ca-HCO3" in repr(model.summary())
+    X = pd.DataFrame({"water": [lab[:1], lab[1:]]}, index=["F1", "F2"])
+    table = wx.SurveyFeatures().fit_transform(X)
+    assert "hardness" in table
+    assert not {"site", "balance_error"} & set(table)
+    # Taking the first sample would give one site the water of another.
+    with pytest.raises(ValidationError, match="has 2 rows"):
+        wx.collect_features({"F1": wx.WaterQuality().fit(lab)})

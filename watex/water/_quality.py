@@ -137,6 +137,7 @@ class WaterQuality(BaseSurveyModel):
     """
 
     _kind = "Water quality"
+    _reader = staticmethod(read_water)
     _results = {
         "site": "",
         "status": "",

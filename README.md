@@ -292,3 +292,14 @@ pip install -e ".[dev]"
 pytest
 ruff check .
 ```
+
+## Read the documentation
+
+It has a chapter for each method, the theory and the full API.
+
+```
+pip install -e ".[docs]"
+sphinx-build docs/source docs/_build/html
+```
+
+Then open `docs/_build/html/index.html`. To write a page, follow the [guidelines](docs/GUIDELINES.md).

@@ -30,6 +30,7 @@ _BUILT_IN = {
     "sp_section": "watex.geophysics.sp:SPSection",
     "pumping": "watex.hydrogeology:PumpingTest",
     "step_test": "watex.hydrogeology:StepDrawdownTest",
+    "water": "watex.water:WaterQuality",
 }
 # Entry point group that another package declares: kind of plug-in.
 _GROUPS = {"watex.methods": "method", "watex.steps": "step"}

@@ -1,0 +1,272 @@
+# WATex documentation guidelines
+
+These rules say how the documentation of WATex 2.0 is written, illustrated and kept up to date. They are adapted from the pyCSAMT v2 guidelines. The goal is a documentation that is rigorous and reproducible, and that a hydrogeologist, a geophysicist or a student can follow without help.
+
+## 1. Writing style
+
+A page reads as one story. It starts from a question of the field ("How deep is the rock?"), shows the method, gives a result, and says what the result means.
+
+- Explain **why** a method is used, **what** it computes, **how** it works, and **how to read the result**.
+- Link each idea to the next one. Do not create a section for each small idea.
+- Do not create sections such as "Mathematical formulation", "Analysis", "Interpretation", "Output" or "Discussion" by habit. Put this content in the text, where the reader needs it.
+- Use short sentences and common words. Many readers do not have English as a first language.
+- Write the name of the package `WATex` in the text and `watex` in code.
+
+## 2. Terms and glossary
+
+A term used with `` :term:`...` `` must exist in `docs/source/glossary.rst`, with a definition that is clear alone. Link the definition to the page that explains the subject.
+
+Use the glossary for terms that a reader may look up:
+
+- field quantities: apparent resistivity, chargeability, self-potential, drawdown;
+- terms of WATex: conductive anomaly, sfi, ohmic area;
+- inversion, statistics and machine learning: balanced accuracy, coverage.
+
+Do not add a link only for decoration.
+
+## 3. Equations
+
+Give enough detail for a reader to calculate the result again. Place an equation where the explanation needs it:
+
+1. say which quantity it represents;
+2. write the equation;
+3. define each symbol, with its unit;
+4. say what it means in practice;
+5. name the option or the result of WATex that it corresponds to.
+
+A symbol keeps one meaning in a page and, if possible, in all the pages. Leave out an equation that does not help to understand the method.
+
+## 4. Labels of equations
+
+An equation that another page may use has a label. Labels are unique, stable, and start with `eq-`:
+
+```rst
+.. math::
+   :label: eq-specific-capacity
+
+   C_s = \frac{Q}{s}
+
+The flow for each metre of drawdown, :eq:`eq-specific-capacity`, falls
+when the pump runs longer.
+```
+
+Write `eq-theis` or `eq-ionic-balance`, not `eq1` or `formula2`. Sphinx numbers the equations.
+
+## 5. Code examples
+
+Write examples as `pycon` sessions, with only the public API:
+
+```rst
+.. code-block:: pycon
+
+   >>> import watex as wx
+   >>> line = wx.datasets.load_gbalo(line=3)
+   >>> erp = wx.ResistivityProfiling(constraints={360: "waste site"}).fit(line)
+```
+
+- Follow the pattern of the package: create, `fit`, read the results that end with an underscore.
+- Do not use private functions, test helpers, or paths of the repository.
+- Use ordinary `python` blocks only for complete scripts, and `bash` for commands.
+
+## 6. Outputs are real, and tested
+
+Show the output of each example, and say what it means in the text after it. Never write an output by hand.
+
+`pytest` runs every `pycon` example of the documentation, and fails if an output is different:
+
+```bash
+pytest docs/source/user_guide/pumping.rst
+```
+
+- Round the numbers. This is easier to read, and the same on all computers.
+- Use `# doctest: +SKIP` only if an example needs a file or a package that the reader does not have.
+
+## 7. Figures
+
+Save the figures of a page in the folder of its section:
+
+```text
+docs/source/images/user_guide/
+docs/source/images/theory/
+```
+
+Show the figure near its example, with a text for readers who cannot see it:
+
+```rst
+.. figure:: /images/user_guide/pumping_and_step_tests.png
+   :alt: Drawdown against time, and drawdown against flow.
+   :align: center
+   :width: 95%
+
+   Left: the pumping test and the Theis model. Right: the step test.
+```
+
+Follow the plot styles of WATex:
+
+- soundings: AB/2 on a linear axis, resistivity on a logarithmic one, with the minor grid;
+- ERT, IP and SIP sections: the style of Res2dinv, with the measured, calculated and model views;
+- colors that color-blind readers can separate, except for the usual Res2dinv scale.
+
+## 8. Explain each figure
+
+Say what the reader must see: the pattern, its cause, the quantity behind the colors, and what a problem would look like. Do not write "The results are shown below". Write, for example:
+
+> At 2 m3/h, 82 percent of the drawdown comes from the aquifer. At 8 m3/h only 53 percent does, and the rest is lost in the borehole.
+
+## 9. When WATex has no plot for it
+
+If a drawing helps, write it with Matplotlib. Keep short code in the page and put long code in `docs/scripts/`. This code stays out of the public API, unless it is useful to all users.
+
+## 10. Several figures
+
+Put related views in one figure with `plt.subplots`. The `plot` methods accept `ax`, so they can share a figure. Do not make the reader scroll between images that must be compared.
+
+## 11. Long code
+
+Long code must not fill a page. Put it in `docs/scripts/` and show it with `code-dropdown`, which has the options of `literalinclude` and a `title`:
+
+```rst
+.. code-dropdown:: /../scripts/generate_user_guide_pumping.py
+   :language: python
+   :title: View the script of the figure on this page
+```
+
+The path starts from `docs/source`, so `/../scripts/` is `docs/scripts/`.
+
+## 12. Do not import these scripts
+
+An example must work when it is copied into a notebook, outside the repository. It never imports a file of `docs/scripts/`.
+
+## 13. Data
+
+Say where the data come from, and what they contain.
+
+- **Data of WATex:** use the loaders of `watex.datasets`, and name the place and the survey.
+- **Simulated data:** say how they are made and what the true answer is. Fix the seed with `np.random.default_rng(0)` or `random_state=0`.
+- **Private data:** field data that are not published in `watex.datasets` never go in the documentation, and neither do figures made from them. A figure can give away a place or a result before its paper is published.
+
+If a method was tested on simulated data only, say so.
+
+## 14. Numbers
+
+A number has a name, a unit and a meaning. Write "misfit of 3.1 percent, close to the error of the measurements", not "3.1". Give the range or the threshold that makes it good or bad, and no more digits than the measurement allows.
+
+A score needs its test. Say if the areas of the test were new to the model, because a random split of close boreholes gives scores that are too good.
+
+## 15. Theory pages
+
+A theory page goes from the physical reason to the assumptions, the equations, their meaning, the options of WATex and the limits of the method. These steps do not need separate headings.
+
+State each assumption that changes the validity of the result, for example:
+
+- horizontal layers (soundings), or a ground that does not change across the line (sections);
+- a smooth ground, or one with sharp limits;
+- a weak polarization that does not change the current;
+- a confined and uniform aquifer without limits (Theis);
+- boreholes that are like those the model has seen (prediction).
+
+## 16. Units
+
+| Quantity | Unit |
+| --- | --- |
+| Distance, depth, AB/2, drawdown | m |
+| Resistivity | ohm.m |
+| Chargeability | mV/V |
+| Phase | mrad, negative when the ground is polarized |
+| Self-potential | mV |
+| Conductivity of a rock | S/m or mS/m, as the page says |
+| Frequency | Hz |
+| Flow | m3/h |
+| Transmissivity | m2/s |
+| Permeability coefficient K | m/s |
+| Ions and metals in water | mg/L |
+
+If an argument accepts another unit, give the unit of the input and of the result. The name of a symbol and the name of an option can be different, but say how they are linked.
+
+## 17. Parameters
+
+Do not only list the parameters. For each important one, say what it controls, what happens when it is larger or smaller, its default, and when to change it. For example, `flatness` of `ERT` is 1 by default. More favors horizontal layers, and less favors dikes and fractures.
+
+## 18. Limits and warnings
+
+Write a limit near the method that it concerns. Use `note`, `important` or `warning` for real risks: a sounding over a ground that is not layered, a pumping test in fractured rock, a yield above the tested flow, a prediction far from the known boreholes, a water that was not tested for germs. Do not use them for what is obvious.
+
+## 19. Order of an example
+
+Question, method, example, result, meaning, advice. This order comes from the text, and not from the same headings on each page.
+
+## 20. Use what exists
+
+Before you make an output or a figure, look for one that is still correct. Do not make galleries only to collect figures: a figure stays with its explanation.
+
+## 21. One script for each page
+
+Each page with figures has its own script, named after its section and its page:
+
+```text
+docs/scripts/
+├── generate_user_guide_ert.py
+├── generate_user_guide_pumping.py
+└── generate_theory_polarization.py
+```
+
+A script stands alone, even if a few lines are repeated in others: a user who downloads one gets all that the page shows, and nothing else. It has a docstring, uses the public API, fixes its seeds, has functions with clear names, creates its folders, and has no path of your computer. Its `code-dropdown` is at the end of the page.
+
+## 22. Names of images
+
+The name says what the image shows: `pumping_and_step_tests.png`, not `fig1.png` or `new_plot.png`.
+
+## 23. Links
+
+Link instead of repeating: `:term:` for the glossary, `:eq:` for equations, `:ref:` for sections, and `:class:`, `:func:` and `:meth:` for the API. Labels of pages start with `guide-` or `theory-`.
+
+## 24. No code blocks back to back
+
+Two blocks of code never follow each other without text. Join them, or write a sentence that says why the second one comes.
+
+## 25. Citations
+
+- The publication of a method is written once, in its `@register(...)`. The table of the methods, the list of references and `wx.cite("ves.inversion")` all come from it.
+- The citation of a dataset is in a `.. dropdown::`, where the data are first used:
+
+```rst
+.. dropdown:: Citation of the data
+   :animate: fade-in
+   :color: secondary
+
+   Kouadio, K. L., Liu, J., Liu, R. (2023). *SoftwareX*, **22**, 101367.
+```
+
+Do not cite a paper for something that it does not say.
+
+## 26. Show each capability
+
+A page is not a list of functions. Each capability that it describes has an example that runs. The links to the API are an addition, and never replace the example.
+
+## 27. A new method
+
+A new method is in the documentation in the same pull request as its code:
+
+1. a chapter in `user_guide/`, or a section in an existing one;
+2. its script and its figure;
+3. its name in `api/index.rst`;
+4. its terms in the glossary;
+5. a page or a section in `theory/` if its assumptions need one;
+6. a line in `release_notes/index.rst`.
+
+## 28. Theme
+
+The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. Check a new page in both themes and on a phone.
+
+## 29. Last check of a page
+
+- The page starts from a question and reads without a break.
+- Terms are defined, and symbols have a unit.
+- Equations that are used elsewhere have a label.
+- Examples use the public API, show real outputs, and pass `pytest`.
+- No two blocks of code follow each other without text.
+- Figures are explained, joined when they must be compared, and have a text for `:alt:`.
+- The page has its own script, shown at its end.
+- Data are named, seeds are fixed, and nothing is private.
+- Assumptions, units and limits are written.
+- The site builds without a warning: `sphinx-build -W docs/source docs/_build/html`.
