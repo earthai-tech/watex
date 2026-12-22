@@ -157,6 +157,183 @@ powers of ten: the permeability is known within a factor of 1.6.
    A law that was fitted on sandstone says nothing about a weathered granite.
    Use samples of your area, and stay within the range that they cover.
 
+A rock with clay
+----------------
+
+Seven samples of a clayey sandstone were measured with the same water. ``cation_exchange`` is large where there is clay:
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> from watex.petrophysics import WaxmanSmitsModel
+   >>> porosity = np.array([0.10, 0.13, 0.16, 0.19, 0.22, 0.26, 0.30])
+   >>> clay = np.array([0.8, 0.1, 1.2, 0.4, 0.9, 0.2, 0.6])
+   >>> resistivity = np.array([974, 880, 328, 330, 218, 231, 132])
+   >>> simple = ArchieModel().fit(porosity, resistivity, 20)
+   >>> full = WaxmanSmitsModel().fit(porosity, resistivity, 20, clay)
+   >>> print(f"Archie: m = {simple.cementation_:.2f}, misfit {simple.misfit_:.1f}")
+   Archie: m = 1.69, misfit 4.0
+   >>> print(f"Waxman-Smits: m = {full.cementation_:.2f}, misfit {full.misfit_:.1f}")
+   Waxman-Smits: m = 1.89, misfit 0.7
+   >>> simple.fit_log_
+   ['The model misses the data by 4.0 times their error. Another model may fit better, or the error is too small.']
+
+A misfit near 1 means that the law explains the samples within their error. Archie's law misses them by four times, and WATex says it. What does this cost in
+porosity? Take rocks that all have 15 percent, with more and more clay, and read them with a clean law:
+
+.. code-block:: pycon
+
+   >>> clean = ArchieModel().fit(porosity, 20 * porosity**-1.9, 20)
+   >>> for amount in (0, 0.5, 1, 2):
+   ...     rho = float(full.predict(0.15, 20, amount))
+   ...     print(f"clay {amount}: {rho:.0f} ohm.m, read as {float(clean.porosity(rho, 20)):.0%}")
+   clay 0: 722 ohm.m, read as 15%
+   clay 0.5: 522 ohm.m, read as 18%
+   clay 1: 409 ohm.m, read as 20%
+   clay 2: 285 ohm.m, read as 25%
+
+.. figure:: /images/user_guide/petrophysics_clay.png
+   :alt: The samples against both laws, and the porosity that a clean law gives to a clayey rock.
+   :align: center
+   :width: 95%
+
+   Left: measured and calculated resistivity of the seven samples with both laws. Right: the porosity that a
+   clean law gives to a rock of 15 percent, when its clay grows.
+
+The clay looks like porosity. In a weathered basement this is the usual trap: the most conductive layer is the clay, and it gives no water.
+:ref:`guide-ip` helps to see it, because clay is also chargeable.
+
+Above the water table
+---------------------
+
+When air fills a part of the pores, the current has less water to follow. :func:`~watex.petrophysics.archie` calculates the resistivity, and
+``saturation`` goes back:
+
+.. code-block:: pycon
+
+   >>> from watex.petrophysics import archie
+   >>> archie(0.2, 20, saturation=[1, 0.7, 0.4, 0.2]).round()
+   array([  500.,  1020.,  3125., 12500.])
+   >>> model = ArchieModel().fit([0.08, 0.12, 0.2, 0.3], [2446, 1100, 384, 206], 20)
+   >>> model.saturation([500, 1000, 3000], 20, porosity=0.2).round(2)
+   array([0.92, 0.65, 0.37])
+
+A sand with a fifth of its pores filled has 25 times the resistivity of the same sand under the water. A resistive layer near the surface can be a very good aquifer
+that is simply dry.
+
+Two relaxations in one spectrum
+-------------------------------
+
+Some rocks hold two sizes of grains or pores. One Cole-Cole model then misses the spectrum, and says it with its misfit:
+
+.. code-block:: pycon
+
+   >>> from watex.petrophysics import DoubleColeCole, HavriliakNegami
+   >>> frequency = np.logspace(-2, 3, 26)
+   >>> slow = 1 - 1 / (1 + (2j * np.pi * frequency * 2) ** 0.6)
+   >>> fast = 1 - 1 / (1 + (2j * np.pi * frequency * 0.002) ** 0.6)
+   >>> spectrum = 80 * (1 - 0.12 * slow - 0.08 * fast)
+   >>> rng = np.random.default_rng(0)
+   >>> spectrum = spectrum * np.exp(1j * rng.normal(0, 0.0005, 26))
+   >>> for kind in (ColeCole, HavriliakNegami, DoubleColeCole):
+   ...     found = kind().fit(frequency, spectrum)
+   ...     print(f"{kind.__name__}: misfit {found.misfit_:.1f}")
+   ColeCole: misfit 2.7
+   HavriliakNegami: misfit 2.3
+   DoubleColeCole: misfit 0.2
+   >>> found.intervals_.round(3)
+                          value     low    high
+   resistivity           80.062  79.587  80.539
+   chargeability_1        0.121   0.112   0.130
+   relaxation_time_1      2.004   1.794   2.240
+   frequency_exponent_1   0.592   0.550   0.633
+   chargeability_2        0.080   0.072   0.089
+   relaxation_time_2      0.002   0.002   0.002
+   frequency_exponent_2   0.589   0.536   0.640
+
+.. figure:: /images/user_guide/petrophysics_two_peaks.png
+   :alt: A phase with two peaks and three models, and the distribution of the relaxation times.
+   :align: center
+   :width: 95%
+
+   Left: the phase with the three models. Right: the Debye decomposition of the same spectrum, which
+   shows the two times without being told that there are two.
+
+Begin with ``DebyeDecomposition``, which supposes nothing. If its distribution has one peak, use ``ColeCole``. If it has two, use ``DoubleColeCole``. Do not
+choose the model with the most numbers because its misfit is a little lower: look at the intervals. When they are wide, the data do not
+know these numbers.
+
+Which class for which data?
+---------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 38 34 28
+
+   * - You have
+     - Use
+     - You get
+   * - Porosity and resistivity of clean samples
+     - ``ArchieModel``
+     - Porosity or saturation of a section
+   * - The same, with clay and its CEC
+     - ``WaxmanSmitsModel``
+     - The resistivity of a clayey rock
+   * - One sample with several waters
+     - ``SurfaceConductivityModel``
+     - The formation factor and the part of the grains
+   * - A spectrum with one peak
+     - ``ColeCole``, ``MaximumPhaseAngle``
+     - Strength and time of the relaxation
+   * - A spectrum with a strange shape
+     - ``DebyeDecomposition``, then ``DoubleColeCole``
+     - The distribution of the times
+   * - A decay curve
+     - ``StretchedExponential``
+     - Chargeability and time
+   * - Samples with a measured permeability
+     - ``SIPPermeabilityRegressor``
+     - A law for your rock
+
+All the options
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 24 40
+
+   * - Option
+     - Default
+     - When to change it
+   * - ``error``
+     - 0.05, or 0.03 for a decay
+     - The usual error of your laboratory, as a part of the value
+   * - ``ArchieModel(tortuosity=)``
+     - 1
+     - ``None`` to fit it, with very different porosities
+   * - ``saturation_exponent``
+     - fitted, or 2
+     - A value that you know from another study
+   * - ``phase_error``
+     - 1 mrad
+     - 0.1 or 0.2 for a good laboratory instrument
+   * - ``amplitude_error``
+     - 0.01
+     - The error of the size of the resistivity
+   * - ``DebyeDecomposition(smoothing=)``
+     - chosen
+     - Larger for a smoother distribution
+
+A script for your own samples
+-----------------------------
+
+This script reads a table of samples and chooses between the two laws, and a spectrum if you have one:
+``python study_rocks.py samples.csv --spectrum spectrum.csv``. Without files, it uses the samples of this page.
+
+.. code-dropdown:: /../scripts/study_rocks.py
+   :language: python
+   :title: View the script: study_rocks.py
+
 Go further
 ----------
 

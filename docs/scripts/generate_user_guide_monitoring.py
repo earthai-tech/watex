@@ -1,8 +1,10 @@
 """Draw the figure of the page about surveys at several dates."""
 
+import copy
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 import watex as wx
 
@@ -36,5 +38,65 @@ def make_changes():
     plt.close(figure)
 
 
+def draw_together(lines):
+    """The change from separate sections, and from TimeLapse."""
+    same = np.random.default_rng(5).normal(
+        0, 0.03, len(lines["March"].to_frame())
+    )
+    field = {
+        date: line.with_data(
+            resistance=line.to_frame()["resistance"] * np.exp(same)
+        )
+        for date, line in lines.items()
+    }
+    lapse = wx.TimeLapse().fit(field)
+    first, last = (wx.ERT().fit(field[d]) for d in ("March", "July"))
+    alone = copy.deepcopy(lapse)
+    ratio = (
+        last.section_["resistivity"] / first.section_["resistivity"]
+    )
+    alone.changes_["July"] = 100 * (ratio - 1)
+    figure, axes = plt.subplots(
+        2, 1, figsize=(9, 7.5), layout="constrained"
+    )
+    levels = [-40, -30, -20, -10, -5, 5, 10, 20]
+    for ax, model, name in (
+        (axes[0], alone, "Two separate sections"),
+        (axes[1], lapse, "TimeLapse"),
+    ):
+        model.plot("July", ax, levels=levels)
+        ax.set_title(name, loc="right")
+    save(figure, "timelapse_together.png")
+
+
+def draw_history(lines):
+    """The change of three depths at each date."""
+    lapse = wx.TimeLapse().fit(lines)
+    figure, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
+    for depth, truth, color in (
+        ((0, 5), [0, -40, -40], "#0b6f94"),
+        ((6, 12), [0, 0, -40], "#f7931e"),
+        ((14, 20), [0, 0, 0], "#777777"),
+    ):
+        found = lapse.zone(x=(60, 80), depth=depth)["change"]
+        name = f"{depth[0]} to {depth[1]} m"
+        ax.plot(found.index, found, "o-", color=color, label=name)
+        ax.plot(found.index, truth, "--", color=color)
+    ax.set_ylabel("Change since March (%)")
+    ax.grid(color="0.9")
+    ax.legend()
+    save(figure, "timelapse_history.png")
+
+
+def save(figure, name):
+    """Save a figure where the page looks for it."""
+    figure.savefig(
+        IMAGES / "user_guide" / name, dpi=150, bbox_inches="tight"
+    )
+    plt.close(figure)
+
+
 if __name__ == "__main__":
     make_changes()
+    draw_together(simulate())
+    draw_history(simulate())
