@@ -84,6 +84,7 @@ class ResistivityProfiling(BaseSurveyModel):
         shoulder on each side, as in Figure 5 of the paper.
         ``"watex1"`` gives the numbers of WATex 0.3.3, which takes
         three stations on each side.
+    %(verbose)s
 
     Attributes
     ----------
@@ -153,12 +154,14 @@ class ResistivityProfiling(BaseSurveyModel):
         buffer: float | None = None,
         dipole: float | None = None,
         method: str = "shoulders",
+        verbose: int | bool | None = None,
     ) -> None:
         self.station = station
         self.constraints = constraints
         self.buffer = buffer
         self.dipole = dipole
         self.method = method
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(

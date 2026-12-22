@@ -7,8 +7,11 @@ from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.metrics import r2_score
 from sklearn.utils.validation import check_is_fitted, validate_data
 
+from ..api.docs import SHARED_DOCS
+from ..api.progress import Tracked
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
+from ..decorators import with_docs
 from ..exceptions import ValidationError
 
 
@@ -40,13 +43,18 @@ from ..exceptions import ValidationError
         doi="10.1190/geo2014-0368.1",
     ),
 )
-class SIPPermeabilityRegressor(RegressorMixin, BaseEstimator):
+@with_docs(SHARED_DOCS)
+class SIPPermeabilityRegressor(RegressorMixin, Tracked, BaseEstimator):
     """Predict permeability from the electrical properties of samples.
 
     The law is ``k = c * x1**p1 * x2**p2...``. Usual features are the
     formation factor with the imaginary conductivity, or with the
     relaxation time. The exponents come from your samples: no published
     law holds for all rocks.
+
+    Parameters
+    ----------
+    %(verbose)s
 
     Attributes
     ----------
@@ -75,6 +83,9 @@ class SIPPermeabilityRegressor(RegressorMixin, BaseEstimator):
     >>> model.exponents_.round(2).tolist()
     [-1.0, -2.0]
     """
+
+    def __init__(self, *, verbose: int | bool | None = None) -> None:
+        self.verbose = verbose
 
     def __sklearn_tags__(self):
         tags = super().__sklearn_tags__()

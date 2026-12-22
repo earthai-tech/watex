@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator
 
+from ..api.progress import Tracked
 from ..api.result import Result
 from ..exceptions import NotFittedError
 
@@ -16,13 +17,14 @@ __all__ = ["BaseSurveyModel"]
 logger = logging.getLogger("watex")
 
 
-class BaseSurveyModel(BaseEstimator):
+class BaseSurveyModel(Tracked, BaseEstimator):
     """Base of methods that read one survey: ERP, VES, pumping test.
 
     A subclass sets ``_kind`` and ``_results``, stores its constructor
     arguments unchanged, and ends ``fit`` with ``return
     self._finish(log)``. It can also set ``_reader``, the function that
     reads its files, so that a pipeline can prepare the data first.
+    With an option ``verbose``, its ``fit`` is followed.
 
     Attributes
     ----------
@@ -62,7 +64,8 @@ class BaseSurveyModel(BaseEstimator):
 
     def __getattr__(self, name: str) -> Any:
         # Reached only when normal lookup fails.
-        if name.endswith("_") and name[:-1] in type(self)._results:
+        known = {*type(self)._results, "fit_history"}
+        if name.endswith("_") and name[:-1] in known:
             raise NotFittedError(
                 f"`{name}` is available after `fit`. "
                 f"Call `fit` on this {type(self).__name__} first."

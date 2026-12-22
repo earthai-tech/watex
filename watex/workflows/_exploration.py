@@ -69,6 +69,7 @@ class GroundwaterExploration(BaseSurveyModel):
         Side of the areas used to test the model (m). By default, a
         tenth of the region.
     %(random_state)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -127,6 +128,7 @@ class GroundwaterExploration(BaseSurveyModel):
         features: Sequence[str] | None = None,
         block_size: float | None = None,
         random_state: Any = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.estimator = estimator
         self.minimum_flow = minimum_flow
@@ -134,6 +136,7 @@ class GroundwaterExploration(BaseSurveyModel):
         self.features = features
         self.block_size = block_size
         self.random_state = random_state
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(

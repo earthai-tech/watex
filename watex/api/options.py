@@ -12,7 +12,7 @@ from ..exceptions import ValidationError
 
 __all__ = ["get_options", "option_context", "set_options"]
 
-_DEFAULTS: dict[str, Any] = {"precision": 4, "verbose": False}
+_DEFAULTS: dict[str, Any] = {"precision": 4, "verbose": 0}
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "precision": (
@@ -23,7 +23,10 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
         ),
         "an integer from 1 to 15",
     ),
-    "verbose": (lambda v: isinstance(v, bool), "True or False"),
+    "verbose": (
+        lambda v: isinstance(v, int) and v >= 0,
+        "0, 1, 2 or 3 (True is 1)",
+    ),
 }
 
 # Session values are seen by all threads, block values only by their
@@ -54,10 +57,10 @@ def _check(options: dict[str, Any]) -> None:
 
 
 def _apply_logging() -> None:
-    level = (
-        logging.INFO if get_options()["verbose"] else logging.WARNING
+    level = get_options()["verbose"]
+    logging.getLogger("watex").setLevel(
+        logging.INFO if level else logging.WARNING
     )
-    logging.getLogger("watex").setLevel(level)
 
 
 def set_options(**options: Any) -> None:
@@ -68,9 +71,11 @@ def set_options(**options: Any) -> None:
     precision : int
         Significant digits shown in summaries. Stored values are not
         rounded.
-    verbose : bool
-        Send information messages, such as detected columns, to
-        ``logging``.
+    verbose : int
+        What every ``fit`` shows, if its own ``verbose`` is None: 0
+        for nothing, 1 for a progress bar and the result, 2 for each
+        step and each decision, 3 for the details. From 1, the
+        decisions also go to ``logging``.
 
     Examples
     --------

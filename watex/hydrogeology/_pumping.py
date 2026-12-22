@@ -71,6 +71,7 @@ class PumpingTest(BaseSurveyModel):
     time_unit : {"s", "min", "h", "day"}, default="min"
         Unit of all the times you give.
     %(flow_unit)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -120,10 +121,12 @@ class PumpingTest(BaseSurveyModel):
         method: str = "theis",
         time_unit: str = "min",
         flow_unit: str = "m3/h",
+        verbose: int | bool | None = None,
     ) -> None:
         self.method = method
         self.time_unit = time_unit
         self.flow_unit = flow_unit
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -430,7 +433,7 @@ class PumpingTest(BaseSurveyModel):
                 "The Theis curve could not be fitted well. Check the "
                 "flow, the units and the first measurements.",
                 ConvergenceWarning,
-                stacklevel=3,
+                stacklevel=4,
             )
         return solution.model, solution.covariance, used
 

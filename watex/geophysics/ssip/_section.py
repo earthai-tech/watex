@@ -81,6 +81,7 @@ class SSIP(SIP):
         The frequencies are averaged in this many groups.
     remove_coupling : bool, default=True
         Remove the coupling between the cables from the phases.
+    %(verbose)s
 
     Attributes
     ----------
@@ -116,6 +117,7 @@ class SSIP(SIP):
         solver: str = "watex",
         n_bands: int = 4,
         remove_coupling: bool = True,
+        verbose: int | bool | None = None,
     ) -> None:
         super().__init__(
             style=style,
@@ -126,6 +128,7 @@ class SSIP(SIP):
             depth=depth,
             max_iter=max_iter,
             solver=solver,
+            verbose=verbose,
         )
         self.n_bands = n_bands
         self.remove_coupling = remove_coupling

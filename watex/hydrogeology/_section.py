@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from ..api.docs import SHARED_DOCS
+from ..api.progress import current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ..base import BaseSurveyModel
@@ -80,6 +81,7 @@ class HydraulicSection(BaseSurveyModel):
         Usual error of the drawdowns, as a part of their value.
     max_iter : int, default=15
         Largest number of iterations.
+    %(verbose)s
 
     Attributes
     ----------
@@ -143,10 +145,12 @@ class HydraulicSection(BaseSurveyModel):
         flow_unit: str = "m3/h",
         error: float = 0.05,
         max_iter: int = 15,
+        verbose: int | bool | None = None,
     ) -> None:
         self.flow_unit = flow_unit
         self.error = error
         self.max_iter = max_iter
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -253,7 +257,7 @@ class HydraulicSection(BaseSurveyModel):
                 f"The section still changed after {self.max_iter} "
                 "iterations. Increase `max_iter`.",
                 ConvergenceWarning,
-                stacklevel=2,
+                stacklevel=3,
             )
         return self._finish(log)
 
@@ -294,7 +298,11 @@ class HydraulicSection(BaseSurveyModel):
             size = float(np.mean(np.abs(left - constant)))
             return size, power, constant + power * known
 
-        laws = [try_law(power) for power in _TRIED]
+        with current_tracker().stage("laws", len(_TRIED)) as progress:
+            laws = []
+            for exponent in _TRIED:
+                laws.append(try_law(exponent))
+                progress.step(exponent=exponent, misfit=laws[-1][0])
         size, power, law = min(laws, key=lambda law: law[0])
         others = [other[0] for other in laws if other[1] * power <= 0]
         doubt = min(others, default=np.inf) < _ALIKE * size

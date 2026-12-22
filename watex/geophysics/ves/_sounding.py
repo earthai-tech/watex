@@ -75,6 +75,7 @@ class VerticalSounding(BaseSurveyModel):
     area_method : {"basement", "watex1"}, default="basement"
         ``"basement"`` compares the curve with a perfectly resistive
         basement. ``"watex1"`` gives the numbers of WATex 0.3.3.
+    %(verbose)s
 
     Attributes
     ----------
@@ -139,6 +140,7 @@ class VerticalSounding(BaseSurveyModel):
         max_iter: int = 100,
         search_depth: float = 45.0,
         area_method: str = "basement",
+        verbose: int | bool | None = None,
     ) -> None:
         self.n_layers = n_layers
         self.array = array
@@ -147,6 +149,7 @@ class VerticalSounding(BaseSurveyModel):
         self.max_iter = max_iter
         self.search_depth = search_depth
         self.area_method = area_method
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(
@@ -247,7 +250,7 @@ class VerticalSounding(BaseSurveyModel):
                 "iterations. Increase `max_iter`, or use fewer "
                 "layers.",
                 ConvergenceWarning,
-                stacklevel=2,
+                stacklevel=3,
             )
         return self._finish(log)
 

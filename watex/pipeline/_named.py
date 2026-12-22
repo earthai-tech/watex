@@ -4,11 +4,12 @@ from typing import Any
 
 from sklearn.base import BaseEstimator, clone
 
+from ..api.progress import Tracked
 from ..exceptions import ValidationError
 from ._plugins import make_step
 
 
-class NamedParts(BaseEstimator):
+class NamedParts(Tracked, BaseEstimator):
     """Options of the parts, such as ``ves__n_layers``.
 
     scikit-learn uses them in ``set_params`` and in searches. A

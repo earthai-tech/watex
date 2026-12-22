@@ -202,9 +202,11 @@ class _Relaxation(CurveModel, _Spectrum):
         *,
         amplitude_error: float = 0.01,
         phase_error: float = 1.0,
+        verbose: int | bool | None = None,
     ) -> None:
         self.amplitude_error = amplitude_error
         self.phase_error = phase_error
+        self.verbose = verbose
 
     def _parameters(self) -> list[Parameter]:
         data = self.data_
@@ -360,6 +362,7 @@ class ColeCole(_Relaxation):
     Parameters
     ----------
     %(errors)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -413,6 +416,7 @@ class DoubleColeCole(_Relaxation):
     Parameters
     ----------
     %(errors)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -449,6 +453,7 @@ class HavriliakNegami(_Relaxation):
     Parameters
     ----------
     %(errors)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -495,6 +500,7 @@ class MaximumPhaseAngle(_Relaxation):
     Parameters
     ----------
     %(errors)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -582,6 +588,7 @@ class DebyeDecomposition(_Spectrum):
         Strength of the smoothing. By default, the strongest one that
         fits the data nearly as well as the weakest one.
     %(errors)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -617,11 +624,13 @@ class DebyeDecomposition(_Spectrum):
         smoothing: float | None = None,
         amplitude_error: float = 0.01,
         phase_error: float = 1.0,
+        verbose: int | bool | None = None,
     ) -> None:
         self.n_times = n_times
         self.smoothing = smoothing
         self.amplitude_error = amplitude_error
         self.phase_error = phase_error
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(

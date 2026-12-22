@@ -93,6 +93,7 @@ class SupplyForecast(BaseSurveyModel):
         Possible futures that are calculated.
     random_state : int, default=0
         The same number gives the same futures.
+    %(verbose)s
 
     Attributes
     ----------
@@ -166,6 +167,7 @@ class SupplyForecast(BaseSurveyModel):
         errors: Mapping[str, float] | None = None,
         n_draws: int = 4000,
         random_state: Any = 0,
+        verbose: int | bool | None = None,
     ) -> None:
         self.horizons = horizons
         self.litres = litres
@@ -175,6 +177,7 @@ class SupplyForecast(BaseSurveyModel):
         self.errors = errors
         self.n_draws = n_draws
         self.random_state = random_state
+        self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
     def fit(

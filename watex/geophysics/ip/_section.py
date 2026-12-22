@@ -78,6 +78,7 @@ class IP(ERT):
     max_iter : int, default=10
         Largest number of iterations.
     %(solver)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -141,6 +142,7 @@ class IP(ERT):
         depth: float | None = None,
         max_iter: int = 10,
         solver: str = "watex",
+        verbose: int | bool | None = None,
     ) -> None:
         super().__init__(
             style=style,
@@ -150,6 +152,7 @@ class IP(ERT):
             depth=depth,
             max_iter=max_iter,
             solver=solver,
+            verbose=verbose,
         )
         self.ip_error = ip_error
 
@@ -364,6 +367,7 @@ def invert_polarization(
     blocky: bool,
     max_iter: int,
     amount: float | None = None,
+    stage: str = "polarization",
 ) -> SmoothInversion:
     """Find the polarization of the blocks, which is never negative.
 
@@ -386,6 +390,7 @@ def invert_polarization(
         blocky=blocky,
         max_iter=max_iter,
         amount=amount,
+        stage=stage,
     )
 
 

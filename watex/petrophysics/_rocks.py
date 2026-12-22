@@ -198,6 +198,7 @@ class ArchieModel(CurveModel, _RockModel):
         ``n``. By default, it is fitted when the saturation changes
         between the samples, and is 2 otherwise.
     %(error)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -240,10 +241,12 @@ class ArchieModel(CurveModel, _RockModel):
         tortuosity: float | None = 1.0,
         saturation_exponent: float | None = None,
         error: float = 0.05,
+        verbose: int | bool | None = None,
     ) -> None:
         self.tortuosity = tortuosity
         self.saturation_exponent = saturation_exponent
         self.error = error
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(
@@ -423,6 +426,7 @@ class WaxmanSmitsModel(CurveModel, _RockModel):
         ``n``. By default, it is fitted when the saturation changes
         between the samples, and is 2 otherwise.
     %(error)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -453,9 +457,11 @@ class WaxmanSmitsModel(CurveModel, _RockModel):
         *,
         saturation_exponent: float | None = None,
         error: float = 0.05,
+        verbose: int | bool | None = None,
     ) -> None:
         self.saturation_exponent = saturation_exponent
         self.error = error
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(
@@ -573,6 +579,7 @@ class SurfaceConductivityModel(_RockModel):
     Parameters
     ----------
     %(error)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -599,8 +606,11 @@ class SurfaceConductivityModel(_RockModel):
         "misfit": "",
     }
 
-    def __init__(self, *, error: float = 0.05) -> None:
+    def __init__(
+        self, *, error: float = 0.05, verbose: int | bool | None = None
+    ) -> None:
         self.error = error
+        self.verbose = verbose
 
     @with_docs(_DOCS)
     def fit(

@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ...api.progress import tracked
 from ...api.registry import Reference, register
 from ...api.typing import NDArray
 from ...exceptions import NotFittedError, ValidationError
@@ -62,6 +63,7 @@ class SectionExplorer:
     _error: NDArray
     _check_fitted: Callable[[], None]
 
+    @tracked
     def explore(
         self,
         n_sections: int = 60,

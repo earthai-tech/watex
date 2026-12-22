@@ -28,6 +28,7 @@ from sklearn.utils.multiclass import check_classification_targets
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 from ..api.docs import SHARED_DOCS
+from ..api.progress import Tracked, current_tracker
 from ..api.typing import ArrayLike, NDArray
 from ..decorators import with_docs
 from ..exceptions import ValidationError, WatexWarning
@@ -73,7 +74,7 @@ _DOCS = SHARED_DOCS | {
 }
 
 
-class _GroundwaterModel(BaseEstimator):
+class _GroundwaterModel(Tracked, BaseEstimator):
     """What the classifier and the regressor share."""
 
     _models: ClassVar[dict[str, Callable[..., Any]]] = {}
@@ -84,10 +85,12 @@ class _GroundwaterModel(BaseEstimator):
         *,
         features: Sequence[str] | None = None,
         random_state: Any = None,
+        verbose: int | bool | None = None,
     ) -> None:
         self.estimator = estimator
         self.features = features
         self.random_state = random_state
+        self.verbose = verbose
 
     def __sklearn_tags__(self):
         tags = super().__sklearn_tags__()
@@ -98,10 +101,14 @@ class _GroundwaterModel(BaseEstimator):
 
     def _fit(self, X: Any, y: NDArray) -> None:
         self.fit_log_: list[str] = []
-        X, prepare = self._start(X, y)
-        self.pipeline_ = Pipeline(
-            [("prepare", prepare), ("model", self._make())]
-        ).fit(X, y)
+        tracker = current_tracker()
+        with tracker.stage("features"):
+            X, prepare = self._start(X, y)
+        tracker.info(f"{X.shape[0]} rows, {X.shape[1]} features")
+        with tracker.stage("model"):
+            self.pipeline_ = Pipeline(
+                [("prepare", prepare), ("model", self._make())]
+            ).fit(X, y)
 
     def _start(
         self,
@@ -224,6 +231,7 @@ class GroundwaterClassifier(ClassifierMixin, _GroundwaterModel):
         scikit-learn classifier.
     %(features)s
     %(random_state)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -308,6 +316,7 @@ class GroundwaterRegressor(RegressorMixin, _GroundwaterModel):
         scikit-learn regressor.
     %(features)s
     %(random_state)s
+    %(verbose)s
 
     Attributes
     ----------
@@ -418,4 +427,4 @@ def _look_for_leaks(
                 "out the feature."
             )
             log.append(message)
-            warnings.warn(message, WatexWarning, stacklevel=5)
+            warnings.warn(message, WatexWarning, stacklevel=6)

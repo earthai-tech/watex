@@ -46,6 +46,8 @@ Highlights
 - |Feature| **Pipelines and plug-ins.** :class:`~watex.SurveyPipeline` chains the steps,
   :class:`~watex.SurveyFeatures` turns the files of many sites into one table, and other
   packages add their own methods.
+- |Feature| **Fits that you can follow.** ``verbose=1`` shows a bar, 2 each iteration and
+  3 the details, in every method. ``fit_history_`` keeps the steps. See :ref:`progress`.
 
 What changes for your scripts
 -----------------------------
