@@ -7,8 +7,8 @@ needs SBC::
     pip install -e . -e ./sbc
     python docs/scripts/generate_app_figures.py
 
-Add names to draw only some of them: soundings, profile, line, sip,
-recordings, files.
+Add names to draw only some of them: start, soundings, profile,
+line, sip, recordings, files.
 """
 
 import os
@@ -100,6 +100,19 @@ def invert(window, act=None):
     (act or window.invert)()
     wait(window)
     settle(700)
+
+
+def draw_start():
+    """SBC as it opens, and the page with its versions."""
+    window = open_window(1120, 700)
+    settle(700)
+    keep(window, "first_start")
+    window.show_help("about")
+    window.help.resize(760, 560)
+    settle()
+    keep(window.help, "about_window")
+    window.help.close()
+    close(window)
 
 
 def draw_soundings():
@@ -352,6 +365,7 @@ def draw_files():
 
 
 DRAWINGS = {
+    "start": draw_start,
     "soundings": draw_soundings,
     "profile": draw_profile,
     "line": draw_line,
