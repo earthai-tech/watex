@@ -60,11 +60,6 @@ WATex: water exploration in Python
              <code>pip install <b>watex</b></code>
              <button type="button" data-copy="pip install watex"
                      aria-label="Copy the install command" hidden>Copy</button></p>
-           <p class="wx-command-note">This installs version 0.3 until
-             2.0 is released. To try 2.0 today:
-             <button type="button" data-copy='pip install "git+https://github.com/earthai-tech/watex@v2"'
-                     hidden>Copy the 2.0 command</button>
-             <a href="install/index.html">or see how</a></p>
          </div>
        </div>
        <nav class="wx-path" aria-label="From the survey to the pump">

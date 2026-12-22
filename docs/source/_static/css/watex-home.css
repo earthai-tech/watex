@@ -247,7 +247,7 @@ html .bd-main .bd-content .wx-btn--app img {
   display: flex;
   gap: 0.7rem;
   align-items: center;
-  margin: 0 0 0.55rem;
+  margin: 0;
   padding: 0.5rem 0.5rem 0.5rem 1.1rem;
   border: 1px solid var(--wx-hero-line);
   border-left: 4px solid var(--wx-orange-fill);
@@ -279,16 +279,6 @@ html .bd-main .bd-content .wx-btn--app img {
   min-width: 4.4rem;
 }
 
-.wx-command-note {
-  margin: 0;
-  color: var(--wx-hero-muted);
-  font-size: 0.86rem;
-}
-
-.wx-command-note a {
-  color: var(--wx-hero-aqua);
-}
-
 .wx-hero button {
   padding: 0.2rem 0.7rem;
   border: 1px solid var(--wx-hero-line);
@@ -301,16 +291,6 @@ html .bd-main .bd-content .wx-btn--app img {
 .wx-hero button:hover {
   border-color: var(--wx-hero-aqua);
   color: var(--wx-hero-aqua);
-}
-
-.wx-hero .wx-command-note button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--wx-hero-aqua);
-  font-size: inherit;
-  font-weight: 650;
-  text-decoration: underline;
 }
 
 .wx-hero button.wx-still {
