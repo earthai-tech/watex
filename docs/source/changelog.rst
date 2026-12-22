@@ -119,6 +119,8 @@ Documentation and tools
   :ref:`guide-pumping-limits`, :ref:`guide-water-file`, :ref:`guide-learning-surveys`,
   :ref:`guide-uncertainty-limits`, :ref:`guide-exploration-budget` and
   :ref:`guide-pipeline-campaign`.
+- |Docs| Two pages that go further with a profile: :ref:`guide-profiling-shapes` and
+  :ref:`guide-profiling-line`.
 - |Tests| Every example of the documentation is run as a test, and its output compared.
 - |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
   versions of the libraries.
