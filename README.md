@@ -72,6 +72,23 @@ wx.validate_spatially(
 
 The last table compares the model with a simple guess, at random sites and in new areas.
 
+## Predict permeability from logs
+
+K is measured in a few layers only. `MXS`, the mixture learning strategy, also learns from the other layers.
+
+```python
+X, k = wx.datasets.load_hongliu(return_X_y=True)
+y = wx.permeability_classes(k)  # K1, K2, K3, or None if unknown
+
+model = wx.MXS(n_groups=3).fit(X, y)
+model.predict(X_new)  # a class of K for each layer
+model.predict_risk(X_new)  # risk that the class is wrong
+
+wx.validate_boreholes(model, X, y, boreholes=X["borehole"])
+```
+
+Trust the score in new boreholes, not the one on random layers.
+
 ## Work on the code
 
 ```

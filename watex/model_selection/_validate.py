@@ -4,15 +4,18 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.base import is_classifier
+from sklearn.base import clone, is_classifier
 from sklearn.dummy import DummyClassifier, DummyRegressor
+from sklearn.metrics import balanced_accuracy_score, r2_score
 from sklearn.model_selection import (
     KFold,
+    LeaveOneGroupOut,
     StratifiedKFold,
     cross_val_score,
 )
 
 from ..api.typing import ArrayLike
+from ..exceptions import ValidationError
 from ._spatial import SpatialBlockKFold, check_places
 
 
@@ -103,3 +106,116 @@ def validate_spatially(
         )
         rows[name] = {"score": scores.mean(), "spread": scores.std()}
     return pd.DataFrame.from_dict(rows, orient="index")
+
+
+def validate_boreholes(
+    model: Any,
+    X: Any,
+    y: ArrayLike,
+    *,
+    boreholes: ArrayLike,
+    n_splits: int = 5,
+) -> pd.DataFrame:
+    """Score a model on random layers and in new boreholes.
+
+    Trust the score in new boreholes. The layers of one pumping test
+    share one result, so random layers make a model look better than
+    it is.
+
+    Parameters
+    ----------
+    model : estimator
+        A WATex or scikit-learn model. It is not modified.
+    X : DataFrame or array-like of shape (n_layers, n_features)
+        Logging data.
+    y : array-like of shape (n_layers,)
+        Target, None or NaN where it is unknown. The scores use the
+        known layers only. The other layers help to train models that
+        accept them, such as ``MXS``.
+    boreholes : array-like of shape (n_layers,)
+        Borehole of each layer.
+    n_splits : int, default=5
+        Number of parts for the random layers. The new boreholes are
+        left out one by one.
+
+    Returns
+    -------
+    DataFrame
+        The ``score`` for ``simple guess``, ``random layers`` and
+        ``new boreholes``: balanced accuracy for classes, where all
+        the classes count the same, and R2 for numbers. Each is
+        computed once on all the predictions, because one borehole
+        often has one class only.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> X, k = wx.datasets.load_hongliu(return_X_y=True)
+    >>> table = wx.validate_boreholes(
+    ...     wx.GroundwaterClassifier("logistic"),
+    ...     X,
+    ...     wx.permeability_classes(k),
+    ...     boreholes=X["borehole"],
+    ... )
+    >>> list(table.index)
+    ['simple guess', 'random layers', 'new boreholes']
+    """
+    classes = is_classifier(model)
+    y, boreholes = np.asarray(y), np.asarray(boreholes)
+    if not len(y) == len(boreholes) == len(X):
+        raise ValidationError(
+            "`X`, `y` and `boreholes` must have the same length."
+        )
+    known = np.flatnonzero(~pd.isna(y))
+    truth = np.asarray(y[known].tolist())
+    if len(np.unique(boreholes[known])) < 2:
+        raise ValidationError(
+            "At least two boreholes with a known result are needed."
+        )
+    mix: Any = KFold(n_splits, shuffle=True, random_state=0)
+    if classes:
+        smallest = np.unique(truth, return_counts=True)[1].min()
+        mix = StratifiedKFold(
+            max(2, min(n_splits, smallest)),
+            shuffle=True,
+            random_state=0,
+        )
+    guess = (
+        DummyClassifier(strategy="prior")
+        if classes
+        else DummyRegressor()
+    )
+    # The simple guess must not read the features, which can be text.
+    empty = np.zeros((len(y), 1))
+    unknown_too = getattr(model, "_learns_without_y", False)
+    score = balanced_accuracy_score if classes else r2_score
+    rows = {}
+    for name, estimator, data, cv in (
+        ("simple guess", guess, empty, LeaveOneGroupOut()),
+        ("random layers", model, X, mix),
+        ("new boreholes", model, X, LeaveOneGroupOut()),
+    ):
+        found = np.empty_like(truth)
+        by_hole = isinstance(cv, LeaveOneGroupOut)
+        holes = boreholes[known] if by_hole else None
+        for _, test in cv.split(known, truth, holes):
+            train = np.ones(len(y), dtype=bool)
+            train[known[test]] = False
+            if by_hole:
+                # A new borehole has no layer in the training data.
+                train &= boreholes != holes[test[0]]
+            if not unknown_too or estimator is guess:
+                train &= ~pd.isna(y)
+            target = y[train]
+            if not pd.isna(target).any():
+                target = np.asarray(target.tolist())
+            fitted = clone(estimator).fit(_rows(data, train), target)
+            found[test] = fitted.predict(_rows(data, known[test]))
+        rows[name] = {"score": score(truth, found)}
+    return pd.DataFrame.from_dict(rows, orient="index")
+
+
+def _rows(X: Any, chosen: Any) -> Any:
+    if isinstance(X, pd.DataFrame):
+        return X.iloc[chosen]
+    return np.asarray(X)[chosen]

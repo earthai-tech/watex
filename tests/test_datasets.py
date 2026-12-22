@@ -89,3 +89,13 @@ def test_bagoue():
 def test_unknown_kind():
     with pytest.raises(ValidationError, match="kind"):
         datasets.load_gbalo("edi")
+
+
+def test_hongliu():
+    frame = datasets.load_hongliu()
+    assert frame.shape == (1148, 12)
+    assert frame["borehole"].nunique() == 11
+    assert frame["k"].notna().sum() == 382
+    X, k = datasets.load_hongliu(return_X_y=True)
+    assert k.name == "k"
+    assert not {"k", "aquifer_group"} & set(X)

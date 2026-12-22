@@ -107,12 +107,72 @@ def flow_classes(
     flow = check_series(flow, "flow")
     if (flow < 0).any():
         raise ValidationError("`flow` must be zero or more.")
-    edges = check_series(limits, "limits", increasing=True)
-    if names is None:
-        names = [f"FR{i}" for i in range(len(edges) + 1)]
-    if len(names) != len(edges) + 1:
+    return _to_classes(flow, limits, names, "FR", 0)
+
+
+def permeability_classes(
+    k: ArrayLike,
+    *,
+    limits: Sequence[float] = (0.01, 0.07),
+    names: Sequence[str] | None = None,
+) -> NDArray:
+    """Turn permeability coefficients K into classes.
+
+    Parameters
+    ----------
+    k : array-like
+        Permeability coefficients, in the unit of ``limits``. Layers
+        without a measured K are missing (NaN).
+    limits : sequence of float, default=(0.01, 0.07)
+        Highest K of each class except the last. The default comes
+        from Kouadio et al. (2025), in m/d.
+    names : sequence of str, optional
+        Names of the classes. By default ``"K1"``, ``"K2"``...
+
+    Returns
+    -------
+    ndarray of object
+        The class of each layer, or None where K is missing.
+
+    See Also
+    --------
+    MXS : Predict these classes.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> k = [0.005, None, 0.07, 0.4]
+    >>> wx.permeability_classes(k).tolist()
+    ['K1', None, 'K2', 'K3']
+    """
+    k = np.asarray(k, dtype=float)
+    if k.ndim != 1:
+        raise ValidationError("`k` must have one dimension.")
+    known = ~np.isnan(k)
+    if not (np.isfinite(k[known]) & (k[known] > 0)).all():
         raise ValidationError(
-            f"{len(edges)} limits make {len(edges) + 1} classes, got "
+            "`k` must be positive. Every rock lets some water pass, "
+            "so give a K that was not measured as missing, not as 0."
+        )
+    classes = np.full(len(k), None, dtype=object)
+    classes[known] = _to_classes(k[known], limits, names, "K", 1)
+    return classes
+
+
+def _to_classes(
+    values: NDArray,
+    limits: Sequence[float],
+    names: Sequence[str] | None,
+    prefix: str,
+    first: int,
+) -> NDArray:
+    edges = check_series(limits, "limits", increasing=True)
+    count = len(edges) + 1
+    if names is None:
+        names = [f"{prefix}{first + i}" for i in range(count)]
+    if len(names) != count:
+        raise ValidationError(
+            f"{len(edges)} limits make {count} classes, got "
             f"{len(names)} name(s)."
         )
-    return np.asarray(names)[np.searchsorted(edges, flow)]
+    return np.asarray(names)[np.searchsorted(edges, values)]

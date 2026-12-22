@@ -215,3 +215,50 @@ def load_bagoue(
     if not return_X_y:
         return frame
     return frame.drop(columns="flow"), frame["flow"]
+
+
+def load_hongliu(
+    *,
+    return_X_y: bool = False,
+) -> pd.DataFrame | tuple[pd.DataFrame, pd.Series]:
+    """Load the logging data of 11 boreholes of the Hongliu coal mine.
+
+    Parameters
+    ----------
+    return_X_y : bool, default=False
+        Return the logging data and K separately, for a model.
+
+    Returns
+    -------
+    DataFrame, or (DataFrame, Series) if ``return_X_y`` is True
+        One row for each layer: ``borehole``; ``depth_top`` and
+        ``depth_bottom`` (m); ``strata``; ``thickness`` (m); the logs
+        ``resistivity``, ``gamma_gamma``, ``natural_gamma``, ``sp``
+        and ``short_distance_gamma``; ``aquifer_group``; ``k``, the
+        permeability coefficient (m/d). ``aquifer_group`` and
+        ``depth_bottom`` are not in ``X``.
+
+    Notes
+    -----
+    K is known in 382 of the 1148 layers. A pumping test gives one K
+    to all the layers of its section, so a borehole has one to three
+    different values. Keep the layers of a borehole on the same side
+    of a train and test split. Otherwise the score is far too good.
+
+    References
+    ----------
+    Kouadio et al. (2025), Computers & Geosciences,
+    doi:10.1016/j.cageo.2024.105819
+
+    Examples
+    --------
+    >>> from watex.datasets import load_hongliu
+    >>> X, k = load_hongliu(return_X_y=True)
+    >>> X.shape, int(k.notna().sum())
+    ((1148, 9), 382)
+    """
+    frame = _read("hongliu")
+    if not return_X_y:
+        return frame
+    left_out = ["depth_bottom", "aquifer_group", "k"]
+    return frame.drop(columns=left_out), frame["k"]

@@ -14,6 +14,7 @@ __version__ = "2.0.0.dev0"
 _PUBLIC = {
     "GroundwaterClassifier": "learning",
     "GroundwaterRegressor": "learning",
+    "MXS": "learning",
     "PumpingTest": "hydrogeology",
     "ResistivityProfiling": "geophysics.erp",
     "SpatialBlockKFold": "model_selection",
@@ -24,6 +25,7 @@ _PUBLIC = {
     "flow_classes": "learning",
     "get_options": "api.options",
     "option_context": "api.options",
+    "permeability_classes": "learning",
     "read_erp": "io",
     "read_pumping": "io",
     "read_soundings": "io",
@@ -31,6 +33,7 @@ _PUBLIC = {
     "set_options": "api.options",
     "show_methods": "api.registry",
     "specific_capacity": "hydrogeology",
+    "validate_boreholes": "model_selection",
     "validate_spatially": "model_selection",
 }
 

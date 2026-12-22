@@ -97,7 +97,23 @@ class _GroundwaterModel(BaseEstimator):
         return tags
 
     def _fit(self, X: Any, y: NDArray) -> None:
-        log: list[str] = []
+        self.fit_log_: list[str] = []
+        X, prepare = self._start(X, y)
+        self.pipeline_ = Pipeline(
+            [("prepare", prepare), ("model", self._make())]
+        ).fit(X, y)
+
+    def _start(
+        self,
+        X: Any,
+        y: NDArray,
+        known: Any = slice(None),
+    ) -> tuple[Any, Any]:
+        """Choose the features, and how to prepare them.
+
+        ``known`` are the rows with a result, which ``y`` holds.
+        """
+        log = self.fit_log_
         if isinstance(X, pd.DataFrame):
             X = self._choose(X, log)
             self.features_ = list(X.columns)
@@ -109,7 +125,7 @@ class _GroundwaterModel(BaseEstimator):
                 or pd.api.types.is_bool_dtype(X[c])
             ]
             numbers = [c for c in X if c not in text]
-            _look_for_leaks(X[numbers], y, log)
+            _look_for_leaks(X.loc[known, numbers], y, log)
         else:
             if self.features is not None:
                 raise ValidationError(
@@ -134,10 +150,7 @@ class _GroundwaterModel(BaseEstimator):
             ),
             (OneHotEncoder(handle_unknown="ignore"), text),
         )
-        self.pipeline_ = Pipeline(
-            [("prepare", prepare), ("model", self._make())]
-        ).fit(X, y)
-        self.fit_log_ = log
+        return X, prepare
 
     def _make(self) -> Any:
         if isinstance(self.estimator, str):
@@ -405,4 +418,4 @@ def _look_for_leaks(
                 "out the feature."
             )
             log.append(message)
-            warnings.warn(message, WatexWarning, stacklevel=4)
+            warnings.warn(message, WatexWarning, stacklevel=5)
