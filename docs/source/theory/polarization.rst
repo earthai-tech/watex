@@ -77,8 +77,8 @@ factor of 10. Outside this case use the phase, which is always measured.
 
 .. _theory-coupling:
 
-What comes from the cables
---------------------------
+Coupling of the cables
+----------------------
 
 The cables of the current and of the voltage act on each other like two coils. This
 :term:`coupling` also gives a phase, which grows with the frequency and with the

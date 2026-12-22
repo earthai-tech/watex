@@ -1,0 +1,119 @@
+.. _installation:
+
+Installation
+============
+
+WATex 2.0 is in development, so it comes from its branch on GitHub and not yet from PyPI.
+
+Requirements
+------------
+
+- Python 3.11 or later. ``python --version`` gives yours.
+- Windows, Linux or macOS.
+- `Git <https://git-scm.com>`__, because ``pip`` uses it to take the branch.
+
+NumPy, SciPy, pandas, scikit-learn, matplotlib and openpyxl are installed with WATex.
+
+.. warning::
+
+   ``pip install watex``, without the address, gives version 0.3. Its functions
+   have other names, and the examples of these pages do not work with it.
+
+Installation with pip
+---------------------
+
+Use an environment of its own, so that WATex does not change your other projects:
+
+.. code-block:: bash
+
+   python -m venv watex-env
+   source watex-env/bin/activate
+   pip install "git+https://github.com/earthai-tech/watex@v2"
+
+In Git Bash on Windows, the second line is ``source watex-env/Scripts/activate``.
+
+Installation with conda
+-----------------------
+
+If your Python is before 3.11, as in an old Anaconda, conda makes the environment with a
+newer one:
+
+.. code-block:: bash
+
+   conda create -n watex python=3.12
+   conda activate watex
+   pip install "git+https://github.com/earthai-tech/watex@v2"
+
+Check of the installation
+-------------------------
+
+.. code-block:: pycon
+
+   >>> import watex as wx
+   >>> wx.__version__  # doctest: +SKIP
+   >>> wx.ResistivityProfiling()
+   ResistivityProfiling()
+
+Optional packages
+-----------------
+
+WATex works without them. Install one when you need what it adds:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Command
+     - What it adds
+   * - ``pip install pyproj``
+     - Changes coordinates, for example from UTM to longitude and latitude
+   * - ``pip install pygimli``
+     - A second solver for ERT, IP, SIP and SSIP. See :ref:`guide-solvers`
+   * - ``pip install simpeg``
+     - A third solver, for the same methods
+
+.. _installation-code:
+
+Installation to change the code
+-------------------------------
+
+Take the whole repository, and install it so that your changes work at once:
+
+.. code-block:: bash
+
+   git clone -b v2 https://github.com/earthai-tech/watex.git
+   cd watex
+   pip install -e ".[dev,docs]"
+   pytest
+
+:ref:`development` says how a change is tested and documented.
+
+Update
+------
+
+The branch changes often. This takes the last version:
+
+.. code-block:: bash
+
+   pip install --upgrade --force-reinstall --no-deps "git+https://github.com/earthai-tech/watex@v2"
+
+With a clone of the repository, ``git pull`` is enough. The :ref:`changelog` lists what is
+new.
+
+Common problems
+---------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 46 54
+
+   * - Message
+     - Solution
+   * - ``requires a different Python: 3.9.13 not in '>=3.11'``
+     - Make an environment with a newer Python, as above with conda
+   * - ``Cannot find command 'git'``
+     - Install Git, then open a new terminal
+   * - ``module 'watex' has no attribute 'ERT'``
+     - This is version 0.3. Install from the address of the branch
+   * - ``No module named 'watex'``
+     - The environment is not active in this terminal

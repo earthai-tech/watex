@@ -1,7 +1,7 @@
 .. _theory-self-potential:
 
-Voltages made by moving water
-=============================
+Self-potential of moving water
+==============================
 
 The surface of most minerals holds a thin layer of positive charges in the water
 beside it. Water that moves takes a part of them along. This is a small electric

@@ -1,7 +1,7 @@
 .. _field-files:
 
-Read your own files
-===================
+Reading of your own files
+=========================
 
 Every ``fit`` reads files by itself, so most studies never call a reading function.
 This page is for the day when a file does not read as expected.
@@ -119,8 +119,8 @@ The positions of the electrodes are in metres along the line. Leave out the colu
 ``B`` when this electrode is very far away (pole-dipole). ``topography`` takes a table
 with ``x`` and ``elevation``.
 
-When something is wrong
------------------------
+Files with errors
+-----------------
 
 An error of WATex says what to do. Here the sounding has a value that no ground can
 give:

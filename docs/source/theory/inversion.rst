@@ -1,7 +1,7 @@
 .. _theory-inversion:
 
-From measurements to a section
-==============================
+Inversion of a section
+======================
 
 To calculate the voltages of a known ground is a problem with one answer. The
 opposite, to find the ground that made the voltages, has many. This page explains
@@ -57,8 +57,8 @@ choose it: WATex lowers it step by step, picks the value for which the section b
 predicts measurements that were left out (generalized cross-validation), and never
 fits the data better than their errors.
 
-What the options change
------------------------
+Effect of the options
+---------------------
 
 ``style="smooth"`` uses squares, as written above. They dislike one big jump more
 than many small steps, so limits come out gradual. ``style="blocky"`` uses absolute
