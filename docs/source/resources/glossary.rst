@@ -101,6 +101,10 @@ Glossary
       Method that learns a smooth function from a few examples. Near an example it follows it,
       and it learns how far each parameter counts. See :ref:`guide-surrogate`.
 
+   solver
+      Program that computes the voltages, or the water levels, over a known ground. An
+      inversion calls it many times. See :ref:`guide-solvers`.
+
    surrogate
       Fast copy of a slow calculation, learned from examples of its results. See
       :ref:`guide-surrogate`.

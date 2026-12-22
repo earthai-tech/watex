@@ -139,6 +139,8 @@ Documentation and tools
   :ref:`guide-pipeline-campaign`.
 - |Docs| The :ref:`user guide <user-guide>` shows each method with its name and its picture.
 - |Docs| The :ref:`user guide <user-guide>` has six parts, with an outline whose chapters open.
+- |Docs| Complete pages on :ref:`the other solvers <guide-solvers>` and on
+  :ref:`their precision <guide-solvers-precision>`, with a script for your own line.
 - |Docs| Complete chapters for every method: equations, all the views and options, and a
   script for your own data.
 - |Docs| Two pages that go further with a profile: :ref:`guide-profiling-shapes` and

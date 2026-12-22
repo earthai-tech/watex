@@ -51,7 +51,10 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev,pygimli,simpeg]"
-      - run: pytest tests/test_solvers.py
+      - run: >
+          pytest tests/test_solvers.py
+          docs/source/user_guide/planning/solvers.rst
+          docs/source/user_guide/planning/solvers_precision.rst
   docs:
     runs-on: ubuntu-latest
     steps:
