@@ -145,5 +145,6 @@ Now your own line
 4. Invert with the usual settings, then with sharp limits.
 5. Make the three checks, and save the project.
 
+:ref:`app-study` puts a profile, a line and a sounding together to choose one place.
 :ref:`app-ert` explains each choice for your own lines, and the study
 :doc:`/examples/water_or_clay` answers the same question in Python.

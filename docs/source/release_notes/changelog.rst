@@ -135,7 +135,7 @@ Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 - |Docs| A new section, :ref:`App <app>`, for the application SBC: a first inversion, and one
-  page for each of its 21 components.
+  page for each of its 21 components, and a :ref:`complete study <app-study>` with its files.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
   :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.

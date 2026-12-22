@@ -23,7 +23,8 @@ calculations are those of WATex.
       First inversion
 
 The components of SBC are listed below, and each one has its own page. New to SBC? Do the
-:ref:`first inversion <app-first-line>` before you read them.
+:ref:`first inversion <app-first-line>` before you read them. Then the :ref:`complete study <app-study>`
+takes several surveys to one drilling place, with files to download.
 
 Parts of the window
 -------------------
@@ -174,6 +175,7 @@ continue in the other: SBC exports its results as tables.
 
    install
    first_line
+   study
 
 .. toctree::
    :hidden:
