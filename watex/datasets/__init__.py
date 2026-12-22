@@ -4,6 +4,10 @@ Hongliu is in China, the others in Ivory Coast. They come from WATex
 0.x with the same values. Only the names of columns and strata changed.
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 from ._loaders import (
     load_bagoue,
     load_boundiali,
@@ -21,3 +25,9 @@ __all__ = [
     "load_semien",
     "load_tankesse",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    from ..compat.legacy import find_old_name
+
+    return find_old_name(__name__, name)

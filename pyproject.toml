@@ -13,9 +13,16 @@ authors = [{ name = "Laurent Kouadio" }]
 requires-python = ">=3.11"
 keywords = ["groundwater", "hydrogeophysics", "resistivity", "machine learning"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Hydrology",
 ]
 dependencies = [
@@ -44,6 +51,9 @@ docs = [
 
 [project.urls]
 Homepage = "https://github.com/earthai-tech/watex"
+Documentation = "https://github.com/earthai-tech/watex/tree/v2/docs/source"
+Changelog = "https://github.com/earthai-tech/watex/blob/v2/docs/source/release_notes/changelog.rst"
+Issues = "https://github.com/earthai-tech/watex/issues"
 
 [tool.setuptools.dynamic]
 version = { attr = "watex.__version__" }

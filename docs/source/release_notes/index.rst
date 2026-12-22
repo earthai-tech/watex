@@ -11,5 +11,6 @@ The :ref:`changelog <changelog>` lists every change in one line.
    :class: wx-outline
 
    Version 2.0.0 (in development) <v2.0.0>
+   migration
    Version 0.3 (the version on PyPI) <v0.3>
    changelog

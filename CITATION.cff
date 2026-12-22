@@ -1,16 +1,30 @@
-cff-version: 0.1.7
-message: "We will appreciate to cite the following paper if watex is integral to a scientific publication:"
-preferred-citation:
-  type: article
-  authors:
+cff-version: 1.2.0
+message: "If WATex helps your research, please cite this paper."
+title: "WATex: water exploration in Python"
+type: software
+authors:
   - family-names: "Kouadio"
     given-names: "Kouao Laurent"
     orcid: "https://orcid.org/0000-0001-7259-7254"
-  doi: "https://doi.org/10.1016/j.softx.2023.101367"
-  journal: "SoftwareX"
-  month: March
+license: BSD-3-Clause
+repository-code: "https://github.com/earthai-tech/watex"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.7744732
+    description: "Archive of version 0.3 and earlier"
+preferred-citation:
+  type: article
   title: "watex: machine learning research in water exploration"
-  issue: 2023
-  volume: 101367
+  authors:
+    - family-names: "Kouadio"
+      given-names: "Kouao Laurent"
+      orcid: "https://orcid.org/0000-0001-7259-7254"
+    - family-names: "Liu"
+      given-names: "Jianxin"
+    - family-names: "Liu"
+      given-names: "Rong"
+  journal: "SoftwareX"
   year: 2023
-  url: "https://doi.org/10.1016/j.softx.2023.101367"
+  volume: 22
+  start: 101367
+  doi: 10.1016/j.softx.2023.101367

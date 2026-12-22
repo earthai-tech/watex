@@ -96,6 +96,8 @@ Changed
 
 - |Breaking| One pattern for every method: create, ``fit``, read the attributes that end
   with ``_``. The functions of 0.3 have :ref:`new names <migration>`.
+- |API Change| Each public name of 0.3 answers: ``power``, ``magnitude``, ``shape``, ``type_``
+  and ``sfi`` still work with a warning, and the others say what replaces them.
 - |Breaking| Python 3.11 or later is needed.
 - |API Change| The anomaly of a profile goes up to its shoulders, instead of three stations
   on each side. ``method="watex1"`` gives the numbers of 0.3.
@@ -145,6 +147,7 @@ Documentation and tools
   :ref:`guide-pipeline-campaign`.
 - |Docs| The :ref:`user guide <user-guide>` shows each method with its name and its picture.
 - |Docs| The :ref:`user guide <user-guide>` has six parts, with an outline whose chapters open.
+- |Docs| A guide for the :ref:`migration <migration>` of a script of 0.3.
 - |Docs| A new README, whose examples are tested.
 - |Docs| Complete pages on :ref:`the other solvers <guide-solvers>` and on
   :ref:`their precision <guide-solvers-precision>`, with a script for your own line.
@@ -156,37 +159,3 @@ Documentation and tools
 - |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
   versions of the libraries.
 - |Build| The package is described in ``pyproject.toml`` only.
-
-.. _migration:
-
-Migration from 0.3
-------------------
-
-Version 2.0 does not keep the old names. This table gives the most common ones:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 48 52
-
-   * - 0.3
-     - 2.0
-   * - ``watex.methods.ResistivityProfiling``
-     - :class:`watex.ResistivityProfiling`
-   * - ``watex.erpSmartDetector``
-     - :class:`watex.ResistivityProfiling` with ``constraints``
-   * - ``watex.methods.VerticalSounding``, ``watex.ohmicArea``
-     - :class:`watex.VerticalSounding`
-   * - ``watex.utils.exmath.invertVES``
-     - :class:`watex.VerticalSounding`
-   * - ``watex.methods.DCProfiling``, ``DCSounding``, ``DCMagic``
-     - :class:`watex.SurveyFeatures`
-   * - ``watex.erpSelector``, ``watex.vesSelector``
-     - :func:`watex.read_erp`, :func:`watex.read_ves`
-   * - ``watex.methods.MXS``
-     - :class:`watex.MXS`
-   * - ``watex.utils.classify_k``
-     - :func:`watex.permeability_classes`
-   * - ``watex.fetch_data("bagoue")``
-     - ``watex.datasets.load_bagoue()``
-   * - ``watex.methods.EM``, ``EMAP``, ``MT``
-     - `pyCSAMT <https://github.com/earthai-tech/pycsamt>`__

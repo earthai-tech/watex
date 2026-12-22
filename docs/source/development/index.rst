@@ -12,3 +12,4 @@ How to report a problem, change WATex, add a method, and write these pages.
    contributing
    new_method
    documentation
+   release
