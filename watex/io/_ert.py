@@ -33,7 +33,15 @@ _ARRAYS = {
     ),
 }
 _WITHOUT_N = (1, 2)
-_OPTIONAL = ["b", "n", "resistance", "resistivity", "phase", "error"]
+_OPTIONAL = [
+    "b",
+    "n",
+    "resistance",
+    "resistivity",
+    "phase",
+    "chargeability",
+    "error",
+]
 
 
 @with_docs(SHARED_DOCS)

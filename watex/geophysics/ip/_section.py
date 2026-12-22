@@ -197,7 +197,8 @@ class IP(ERT):
         if not kinds:
             raise SurveyError(
                 "This survey has no chargeability and no phase. Use "
-                "ERT for the resistivity only."
+                "ERT for the resistivity only, or name the column "
+                "with columns={'your column': 'chargeability'}."
             )
         self.ip_ = kinds[0]
 
