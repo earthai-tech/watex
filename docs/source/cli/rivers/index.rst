@@ -11,3 +11,5 @@ Commands for rivers
    rating
    gaps
    flux
+   sediment_quality
+   contaminants

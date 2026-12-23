@@ -178,6 +178,14 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
             "type": pair(float),
             "metavar": "NAME=VALUE",
         }
+    if annotation.startswith("Mapping[str, tuple[float, float]]"):
+        return {
+            "action": "append",
+            "type": pair(_two_numbers),
+            "metavar": "NAME=LOW,HIGH",
+            "help": "Your own limits in mg/kg for one substance, such "
+            "as lead=30,100. Repeat it for each substance.",
+        }
     if annotation.startswith("Sequence[str]"):
         return {"action": "append", "metavar": "NAME"}
     if annotation in ("bool", "Stations"):
@@ -221,11 +229,21 @@ def pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:
         try:
             return name, convert(value)
         except ValueError:
+            wanted = (
+                "two numbers, such as 30,100"
+                if convert is _two_numbers
+                else "a number"
+            )
             raise argparse.ArgumentTypeError(
-                f"{value!r} is not a number"
+                f"{value!r} is not {wanted}"
             ) from None
 
     return read
+
+
+def _two_numbers(text: str) -> tuple[float, float]:
+    low, high = (float(part) for part in text.split(","))
+    return low, high
 
 
 def _place(text: str) -> tuple:

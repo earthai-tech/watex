@@ -133,6 +133,10 @@ These commands read the series of a station, and samples weighed in a laboratory
      - The :ref:`missing values <guide-missing-river-data>` of a station
    * - :ref:`watex flux <cli-flux>`
      - The :ref:`tonnes that a river carries <guide-suspended-matter>`, by year or by month
+   * - :ref:`watex sediment-quality <cli-sediment-quality>`
+     - The metals, PAHs and PCBs above the :ref:`limits of toxicity <guide-river-contaminants>`
+   * - :ref:`watex contaminants <cli-contaminants>`
+     - The kilograms of each one that a river carries
 
 Tools of the command line
 -------------------------

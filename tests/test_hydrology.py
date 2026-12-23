@@ -349,3 +349,146 @@ def test_plots(damaged):
         filler.plot(start="soon")
     with pytest.raises(ValidationError, match="No value"):
         filler.plot(end="1999")
+
+
+def make_laboratory(years=6, change=0.0, seed=0, every=35):
+    """Samples with a higher content in summer, and a trend."""
+    random = np.random.default_rng(seed)
+    dates = pd.date_range(
+        "2015-01-10", periods=years * 365 // every, freq=f"{every}D"
+    )
+    time = np.asarray((dates - dates[0]).days) / 365.25
+    summer = np.cos(2 * np.pi * (dates.day_of_year - 200) / 365.25)
+    noise = random.normal(0, 0.1, len(dates))
+    level = 0.3 * np.asarray(summer) + change * time + noise
+    return pd.DataFrame({"date": dates, "Pb": 40 * np.exp(level)})
+
+
+def test_laboratory_file_with_units_and_limits(tmp_path):
+    file = tmp_path / "labo.csv"
+    file.write_text(
+        "Date début;Date fin;Plomb (mg/kg);Hg (µg/kg);PCB 180 (ng/g)\n"
+        "05/01/2017;02/02/2017;31,5;120;4\n"
+        "02/02/2017;28/02/2017;28,0;90;<1\n",
+        encoding="utf8",
+    )
+    table = wx.read_contaminants(file)
+    assert table["date"].iloc[1] == pd.Timestamp("2017-02-02")
+    assert table["end"].iloc[0] == pd.Timestamp("2017-02-02")
+    assert table["lead"].tolist() == [31.5, 28.0]
+    assert table["mercury"].tolist() == pytest.approx([0.12, 0.09])
+    assert table["PCB 180"].tolist() == pytest.approx([4e-3, 5e-4])
+    assert len(table.attrs["below"]["PCB 180"]) == 1
+
+
+def test_place_between_the_limits():
+    lab = pd.DataFrame(
+        {
+            "date": pd.date_range("2020-01-01", periods=3),
+            "Pb": [10.0, 20.0, 30.0],
+            "Ni": [30.0, 40.0, 50.0],
+            "Cu": [150.0, 200.0, 100.0],
+            "Sn": [1.0, 2.0, 3.0],
+        }
+    )
+    quality = wx.SedimentQuality().fit(lab)
+    status = dict(
+        zip(quality.substances_, quality.status_, strict=True)
+    )
+    assert status["lead"] == "below the first limit"
+    assert status["nickel"] == "between the limits"
+    assert status["copper"] == "above the second limit"
+    assert status["Sn"] == "no limit"
+    assert quality.table_.loc["nickel", "above_pec"] == (
+        pytest.approx(100 / 3)
+    )
+    with pytest.raises(ValidationError, match="smaller one first"):
+        wx.SedimentQuality(limits={"lead": (50, 10)}).fit(lab)
+
+
+def test_trend_without_the_season():
+    lab = make_laboratory(change=-0.08)
+    row = wx.SedimentQuality().fit(lab).trends_.loc["lead"]
+    assert row["trend"] == pytest.approx(-8, abs=2)
+    assert row["low"] < row["trend"] < row["high"] < 0
+    assert row["season"] == "Jun-Aug"
+    assert row["season_ratio"] == pytest.approx(np.exp(0.55), abs=0.3)
+
+
+def test_false_trends_are_rare():
+    from watex.hydrology._trend import quarter_of, seasonal_trend
+
+    found = 0
+    for seed in range(60):
+        random = np.random.default_rng(seed)
+        lab = make_laboratory(every=15, seed=seed)
+        # Neighbours look like each other, during about 45 days.
+        slow = np.empty(len(lab))
+        slow[0] = random.normal()
+        for i in range(1, len(slow)):
+            slow[i] = 0.72 * slow[i - 1] + 0.7 * random.normal()
+        values = lab["Pb"].to_numpy() * np.exp(0.15 * slow)
+        time = np.arange(len(lab)) * 15 / 365.25
+        trend = seasonal_trend(time, values, quarter_of(lab["date"]))
+        found += trend.p_value < 0.1
+    assert found <= 9
+
+
+def test_too_few_samples_give_no_trend():
+    lab = make_laboratory(years=1)
+    row = wx.SedimentQuality().fit(lab).trends_.loc["lead"]
+    assert np.isnan(row["trend"])
+
+
+def test_flux_of_a_contaminant(river):
+    lab = pd.DataFrame(
+        {
+            "date": river["date"].iloc[::20],
+            "Pb": 30.0,
+            "Zn": 100.0,
+        }
+    )
+    flux = wx.ContaminantFlux().fit(river, lab)
+    tonnes = wx.SedimentFlux().fit(river).total_
+    assert flux.table_["load"].tolist() == pytest.approx(
+        [30 * tonnes / 1000, 100 * tonnes / 1000]
+    )
+    for period in ("year", "month", "month of the year"):
+        parts = flux.by(period)
+        assert parts["lead"].sum() == pytest.approx(flux.total_[0])
+    row = flux.table_.loc["lead"]
+    assert row["low"] < row["load"] < row["high"]
+    assert row["content"] == pytest.approx(30)
+
+
+def test_flood_takes_the_samples_of_the_floods(river):
+    limit = river["flow"].quantile(0.9)
+    wet = river["flow"] > limit
+    lab = river.loc[::9, ["date"]].copy()
+    lab["Pb"] = np.where(wet[::9], 20.0, 40.0)
+    lab["end"] = lab["date"] + pd.Timedelta("1D")
+    flux = wx.ContaminantFlux(flood_flow=limit).fit(river, lab)
+    assert flux.states_.loc["lead", "low water"] == 40
+    assert flux.states_.loc["lead", "flood"] == 20
+    assert 20 < flux.table_.loc["lead", "content"] < 40
+    assert flux.sampled_ < 50
+    assert any("passed during a sample" in m for m in flux.fit_log_)
+
+
+def test_samples_of_another_period_are_refused(river):
+    with pytest.raises(SurveyError, match="No sample"):
+        wx.ContaminantFlux().fit(river, make_laboratory(years=1))
+
+
+def test_plots_of_the_contaminants(river):
+    lab = river.loc[::20, ["date"]].copy()
+    lab["Pb"], lab["Ni"] = 30.0, np.linspace(20, 60, len(lab))
+    quality = wx.SedimentQuality().fit(lab)
+    for view in ("limits", "trend", "season"):
+        quality.plot(view)
+    quality.plot("trend", substances=["lead"])
+    flux = wx.ContaminantFlux().fit(river, lab)
+    for view in ("years", "months", "series"):
+        flux.plot(view)
+    with pytest.raises(ValidationError, match="gold"):
+        flux.plot(substances=["gold"])

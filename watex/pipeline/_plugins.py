@@ -38,6 +38,8 @@ _BUILT_IN = {
     "rating": "watex.hydrology:SedimentRating",
     "gaps": "watex.hydrology:GapFiller",
     "flux": "watex.hydrology:SedimentFlux",
+    "sediment_quality": "watex.hydrology:SedimentQuality",
+    "contaminants": "watex.hydrology:ContaminantFlux",
 }
 # Entry point group that another package declares: kind of plug-in.
 _GROUPS = {"watex.methods": "method", "watex.steps": "step"}

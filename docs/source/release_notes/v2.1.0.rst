@@ -14,5 +14,8 @@ Highlights
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and
   other stations, and says how far each value can be wrong. See :ref:`guide-missing-river-data`.
+- |Feature| **Contaminants.** :class:`~watex.SedimentQuality` compares the metals, PAHs and PCBs of the particles with
+  limits of toxicity, and :class:`~watex.ContaminantFlux` gives what the river carries of each one. See
+  :ref:`guide-river-contaminants`.
 
 Nothing changes for the code written with 2.0. The complete list is in the :ref:`changelog <changelog-2-1-0>`.

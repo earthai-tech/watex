@@ -156,6 +156,9 @@ Units
    * - Suspended matter of a river
      - mg/L
      - none
+   * - Contaminants of the suspended matter
+     - mg/kg
+     - none, or the unit in the name of the column
    * - Substances in the water
      - mg/L
      - ``--unit``, or the unit in the name of the column

@@ -1,6 +1,7 @@
 """Read field files: profiles, soundings, sections, tests, analyses."""
 
 from ._boreholes import read_boreholes
+from ._contaminants import read_contaminants
 from ._erp import read_erp, read_profiles
 from ._ert import read_ert
 from ._flow import read_flow_tests
@@ -28,6 +29,7 @@ __all__ = [
     "read_map_links",
     "read_shapes",
     "read_boreholes",
+    "read_contaminants",
     "read_erp",
     "read_ert",
     "read_flow_tests",

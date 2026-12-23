@@ -262,6 +262,69 @@ def make_river() -> pd.DataFrame:
     return table
 
 
+#: Usual content of the matter (mg/kg), its spread, its content in a
+#: flood compared with low water, and its change each year.
+CONTENTS = {
+    "As": (14.0, 0.18, 0.95, 0.0),
+    "Cd": (0.45, 0.25, 0.85, -0.05),
+    "Cr": (75.0, 0.12, 1.0, 0.0),
+    "Cu": (42.0, 0.22, 0.80, 0.0),
+    "Ni": (41.0, 0.12, 1.0, 0.0),
+    "Pb": (31.0, 0.18, 0.90, -0.04),
+    "Zn": (135.0, 0.18, 0.85, 0.0),
+    "total PCB": (0.030, 0.45, 0.60, -0.14),
+}
+
+
+def simulate_contents() -> pd.DataFrame:
+    """Content of the matter of ``river``, for each day (mg/kg).
+
+    It is higher in summer, when little clean soil arrives.
+    """
+    river = simulate_river()
+    random = np.random.default_rng(8)
+    date = river["date"]
+    highest = river["flow"].groupby(date.dt.year).max().median()
+    flood = (river["flow"] > highest / 2).to_numpy()
+    day = date.dt.day_of_year.to_numpy()
+    summer = np.cos(2 * np.pi * (day - 205) / 365.25)
+    years = np.arange(len(date)) / 365.25
+    keep = np.exp(-1 / 30)
+    out = {"date": date}
+    for name, (usual, spread, wet, change) in CONTENTS.items():
+        noise = random.normal(size=len(date))
+        for i in range(1, len(noise)):
+            noise[i] *= np.sqrt(1 - keep**2)
+            noise[i] += keep * noise[i - 1]
+        level = 0.8 * spread * noise + 0.9 * spread * summer
+        level += change * (years - 1.5)
+        out[name] = usual * np.exp(level) * np.where(flood, wet, 1)
+    return pd.DataFrame(out)
+
+
+def make_contaminants() -> pd.DataFrame:
+    """Samples of a particle trap: four weeks in each five."""
+    river, contents = simulate_river(), simulate_contents()
+    weight = river["flow"] * river["concentration"]
+    random = np.random.default_rng(9)
+    rows = []
+    for start in pd.date_range("2021-01-04", "2023-11-27", freq="35D"):
+        end = start + pd.Timedelta("28D")
+        here = river["date"].between(start, end)
+        row = {"start": start, "end": end}
+        for name in CONTENTS:
+            value = np.average(
+                contents[name][here], weights=weight[here]
+            )
+            row[name] = value * np.exp(random.normal(0, 0.05))
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    table["total PCB"] *= 1000
+    digits = {"As": 1, "Cd": 2, "Cr": 0, "Cu": 1, "Ni": 1, "Pb": 1}
+    table = table.round({**digits, "Zn": 0, "total PCB": 1})
+    return table.rename(columns={"total PCB": "total PCB (µg/kg)"})
+
+
 def make_pumping() -> pd.DataFrame:
     """The drawdown in a borehole of 0.1 m that gives 6 m3/h."""
     from scipy.special import exp1
@@ -349,6 +412,7 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "hydraulic-section": make_hydraulic,
     "water": make_water,
     "river": make_river,
+    "contaminants": make_contaminants,
 }
 
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Mapping
+from typing import Any
 
 import pandas as pd
 
@@ -90,17 +91,11 @@ def read_river(
         table, ["date"], ["site", *_KNOWN], columns=columns
     )
     log += renamed
-    if "site" not in found:
-        # On a river, a station is a place and not a distance.
-        for name in table:
-            if (
-                normalize_name(name) in _PLACES
-                and name not in found.values()
-            ):
-                found["site"] = name
-                break
+    place = found.get("site") or find_site(table, found)
+    if place is not None:
+        found["site"] = place
     if "site" in found:
-        table = _choose(table, found["site"], site, log)
+        table = choose_site(table, found["site"], site, log)
     elif site is not None:
         raise SurveyError(
             f"No column gives the station, so site={site!r} cannot "
@@ -149,7 +144,21 @@ def read_river(
     return out
 
 
-def _choose(
+def find_site(table: pd.DataFrame, found: dict[str, Any]) -> Any:
+    """Return the column of the station, or None.
+
+    On a river, a station is a place and not a distance.
+    """
+    for name in table:
+        if (
+            normalize_name(name) in _PLACES
+            and name not in found.values()
+        ):
+            return name
+    return None
+
+
+def choose_site(
     table: pd.DataFrame, column: str, site: str | None, log: list[str]
 ) -> pd.DataFrame:
     """Keep the rows of one station."""

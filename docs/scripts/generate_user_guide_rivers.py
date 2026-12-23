@@ -215,8 +215,30 @@ def check_models(numbers=range(20)):
     print(table["total inside"].sum())
 
 
+def make_contaminants():
+    """The limits, the trends and the loads of the simulated river."""
+    from watex.cli._examples import make_contaminants, make_river
+
+    samples = make_contaminants()
+    quality = wx.SedimentQuality().fit(samples)
+    save(quality.plot().figure, "river_limits.png")
+    names = ["lead", "cadmium", "total PCB"]
+    axes = quality.plot("trend", substances=names)
+    save(axes.flat[0].figure, "river_trends.png")
+    filler = wx.GapFiller().fit(make_river())
+    flux = wx.ContaminantFlux().fit(filler, samples)
+    figure, axes = plt.subplots(
+        2, 2, figsize=(12, 7.5), layout="constrained"
+    )
+    names = ["lead", "total PCB"]
+    flux.plot("years", substances=names, ax=axes[0])
+    flux.plot("series", substances=names, ax=axes[1])
+    save(figure, "river_contaminants.png")
+
+
 if __name__ == "__main__":
     make_flux()
     make_gap()
     make_models()
+    make_contaminants()
     check_models()

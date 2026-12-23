@@ -100,6 +100,9 @@ truth. The page of each command describes its ground.
    * - ``river``
      - Flow, rain and concentration of three years, with three gaps
      - :ref:`watex gaps <cli-gaps>`, :ref:`watex flux <cli-flux>`
+   * - ``contaminants``
+     - Metals and PCBs of 31 traps left in this river
+     - :ref:`watex sediment-quality <cli-sediment-quality>`, :ref:`watex contaminants <cli-contaminants>`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`

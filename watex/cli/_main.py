@@ -11,6 +11,8 @@ from glob import glob
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from ..exceptions import SurveyError, WatexError, WatexWarning
 from ._options import add_options, describe_views, given, pair
 
@@ -38,6 +40,14 @@ METHODS = {
     "rating": ("rating", "suspended matter from the flow of a river"),
     "gaps": ("gaps", "missing values of a river station"),
     "flux": ("flux", "suspended matter that a river carries"),
+    "sediment-quality": (
+        "sediment_quality",
+        "metals, PAHs and PCBs against limits of toxicity",
+    ),
+    "contaminants": (
+        "contaminants",
+        "metals, PAHs and PCBs that a river carries",
+    ),
 }
 #: Commands that also need the electrical section of the line.
 GUIDED = ("sp-section", "hydraulic-section")
@@ -49,7 +59,9 @@ OTHERS = {
     "methods": "list the methods, also those of other packages",
 }
 #: Methods that read a station, which can need its turbidity curve.
-RIVERS = ("turbidity", "rating", "gaps", "flux")
+RIVERS = ("turbidity", "rating", "gaps", "flux", "contaminants")
+#: Those that add the flux over the time.
+LOADS = ("flux", "contaminants")
 #: Methods that read several files.
 SEVERAL = {"sip", "ssip", "timelapse"}
 
@@ -181,7 +193,7 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         else "File of the field.",
     )
     reading = parser.add_argument_group("reading of the file")
-    fit = add_options(reading, method.fit, skip={"surveys"})
+    fit = add_options(reading, method.fit, skip={"surveys", "samples"})
     if name in GUIDED:
         _add_guide(reading, name)
     settings = parser.add_argument_group("settings of the method")
@@ -242,7 +254,22 @@ def _add_river(
         help="Samples with turbidity and concentration, for a "
         "station that has only the turbidity.",
     )
-    if name == "flux":
+    if name == "contaminants":
+        reading.add_argument(
+            "--contents",
+            metavar="FILE",
+            required=True,
+            help="Content of the suspended matter, one row for each "
+            "sample, as watex sediment-quality reads it.",
+        )
+        results.add_argument(
+            "--year-start",
+            type=int,
+            default=1,
+            metavar="N",
+            help="First month of the year. [default: 1]",
+        )
+    if name in LOADS:
         reading.add_argument(
             "--complete",
             action="store_true",
@@ -400,11 +427,22 @@ def _run_method(values: argparse.Namespace) -> None:
     settings = given(values, names["init"])
     model = values._method(verbose=values.verbose, **settings)
     if hasattr(values, "samples"):
-        model.fit(**_find_river(values))
+        river = _find_river(values)
+        if getattr(values, "contents", None):
+            river["samples"] = values.contents
+            model.set_params(flux=_flux_from(values.year_start))
+        model.fit(**river)
     else:
         more = _find_guide(values) if hasattr(values, "ert") else {}
         model.fit(_data(values), **given(values, names["fit"]), **more)
-    _show_summary(model, values._options)
+    if hasattr(model, "substances_"):
+        # Their table says the same, with the names.
+        _show_summary(
+            model, values._options, ("substances", "status", "total")
+        )
+        _show_substances(model.table_)
+    else:
+        _show_summary(model, values._options)
     for name in ("zones_", "sites_"):
         table = getattr(model, name, None)
         if table is not None and len(table):
@@ -432,6 +470,32 @@ def _run_method(values: argparse.Namespace) -> None:
         _save_figure(lambda: model.plot(**drawing), values.figure)
 
 
+def _flux_from(month: int) -> Any:
+    from ..hydrology import SedimentFlux
+
+    return SedimentFlux(year_start=month)
+
+
+def _show_substances(table: Any) -> None:
+    """Print one row for each contaminant."""
+    shown = table.drop(
+        columns=["samples", "below", "low", "high"]
+        if "status" in table
+        else []
+    )
+    print(
+        shown.reset_index().to_string(
+            index=False,
+            na_rep="",
+            float_format=lambda x: (
+                f"{x:,.3g}"
+                if abs(x) < 1000
+                else f"{float(f'{x:.3g}'):,.0f}"
+            ),
+        )
+    )
+
+
 def _river_table(model: Any, values: argparse.Namespace) -> Any:
     """Return the series or the loads of a river, or the results."""
     if getattr(values, "by", None):
@@ -440,6 +504,11 @@ def _river_table(model: Any, values: argparse.Namespace) -> Any:
         return model.transform(values.station)
     if hasattr(model, "filled_"):
         return model.data_
+    if hasattr(model, "trends_"):
+        trends = model.trends_.rename(
+            columns={"low": "trend_low", "high": "trend_high"}
+        )
+        return model.table_.join(trends).reset_index()
     return _table_of(model)
 
 
@@ -856,6 +925,8 @@ def _save_figure(draw: Any, path: Path) -> None:
     # A terminal has no window to show.
     with matplotlib.rc_context({"backend": "agg"}):
         axes = draw()
+        if isinstance(axes, np.ndarray):
+            axes = axes.flat[0]
         figure = getattr(axes, "figure", None) or axes
         figure.savefig(path, dpi=200, bbox_inches="tight")
     print(f"Written: {path}")
@@ -922,11 +993,15 @@ def _for_terminal(message: str, options: list[str]) -> str:
     )
 
 
-def _show_summary(model: Any, options: list[str]) -> None:
+def _show_summary(
+    model: Any, options: list[str], skip: tuple[str, ...] = ()
+) -> None:
     """Print the results, with the long notes on several lines."""
     renamed = r"Column '([^']*)' was read as '([^']*)'\. ?"
     text = _for_terminal(str(model.summary()), options)
     for line in text.splitlines():
+        if line.split()[0] in skip:
+            continue
         columns = re.findall(renamed, line)
         if len(columns) > 1:
             names = ", ".join(f"{a} as {b}" for a, b in columns)

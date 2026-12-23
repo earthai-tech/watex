@@ -295,6 +295,14 @@ Hydrogeology and water quality
 
       A gap of some weeks, estimated from the flow, the rain and other stations.
 
+   .. grid-item-card:: Contaminants of a river
+      :img-top: /images/user_guide/river_limits.png
+      :img-alt: Content of eight substances divided by their limit of toxicity.
+      :link: /user_guide/rivers/contaminants
+      :link-type: doc
+
+      Metals and PCBs on the particles, their limits and their loads.
+
    .. grid-item-card:: Water supply of villages
       :img-top: /images/user_guide/supply_risk.png
       :img-alt: Chance of a water deficit for six villages, now and in 1, 3 and 5 years.

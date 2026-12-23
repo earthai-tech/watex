@@ -150,6 +150,9 @@ A river carries soil, and what sticks to it. A sensor of turbidity and a few sam
    * - Complete the dates without a measurement
      - A series with gaps, and the flow, the rain or another station
      - :doc:`rivers/missing_data`
+   * - Know if the particles are polluted, and what they carry
+     - Analyses of metals, PAHs or PCBs, with the flow and the suspended matter
+     - :doc:`rivers/contaminants`
 
 Machine learning and choice of sites
 ------------------------------------

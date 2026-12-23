@@ -99,6 +99,8 @@ Rivers and suspended matter
    SedimentRating
    GapFiller
    SedimentFlux
+   SedimentQuality
+   ContaminantFlux
 
 Water supply of villages
 ------------------------
@@ -185,6 +187,7 @@ Read files
    read_water
    read_boreholes
    read_river
+   read_contaminants
 
 Grids and files of Geosoft and ArcGIS
 -------------------------------------

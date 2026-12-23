@@ -118,7 +118,7 @@ def read_water(
     )
     below: dict[str, dict[int, float]] = {}
     for name in known:
-        values, limits = _to_numbers(table[found[name]], name)
+        values, limits = to_numbers(table[found[name]], name)
         factor = _factor(name, str(found[name]), unit)
         out[name] = values * factor
         if limits:
@@ -136,7 +136,7 @@ def read_water(
     return out
 
 
-def _to_numbers(
+def to_numbers(
     column: pd.Series, name: str
 ) -> tuple[np.ndarray, dict[int, float]]:
     """Return the values, and the detection limits by row."""

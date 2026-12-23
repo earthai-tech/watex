@@ -265,13 +265,15 @@ def test_examples_of_the_pages(page, capsys):
             else printed.out + printed.err
         )
         # The trees that fill a gap change with scikit-learn.
-        near = 0.06 if page.stem == "flux" else 0.03
+        trees = page.stem in ("flux", "contaminants")
+        near = 0.06 if trees else 0.03
         assert_same_words(found.split(), wanted.split(), line, near)
 
 
 def to_number(word):
     """Read a number, also an error such as x1.28."""
-    return float(word.strip(",").removeprefix("x"))
+    word = word.strip(",").removeprefix("x")
+    return float(re.sub(r",(?=\d{3}\b)", "", word))
 
 
 def assert_same_words(found, wanted, line, rel=0.03):
@@ -432,6 +434,40 @@ def test_map_with_a_forbidden_place(capsys):
     assert len(table) == len(expected)
     assert run("erp-map map.csv --constraints 150") == 2
     assert "not a line and a station" in capsys.readouterr().err
+
+
+def test_contaminants_against_their_truth(capsys):
+    from watex.cli._examples import (
+        CONTENTS,
+        simulate_contents,
+        simulate_river,
+    )
+
+    run("example river river.csv")
+    run("example contaminants trap.csv")
+    line = "contaminants river.csv --contents trap.csv --complete"
+    assert run(f"{line} --view series --figure s.png") == 0
+    assert run(f"{line} --by month --table m.csv") == 0
+    assert "total PCB" in capsys.readouterr().out
+    found = pd.read_csv("m.csv").sum(numeric_only=True)
+    river, contents = simulate_river(), simulate_contents()
+    grams = 86.4 * river["flow"] * river["concentration"] / 1000
+    true = [(grams * contents[n]).sum() / 1000 for n in CONTENTS]
+    names = "arsenic cadmium chromium copper nickel lead zinc".split()
+    ratio = found[[*names, "total PCB"]].to_numpy() / true
+    assert ratio == pytest.approx(1, abs=0.06)
+
+
+def test_own_limits_of_the_sediment(capsys):
+    run("example contaminants trap.csv")
+    line = "sediment-quality trap.csv"
+    assert run(f"{line} --limits lead=20,25 --table q.csv") == 0
+    table = pd.read_csv("q.csv").set_index("substance")
+    assert table.loc["lead", "status"] == "above the second limit"
+    assert {"trend", "trend_low", "trend_high"} <= set(table)
+    capsys.readouterr()
+    assert run(f"{line} --limits lead=20") == 2
+    assert "two numbers" in capsys.readouterr().err
 
 
 def test_simulated_river_against_its_truth(capsys):
