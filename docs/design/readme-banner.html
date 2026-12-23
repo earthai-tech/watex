@@ -1,8 +1,13 @@
 <!doctype html>
 <!-- Source of docs/source/images/readme/banner-light.webp and
-     banner-dark.webp. Open it with #dark for the second one, then take a
-     picture of .banner at twice its size, without background. -->
+     banner-dark.webp. The ground comes from the layers of the home page
+     (docs/scripts/generate_hero.py), so serve the folder `docs`:
+     python -m http.server -d docs
+     Open /design/readme-banner.html, with #dark for the second one, and
+     ask for reduced motion. Then take a picture of .banner at twice its
+     size, without background. -->
 <meta charset="utf-8">
+<link rel="stylesheet" href="../source/_static/css/watex-home.css">
 <style>
   body { margin: 0; background: transparent; }
   .banner {
@@ -11,7 +16,8 @@
     font-family: Inter, "Segoe UI", system-ui, sans-serif;
   }
   .dark { --title: #e8f7fb; --text: #b4cdd6; }
-  .art { position: absolute; right: -40px; top: -30px; width: 800px; }
+  .banner .wx-art { left: auto; right: -30px; top: -22px; width: 800px;
+                    z-index: auto; translate: none; }
   .words { position: absolute; left: 24px; top: 74px; width: 560px; }
   .name { display: flex; align-items: center; gap: 24px; }
   .name img { width: 124px; }
@@ -23,7 +29,16 @@
           color: var(--text); width: 480px; }
 </style>
 <div class="banner">
-  <img class="art" src="watex-2.0-docs-hero.svg" alt="">
+  <div class="wx-art">
+    <img class="wx-layer" src="../source/_static/hero/hero-map.svg" alt="">
+    <div data-layer="sites"></div>
+    <div class="wx-lift">
+      <img class="wx-layer" alt=""
+           src="../source/_static/hero/hero-surface.webp">
+      <div data-layer="lines"></div>
+    </div>
+    <div data-layer="loose"></div>
+  </div>
   <div class="words">
     <div class="name">
       <img src="../source/_static/logo/watex-symbol.svg" alt=""><b>WATex</b>
@@ -36,4 +51,8 @@
 <script>
   if (location.hash === "#dark")
     document.querySelector(".banner").classList.add("dark");
+  for (const place of document.querySelectorAll("[data-layer]"))
+    fetch(`../source/_static/hero/hero-${place.dataset.layer}.svg`)
+      .then((answer) => answer.text())
+      .then((text) => { place.outerHTML = text; });
 </script>
