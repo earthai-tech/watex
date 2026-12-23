@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -174,6 +175,8 @@ def result_table(item: Item) -> pd.DataFrame:
         return table
     if isinstance(item, Profile):
         return item.result.to_frame()
+    if isinstance(item, FieldMap):
+        return item.used()
     table = item.result.section_
     if hasattr(item.result, "phases_"):
         phases = item.result.phases_
@@ -181,6 +184,25 @@ def result_table(item: Item) -> pd.DataFrame:
         table = table.join(phases.set_axis(names, axis=1))
     # The blocks go deeper than the measurements see.
     return table.assign(in_figure=_in_figure(item, table))
+
+
+#: Formats of a map, beside the usual tables.
+MAP_FORMATS = {
+    ".xyz": "Geosoft table (*.xyz)",
+    ".grd": "Geosoft grid (*.grd)",
+    ".shp": "ArcGIS shapefile (*.shp)",
+    ".asc": "ArcGIS grid (*.asc)",
+    ".geojson": "GeoJSON (*.geojson)",
+}
+
+
+def export_map(item: FieldMap, path: Path) -> None:
+    """Write the measurements, or the grid of what the map shows."""
+    table = item.used()
+    if path.suffix.lower() in (".grd", ".asc"):
+        wx.make_grid(table, item.quantity).save(path)
+    else:
+        wx.export_map(table, path)
 
 
 def _in_figure(line: Line, table: pd.DataFrame) -> np.ndarray:

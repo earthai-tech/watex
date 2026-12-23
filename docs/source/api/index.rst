@@ -160,6 +160,23 @@ Read files
    read_water
    read_boreholes
 
+Grids and files of Geosoft and ArcGIS
+-------------------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   make_grid
+   MapGrid
+   export_map
+   read_geosoft
+   read_grid
+   read_shapes
+   read_map_links
+
 Draw a map
 ----------
 

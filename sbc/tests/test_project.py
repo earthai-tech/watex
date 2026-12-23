@@ -14,7 +14,7 @@ from sbc.project import (
 from sbc.storage import StorageError, pack, unpack
 
 import watex as wx
-from sbc import calculations, reading
+from sbc import calculations, contents, reading
 from watex.exceptions import ValidationError, WatexError
 
 
@@ -415,3 +415,30 @@ def test_files_of_a_syscal(tmp_path):
     assert item.kind == "profile"
     # Two lines are not a map.
     assert reading.sort_files(paths[:2]) == (paths[:2], [])
+
+
+def test_files_of_geosoft(tmp_path):
+    table = pd.DataFrame(
+        {
+            "line": np.repeat([0.0, 50.0, 100.0], 4),
+            "station": np.tile([0.0, 10.0, 20.0, 30.0], 3),
+            "resistivity": np.linspace(100, 400, 12),
+        }
+    )
+    table["easting"] = 5000 + table["station"]
+    table["northing"] = 9000 + table["line"]
+    path = tmp_path / "map.xyz"
+    wx.export_map(table, path)
+    (item,) = reading.open_file(path)
+    assert item.kind == "map" and len(item.data) == 12
+    for name in ("m.grd", "m.asc", "m.shp", "m.xyz"):
+        contents.export_map(item, tmp_path / name)
+    assert wx.read_grid(tmp_path / "m.grd").values.shape[0] > 3
+    assert len(wx.read_shapes(tmp_path / "m.shp")) == 12
+    # A drawing is not data, but it says where they are.
+    drawing = tmp_path / "all.map"
+    drawing.write_bytes(b"\0\0.\\lines.gdb\0\0\0grid.grd(GRD)\0")
+    with pytest.raises(WatexError, match="Open what it shows: lines"):
+        reading.open_file(drawing)
+    with pytest.raises(WatexError, match="is a grid"):
+        reading.open_file(tmp_path / "m.grd")

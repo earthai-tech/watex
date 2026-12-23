@@ -29,7 +29,7 @@ from .project import FieldMap, Item, Line, Profile, Sounding
 
 FILTER = (
     "Field data (*.csv *.txt *.xlsx *.xlsm *.xls *.dat *.wda *.WDA "
-    "*.srs *.SRS *.bin *.BIN *.ws3 *.WS3);;"
+    "*.srs *.SRS *.bin *.BIN *.ws3 *.WS3 *.gdb *.GDB *.xyz *.XYZ);;"
     "All files (*)"
 )
 #: Fields that each kind of file can have. The first ones are needed.
@@ -81,6 +81,17 @@ def open_file(
                 with contextlib.suppress(WatexError):
                     return read(path, columns, sheet)
             raise
+    if path.suffix.lower() in (".map", ".mxd"):
+        raise WatexError(_explain(path))
+    if path.suffix.lower() in (".grd", ".asc"):
+        raise WatexError(
+            f"{path.name} is a grid: its measurements are not in it. "
+            "Open the table or the database that it was made from."
+        )
+    if kind is None and path.suffix.lower() in (".gdb", ".xyz"):
+        # The lines of Geosoft are usually those of one map.
+        with contextlib.suppress(WatexError):
+            return _read_map(path, columns, sheet)
     if kind is None and path.suffix.lower() == ".wda":
         kind = "line"
     if kind is None:
@@ -99,6 +110,18 @@ def open_file(
     raise WatexError(
         f"SBC did not recognize {path.name}.\n\n" + "\n".join(reasons)
     )
+
+
+def _explain(path: Path) -> str:
+    """Name the files behind a map of Geosoft or ArcGIS."""
+    text = f"{path.name} is a drawing, and SBC opens measurements."
+    with contextlib.suppress(WatexError):
+        links = wx.read_map_links(path)
+        links = links[links["kind"].isin(["database", "table"])]
+        if len(links):
+            names = ", ".join(links["file"])
+            text += f" Open what it shows: {names}."
+    return text
 
 
 def _syscal_kind(path: Path) -> str | None:

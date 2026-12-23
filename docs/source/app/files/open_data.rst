@@ -28,6 +28,9 @@ Formats
    * - Maps of parallel lines
      - CSV, text, Excel
      - Line, station, and a resistivity; chargeability, voltage, current, coordinates
+   * - Maps of Geosoft Oasis montaj
+     - ``.gdb`` database, or ``.xyz``
+     - Line, station, and a resistivity, as above
    * - Boreholes
      - CSV, text, Excel
      - Name and coordinates; flow, depths, water level

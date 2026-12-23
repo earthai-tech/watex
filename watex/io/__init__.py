@@ -4,8 +4,12 @@ from ._boreholes import read_boreholes
 from ._erp import read_erp, read_profiles
 from ._ert import read_ert
 from ._flow import read_flow_tests
+from ._geosoft import read_geosoft
 from ._gradient import read_gradient
+from ._grids import MapGrid, make_grid, read_grid
+from ._links import read_map_links
 from ._pumping import read_pumping
+from ._shapes import export_map, read_shapes
 from ._sip import read_sip
 from ._sp import read_sp
 from ._srs import read_srs
@@ -15,6 +19,13 @@ from ._water import read_water
 from ._waypoints import read_waypoints
 
 __all__ = [
+    "MapGrid",
+    "export_map",
+    "make_grid",
+    "read_geosoft",
+    "read_grid",
+    "read_map_links",
+    "read_shapes",
     "read_boreholes",
     "read_erp",
     "read_ert",
