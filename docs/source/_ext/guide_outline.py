@@ -1,13 +1,36 @@
 """Close the long branches of the outline of a section.
 
 A ``toctree`` with the class ``wx-outline`` lists every section of
-every chapter. This extension puts the sections of a chapter in a
-panel that opens with an arrow, without any JavaScript. On the first
-page of the guide (``wx-outline-root``), the parts stay open. The idea
-comes from the documentation of pyCSAMT.
+every chapter, down to the third level. This extension puts the
+sections of a chapter in a panel that opens with an arrow, without any
+JavaScript. On the first page of the guide (``wx-outline-root``), the
+parts stay open. The idea comes from the documentation of pyCSAMT.
 """
 
+import re
+
 from bs4 import BeautifulSoup
+
+# "7.2.1. Title" is the last level that an outline shows.
+_LAST_LEVEL = re.compile(r"\d+\.\d+\.\d+\.")
+
+
+def stop_at_third_level(outline):
+    """Remove the sections under a title such as 7.2.1.
+
+    Pages stay, such as those of "Detailed guides", because the
+    outline is the way to find them.
+    """
+    for entry in outline.find_all("li"):
+        link = entry.find("a", recursive=False)
+        below = entry.find("ul", recursive=False)
+        if below is None or not _LAST_LEVEL.match(link.get_text()):
+            continue
+        for item in below.find_all("li", recursive=False):
+            if "#" in item.find("a", recursive=False)["href"]:
+                item.decompose()
+        if below.find("li") is None:
+            below.decompose()
 
 
 def close_chapters(soup, chapters):
@@ -52,6 +75,7 @@ def close_outlines(app, pagename, templatename, context, doctree):
         top = outline.find("ul", recursive=False)
         if top is None:
             continue
+        stop_at_third_level(top)
         if "wx-outline-root" in outline["class"]:
             for part in top.find_all("li", recursive=False):
                 chapters = part.find("ul", recursive=False)
