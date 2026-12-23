@@ -44,6 +44,10 @@ Added
   and where the water leaves and arrives.
 - |Feature| :func:`~watex.make_survey`, :class:`~watex.Mesh2D` and
   :class:`~watex.Ground2D`: the simulation of a survey.
+- |Feature| Every array along a line is read, recognized by its electrodes and inverted: Wenner alpha,
+  beta and gamma, Schlumberger, gradient, dipole-dipole, pole-dipole and pole-pole.
+  ``arrays`` of :class:`~watex.ElectricalSurvey` gives their names. An electrode that is
+  very far is taken as infinite, and half a Schlumberger sounding is read. See :ref:`arrays`.
 - |New| :meth:`~watex.ERT.explore`, for ERT and IP: many sections that explain the same
   data, the interval of a zone and the chance of a value.
 - |New| ``plot`` draws one view or any list of them, such as ``["measured", "section"]``, for ERT, IP,
@@ -140,6 +144,14 @@ Added
 - |Feature| :func:`~watex.make_grid` makes a :class:`~watex.MapGrid` from a map, with its area above a
   limit and the outline of a zone. :func:`~watex.export_map` and ``MapGrid.save`` write the files for
   Geosoft and ArcGIS.
+- |Feature| :class:`~watex.View3D` puts the sections of several lines at their places in 3D, as a
+  fence or as maps at some depths, with boreholes, faults and roads. The mouse turns the figure, and ``save``
+  writes a picture or one web page that anyone can turn. SBC has the same view. See :ref:`guide-view3d`.
+- |New| ``with_electrodes`` of :class:`~watex.ElectricalSurvey` puts the electrodes at their surveyed places.
+- |Docs| The tutorial :ref:`tutorial-landslide`: four real lines on a slope, and the place where the water goes down.
+- |Feature| :func:`~watex.make_block` joins lines that cross, soundings and the topography into a block of the
+  ground in 3D, and compares the lines where they cross. :class:`~watex.TargetBodies` finds the rock, the
+  water or the ore in it, with the volume, the tonnage and the place to drill. See :ref:`guide-block`.
 - |New| :func:`~watex.earth_resistance`: the resistance of earth rods in layered ground, for one rod or
   several rods connected together.
 - |Fix| :class:`~watex.VerticalSounding` and SBC recognize a Wenner sounding when every MN is one third of

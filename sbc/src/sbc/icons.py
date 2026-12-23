@@ -35,6 +35,9 @@ _SHAPES = {
     "section": f'<path d="M3 5h18v14H3zM9 5v14M15 5v14" '
     f'stroke="{INK}"/><path d="M3 10h6M9 13h6M15 9h6" '
     f'stroke="{ORANGE}"/>',
+    "fence": f'<path d="M3 9l9-5v11l-9 5z" stroke="{BLUE}"/>'
+    f'<path d="M12 4l9 5v11l-9-5M7.5 6.5l9 5v11" '
+    f'stroke="{ORANGE}"/>',
     "map": f'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" '
     f'stroke="{INK}"/><path d="M6 14c3-5 8 1 12-5" '
     f'stroke="{ORANGE}"/>',

@@ -33,6 +33,7 @@ LAYERS = {
     "inversion": 6,
     "geophysics": 7,
     "hydrogeology": 7,
+    "interpretation": 7,
     "learning": 7,
     "petrophysics": 7,
     "uncertainty": 7,

@@ -42,7 +42,7 @@ from watex.survey import ElectricalSurvey
 SOURCE = Path(__file__).parents[1] / "source"
 FOLDER = SOURCE / "images" / "app"
 DATA = SOURCE / "app" / "data"
-SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP = reading.EXAMPLES
+SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP, CROSS = reading.EXAMPLES
 
 
 def picture(widget):
@@ -240,6 +240,23 @@ def draw_map():
     window.example(MAP)
     settle()
     keep(window, "map_of_lines")
+    close(window)
+
+
+def draw_fence():
+    """Lines in 3D, as sections and as maps."""
+    window = open_window(1360, 860)
+    window.example(CROSS)
+    invert(window, window.invert_all)
+    fence = window.project.of_kind("fence")[0]
+    window.open_item(fence)
+    settle(900)
+    keep(window, "lines_in_3d")
+    fence.shown, fence.depths = "slices", "4 8 12"
+    window._show_item(fence)
+    window.view.refresh()
+    settle(900)
+    keep(window, "maps_in_3d")
     close(window)
 
 
@@ -647,6 +664,7 @@ DRAWINGS = {
     "start": draw_start,
     "soundings": draw_soundings,
     "map": draw_map,
+    "fence": draw_fence,
     "profile": draw_profile,
     "line": draw_line,
     "choices": draw_choices,

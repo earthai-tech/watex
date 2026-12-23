@@ -423,3 +423,40 @@ def test_plots():
     with pytest.raises(ValidationError, match="kind"):
         survey.plot()
     matplotlib.pyplot.close("all")
+
+
+def test_surveyed_places_keep_the_resistances():
+    plan = wx.make_survey("wenner", n_electrodes=6, spacing=2)
+    line = wx.Ground2D(wx.Mesh2D.from_survey(plan), 100).simulate(
+        plan, noise=0
+    )
+    # A GPS gives steps of 2.5 m on a slope.
+    places = pd.DataFrame(
+        {
+            "easting": 500 + 1.5 * np.arange(6),
+            "northing": 900 - 2.0 * np.arange(6),
+            "elevation": np.arange(6.0),
+        }
+    )
+    moved = line.with_electrodes(places)
+    np.testing.assert_allclose(
+        moved.electrodes["x"], 2.5 * np.arange(6)
+    )
+    assert moved.electrodes["elevation"].tolist() == [*range(6)]
+    np.testing.assert_allclose(
+        moved.data["resistance"], line.data["resistance"]
+    )
+    np.testing.assert_allclose(
+        moved.data["resistivity"],
+        # The distances on the slope, over those of the instrument.
+        np.hypot(2.5, 1) / 2 * line.data["resistivity"],
+    )
+    assert "up to 2.5 m" in moved.log[-1]
+    along = line.with_electrodes(pd.DataFrame({"x": range(6)}))
+    assert along.electrodes["x"].max() == 5
+    with pytest.raises(SurveyError, match="5 rows"):
+        line.with_electrodes(places.head(5))
+    with pytest.raises(SurveyError, match="same place"):
+        line.with_electrodes(places.assign(easting=0, northing=0))
+    with pytest.raises(SurveyError, match="needs `easting`"):
+        line.with_electrodes(places[["elevation"]])

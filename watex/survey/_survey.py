@@ -11,8 +11,13 @@ from ..api.typing import ArrayLike, NDArray
 from ..compat.sklearn import YES_NO, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
-from ..utils.validation import check_option, check_series
+from ..utils.validation import (
+    check_option,
+    check_series,
+    find_columns,
+)
 from ._ground import check_ground, flatten
+from ._names import name_arrays
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -150,6 +155,26 @@ class ElectricalSurvey:
             f"ElectricalSurvey({len(self)} measurements, {len(x)} "
             f"electrodes from {x.min():g} to {x.max():g} m)"
         )
+
+    @property
+    def arrays(self) -> dict[str, int]:
+        """Names of the electrode arrays, with their measurements.
+
+        They are recognized from the places of the electrodes, so
+        nothing has to be declared.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> wx.make_survey("wenner", n_electrodes=10).arrays
+        {'Wenner': 12}
+        """
+        x = np.append(self.electrodes["x"].to_numpy(), np.nan)
+        names = name_arrays(x[self.data[list(POLES)].to_numpy()])
+        return {
+            str(name): int(count)
+            for name, count in pd.Series(names).value_counts().items()
+        }
 
     @property
     def geometric_factor(self) -> NDArray[np.float64]:
@@ -324,6 +349,97 @@ class ElectricalSurvey:
             if not note.startswith("The topography goes")
         ]
         new.frequency = self.frequency
+        return new
+
+    def with_electrodes(
+        self, places: pd.DataFrame
+    ) -> ElectricalSurvey:
+        """Return the same measurements at the surveyed places.
+
+        On a slope, the electrodes are never exactly at the distances
+        of the instrument. The voltages and the currents were
+        measured, so the resistances do not change. The apparent
+        resistivities do.
+
+        Parameters
+        ----------
+        places : DataFrame
+            One row for each electrode, in the order of the line, with
+            ``easting`` and ``northing``, or ``x`` along the line, and
+            ``elevation`` (m) if it is known. With the coordinates,
+            the distances are horizontal and follow the electrodes,
+            and the first one is at 0 m.
+
+        Examples
+        --------
+        >>> import pandas as pd
+        >>> import watex as wx
+        >>> plan = wx.make_survey("wenner", n_electrodes=5, spacing=2)
+        >>> places = pd.DataFrame(
+        ...     {
+        ...         "easting": [0, 1.2, 2.4, 3.6, 4.8],
+        ...         "northing": [0, 1.6, 3.2, 4.8, 6.4],
+        ...         "elevation": [50, 51, 52, 52, 53],
+        ...     }
+        ... )
+        >>> plan.with_electrodes(places).electrodes
+             x  elevation
+        0  0.0       50.0
+        1  2.0       51.0
+        2  4.0       52.0
+        3  6.0       52.0
+        4  8.0       53.0
+        """
+        names = ["x", "easting", "northing", "elevation"]
+        found, _ = find_columns(places, [], names)
+        count = len(self.electrodes)
+        if len(places) != count:
+            raise SurveyError(
+                f"`places` has {len(places)} rows, and the line has "
+                f"{count} electrodes. Give one row for each electrode "
+                "that measured."
+            )
+        columns = {
+            name: check_series(places[column], name)
+            for name, column in found.items()
+        }
+        if {"easting", "northing"} <= set(columns):
+            steps = np.hypot(
+                np.diff(columns["easting"]),
+                np.diff(columns["northing"]),
+            )
+            if (steps <= 0).any():
+                i = int(np.flatnonzero(steps <= 0)[0])
+                raise SurveyError(
+                    f"Electrodes {i + 1} and {i + 2} are at the same "
+                    "place."
+                )
+            x = np.append(0, np.cumsum(steps))
+        elif "x" in columns:
+            x = check_series(columns["x"], "x", increasing=True)
+        else:
+            raise SurveyError(
+                "`places` needs `easting` and `northing`, or `x`."
+            )
+        table = self.to_frame()
+        far = np.append(x, np.nan)
+        for name in POLES:
+            table[name] = far[self.data[name]]
+        if "resistance" in table:
+            table = table.drop(columns="resistivity", errors="ignore")
+        height = columns.get("elevation", self.electrodes["elevation"])
+        new = ElectricalSurvey(
+            table, pd.DataFrame({"x": x, "elevation": height})
+        )
+        new.frequency = self.frequency
+        moved = np.abs(
+            x - x[0] - self.electrodes["x"] + self.electrodes["x"][0]
+        )
+        new.log = [
+            *self.log,
+            f"The electrodes are at their surveyed places, up to "
+            f"{moved.max():.1f} m from the distances of the file.",
+        ]
         return new
 
     def _with(self, data: pd.DataFrame) -> ElectricalSurvey:

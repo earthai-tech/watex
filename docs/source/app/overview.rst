@@ -100,6 +100,8 @@ Methods
      - The best station to drill on a line
    * - :ref:`app-ert`
      - Sections of the resistivity and of the polarization
+   * - :ref:`app-fence`
+     - Several lines at their places, in one figure that turns
    * - :ref:`app-sip`
      - The polarization at several frequencies
    * - :ref:`app-ssip`

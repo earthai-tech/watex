@@ -51,6 +51,9 @@ layers, then complete the line.
    * - Section
      - Puts soundings side by side
      - 2 soundings or more
+   * - 3D
+     - Puts lines at their places, in :ref:`one figure that turns <app-fence>`
+     - 1 line or more
    * - Topography
      - Opens the elevations of the line
      - Line

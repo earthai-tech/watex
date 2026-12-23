@@ -65,7 +65,7 @@ it step by step.
 Comparison of the arrays
 ------------------------
 
-:func:`~watex.make_survey` knows five arrays. Compare what they cost and what they see, on a quiet place and on a noisy one:
+:func:`~watex.make_survey` knows eight arrays, described in :ref:`arrays`. Compare what five of them cost and what they see, on a quiet place and on a noisy one:
 
 .. code-block:: pycon
 
@@ -187,7 +187,7 @@ Options
      - When to change it
    * - ``make_survey(array)``
      - ``"dipole_dipole"``
-     - ``"wenner"`` or ``"schlumberger"`` on a noisy place
+     - ``"wenner"``, ``"schlumberger"`` or ``"gradient"`` on a noisy place
    * - ``n_electrodes``, ``spacing``
      - 48 and 5 m
      - Your cable, and half of the width of the target

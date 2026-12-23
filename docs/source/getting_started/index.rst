@@ -10,6 +10,7 @@ Getting started
    overview
    quickstart
    field_files
+   arrays
    parameters
    progress
    figures

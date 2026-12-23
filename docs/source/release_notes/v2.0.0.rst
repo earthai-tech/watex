@@ -25,6 +25,8 @@ Highlights
 - |Feature| **Sections that show their doubt.** :meth:`~watex.ERT.explore` finds many
   sections that explain the same data, then gives the interval of a zone or the chance of
   a value.
+- |Feature| **Several lines in 3D.** :class:`~watex.View3D` puts the sections at their places, as a fence or as maps
+  at some depths. Turn them with the mouse, and send them as one web page. See :ref:`guide-view3d`.
 - |Feature| **What changes with time.** :class:`~watex.TimeLapse` compares surveys of one
   line, and marks the changes that the errors cannot explain.
 - |Feature| **Where the water flows.** :class:`~watex.HydraulicSection` joins pumping tests

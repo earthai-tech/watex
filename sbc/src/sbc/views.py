@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -15,7 +16,8 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
 
-from watex import get_options
+from watex import View3D, get_options
+from watex.exceptions import ValidationError, WatexError
 from watex.plotting import (
     DATA,
     MARK,
@@ -32,6 +34,7 @@ from .contents import quantity_title
 from .help import SETTINGS
 from .project import (
     CrossSection,
+    Fence,
     FieldMap,
     LayerModel,
     Line,
@@ -731,6 +734,122 @@ class DrawnView(FigureView):
 
     def draw(self) -> None:
         self._function(self.figure.add_subplot())
+
+
+class FenceView(FigureView):
+    """Lines in three dimensions, which the mouse turns."""
+
+    follows_size = True
+
+    def __init__(
+        self, fence: Fence, project: Project, parent=None
+    ) -> None:
+        super().__init__(parent)
+        self.item, self.project = fence, project
+        self.made: View3D | None = None
+        self._key: Any = None
+        self.canvas.mpl_connect(
+            "button_release_event", lambda event: self._keep_turn()
+        )
+
+    def _options(self) -> dict[str, Any]:
+        item = self.item
+        shown = [n for n in self.made.lines if n not in item.hidden]
+        slices = item.shown == "slices"
+        return {
+            "kind": item.shown,
+            "lines": shown,
+            "depths": item.read_depths() if slices else None,
+            "view": item.turn,
+        }
+
+    def _make(self) -> str:
+        """Prepare the lines, and return what is missing."""
+        item, places = self.item, self.item.used()
+        lines = {}
+        for line in self.project.lines_of(item):
+            path = places[places["line"] == line.name]
+            if line.result is not None and len(path) > 1:
+                lines[line.name] = (line.result, path)
+        if not lines:
+            return (
+                "Invert the lines first (F6), and give at least two "
+                "points for each one."
+            )
+        # The figure can turn without reading the lines again.
+        key = (
+            tuple((n, id(r)) for n, (r, _) in lines.items()),
+            places.to_csv(),
+            item.quantity,
+            item.height,
+            None
+            if item.boreholes is None
+            else item.boreholes.to_csv(),
+        )
+        if key != self._key:
+            self._key = None
+            self.made = View3D(
+                lines,
+                boreholes=item.boreholes,
+                name=item.quantity,
+                height=item.height,
+            )
+            self._key = key
+        if all(n in item.hidden for n in self.made.lines):
+            return "Choose at least one line to show."
+        return ""
+
+    def draw(self) -> None:
+        try:
+            missing = self._make()
+        except WatexError as error:
+            missing = str(error)
+        if missing:
+            self.write(missing)
+            return
+        # The colors under the figure need the same height in any
+        # window.
+        under = min(1.05 / self.figure.get_figheight(), 0.4)
+        ax = self.figure.add_axes((0.03, under, 0.94, 0.97 - under))
+        try:
+            self.made.plot(ax=ax, **self._options())
+        except WatexError as error:
+            self.figure.clear()
+            self.write(str(error))
+            return
+        if self.item.guessed:
+            ax.text(
+                0.5,
+                0,
+                "The lines are side by side: give their places",
+                transform=ax.transAxes,
+                ha="center",
+                va="bottom",
+                color="#c92a2a",
+                fontsize="small",
+            )
+
+    def save_page(self, path: str) -> None:
+        """Write a web page that anyone can turn."""
+        missing = self._make()
+        if missing:
+            raise ValidationError(missing)
+        self.made.save(path, title=self.item.name, **self._options())
+
+    def _drawing(self) -> Any:
+        axes = self.figure.axes
+        return getattr(axes[0], "_watex_view", None) if axes else None
+
+    def _keep_turn(self) -> None:
+        drawing = self._drawing()
+        if drawing is not None and drawing.turned:
+            self.item.turn = [float(v) for v in drawing.view]
+
+    def describe(self, event) -> str:
+        drawing = self._drawing()
+        if drawing is None:
+            return ""
+        return drawing.read(event.xdata, event.ydata)
 
 
 class SectionView(FigureView):

@@ -30,10 +30,11 @@ from PySide6.QtWidgets import (
 from watex.survey import SpreadSpectrumSurvey
 from watex.utils.validation import COLUMN_ALIASES, normalize_name
 
-from .contents import quantity_title
+from .contents import describe_arrays, quantity_title
 from .help import SETTINGS, setting
 from .project import (
     CrossSection,
+    Fence,
     FieldMap,
     Item,
     Line,
@@ -288,6 +289,12 @@ class LinePanel(Panel):
     def __init__(self, item: Line, parent=None) -> None:
         super().__init__(item, parent)
         recorded = isinstance(item.data, SpreadSpectrumSurvey)
+        form = self.group("Line")
+        self.row(
+            form,
+            QLabel(describe_arrays(item.survey)),
+            "line_array",
+        )
         self._make_ground()
         if recorded:
             form = self.group("Recordings")
@@ -458,6 +465,101 @@ class MapPanel(Panel):
         if item.has_lines and "resistivity" in item.data:
             self.button("Make a profile of each line")
         self.box.addStretch()
+
+
+class FencePanel(Panel):
+    """Settings of the lines in 3D.
+
+    ``asked_places`` and ``asked_boreholes`` open a file.
+    """
+
+    asked_places = Signal()
+    asked_boreholes = Signal()
+
+    def __init__(
+        self, item: Fence, project: Project, parent=None
+    ) -> None:
+        super().__init__(item, parent)
+        form = self.group("Figure")
+        kinds = {"fence": "Sections", "slices": "Maps at some depths"}
+        self.row(form, self.choice("shown", kinds), "fence_shown")
+        names = {
+            "resistivity": "Resistivity",
+            "chargeability": "Chargeability",
+            "phase": "Minus phase",
+        }
+        if item.quantity not in names:
+            item.quantity = "resistivity"
+        self.row(
+            form, self.choice("quantity", names), "fence_quantity"
+        )
+        depths = QLineEdit(item.depths)
+        depths.setPlaceholderText("five usual ones")
+        depths.editingFinished.connect(
+            lambda: self._store_depths(depths)
+        )
+        self.row(form, depths, "fence_depths", "Depths (m)")
+        self.row(
+            form,
+            self.number("height", "automatic", least=0.1),
+            "fence_height",
+            "Heights, times larger",
+        )
+        form = self.group("On the map")
+        for text, topic, signal in (
+            (
+                "Read the places of the lines...",
+                "fence_places",
+                self.asked_places,
+            ),
+            (
+                "Read boreholes...",
+                "fence_boreholes",
+                self.asked_boreholes,
+            ),
+        ):
+            button = QPushButton(text)
+            button.clicked.connect(signal)
+            form.addRow(with_help(button, topic))
+        form = self.group("Lines to show")
+        self._ticks = {}
+        for line in project.lines_of(item):
+            box = QCheckBox(line.name)
+            box.setChecked(line.name not in item.hidden)
+            box.toggled.connect(self._choose)
+            first = not self._ticks
+            self._ticks[line.name] = box
+            form.addRow(
+                with_help(box, "fence_lines") if first else box
+            )
+        self.box.addStretch()
+
+    def _store_depths(self, box: QLineEdit) -> None:
+        old, self.item.depths = self.item.depths, box.text().strip()
+        try:
+            depths = self.item.read_depths() or [0]
+            wrong = min(depths) < 0
+        except ValueError:
+            wrong = True
+        if wrong:
+            self.refused.emit(
+                f"{box.text()!r} is not a list of depths. Write "
+                "them as: 5 10 20."
+            )
+            self.item.depths = old
+            box.setText(old)
+        elif self.item.depths != old:
+            self.changed.emit("depths")
+
+    def _choose(self) -> None:
+        self._set(
+            "hidden",
+            [
+                n
+                for n, box in self._ticks.items()
+                if not box.isChecked()
+            ],
+        )
 
 
 _KINDS = {

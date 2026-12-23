@@ -1,0 +1,45 @@
+Grid	UTM
+Datum	WGS 84
+
+Header	Name	Description	Type	Position	Altitude
+
+Waypoint	E1 0		User Waypoint	30 N 519944 639925	219 m
+Waypoint	E1 25		User Waypoint	30 N 519966 639937	217 m
+Waypoint	E1 50		User Waypoint	30 N 519988 639948	216 m
+Waypoint	E1 75		User Waypoint	30 N 520010 639960	215 m
+Waypoint	E1 100		User Waypoint	30 N 520032 639972	214 m
+Waypoint	E1 125		User Waypoint	30 N 520054 639983	214 m
+Waypoint	E1 150		User Waypoint	30 N 520076 639995	214 m
+Waypoint	E1 155		User Waypoint	30 N 520081 639998	214 m
+Waypoint	E2 0		User Waypoint	30 N 519923 639965	219 m
+Waypoint	E2 25		User Waypoint	30 N 519945 639976	217 m
+Waypoint	E2 50		User Waypoint	30 N 519967 639988	216 m
+Waypoint	E2 75		User Waypoint	30 N 519989 640000	215 m
+Waypoint	E2 100		User Waypoint	30 N 520011 640011	214 m
+Waypoint	E2 125		User Waypoint	30 N 520033 640023	214 m
+Waypoint	E2 150		User Waypoint	30 N 520055 640035	214 m
+Waypoint	E2 155		User Waypoint	30 N 520059 640037	214 m
+Waypoint	E3 0		User Waypoint	30 N 519901 640004	219 m
+Waypoint	E3 25		User Waypoint	30 N 519924 640016	217 m
+Waypoint	E3 50		User Waypoint	30 N 519946 640028	216 m
+Waypoint	E3 75		User Waypoint	30 N 519968 640039	215 m
+Waypoint	E3 100		User Waypoint	30 N 519990 640051	214 m
+Waypoint	E3 125		User Waypoint	30 N 520012 640063	214 m
+Waypoint	E3 150		User Waypoint	30 N 520034 640075	214 m
+Waypoint	E3 155		User Waypoint	30 N 520038 640077	214 m
+Waypoint	C1 0		User Waypoint	30 N 519990 639913	217 m
+Waypoint	C1 25		User Waypoint	30 N 519978 639935	217 m
+Waypoint	C1 50		User Waypoint	30 N 519966 639957	217 m
+Waypoint	C1 75		User Waypoint	30 N 519954 639979	217 m
+Waypoint	C1 100		User Waypoint	30 N 519943 640001	217 m
+Waypoint	C1 125		User Waypoint	30 N 519931 640023	217 m
+Waypoint	C1 150		User Waypoint	30 N 519919 640045	217 m
+Waypoint	C1 155		User Waypoint	30 N 519917 640050	217 m
+Waypoint	C2 0		User Waypoint	30 N 520047 639943	214 m
+Waypoint	C2 25		User Waypoint	30 N 520035 639966	214 m
+Waypoint	C2 50		User Waypoint	30 N 520024 639988	214 m
+Waypoint	C2 75		User Waypoint	30 N 520012 640010	214 m
+Waypoint	C2 100		User Waypoint	30 N 520000 640032	214 m
+Waypoint	C2 125		User Waypoint	30 N 519988 640054	214 m
+Waypoint	C2 150		User Waypoint	30 N 519977 640076	214 m
+Waypoint	C2 155		User Waypoint	30 N 519974 640080	214 m

@@ -62,6 +62,7 @@ from .icons import icon
 from .license import Keeper
 from .licensing import LicenseWindow
 from .panels import (
+    FencePanel,
     HelpButton,
     ImportDialog,
     LinePanel,
@@ -74,9 +75,9 @@ from .progress import ProgressPage
 from .project import (
     SUFFIX,
     CrossSection,
+    Fence,
     FieldMap,
     Item,
-    LayerModel,
     Line,
     Profile,
     Project,
@@ -87,6 +88,7 @@ from .safety import LOG, Backup, catch_errors, home, start_log
 from .tables import DataTable
 from .topography import TopographyDialog, ask_sheet
 from .views import (
+    FenceView,
     LineView,
     MapView,
     ProfileView,
@@ -101,6 +103,7 @@ _GROUPS = {
     "section": "Sections between soundings",
     "profile": "Profiles",
     "line": "ERT, IP, SIP and SSIP lines",
+    "fence": "Lines in 3D",
     "map": "Maps",
 }
 _ICONS = {
@@ -108,6 +111,7 @@ _ICONS = {
     "section": "section",
     "profile": "profile",
     "line": "line",
+    "fence": "fence",
     "map": "map",
 }
 # Settings that change the figure, and not the calculation.
@@ -119,6 +123,10 @@ _DRAWN = (
     "frequency",
     "quantity",
     "west",
+    "shown",
+    "hidden",
+    "depths",
+    "height",
 )
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
@@ -364,7 +372,7 @@ class MainWindow(QMainWindow):
             tip="Find the ground that explains the data",
         )
         self.do_invert_all = make(
-            "Invert &all the soundings", self.invert_all, key="F6"
+            "Invert &all", self.invert_all, key="F6"
         )
         self.do_stop = make(
             "&Stop",
@@ -398,6 +406,13 @@ class MainWindow(QMainWindow):
             self.make_section,
             picture="section",
             tip="See several soundings side by side",
+        )
+        self.do_fence = make(
+            "Lines in &3D",
+            self.make_fence,
+            picture="fence",
+            tip="See several ERT or IP lines at their places, and "
+            "turn them with the mouse",
         )
         self.do_ground = make(
             "&Topography...",
@@ -501,7 +516,7 @@ class MainWindow(QMainWindow):
         line.addAction(self.do_ground)
 
         section = bar.addMenu("&Section")
-        section.addAction(self.do_section)
+        section.addActions([self.do_section, self.do_fence])
 
         window = bar.addMenu("&Window")
         modes = QActionGroup(self)
@@ -566,6 +581,7 @@ class MainWindow(QMainWindow):
             (self.do_equivalent, "Equivalent"),
             None,
             (self.do_section, "Section"),
+            (self.do_fence, "3D"),
             (self.do_ground, "Topography"),
         ):
             if entry is None:
@@ -795,6 +811,8 @@ class MainWindow(QMainWindow):
             return view
         if isinstance(item, FieldMap):
             return MapView(item)
+        if isinstance(item, Fence):
+            return FenceView(item, self.project)
         return SectionView(item, self.project)
 
     def _activated(self, window: QMdiSubWindow | None) -> None:
@@ -818,6 +836,10 @@ class MainWindow(QMainWindow):
             panel = SectionPanel(item, self.project)
         elif isinstance(item, FieldMap):
             panel = MapPanel(item)
+        elif isinstance(item, Fence):
+            panel = FencePanel(item, self.project)
+            panel.asked_places.connect(self.read_places)
+            panel.asked_boreholes.connect(self.read_boreholes)
         else:
             panel = QLabel("Open an item of the project")
             panel.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -870,6 +892,8 @@ class MainWindow(QMainWindow):
             points = f"{len(item.used())} stations"
         elif isinstance(item, FieldMap):
             points = f"{len(item.used())} places"
+        elif isinstance(item, Fence):
+            points = f"{len(self.project.lines_of(item))} lines"
         elif isinstance(item, Line):
             points = f"{int(item.use.sum())} measurements"
             if item.result is not None:
@@ -890,7 +914,7 @@ class MainWindow(QMainWindow):
             ),
             (
                 self.do_invert_all,
-                bool(self.project.of_kind("sounding")),
+                bool(self._to_invert()),
             ),
             (self.do_undo, sounding and bool(item.undo)),
             (self.do_start, sounding),
@@ -904,6 +928,7 @@ class MainWindow(QMainWindow):
                 self.do_section,
                 len(self.project.of_kind("sounding")) > 1,
             ),
+            (self.do_fence, bool(self.project.of_kind("line"))),
             (self.do_ground, isinstance(item, Line)),
             (self.do_rename, item is not None),
             (self.do_remove, item is not None),
@@ -925,7 +950,7 @@ class MainWindow(QMainWindow):
         self._panel.setEnabled(free)
         self.bottom.widget(0).setEnabled(free)
         self.model_page.setEnabled(free and model is not None)
-        rows = sounding or isinstance(item, Profile)
+        rows = sounding or isinstance(item, (Profile, Fence))
         self.add_row.setVisible(rows)
         self.remove_rows.setVisible(rows)
         for view in self.views():
@@ -1066,7 +1091,7 @@ class MainWindow(QMainWindow):
 
     def _refresh_sections(self) -> None:
         for view in self.views():
-            if isinstance(view, SectionView):
+            if isinstance(view, (SectionView, FenceView)):
                 view.refresh()
 
     def _soon(self, run: Callable[[], None]) -> None:
@@ -1076,7 +1101,9 @@ class MainWindow(QMainWindow):
     def _write_value(self, row: int, name: str, value: Any) -> bool:
         """Write in the table of a sounding or of a profile."""
         item = self.item
-        if name != "use" and value <= 0 and name != "station":
+        if isinstance(item, Fence):
+            item.guessed = False
+        elif name != "use" and value <= 0 and name != "station":
             self.complain("This value must be more than zero.")
             return False
         item.data.loc[row, name] = value
@@ -1110,12 +1137,31 @@ class MainWindow(QMainWindow):
 
     def _add_row(self) -> None:
         item = self.item
+        if isinstance(item, Fence):
+            self._add_point()
+            return
         item.data.loc[len(item.data)] = [
             True if c == "use" else np.nan for c in item.data
         ]
         item.data["use"] = item.data["use"].astype(bool)
         self._data_changed()
         self.data_view.scrollToBottom()
+
+    def _add_point(self) -> None:
+        """Add a point to the selected line, after its row."""
+        item = self.item
+        row = self.data_view.currentIndex().row()
+        if not 0 <= row < len(item.data):
+            self.say("Select a row of the line first.")
+            return
+        point = item.data.iloc[[row]].assign(
+            easting=np.nan, northing=np.nan
+        )
+        item.data = pd.concat(
+            [item.data[: row + 1], point, item.data[row + 1 :]],
+            ignore_index=True,
+        )
+        self._data_changed()
 
     def _remove_rows(self) -> None:
         rows = {
@@ -1220,6 +1266,80 @@ class MainWindow(QMainWindow):
             chosen = [s.name for s in self.project.of_kind("sounding")]
         self.add([CrossSection("Section", chosen)])
 
+    def make_fence(self) -> None:
+        """Put the selected lines in 3D, or all of them."""
+        lines = [
+            row.data(0, _FOUND)
+            for row in self.tree.selectedItems()
+            if isinstance(row.data(0, _FOUND), Line)
+        ]
+        if len(lines) < 2:
+            lines = self.project.of_kind("line")
+        points = pd.DataFrame(
+            {"line": [], "easting": [], "northing": []}
+        )
+        fence = Fence("Lines in 3D", points)
+        for line in lines:
+            fence.place(line)
+        self.add([fence])
+
+    def read_places(self) -> None:
+        self._read_beside(
+            "Places of the lines",
+            self.set_places,
+            "*.csv *.txt *.xlsx",
+        )
+
+    def read_boreholes(self) -> None:
+        self._read_beside(
+            "Boreholes", self.set_boreholes, "*.csv *.txt *.xlsx"
+        )
+
+    def _read_beside(
+        self, title: str, use: Callable[[Path], None], kinds: str
+    ) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            title,
+            self._folder(),
+            f"Tables ({kinds});;All files (*)",
+        )
+        if not path:
+            return
+        self._remember(path)
+        try:
+            use(Path(path))
+        except WatexError as error:
+            self.complain(str(error))
+        except Exception as error:
+            LOG.exception("Reading %s failed", path)
+            self.complain(
+                f"{Path(path).name} can not be read: {error}"
+            )
+
+    def set_places(self, path: Path) -> None:
+        """Put the lines at the places of a file."""
+        item = self.item
+        found = reading.read_places(path, item.names)
+        known = set(found["line"])
+        lost = [n for n in item.names if n not in known]
+        old = item.data[item.data["line"].isin(lost)]
+        item.data = pd.concat(
+            [found.assign(use=True), old], ignore_index=True
+        )
+        item.guessed = bool(lost)
+        self.say(f"Places of {', '.join(sorted(known))}: {path.name}")
+        if lost:
+            self.say(f"  No place for {', '.join(lost)}")
+        self._data_changed()
+
+    def set_boreholes(self, path: Path) -> None:
+        """Draw the boreholes of a file."""
+        self.item.boreholes = reading.read_layers(path)
+        self.say(f"Boreholes: {path.name}")
+        self.view.refresh()
+        self._changed()
+
     def rename(self) -> None:
         item = self.item
         name, good = QInputDialog.getText(
@@ -1287,19 +1407,33 @@ class MainWindow(QMainWindow):
         elif isinstance(item, FieldMap):
             self.add(item.profiles())
 
-    def invert_all(self) -> None:
-        items = [
-            s
-            for s in self.project.of_kind("sounding")
-            if len(s.used())
-        ]
+    def _to_invert(self) -> list[Item]:
+        """Return what `Invert all` calculates.
 
-        def run() -> list[tuple[Item, LayerModel]]:
+        It is all the lines if a line is open, or lines in 3D, and
+        all the soundings otherwise.
+        """
+        lines = self.project.of_kind("line")
+        soundings = self.project.of_kind("sounding")
+        if isinstance(self.item, Fence):
+            return self.project.lines_of(self.item)
+        if isinstance(self.item, Line) or not soundings:
+            return lines
+        return [s for s in soundings if len(s.used())]
+
+    def invert_all(self) -> None:
+        items = self._to_invert()
+        calculate = {
+            "sounding": calculations.invert_sounding,
+            "line": calculations.invert_line,
+        }
+
+        def run() -> list[tuple[Item, Any]]:
             out = []
             for item in items:
                 self.worker.check()
                 try:
-                    model = calculations.invert_sounding(item)
+                    model = calculate[item.kind](item)
                 except WatexError as error:
                     # The others can still be inverted.
                     self.worker.noted.emit(f"{item.name}: {error}")
@@ -1307,7 +1441,10 @@ class MainWindow(QMainWindow):
                 out.append((item, model))
             return out
 
-        self._start("All the soundings", run)
+        lines = items and isinstance(items[0], Line)
+        self._start(
+            "All the lines" if lines else "All the soundings", run
+        )
 
     def _start(self, name: str, run: Callable[[], Any]) -> None:
         if self.worker is not None:
@@ -1627,17 +1764,24 @@ class MainWindow(QMainWindow):
 
     def save_figure(self) -> None:
         name = Path(self._folder()) / f"{self.item.name}.png"
+        kinds = "Picture (*.png);;PDF (*.pdf);;SVG (*.svg)"
+        if isinstance(self.item, Fence):
+            kinds += ";;Web page that turns (*.html)"
         path, _ = QFileDialog.getSaveFileName(
-            self,
-            "Save the figure",
-            str(name),
-            "Picture (*.png);;PDF (*.pdf);;SVG (*.svg)",
+            self, "Save the figure", str(name), kinds
         )
-        if not path:
-            return
-        self._remember(path)
+        if path:
+            self._remember(path)
+            self.save_figure_to(path)
+
+    def save_figure_to(self, path: str | Path) -> None:
+        page = Path(path).suffix.lower() == ".html"
         try:
-            self.view.figure.savefig(path, dpi=300)
+            if page and isinstance(self.view, FenceView):
+                with _patience():
+                    self.view.save_page(path)
+            else:
+                self.view.figure.savefig(path, dpi=300)
         except Exception as error:
             self.complain(f"The figure was not saved: {error}")
             return

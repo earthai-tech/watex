@@ -12,6 +12,7 @@ import pandas as pd
 from ..api.typing import PathLike
 from ..compat.sklearn import POSITIVE, validate_params
 from ..exceptions import SurveyError, WatexWarning
+from ..survey._names import find_far, leave_far
 
 # One measurement of a Syscal Pro. The electrodes are A, B, M and N.
 _RECORD = np.dtype(
@@ -288,6 +289,15 @@ def _same(values: np.ndarray) -> bool:
 def _find_kind(frame: pd.DataFrame) -> str:
     """Find out the survey from the way the electrodes move."""
     places = _points(frame)
+    far = find_far(places)
+    if far.any():
+        places = places[:, ~far]
+        if _is_half(frame, far):
+            return "sounding"
+        if np.abs(places[..., 1]).max() > _NEAR:
+            return "line"
+        moved = _same(places - places[:, :1])
+        return "profile" if moved else "line"
     sources, receivers = places[:, :2], places[:, 2:]
     middle = sources.mean(axis=1), receivers.mean(axis=1)
     if len(frame) > 1 and _same(sources) and not _same(receivers):
@@ -304,6 +314,17 @@ def _find_kind(frame: pd.DataFrame) -> str:
     if _same(places - places[:, :1]):
         return "profile"
     return "line"
+
+
+def _is_half(frame: pd.DataFrame, far: np.ndarray) -> bool:
+    """Say if A moves away from a fixed MN, with B far away."""
+    if far.sum() != 1:
+        return False
+    places = _points(frame)
+    pair = [0, 1] if far[:2].any() else [2, 3]
+    other = [i for i in range(4) if i not in pair]
+    middle = places[:, other].mean(axis=1)
+    return _same(middle) and not _same(places[:, pair][:, ~far[pair]])
 
 
 def find_doubts(frame: pd.DataFrame) -> list[str]:
@@ -352,7 +373,9 @@ def is_syscal(frame: pd.DataFrame) -> bool:
     return "kind" in frame.attrs and "ya" in frame
 
 
-def arrange(frame: pd.DataFrame, wanted: str) -> pd.DataFrame:
+def arrange(
+    frame: pd.DataFrame, wanted: str, log: list[str]
+) -> pd.DataFrame:
     """Give the columns that the reader of ``wanted`` needs."""
     kind = frame.attrs["kind"]
     fits = kind == wanted or (
@@ -366,18 +389,34 @@ def arrange(frame: pd.DataFrame, wanted: str) -> pd.DataFrame:
             f"{wanted}. Read it with {_READERS[kind]}."
         )
     a, b, m, n = (frame[c].to_numpy(float) for c in "abmn")
+    far = find_far(_points(frame))
     if wanted == "line":
-        if frame[["ya", "yb", "ym", "yn"]].abs().max().max() > _NEAR:
+        offsets = frame[["ya", "yb", "ym", "yn"]].loc[:, ~far]
+        if offsets.abs().max().max() > _NEAR:
             raise SurveyError(
                 "The electrodes of this file are not on one line."
             )
-        return frame[
+        out = frame[
             [*"abmn", "resistivity"]
             + ["chargeability"] * _has_ip(frame)
         ]
+        return leave_far(out, log, far) if far.any() else out
     out = pd.DataFrame(index=frame.index)
     if wanted == "sounding":
         halves = np.abs(a - b) / 2, np.abs(m - n) / 2
+        if far.any():
+            # Half a Schlumberger array: over layers, one current
+            # electrode gives the same resistivity as two.
+            pairs = (a, b), (m, n)
+            i = 0 if far[:2].any() else 1
+            near = pairs[i][int(far[2 * i])]
+            away = np.abs(near - np.mean(pairs[1 - i], axis=0))
+            halves = away, halves[1 - i]
+            log.append(
+                f"{'ABMN'[int(np.flatnonzero(far)[0])]} is very far, "
+                "so this is half a Schlumberger array. AB/2 is the "
+                "distance from the center to the other electrode."
+            )
         out["ab2"] = np.maximum(*halves)
         out["mn2"] = np.minimum(*halves)
         out["resistivity"] = frame["resistivity"]
@@ -390,11 +429,34 @@ def arrange(frame: pd.DataFrame, wanted: str) -> pd.DataFrame:
         out["voltage"] = frame["voltage"].abs()
         out["current"] = frame["current"] / 1000
     else:
-        out["station"] = (m + n) / 2
+        out["station"] = _find_stations(a, b, m, n, far)
     out["resistivity"] = frame["resistivity"]
     if wanted == "map" and _has_ip(frame):
         out["chargeability"] = frame["chargeability"]
     return out
+
+
+def _find_stations(
+    a: np.ndarray,
+    b: np.ndarray,
+    m: np.ndarray,
+    n: np.ndarray,
+    far: np.ndarray,
+) -> np.ndarray:
+    """Return the middle of MN, or of the whole array."""
+    current = np.mean(
+        [p for p, f in ((a, far[0]), (b, far[1])) if not f], axis=0
+    )
+    voltage = np.mean(
+        [p for p, f in ((m, far[2]), (n, far[3])) if not f], axis=0
+    )
+    inside = (np.minimum(a, b) < voltage) & (
+        voltage < np.maximum(a, b)
+    )
+    if not far.any() and inside.all():
+        return voltage
+    # A dipole-dipole or a pole-dipole sees between both dipoles.
+    return (current + voltage) / 2
 
 
 def _has_ip(frame: pd.DataFrame) -> bool:
