@@ -2,6 +2,7 @@
 
 import shutil
 from importlib.util import find_spec
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pytest
@@ -15,6 +16,12 @@ if find_spec("pygimli") is None or find_spec("simpeg") is None:
         "docs/source/user_guide/planning/solvers.rst",
         "docs/source/user_guide/planning/solvers_precision.rst",
     ]
+
+# The field files of this tutorial are not public.
+collect_ignore_glob = []
+_CHALING = "docs/source/user_guide/tutorials/chaling"
+if not (Path(__file__).parent / _CHALING / "data").is_dir():
+    collect_ignore_glob += [f"{_CHALING}/*.rst"]
 
 
 @pytest.fixture(autouse=True)

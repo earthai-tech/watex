@@ -245,6 +245,7 @@ def _download(address: str) -> NDArray[np.uint8] | None:
         with urllib.request.urlopen(request, timeout=30) as answer:
             content = answer.read()
     except urllib.error.HTTPError as error:
+        error.close()
         if error.code == 404:
             return None
         raise _unreachable(error) from error

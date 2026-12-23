@@ -203,7 +203,9 @@ Documentation and tools
 
 - |Docs| :ref:`Tutorials <guide-tutorials>`, complete studies with real field data. The first one goes from
   the published field files of :ref:`Gbalo, in the Bagoue region <tutorial-bagoue>`, to the points to drill. The
-  second one goes from the recordings of three SSIP lines at :ref:`Baohuashan <tutorial-ssip>` to a target for copper.
+  second one goes from the recordings of three SSIP lines at :ref:`Baohuashan <tutorial-ssip>` to a target for copper. The
+  third one looks for the leak under :ref:`the landfill of Chaling <tutorial-chaling>`, and compares its proposal
+  with the excavation.
 
 .. rubric:: Pages that go further
 
