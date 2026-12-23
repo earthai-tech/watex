@@ -17,7 +17,7 @@ from ._block import GroundBlock, Known, Sheet
 
 # Resistivity changes by factors, so its logarithm is used.
 _LOG = ("resistivity",)
-_PROPERTIES = ("resistivity", "chargeability")
+_PROPERTIES = ("resistivity", "chargeability", "phase")
 # Cells from one side of the block to the other, and from the top.
 _CELLS, _LAYERS = 40, 20
 _MOST = 3000
@@ -265,6 +265,9 @@ class _Track:
             values = table[name].to_numpy(float)
             if name in _LOG:
                 values = np.log(values)
+            elif name == "phase":
+                # Sections show minus the phase, which is positive.
+                values = -values
             self.grids[name] = RegularGridInterpolator(
                 (depth, x),
                 values.reshape(len(depth), len(x)),

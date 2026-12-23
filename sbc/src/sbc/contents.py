@@ -15,6 +15,7 @@ import watex as wx
 from . import __version__, calculations
 from .help import SETTINGS
 from .project import (
+    Fence,
     FieldMap,
     Item,
     LayerModel,
@@ -78,6 +79,14 @@ def measurements(
             c: quantity_title(c) for c in item.data if c != "use"
         }
         return titles, ("use",), item.data
+    if isinstance(item, Fence):
+        titles = {
+            "use": "Use",
+            "line": "Line",
+            "easting": "Easting (m)",
+            "northing": "Northing (m)",
+        }
+        return titles, ("use", "easting", "northing"), item.data
     return {}, (), pd.DataFrame()
 
 

@@ -181,6 +181,48 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "in the west, such as Ivory Coast, without the letter W or a "
         "minus. Otherwise the map is reversed.",
     ),
+    "fence_shown": (
+        "Figure",
+        "<b>Sections</b> stand at their places, as a fence. "
+        "<b>Maps at some depths</b> cut all the lines at the same "
+        "depth. The colors between two lines are calculated, not "
+        "measured.",
+    ),
+    "fence_places": (
+        "Places of the lines",
+        "The coordinates of points on each line (m), from the first "
+        "electrode to the last one. Two are enough for a straight "
+        "line. Write them in the table, or read a table with the "
+        "columns <i>line</i>, <i>easting</i> and <i>northing</i>, or "
+        "the points of a GPS that start with the name of the line.",
+    ),
+    "fence_quantity": (
+        "Quantity to show",
+        "The resistivity, or the polarization if all the lines have "
+        "it.",
+    ),
+    "fence_lines": (
+        "Lines to show",
+        "Hide a line that stands in front of the others.",
+    ),
+    "fence_depths": (
+        "Depths of the maps",
+        "Depths under the ground (m), such as <i>5 10 20</i>. Leave "
+        "it empty for five usual ones.",
+    ),
+    "fence_height": (
+        "Heights",
+        "How many times the heights are larger than the distances. "
+        "Leave it empty, and SBC chooses and writes it on the "
+        "figure.",
+    ),
+    "fence_boreholes": (
+        "Boreholes",
+        "A table with one row for each layer: <i>name</i>, "
+        "<i>easting</i>, <i>northing</i>, <i>top</i>, <i>bottom</i> "
+        "and <i>rock</i>. They show if the colors agree with the "
+        "rocks.",
+    ),
     "layers": (
         "Table of the layers",
         "Click on a number to change it. The curve follows. The 95% "
@@ -202,6 +244,11 @@ PARTS = {
         *("phase_error", "flatness"),
         *("depth", "max_iter", "robust", "views", "frequency"),
         "stations",
+    ),
+    "Lines in 3D": (
+        *("fence_shown", "fence_quantity", "fence_places"),
+        *("fence_boreholes", "fence_depths", "fence_height"),
+        "fence_lines",
     ),
     "Recordings (SSIP)": ("b", "n_bands", "remove_coupling"),
     "Topography": ("topography", "along_ground"),
@@ -288,6 +335,29 @@ misfit: a bad electrode makes a diagonal of bad points.</li>
 section are the least known.</li>
 <li>The calculation supposes that the ground does not change across
 the line.</li>
+</ul>
+"""
+
+_FENCE = """
+<h2>Lines in 3D</h2>
+<p>Several ERT or IP lines stand together at their places. You see at
+once if a zone goes on from one line to the next.</p>
+<ol>
+<li>Invert each line, or all of them with F6.</li>
+<li>Press <b>3D</b>. The lines are side by side until you give their
+places.</li>
+<li>Write the coordinates in the table, or press <i>Read the places of
+the lines</i>.</li>
+<li><b>Drag the figure to turn it.</b> The wheel makes it larger. The
+bar at the bottom reads the value under the mouse.</li>
+<li>Save it with File &gt; Save the figure. As a <b>web page</b>
+(.html), anyone can turn it in a browser, without SBC.</li>
+</ol>
+<ul>
+<li>Where two lines cross, their colors must agree. If they do not,
+check the coordinates and the measurements first.</li>
+<li>Each line is inverted alone, in two dimensions. A body beside a
+line can appear under it.</li>
 </ul>
 """
 
@@ -384,6 +454,7 @@ PAGES = {
     "map": "Maps",
     "line": "ERT and IP",
     "spectral": "SIP and SSIP",
+    "fence": "Lines in 3D",
     "topography": "Topography",
     "settings": "All the settings",
     "files": "Files and projects",
@@ -397,6 +468,7 @@ _WRITTEN = {
     "map": _MAP,
     "line": _ERT,
     "spectral": _SIP,
+    "fence": _FENCE,
     "topography": _TOPOGRAPHY,
     "files": _FILES,
 }

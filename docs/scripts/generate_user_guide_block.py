@@ -53,9 +53,8 @@ def main():
         resistivity=(None, 150), chargeability=(20, None), density=3
     ).fit(block, boreholes=holes)
     figure = plt.figure(figsize=(14, 5.6))
-    left, right = (
-        figure.add_subplot(1, 2, i, projection="3d") for i in (1, 2)
-    )
+    left = figure.add_subplot(1, 2, 1)
+    right = figure.add_subplot(1, 2, 2, projection="3d")
     block.plot(
         "fence",
         left,

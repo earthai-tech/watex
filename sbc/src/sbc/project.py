@@ -583,14 +583,90 @@ class FieldMap:
         return cls(**{**saved, "data": _unpack(saved["data"])})
 
 
+@dataclass
+class Fence:
+    """Lines in 3D. ``data`` has points of the path of each line."""
+
+    kind: ClassVar[str] = "fence"
+
+    name: str
+    data: pd.DataFrame
+    shown: str = "fence"
+    quantity: str = "resistivity"
+    hidden: list[str] = field(default_factory=list)
+    depths: str = ""
+    height: float | None = None
+    turn: list[float] | None = None
+    boreholes: pd.DataFrame | None = None
+    # The places are only a guess until someone gives them.
+    guessed: bool = False
+
+    def __post_init__(self) -> None:
+        self.data = _with_use(self.data, ("easting", "northing"))
+        self.data["line"] = self.data["line"].astype(str)
+
+    @property
+    def names(self) -> list[str]:
+        """The names of the lines, in the order of the table."""
+        return list(dict.fromkeys(self.data["line"]))
+
+    def used(self) -> pd.DataFrame:
+        rows = self.data[self.data["use"].astype(bool)]
+        rows = rows.dropna(subset=["easting", "northing"])
+        return rows.drop(columns="use").reset_index(drop=True)
+
+    def read_depths(self) -> list[float] | None:
+        """Return the depths of the maps, or None for the usual."""
+        texts = self.depths.replace(";", " ").split()
+        return [float(t.replace(",", ".")) for t in texts] or None
+
+    def place(self, line: Line) -> None:
+        """Put a line beside the others, until its place is known."""
+        x = line.places
+        count = len(self.names)
+        rows = pd.DataFrame(
+            {
+                "use": True,
+                "line": line.name,
+                "easting": [0.0, float(x[-1] - x[0])],
+                "northing": 0.3 * count * float(x[-1] - x[0]),
+            }
+        )
+        self.data = pd.concat([self.data, rows], ignore_index=True)
+        self.guessed = True
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            **{name: getattr(self, name) for name in _FENCE},
+            "data": _pack(self.data),
+            "boreholes": _pack(self.boreholes),
+        }
+
+    @classmethod
+    def from_dict(cls, saved: dict[str, Any]) -> Fence:
+        tables = {
+            n: _unpack_text(saved[n]) for n in ("data", "boreholes")
+        }
+        return cls(**{**saved, **tables})
+
+
+_FENCE = (
+    *("name", "shown", "quantity", "hidden", "depths", "height"),
+    *("turn", "guessed"),
+)
+
+
 def _write_line(line: Any) -> str:
     return f"{line:g}" if isinstance(line, float) else str(line)
 
 
-Item = Sounding | Profile | Line | CrossSection | FieldMap
+Item = Sounding | Profile | Line | CrossSection | FieldMap | Fence
 _KINDS = {
     c.kind: c
-    for c in (Sounding, Profile, Line, CrossSection, FieldMap)
+    for c in (
+        *(Sounding, Profile, Line),
+        *(CrossSection, FieldMap, Fence),
+    )
 }
 
 
@@ -639,6 +715,10 @@ class Project:
                 and item.name in section.members
             ):
                 section.members.remove(item.name)
+        if isinstance(item, Line):
+            for fence in self.of_kind("fence"):
+                gone = fence.data["line"] == item.name
+                fence.data = fence.data[~gone].reset_index(drop=True)
         self.changed = True
 
     def rename(self, item: Item, name: str) -> None:
@@ -652,6 +732,14 @@ class Project:
                 section.members = [
                     item.name if m == old else m
                     for m in section.members
+                ]
+        if isinstance(item, Line):
+            for fence in self.of_kind("fence"):
+                fence.data["line"] = fence.data["line"].replace(
+                    old, item.name
+                )
+                fence.hidden = [
+                    item.name if n == old else n for n in fence.hidden
                 ]
         self.changed = True
 
@@ -670,6 +758,11 @@ class Project:
         if all(s.position is not None for s in found):
             found.sort(key=lambda s: s.position)
         return found
+
+    def lines_of(self, fence: Fence) -> list[Line]:
+        """Return the lines of a view in 3D."""
+        known = {s.name: s for s in self.of_kind("line")}
+        return [known[n] for n in fence.names if n in known]
 
     def save(self, path: str | Path) -> None:
         path = Path(path)
@@ -751,6 +844,11 @@ def _pack(table: pd.DataFrame | None) -> dict[str, list] | None:
         ]
         for name in table
     }
+
+
+def _unpack_text(saved: dict[str, list] | None) -> Any:
+    """Return a table where some columns hold texts."""
+    return None if saved is None else pd.DataFrame(saved)
 
 
 def _unpack(saved: dict[str, list] | None) -> pd.DataFrame | None:

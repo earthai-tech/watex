@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication, QToolButton
 from sbc.help import SETTINGS
 from sbc.panels import HelpButton, ImportDialog
 from sbc.progress import describe_step, write_time
-from sbc.project import Project
+from sbc.project import SUFFIX, Project
 from sbc.topography import TopographyDialog, read_points
 from sbc.views import SectionView
 
@@ -17,7 +17,7 @@ from sbc import app as sbc_app
 from sbc import reading
 from watex import get_options
 
-VES, ERP, ERT, SSIP, MAP = reading.EXAMPLES
+VES, ERP, ERT, SSIP, MAP, CROSS = reading.EXAMPLES
 BOX = Qt.ItemDataRole.CheckStateRole
 
 
@@ -688,3 +688,89 @@ def test_messages_use_the_names_of_the_window(window):
     log = window.messages.toPlainText()
     assert "the section 'Misfit of the polarization'" in log
     assert "Increase 'Iterations'. `unknown` stays." in log
+
+
+def test_lines_in_3d(window, tmp_path):
+    window.example(CROSS)
+    fence = window.project.of_kind("fence")[0]
+    window.open_item(fence)
+    # Nothing is drawn before the inversions.
+    assert not window.view.figure.axes or window.view.made is None
+    window.invert_all()
+    sbc_app.wait(window)
+    assert all(s.result for s in window.project.lines_of(fence))
+    view = window.view
+    view.draw()
+    assert list(view.made.lines) == fence.names
+    ax = view.figure.axes[0]
+    drawing = ax._watex_view
+    x, y = np.mean([ax.get_xlim(), ax.get_ylim()], axis=1)
+    assert "ohm.m" in " ".join(
+        drawing.read(x, v) for v in np.linspace(*ax.get_ylim(), 30)
+    )
+    # A turn stays when a setting changes.
+    drawing.turned, drawing.view = True, (35, -20)
+    view._keep_turn()
+    fence.shown, fence.depths = "slices", "3; 6,5"
+    view.refresh()
+    view.draw()
+    assert view.figure.axes[0]._watex_view.view == [35, -20]
+    window.save_figure_to(tmp_path / "all.html")
+    assert "Four lines in 3D" in (tmp_path / "all.html").read_text(
+        encoding="utf-8"
+    )
+    window.save_figure_to(tmp_path / "all.png")
+    # Places from the points of a GPS.
+    points = pd.DataFrame(
+        {
+            "name": ["West 1", "west-2", "East 1", "East 2", "Car"],
+            "easting": [500.0, 500, 560, 560, 0],
+            "northing": [100.0, 215, 100, 215, 0],
+        }
+    )
+    points.to_csv(tmp_path / "gps.csv", index=False)
+    window.set_places(tmp_path / "gps.csv")
+    west = fence.data[fence.data["line"] == "West"]
+    assert west["easting"].tolist() == [500, 500]
+    assert fence.guessed and len(fence.data) == 8
+    holes = pd.DataFrame(
+        {
+            "name": ["B1"],
+            "easting": [500],
+            "northing": [150],
+            "top": [0],
+            "bottom": [12],
+            "rock": ["Sand"],
+        }
+    )
+    holes.to_csv(tmp_path / "holes.csv", index=False)
+    window.set_boreholes(tmp_path / "holes.csv")
+    path = tmp_path / f"all{SUFFIX}"
+    window.project.save(path)
+    again = Project.load(path).of_kind("fence")[0]
+    pd.testing.assert_frame_equal(
+        again.data, fence.data, check_like=True
+    )
+    pd.testing.assert_frame_equal(
+        again.boreholes, fence.boreholes, check_like=True
+    )
+    assert again.turn == [35, -20]
+    # The names follow the lines.
+    west = window.project.of_kind("line")[0]
+    window.project.rename(west, "Old west")
+    assert fence.names[0] == "Old west"
+    window.project.remove(west)
+    assert len(fence.names) == 3
+    assert not window.errors
+
+
+def test_lines_without_a_place(window):
+    window.example(CROSS)
+    window.tree.clearSelection()
+    window.make_fence()
+    fence = window.item
+    assert fence.guessed and len(fence.names) == 4
+    window.data_view.setCurrentIndex(window.data_table.index(0, 0))
+    window._add_row()
+    assert fence.data["line"].tolist().count("West") == 3
+    assert len(fence.used()) == 8

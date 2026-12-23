@@ -52,16 +52,14 @@ def _new(ax: Axes3D | None, view: tuple[float, float]) -> Axes3D:
 
 def draw_block(
     block: GroundBlock,
-    kind: str,
     ax: Axes3D | None,
     name: str,
     levels: ArrayLike | None,
-    lines: Sequence[str] | None,
     cut: bool,
     height: float | None,
     view: tuple[float, float],
 ) -> Axes3D:
-    """Draw the volume or the fence, with filled contours."""
+    """Draw the volume, with filled contours."""
     ax = _new(ax, view)
     if levels is None:
         shown = [s.values[name].ravel() for s in block.sheets.values()]
@@ -70,18 +68,12 @@ def draw_block(
         )
     levels = np.asarray(levels, dtype=float)
     tint, norm = section_colors(levels)
-    if kind == "fence":
-        faces, values, light = _fence(block, name, lines)
-    else:
-        faces, values, light = _solid(ax, block, name, cut, view[1])
+    faces, values, light = _solid(ax, block, name, cut, view[1])
     faces, values, light = _contour(faces, values, light, levels, name)
     paint = tint(norm(values))
     paint[:, :3] *= light[:, None]
     _add(ax, faces, paint)
-    solid = None
-    if kind == "block" and cut:
-        solid = _corner(block, view[1])
-    _draw_lines(ax, block, lines, solid, kind == "fence")
+    _draw_lines(ax, block, _corner(block, view[1]) if cut else None)
     _finish(ax, block, height)
     _add_scale(ax, levels, UNITS[name])
     return ax
@@ -241,14 +233,11 @@ def _draw_box(ax: Axes3D, block: GroundBlock) -> None:
 def _draw_lines(
     ax: Axes3D,
     block: GroundBlock,
-    lines: Sequence[str] | None = None,
     removed: Callable[[NDArray], NDArray] | None = None,
-    distances: bool = False,
 ) -> None:
     lift = 0.01 * np.ptp(_bottom_top(block))
     # The start of a line that begins in the corner has no name there.
-    for name in lines or block.sheets:
-        sheet = block.sheets[name]
+    for name, sheet in block.sheets.items():
         x = np.linspace(sheet.x[0], sheet.x[-1], 200)
         path = np.column_stack(
             [
@@ -263,8 +252,6 @@ def _draw_lines(
                 continue
         seen = np.where(shown[:, None], path, np.nan)
         ax.plot(*seen.T, color=_INK, linewidth=1.3, zorder=15)
-        if distances:
-            _write_distances(ax, sheet.x, x, path, lift)
         first = 0 if shown[0] else len(x) - 1
         ax.text(
             *path[first, :2],
@@ -282,27 +269,6 @@ def _draw_lines(
         )
 
 
-def _write_distances(
-    ax: Axes3D, ends: NDArray, x: NDArray, path: NDArray, lift: float
-) -> None:
-    step = _nice(np.ptp(ends) / 5)
-    for mark in np.arange(ends[0] + step, ends[-1] + 1e-6, step):
-        east, north, up = (np.interp(mark, x, v) for v in path.T)
-        ax.plot(
-            *([east] * 2, [north] * 2, [up, up + 4 * lift]),
-            color=_INK,
-            linewidth=0.9,
-            zorder=15,
-        )
-        ax.text(
-            *(east, north, up + 6 * lift),
-            f"{mark:g}",
-            fontsize="xx-small",
-            ha="center",
-            zorder=25,
-        )
-
-
 def _corner(
     block: GroundBlock, around: float
 ) -> Callable[[NDArray], NDArray]:
@@ -313,12 +279,6 @@ def _corner(
     eye = np.array([np.cos(angle), np.sin(angle)])
     side = np.where(eye >= 0, 1.0, -1.0)
     return lambda place: ((place - middle) * side).min(axis=-1)
-
-
-def _nice(size: float) -> float:
-    power = 10 ** np.floor(np.log10(size))
-    steps = np.array([1, 2, 5, 10]) * power
-    return float(steps[np.argmin(np.abs(np.log(steps / size)))])
 
 
 def _hull(block: GroundBlock) -> NDArray:
@@ -463,42 +423,6 @@ def _wall(path: NDArray, ground: NDArray, depth: NDArray) -> NDArray:
         ],
         axis=-1,
     )
-
-
-def _fence(
-    block: GroundBlock, name: str, lines: Sequence[str] | None
-) -> tuple[NDArray, NDArray, NDArray]:
-    half = block.cell[1] / 2
-    log = name == "resistivity"
-    faces, values = [], []
-    for line in lines or block.sheets:
-        sheet = block.sheets[line]
-        known = sheet.values[name].T
-        some = _filled(np.log(known) if log else known)
-        x = np.linspace(sheet.x[0], sheet.x[-1], _ALONG)
-        depth = np.linspace(0, block.depth[-1] + half, _DOWN)
-        path = np.column_stack(
-            [np.interp(x, sheet.x, sheet.place[:, i]) for i in (0, 1)]
-        )
-        ground = np.interp(x, sheet.x, sheet.elevation)
-        net = (block.depth, sheet.x), (depth[:, None], x[None])
-        shown = _read(some, *net)
-        # The limit of the measurements, without steps.
-        inside = np.isfinite(known).astype(float)
-        inside = ndimage.gaussian_filter(inside, 1, mode="nearest")
-        parts = _split(
-            [
-                _triangles(_wall(path, ground, depth)),
-                _triangles(shown[..., None])[..., 0],
-                _triangles(_read(inside, *net)[..., None])[..., 0],
-            ],
-            2,
-            0.5,
-        )
-        faces.append(parts[0])
-        values.append(parts[1])
-    faces, values = np.concatenate(faces), np.concatenate(values)
-    return faces, values, np.ones(values.shape)
 
 
 def _top(block: GroundBlock, hull: NDArray) -> tuple[NDArray, NDArray]:

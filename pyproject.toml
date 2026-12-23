@@ -65,7 +65,11 @@ version = { attr = "watex.__version__" }
 include = ["watex*"]
 
 [tool.setuptools.package-data]
-watex = ["py.typed", "datasets/data/*.csv"]
+watex = [
+    "py.typed",
+    "datasets/data/*.csv",
+    "interpretation/view3d.html",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "watex", "docs/source"]

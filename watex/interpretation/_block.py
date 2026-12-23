@@ -14,11 +14,12 @@ from ..exceptions import SurveyError, ValidationError
 from . import _kriging
 
 if TYPE_CHECKING:
-    from mpl_toolkits.mplot3d import Axes3D
+    from matplotlib.axes import Axes
 
 UNITS = {
     "resistivity": "Resistivity (ohm.m)",
     "chargeability": "Chargeability (mV/V)",
+    "phase": "Minus phase (mrad)",
 }
 
 
@@ -51,9 +52,9 @@ class GroundBlock:
     depth : ndarray
         Centers of the cells under the ground surface (m).
     values : dict of ndarray
-        ``resistivity`` (ohm.m), and ``chargeability`` if all the
-        lines have it. The axes are depth, northing and easting. NaN
-        is outside of the lines.
+        ``resistivity`` (ohm.m), and ``chargeability`` or minus the
+        ``phase`` if all the lines have it. The axes are depth,
+        northing and easting. NaN is outside of the lines.
     error : dict of ndarray
         Standard deviation of each value, of the logarithm for the
         resistivity.
@@ -313,23 +314,25 @@ class GroundBlock:
     def plot(
         self,
         kind: str = "block",
-        ax: Axes3D | None = None,
+        ax: Axes | None = None,
         *,
         name: str = "resistivity",
         levels: ArrayLike | None = None,
         lines: Sequence[str] | None = None,
         cut: bool = True,
         height: float | None = None,
-        view: tuple[float, float] = (28, -60),
-    ) -> Axes3D:
+        view: tuple[float, float] | None = None,
+    ) -> Axes:
         """Draw the block in three dimensions.
 
         Parameters
         ----------
         kind : {"block", "fence"}, default="block"
-            The volume, or the lines standing as a fence.
-        ax : matplotlib Axes3D, optional
-            Axes to draw on. New ones are created by default.
+            The volume, or the lines standing as a fence, as
+            :class:`~watex.View3D` draws them.
+        ax : matplotlib Axes, optional
+            Axes to draw on: in 3D for the volume, and usual ones for
+            the fence. New ones are created by default.
         name : str, default="resistivity"
             The property to draw.
         levels : array-like, optional
@@ -342,14 +345,17 @@ class GroundBlock:
         height : float, optional
             How many times the heights are larger than the distances.
             By default, WATex chooses it and writes it on the axis.
-        view : tuple of float, default=(28, -60)
-            Angles of the eye: over the ground, and around it.
+        view : tuple of float, optional
+            Angles of the eye: over the ground, and around it. By
+            default, (28, -60) for the volume, and the best one for
+            the fence.
 
         Returns
         -------
-        matplotlib Axes3D
+        matplotlib Axes
         """
         from ._draw import draw_block
+        from ._view3d import View3D
 
         self._get(name)
         wrong = set(lines or ()) - set(self.sheets)
@@ -358,8 +364,13 @@ class GroundBlock:
                 f"No line is called {sorted(wrong)[0]!r}. The lines "
                 f"are: {', '.join(self.sheets)}."
             )
+        if kind == "fence":
+            fence = View3D(
+                self, name=name, levels=levels, height=height
+            )
+            return fence.plot(ax=ax, lines=lines, view=view)
         return draw_block(
-            self, kind, ax, name, levels, lines, cut, height, view
+            self, ax, name, levels, cut, height, view or (28, -60)
         )
 
 

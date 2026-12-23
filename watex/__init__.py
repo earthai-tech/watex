@@ -42,6 +42,7 @@ _PUBLIC = {
     "TargetBodies": "interpretation",
     "TimeLapse": "geophysics.ert",
     "VerticalSounding": "geophysics.ves",
+    "View3D": "interpretation",
     "check_plugin": "pipeline",
     "WaterQuality": "water",
     "cite": "api.registry",

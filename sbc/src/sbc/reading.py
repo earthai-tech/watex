@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 
 import watex as wx
-from watex.exceptions import WatexError, WatexWarning
+from watex.exceptions import SurveyError, WatexError, WatexWarning
+from watex.interpretation import check_boreholes
 from watex.io import _syscal
 from watex.io._table import read_table
 from watex.survey import (
@@ -25,7 +26,14 @@ from watex.survey import (
 )
 from watex.utils.validation import find_columns
 
-from .project import FieldMap, Item, Line, Profile, Sounding
+from .project import (
+    Fence,
+    FieldMap,
+    Item,
+    Line,
+    Profile,
+    Sounding,
+)
 
 FILTER = (
     "Field data (*.csv *.txt *.xlsx *.xlsm *.xls *.dat *.wda *.WDA "
@@ -479,12 +487,103 @@ def _recorded() -> list[Item]:
     return [Line("Simulated SSIP line on a hill", survey)]
 
 
+def read_places(path: Path, names: list[str]) -> pd.DataFrame:
+    """Return points of the lines, from a table or a GPS.
+
+    A point belongs to the line that its name starts with. The order
+    of the file is the order on the line.
+    """
+    try:
+        table = wx.read_waypoints(path)
+    except (WatexError, ValueError, KeyError, UnicodeError):
+        table, _ = read_table(path)
+    found, _ = find_columns(table, ["easting", "northing"], ["line"])
+    texts = found.get("line")
+    if texts is None:
+        texts = next(
+            (
+                c
+                for c in table.columns
+                if str(c).strip().lower() in ("name", "profile", "nom")
+            ),
+            None,
+        )
+    if texts is None:
+        raise SurveyError(
+            "The table needs a column 'line' with the name of the "
+            "line of each point."
+        )
+    points = table[texts].map(
+        lambda v: f"{v:g}" if isinstance(v, float) else str(v)
+    )
+    plain = points.str.strip().str.lower()
+    line = pd.Series(None, index=table.index, dtype=object)
+    # `L10` is not a point of `L1`, so the longest name comes first.
+    for name in sorted(names, key=len, reverse=True):
+        start = plain.str.match(re.escape(name.lower()) + r"(?!\d)")
+        line[start & line.isna()] = name
+    if line.isna().all():
+        raise SurveyError(
+            f"No point of {path.name} has the name of a line: "
+            f"{', '.join(names)}. Points are called "
+            f"{', '.join(points.head(3))}."
+        )
+    out = pd.DataFrame(
+        {
+            "line": line,
+            "easting": table[found["easting"]].astype(float),
+            "northing": table[found["northing"]].astype(float),
+        }
+    )
+    return out.dropna().reset_index(drop=True)
+
+
+def read_layers(path: Path) -> pd.DataFrame:
+    """Return the boreholes of a view in 3D, if they can be drawn."""
+    table, _ = read_table(path)
+    # The same check as in the figure, but before it.
+    check_boreholes(table)
+    return table
+
+
+def _crossed() -> list[Item]:
+    """Return a buried channel of water that four lines cross."""
+    lines = []
+    places = {
+        "West": [(20, 0), (20, 115)],
+        "East": [(80, 0), (80, 115)],
+        "South": [(0, 25), (115, 25)],
+        "North": [(0, 85), (115, 85)],
+    }
+    plan = wx.make_survey(
+        "wenner", n_electrodes=24, spacing=5, dipoles=range(1, 8)
+    )
+    mesh = wx.Mesh2D.from_survey(plan)
+    x, depth = mesh.centers[["x", "depth"]].to_numpy().T
+    for i, (name, ends) in enumerate(places.items()):
+        a, b = np.array(ends, dtype=float)
+        place = a + x[:, None] / 115 * (b - a)
+        # The channel goes from the south-west to the north-east.
+        away = (place[:, 1] - 0.9 * place[:, 0] - 5) / 1.35
+        wet = (away / 18) ** 2 + ((depth - 9) / 6) ** 2 < 1
+        rho = np.where(depth > 16, 900, np.where(wet, 45, 260))
+        ground = wx.Ground2D(mesh, rho)
+        measured = ground.simulate(plan, noise=0.01, random_state=i)
+        lines.append(Line(name, measured))
+    points = pd.DataFrame(
+        [(n, *p) for n, ends in places.items() for p in ends],
+        columns=["line", "easting", "northing"],
+    )
+    return [*lines, Fence("Four lines in 3D", points)]
+
+
 EXAMPLES: dict[str, Callable[[], list[Item]]] = {
     "Four soundings of Boundiali": _boundiali,
     "Three profiles of Gbalo": _gbalo,
     "Simulated ERT and IP line": _simulated,
     "Simulated SSIP line on a hill": _recorded,
     "Simulated map of eleven lines": _mapped,
+    "Simulated ERT lines that cross": _crossed,
 }
 
 

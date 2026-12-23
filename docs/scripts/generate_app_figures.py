@@ -42,7 +42,7 @@ from watex.survey import ElectricalSurvey
 SOURCE = Path(__file__).parents[1] / "source"
 FOLDER = SOURCE / "images" / "app"
 DATA = SOURCE / "app" / "data"
-SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP = reading.EXAMPLES
+SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP, CROSS = reading.EXAMPLES
 
 
 def picture(widget):

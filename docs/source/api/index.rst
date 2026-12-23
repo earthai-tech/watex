@@ -198,6 +198,7 @@ Ground in 3D
    :nosignatures:
 
    make_block
+   View3D
    GroundBlock
    TargetBodies
 
