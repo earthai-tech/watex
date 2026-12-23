@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -12,6 +12,13 @@ from ...api.registry import register
 from ...api.result import Result
 from ...api.typing import ArrayLike, NDArray, SurveyLike
 from ...base import BaseSurveyModel
+from ...compat.sklearn import (
+    COUNT,
+    FRACTION,
+    POSITIVE,
+    StrOptions,
+    validate_params,
+)
 from ...decorators import with_docs
 from ...exceptions import (
     ConvergenceWarning,
@@ -21,7 +28,6 @@ from ...exceptions import (
 from ...forward import LayeredEarth
 from ...inversion import invert
 from ...io import read_ves
-from ...utils.validation import check_option
 from . import _ohmic, _watex1
 
 if TYPE_CHECKING:
@@ -130,6 +136,16 @@ class VerticalSounding(BaseSurveyModel):
         "ohmic_ratio": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "n_layers": COUNT,
+        "array": [StrOptions(_ARRAYS)],
+        "error": FRACTION,
+        "initial_model": ["array-like", None],
+        "max_iter": COUNT,
+        "search_depth": POSITIVE,
+        "area_method": [StrOptions(_AREAS)],
+    }
+
     def __init__(
         self,
         *,
@@ -175,7 +191,6 @@ class VerticalSounding(BaseSurveyModel):
         VerticalSounding
             The fitted object.
         """
-        self._check_options()
         frame = read_ves(
             data, sounding=sounding, columns=columns, sheet=sheet
         )
@@ -284,6 +299,11 @@ class VerticalSounding(BaseSurveyModel):
             metadata={**ranges, **result.metadata},
         )
 
+    @validate_params(
+        {
+            "xscale": [StrOptions(["linear", "log"])],
+        }
+    )
     def plot(
         self, ax: Axes | None = None, *, xscale: str = "linear"
     ) -> Axes:
@@ -304,36 +324,7 @@ class VerticalSounding(BaseSurveyModel):
         from ._plot import plot_sounding
 
         self._check_fitted()
-        check_option(xscale, ("linear", "log"), "xscale")
         return plot_sounding(self, ax, xscale)
-
-    def _check_options(self) -> None:
-        check_option(self.array, _ARRAYS, "array")
-        check_option(self.area_method, _AREAS, "area_method")
-        for name in ("n_layers", "max_iter"):
-            value = getattr(self, name)
-            whole = isinstance(value, (int, np.integer))
-            if not whole or isinstance(value, bool) or value < 1:
-                raise ValidationError(
-                    f"`{name}` must be a whole number from 1, got "
-                    f"{value!r}."
-                )
-        for name, hint in (
-            ("error", "0.05 for 5 percent"),
-            ("search_depth", "45 for 45 m"),
-        ):
-            value = getattr(self, name)
-            number = isinstance(value, (int, float, np.number))
-            if not number or not 0 < value < np.inf:
-                raise ValidationError(
-                    f"`{name}` must be greater than zero, such as "
-                    f"{hint}. Got {value!r}."
-                )
-        if self.error >= 1:
-            raise ValidationError(
-                f"`error` is a part of 1, so 5 percent is 0.05. Got "
-                f"{self.error!r}."
-            )
 
     def _response(
         self, layers: NDArray, ab2: NDArray, mn2: ArrayLike | None

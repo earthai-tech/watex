@@ -3,7 +3,7 @@ from __future__ import annotations
 import itertools
 import warnings
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,16 @@ from ..api.progress import current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import (
+    COUNT,
+    FRACTION,
+    NOT_NEGATIVE,
+    NUMBER,
+    POSITIVE,
+    SEED,
+    StrOptions,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import (
     ConvergenceWarning,
@@ -139,6 +149,12 @@ class HydraulicSection(BaseSurveyModel):
         "n_data": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "flow_unit": [StrOptions(FLOW_UNITS)],
+        "error": FRACTION,
+        "max_iter": COUNT,
+    }
+
     def __init__(
         self,
         *,
@@ -153,6 +169,11 @@ class HydraulicSection(BaseSurveyModel):
         self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
+    @validate_params(
+        {
+            "water_table": NUMBER,
+        }
+    )
     def fit(
         self,
         data: SurveyLike,
@@ -180,7 +201,6 @@ class HydraulicSection(BaseSurveyModel):
         HydraulicSection
             The fitted object.
         """
-        self._check_options()
         for name in ("section_", "blocks_", "mesh_"):
             if not hasattr(guide, name):
                 raise ValidationError(
@@ -260,19 +280,6 @@ class HydraulicSection(BaseSurveyModel):
                 stacklevel=3,
             )
         return self._finish(log)
-
-    def _check_options(self) -> None:
-        check_option(self.flow_unit, FLOW_UNITS, "flow_unit")
-        if not 0 < self.error < 1:
-            raise ValidationError(
-                f"`error` is a part of 1, so 5 percent is 0.05. Got "
-                f"{self.error!r}."
-            )
-        if not self.max_iter > 0:
-            raise ValidationError(
-                f"`max_iter` must be more than 0, got "
-                f"{self.max_iter!r}."
-            )
 
     def _find(
         self,
@@ -401,6 +408,14 @@ class HydraulicSection(BaseSurveyModel):
 
 
 @with_docs(SHARED_DOCS)
+@validate_params(
+    {
+        "flow": POSITIVE,
+        "flow_unit": [StrOptions(FLOW_UNITS)],
+        "noise": NOT_NEGATIVE,
+        "random_state": SEED,
+    }
+)
 def simulate_flow_tests(
     mesh: Mesh2D,
     conductivity: ArrayLike,
@@ -439,7 +454,6 @@ def simulate_flow_tests(
     """
     from sklearn.utils import check_random_state
 
-    check_option(flow_unit, FLOW_UNITS, "flow_unit")
     k = np.broadcast_to(
         np.asarray(conductivity, dtype=float), (mesh.n_cells,)
     )

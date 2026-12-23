@@ -30,6 +30,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 from ..api.docs import SHARED_DOCS
 from ..api.progress import Tracked, current_tracker
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import SEED
 from ..decorators import with_docs
 from ..exceptions import ValidationError, WatexWarning
 from ..utils.validation import check_option
@@ -78,6 +79,12 @@ class _GroundwaterModel(Tracked, BaseEstimator):
     """What the classifier and the regressor share."""
 
     _models: ClassVar[dict[str, Callable[..., Any]]] = {}
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "estimator": "no_validation",
+        "features": ["array-like", None],
+        "random_state": SEED,
+    }
 
     def __init__(
         self,

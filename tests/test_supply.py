@@ -162,9 +162,9 @@ def test_priority_weights():
         ({"criteria": {"cost": (0, 5)}}, "no value for 'cost'"),
         ({"weights": {"distance": 0}}, "more than 0"),
         ({"weights": {"litres": 1}}, "no value for 'litres'"),
-        ({"weight_doubt": -1}, "between 0 and 3"),
-        ({"min_data": 2}, "between 0 and 1"),
-        ({"n_first": 0}, "1 or more"),
+        ({"weight_doubt": -1}, "from 0 to 3"),
+        ({"min_data": 2}, "from 0 to 1"),
+        ({"n_first": 0}, "number from 1"),
     ],
 )
 def test_priority_errors(options, message):

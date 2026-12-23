@@ -8,6 +8,7 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import YES_NO, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..utils.validation import check_option, check_series
@@ -277,6 +278,11 @@ class ElectricalSurvey:
             )
         return self._with(data.assign(**values))
 
+    @validate_params(
+        {
+            "along_ground": YES_NO,
+        }
+    )
     def with_topography(
         self, topography: pd.DataFrame, *, along_ground: bool = False
     ) -> ElectricalSurvey:

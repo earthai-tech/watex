@@ -164,12 +164,12 @@ def test_chosen_station(line):
     ("options", "message"),
     [
         ({"station": 361}, "nearest one is at 360 m"),
-        ({"station": "S36"}, "position in metres"),
+        ({"station": "S36"}, "must be a number"),
         ({"constraints": 360}, "list of positions"),
         ({"constraints": ["S36"]}, "numbers only"),
         ({"method": "watex"}, "Did you mean 'watex1'"),
-        ({"dipole": 0}, "`dipole` must be a length"),
-        ({"buffer": -1}, "`buffer` must be a length"),
+        ({"dipole": 0}, "`dipole` must be a number above 0"),
+        ({"buffer": -1}, "`buffer` must be a number, 0 or more"),
     ],
 )
 def test_wrong_options_explain(line, options, message):

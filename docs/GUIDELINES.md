@@ -272,6 +272,8 @@ A new method is in the documentation in the same pull request as its code:
 6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`;
 7. a few words in the page of the version, in `release_notes/`, if users must know it. A function that replaces one of 0.3 is also in the migration table of the changelog.
 
+The options of a method have their rules in `_parameter_constraints`, and the arguments of a function in `@validate_params` (both from `watex.compat.sklearn`). Do not write these checks by hand. A test fails if an option has no rule.
+
 The code of a method reports its progress with `current_tracker()`, and `verbose` is the last option of its `__init__`. A test checks it for every estimator.
 
 For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.

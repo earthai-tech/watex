@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -8,8 +8,9 @@ import pandas as pd
 from ..api.docs import SHARED_DOCS
 from ..api.registry import register
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import POSITIVE
 from ..decorators import with_docs
-from ..exceptions import SurveyError, ValidationError
+from ..exceptions import SurveyError
 from ..utils.validation import check_series
 from ._curve import CurveModel, Parameter
 
@@ -76,6 +77,10 @@ class StretchedExponential(CurveModel):
         "misfit": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "error": POSITIVE,
+    }
+
     def __init__(
         self, *, error: float = 0.03, verbose: int | bool | None = None
     ) -> None:
@@ -100,8 +105,6 @@ class StretchedExponential(CurveModel):
         StretchedExponential
             The fitted object.
         """
-        if not self.error > 0:
-            raise ValidationError("`error` must be positive.")
         time = check_series(time, "time", positive=True)
         curve = check_series(chargeability, "chargeability")
         if len(time) != len(curve):

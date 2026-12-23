@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -10,6 +10,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.progress import current_tracker
 from ..api.typing import NDArray
 from ..base import BaseSurveyModel
+from ..compat.sklearn import YES_NO, whole_from
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
 from ..survey import (
@@ -119,6 +120,11 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
         "n_removed": "",
         "phase_error": "mrad",
         "coupling": "mrad/Hz",
+    }
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "n_bands": [whole_from(2)],
+        "remove_coupling": YES_NO,
     }
 
     def __init__(

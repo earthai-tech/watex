@@ -21,7 +21,7 @@ from ._section import (
     find_factor,
 )
 
-__all__ = ["make_solver"]
+__all__ = ["SOLVERS", "make_solver"]
 
 
 class _OtherSolver(ABC):
@@ -196,6 +196,9 @@ _SOLVERS = {
     "simpeg": SimpegSolver,
 }
 
+#: Names of the solvers.
+SOLVERS = tuple(_SOLVERS)
+
 
 def make_solver(
     name: str, mesh: Mesh2D, survey: ElectricalSurvey
@@ -217,7 +220,7 @@ def make_solver(
         With the methods ``response`` and ``sensitivity`` of
         :class:`~watex.forward.SectionSolver`.
     """
-    check_option(name, tuple(_SOLVERS), "solver")
+    check_option(name, SOLVERS, "solver")
     return _SOLVERS[name](mesh, survey)
 
 

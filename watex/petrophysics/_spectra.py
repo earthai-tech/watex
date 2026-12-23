@@ -10,6 +10,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..base import BaseSurveyModel
+from ..compat.sklearn import POSITIVE, whole_from
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
 from ..utils.validation import check_series
@@ -109,6 +110,10 @@ class _Spectrum(BaseSurveyModel):
 
     amplitude_error: float
     phase_error: float
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "amplitude_error": POSITIVE,
+        "phase_error": POSITIVE,
+    }
 
     def _read(
         self,
@@ -117,9 +122,6 @@ class _Spectrum(BaseSurveyModel):
         phase: ArrayLike | None,
         log: list[str],
     ) -> None:
-        for name in ("amplitude_error", "phase_error"):
-            if not getattr(self, name) > 0:
-                raise ValidationError(f"`{name}` must be positive.")
         frequency = check_series(frequency, "frequency", positive=True)
         values = np.asarray(resistivity)
         if phase is None:
@@ -617,6 +619,12 @@ class DebyeDecomposition(_Spectrum):
         "misfit": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **_Spectrum._parameter_constraints,
+        "n_times": [whole_from(5)],
+        "smoothing": [*POSITIVE, None],
+    }
+
     def __init__(
         self,
         *,
@@ -650,10 +658,6 @@ class DebyeDecomposition(_Spectrum):
         DebyeDecomposition
             The fitted object.
         """
-        if self.n_times < 5:
-            raise ValidationError("`n_times` must be 5 or more.")
-        if self.smoothing is not None and self.smoothing <= 0:
-            raise ValidationError("`smoothing` must be positive.")
         log: list[str] = []
         self._read(frequency, resistivity, phase, log)
         data = self.data_

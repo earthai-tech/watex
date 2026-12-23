@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from numbers import Real
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -11,6 +12,14 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import register
 from ..api.typing import SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import (
+    COUNT,
+    SEED,
+    SHARE,
+    Interval,
+    validate_params,
+    whole_from,
+)
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
 from ._table import join_names, read_villages
@@ -142,6 +151,16 @@ class PriorityIndex(BaseSurveyModel):
         "score": "of 100",
         "first_chance": "",
         "data_share": "",
+    }
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "criteria": [Mapping, None],
+        "weights": [Mapping, None],
+        "weight_doubt": [Interval(Real, 0, 3, closed="both")],
+        "n_first": COUNT,
+        "min_data": SHARE,
+        "n_draws": [whole_from(100)],
+        "random_state": SEED,
     }
 
     def __init__(
@@ -293,6 +312,11 @@ class PriorityIndex(BaseSurveyModel):
         self._check_fitted()
         return self.ranking_.reset_index()
 
+    @validate_params(
+        {
+            "n_sites": COUNT,
+        }
+    )
     def plot(
         self, n_sites: int = 20, *, ax: Axes | None = None
     ) -> Axes:
@@ -333,19 +357,4 @@ class PriorityIndex(BaseSurveyModel):
                     f"The weight of {name!r} must be more than 0, got "
                     f"{value!r}."
                 )
-        if not 0 <= self.weight_doubt <= 3:
-            raise ValidationError(
-                "`weight_doubt` must be between 0 and 3, got "
-                f"{self.weight_doubt!r}."
-            )
-        if not 0 <= self.min_data <= 1:
-            raise ValidationError(
-                "`min_data` must be between 0 and 1, got "
-                f"{self.min_data!r}."
-            )
-        if self.n_first < 1 or self.n_draws < 100:
-            raise ValidationError(
-                "`n_first` must be 1 or more, and `n_draws` 100 or "
-                "more."
-            )
         return out

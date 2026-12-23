@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import COUNT, validate_params, whole_from
 from ..exceptions import SurveyError, ValidationError
 from ..survey import Shot
 
@@ -20,6 +21,12 @@ _TAPS = {
 }
 
 
+@validate_params(
+    {
+        "order": [whole_from(2, 10)],
+        "samples_per_step": COUNT,
+    }
+)
 def pseudorandom_signal(
     order: int = 5, *, samples_per_step: int = 1
 ) -> NDArray[np.float64]:

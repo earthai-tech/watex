@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 from collections.abc import Callable, Mapping, Sequence
 from os import PathLike
-from typing import Any
+from typing import Any, ClassVar
 
 import pandas as pd
 from sklearn.base import clone
@@ -82,6 +82,11 @@ class SurveyPipeline(NamedParts, BaseSurveyModel):
     >>> pipeline.fit(line).station_
     320.0
     """
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "steps": "no_validation",
+        "reader": "no_validation",
+    }
 
     def __init__(
         self,

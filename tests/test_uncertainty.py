@@ -147,7 +147,7 @@ def test_sets_always_hold_the_best_class():
 
 def test_errors():
     X, y = sites(12)
-    with pytest.raises(ValidationError, match="Write 0.9 for 90%"):
+    with pytest.raises(ValidationError, match="90 percent is 0.9"):
         ConformalRegressor(LinearRegression(), coverage=90).fit(X, y)
     model = ConformalRegressor(LinearRegression(), coverage=0.95)
     with pytest.raises(ValidationError, match="It needs 19"):

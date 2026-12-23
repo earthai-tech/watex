@@ -10,5 +10,6 @@ Getting started
    overview
    quickstart
    field_files
+   parameters
    progress
    figures

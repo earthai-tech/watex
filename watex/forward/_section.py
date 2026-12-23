@@ -18,6 +18,7 @@ from sklearn.utils import check_random_state
 from ..api.docs import SHARED_DOCS
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import NOT_NEGATIVE, SEED, validate_params
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 from ..mesh import Mesh2D
@@ -370,6 +371,14 @@ class Ground2D:
         return solver.response(rho)
 
     @with_docs(SHARED_DOCS)
+    @validate_params(
+        {
+            "noise": NOT_NEGATIVE,
+            "phase_noise": NOT_NEGATIVE,
+            "chargeability_noise": NOT_NEGATIVE,
+            "random_state": SEED,
+        }
+    )
     def simulate(
         self,
         survey: ElectricalSurvey,

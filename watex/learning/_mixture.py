@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import warnings
-from typing import Any
+from numbers import Real
+from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -18,6 +19,7 @@ from sklearn.utils.multiclass import check_classification_targets
 from ..api.progress import current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import COUNT, SHARE, Interval, StrOptions
 from ..decorators import with_docs
 from ..exceptions import ValidationError, WatexWarning
 from ._models import _DOCS, GroundwaterClassifier
@@ -149,6 +151,13 @@ class MXS(GroundwaterClassifier):
     # validate_boreholes gives it the layers without a result too.
     _learns_without_y = True
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **GroundwaterClassifier._parameter_constraints,
+        "n_groups": [*COUNT, StrOptions(["auto"])],
+        "threshold": [Interval(Real, 0, 1, closed="right")],
+        "min_agreement": SHARE,
+    }
+
     def __init__(
         self,
         estimator: Any = "random_forest",
@@ -180,16 +189,6 @@ class MXS(GroundwaterClassifier):
         y : array-like of shape (n_layers,)
             Class of K of each layer, None or NaN where K is unknown.
         """
-        if not 0 < self.threshold <= 1:
-            raise ValidationError(
-                "`threshold` must be above 0 and at most 1, got "
-                f"{self.threshold!r}."
-            )
-        if not 0 <= self.min_agreement <= 1:
-            raise ValidationError(
-                "`min_agreement` must be from 0 to 1, got "
-                f"{self.min_agreement!r}."
-            )
         values, known = _check_partial(X, y)
         self.classes_, codes = np.unique(values, return_inverse=True)
         self.fit_log_ = []
@@ -228,11 +227,6 @@ class MXS(GroundwaterClassifier):
             ).fit_predict(prepared)
 
         if isinstance(self.n_groups, str):
-            if self.n_groups != "auto":
-                raise ValidationError(
-                    "`n_groups` must be a number or 'auto', got "
-                    f"{self.n_groups!r}."
-                )
             counts = [k for k in _AUTO if k < n]
             tried, scores = {}, {}
             with current_tracker().stage(

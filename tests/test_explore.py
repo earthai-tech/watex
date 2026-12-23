@@ -159,7 +159,7 @@ def test_a_new_fit_forgets_the_sections(line):
 
 
 def test_wrong_questions(explored):
-    with pytest.raises(ValidationError, match="at least 20"):
+    with pytest.raises(ValidationError, match="from 20"):
         explored.explore(5)
     with pytest.raises(ValidationError, match="above"):
         explored.chance()

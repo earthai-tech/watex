@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -10,6 +10,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import Reference, register
 from ..api.typing import NDArray, SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import StrOptions
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 from ..io import read_water
@@ -150,6 +151,11 @@ class WaterQuality(BaseSurveyModel):
         "sar": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "unit": [StrOptions(["mg/L", "meq/L", "mmol/L"])],
+        "limits": [Mapping, None],
+    }
+
     def __init__(
         self,
         *,
@@ -223,7 +229,6 @@ class WaterQuality(BaseSurveyModel):
         return self._finish(log)
 
     def _health_limits(self) -> dict[str, float]:
-        check_option(self.unit, ("mg/L", "meq/L", "mmol/L"), "unit")
         given = dict(self.limits or {})
         for name, value in given.items():
             check_option(name, HEALTH, "limits")

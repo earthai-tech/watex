@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from numbers import Real
 from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
@@ -7,6 +8,12 @@ import numpy as np
 import pandas as pd
 from matplotlib import colors, patheffects, ticker
 
+from ..compat.sklearn import (
+    POSITIVE,
+    YES_NO,
+    Interval,
+    validate_params,
+)
 from ..exceptions import SurveyError, ValidationError
 from ..utils.validation import check_series, find_columns
 from ._background import find_background, load_background
@@ -24,6 +31,13 @@ _GROUPS = (
 )
 
 
+@validate_params(
+    {
+        "margin": [Interval(Real, 0, 5, closed="both")],
+        "log": YES_NO,
+        "size": POSITIVE,
+    }
+)
 def plot_map(
     data: pd.DataFrame,
     *,

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -10,6 +10,14 @@ from sklearn.model_selection import KFold
 from ..api.docs import SHARED_DOCS
 from ..api.typing import SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import (
+    COUNT,
+    FRACTION,
+    NOT_NEGATIVE,
+    POSITIVE,
+    SEED,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
 from ..io._table import read_table
@@ -117,6 +125,15 @@ class GroundwaterExploration(BaseSurveyModel):
         "score": "",
         "real_coverage": "",
         "interval_width": "",
+    }
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "estimator": "no_validation",
+        "minimum_flow": NOT_NEGATIVE,
+        "coverage": FRACTION,
+        "features": ["array-like", None],
+        "block_size": [*POSITIVE, None],
+        "random_state": SEED,
     }
 
     def __init__(
@@ -314,6 +331,11 @@ class GroundwaterExploration(BaseSurveyModel):
                 notes[i].append(name)
         return [", ".join(n) for n in notes]
 
+    @validate_params(
+        {
+            "n_sites": COUNT,
+        }
+    )
     def plot(
         self,
         sites: pd.DataFrame | None = None,
@@ -343,8 +365,6 @@ class GroundwaterExploration(BaseSurveyModel):
         self._check_fitted()
         if sites is None:
             return plot_quality(self, ax)
-        if n_sites < 1:
-            raise ValidationError("`n_sites` must be 1 or more.")
         return plot_ranking(self, sites.head(n_sites), ax)
 
 

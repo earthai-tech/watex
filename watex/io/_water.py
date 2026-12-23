@@ -9,10 +9,11 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import SurveyLike
+from ..compat.sklearn import StrOptions, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..utils.chemistry import EQUIVALENT, MOLAR
-from ..utils.validation import check_option, find_columns
+from ..utils.validation import find_columns
 from ._table import read_table
 
 TRACES = (
@@ -44,6 +45,11 @@ _ABSENT = {"nd", "n.d.", "nm", "n.a.", "na", "-", "--", "/"}
 
 
 @with_docs(SHARED_DOCS)
+@validate_params(
+    {
+        "unit": [StrOptions(UNITS)],
+    }
+)
 def read_water(
     data: SurveyLike,
     *,
@@ -87,7 +93,6 @@ def read_water(
     >>> read_water(lab)[["calcium", "arsenic"]].iloc[0].tolist()
     [40.0, 0.005]
     """
-    check_option(unit, UNITS, "unit")
     table, log = read_table(data, sheet=sheet)
     names = ["site", *EQUIVALENT, *TRACES, *_OTHERS, *_COUNTS]
     found, renamed = find_columns(table, [], names, columns=columns)

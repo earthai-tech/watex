@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -11,8 +11,9 @@ from ...api.progress import current_tracker
 from ...api.registry import Reference, register
 from ...api.typing import NDArray, SurveyLike
 from ...base import BaseSurveyModel
+from ...compat.sklearn import COUNT, POSITIVE, StrOptions
 from ...decorators import with_docs
-from ...exceptions import SurveyError, ValidationError
+from ...exceptions import SurveyError
 from ...io import read_sp
 from ._shapes import SHAPES, Bodies, ShapeFinder, anomaly
 
@@ -122,6 +123,12 @@ class SelfPotential(BaseSurveyModel):
         "misfit": "mV",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "n_sources": [*COUNT, StrOptions(["auto"])],
+        "shape": [StrOptions(["auto", *SHAPES])],
+        "max_depth": [*POSITIVE, None],
+    }
+
     def __init__(
         self,
         *,
@@ -156,7 +163,6 @@ class SelfPotential(BaseSurveyModel):
         SelfPotential
             The fitted object.
         """
-        self._check_options()
         profile = read_sp(data, columns=columns, sheet=sheet)
         log = list(profile.attrs["log"])
         x = profile["station"].to_numpy()
@@ -193,22 +199,6 @@ class SelfPotential(BaseSurveyModel):
                 "count less."
             )
         return self._finish(log)
-
-    def _check_options(self) -> None:
-        count = self.n_sources
-        whole = isinstance(count, (int, np.integer))
-        if count != "auto" and not (whole and count >= 1):
-            raise ValidationError(
-                "`n_sources` must be 1 or more, or 'auto', got "
-                f"{count!r}."
-            )
-        if self.shape != "auto" and self.shape not in SHAPES:
-            raise ValidationError(
-                f"`shape` must be 'auto' or one of {list(SHAPES)}, "
-                f"got {self.shape!r}."
-            )
-        if self.max_depth is not None and not self.max_depth > 0:
-            raise ValidationError("`max_depth` must be more than 0.")
 
     def _search(self, finder: ShapeFinder) -> Bodies | None:
         """Add sources one by one, as long as they are needed."""

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -10,10 +10,16 @@ from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, SurveyLike
 from ...base import BaseSurveyModel
+from ...compat.sklearn import (
+    NOT_NEGATIVE,
+    NUMBER,
+    POSITIVE,
+    StrOptions,
+)
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
 from ...io import read_erp
-from ...utils.validation import check_option, check_series
+from ...utils.validation import check_series
 from . import _anomaly, _watex1
 
 if TYPE_CHECKING:
@@ -144,6 +150,14 @@ class ResistivityProfiling(BaseSurveyModel):
         "sfi": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "station": [*NUMBER, None],
+        "constraints": "no_validation",
+        "buffer": [*NOT_NEGATIVE, None],
+        "dipole": [*POSITIVE, None],
+        "method": [StrOptions(_METHODS)],
+    }
+
     def __init__(
         self,
         *,
@@ -186,10 +200,6 @@ class ResistivityProfiling(BaseSurveyModel):
         ResistivityProfiling
             The fitted object.
         """
-        check_option(self.method, _METHODS, "method")
-        for name in ("dipole", "buffer"):
-            _check_length(getattr(self, name), name)
-
         frame, log = self._read(data, columns, sheet)
         position = frame["station"].to_numpy()
         line = frame["resistivity"].to_numpy()
@@ -327,17 +337,6 @@ class ResistivityProfiling(BaseSurveyModel):
         return chosen
 
 
-def _check_length(value: Any, name: str) -> None:
-    if value is None:
-        return
-    lowest = 0 if name == "buffer" else np.nextafter(0, 1)
-    number = isinstance(value, (int, float, np.number))
-    if not number or not lowest <= value < np.inf:
-        raise ValidationError(
-            f"`{name}` must be a length in metres, got {value!r}."
-        )
-
-
 def _forbidden(
     constraints: Any,
 ) -> tuple[np.ndarray, dict[float, str]]:
@@ -360,12 +359,7 @@ def _forbidden(
     return places, reasons
 
 
-def _find_station(station: Any, position: np.ndarray) -> int:
-    if not isinstance(station, (int, float, np.number)):
-        raise ValidationError(
-            "`station` must be a position in metres, such as "
-            f"{position[len(position) // 2]:g}, got {station!r}."
-        )
+def _find_station(station: float, position: np.ndarray) -> int:
     nearest = int(np.argmin(np.abs(position - station)))
     if not np.isclose(position[nearest], station):
         raise ValidationError(

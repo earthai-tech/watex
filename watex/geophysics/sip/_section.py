@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -9,6 +9,7 @@ import pandas as pd
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
+from ...compat.sklearn import POSITIVE
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
 from ...io import read_sip
@@ -145,6 +146,11 @@ class SIP(ERT):
         "n_iter": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **ERT._parameter_constraints,
+        "phase_error": POSITIVE,
+    }
+
     def __init__(
         self,
         *,
@@ -196,7 +202,6 @@ class SIP(ERT):
         SIP
             The fitted object.
         """
-        self._check_options()
         if not isinstance(data, SpectralSurvey):
             data = read_sip(
                 data,
@@ -219,14 +224,6 @@ class SIP(ERT):
         self._find_relaxation(log)
         self._warn(converged)
         return self._finish(log)
-
-    def _check_options(self) -> None:
-        super()._check_options()
-        if not self.phase_error > 0:
-            raise ValidationError(
-                "`phase_error` must be more than 0, got "
-                f"{self.phase_error!r}."
-            )
 
     def _find_phases(self, change: NDArray, log: list[str]) -> None:
         survey = self.spectral_survey_

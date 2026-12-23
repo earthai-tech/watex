@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -10,6 +10,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..base import BaseSurveyModel
+from ..compat.sklearn import POSITIVE
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
 from ..utils.validation import check_series
@@ -124,6 +125,10 @@ def archie(
 class _RockModel(BaseSurveyModel):
     """What the models fitted on rock samples share."""
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "error": POSITIVE
+    }
+
     def _frame(self, least: int, **columns: ArrayLike) -> None:
         """Check the samples and keep them in ``data_``."""
         sizes = {np.size(v) for v in columns.values()} - {1}
@@ -235,6 +240,12 @@ class ArchieModel(CurveModel, _RockModel):
         "misfit": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **_RockModel._parameter_constraints,
+        "tortuosity": [*POSITIVE, None],
+        "saturation_exponent": [*POSITIVE, None],
+    }
+
     def __init__(
         self,
         *,
@@ -299,7 +310,7 @@ class ArchieModel(CurveModel, _RockModel):
         found = self._solve(
             predict,
             np.log(rock),
-            np.full(len(rock), _check_error(self.error)),
+            np.full(len(rock), self.error),
             parameters,
             [[p.expected for p in parameters]],
             log,
@@ -452,6 +463,11 @@ class WaxmanSmitsModel(CurveModel, _RockModel):
         "misfit": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **_RockModel._parameter_constraints,
+        "saturation_exponent": [*POSITIVE, None],
+    }
+
     def __init__(
         self,
         *,
@@ -519,7 +535,7 @@ class WaxmanSmitsModel(CurveModel, _RockModel):
         found = self._solve(
             predict,
             np.log(rock),
-            np.full(len(rock), _check_error(self.error)),
+            np.full(len(rock), self.error),
             parameters,
             [
                 [2.0, mobility, *[2.0] * (len(parameters) - 2)]
@@ -630,7 +646,7 @@ class SurfaceConductivityModel(_RockModel):
         SurfaceConductivityModel
             The fitted object.
         """
-        error = _check_error(self.error)
+        error = self.error
         self._frame(
             2,
             resistivity=resistivity,
@@ -700,12 +716,6 @@ def _saturation_exponent(
             "exponent was set to 2."
         )
     return 2.0
-
-
-def _check_error(error: float) -> float:
-    if not error > 0:
-        raise ValidationError("`error` must be positive.")
-    return error
 
 
 def _fraction(values: ArrayLike, name: str) -> NDArray:

@@ -16,6 +16,59 @@ everywhere:
 :ref:`plug-in <guide-plugins>` first: it works at once, and joins WATex later without
 a change.
 
+.. _new-method-rules:
+
+Rules of the options
+--------------------
+
+The options are not checked in the code of ``fit``. The class lists the rules, and WATex applies them before ``fit`` starts, with the same messages :ref:`as everywhere <parameters>`:
+
+.. code-block:: pycon
+
+   >>> from watex.base import BaseSurveyModel
+   >>> from watex.compat.sklearn import COUNT, POSITIVE, StrOptions
+   >>> class Mean(BaseSurveyModel):
+   ...     """Average of the values above a limit."""
+   ...
+   ...     _kind = "Example"
+   ...     _results = {"mean": ""}
+   ...     _parameter_constraints = {
+   ...         "least": [*POSITIVE, None],
+   ...         "scale": [StrOptions(["linear", "log"])],
+   ...     }
+   ...
+   ...     def __init__(self, least=None, scale="linear"):
+   ...         self.least = least
+   ...         self.scale = scale
+   ...
+   ...     def fit(self, values):
+   ...         kept = [v for v in values if v > (self.least or 0)]
+   ...         self.mean_ = sum(kept) / len(kept)
+   ...         return self._finish([])
+   >>> Mean(least=2).fit([1, 3, 5]).mean_
+   4.0
+   >>> Mean(scale="logs").fit([1, 3, 5])
+   Traceback (most recent call last):
+   ...
+   watex.exceptions.ValidationError: `scale` must be one of 'linear', 'log', got 'logs'. Did you mean 'log'?
+
+The rules are those of scikit-learn: a value is right when it follows one rule of its list. ``watex.compat.sklearn`` has short names for the usual ones: ``NUMBER``, ``POSITIVE``, ``NOT_NEGATIVE``, ``FRACTION``, ``SHARE``, ``COUNT``, ``YES_NO``, ``SEED`` and ``JOBS``. ``whole_from(2, 10)`` gives a whole number with two limits. An option that needs the data to be checked gets the word ``"no_validation"``, and ``fit`` checks it.
+
+A function, or an argument of ``fit``, uses the same rules with a decorator:
+
+.. code-block:: pycon
+
+   >>> from watex.compat.sklearn import validate_params
+   >>> @validate_params({"depth": POSITIVE, "n_pipes": COUNT})
+   ... def pipe_length(depth, n_pipes=1):
+   ...     return depth / n_pipes
+   >>> pipe_length(60, n_pipes=2.5)
+   Traceback (most recent call last):
+   ...
+   watex.exceptions.ValidationError: `n_pipes` must be a whole number from 1, got 2.5.
+
+In WATex itself, a test fails when an option of an estimator has no rule.
+
 .. _new-method-progress:
 
 Progress of the method

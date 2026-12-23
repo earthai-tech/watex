@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from ..api.typing import PathLike, SurveyLike
+from ..compat.sklearn import NUMBER, validate_params
 from ..exceptions import SurveyError
 from ..survey import Shot, SpreadSpectrumSurvey
 from ._ert import read_ground
@@ -25,6 +26,11 @@ _CHANNELS = 6
 _VOLTAGE = 1
 
 
+@validate_params(
+    {
+        "b": [*NUMBER, None],
+    }
+)
 def read_srs(
     data: PathLike | Sequence[PathLike],
     *,

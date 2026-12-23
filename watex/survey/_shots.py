@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..api.typing import NDArray
+from ..compat.sklearn import YES_NO, validate_params
 from ..exceptions import SurveyError
 from ._ground import check_ground, flatten
 
@@ -116,6 +117,11 @@ class SpreadSpectrumSurvey:
             f"{f[-1]:g} Hz)"
         )
 
+    @validate_params(
+        {
+            "along_ground": YES_NO,
+        }
+    )
     def with_topography(
         self, topography: pd.DataFrame, *, along_ground: bool = False
     ) -> SpreadSpectrumSurvey:

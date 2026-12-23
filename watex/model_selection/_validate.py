@@ -16,10 +16,23 @@ from sklearn.model_selection import (
 
 from ..api.progress import current_tracker
 from ..api.typing import ArrayLike
+from ..compat.sklearn import (
+    NOT_NEGATIVE,
+    POSITIVE,
+    validate_params,
+    whole_from,
+)
 from ..exceptions import ValidationError
 from ._spatial import SpatialBlockKFold, check_places
 
 
+@validate_params(
+    {
+        "block_size": POSITIVE,
+        "buffer": NOT_NEGATIVE,
+        "n_splits": [whole_from(2)],
+    }
+)
 def validate_spatially(
     model: Any,
     X: Any,
@@ -114,6 +127,11 @@ def validate_spatially(
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
+@validate_params(
+    {
+        "n_splits": [whole_from(2)],
+    }
+)
 def validate_boreholes(
     model: Any,
     X: Any,

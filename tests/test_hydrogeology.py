@@ -214,8 +214,12 @@ def test_steps_that_are_not_physical():
     [
         ({"method": "thies"}, {}, "Did you mean 'theis'"),
         ({"flow_unit": "m3/hr"}, {}, "Did you mean 'm3/h'"),
-        ({}, {"pumping_rate": -1}, "`pumping_rate` must be greater"),
-        ({}, {"radius": 0}, "`radius` must be greater"),
+        (
+            {},
+            {"pumping_rate": -1},
+            "`pumping_rate` must be a number",
+        ),
+        ({}, {"radius": 0}, "`radius` must be a number above 0"),
         ({"method": "recovery"}, {}, "needs `pumping_time`"),
         ({}, {"pumping_time": 10}, "only for method='recovery'"),
         ({}, {"start": 1400}, "at least 4 measurements"),

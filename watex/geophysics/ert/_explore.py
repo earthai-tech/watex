@@ -9,6 +9,7 @@ import pandas as pd
 from ...api.progress import tracked
 from ...api.registry import Reference, register
 from ...api.typing import NDArray
+from ...compat.sklearn import NUMBER, SEED, validate_params, whole_from
 from ...exceptions import NotFittedError, ValidationError
 from ...forward import SectionSolver
 from ...inversion import Ensemble, explore_smooth
@@ -64,6 +65,12 @@ class SectionExplorer:
     _check_fitted: Callable[[], None]
 
     @tracked
+    @validate_params(
+        {
+            "n_sections": [whole_from(_FEWEST)],
+            "random_state": [*SEED, np.random.Generator],
+        }
+    )
     def explore(
         self,
         n_sections: int = 60,
@@ -107,11 +114,6 @@ class SectionExplorer:
         True
         """
         self._check_fitted()
-        if n_sections < _FEWEST:
-            raise ValidationError(
-                f"`n_sections` must be at least {_FEWEST}, got "
-                f"{n_sections!r}."
-            )
         self._explore(n_sections, np.random.default_rng(random_state))
         return self
 
@@ -197,6 +199,12 @@ class SectionExplorer:
         check_option(value, tuple(known), "value")
         return known[value]
 
+    @validate_params(
+        {
+            "above": [*NUMBER, None],
+            "below": [*NUMBER, None],
+        }
+    )
     def chance(
         self,
         *,

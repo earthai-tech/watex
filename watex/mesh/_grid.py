@@ -7,6 +7,7 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import COUNT, POSITIVE, validate_params
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 from ..utils.validation import check_series
@@ -89,6 +90,12 @@ class Mesh2D:
         self.inside = np.ones(self.n_cells, dtype=bool)
 
     @classmethod
+    @validate_params(
+        {
+            "cells": COUNT,
+            "depth": [*POSITIVE, None],
+        }
+    )
     def from_survey(
         cls,
         survey: ElectricalSurvey,
@@ -124,6 +131,12 @@ class Mesh2D:
         )
 
     @classmethod
+    @validate_params(
+        {
+            "depth": POSITIVE,
+            "cells": COUNT,
+        }
+    )
     def from_stations(
         cls,
         stations: ArrayLike,

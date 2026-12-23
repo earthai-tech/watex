@@ -6,7 +6,6 @@ specific to surveys. Each message says how to fix the problem.
 
 from __future__ import annotations
 
-import difflib
 import re
 from collections.abc import Collection, Hashable, Mapping, Sequence
 from typing import Any
@@ -15,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import closest
 from ..exceptions import SurveyError, ValidationError
 
 __all__ = [
@@ -178,13 +178,9 @@ def check_option(
     """Return ``value`` if it is one of ``options``."""
     if isinstance(value, Hashable) and value in options:
         return value
-    close = difflib.get_close_matches(
-        str(value), map(str, options), n=1
-    )
-    hint = f" Did you mean {close[0]!r}?" if close else ""
     raise ValidationError(
         f"`{name}` must be one of {', '.join(map(repr, options))}, "
-        f"got {value!r}.{hint}"
+        f"got {value!r}.{closest(value, options)}"
     )
 
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -27,6 +27,13 @@ from ..api.docs import SHARED_DOCS
 from ..api.progress import Tracked, current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import (
+    FRACTION,
+    NUMBER,
+    YES_NO,
+    HasMethods,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 
@@ -182,6 +189,13 @@ class ConformalRegressor(RegressorMixin, _Conformal):
     ['prediction', 'low', 'high']
     """
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "estimator": [HasMethods(["fit", "predict"])],
+        "coverage": FRACTION,
+        "cv": "no_validation",
+        "scaled": YES_NO,
+    }
+
     def __init__(
         self,
         estimator: Any,
@@ -207,7 +221,6 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         ----------
         %(fit)s
         """
-        _check_coverage(self.coverage)
         X = _to_rows(X)
         # First, so that wrong data get the message of the model.
         with current_tracker().stage("model"):
@@ -238,6 +251,11 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         return self
 
     @with_docs(_DOCS)
+    @validate_params(
+        {
+            "coverage": [*FRACTION, None],
+        }
+    )
     def predict_interval(
         self, X: Any, *, coverage: float | None = None
     ) -> pd.DataFrame:
@@ -267,6 +285,11 @@ class ConformalRegressor(RegressorMixin, _Conformal):
             index=getattr(X, "index", None),
         )
 
+    @validate_params(
+        {
+            "value": NUMBER,
+        }
+    )
     def predict_chance(self, X: Any, value: float) -> NDArray:
         """Return the chance that the result is more than a value.
 
@@ -374,6 +397,13 @@ class ConformalClassifier(ClassifierMixin, _Conformal):
     (2, 2)
     """
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "estimator": [HasMethods(["fit"])],
+        "coverage": FRACTION,
+        "cv": "no_validation",
+        "by_class": YES_NO,
+    }
+
     def __init__(
         self,
         estimator: Any,
@@ -399,7 +429,6 @@ class ConformalClassifier(ClassifierMixin, _Conformal):
         ----------
         %(fit)s
         """
-        _check_coverage(self.coverage)
         X = _to_rows(X)
         with current_tracker().stage("model"):
             self.estimator_ = clone(self.estimator).fit(X, y)
@@ -434,6 +463,11 @@ class ConformalClassifier(ClassifierMixin, _Conformal):
         return self.estimator_.predict_proba(X)
 
     @with_docs(_DOCS)
+    @validate_params(
+        {
+            "coverage": [*FRACTION, None],
+        }
+    )
     def predict_set(
         self, X: Any, *, coverage: float | None = None
     ) -> pd.DataFrame:
@@ -586,20 +620,10 @@ def check_coverage(
     )
 
 
-def _check_coverage(coverage: float) -> None:
-    if not 0 < coverage < 1:
-        hint = " Write 0.9 for 90%." if coverage >= 1 else ""
-        raise ValidationError(
-            f"`coverage` must be between 0 and 1, got {coverage!r}."
-            f"{hint}"
-        )
-
-
 def _quantile(
     errors: NDArray, coverage: float, *, strict: bool = True
 ) -> float:
     """Return the error that ``coverage`` of new sites do not pass."""
-    _check_coverage(coverage)
     # The tiny number removes the rounding of, for example, 10 * 0.9.
     rank = int(np.ceil((len(errors) + 1) * coverage - 1e-9))
     if rank <= len(errors):

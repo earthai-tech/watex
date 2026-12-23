@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
 from ...api.typing import NDArray, PathLike, SurveyLike
+from ...compat.sklearn import YES_NO, whole_from
 from ...decorators import with_docs
 from ...exceptions import ValidationError
 from ...io import read_srs
@@ -104,6 +105,12 @@ class SSIP(SIP):
     _reader = staticmethod(read_srs)
     _results = {**SIP._results, "coupling": "mrad/Hz"}
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **SIP._parameter_constraints,
+        "n_bands": [whole_from(2)],
+        "remove_coupling": YES_NO,
+    }
+
     def __init__(
         self,
         *,
@@ -158,7 +165,6 @@ class SSIP(SIP):
         SSIP
             The fitted object.
         """
-        self._check_options()
         if not isinstance(data, SpreadSpectrumSurvey):
             data = read_srs(data, b=b, topography=topography)
         elif topography is not None or b is not None:

@@ -9,6 +9,7 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import POSITIVE, YES_NO, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ._survey import POLES, ElectricalSurvey
@@ -151,10 +152,20 @@ class SpectralSurvey:
             [s.data["phase_error"] for s in self.surveys]
         )
 
+    @validate_params(
+        {
+            "frequency": POSITIVE,
+        }
+    )
     def at(self, frequency: float) -> ElectricalSurvey:
         """Return the survey at the nearest frequency (Hz)."""
         return self.surveys[self.nearest(frequency)]
 
+    @validate_params(
+        {
+            "frequency": POSITIVE,
+        }
+    )
     def nearest(self, frequency: float) -> int:
         """Return the number of the nearest frequency, from 0."""
         away = np.abs(np.log(self.frequency / float(frequency)))
@@ -174,6 +185,11 @@ class SpectralSurvey:
         new.log = list(self.log)
         return new
 
+    @validate_params(
+        {
+            "along_ground": YES_NO,
+        }
+    )
     def with_topography(
         self, topography: pd.DataFrame, *, along_ground: bool = False
     ) -> SpectralSurvey:

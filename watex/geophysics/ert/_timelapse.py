@@ -3,7 +3,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,7 @@ from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...base import BaseSurveyModel
+from ...compat.sklearn import COUNT, FRACTION, StrOptions
 from ...decorators import with_docs
 from ...exceptions import (
     ConvergenceWarning,
@@ -146,6 +147,13 @@ class TimeLapse(BaseSurveyModel):
     _kind = "Time-lapse resistivity"
     _results = {"n_dates": "", "n_data": "", "misfit": "%"}
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "ert": [ERT, None],
+        "change_error": FRACTION,
+        "style": [StrOptions(_STYLES)],
+        "max_iter": COUNT,
+    }
+
     def __init__(
         self,
         ert: ERT | None = None,
@@ -190,7 +198,6 @@ class TimeLapse(BaseSurveyModel):
         TimeLapse
             The fitted object.
         """
-        self._check_options()
         names, surveys = _named(surveys)
         lines = [
             _read(survey, topography, columns, sheet)
@@ -233,19 +240,6 @@ class TimeLapse(BaseSurveyModel):
                 stacklevel=3,
             )
         return self._finish(log)
-
-    def _check_options(self) -> None:
-        check_option(self.style, _STYLES, "style")
-        if not 0 < self.change_error < 1:
-            raise ValidationError(
-                "`change_error` is a part of 1, so 1 percent is 0.01. "
-                f"Got {self.change_error!r}."
-            )
-        if not self.max_iter > 0:
-            raise ValidationError(
-                f"`max_iter` must be more than 0, got "
-                f"{self.max_iter!r}."
-            )
 
     def _compare(
         self, name: str, line: ElectricalSurvey, log: list[str]

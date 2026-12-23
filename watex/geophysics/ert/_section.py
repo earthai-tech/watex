@@ -3,7 +3,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -13,18 +13,24 @@ from ...api.progress import current_tracker
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...base import BaseSurveyModel
+from ...compat.sklearn import (
+    COUNT,
+    FRACTION,
+    POSITIVE,
+    YES_NO,
+    StrOptions,
+)
 from ...decorators import with_docs
 from ...exceptions import (
     ConvergenceWarning,
     SurveyError,
     ValidationError,
 )
-from ...forward import make_solver
+from ...forward import SOLVERS, make_solver
 from ...inversion import invert_smooth
 from ...io import read_ert
 from ...mesh import Mesh2D
 from ...survey import ElectricalSurvey
-from ...utils.validation import check_option
 from ._blocks import make_blocks
 from ._explore import SectionExplorer
 
@@ -144,6 +150,16 @@ class ERT(SectionExplorer, BaseSurveyModel):
         "n_iter": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "style": [StrOptions(_STYLES)],
+        "robust": YES_NO,
+        "error": FRACTION,
+        "flatness": POSITIVE,
+        "depth": [*POSITIVE, None],
+        "max_iter": COUNT,
+        "solver": [StrOptions(SOLVERS)],
+    }
+
     def __init__(
         self,
         *,
@@ -204,7 +220,6 @@ class ERT(SectionExplorer, BaseSurveyModel):
         sheet: str | int | None,
     ) -> tuple[list[str], bool, NDArray]:
         """Find the resistivity. Return the log and derivatives."""
-        self._check_options()
         if isinstance(data, ElectricalSurvey):
             survey = data
             if topography is not None:
@@ -337,20 +352,6 @@ class ERT(SectionExplorer, BaseSurveyModel):
                 "the array, the contacts of the electrodes, and if "
                 "there are cables or pipes."
             )
-
-    def _check_options(self) -> None:
-        check_option(self.style, _STYLES, "style")
-        if not 0 < self.error < 1:
-            raise ValidationError(
-                f"`error` is a part of 1, so 3 percent is 0.03. Got "
-                f"{self.error!r}."
-            )
-        for name in ("flatness", "depth", "max_iter"):
-            value = getattr(self, name)
-            if value is not None and not value > 0:
-                raise ValidationError(
-                    f"`{name}` must be more than 0, got {value!r}."
-                )
 
     @with_docs(SHARED_DOCS)
     def plot(

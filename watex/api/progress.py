@@ -17,10 +17,11 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from numbers import Integral, Real
-from typing import Any, TypeVar
+from typing import Any, ClassVar, TypeVar
 
 import pandas as pd
 
+from ..compat.sklearn import check_params
 from ..exceptions import NotFittedError, ValidationError
 from .options import get_options
 
@@ -362,6 +363,11 @@ def tracked(method: F) -> F:
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
         with _follow(self, method.__name__):
+            if method.__name__ == "fit":
+                rules = type(self)._parameter_constraints
+                check_params(
+                    rules, {n: getattr(self, n) for n in rules}
+                )
             return method(self, *args, **kwargs)
 
     wrapper._is_tracked = True  # type: ignore[attr-defined]
@@ -372,8 +378,12 @@ class Tracked:
     """Give ``verbose`` and ``fit_history_`` to an estimator.
 
     A subclass only needs an option ``verbose``. Its ``fit`` is
-    followed without any other change.
+    followed without any other change. The ``fit`` also starts with
+    a check of the options, by the rules that the subclass writes in
+    ``_parameter_constraints`` (see :mod:`watex.compat.sklearn`).
     """
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {}
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -11,6 +11,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import register
 from ..api.typing import NDArray, SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import NUMBER, SEED, whole_from
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
 from ..utils.validation import check_option
@@ -154,6 +155,17 @@ class SupplyForecast(BaseSurveyModel):
         "deficit_chance": "",
         "years_left": "years",
         "extra_flow": "m3/h",
+    }
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "horizons": "no_validation",
+        "litres": NUMBER,
+        "growth": [*NUMBER, None],
+        "decline": NUMBER,
+        "hours": NUMBER,
+        "errors": [Mapping, None],
+        "n_draws": [whole_from(100)],
+        "random_state": SEED,
     }
 
     def __init__(
@@ -356,10 +368,6 @@ class SupplyForecast(BaseSurveyModel):
                     f"The error of {name!r} must be zero or more, "
                     f"got {value!r}."
                 )
-        if self.n_draws < 100:
-            raise ValidationError(
-                f"`n_draws` must be 100 or more, got {self.n_draws}."
-            )
         return {**ERRORS, **given}
 
     def _complete(self, frame: pd.DataFrame, log: list[str]) -> None:

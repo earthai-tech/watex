@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,7 @@ from ...api.progress import current_tracker
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...base import BaseSurveyModel
+from ...compat.sklearn import POSITIVE
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
 from ...forward import source_response
@@ -126,6 +127,11 @@ class SPSection(BaseSurveyModel):
     _reader = staticmethod(read_sp)
     _results = {"n_zones": "", "misfit": "mV", "n_data": ""}
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "error": POSITIVE,
+        "depth": [*POSITIVE, None],
+    }
+
     def __init__(
         self,
         *,
@@ -162,7 +168,6 @@ class SPSection(BaseSurveyModel):
         SPSection
             The fitted object.
         """
-        self._check_options()
         profile = read_sp(data, columns=columns, sheet=sheet)
         log = list(profile.attrs["log"])
         if len(profile) < 6:
@@ -239,12 +244,6 @@ class SPSection(BaseSurveyModel):
             "makes a self-potential."
         )
         return self._finish(log)
-
-    def _check_options(self) -> None:
-        if not self.error > 0:
-            raise ValidationError("`error` must be more than 0.")
-        if self.depth is not None and not self.depth > 0:
-            raise ValidationError("`depth` must be more than 0.")
 
     def _prepare(
         self,

@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
 from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
+from ...compat.sklearn import POSITIVE
 from ...decorators import with_docs
-from ...exceptions import SurveyError, ValidationError
+from ...exceptions import SurveyError
 from ...inversion import SmoothInversion, invert_smooth
 from ...survey import ElectricalSurvey
 from ..ert import ERT
@@ -131,6 +132,11 @@ class IP(ERT):
         "n_iter": "",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **ERT._parameter_constraints,
+        "ip_error": [*POSITIVE, None],
+    }
+
     def __init__(
         self,
         *,
@@ -188,14 +194,6 @@ class IP(ERT):
         self._polarize(change, log)
         self._warn(converged)
         return self._finish(log)
-
-    def _check_options(self) -> None:
-        super()._check_options()
-        if self.ip_error is not None and not self.ip_error > 0:
-            raise ValidationError(
-                "`ip_error` must be more than 0, got "
-                f"{self.ip_error!r}."
-            )
 
     def _check_survey(self, survey: ElectricalSurvey) -> None:
         super()._check_survey(survey)

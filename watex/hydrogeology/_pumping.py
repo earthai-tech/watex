@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 from scipy.stats import t as student
@@ -12,6 +12,13 @@ from ..api.registry import Reference, register
 from ..api.result import Result
 from ..api.typing import ArrayLike, NDArray, SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import (
+    NOT_NEGATIVE,
+    NUMBER,
+    POSITIVE,
+    StrOptions,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import (
     ConvergenceWarning,
@@ -22,7 +29,7 @@ from ..exceptions import (
 from ..inversion import invert
 from ..io import read_pumping
 from ..utils.units import FLOW_UNITS, TIME_UNITS, to_si
-from ..utils.validation import check_option, check_series
+from ..utils.validation import check_series
 from . import _theis
 from ._line import fit_line
 
@@ -115,6 +122,12 @@ class PumpingTest(BaseSurveyModel):
         "misfit": "m",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "method": [StrOptions(_METHODS)],
+        "time_unit": [StrOptions(TIME_UNITS)],
+        "flow_unit": [StrOptions(FLOW_UNITS)],
+    }
+
     def __init__(
         self,
         *,
@@ -129,6 +142,15 @@ class PumpingTest(BaseSurveyModel):
         self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
+    @validate_params(
+        {
+            "pumping_rate": POSITIVE,
+            "radius": [*POSITIVE, None],
+            "pumping_time": [*POSITIVE, None],
+            "static_level": [*NUMBER, None],
+            "start": NOT_NEGATIVE,
+        }
+    )
     def fit(
         self,
         data: SurveyLike,
@@ -171,20 +193,13 @@ class PumpingTest(BaseSurveyModel):
         PumpingTest
             The fitted object.
         """
-        check_option(self.method, _METHODS, "method")
-        check_option(self.time_unit, TIME_UNITS, "time_unit")
-        check_option(self.flow_unit, FLOW_UNITS, "flow_unit")
         recovery = self.method == "recovery"
-        _positive(pumping_rate, "pumping_rate")
-        if radius is not None:
-            _positive(radius, "radius")
         if recovery and pumping_time is None:
             raise ValidationError(
                 "A recovery needs `pumping_time`, how long the pump "
                 f"worked, in {self.time_unit!r}."
             )
         if pumping_time is not None:
-            _positive(pumping_time, "pumping_time")
             if not recovery:
                 raise ValidationError(
                     "`pumping_time` is only for method='recovery'."
@@ -272,6 +287,12 @@ class PumpingTest(BaseSurveyModel):
         time = check_series(time, "time", positive=True)
         return self._drawdown(to_si(time, self.time_unit))
 
+    @validate_params(
+        {
+            "available_drawdown": POSITIVE,
+            "years": POSITIVE,
+        }
+    )
     def long_term_yield(
         self, available_drawdown: float, *, years: float
     ) -> float:
@@ -301,8 +322,6 @@ class PumpingTest(BaseSurveyModel):
             If the result is more than the flow of the test.
         """
         self._check_fitted()
-        _positive(available_drawdown, "available_drawdown")
-        _positive(years, "years")
         if self.method == "recovery" or self._radius is not None:
             raise ValidationError(
                 "The long-term yield needs the drawdown of the pumped "
@@ -487,14 +506,6 @@ class PumpingTest(BaseSurveyModel):
                 "transmissivity may be wrong."
             )
         return None
-
-
-def _positive(value: Any, name: str) -> None:
-    number = isinstance(value, (int, float, np.number))
-    if not number or not 0 < value < np.inf:
-        raise ValidationError(
-            f"`{name}` must be greater than zero, got {value!r}."
-        )
 
 
 def _check_rise(slope: float) -> None:

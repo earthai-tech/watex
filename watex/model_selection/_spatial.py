@@ -7,6 +7,12 @@ import numpy as np
 from sklearn.metrics import pairwise_distances_argmin_min
 
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import (
+    NOT_NEGATIVE,
+    POSITIVE,
+    validate_params,
+    whole_from,
+)
 from ..exceptions import SurveyError, ValidationError
 
 
@@ -46,6 +52,13 @@ class SpatialBlockKFold:
     (344, 87)
     """
 
+    @validate_params(
+        {
+            "n_splits": [whole_from(2)],
+            "block_size": POSITIVE,
+            "buffer": NOT_NEGATIVE,
+        }
+    )
     def __init__(
         self,
         n_splits: int = 5,
@@ -53,15 +66,6 @@ class SpatialBlockKFold:
         block_size: float,
         buffer: float = 0.0,
     ) -> None:
-        if not 0 < block_size < np.inf:
-            raise ValidationError(
-                f"`block_size` must be greater than zero, got "
-                f"{block_size!r}."
-            )
-        if not 0 <= buffer < np.inf:
-            raise ValidationError(
-                f"`buffer` must be zero or more, got {buffer!r}."
-            )
         self.n_splits = n_splits
         self.block_size = block_size
         self.buffer = buffer

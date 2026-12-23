@@ -6,6 +6,7 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import SurveyLike
+from ..compat.sklearn import NUMBER, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..utils.validation import check_series, match_columns
@@ -13,6 +14,11 @@ from ._table import read_table
 
 
 @with_docs(SHARED_DOCS)
+@validate_params(
+    {
+        "static_level": [*NUMBER, None],
+    }
+)
 def read_pumping(
     data: SurveyLike,
     *,

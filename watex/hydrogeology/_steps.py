@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 
@@ -10,11 +10,11 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray, SurveyLike
 from ..base import BaseSurveyModel
+from ..compat.sklearn import NUMBER, StrOptions, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..io import read_pumping
 from ..utils.units import FLOW_UNITS, to_si
-from ..utils.validation import check_option
 from ._line import fit_line
 
 if TYPE_CHECKING:
@@ -89,6 +89,10 @@ class StepDrawdownTest(BaseSurveyModel):
         "misfit": "m",
     }
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "flow_unit": [StrOptions(FLOW_UNITS)],
+    }
+
     def __init__(
         self,
         *,
@@ -99,6 +103,11 @@ class StepDrawdownTest(BaseSurveyModel):
         self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
+    @validate_params(
+        {
+            "static_level": [*NUMBER, None],
+        }
+    )
     def fit(
         self,
         data: SurveyLike,
@@ -125,7 +134,6 @@ class StepDrawdownTest(BaseSurveyModel):
         StepDrawdownTest
             The fitted object.
         """
-        check_option(self.flow_unit, FLOW_UNITS, "flow_unit")
         frame = read_pumping(
             data,
             by="flow",

@@ -94,7 +94,7 @@ def test_wrong_input(lines):
         model.fit("dry.dat")
     with pytest.raises(ValidationError, match="own name"):
         model.fit(["a/line.dat", "b/line.dat"])
-    with pytest.raises(ValidationError, match="1 percent"):
+    with pytest.raises(ValidationError, match="2 percent is 0.02"):
         wx.TimeLapse(change_error=2).fit(lines)
     other = wx.make_survey("wenner", n_electrodes=20, spacing=3)
     other = other.with_data(resistivity=np.full(len(other), 100.0))

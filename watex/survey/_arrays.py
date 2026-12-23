@@ -5,6 +5,12 @@ from collections.abc import Callable, Iterable
 import numpy as np
 import pandas as pd
 
+from ..compat.sklearn import (
+    COUNT,
+    POSITIVE,
+    StrOptions,
+    validate_params,
+)
 from ..exceptions import ValidationError
 from ..utils.validation import check_option
 from ._survey import ElectricalSurvey
@@ -32,6 +38,13 @@ _ARRAYS: dict[str, Callable[[int, int], tuple[float, ...]]] = {
 }
 
 
+@validate_params(
+    {
+        "array": [StrOptions(_ARRAYS)],
+        "n_electrodes": COUNT,
+        "spacing": POSITIVE,
+    }
+)
 def make_survey(
     array: str = "dipole_dipole",
     *,

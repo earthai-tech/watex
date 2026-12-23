@@ -15,11 +15,6 @@ entries:
 - |Fix| a corrected error
 - |API Change| a new name or default
 - |Breaking| read it before you upgrade
-- |Docs| A shorter README, whose details are in the documentation, and a link to PyPI in the
-  navigation bar.
-- |Docs| A search box on the page of the :ref:`API <api>`, for names, methods and usual words such
-  as VES.
-- |Docs| The references of the guide and the tutorials open on a click, with a link to the paper.
 - |Docs| documentation
 - |Build| |Tests| tools of the project
 
@@ -104,6 +99,10 @@ Added
 
 .. rubric:: Tools
 
+- |Feature| Every option is checked before a calculation starts, with a message that says what it
+  accepts (:ref:`parameters`). ``ERT(robust="no")`` was taken for ``True``: it is refused now.
+- |New| ``watex.compat.sklearn.validate_params``: the same checks for functions and for
+  :ref:`new methods <new-method-rules>`.
 - |Feature| ``verbose`` in every object with a ``fit``: a progress bar, each iteration,
   or the details. ``fit_history_`` keeps the steps. See :ref:`progress`.
 - |New| :func:`~watex.api.current_tracker`: the same progress for your own methods.
@@ -189,6 +188,11 @@ Documentation and tools
 
 .. rubric:: The site
 
+- |Docs| A shorter README, whose details are in the documentation, and a link to PyPI in the
+  navigation bar.
+- |Docs| A search box on the page of the :ref:`API <api>`, for names, methods and usual words such
+  as VES.
+- |Docs| The references of the guide and the tutorials open on a click, with a link to the paper.
 - |Docs| A new site: user guide, theory, glossary, API, and :ref:`complete examples <examples>`.
 - |Docs| The :ref:`user guide <user-guide>` has seven parts, with an outline whose chapters open, and
   a page on :ref:`how to read it <guide-overview>`. Each chapter has the equations, all the views and options, and a script for your own data.

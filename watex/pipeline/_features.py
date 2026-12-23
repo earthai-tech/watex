@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.progress import current_tracker, tracked
 from ..api.typing import NDArray
 from ..base import BaseSurveyModel
+from ..compat.sklearn import JOBS, YES_NO, StrOptions
 from ..decorators import with_docs
 from ..exceptions import (
     NotFittedError,
@@ -21,7 +22,6 @@ from ..exceptions import (
     WatexWarning,
 )
 from ..learning import collect_features
-from ..utils.validation import check_option
 from ._named import NamedParts
 from ._plugins import make_step, show_plugins
 
@@ -87,6 +87,13 @@ class SurveyFeatures(TransformerMixin, NamedParts):
     S2   schist   40.0     V
     S3  granite   40.0     V
     """
+
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "methods": "no_validation",
+        "prefix": YES_NO,
+        "on_error": [StrOptions(["raise", "skip"])],
+        "n_jobs": JOBS,
+    }
 
     def __init__(
         self,
@@ -227,7 +234,6 @@ class SurveyFeatures(TransformerMixin, NamedParts):
     def _measure(
         self, sites: pd.DataFrame, methods: Mapping[str, Any]
     ) -> pd.DataFrame:
-        check_option(self.on_error, ("raise", "skip"), "on_error")
         _check_columns(methods, sites)
         out = sites.copy()
         failed: list[str] = []

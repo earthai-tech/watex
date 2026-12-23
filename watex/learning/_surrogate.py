@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd
@@ -25,6 +25,12 @@ from ..api.docs import SHARED_DOCS
 from ..api.progress import Tracked, current_tracker, tracked
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
+from ..compat.sklearn import (
+    COUNT,
+    JOBS,
+    SEED,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import (
     NotFittedError,
@@ -133,6 +139,13 @@ class Surrogate(Tracked, BaseEstimator):
     True
     """
 
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        "limits": "no_validation",
+        "n_simulations": COUNT,
+        "n_jobs": JOBS,
+        "random_state": SEED,
+    }
+
     def __init__(
         self,
         limits: Mapping[str, tuple[float, float]],
@@ -231,6 +244,12 @@ class Surrogate(Tracked, BaseEstimator):
         return found[0] if single else found
 
     @tracked
+    @validate_params(
+        {
+            "max_rounds": COUNT,
+            "n_new": COUNT,
+        }
+    )
     def match(
         self,
         observed: ArrayLike,
