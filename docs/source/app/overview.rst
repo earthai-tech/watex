@@ -3,7 +3,7 @@
 What SBC does
 =============
 
-.. image:: /images/app/sbc_logo.svg
+.. image:: /_static/sbc/sbc-cube-logo.svg
    :alt: SBC, Geophysical Imaging
    :width: 340px
    :align: center
