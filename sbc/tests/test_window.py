@@ -15,6 +15,7 @@ from sbc.views import SectionView
 
 from sbc import app as sbc_app
 from sbc import reading
+from watex import get_options
 
 VES, ERP, ERT, SSIP = reading.EXAMPLES
 BOX = Qt.ItemDataRole.CheckStateRole
@@ -199,6 +200,19 @@ def test_line(window):
     data.setData(data.index(0, 0), unticked, BOX)
     sbc_app.settle(50)
     assert window.item.result is None
+
+
+def test_space_under_the_distances(window):
+    before = get_options()["ruler_gap"]
+    window.example(ERT)
+    window.example(VES)
+    for gap in (20, 0):
+        window.gaps[gap].trigger()
+        assert get_options()["ruler_gap"] == gap
+        checked = [k for k, x in window.gaps.items() if x.isChecked()]
+        assert checked == [gap]
+    window.set_gap(before)
+    assert not window.errors
 
 
 def test_follow_an_inversion(window):

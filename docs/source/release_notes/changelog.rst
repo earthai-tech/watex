@@ -121,6 +121,8 @@ Added
 - |New| Six datasets in ``watex.datasets``: Gbalo, Tankesse, Boundiali, Semien, Bagoue and Hongliu.
 - |New| the option ``section_colors`` of :func:`~watex.set_options`: the colors of the sections, for example
   ``"jet"`` or ``"jet_r"``.
+- |New| the option ``ruler_gap`` of :func:`~watex.set_options`: the space between the line of distances
+  and a section, in points. With 0, the line lies on the ground, as before.
 - |New| :func:`~watex.set_options` and :func:`~watex.option_context`: the precision of the summaries
   and the level of ``verbose``, for a session or a few lines.
 
@@ -132,6 +134,7 @@ Added
 - |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
   the author. WATex stays free, under the BSD 3-Clause license.
 - |New| The live log of a calculation, and panels that fold.
+- |New| ``View > Space under the distances`` moves the line of distances away from the sections.
 - |New| The Excel files have a sheet with the settings and the versions, and the table of a line
   tells which blocks are in the figure.
 - |Enhancement| SBC opens a sounding saved as ``.dat``, and a table with AB/2 beside the full MN.

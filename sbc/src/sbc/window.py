@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from watex import set_options
 from watex.exceptions import WatexError
 from watex.io._table import read_table
 
@@ -104,6 +105,8 @@ _ICONS = {
 }
 # Settings that change the figure, and not the calculation.
 _DRAWN = ("array", "views", "stations", "members", "frequency")
+#: Space between the line of distances and a section, in points.
+_GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
 _LAYOUT = 3
 _FOUND = Qt.ItemDataRole.UserRole
 
@@ -452,6 +455,7 @@ class MainWindow(QMainWindow):
 
         view = self.view_menu = bar.addMenu("&View")
         view.addAction(self.do_log)
+        self._make_gaps(view)
 
         run = bar.addMenu("&Calculate")
         run.addActions(
@@ -623,6 +627,38 @@ class MainWindow(QMainWindow):
             self.addToolBar(area, edge)
         self.view_menu.addSeparator()
         self.view_menu.addActions([*self.folds, self.do_whole])
+
+    def _make_gaps(self, menu: QMenu) -> None:
+        """Offer the space under the line of distances."""
+        now = _GAPS["Small"]
+        if self.remember:
+            # What a hand wrote in the settings can be anything.
+            with contextlib.suppress(TypeError, ValueError):
+                now = float(self.settings.value("ruler_gap", now))
+        if now not in _GAPS.values():
+            now = _GAPS["Small"]
+        set_options(ruler_gap=now)
+        inner = menu.addMenu("&Space under the distances")
+        group = QActionGroup(self)
+        self.gaps = {}
+        for name, gap in _GAPS.items():
+            action = inner.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(gap == now)
+            action.triggered.connect(
+                lambda _=False, gap=gap: self.set_gap(gap)
+            )
+            group.addAction(action)
+            self.gaps[gap] = action
+
+    def set_gap(self, gap: float) -> None:
+        """Change the space under the distances of all sections."""
+        set_options(ruler_gap=gap)
+        self.gaps[gap].setChecked(True)
+        if self.remember:
+            self.settings.setValue("ruler_gap", gap)
+        for view in self.views():
+            view.refresh()
 
     def _mark_fold(
         self, action: QAction, name: str, picture: str, on: bool

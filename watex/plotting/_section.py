@@ -8,6 +8,10 @@ from matplotlib import colormaps, patches
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.path import Path
 from matplotlib.ticker import MaxNLocator
+from matplotlib.transforms import (
+    ScaledTranslation,
+    blended_transform_factory,
+)
 from matplotlib.tri import LinearTriInterpolator, Triangulation
 from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import ConvexHull
@@ -19,8 +23,10 @@ from ._style import SECTION, new_axes
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.transforms import Transform
 
 __all__ = [
+    "above_ground",
     "draw_scale",
     "plot_section",
     "section_colors",
@@ -85,9 +91,7 @@ def draw_scale(ax: Axes, levels: ArrayLike, label: str) -> None:
     levels = np.asarray(levels, dtype=float)
     colors, _ = section_colors(levels)
     count = len(levels) + 1
-    fig = ax.figure
-    height = fig.get_size_inches()[1] * ax.get_position().height
-    box = ax.inset_axes([0, -0.72 / height, 0.62, 0.15 / height])
+    box = ax.inset_axes([0, -0.72, 0.62, 0.15], transform=_under(ax))
     for i in range(count):
         box.add_patch(
             patches.Rectangle(
@@ -107,6 +111,30 @@ def draw_scale(ax: Axes, levels: ArrayLike, label: str) -> None:
     box.tick_params(length=0, pad=2, labelsize="small")
     box.spines[:].set_visible(False)
     box.set_xlabel(label, fontsize="small", labelpad=2)
+
+
+def _under(ax: Axes) -> Transform:
+    """Return places in the width of the axes, and inches from them.
+
+    The axes can change their height later, when the figure makes room
+    for its texts.
+    """
+    down = ax.figure.dpi_scale_trans + ScaledTranslation(
+        0, 0, ax.transAxes
+    )
+    return blended_transform_factory(ax.transAxes, down)
+
+
+def above_ground(ax: Axes) -> Transform:
+    """Return the place of the line of distances.
+
+    It is over the ground, by the option ``ruler_gap``. The space is
+    in points, so it stays the same when the scale changes.
+    """
+    gap = get_options()["ruler_gap"] / 72
+    return ax.transData + ScaledTranslation(
+        0, gap, ax.figure.dpi_scale_trans
+    )
 
 
 def _short(value: float) -> str:
@@ -167,6 +195,8 @@ def plot_section(
     """
     ax = new_axes(ax, (10, 3.4))
     pad = 6.0
+    gap = get_options()["ruler_gap"]
+    ruler = above_ground(ax)
     names = station_names(stations, electrodes)
     levels = np.asarray(levels, dtype=float)
     colors, norm = section_colors(levels)
@@ -196,7 +226,15 @@ def plot_section(
     side = 0.02 * (right - left)
     ax.set_xlim(left - side, right + side)
     line = np.linspace(left, right, 400)
-    ax.plot(line, height(line), color=_INK, linewidth=1, zorder=4)
+    ax.plot(
+        line,
+        height(line),
+        color=_INK,
+        linewidth=1,
+        zorder=4,
+        transform=ruler,
+        clip_on=False,
+    )
     ax.plot(
         electrodes,
         height(electrodes),
@@ -205,6 +243,7 @@ def plot_section(
         color=_INK,
         markersize=5,
         zorder=5,
+        transform=ruler,
         clip_on=False,
     )
     # The distances are under the section if something else, hills or
@@ -220,6 +259,7 @@ def plot_section(
             ax.xaxis.set_label_position("top")
             ax.spines["bottom"].set_visible(False)
             ax.spines["top"].set_visible(True)
+            ax.spines["top"].set_position(("outward", gap))
         else:
             pad += _write_on_ground(ax, names, height, inside=False)
     else:
@@ -240,13 +280,12 @@ def plot_section(
     ax.tick_params(labelsize="small")
     ax.set_title(title, loc="left", fontsize="medium", pad=pad)
     under = -0.36 if over else -0.72
-    tall = ax.figure.get_size_inches()[1] * ax.get_position().height
     if note:
         ax.text(
             1,
-            under / tall,
+            under,
             note,
-            transform=ax.transAxes,
+            transform=_under(ax),
             ha="right",
             va="top",
             fontsize="small",
@@ -304,6 +343,7 @@ def _write_on_ground(
     ``inside`` makes room for them in the axes.
     """
     size = 7.5
+    lift = get_options()["ruler_gap"]
     longest = 0.62 * size * max(len(name) for name, _ in names)
     wide, tall = (size, longest) if upright else (longest, size)
     box = ax.get_position()
@@ -324,7 +364,7 @@ def _write_on_ground(
         ax.annotate(
             name,
             (x, base),
-            xytext=(0, 5),
+            xytext=(0, 5 + lift),
             textcoords="offset points",
             ha="center",
             va="bottom",
@@ -335,7 +375,7 @@ def _write_on_ground(
             zorder=6,
         )
         top.append(base)
-    room = tall + 8
+    room = tall + 8 + lift
     if inside:
         low, high = ax.get_ylim()
         full = 72 * inches[1] * box.height

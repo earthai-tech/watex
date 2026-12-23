@@ -16,6 +16,7 @@ _DEFAULTS: dict[str, Any] = {
     "precision": 4,
     "verbose": 0,
     "section_colors": "res2dinv",
+    "ruler_gap": 5.0,
 }
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
@@ -34,6 +35,14 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "section_colors": (
         lambda v: isinstance(v, str) and bool(v),
         "'res2dinv' or the name of a Matplotlib colormap",
+    ),
+    "ruler_gap": (
+        lambda v: (
+            isinstance(v, int | float)
+            and not isinstance(v, bool)
+            and 0 <= v <= 72
+        ),
+        "a number of points from 0 to 72",
     ),
 }
 
@@ -88,6 +97,10 @@ def set_options(**options: Any) -> None:
         Colors of the sections: ``"res2dinv"``, or a colormap of
         Matplotlib such as ``"jet"``. With ``"jet_r"``, the low
         values are red.
+    ruler_gap : float
+        Space between the line of distances and the section under it,
+        in points (72 points are one inch). The line follows the hills.
+        With 0, it lies on the ground surface.
 
     Examples
     --------

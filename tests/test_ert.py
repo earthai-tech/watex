@@ -274,6 +274,33 @@ def test_distances_and_stations_on_a_hill():
     matplotlib.pyplot.close("all")
 
 
+def over_ground(ax):
+    """Return how far the electrodes are over the ground, in points."""
+    line = next(x for x in ax.lines if x.get_marker() in ("|", 3))
+    x, y = line.get_xydata()[3]
+    place = line.get_transform().transform((x, y))
+    ground = ax.transData.transform((x, y))
+    return (place - ground) * 72 / ax.figure.dpi
+
+
+@pytest.mark.parametrize("hill", [0, 12])
+def test_space_under_the_distances(hill):
+    ground, plan = ground_and_plan(
+        lambda x: hill * np.exp(-(((x - 35) / 15) ** 2))
+    )
+    ert = wx.ERT(max_iter=1)
+    with pytest.warns(match="iterations"):
+        ert.fit(ground.simulate(plan, random_state=0))
+    for gap in (0, 5, 20):
+        with wx.option_context(ruler_gap=gap):
+            axes = [ert.plot(), ert.plot(stations=True)]
+            for ax in axes:
+                assert over_ground(ax) == pytest.approx([0, gap])
+    name = next(t for t in axes[1].texts if t.get_text() == "S1")
+    assert name.xyann == (0, 25)
+    matplotlib.pyplot.close("all")
+
+
 def test_stations_on_flat_ground(fitted):
     count = len(fitted.survey_.electrodes)
     ax = fitted.plot(stations=[f"P{i}" for i in range(count)])

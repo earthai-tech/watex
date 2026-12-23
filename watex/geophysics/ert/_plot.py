@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 import matplotlib.pyplot as plt
 import numpy as np
 
+from ...api.options import get_options
 from ...api.typing import ArrayLike, NDArray, Stations
 from ...exceptions import ValidationError
 from ...plotting import plot_section, section_levels
@@ -207,11 +208,12 @@ def _panels(
         else _UNDER + _AXIS * (named or (view.blocks and hills))
         for view, scale in zip(views, scales, strict=True)
     ]
-    height = sum(under) + len(views) * (_OVER + _TALL)
+    over = _OVER + get_options()["ruler_gap"] / 72
+    height = sum(under) + len(views) * (over + _TALL)
     fig = plt.figure(figsize=(_WIDTH, height))
     out, top = [], height
     for room in under:
-        top -= _OVER + _TALL
+        top -= over + _TALL
         out.append(
             fig.add_axes(
                 (

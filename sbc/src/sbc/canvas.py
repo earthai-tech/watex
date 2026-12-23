@@ -12,6 +12,8 @@ from matplotlib.figure import Figure
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
 
+from watex import get_options
+
 # Room around the sections, in inches, as watex leaves it.
 _LEFT, _RIGHT, _OVER, _LEAST = 0.85, 0.3, 0.72, 1.3
 UNDER_SCALE, UNDER_AXIS = 1.3, 0.62
@@ -105,7 +107,8 @@ class FigureView(QWidget):
         ``under`` is in inches. When the window is too small, it gets
         a scroll bar.
         """
-        fixed = sum(under) + _OVER * len(under)
+        over = _OVER + get_options()["ruler_gap"] / 72
+        fixed = sum(under) + over * len(under)
         dpi = self.figure.dpi
         least = int((fixed + _LEAST * len(under)) * dpi)
         ratio = self.canvas.devicePixelRatioF()
@@ -115,7 +118,7 @@ class FigureView(QWidget):
         tall = (height - fixed) / len(under)
         axes, top = [], height
         for room in under:
-            top -= _OVER + tall
+            top -= over + tall
             axes.append(
                 self.figure.add_axes(
                     (

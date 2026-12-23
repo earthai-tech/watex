@@ -306,6 +306,18 @@ levels, two lines can be compared by eye:
 
    The same section with fixed colors and two names.
 
+The line of distances stands a little above the section, as in RES2DINV. The option
+``ruler_gap`` sets this space in points, on flat ground and over hills. With 0, the line lies
+on the ground:
+
+.. code-block:: pycon
+
+   >>> with wx.option_context(ruler_gap=0):
+   ...     ax = ert.plot(levels=levels)
+
+``wx.set_options(ruler_gap=10)`` changes it for all the sections that you draw after it: ERT, IP,
+SIP, SSIP, self-potential, measured sections and time-lapse.
+
 All the views have a name:
 
 .. list-table::
