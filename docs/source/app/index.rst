@@ -173,12 +173,17 @@ continue in the other: SBC exports its results as tables.
      - No
      - Yes
 
-The name of SBC
----------------
+In memory of Professor Sombo Boko Célestin
+------------------------------------------
 
-SBC are the initials of Professor **Sombo Boko Celestin**. He was the first professor of geophysics of
-the author, in Côte d'Ivoire, and he died in October 2026. This software honors his memory, and what
-he gave to his students.
+SBC carries the initials of Professor **Sombo Boko Célestin**, an eminent professor of geophysics in
+Côte d'Ivoire, who died on 5 October 2026.
+
+At the Université Félix Houphouët-Boigny, in Abidjan, he founded and directed the Laboratory of Applied
+Geophysics. He trained generations of Ivorian geophysicists, and the author of SBC is one of them.
+
+His laboratory and his students carry on his work. This software is dedicated to him, with respect and
+gratitude.
 
 .. admonition:: A young application
    :class: note
