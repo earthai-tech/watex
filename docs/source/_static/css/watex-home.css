@@ -95,7 +95,7 @@ html[data-theme="light"] .wx-hero {
 .wx-art {
   position: absolute;
   z-index: -2;
-  top: -2.5rem;
+  top: -2rem;
   left: calc(50% - 7.6rem);
   width: 58rem;
   aspect-ratio: 900 / 540;
@@ -128,9 +128,116 @@ html .bd-main .bd-content .wx-art img.wx-layer {
   transform-origin: center;
 }
 
+/* The lines on the surface. */
+.wx-mesh,
+.wx-contour,
+.wx-second,
+.wx-under,
+.wx-trail,
+.wx-shadow,
+.wx-shaft {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wx-mesh {
+  stroke: #e4fffc;
+  stroke-width: 0.85;
+  opacity: 0.5;
+}
+
+.wx-contour {
+  stroke: #f4fbfa;
+  stroke-width: 1.6;
+  opacity: 0.66;
+}
+
+/* The descent: along the gradient, to the lowest point. */
+.wx-under {
+  stroke: #0d4a6e;
+  stroke-width: 1.4;
+  stroke-dasharray: 1 5;
+  opacity: 0.7;
+}
+
+.wx-second {
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-dasharray: 1 6;
+  opacity: 0.85;
+}
+
+.wx-trail {
+  stroke: #ffa63d;
+  stroke-width: 3.4;
+}
+
+.wx-edge {
+  --wx-full: 0.55;
+
+  stroke: #0d3f63;
+  stroke-width: 6;
+  opacity: var(--wx-full);
+}
+
+.wx-station {
+  fill: #fff3df;
+  stroke: #b85d08;
+  stroke-width: 1.6;
+}
+
 .wx-signal {
-  fill: var(--wx-night-ink);
+  fill: #fff;
+  stroke: #f07f13;
+  stroke-width: 3;
+  offset-distance: 100%;
   opacity: 0;
+}
+
+/* What it finds, on the surface and on the map. */
+.wx-shadow {
+  --wx-full: 0.6;
+
+  stroke: #d9730b;
+  stroke-width: 1.8;
+  opacity: var(--wx-full);
+}
+
+.wx-shaft {
+  stroke: #f07f13;
+  stroke-width: 3;
+}
+
+.wx-wave {
+  fill: none;
+  stroke: #ffb45c;
+  stroke-width: 2;
+}
+
+.wx-target {
+  fill: #fff3df;
+  stroke: #e0710a;
+  stroke-width: 2;
+}
+
+.wx-heart {
+  fill: #e0710a;
+}
+
+.wx-well path:first-child {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+
+.wx-well circle {
+  fill: #fff;
+  stroke: #e0710a;
+  stroke-width: 2.4;
+}
+
+.wx-bead {
+  fill: #0f86b8;
 }
 
 .wx-hero-copy {
@@ -369,11 +476,26 @@ html .bd-main .bd-content .wx-btn--app img {
 
 /* A step of the path lights its part of the picture. */
 .wx-hero:has(.wx-to-line:is(:hover, :focus-visible))
-  :is(.wx-contour, .wx-pin, .wx-map, .wx-link),
+  :is(.wx-contour, .wx-mesh, .wx-pin, .wx-map, .wx-link),
 .wx-hero:has(.wx-to-image:is(:hover, :focus-visible))
-  :is(.wx-profile, .wx-station, .wx-pin, .wx-map, .wx-link),
+  :is(
+    .wx-profile,
+    .wx-second,
+    .wx-station,
+    .wx-lowest,
+    .wx-pin,
+    .wx-map,
+    .wx-link
+  ),
 .wx-hero:has(.wx-to-sites:is(:hover, :focus-visible))
-  :is(.wx-profile, .wx-station, .wx-contour, .wx-map),
+  :is(
+    .wx-profile,
+    .wx-second,
+    .wx-station,
+    .wx-contour,
+    .wx-mesh,
+    .wx-map
+  ),
 .wx-hero:has(.wx-to-depth:is(:hover, :focus-visible)) .wx-lift,
 .wx-hero:has(.wx-to-map:is(:hover, :focus-visible)) .wx-lift {
   opacity: 0.12;
@@ -433,6 +555,10 @@ html .bd-main .bd-content .wx-btn--app img {
   line-height: 1.45;
 }
 
+.wx-wave {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* The surface rises from the map, then the survey is drawn on it. */
   .wx-lift {
@@ -442,15 +568,64 @@ html .bd-main .bd-content .wx-btn--app img {
     will-change: transform;
   }
 
-  .wx-profile {
-    animation: wx-draw 2.6s ease-in-out 1.2s backwards;
+  /* One clock for the descent and for what it finds. Its keyframes
+     wx-roll, wx-trail and wx-mark are in hero-lines.svg, because they
+     follow the slope of the surface. */
+  :is(
+    .wx-signal,
+    .wx-trail,
+    .wx-shadow,
+    .wx-station,
+    .wx-shaft,
+    .wx-wave,
+    .wx-found > :not(.wx-wave),
+    .wx-well
+  ) {
+    animation-duration: var(--wx-clock);
+    animation-delay: 1.6s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: backwards;
+  }
+
+  .wx-signal {
+    animation-name: wx-roll, wx-ball;
+  }
+
+  .wx-trail,
+  .wx-shadow {
+    animation-name: wx-trail, wx-clear;
     stroke-dasharray: 1;
   }
 
   .wx-station {
-    animation: wx-pop 0.4s ease-out calc(1.4s + var(--i) * 2.2s) backwards;
     transform-box: fill-box;
     transform-origin: center;
+  }
+
+  .wx-shaft {
+    animation-name: wx-shaft, wx-clear;
+    stroke-dasharray: 1;
+  }
+
+  .wx-wave {
+    animation-name: wx-wave;
+  }
+
+  .wx-wave--late {
+    animation-delay: 2.2s;
+  }
+
+  .wx-found .wx-wave {
+    animation-delay: 2.7s;
+  }
+
+  .wx-found > :not(.wx-wave) {
+    animation-name: wx-found;
+  }
+
+  .wx-well {
+    animation-name: wx-well;
   }
 
   .wx-pin {
@@ -468,10 +643,6 @@ html .bd-main .bd-content .wx-btn--app img {
 
   .wx-ripple {
     animation: wx-ripple 3.6s ease-out calc(4s + var(--i) * 0.45s) infinite;
-  }
-
-  .wx-signal {
-    animation: wx-signal 7s ease-in-out 4.5s infinite;
   }
 
   .wx-hero.is-still * {
@@ -527,20 +698,110 @@ html .bd-main .bd-content .wx-btn--app img {
   }
 }
 
-@keyframes wx-signal {
+/* The ball rolls until 50% of the clock, then it stays as a pin. */
+@keyframes wx-ball {
   0% {
-    offset-distance: 0%;
     opacity: 0;
   }
 
-  6%,
-  60% {
+  3%,
+  51% {
     opacity: 1;
   }
 
-  70%,
+  54%,
   100% {
-    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes wx-clear {
+  0%,
+  92% {
+    opacity: var(--wx-full, 1);
+  }
+
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wx-shaft {
+  0%,
+  51% {
+    stroke-dashoffset: 1;
+  }
+
+  59%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wx-wave {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  52% {
+    opacity: 1;
+  }
+
+  64%,
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@keyframes wx-found {
+  0%,
+  58% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+
+  62%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The pin comes out of the lowest point. */
+@keyframes wx-well {
+  0%,
+  51% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+
+  57%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+
+  98%,
+  100% {
     opacity: 0;
   }
 }
