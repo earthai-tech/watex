@@ -37,6 +37,9 @@ A current goes into the ground between two electrodes, and two others measure a 
    * - See a section of the ground
      - A line of 16 electrodes or more
      - :doc:`resistivity/ert`
+   * - See several sections together, turn them and cut them at a depth
+     - Two lines or more, with their coordinates
+     - :doc:`resistivity/view3d`
    * - Find a body in 3D, its volume and where to drill
      - Several lines that cross, or soundings
      - :doc:`resistivity/block`
@@ -212,3 +215,6 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/crossing/index`
      - You have lines that cross each other, and soundings on their lows
      - The direction of the fractures, and the place where they cross; its files are simulated
+   * - :doc:`tutorials/landslide/index`
+     - You have several ERT lines on a slope, and want to see them together
+     - Four sections in 3D, maps at some depths, and the place where the water goes down

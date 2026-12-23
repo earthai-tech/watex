@@ -98,7 +98,7 @@ a sounding.
 Try the examples
 ----------------
 
-``File > Examples`` has five sets of data:
+``File > Examples`` has six sets of data:
 
 .. list-table::
    :header-rows: 1
@@ -116,6 +116,8 @@ Try the examples
      - Topography, and the coupling between the cables
    * - Simulated map of eleven lines
      - Resistivity and chargeability of a whole :ref:`zone <app-map>`
+   * - Simulated ERT lines that cross
+     - Four lines over a buried channel, to see :ref:`in 3D <app-fence>`
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 

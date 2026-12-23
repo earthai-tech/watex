@@ -77,6 +77,11 @@ ERT, IP, SIP and SSIP lines
 
 .. sbc-settings:: Lines of electrodes
 
+Lines in 3D
+-----------
+
+.. sbc-settings:: Lines in 3D
+
 SSIP recordings
 ---------------
 

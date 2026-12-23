@@ -13,6 +13,7 @@ Methods in SBC
    profile
    map
    ert
+   fence
    sip
    ssip
    topography

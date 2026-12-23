@@ -989,6 +989,8 @@ class _Drawing:
             x, y = seen[np.argmin(seen[:, 0]), :2]
             shift, ha, va = _SIDES[label.side]
             if label.side == "ruler":
+                # Beside the line, or it would cover its name.
+                x -= 12 / points
                 ruler.append((x, y))
             wide = 0.6 * label.size * len(label.text) + 2
             left = x * points + shift[0]

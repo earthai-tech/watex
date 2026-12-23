@@ -10,5 +10,6 @@ Electrical resistivity methods
    profiling
    sounding
    ert
+   view3d
    block
    monitoring

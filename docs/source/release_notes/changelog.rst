@@ -144,6 +144,11 @@ Added
 - |Feature| :func:`~watex.make_grid` makes a :class:`~watex.MapGrid` from a map, with its area above a
   limit and the outline of a zone. :func:`~watex.export_map` and ``MapGrid.save`` write the files for
   Geosoft and ArcGIS.
+- |Feature| :class:`~watex.View3D` puts the sections of several lines at their places in 3D, as a
+  fence or as maps at some depths, with boreholes, faults and roads. The mouse turns the figure, and ``save``
+  writes a picture or one web page that anyone can turn. SBC has the same view. See :ref:`guide-view3d`.
+- |New| ``with_electrodes`` of :class:`~watex.ElectricalSurvey` puts the electrodes at their surveyed places.
+- |Docs| The tutorial :ref:`tutorial-landslide`: four real lines on a slope, and the place where the water goes down.
 - |Feature| :func:`~watex.make_block` joins lines that cross, soundings and the topography into a block of the
   ground in 3D, and compares the lines where they cross. :class:`~watex.TargetBodies` finds the rock, the
   water or the ore in it, with the volume, the tonnage and the place to drill. See :ref:`guide-block`.

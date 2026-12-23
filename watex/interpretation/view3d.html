@@ -296,7 +296,9 @@ function write(m, k, move, w, h, ratio) {
       const q = see(m, p);
       if (!best || q[0] < best[0]) best = q;
     }
-    const x = w / 2 + (best[0] + move[0]) * k;
+    // The ruler is beside the line, or it would cover its name.
+    const x = w / 2 + (best[0] + move[0]) * k -
+      (a.side === "ruler" ? 14 : 0);
     const y = h / 2 - (best[1] + move[1]) * k;
     if (a.side === "ruler") ruler.push([x, y]);
     const size = a.size * 1.4;

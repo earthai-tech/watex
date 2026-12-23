@@ -282,6 +282,9 @@ def best_view(scene: Scene) -> tuple[float, float]:
             faces.append(np.degrees(np.arctan2(along[1], along[0])))
     faces = np.array(faces)
     flat = len(faces) > 1
+    # A long section counts more than a short one, but not so much
+    # that it hides the others.
+    weight = np.sqrt(full)
     for around in range(-165, 181, 15):
         if (
             flat
@@ -298,7 +301,8 @@ def best_view(scene: Scene) -> tuple[float, float]:
         part = count[walls] * (2 * reach / 130) ** 2 / full
         # Between equal views, the usual one: from the south.
         usual = 0.02 * np.cos(np.radians(around + 60))
-        score = np.log(part + 0.03).mean() + usual
+        score = np.average(np.log(part + 0.03), weights=weight)
+        score += usual
         if score > best:
             best, chosen = score, (28.0, float(around))
     return chosen

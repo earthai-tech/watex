@@ -47,7 +47,7 @@ the layers have their own graph, on the right of the curve, with the depth going
    * - ``File > New VES point``
      - ``File > New sounding``, or the button **New**
    * - ``Point > Inversion``
-     - **Invert** (F5). F6 inverts all the soundings
+     - **Invert** (F5). F6 inverts all the soundings, or all the lines if one is open
    * - Table of the model: ρ, h, d
      - :ref:`Table of the layers <app-layers>`: *Resistivity*, *Thickness*, *Depth*
    * - Alt, the height of each limit

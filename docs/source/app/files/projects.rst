@@ -24,6 +24,8 @@ What a project holds
        than a second
    * - Lines
      - The data, the settings, the topography and the inverted sections
+   * - Lines in 3D
+     - The places of the lines, the boreholes, the settings and the angle
 
 The field files are not needed any more, so a project opens on another computer. A project of an SSIP
 line can be large, because it holds the recordings.

@@ -30,13 +30,13 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
      - Logarithmic AB/2 and depth for the soundings, *Space under the distances* of the
        sections, fold each panel, *Figure alone*
    * - Calculate
-     - Invert, invert all the soundings, stop
+     - Invert, invert all the soundings or all the lines, stop
    * - Model
      - Layers to edit by hand, split, delete, equivalent models
    * - Line
      - Topography
    * - Section
-     - Section between soundings
+     - Section between soundings, and lines in 3D
    * - Window
      - Tabs or separate windows, tile, cascade, previous and next item
    * - Help
@@ -83,10 +83,10 @@ File
      - An empty table, to write a sounding by hand
    * - Examples
      -
-     - Five sets of data to try
+     - Six sets of data to try
    * - Save the figure
      -
-     - PNG, PDF or SVG
+     - PNG, PDF or SVG; a web page for lines in 3D
    * - Export results
      -
      - CSV or Excel

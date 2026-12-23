@@ -16,3 +16,4 @@ Tutorials
    quarry/index
    pylon/index
    crossing/index
+   landslide/index

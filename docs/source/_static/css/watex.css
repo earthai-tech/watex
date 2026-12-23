@@ -899,3 +899,14 @@ button.wx-badge[aria-pressed="true"] {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+/* A page of View3D, which the reader turns with the mouse. */
+.wx-view3d {
+  display: block;
+  width: 100%;
+  height: min(70vh, 600px);
+  margin: 1.2rem 0;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 8px;
+  background: #fff;
+}

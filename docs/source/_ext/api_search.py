@@ -33,6 +33,7 @@ WORDS = {
     "watex.GroundwaterRegressor": "machine learning yield",
     "watex.MXS": "mixture learning permeability",
     "watex.Surrogate": "Gaussian process fast copy",
+    "watex.View3D": "fence slices sections web page coupe carte",
     "watex.plot_map": "satellite basemap coordinates carte",
     "watex.read_profiles": "ERP several lines",
     "watex.read_gradient": "map rectangle gradient IP carte",

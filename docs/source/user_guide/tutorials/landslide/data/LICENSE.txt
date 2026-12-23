@@ -1,0 +1,15 @@
+L1.csv to L4.csv, electrodes.csv and potential.csv come from:
+
+Hu, K., Huang, Q., Han, P., Tao, T., Li, L., Mo, J. (2025). Dataset
+for Mapping Water Flow Pathways in the Fengjiaping Landslide Using
+Self-Potential and Electrical Resistivity Tomography. Zenodo.
+https://doi.org/10.5281/zenodo.17010708
+
+License: Creative Commons Attribution 4.0 (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: the numbers of the electrodes became distances of the
+instrument (2 m on L1, 1 m on the other lines), the columns have
+names, and the places of the four lines are in one file. The values
+are the same, with four decimals for the resistivity. The script is
+docs/scripts/study_landslide.py.

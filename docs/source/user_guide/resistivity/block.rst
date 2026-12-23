@@ -84,7 +84,7 @@ learns from this how wrong a value can be away from the lines:
 ``factor`` is the usual error on a line that was hidden. ``block.distance`` is the distance to the nearest line. WATex does not
 calculate outside of the lines.
 
-``plot("fence")`` draws the lines, and ``plot()`` the volume with its front corner taken out. When a line hides the others, choose the
+``plot("fence")`` draws the lines, as :ref:`guide-view3d` explains, and ``plot()`` the volume with its front corner taken out. When a line hides the others, choose the
 ones to draw:
 
 .. code-block:: pycon
