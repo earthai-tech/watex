@@ -11,4 +11,5 @@ Tutorials
    ssip/index
    chaling/index
    mxs/index
+   agnibilekrou/index
    field_files/index

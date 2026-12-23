@@ -234,8 +234,9 @@ Documentation and tools
   second one goes from the recordings of three SSIP lines at :ref:`Baohuashan <tutorial-ssip>` to a target for copper. The
   third one looks for the leak under :ref:`the landfill of Chaling <tutorial-chaling>`, and compares its proposal
   with the excavation. The fourth one goes from the logs of :ref:`the Hongliu mine <tutorial-mxs>` to the next
-  sections to pump, with :class:`~watex.MXS`. The fifth one starts from simulated
-  :ref:`files of a Syscal and of a GPS <tutorial-field-files>`.
+  sections to pump, with :class:`~watex.MXS`. The fifth one looks for fractures in three villages of :ref:`Agnibilékrou
+  <tutorial-agnibilekrou>`, with maps of parallel lines, soundings and boreholes. The sixth one starts
+  from simulated :ref:`files of a Syscal and of a GPS <tutorial-field-files>`.
 
 .. rubric:: Pages that go further
 
