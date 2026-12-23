@@ -39,11 +39,11 @@ def no_figure_left():
 
 
 @pytest.fixture(autouse=True)
-def files_of_the_tutorial(request, tmp_path, monkeypatch):
-    """Run a tutorial beside its files, as the reader does."""
+def folder_of_the_page(request, tmp_path, monkeypatch):
+    """Run a page in its own folder, with its files if it has some."""
     page = request.node.path
-    if page.suffix == ".rst" and "tutorials" in page.parts:
+    if page.suffix == ".rst":
         files = page.parent / "data"
-        if files.is_dir():
+        if "tutorials" in page.parts and files.is_dir():
             shutil.copytree(files, tmp_path, dirs_exist_ok=True)
         monkeypatch.chdir(tmp_path)
