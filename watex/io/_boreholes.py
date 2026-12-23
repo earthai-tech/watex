@@ -28,6 +28,7 @@ _PLACES = {
     "longitude": "easting",
     "latitude": "northing",
 }
+_INFLOWS = ("inflow_top", "inflow_bottom")
 # A place farther than this from the others is an error (degrees).
 _FAR = 3.0
 
@@ -107,6 +108,7 @@ def read_boreholes(
         [
             *("district", "formation", "easting", "northing"),
             *("longitude", "latitude", "inflow", *_NUMBERS),
+            *_INFLOWS,
         ],
         columns=columns,
     )
@@ -139,6 +141,10 @@ def read_boreholes(
         depths = table[found["inflow"]].map(_depths)
         out["inflow_top"] = depths.map(min, na_action="ignore")
         out["inflow_bottom"] = depths.map(max, na_action="ignore")
+    for name in _INFLOWS:
+        # A table that WATex has already read.
+        if name in found and name not in out:
+            out[name] = _to_numbers(table[found[name]], name, log)
     if "flow" in out and out["flow"].isna().any():
         log.append(
             f"{out['flow'].isna().sum()} borehole(s) have no flow: "

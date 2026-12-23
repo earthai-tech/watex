@@ -52,6 +52,8 @@ Added
   ``SpectralSurvey`` and ``SpreadSpectrumSurvey``: the same measurements on another
   ground, also with distances measured on the slope. Res2dinv files with such distances
   are read too.
+- |Feature| :class:`~watex.ResistivityMap`: the conductive and the polarizable axes of a map of
+  parallel lines, the chance of each one, and the places to check first.
 - |New| ``constraints`` of :class:`~watex.ResistivityProfiling`: places where you cannot
   drill, with the reason.
 - |New| Readers of field files: :func:`~watex.read_erp`, :func:`~watex.read_ves`,
@@ -62,6 +64,8 @@ Added
 
 .. rubric:: Boreholes and water
 
+- |Feature| :class:`~watex.InflowDepth`: how deep to drill, from the inflows of older boreholes, with
+  the dry ones counted down to their depth.
 - |Feature| :class:`~watex.PumpingTest` and :class:`~watex.StepDrawdownTest`: the
   properties of the aquifer, the losses of the borehole and its yield for years.
 - |New| :func:`~watex.specific_capacity`: the flow for each metre of drawdown, to compare boreholes.

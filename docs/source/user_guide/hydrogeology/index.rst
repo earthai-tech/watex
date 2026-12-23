@@ -12,3 +12,4 @@ Hydrogeology and water quality
    permeability
    water_quality
    supply
+   inflow_depth

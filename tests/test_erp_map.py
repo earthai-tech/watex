@@ -1,0 +1,157 @@
+import numpy as np
+import pandas as pd
+import pytest
+from sklearn.base import clone
+
+import watex as wx
+from watex.exceptions import (
+    NotFittedError,
+    SurveyError,
+    ValidationError,
+)
+
+
+def simulate(slope=0.3, contrast=3.0, noise=0.05, seed=0):
+    """Eleven lines over one straight conductive zone."""
+    random = np.random.default_rng(seed)
+    line, station = (
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(-500.0, 501, 100), np.arange(-490.0, 491, 20)
+        )
+    )
+    zone = np.exp(-(((station - slope * line) / 45) ** 2))
+    clay = np.exp(
+        -((station - slope * line) ** 2 + (line - 300) ** 2) / 90**2
+    )
+    error = np.exp(random.normal(0, noise, (2, line.size)))
+    return pd.DataFrame(
+        {
+            "line": line,
+            "station": station,
+            "resistivity": 4000 / (1 + contrast * zone) * error[0],
+            "chargeability": (3 + 9 * clay) * error[1],
+            "easting": 460000 + line,
+            "northing": 790000 + station,
+        }
+    )
+
+
+@pytest.fixture(scope="module")
+def survey():
+    return simulate()
+
+
+@pytest.fixture(scope="module")
+def model(survey):
+    return wx.ResistivityMap(n_random=100).fit(survey)
+
+
+def test_finds_the_zone(model):
+    axis = model.axes_.iloc[0]
+    assert axis["kind"] == "conductive"
+    assert axis["n_lines"] == 11
+    assert axis["chance"] < 0.05
+    points = model.points_[model.points_["axis"] == 0]
+    away = points["station"] - 0.3 * points["line"]
+    assert away.abs().max() <= 40
+    # Easting is the line here: 0.3 to the north for 1 to the east.
+    assert axis["direction"] == pytest.approx(73.3, abs=3)
+    assert axis["length"] == pytest.approx(1044, rel=0.05)
+
+
+def test_place_to_check_avoids_clay(model):
+    site = model.sites_.iloc[0]
+    assert site["polarization"] != "high"
+    assert abs(site["line"] - 300) >= 100
+    assert (model.line_, model.station_) == (
+        site["line"],
+        site["station"],
+    )
+
+
+def test_constraints(survey, model):
+    place = (model.line_, model.station_)
+    other = wx.ResistivityMap(
+        n_random=20, constraints={place: "cemetery"}, buffer=150
+    ).fit(survey)
+    away = np.hypot(other.line_ - place[0], other.station_ - place[1])
+    assert away > 150
+    nowhere = wx.ResistivityMap(
+        n_random=20, constraints=[(0, 0)], buffer=5000
+    ).fit(survey)
+    assert nowhere.sites_.empty
+    assert np.isnan(nowhere.station_)
+    with pytest.raises(ValidationError, match="line, station"):
+        wx.ResistivityMap(constraints=[3, 4]).fit(survey)
+
+
+def test_ground_without_structure():
+    """The chance of the best axis is not small by default."""
+    chances = []
+    for seed in range(12):
+        flat = simulate(contrast=0, noise=0.3, seed=seed)
+        found = wx.ResistivityMap(n_random=60).fit(
+            flat.drop(columns="chargeability")
+        )
+        axes = found.axes_
+        chances.append(axes["chance"].min() if len(axes) else 1.0)
+    assert np.median(chances) > 0.2
+
+
+def test_zone_at_the_end_of_the_lines(survey):
+    cut = survey[survey["station"] >= 0.3 * survey["line"]]
+    with_end = wx.ResistivityMap(n_random=20).fit(cut)
+    points = with_end.points_[with_end.points_["axis"] == 0]
+    assert points["at_end"].all()
+    assert any("extend" in text for text in with_end.fit_log_)
+
+
+def test_holes_are_not_smoothed():
+    from watex.geophysics.erp._axes import smooth_line
+
+    station = np.r_[0:100:20, 300:400:20].astype(float)
+    values = np.r_[np.zeros(5), np.ones(5)]
+    assert np.array_equal(smooth_line(station, values, 40), values)
+
+
+def test_without_coordinates_or_chargeability(survey):
+    small = survey[["line", "station", "resistivity"]]
+    found = wx.ResistivityMap(n_random=20).fit(small)
+    assert found.axes_["direction"].isna().all()
+    assert "polarization" not in found.sites_
+    assert found.plot().get_xlabel() == "Line (m)"
+    with pytest.raises(ValidationError, match="color"):
+        found.plot(color="chargeability")
+
+
+def test_errors(survey):
+    with pytest.raises(SurveyError, match="ResistivityProfiling"):
+        wx.ResistivityMap().fit(survey[survey["line"] <= -400])
+    names = survey.assign(line="L" + survey["line"].astype(str))
+    with pytest.raises(SurveyError, match="need numbers"):
+        wx.ResistivityMap().fit(names)
+    with pytest.raises(NotFittedError):
+        wx.ResistivityMap().plot()
+
+
+def test_bad_readings_are_replaced(survey):
+    bad = survey.copy()
+    bad.loc[3, "chargeability"] = -1
+    found = wx.ResistivityMap(n_random=20).fit(bad)
+    assert any("chargeability are zero" in t for t in found.fit_log_)
+    bad["chargeability"] = -1.0
+    found = wx.ResistivityMap(n_random=20).fit(bad)
+    assert any("was not used" in text for text in found.fit_log_)
+    assert set(found.axes_["kind"]) <= {"conductive", "resistive"}
+
+
+def test_plot_and_clone(model):
+    kinds = ["conductive", "polarizable", "resistive"]
+    ax = model.plot(color="chargeability", kinds=kinds)
+    names = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert "Conductive axis" in names
+    assert "Place to check" in names
+    with pytest.raises(ValidationError, match="kinds"):
+        model.plot(kinds="water")
+    assert clone(model).get_params() == model.get_params()

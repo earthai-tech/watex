@@ -1,12 +1,14 @@
 """Aquifers and boreholes: pumping tests and performance."""
 
 from ._capacity import specific_capacity
+from ._inflows import InflowDepth
 from ._pumping import PumpingTest
 from ._section import HydraulicSection, simulate_flow_tests
 from ._steps import StepDrawdownTest
 
 __all__ = [
     "HydraulicSection",
+    "InflowDepth",
     "PumpingTest",
     "StepDrawdownTest",
     "simulate_flow_tests",

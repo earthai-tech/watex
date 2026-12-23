@@ -1,4 +1,4 @@
-"""Draw the figure of the page about maps of parallel lines."""
+"""Draw the figures of the page about maps of parallel lines."""
 
 from pathlib import Path
 
@@ -67,5 +67,39 @@ def draw_maps():
     plt.close(figure)
 
 
+def draw_axes():
+    # The same survey as the example of the page.
+    random = np.random.default_rng(0)
+    line, station = (
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(-500, 501, 100), np.arange(-490, 491, 20)
+        )
+    )
+    band = np.exp(-(((0.8 * station + 0.6 * line - 60) / 45) ** 2))
+    clay = np.exp(
+        -(((station + 260) ** 2 + (line - 250) ** 2) / 110**2)
+    )
+    noise = np.exp(random.normal(0, 0.05, (2, line.size)))
+    survey = pd.DataFrame(
+        {
+            "line": line,
+            "station": station,
+            "resistivity": 4000 / (1 + 5 * band + 9 * clay) * noise[0],
+            "chargeability": (3 + 2 * band + 9 * clay) * noise[1],
+            "easting": 460000 + 0.77 * line + 0.64 * station,
+            "northing": 790000 + 0.64 * line - 0.77 * station,
+        }
+    )
+    ax = wx.ResistivityMap().fit(survey).plot()
+    ax.figure.savefig(
+        IMAGES / "user_guide" / "profiling_axes.png",
+        dpi=150,
+        bbox_inches="tight",
+    )
+    plt.close(ax.figure)
+
+
 if __name__ == "__main__":
     draw_maps()
+    draw_axes()

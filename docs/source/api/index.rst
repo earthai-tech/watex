@@ -13,6 +13,7 @@ Surveys at a point or along a line
    :nosignatures:
 
    ResistivityProfiling
+   ResistivityMap
    VerticalSounding
    SelfPotential
 
@@ -47,8 +48,8 @@ Plan and simulate a survey
    Ground2D
    SpectralGround2D
 
-Pumping tests
--------------
+Boreholes and pumping tests
+---------------------------
 
 .. currentmodule:: watex
 
@@ -56,6 +57,7 @@ Pumping tests
    :toctree: generated/
    :nosignatures:
 
+   InflowDepth
    PumpingTest
    StepDrawdownTest
    HydraulicSection

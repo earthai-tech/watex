@@ -14,6 +14,8 @@ from bs4 import BeautifulSoup
 WORDS = {
     "watex.ResistivityProfiling": "ERP profile anomaly sfi traine",
     "watex.VerticalSounding": "VES sounding layers sondage",
+    "watex.ResistivityMap": "gradient carte axes fracture lines",
+    "watex.InflowDepth": "drilling depth borehole forage venue eau",
     "watex.SelfPotential": "SP PS",
     "watex.SPSection": "SP PS flow",
     "watex.ERT": "tomography tomographie inversion 2D",
