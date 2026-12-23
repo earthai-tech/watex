@@ -42,7 +42,7 @@ from watex.survey import ElectricalSurvey
 SOURCE = Path(__file__).parents[1] / "source"
 FOLDER = SOURCE / "images" / "app"
 DATA = SOURCE / "app" / "data"
-SOUNDINGS, PROFILES, LINE, RECORDINGS = reading.EXAMPLES
+SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP = reading.EXAMPLES
 
 
 def picture(widget):
@@ -232,6 +232,14 @@ def draw_profile():
     window._show_item(window.item)
     invert(window)
     keep(join([free, picture(window.view)]), "profile_with_constraint")
+    close(window)
+
+
+def draw_map():
+    window = open_window()
+    window.example(MAP)
+    settle()
+    keep(window, "map_of_lines")
     close(window)
 
 
@@ -638,6 +646,7 @@ def draw_files():
 DRAWINGS = {
     "start": draw_start,
     "soundings": draw_soundings,
+    "map": draw_map,
     "profile": draw_profile,
     "line": draw_line,
     "choices": draw_choices,

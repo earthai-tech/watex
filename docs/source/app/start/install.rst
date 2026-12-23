@@ -49,7 +49,7 @@ and removes it. The list below shows only the builds where all of this worked.
 3. Go down to **Artifacts** and press **SBC for Windows**. *SBC pictures* is only for the
    developers.
 4. In your folder of downloads, open ``SBC for Windows.zip``, then the file inside. Its name has
-   the version, for example ``SBC-0.4.2-setup.exe``.
+   the version, for example ``SBC-0.5.0-setup.exe``.
 
 The installation
 ~~~~~~~~~~~~~~~~

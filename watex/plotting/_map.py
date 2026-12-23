@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from numbers import Real
 from typing import TYPE_CHECKING, Any
 
@@ -7,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import colors, patheffects, ticker
+from matplotlib.tri import Triangulation
 
 from ..compat.sklearn import (
     POSITIVE,
@@ -14,7 +16,7 @@ from ..compat.sklearn import (
     Interval,
     validate_params,
 )
-from ..exceptions import SurveyError, ValidationError
+from ..exceptions import SurveyError, ValidationError, WatexWarning
 from ..utils.validation import check_series, find_columns
 from ._background import find_background, load_background
 from ._style import DATA, new_axes
@@ -35,6 +37,7 @@ _GROUPS = (
     {
         "margin": [Interval(Real, 0, 5, closed="both")],
         "log": YES_NO,
+        "surface": YES_NO,
         "size": POSITIVE,
     }
 )
@@ -50,6 +53,7 @@ def plot_map(
     shift: tuple[float, float] = (0.0, 0.0),
     margin: float = 0.15,
     log: bool = False,
+    surface: bool = False,
     cmap: str = "viridis",
     size: float = 45,
     ax: Axes | None = None,
@@ -92,6 +96,10 @@ def plot_map(
         Space around the points, as a part of the size of the map.
     log : bool, default=False
         Logarithmic colors, for resistivity.
+    surface : bool, default=False
+        Fill the ground between the points with the colors of
+        ``color``, as on a map of resistivity. Places far from any
+        measurement stay empty. The points become small.
     cmap : str, default="viridis"
         Colors for numbers.
     size : float, default=45
@@ -126,6 +134,7 @@ def plot_map(
         )
     if background is not None:
         source = find_background(background, credit)
+    data = _with_places(data)
     x, y, crs = _coordinates(data, crs)
     if background is not None and crs is None:
         raise ValidationError(
@@ -142,6 +151,12 @@ def plot_map(
                 f"`{name}`: column {column!r} not found. Columns are: "
                 f"{', '.join(map(str, data.columns))}."
             )
+    if surface and (
+        color is None or not pd.api.types.is_numeric_dtype(data[color])
+    ):
+        raise ValidationError(
+            "`surface` needs `color`, the name of a column of numbers."
+        )
     limits = _limits(x, y, margin)
     if background is not None:
         # Before the figure, so that a failure leaves no empty one.
@@ -186,6 +201,11 @@ def plot_map(
                 linewidth=1.6,
                 zorder=2,
             )
+    if surface:
+        values = data[color].to_numpy(dtype=float)
+        fill = _fill(ax, x, y, values, log, cmap, on_image)
+        _add_bar(ax, fill, color, log)
+        color, size = None, min(size, 3)
     _draw_points(ax, data, x, y, color, log, cmap, size)
     if label is not None:
         for i, text in enumerate(data[label]):
@@ -196,9 +216,27 @@ def plot_map(
             line, sort=False
         ).indices.items():
             place = (x[rows[0]], y[rows[0]])
+            if isinstance(name, Real):
+                name = f"{name:g}"
             _write(ax, str(name), place, on_image)
     _finish(ax, limits, on_image)
     return ax
+
+
+def _with_places(data: pd.DataFrame) -> pd.DataFrame:
+    """Leave out the rows without coordinates, and say it."""
+    found, _ = find_columns(
+        data, (), ["easting", "northing", "longitude", "latitude"]
+    )
+    empty = data[list(found.values())].isna().any(axis=1)
+    if empty.all() or not empty.any():
+        return data
+    warnings.warn(
+        f"{empty.sum()} row(s) without coordinates are not drawn.",
+        WatexWarning,
+        stacklevel=4,
+    )
+    return data[~empty]
 
 
 def _coordinates(
@@ -288,15 +326,7 @@ def _draw_points(ax, data, x, y, color, log, cmap, size) -> None:
             norm=colors.LogNorm() if log else None,
             **style,
         )
-        bar = ax.figure.colorbar(
-            points, ax=ax, label=color, shrink=0.8
-        )
-        if log:
-            bar.ax.yaxis.set_major_locator(
-                ticker.LogLocator(subs=(1, 2, 5))
-            )
-            bar.ax.yaxis.set_major_formatter("{x:g}")
-            bar.ax.yaxis.set_minor_formatter(ticker.NullFormatter())
+        _add_bar(ax, points, color, log)
         return
     names = list(pd.unique(values.dropna()))
     if len(names) > len(_GROUPS):
@@ -310,6 +340,54 @@ def _draw_points(ax, data, x, y, color, log, cmap, size) -> None:
             x[here], y[here], color=paint, label=str(name), **style
         )
     ax.legend(title=color, fontsize="small", framealpha=0.9)
+
+
+def _add_bar(ax, colored, name, log) -> None:
+    bar = ax.figure.colorbar(colored, ax=ax, label=name, shrink=0.8)
+    if log:
+        bar.ax.yaxis.set_major_locator(
+            ticker.LogLocator(subs=(1, 2, 5))
+        )
+        bar.ax.yaxis.set_major_formatter("{x:g}")
+        bar.ax.yaxis.set_minor_formatter(ticker.NullFormatter())
+    else:
+        ticks = ticker.MaxNLocator(6).tick_values(bar.vmin, bar.vmax)
+        inside = (ticks >= bar.vmin) & (ticks <= bar.vmax)
+        bar.set_ticks(ticks[inside])
+
+
+def _fill(ax, x, y, values, log, cmap, on_image):
+    """Fill between the points, but not across the empty places."""
+    known = np.isfinite(values)
+    x, y, values = x[known], y[known], values[known]
+    if log and (values <= 0).any():
+        raise SurveyError("`log` needs values above zero.")
+    try:
+        mesh = Triangulation(x, y)
+    except (ValueError, RuntimeError):
+        raise SurveyError(
+            "`surface` needs at least three points that are not on "
+            "one straight line."
+        ) from None
+    corners = np.stack([x, y], axis=1)[mesh.triangles]
+    sides = np.linalg.norm(corners - np.roll(corners, 1, 1), axis=2)
+    longest = sides.max(axis=1)
+    mesh.set_mask(longest > 1.7 * np.median(longest))
+    # A few extreme readings must not take all the colors.
+    low, high = np.percentile(values, [2, 98])
+    if not high > low:
+        low, high = values.min(), values.max() * (1 + 1e-6) + 1e-12
+    space = np.geomspace if log else np.linspace
+    return ax.tricontourf(
+        mesh,
+        values,
+        levels=space(low, high, 24),
+        cmap=cmap,
+        norm=colors.LogNorm(low, high) if log else None,
+        extend="both",
+        alpha=0.7 if on_image else 1,
+        zorder=1.5,
+    )
 
 
 def _write(ax, text, place, on_image) -> None:

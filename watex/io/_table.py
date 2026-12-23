@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import csv
 import re
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -20,8 +22,9 @@ def read_table(
     """Return the table and a log of what was decided.
 
     Text files may use a comma, semicolon, tab or spaces between
-    columns, and a decimal comma. The first line that is not empty
-    holds the column names. A DataFrame is copied.
+    columns, and a decimal comma. A title above the column names is
+    skipped, and names written on two or three lines are joined. A
+    DataFrame is copied.
     """
     log: list[str] = []
     if isinstance(source, pd.DataFrame):
@@ -42,7 +45,7 @@ def read_table(
                 "one."
             )
         else:
-            frame = _read_text(path)
+            frame = _read_text(path, log)
 
     unnamed = [c for c in frame if str(c).startswith("Unnamed:")]
     frame = frame.drop(
@@ -79,10 +82,112 @@ def _read_excel(
                 f"Sheet {sheet!r} not found. Sheets are: "
                 f"{', '.join(map(repr, names))}."
             )
-        return pd.read_excel(book, sheet_name=sheet)
+        top = pd.read_excel(
+            book, sheet_name=sheet, header=None, nrows=12, dtype=object
+        )
+        rows = top.astype(object).where(top.notna(), "")
+        first, last, names = _find_names(rows.to_numpy().tolist())
+        if (first, last) == (0, 1):
+            return pd.read_excel(book, sheet_name=sheet)
+        _tell(first, last, log)
+        frame = pd.read_excel(
+            book, sheet_name=sheet, header=None, skiprows=last
+        )
+        # Empty columns at the right have no name in the first lines.
+        names += [""] * (frame.shape[1] - len(names))
+        frame.columns = _complete(names[: frame.shape[1]])
+        return frame
 
 
-def _read_text(path: Path) -> pd.DataFrame:
+# The units have their own line in some tables.
+_UNIT = re.compile(r"|\(.*\)|\[.*\]")
+
+
+def _find_names(
+    rows: list[list[Any]], spaces: bool = False
+) -> tuple[int, int, list[str]]:
+    """Find the lines of the names: the first, the end, the names.
+
+    In a table of a report, a title can stand above the names, and
+    "Depth" can stand above "Total" and "Weathered". The lowest name
+    of each column is the most precise one.
+    """
+
+    def filled(row: list[Any]) -> int:
+        return sum(str(c).strip() != "" for c in row)
+
+    def is_text(row: list[Any]) -> bool:
+        return not any(_is_number(str(c).strip()) for c in row)
+
+    first = 0
+    while (
+        first + 2 < len(rows)
+        and is_text(rows[first])
+        and is_text(rows[first + 1])
+        and filled(rows[first]) < filled(rows[first + 1])
+        and (spaces or filled(rows[first]) == 1)
+    ):
+        first += 1
+    names = [str(c).strip() for c in rows[first]]
+    last = first + 1
+    while last < min(len(rows) - 1, first + 4) and is_text(rows[last]):
+        below = [str(c).strip() for c in rows[last]]
+        below += [""] * (len(names) - len(below))
+        new = [
+            j for j, name in enumerate(names) if not name and below[j]
+        ]
+        if not new:
+            break
+        names = [b or n for n, b in zip(names, below, strict=False)]
+        last += 1
+    if last < len(rows) - 1:
+        units = [str(c).strip() for c in rows[last]]
+        if any(units) and all(_UNIT.fullmatch(u) for u in units):
+            units += [""] * (len(names) - len(units))
+            names = [
+                f"{n} {u}".strip()
+                for n, u in zip(names, units, strict=False)
+            ]
+            last += 1
+    return first, last, names
+
+
+def _tell(first: int, last: int, log: list[str]) -> None:
+    if first:
+        log.append(
+            f"{first} line(s) above the column names were skipped."
+        )
+    if last - first > 1:
+        log.append(
+            f"The column names were read from {last - first} lines."
+        )
+
+
+def _complete(names: list[str]) -> list[str]:
+    """Name the empty columns, and number the repeated names."""
+    out: list[str] = []
+    for i, name in enumerate(names):
+        name = name or f"Unnamed: {i}"
+        n = names[:i].count(name)
+        out.append(f"{name}.{n}" if n else name)
+    return out
+
+
+def _find_separator(rows: list[str]) -> str | None:
+    found = next((s for s in ";\t," if s in rows[0]), None)
+    if found is not None:
+        return found
+    # The first line can be a title.
+    for row in rows[1:4]:
+        if not re.search(r"[^\W\d_]{2}", row):
+            break
+        found = next((s for s in ";\t," if s in row), None)
+        if found is not None:
+            return found
+    return None
+
+
+def _read_text(path: Path, log: list[str]) -> pd.DataFrame:
     raw = path.read_bytes()
     encoding = (
         "utf-16"
@@ -98,12 +203,20 @@ def _read_text(path: Path) -> pd.DataFrame:
     rows = [row for row in rows if row.strip()]
     if not rows:
         raise SurveyError(f"{path.name!r} is empty.")
-    separator = next((s for s in ";\t," if s in rows[0]), None)
-    cells = [
-        [c.strip().strip('"') for c in row.split(separator)]
-        for row in rows
-    ]
-    header, body = cells[0], cells[1:]
+    separator = _find_separator(rows)
+    if separator is None:
+        cells = [[c.strip('"') for c in row.split()] for row in rows]
+    else:
+        # A comma inside quotes does not separate two columns.
+        cells = [
+            [c.strip() for c in row]
+            for row in csv.reader(
+                rows, delimiter=separator, skipinitialspace=True
+            )
+        ]
+    first, last, header = _find_names(cells[:12], separator is None)
+    _tell(first, last, log)
+    body = cells[last:]
     if all(_is_number(name) for name in header if name):
         raise SurveyError(
             f"{path.name!r} has no column names. "
@@ -116,7 +229,7 @@ def _read_text(path: Path) -> pd.DataFrame:
                 f"Data row {number} of {path.name!r} has {len(row)} "
                 f"values for {width} columns."
             )
-    header = [name or f"Unnamed: {i}" for i, name in enumerate(header)]
+    header = _complete(header)
     body = [(row + [""] * width)[:width] for row in body]
     frame = pd.DataFrame(body, columns=header, dtype=object)
     return frame.apply(_to_numbers)

@@ -95,7 +95,10 @@ def read_soundings(
     columns: Mapping[str, str] | None = None,
     sheet: str | int | None = None,
 ) -> dict[str, pd.DataFrame]:
-    """Read all the soundings of a table that has one column for each.
+    """Read all the soundings of a table.
+
+    There is one column for each sounding, or a column ``sounding``
+    with its name in each row.
 
     Parameters
     ----------
@@ -126,6 +129,37 @@ def read_soundings(
     log += renamed
 
     if "resistivity" in found:
+        # One sounding below the other, with a column for the name.
+        places, _ = find_columns(table, [], ["sounding", "site"])
+        name = places.get("sounding", places.get("site"))
+        if (
+            name is not None
+            and table[name].nunique() > 1
+            and table.groupby(name).size().min() > 1
+        ):
+            names = table[name]
+            if "sounding" in places and "site" in places:
+                sites = table[places["site"]]
+                if sites.nunique() > 1:
+                    names = sites.map(str) + " " + names.map(str)
+            return {
+                str(one): _sounding(
+                    str(one),
+                    rows[
+                        [
+                            found[n]
+                            for n in ("ab2", "mn2")
+                            if n in found
+                        ]
+                    ].set_axis(
+                        [n for n in ("ab2", "mn2") if n in found],
+                        axis=1,
+                    ),
+                    rows[found["resistivity"]],
+                    log,
+                )
+                for one, rows in table.groupby(names, sort=False)
+            }
         values = {"resistivity": table[found["resistivity"]]}
     else:
         places, _ = find_columns(table, [], _NOT_SOUNDINGS)

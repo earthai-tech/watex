@@ -504,8 +504,94 @@ class CrossSection:
         return cls(**saved)
 
 
-Item = Sounding | Profile | Line | CrossSection
-_KINDS = {c.kind: c for c in (Sounding, Profile, Line, CrossSection)}
+@dataclass
+class FieldMap:
+    """Measurements of many places: parallel lines, or boreholes."""
+
+    kind: ClassVar[str] = "map"
+
+    name: str
+    data: pd.DataFrame
+    quantity: str = "resistivity"
+    west: bool = False
+    notes: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.data = _with_use(self.data, ())
+        if self.quantity not in self.quantities:
+            self.quantity = self.quantities[0]
+
+    @property
+    def quantities(self) -> list[str]:
+        """Return the columns that a map can show."""
+        places = {
+            *("use", "line", "station", "easting", "northing"),
+            *("longitude", "latitude"),
+        }
+        return [
+            c
+            for c in self.data.select_dtypes("number")
+            if c not in places and self.data[c].notna().any()
+        ]
+
+    @property
+    def has_lines(self) -> bool:
+        return "line" in self.data
+
+    @property
+    def has_degrees(self) -> bool:
+        return "longitude" in self.data
+
+    def used(self) -> pd.DataFrame:
+        rows = self.data[self.data["use"].astype(bool)]
+        places = {"easting", "northing", "longitude", "latitude"}
+        rows = rows.dropna(
+            subset=[self.quantity, *(places & set(rows))]
+        )
+        if self.west and self.has_degrees:
+            rows = rows.assign(longitude=-rows["longitude"].abs())
+        return rows.drop(columns="use").reset_index(drop=True)
+
+    def profiles(self) -> list[Profile]:
+        """Return each line, to choose where to drill."""
+        names = [
+            c
+            for c in ("station", "resistivity", "easting", "northing")
+            if c in self.data
+        ]
+        kept = self.data[self.data["use"].astype(bool)]
+        return [
+            Profile(
+                f"{self.name} line {_write_line(line)}",
+                rows[names].sort_values("station"),
+            )
+            for line, rows in kept.groupby("line")
+            if len(rows) > 2
+        ]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "data": _pack(self.data),
+            "quantity": self.quantity,
+            "west": self.west,
+            "notes": self.notes,
+        }
+
+    @classmethod
+    def from_dict(cls, saved: dict[str, Any]) -> FieldMap:
+        return cls(**{**saved, "data": _unpack(saved["data"])})
+
+
+def _write_line(line: Any) -> str:
+    return f"{line:g}" if isinstance(line, float) else str(line)
+
+
+Item = Sounding | Profile | Line | CrossSection | FieldMap
+_KINDS = {
+    c.kind: c
+    for c in (Sounding, Profile, Line, CrossSection, FieldMap)
+}
 
 
 class Project:

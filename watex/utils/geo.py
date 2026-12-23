@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from ..api.typing import ArrayLike, NDArray
@@ -11,10 +13,16 @@ from .optional import import_optional
 __all__ = [
     "bearing",
     "distance_along",
+    "parse_angle",
     "to_latlon",
     "to_utm",
     "utm_epsg",
 ]
+
+
+# Size and shape of the Earth in WGS 84.
+_RADIUS = 6378137.0
+_FLATNESS = 1 / 298.257223563
 
 
 def utm_epsg(latitude: float, longitude: float) -> int:
@@ -68,8 +76,40 @@ def to_utm(
         epsg = utm_epsg(
             float(np.mean(latitude)), float(np.mean(longitude))
         )
-    easting, northing = _transform(longitude, latitude, 4326, epsg)
+    if 1 <= epsg % 100 <= 60 and epsg // 100 in (326, 327):
+        easting, northing = _to_zone(
+            np.radians(np.asarray(latitude, dtype=float)),
+            np.asarray(longitude, dtype=float),
+            epsg,
+        )
+    else:
+        easting, northing = _transform(longitude, latitude, 4326, epsg)
     return easting, northing, epsg
+
+
+def _to_zone(
+    latitude: NDArray, longitude: NDArray, epsg: int
+) -> tuple[NDArray, NDArray]:
+    """Project on a UTM zone, to less than 1 mm (Krueger, 1912)."""
+    n = _FLATNESS / (2 - _FLATNESS)
+    series = (
+        n / 2 - 2 * n**2 / 3 + 5 * n**3 / 16,
+        13 * n**2 / 48 - 3 * n**3 / 5,
+        61 * n**3 / 240,
+    )
+    radius = _RADIUS / (1 + n) * (1 + n**2 / 4 + n**4 / 64)
+    away = np.radians(longitude - (6 * (epsg % 100) - 183))
+    e = np.sqrt(_FLATNESS * (2 - _FLATNESS))
+    s = np.sin(latitude)
+    t = np.sinh(np.arctanh(s) - e * np.arctanh(e * s))
+    xi = np.arctan2(t, np.cos(away))
+    eta = np.arctanh(np.sin(away) / np.hypot(1, t))
+    x, y = eta, xi
+    for j, a in enumerate(series, 1):
+        x = x + a * np.cos(2 * j * xi) * np.sinh(2 * j * eta)
+        y = y + a * np.sin(2 * j * xi) * np.cosh(2 * j * eta)
+    south = 1e7 if epsg // 100 == 327 else 0.0
+    return 5e5 + 0.9996 * radius * x, south + 0.9996 * radius * y
 
 
 def to_latlon(
@@ -78,6 +118,38 @@ def to_latlon(
     """Convert projected metres to WGS 84 latitude and longitude."""
     longitude, latitude = _transform(easting, northing, epsg, 4326)
     return latitude, longitude
+
+
+def parse_angle(text: str | float) -> float:
+    """Convert degrees, minutes and seconds to decimal degrees.
+
+    The letters S, W and O (*ouest*) give a negative value.
+
+    Examples
+    --------
+    >>> from watex.utils.geo import parse_angle
+    >>> parse_angle("3° 30' 36'' W")
+    -3.51
+    >>> parse_angle("06°45'")
+    6.75
+    """
+    if isinstance(text, (int, float, np.number)):
+        return float(text)
+    parts = re.findall(r"\d+(?:[.,]\d+)?", text)
+    if not 1 <= len(parts) <= 3:
+        raise ValidationError(
+            f"{text!r} is not an angle such as 3° 30' 36'' W."
+        )
+    values = [float(p.replace(",", ".")) for p in parts]
+    if any(v >= 60 for v in values[1:]):
+        raise ValidationError(
+            f"{text!r}: minutes and seconds must be less than 60."
+        )
+    size = sum(v / 60**i for i, v in enumerate(values))
+    negative = text.strip().startswith("-") or re.search(
+        "[SWOswo]", text
+    )
+    return -size if negative else size
 
 
 def distance_along(

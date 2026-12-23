@@ -4,8 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import watex as wx
 from watex.exceptions import SurveyError, ValidationError, WatexWarning
 from watex.io import read_erp, read_soundings, read_ves
+from watex.survey import gradient_factor
 
 
 @pytest.fixture
@@ -212,3 +214,111 @@ def test_clean_file_has_no_warning(write):
         warnings.simplefilter("error")
         frame = read_erp(write("station,resistivity\n0,1\n10,2\n"))
     assert frame.attrs["log"] == []
+
+
+def test_table_with_title_and_names_on_two_lines(tmp_path):
+    path = tmp_path / "field.csv"
+    path.write_text(
+        'Campagne de forage,,,\nVillage,Z,AE,"Q, essai"\n'
+        ',(m),(m),(m3/h)\nA,197,"66 - 72,2",5\nB,196,58,4\n'
+    )
+    table = wx.read_boreholes(
+        path, columns={"Q, essai (m3/h)": "flow"}
+    )
+    assert table["inflow_bottom"].tolist() == [72.2, 58]
+    assert table["flow"].tolist() == [5, 4]
+
+
+def test_profiles_of_several_lines():
+    table = pd.DataFrame(
+        {
+            "line": [100.0, 100.0, 200.0, 200.0, None],
+            "station": [0, 10, 0, 10, 0],
+            "rho": [1, 2, 3, 4, 5],
+        }
+    )
+    lines = wx.read_profiles(table)
+    assert list(lines) == ["100", "200"]
+    assert "without a line" in lines["200"].attrs["log"][0]
+    one = wx.read_erp(table, line=200)
+    assert one["resistivity"].tolist() == [3, 4]
+    with pytest.raises(SurveyError, match="holds 2 lines"):
+        wx.read_erp(table)
+    with pytest.raises(ValidationError, match="line"):
+        wx.read_erp(table, line=300)
+
+
+def test_soundings_in_one_long_table():
+    table = pd.DataFrame(
+        {
+            "sounding": ["S1", "S1", "S2", "S2"],
+            "ab2": [1, 2, 1, 3],
+            "resistivity": [10, 20, 30, 40],
+        }
+    )
+    found = wx.read_soundings(table)
+    assert list(found) == ["S1", "S2"]
+    assert found["S2"]["ab2"].tolist() == [1, 3]
+
+
+def test_gradient_keeps_the_first_reading():
+    table = pd.DataFrame(
+        {
+            "Profils": [0, 0, 0, 0],
+            "Stations": [10, 10, 10, 30],
+            "ResCalc": [100.0, 100.0, 5.0, 80.0],
+            "Chg": [1.0, 1.0, 2.0, 3.0],
+        }
+    )
+    with pytest.warns(WatexWarning, match="different") as caught:
+        found = wx.read_gradient(table)
+    assert caught[0].filename == __file__
+    assert found["resistivity"].tolist() == [100, 80]
+    with pytest.raises(SurveyError, match="'voltage'"):
+        wx.read_gradient(table[1:2], ab=2000, mn=20)
+    with pytest.raises(SurveyError, match="together"):
+        wx.read_gradient(table[1:2], ab=2000)
+
+
+def test_gradient_units():
+    table = pd.DataFrame(
+        {"line": 0, "station": [0, 20], "Vp": 10.0, "I": 0.5}
+    )
+    usual = wx.read_gradient(table, ab=1000, mn=20)
+    other = wx.read_gradient(
+        table.assign(Vp=0.01, I=500.0),
+        ab=1000,
+        mn=20,
+        voltage_unit="V",
+        current_unit="mA",
+    )
+    np.testing.assert_allclose(
+        usual["resistivity"], other["resistivity"]
+    )
+
+
+def test_gradient_factor_is_the_one_of_four_electrodes():
+    k = gradient_factor(100, ab=400, mn=20)
+    am, bm, an, bn = 290, 110, 310, 90
+    known = 2 * np.pi / (1 / am - 1 / bm - 1 / an + 1 / bn)
+    assert k == pytest.approx(known)
+    with pytest.raises(ValidationError, match="between"):
+        gradient_factor(200, ab=400, mn=20)
+
+
+def test_boreholes_west_and_far():
+    table = pd.DataFrame(
+        {
+            "Village": ["A", "B", "C"],
+            "X": ["003° 22' 00''"] * 3,
+            "Y": ["07° 14' 00''", "06° 53' 00''", "00° 00' 07''"],
+            "Q": ["5", "sec", "0,5"],
+        }
+    )
+    with pytest.warns(WatexWarning) as caught:
+        found = wx.read_boreholes(table)
+    assert "east or west" in str(caught[0].message)
+    assert str(caught[1].message).endswith("removed: C.")
+    assert caught[1].filename == __file__
+    assert found["longitude"].isna().tolist() == [False, False, True]
+    assert found["flow"].isna().tolist() == [False, True, False]

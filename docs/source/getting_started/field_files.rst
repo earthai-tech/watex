@@ -50,9 +50,18 @@ Say then which one is which:
    * - Profile
      - :func:`~watex.read_erp`
      - ``station`` (m) and ``resistivity`` (ohm.m); coordinates if you have them
+   * - Several profiles
+     - :func:`~watex.read_profiles`
+     - The same, with ``line``, and ``site`` for several villages
+   * - Map of parallel lines
+     - :func:`~watex.read_gradient`
+     - ``line``, ``station``, and ``resistivity`` or ``voltage`` and ``current``
    * - Sounding
      - :func:`~watex.read_ves`
-     - ``ab2`` and ``mn2`` (m), ``resistivity``, or one column for each sounding
+     - ``ab2`` and ``mn2`` (m), ``resistivity``
+   * - Several soundings
+     - :func:`~watex.read_soundings`
+     - A column with the name of the ``sounding``, or one column for each of them
    * - ERT and IP
      - :func:`~watex.read_ert`
      - Res2dinv ``.dat``, ``.WDA``, or a table with ``a``, ``b``, ``m``, ``n``
@@ -71,6 +80,35 @@ Say then which one is which:
    * - Water analyses
      - :func:`~watex.read_water`
      - One row for each sample: ``Ca``, ``Mg``, ``HCO3``... (mg/L)
+   * - Boreholes
+     - :func:`~watex.read_boreholes`
+     - ``site``, coordinates, ``flow``, depths and water level
+
+Tables of a report
+------------------
+
+A table that comes from a report often has a title above the names, names on several lines, a line
+with the units, or coordinates in degrees, minutes and seconds. Such files are read as they are:
+
+.. code-block:: pycon
+
+   >>> field = pd.DataFrame(
+   ...     {
+   ...         "Village": ["Ameakro", "Bakarykro"],
+   ...         "X": ["003° 22' 58.9\'\'", "003° 12' 10.0\'\'"],
+   ...         "Y": ["07° 14' 01.4\'\'", "06° 53' 20.3\'\'"],
+   ...         "AE (m)": ["66 - 75", "58"],
+   ...         "Q (m3/h)": [5, 4],
+   ...     }
+   ... )
+   >>> table = wx.read_boreholes(field, west=True)
+   >>> table.round(3)
+           site  longitude  latitude  flow  inflow_top  inflow_bottom
+   0    Ameakro     -3.383     7.234     5        66.0           75.0
+   1  Bakarykro     -3.203     6.889     4        58.0           58.0
+
+``west=True`` says that the longitudes are west of Greenwich, which this table forgets. Without it,
+WATex warns you, because the map would be reversed.
 
 Soundings with AB and not AB/2
 ------------------------------

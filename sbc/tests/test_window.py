@@ -17,7 +17,7 @@ from sbc import app as sbc_app
 from sbc import reading
 from watex import get_options
 
-VES, ERP, ERT, SSIP = reading.EXAMPLES
+VES, ERP, ERT, SSIP, MAP = reading.EXAMPLES
 BOX = Qt.ItemDataRole.CheckStateRole
 
 
@@ -181,6 +181,29 @@ def test_profile(window):
     window.invert()
     sbc_app.wait(window)
     assert "position" in window.errors.pop()
+
+
+def test_map(window, tmp_path):
+    window.example(MAP)
+    item = window.item
+    assert item.kind == "map" and item.quantity == "resistivity"
+    (ax, _) = window.view.figure.axes
+    assert "Simulated map" in ax.get_title(loc="left")
+    place = Mouse(window.view.figure.axes[0], 460000, 790000)
+    assert window.view.describe(place).startswith("Line 0, ")
+    window._panel._set("quantity", "chargeability")
+    _, scale = window.view.figure.axes
+    assert "Chargeability (mV/V)" in scale.get_ylabel()
+    window.project.save(tmp_path / "map.sbc")
+    again = Project.load(tmp_path / "map.sbc").items[0]
+    assert again.quantity == "chargeability"
+    assert again.data.equals(item.data)
+    item.data.loc[0, "use"] = False
+    window.invert()
+    profiles = window.project.of_kind("profile")
+    assert len(profiles) == 11
+    assert profiles[0].name == "Simulated map line -500"
+    assert len(profiles[0].data) == 49
 
 
 def test_line(window):
@@ -516,10 +539,10 @@ def test_section_with_elevations(window):
 
 def test_every_setting_has_its_help(window):
     seen = set()
-    for name in (VES, ERP, SSIP):
+    for name in (VES, ERP, MAP, SSIP):
         window.example(name)
         buttons = window.right.findChildren(HelpButton)
-        assert len(buttons) > 4
+        assert buttons
         seen |= {b.topic for b in buttons}
         buttons[0].explain()
     seen |= {
@@ -527,7 +550,7 @@ def test_every_setting_has_its_help(window):
         for b in TopographyDialog(window.item).findChildren(HelpButton)
     }
     # The frequency is offered after the inversion.
-    assert seen == set(SETTINGS) - {"frequency"}
+    assert seen == set(SETTINGS) - {"frequency", "west"}
 
 
 def test_help_is_at_the_right_end(window):

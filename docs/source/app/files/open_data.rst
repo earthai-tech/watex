@@ -22,6 +22,15 @@ Formats
    * - Profiles
      - CSV, text, Excel
      - Station, resistivity; coordinates if you have them
+   * - Several profiles in one file
+     - CSV, text, Excel
+     - The same, with a column for the line, and for the village if there are several
+   * - Maps of parallel lines
+     - CSV, text, Excel
+     - Line, station, and a resistivity; chargeability, voltage, current, coordinates
+   * - Boreholes
+     - CSV, text, Excel
+     - Name and coordinates; flow, depths, water level
    * - ERT and IP lines
      - Res2dinv ``.dat``, ``.WDA``, or a table
      - A, B, M, N, and a resistance or a resistivity; chargeability or phase for IP
@@ -68,7 +77,7 @@ When the names of the columns are not clear, SBC shows the table and asks.
 
    A sounding whose columns have no useful name.
 
-1. Say what the file holds: a sounding, a profile or a line.
+1. Say what the file holds: a sounding, a profile, a map, a table of boreholes or a line.
 2. Choose the column of each value. ``Find it`` lets SBC look for it.
 3. For a sounding, say if the ``Distances of the table`` are AB/2 and MN/2, AB/2 and MN, or AB and MN. A
    wrong choice changes the depths.
@@ -81,7 +90,7 @@ a sounding.
 Try the examples
 ----------------
 
-``File > Examples`` has four sets of data:
+``File > Examples`` has five sets of data:
 
 .. list-table::
    :header-rows: 1
@@ -97,6 +106,8 @@ Try the examples
      - Water or clay, in the :ref:`first inversion <app-first-line>`
    * - Simulated SSIP line on a hill
      - Topography, and the coupling between the cables
+   * - Simulated map of eleven lines
+     - Resistivity and chargeability of a whole :ref:`zone <app-map>`
 
 SBC reads your files and never changes them. :ref:`app-other-software` says how to bring those of another
 program.

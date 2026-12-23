@@ -10,7 +10,7 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
-from matplotlib.ticker import AutoMinorLocator
+from matplotlib.ticker import AutoMinorLocator, MaxNLocator
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
@@ -21,15 +21,18 @@ from watex.plotting import (
     MARK,
     draw_scale,
     fit_log_axis,
+    plot_map,
     section_colors,
     section_levels,
 )
 
 from . import calculations
 from .canvas import UNDER_AXIS, UNDER_SCALE, FigureView
+from .contents import quantity_title
 from .help import SETTINGS
 from .project import (
     CrossSection,
+    FieldMap,
     LayerModel,
     Line,
     Profile,
@@ -473,6 +476,61 @@ class ProfileView(FigureView):
 
     def describe(self, event) -> str:
         return f"Station {event.xdata:.4g} m, {event.ydata:.4g} ohm.m"
+
+
+class MapView(FigureView):
+    """A map of the lines, or of the boreholes."""
+
+    def __init__(self, item: FieldMap, parent=None) -> None:
+        super().__init__(parent)
+        self.item = item
+
+    def draw(self) -> None:
+        item, rows = self.item, self.item.used()
+        name = item.quantity
+        if len(rows) < 3:
+            self.write("A map needs at least three places")
+            return
+        placed = {"easting", "longitude"} & set(rows)
+        if not placed:
+            rows = rows.rename(
+                columns={"line": "easting", "station": "northing"}
+            )
+        title = quantity_title(name)
+        rows = rows.rename(columns={name: title})
+        log = name in ("resistivity", "flow")
+        log = log and (rows[title] > 0).all()
+        colors, _ = section_colors(np.arange(17.0))
+        # More names than this hide one another.
+        few = not item.has_lines and len(rows) <= 15
+        label = "site" if few and "site" in rows else None
+        ax = plot_map(
+            rows,
+            color=title,
+            log=log,
+            surface=item.has_lines,
+            cmap=colors,
+            label=label,
+            ax=self.figure.add_subplot(),
+        )
+        ax.xaxis.set_major_locator(MaxNLocator(5))
+        ax.set_title(item.name, loc="left")
+        self._places = ax.collections[-1].get_offsets().data
+        self._rows = rows
+        if not placed:
+            ax.set_xlabel("Line (m)")
+            ax.set_ylabel("Station (m)")
+
+    def describe(self, event) -> str:
+        """Name the nearest place, and its value."""
+        far = self._places - (event.xdata, event.ydata)
+        row = self._rows.iloc[np.hypot(*far.T).argmin()]
+        name = row.get("site")
+        if self.item.has_lines:
+            name = f"Line {row.get('line', row.get('easting')):g}, "
+            name += f"{row.get('station', row.get('northing')):g} m"
+        title = quantity_title(self.item.quantity)
+        return f"{name}: {title} {row[title]:.4g}"
 
 
 class LineView(FigureView):

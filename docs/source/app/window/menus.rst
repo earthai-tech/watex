@@ -83,7 +83,7 @@ File
      - An empty table, to write a sounding by hand
    * - Examples
      -
-     - Four sets of data to try
+     - Five sets of data to try
    * - Save the figure
      -
      - PNG, PDF or SVG

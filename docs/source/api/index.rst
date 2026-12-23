@@ -143,6 +143,8 @@ Read files
    :nosignatures:
 
    read_erp
+   read_profiles
+   read_gradient
    read_ves
    read_soundings
    read_ert
@@ -152,6 +154,7 @@ Read files
    read_pumping
    read_flow_tests
    read_water
+   read_boreholes
 
 Draw a map
 ----------

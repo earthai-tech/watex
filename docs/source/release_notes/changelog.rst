@@ -124,6 +124,16 @@ Added
   ``"jet"`` or ``"jet_r"``.
 - |New| the option ``ruler_gap`` of :func:`~watex.set_options`: the space between the line of distances
   and a section, in points. With 0, the line lies on the ground, as before.
+- |Feature| :func:`~watex.read_gradient` and :func:`~watex.survey.gradient_factor`: maps of
+  resistivity and chargeability measured with the rectangle gradient array.
+- |New| :func:`~watex.read_profiles`: all the lines of a file, also from several villages.
+  :func:`~watex.read_erp` takes one of them with ``line``, and :func:`~watex.read_soundings` reads
+  many soundings in one long table.
+- |New| :func:`~watex.read_boreholes`: the table of a drilling campaign, with coordinates in degrees,
+  minutes and seconds, and depths such as ``66 - 75``.
+- |New| ``surface=True`` of :func:`~watex.plot_map` fills the ground between the lines.
+- |Enhancement| Tables with a title, with names on several lines, or with a line of units are read.
+- |Enhancement| Longitudes and latitudes are converted to UTM without ``pyproj``.
 - |New| :func:`~watex.set_options` and :func:`~watex.option_context`: the precision of the summaries
   and the level of ``verbose``, for a session or a few lines.
 
@@ -135,6 +145,7 @@ Added
 - |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
   the author. WATex stays free, under the BSD 3-Clause license.
 - |Enhancement| The logo of SBC is at the left of the menus, and opens ``Help > About SBC``.
+- |Feature| :ref:`Maps <app-map>` of parallel lines and of boreholes, and files with many profiles.
 - |New| The live log of a calculation, and panels that fold.
 - |New| ``View > Space under the distances`` moves the line of distances away from the sections.
 - |New| The Excel files have a sheet with the settings and the versions, and the table of a line

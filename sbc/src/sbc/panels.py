@@ -30,9 +30,11 @@ from PySide6.QtWidgets import (
 from watex.survey import SpreadSpectrumSurvey
 from watex.utils.validation import COLUMN_ALIASES, normalize_name
 
+from .contents import quantity_title
 from .help import SETTINGS, setting
 from .project import (
     CrossSection,
+    FieldMap,
     Item,
     Line,
     Profile,
@@ -444,9 +446,25 @@ class SectionPanel(Panel):
         )
 
 
+class MapPanel(Panel):
+    def __init__(self, item: FieldMap, parent=None) -> None:
+        super().__init__(item, parent)
+        form = self.group("Map")
+        names = {c: quantity_title(c) for c in item.quantities}
+        self.row(form, self.choice("quantity", names), "quantity")
+        if item.has_degrees:
+            text = "Longitudes are west of Greenwich"
+            self.row(form, self.tick("west", text), "west")
+        if item.has_lines and "resistivity" in item.data:
+            self.button("Make a profile of each line")
+        self.box.addStretch()
+
+
 _KINDS = {
     "sounding": "Sounding (VES)",
     "profile": "Profile (ERP)",
+    "map": "Map of parallel lines (gradient)",
+    "boreholes": "Table of boreholes",
     "line": "Line of electrodes (ERT, IP, SIP)",
 }
 _FIELD_NAMES = {
@@ -460,6 +478,20 @@ _FIELD_NAMES = {
     "chargeability": "Chargeability (mV/V)",
     "phase": "Phase (mrad)",
     "error": "Error (part of the value)",
+    "line": "Line",
+    "site": "Borehole or village",
+    "inflow": "Depths of the water inflows (m)",
+    "longitude": "Longitude (degrees)",
+    "latitude": "Latitude (degrees)",
+    "flow": "Flow",
+    **{
+        name: quantity_title(name)
+        for name in (
+            *("potential", "voltage", "current", "elevation"),
+            *("depth", "weathered", "bedrock", "static_level"),
+            "pump_depth",
+        )
+    },
     "frequency": "Frequency (Hz), for SIP",
     **{p: f"Electrode {p.upper()} (m)" for p in "abmn"},
 }

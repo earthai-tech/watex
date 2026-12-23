@@ -142,7 +142,7 @@ def test_missing_optional_package(monkeypatch):
     with pytest.raises(
         DependencyError, match=r'pip install "watex\[geo\]"'
     ):
-        geo.to_utm([9.0], [-6.0])
+        geo.to_latlon([5e5], [1e6], epsg=32630)
 
 
 def test_broken_package_is_not_reported_as_missing(
@@ -183,3 +183,12 @@ def test_distance_and_bearing():
     assert geo.bearing([0, -1], [0, 0]) == 270
     with pytest.raises(ValidationError):
         geo.bearing([1, 1], [2, 2])
+
+
+def test_angles():
+    assert geo.parse_angle("-3° 30'") == -3.5
+    assert geo.parse_angle("3°30,6'O") == pytest.approx(-3.51)
+    assert geo.parse_angle(6.5) == 6.5
+    for wrong in ("north", "3° 75'"):
+        with pytest.raises(ValidationError):
+            geo.parse_angle(wrong)

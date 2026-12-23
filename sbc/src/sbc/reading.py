@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import os
 import re
+import warnings
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -12,17 +13,18 @@ import numpy as np
 import pandas as pd
 
 import watex as wx
-from watex.exceptions import WatexError
+from watex.exceptions import WatexError, WatexWarning
 from watex.io._table import read_table
 from watex.survey import (
     ElectricalSurvey,
     Shot,
     SpectralSurvey,
     SpreadSpectrumSurvey,
+    gradient_factor,
 )
 from watex.utils.validation import find_columns
 
-from .project import Item, Line, Profile, Sounding
+from .project import FieldMap, Item, Line, Profile, Sounding
 
 FILTER = (
     "Field data (*.csv *.txt *.xlsx *.xlsm *.xls *.dat *.wda *.WDA "
@@ -33,6 +35,21 @@ FILTER = (
 FIELDS = {
     "sounding": (["ab2", "resistivity"], ["mn2"]),
     "profile": (["station", "resistivity"], ["easting", "northing"]),
+    "map": (
+        ["line", "station"],
+        [
+            *("resistivity", "chargeability", "potential"),
+            *("voltage", "current", "easting", "northing"),
+        ],
+    ),
+    "boreholes": (
+        ["site"],
+        [
+            *("longitude", "latitude", "easting", "northing"),
+            *("elevation", "flow", "depth", "weathered", "bedrock"),
+            *("inflow", "static_level", "pump_depth"),
+        ],
+    ),
     "line": (
         ["a", "m"],
         [
@@ -69,7 +86,7 @@ def open_file(
         return _READERS[kind](path, columns, sheet)
     reasons = []
     # From the most precise columns to the least precise ones.
-    for name, read in _READERS.items():
+    for name, read in _FINDERS.items():
         try:
             return read(path, columns, sheet)
         except WatexError as error:
@@ -219,18 +236,69 @@ def _read_soundings(
 def _read_profile(
     path: Path, columns: Mapping[str, str] | None, sheet: str | None
 ) -> list[Item]:
-    return [
-        Profile(
-            path.stem, wx.read_erp(path, columns=columns, sheet=sheet)
+    found = wx.read_profiles(path, columns=columns, sheet=sheet)
+    if len(found) == 1:
+        return [Profile(path.stem, t) for t in found.values()]
+    return [Profile(name, table) for name, table in found.items()]
+
+
+def _read_map(
+    path: Path, columns: Mapping[str, str] | None, sheet: str | None
+) -> list[Item]:
+    with _as_notes() as notes:
+        table = wx.read_gradient(path, columns=columns, sheet=sheet)
+    if table["line"].nunique() < 3:
+        raise WatexError("A map needs at least three lines.")
+    if "easting" not in table and not pd.api.types.is_numeric_dtype(
+        table["line"]
+    ):
+        raise WatexError(
+            "A map needs the coordinates, or the distance of each "
+            "line in the column of the lines."
         )
-    ]
+    return [FieldMap(path.stem, table, notes=notes)]
+
+
+def _find_map(
+    path: Path, columns: Mapping[str, str] | None, sheet: str | None
+) -> list[Item]:
+    """Read a map if the file has more than some profiles."""
+    (found,) = _read_map(path, columns, sheet)
+    if not {"chargeability", "voltage"} & set(found.data):
+        raise WatexError("There is no voltage or chargeability.")
+    return [found]
+
+
+def _read_boreholes(
+    path: Path, columns: Mapping[str, str] | None, sheet: str | None
+) -> list[Item]:
+    with _as_notes() as notes:
+        table = wx.read_boreholes(path, columns=columns, sheet=sheet)
+    if not {"longitude", "easting"} & set(table):
+        raise WatexError("The places of the boreholes are absent.")
+    found = FieldMap(path.stem, table, quantity="flow", notes=notes)
+    return [found]
+
+
+@contextlib.contextmanager
+def _as_notes():
+    """Keep the warnings of watex, to write them in the messages."""
+    notes: list[str] = []
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", WatexWarning)
+        yield notes
+    notes += [str(w.message) for w in caught]
 
 
 _READERS = {
     "line": _read_line,
     "sounding": _read_soundings,
+    "map": _read_map,
     "profile": _read_profile,
+    "boreholes": _read_boreholes,
 }
+#: What a file of an unknown kind must have to be a map.
+_FINDERS = {**_READERS, "map": _find_map}
 
 
 def _boundiali() -> list[Item]:
@@ -262,6 +330,37 @@ def _simulated() -> list[Item]:
     ground = wx.Ground2D(mesh, rho, chargeability=charge)
     survey = ground.simulate(plan, noise=0.02, random_state=0)
     return [Line("Simulated fracture and clay", survey)]
+
+
+def _mapped() -> list[Item]:
+    """Return a wet fracture zone that crosses eleven lines."""
+    random = np.random.default_rng(0)
+    line, station = (
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(-500, 501, 100.0), np.arange(-490, 491, 20.0)
+        )
+    )
+    # Distances from a fracture zone, and from a body of clay.
+    far = np.abs(0.8 * station + 0.6 * line - 60) / 45
+    clay = np.hypot(station + 260, line - 250) / 110
+    rho = 4000 / (1 + 5 * np.exp(-(far**2)) + 9 * np.exp(-(clay**2)))
+    charge = 3 + 2 * np.exp(-(far**2)) + 9 * np.exp(-(clay**2))
+    factor = gradient_factor(station, line, ab=2000, mn=20)
+    noise = np.exp(random.normal(0, 0.05, (2, line.size)))
+    table = pd.DataFrame(
+        {
+            "line": line,
+            "station": station,
+            "voltage": 1000 * 0.5 * rho * noise[0] / factor,
+            "current": 0.5,
+            "chargeability": charge * noise[1],
+            "easting": 460000 + 0.77 * line + 0.64 * station,
+            "northing": 790000 + 0.64 * line - 0.77 * station,
+        }
+    ).sort_values(["line", "station"], ignore_index=True)
+    found = wx.read_gradient(table, ab=2000, mn=20)
+    return [FieldMap("Simulated map", found)]
 
 
 def _recorded() -> list[Item]:
@@ -324,6 +423,7 @@ EXAMPLES: dict[str, Callable[[], list[Item]]] = {
     "Three profiles of Gbalo": _gbalo,
     "Simulated ERT and IP line": _simulated,
     "Simulated SSIP line on a hill": _recorded,
+    "Simulated map of eleven lines": _mapped,
 }
 
 

@@ -270,3 +270,20 @@ def test_an_old_system_without_public_shift_warns(world):
     wx.plot_map(china, crs=4547, background="satellite")
     with pytest.warns(WatexWarning, match="Xian 1980.*`shift`"):
         wx.plot_map(china, crs=2383, background="satellite")
+
+
+def test_surface():
+    x, y = (a.ravel() for a in np.meshgrid(range(5), range(4)))
+    table = pd.DataFrame({"x": x, "y": y, "rho": 100.0 + x})
+    ax = wx.plot_map(table, color="rho", surface=True, log=True)
+    assert len(ax.figure.axes) == 2
+    with pytest.raises(ValidationError, match="surface"):
+        wx.plot_map(table, surface=True)
+    with pytest.raises(SurveyError, match="straight"):
+        wx.plot_map(table[table.x == 0], color="rho", surface=True)
+
+
+def test_rows_without_a_place():
+    table = pd.DataFrame({"x": [0, 1, None], "y": [0, 1, 2]})
+    with pytest.warns(WatexWarning, match="1 row"):
+        wx.plot_map(table)

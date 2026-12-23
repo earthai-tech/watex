@@ -161,6 +161,19 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "Names of the electrodes",
         "Write the number of the electrodes on the ground surface.",
     ),
+    "quantity": (
+        "Quantity to show",
+        "The measurement that colors the map. A zone that conducts "
+        "well and polarizes a little can be a fracture with water. "
+        "One that conducts well and polarizes a lot is more often "
+        "clay.",
+    ),
+    "west": (
+        "Longitudes west of Greenwich",
+        "Tick this box if the table gives the longitudes of a place "
+        "in the west, such as Ivory Coast, without the letter W or a "
+        "minus. Otherwise the map is reversed.",
+    ),
     "layers": (
         "Table of the layers",
         "Click on a number to change it. The curve follows. The 95% "
@@ -176,6 +189,7 @@ PARTS = {
         "layers",
     ),
     "Profiles": ("station", "constraints", "buffer", "anomaly"),
+    "Maps": ("quantity", "west"),
     "Lines of electrodes": (
         *("method", "style", "error", "phase_error", "flatness"),
         *("depth", "max_iter", "robust", "views", "frequency"),
@@ -233,6 +247,24 @@ _ERP = """
 between the electrodes. SBC finds the lows of the resistivity, and
 proposes a station to drill. A low can be a fracture with water, and
 also clay. Check it with a sounding or a line.</p>
+"""
+
+_MAP = """
+<h2>Maps</h2>
+<p>A map shows all the lines of a zone together. The current
+electrodes stay far away, and the others move on parallel lines
+(rectangle gradient array).</p>
+<ul>
+<li>Choose the resistivity or the chargeability in the settings.</li>
+<li>Look for a long conductive zone that crosses several lines. A
+single low value is often a bad contact.</li>
+<li><b>Make a profile of each line</b> to choose a station, then check
+it with a sounding or a line of electrodes.</li>
+</ul>
+<p>The colors between the lines are only drawn: nothing was measured
+there.</p>
+<p>A table of boreholes gives a map of their flow, depth or water
+level.</p>
 """
 
 _ERT = """
@@ -306,6 +338,10 @@ _FILES = """
 resistivity, and MN/2 if you have it</td></tr>
 <tr><td><b>Profiles</b></td><td>CSV, text or Excel with the station
 and the resistivity</td></tr>
+<tr><td><b>Maps</b></td><td>CSV, text or Excel with the line, the
+station, and the resistivity or the voltage and the current</td></tr>
+<tr><td><b>Boreholes</b></td><td>CSV, text or Excel with the name and
+the coordinates, also in degrees, minutes and seconds</td></tr>
 <tr><td><b>ERT, IP</b></td><td>Res2dinv .dat, .WDA, or a table with
 the positions A, B, M, N and a resistance or a resistivity</td></tr>
 <tr><td><b>SIP</b></td><td>several Res2dinv .dat with a phase, or a
@@ -327,6 +363,7 @@ PAGES = {
     "start": "First steps",
     "sounding": "Soundings (VES)",
     "profile": "Profiles (ERP)",
+    "map": "Maps",
     "line": "ERT and IP",
     "spectral": "SIP and SSIP",
     "topography": "Topography",
@@ -339,6 +376,7 @@ _WRITTEN = {
     "start": _START,
     "sounding": _VES,
     "profile": _ERP,
+    "map": _MAP,
     "line": _ERT,
     "spectral": _SIP,
     "topography": _TOPOGRAPHY,

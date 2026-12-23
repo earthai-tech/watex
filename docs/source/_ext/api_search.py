@@ -32,6 +32,9 @@ WORDS = {
     "watex.MXS": "mixture learning permeability",
     "watex.Surrogate": "Gaussian process fast copy",
     "watex.plot_map": "satellite basemap coordinates carte",
+    "watex.read_profiles": "ERP several lines",
+    "watex.read_gradient": "map rectangle gradient IP carte",
+    "watex.read_boreholes": "drilling campaign forages DMS",
 }
 
 

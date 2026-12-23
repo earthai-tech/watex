@@ -13,7 +13,14 @@ import watex as wx
 
 from . import __version__, calculations
 from .help import SETTINGS
-from .project import Item, LayerModel, Line, Profile, Sounding
+from .project import (
+    FieldMap,
+    Item,
+    LayerModel,
+    Line,
+    Profile,
+    Sounding,
+)
 
 LAYER_TITLES = {
     "resistivity": "Resistivity",
@@ -28,6 +35,21 @@ _UNITS = {
     "chargeability": "mV/V",
     "phase": "mrad",
     "phase_error": "mrad",
+}
+
+
+_MAP_UNITS = {
+    "voltage": "mV",
+    "current": "A",
+    "potential": "mV",
+    **dict.fromkeys(
+        (
+            *("line", "station", "easting", "northing", "elevation"),
+            *("weathered", "bedrock", "depth", "static_level"),
+            *("pump_depth", "inflow_top", "inflow_bottom"),
+        ),
+        "m",
+    ),
 }
 
 
@@ -49,7 +71,21 @@ def measurements(
         return titles, editable, item.data
     if isinstance(item, Line):
         return _of_line(item)
+    if isinstance(item, FieldMap):
+        titles = {"use": "Use"}
+        titles |= {
+            c: quantity_title(c) for c in item.data if c != "use"
+        }
+        return titles, ("use",), item.data
     return {}, (), pd.DataFrame()
+
+
+def quantity_title(name: str) -> str:
+    """Return the name of a column of a map, with its unit."""
+    if name in _MAP_UNITS:
+        text = name.replace("_", " ").capitalize()
+        return f"{text} ({_MAP_UNITS[name]})"
+    return _title(name)
 
 
 def _of_sounding(item: Sounding):
@@ -246,6 +282,6 @@ def reading_notes(items: list[Item]) -> list[str]:
     return [
         note
         for item in items
-        if isinstance(item, Line)
+        if isinstance(item, (Line, FieldMap))
         for note in item.notes
     ]

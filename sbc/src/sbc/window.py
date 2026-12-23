@@ -63,6 +63,7 @@ from .panels import (
     HelpButton,
     ImportDialog,
     LinePanel,
+    MapPanel,
     ProfilePanel,
     SectionPanel,
     SoundingPanel,
@@ -71,6 +72,7 @@ from .progress import ProgressPage
 from .project import (
     SUFFIX,
     CrossSection,
+    FieldMap,
     Item,
     LayerModel,
     Line,
@@ -84,6 +86,7 @@ from .tables import DataTable
 from .topography import TopographyDialog, ask_sheet
 from .views import (
     LineView,
+    MapView,
     ProfileView,
     SectionView,
     SoundingView,
@@ -96,15 +99,25 @@ _GROUPS = {
     "section": "Sections between soundings",
     "profile": "Profiles",
     "line": "ERT, IP, SIP and SSIP lines",
+    "map": "Maps",
 }
 _ICONS = {
     "sounding": "sounding",
     "section": "section",
     "profile": "profile",
     "line": "line",
+    "map": "map",
 }
 # Settings that change the figure, and not the calculation.
-_DRAWN = ("array", "views", "stations", "members", "frequency")
+_DRAWN = (
+    "array",
+    "views",
+    "stations",
+    "members",
+    "frequency",
+    "quantity",
+    "west",
+)
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
 _LAYOUT = 3
@@ -440,6 +453,8 @@ class MainWindow(QMainWindow):
             ("sounding", "Sounding..."),
             ("profile", "Profile..."),
             ("line", "ERT, IP or SIP line..."),
+            ("map", "Map of parallel lines..."),
+            ("boreholes", "Table of boreholes..."),
         ):
             as_kind.addAction(
                 self._action(text, lambda k=kind: self.open_data(k))
@@ -776,6 +791,8 @@ class MainWindow(QMainWindow):
             view.asked_spectrum.connect(self.show_spectrum)
             view.asked_signal.connect(self.show_signal)
             return view
+        if isinstance(item, FieldMap):
+            return MapView(item)
         return SectionView(item, self.project)
 
     def _activated(self, window: QMdiSubWindow | None) -> None:
@@ -797,6 +814,8 @@ class MainWindow(QMainWindow):
             panel.asked_b.connect(lambda b: self._move_line(b=b))
         elif isinstance(item, CrossSection):
             panel = SectionPanel(item, self.project)
+        elif isinstance(item, FieldMap):
+            panel = MapPanel(item)
         else:
             panel = QLabel("Open an item of the project")
             panel.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -847,6 +866,8 @@ class MainWindow(QMainWindow):
                 rms = f"RMS {error:.2f}%"
         elif isinstance(item, Profile):
             points = f"{len(item.used())} stations"
+        elif isinstance(item, FieldMap):
+            points = f"{len(item.used())} places"
         elif isinstance(item, Line):
             points = f"{int(item.use.sum())} measurements"
             if item.result is not None:
@@ -861,7 +882,10 @@ class MainWindow(QMainWindow):
 
         free = not busy
         for action, possible in (
-            (self.do_invert, bool(item) and item.kind != "section"),
+            (
+                self.do_invert,
+                isinstance(item, (Sounding, Profile, Line)),
+            ),
             (
                 self.do_invert_all,
                 bool(self.project.of_kind("sounding")),
@@ -1257,6 +1281,8 @@ class MainWindow(QMainWindow):
                 item.name,
                 lambda: [(item, calculations.invert_line(item))],
             )
+        elif isinstance(item, FieldMap):
+            self.add(item.profiles())
 
     def invert_all(self) -> None:
         items = [

@@ -11,6 +11,7 @@ Methods in SBC
    layers
    section
    profile
+   map
    ert
    sip
    ssip

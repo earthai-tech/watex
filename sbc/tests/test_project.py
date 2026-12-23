@@ -339,3 +339,53 @@ def test_sounding_in_a_dat_file(tmp_path):
     path.write_text("Line 1\n5\n3\n20\n")
     with pytest.raises(WatexError, match="Res2dinv|announces"):
         reading.open_file(path)
+
+
+def test_file_of_several_profiles(tmp_path):
+    path = tmp_path / "field.csv"
+    path.write_text(
+        "Village;Profil;Station;Rho\n"
+        "A;L1;0;90\nA;L1;10;80\nB;L1;0;70\nB;L1;10;60\n"
+    )
+    found = reading.open_file(path)
+    assert [p.name for p in found] == ["A L1", "B L1"]
+    assert found[1].data["resistivity"].tolist() == [70, 60]
+
+
+def test_file_of_a_map(tmp_path):
+    path = tmp_path / "field.csv"
+    rows = [
+        f"{line},{x},{1000 + line},{5 + x / 100}"
+        for line in (0, 100, 200)
+        for x in (0, 20, 40)
+    ]
+    path.write_text(
+        "\n".join(["Profils,Stations,ResCalc,Chg", *rows, rows[0]])
+        + "\n0,0,1500,5\n"
+    )
+    (item,) = reading.open_file(path)
+    assert item.kind == "map" and len(item.data) == 9
+    assert "different readings" in item.notes[0]
+    assert item.quantities == ["resistivity", "chargeability"]
+
+
+def test_file_of_boreholes(tmp_path):
+    path = tmp_path / "field.csv"
+    path.write_text(
+        "Village;X;Y;Q (m3/h);AE (m)\n"
+        "A;003° 22' 58'';07° 14' 01'';5;66 - 75\n"
+        "B;003° 12' 10'';06° 53' 20'';;\n"
+        "C;003° 13' 10'';06° 51' 20'';0,4;58\n",
+        encoding="utf-8",
+    )
+    (item,) = reading.open_file(path)
+    assert item.kind == "map" and item.quantity == "flow"
+    assert "east or west" in item.notes[0]
+    assert len(item.used()) == 2
+    item.west = True
+    assert item.used()["longitude"].max() < 0
+    project = Project()
+    project.add(item)
+    project.save(tmp_path / "p.sbc")
+    (again,) = Project.load(tmp_path / "p.sbc").items
+    assert again.used()["site"].tolist() == ["A", "C"]
