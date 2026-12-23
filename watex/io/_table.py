@@ -13,7 +13,7 @@ import pandas as pd
 from ..api.typing import SurveyLike
 from ..exceptions import SurveyError, WatexWarning
 from ..utils.optional import import_optional
-from . import _syscal, _waypoints
+from . import _geosoft, _syscal, _waypoints
 from ._winsev import read_winsev
 
 _EXCEL = {".xlsx", ".xlsm", ".xls"}
@@ -81,6 +81,10 @@ def _read_instrument(
     """Read a file without usual columns. None for a usual table."""
     if path.suffix.lower() == ".ws3":
         return read_winsev(path, log)
+    table = _geosoft.load(path)
+    if table is not None:
+        log += table.attrs["log"]
+        return table
     points = _waypoints.load(path)
     if points is not None:
         log += points.attrs["log"]

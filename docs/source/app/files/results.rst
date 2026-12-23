@@ -47,6 +47,9 @@ Export the results
      - One row for each block of the ground: its place, its depth and its values
    * - SIP and SSIP line
      - The same, with one column of phase for each frequency
+   * - Map of parallel lines
+     - One row for each station. A map can also go to Geosoft (``.xyz`` table, ``.grd`` grid) and to
+       ArcGIS (``.shp`` points, ``.asc`` grid). See :ref:`tutorial-quarry-export`
 
 In the table of a line, the column ``in_figure`` is false for the blocks that the figure leaves white: the
 calculation needs them, but no measurement sees them. Remove these rows before you use the

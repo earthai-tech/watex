@@ -134,6 +134,17 @@ Added
   readers of soundings, profiles, sections and maps open them too, and warn about the wrong readings.
 - |New| :func:`~watex.read_ves` opens the ``.ws3`` files of WinSev, and :func:`~watex.read_waypoints` the
   points of a Garmin GPS, which can be a topography.
+- |Feature| :func:`~watex.read_geosoft` opens the databases (``.gdb``) and the XYZ tables of Geosoft, and
+  :func:`~watex.read_gradient` too. :func:`~watex.read_grid` opens the grids of Geosoft, Surfer and ArcGIS,
+  and :func:`~watex.read_shapes` the polygons and the shapefiles.
+- |Feature| :func:`~watex.make_grid` makes a :class:`~watex.MapGrid` from a map, with its area above a
+  limit and the outline of a zone. :func:`~watex.export_map` and ``MapGrid.save`` write the files for
+  Geosoft and ArcGIS.
+- |New| :func:`~watex.earth_resistance`: the resistance of earth rods in layered ground, for one rod or
+  several rods connected together.
+- |Fix| :class:`~watex.VerticalSounding` and SBC recognize a Wenner sounding when every MN is one third of
+  AB. Before, its points were shifted as if MN had been changed in a Schlumberger sounding.
+- |New| :func:`~watex.read_map_links` lists the files that a ``.map`` of Geosoft or an ``.mxd`` of ArcMap shows.
 - |Feature| :func:`~watex.read_gradient` and :func:`~watex.survey.gradient_factor`: maps of
   resistivity and chargeability measured with the rectangle gradient array.
 - |New| :func:`~watex.read_profiles`: all the lines of a file, also from several villages.
@@ -156,6 +167,7 @@ Added
   the author. WATex stays free, under the BSD 3-Clause license.
 - |Feature| SBC 0.6 opens the files of a Syscal (``.bin``), of Prosys, of WinSev and of a Garmin GPS. Several
   gradient lines make a map.
+- |Feature| SBC 0.7 opens the databases of Geosoft as maps, and exports a map to Geosoft and ArcGIS.
 - |Enhancement| The logo of SBC is at the left of the menus, and opens ``Help > About SBC``.
 - |Feature| :ref:`Maps <app-map>` of parallel lines and of boreholes, and files with many profiles.
 - |New| The live log of a calculation, and panels that fold.

@@ -48,6 +48,17 @@ Plan and simulate a survey
    Ground2D
    SpectralGround2D
 
+Earth rods of a pylon or a building
+-----------------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   earth_resistance
+
 Boreholes and pumping tests
 ---------------------------
 
@@ -159,6 +170,23 @@ Read files
    read_flow_tests
    read_water
    read_boreholes
+
+Grids and files of Geosoft and ArcGIS
+-------------------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   make_grid
+   MapGrid
+   export_map
+   read_geosoft
+   read_grid
+   read_shapes
+   read_map_links
 
 Draw a map
 ----------

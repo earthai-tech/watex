@@ -13,3 +13,6 @@ Tutorials
    mxs/index
    agnibilekrou/index
    field_files/index
+   quarry/index
+   pylon/index
+   crossing/index

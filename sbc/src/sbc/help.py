@@ -340,6 +340,8 @@ resistivity, and MN/2 if you have it; WinSev .ws3</td></tr>
 and the resistivity</td></tr>
 <tr><td><b>Maps</b></td><td>CSV, text or Excel with the line, the
 station, and the resistivity or the voltage and the current</td></tr>
+<tr><td><b>Geosoft</b></td><td>databases (.gdb) of Oasis montaj, and
+.xyz: a map if there are three lines or more</td></tr>
 <tr><td><b>Boreholes</b></td><td>CSV, text or Excel with the name and
 the coordinates, also in degrees, minutes and seconds</td></tr>
 <tr><td><b>ERT, IP</b></td><td>Res2dinv .dat, .WDA, or a table with
@@ -355,6 +357,10 @@ that Prosys exports. The electrodes say if it is a sounding, a profile
 or an ERT line. Select three gradient lines or more together, and they
 make a map.</p>
 <p>If SBC does not know the columns, it asks for them.</p>
+<p>With <i>File &gt; Export results</i>, a map goes to <b>Geosoft</b>
+(.xyz, .grd) or <b>ArcGIS</b> (.shp, .asc). Choose the coordinate
+system there. The drawings of these programs (.map, .mxd) do not open:
+SBC names the databases that they show.</p>
 <h3>Projects</h3>
 <p>A project (.sbc) keeps the data, the settings, the layers and the
 sections. It does not need your field files any more. SBC never

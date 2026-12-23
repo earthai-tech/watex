@@ -67,6 +67,8 @@ class VerticalSounding(BaseSurveyModel):
         Number of layers, with the basement.
     array : {"schlumberger", "wenner"}, default="schlumberger"
         Electrode array. With ``"wenner"``, MN is one third of AB.
+        A table where every MN is one third of AB is a Wenner array
+        too.
     error : float, default=0.05
         Relative error of the measurements. 0.05 means 5 percent.
     initial_model : tuple of two array-like, optional
@@ -212,7 +214,10 @@ class VerticalSounding(BaseSurveyModel):
             return_inverse=True,
         )
         # In a Wenner array, MN changes at each point by design.
-        joined = self.array == "schlumberger" and len(names) > 1
+        wenner = self.array == "wenner" or (
+            mn2 is not None and np.allclose(mn2, ab2 / 3, rtol=0.02)
+        )
+        joined = not wenner and len(names) > 1
         if not joined:
             names = names[:0]
         jumps = len(names)

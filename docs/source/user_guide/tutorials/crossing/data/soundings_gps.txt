@@ -1,0 +1,8 @@
+Grid	UTM
+Datum	WGS 84
+
+Header	Name	Description	Type	Position	Altitude
+
+Waypoint	SE1		User Waypoint	30 N 455073 915054	400 m
+Waypoint	SE2		User Waypoint	30 N 455089 915032	399 m
+Waypoint	SE3		User Waypoint	30 N 455085 915116	400 m

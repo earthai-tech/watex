@@ -223,6 +223,44 @@ def plot_map(
     return ax
 
 
+def draw_grid(grid, ax, log, cmap, levels, label) -> Axes:
+    """Draw a :class:`~watex.MapGrid`."""
+    values = np.ma.masked_invalid(grid.values)
+    if values.count() == 0:
+        raise SurveyError("The grid is empty.")
+    if log and values.min() <= 0:
+        raise SurveyError(
+            "Logarithmic colors need values above zero, and this grid "
+            f"goes down to {values.min():.4g}. Use log=False."
+        )
+    limits = _limits(grid.x, grid.y, 0.03)
+    wide = (limits[1] - limits[0]) / (limits[3] - limits[2])
+    ax = new_axes(ax, (8, float(np.clip(7 / wide, 3.5, 9))))
+    ax.grid(color="#e7e7e7", linewidth=0.8)
+    ax.set_axisbelow(True)
+    # A few extreme values must not take all the colors.
+    low, high = np.percentile(values.compressed(), [2, 98])
+    if not high > low:
+        low, high = (
+            low - 1e-6 * abs(low),
+            high + 1e-6 * abs(high) + 1e-12,
+        )
+    space = np.geomspace if log else np.linspace
+    fill = ax.contourf(
+        grid.x,
+        grid.y,
+        values,
+        levels=space(low, high, levels),
+        cmap=cmap,
+        norm=colors.LogNorm(low, high) if log else None,
+        extend="both",
+        zorder=1.5,
+    )
+    _add_bar(ax, fill, grid.name if label is None else label, log)
+    _finish(ax, limits, False)
+    return ax
+
+
 def _with_places(data: pd.DataFrame) -> pd.DataFrame:
     """Leave out the rows without coordinates, and say it."""
     found, _ = find_columns(

@@ -1,0 +1,15 @@
+Grid	UTM
+Datum	WGS 84
+
+Header	Name	Description	Type	Position	Altitude
+
+Waypoint	A1		User Waypoint	30 N 519891 639974	221 m
+Waypoint	A2		User Waypoint	30 N 519884 639997	221 m
+Waypoint	A3		User Waypoint	30 N 519856 639998	222 m
+Waypoint	A4		User Waypoint	30 N 519827 639974	223 m
+Waypoint	A5		User Waypoint	30 N 519813 639934	221 m
+Waypoint	A6		User Waypoint	30 N 519823 639897	220 m
+Waypoint	A7		User Waypoint	30 N 519856 639871	222 m
+Waypoint	A8		User Waypoint	30 N 519895 639878	223 m
+Waypoint	A9		User Waypoint	30 N 519915 639909	222 m
+Waypoint	A10		User Waypoint	30 N 519912 639944	221 m

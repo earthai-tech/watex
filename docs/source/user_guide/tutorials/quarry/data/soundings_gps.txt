@@ -1,0 +1,8 @@
+Grid	UTM
+Datum	WGS 84
+
+Header	Name	Description	Type	Position	Altitude
+
+Waypoint	SE1		User Waypoint	30 N 519960 639979	216 m
+Waypoint	SE2		User Waypoint	30 N 520022 640012	214 m
+Waypoint	SE3		User Waypoint	30 N 520104 639965	214 m

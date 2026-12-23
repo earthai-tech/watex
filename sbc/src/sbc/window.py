@@ -48,6 +48,8 @@ from . import calculations, reading
 from .canvas import FigureView
 from .contents import (
     LAYER_TITLES,
+    MAP_FORMATS,
+    export_map,
     layer_table,
     measurements,
     method_table,
@@ -916,6 +918,7 @@ class MainWindow(QMainWindow):
         self.do_export.setEnabled(
             model is not None
             or getattr(item, "result", None) is not None
+            or isinstance(item, FieldMap)
         )
         self.do_stop.setEnabled(busy)
         # The data must not change under a calculation.
@@ -1643,11 +1646,11 @@ class MainWindow(QMainWindow):
     def export(self) -> None:
         """Write the result as a table."""
         name = Path(self._folder()) / f"{self.item.name}.csv"
+        formats = ["Table (*.csv)", "Excel (*.xlsx)"]
+        if isinstance(self.item, FieldMap):
+            formats += MAP_FORMATS.values()
         path, _ = QFileDialog.getSaveFileName(
-            self,
-            "Export results",
-            str(name),
-            "Table (*.csv);;Excel (*.xlsx)",
+            self, "Export results", str(name), ";;".join(formats)
         )
         if path:
             self._remember(path)
@@ -1655,8 +1658,14 @@ class MainWindow(QMainWindow):
 
     def export_to(self, path: str | Path) -> None:
         table = result_table(self.item)
+        suffix = Path(path).suffix.lower()
         try:
-            if Path(path).suffix.lower() == ".xlsx":
+            if (
+                isinstance(self.item, FieldMap)
+                and suffix in MAP_FORMATS
+            ):
+                export_map(self.item, Path(path))
+            elif Path(path).suffix.lower() == ".xlsx":
                 with pd.ExcelWriter(path) as book:
                     table.to_excel(
                         book, sheet_name="Results", index=False
