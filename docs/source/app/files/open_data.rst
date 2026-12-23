@@ -118,6 +118,8 @@ Try the examples
      - Resistivity and chargeability of a whole :ref:`zone <app-map>`
    * - Simulated ERT lines that cross
      - Four lines over a buried channel, to see :ref:`in 3D <app-fence>`
+   * - Simulated ERT lines in parallel
+     - Five close lines over gravel, for one inversion :ref:`in 3D <app-fence>`
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 

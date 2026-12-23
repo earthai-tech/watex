@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 
 import watex as wx
+from watex.interpretation._block import Known, Sheet
+from watex.interpretation._kriging import Fit
 from watex.survey import (
     ElectricalSurvey,
     Shot,
@@ -26,8 +28,11 @@ _CLASSES = {
     for c in (
         *(ElectricalSurvey, SpectralSurvey, SpreadSpectrumSurvey),
         *(Shot, wx.Mesh2D, wx.ERT, wx.IP, wx.SIP, wx.SSIP),
+        *(wx.ERT3D, wx.GroundBlock),
     )
 }
+# Tuples whose values have names.
+_NAMED = {c.__name__: c for c in (Sheet, Known, Fit)}
 # What only the calculation needs. It is large, or made of functions.
 _LEFT = {
     *("_solver", "_error", "_fit_history", "blocks_"),
@@ -57,9 +62,16 @@ def pack(value: Any) -> Any:
             "columns": [_pack_column(value[c]) for c in value],
             "rows": len(value),
         }
+    name = type(value).__name__
+    if _NAMED.get(name) is type(value):
+        return {"!": name, "is": [pack(one) for one in value]}
     if isinstance(value, (list, tuple)):
         return [pack(one) for one in value]
-    name = type(value).__name__
+    if isinstance(value, dict):
+        return {
+            "!": "dict",
+            "is": [[pack(k), pack(v)] for k, v in value.items()],
+        }
     if _CLASSES.get(name) is type(value):
         return {
             "!": name,
@@ -91,6 +103,10 @@ def unpack(saved: Any) -> Any:
         return table.set_axis(
             [unpack(name) for name in saved["names"]], axis=1
         )
+    if kind == "dict":
+        return {unpack(k): unpack(v) for k, v in saved["is"]}
+    if kind in _NAMED:
+        return _NAMED[kind](*(unpack(one) for one in saved["is"]))
     if kind not in _CLASSES:
         raise StorageError(f"{kind!r} is not known")
     cls = _CLASSES[kind]

@@ -481,7 +481,11 @@ class FencePanel(Panel):
     ) -> None:
         super().__init__(item, parent)
         form = self.group("Figure")
-        kinds = {"fence": "Sections", "slices": "Maps at some depths"}
+        kinds = {
+            "fence": "Sections",
+            "slices": "Maps at some depths",
+            "block": "Block of the ground",
+        }
         self.row(form, self.choice("shown", kinds), "fence_shown")
         names = {
             "resistivity": "Resistivity",
@@ -505,6 +509,8 @@ class FencePanel(Panel):
             "fence_height",
             "Heights, times larger",
         )
+        cut = self.tick("cut", "Open the front corner of the block")
+        self.row(form, cut, "fence_cut")
         form = self.group("On the map")
         for text, topic, signal in (
             (
@@ -532,6 +538,25 @@ class FencePanel(Panel):
             form.addRow(
                 with_help(box, "fence_lines") if first else box
             )
+        form = self.group("One inversion of all the lines")
+        styles = {"smooth": "Smooth", "blocky": "Sharp (blocky)"}
+        self.row(form, self.choice("style", styles), "style")
+        self.row(form, self.percent("error"), "error")
+        flat = self.decimal(
+            "flatness", 0.1, 10, decimals=2, singleStep=0.25
+        )
+        self.row(form, flat, "flatness")
+        self.row(
+            form,
+            self.number("depth", "automatic", least=0.1),
+            "depth",
+            "Depth (m)",
+        )
+        self.row(form, self.whole("max_iter", 1, 50), "max_iter")
+        run = QPushButton("Invert in 3D")
+        run.setObjectName("run")
+        run.clicked.connect(self.asked)
+        form.addRow(with_help(run, "fence_volume"))
         self.box.addStretch()
 
     def _store_depths(self, box: QLineEdit) -> None:

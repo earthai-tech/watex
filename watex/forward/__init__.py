@@ -6,6 +6,7 @@ from ._flow import FlowSolver
 from ._section import Ground2D, SectionSolver
 from ._sources import source_response
 from ._spectra import SpectralGround2D, cole_cole
+from ._volume import VolumeSolver
 from .dc import LayeredEarth
 
 __all__ = [
@@ -14,6 +15,7 @@ __all__ = [
     "LayeredEarth",
     "SectionSolver",
     "SpectralGround2D",
+    "VolumeSolver",
     "cole_cole",
     "earth_resistance",
     "SOLVERS",

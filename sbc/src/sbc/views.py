@@ -752,6 +752,40 @@ class FenceView(FigureView):
             "button_release_event", lambda event: self._keep_turn()
         )
 
+    def _draw_block(self) -> None:
+        item = self.item
+        if item.result is None:
+            self.write(
+                "Press Invert in 3D (F5) first. It uses all the lines "
+                "together."
+            )
+            return
+        block = item.result.block_
+        name = item.quantity
+        if name not in block.values:
+            self.write(
+                "The inversion in 3D gives the resistivity only."
+            )
+            return
+        ax = self.figure.add_subplot(projection="3d")
+        block.plot(
+            ax=ax,
+            name=name,
+            cut=item.cut,
+            height=item.height,
+            view=tuple(item.block_turn or (28, -60)),
+        )
+        if item.inverted != item.places():
+            self.figure.text(
+                0.5,
+                0.97,
+                "The places changed after this inversion",
+                ha="center",
+                va="top",
+                color="#c92a2a",
+                fontsize="small",
+            )
+
     def _options(self) -> dict[str, Any]:
         item = self.item
         shown = [n for n in self.made.lines if n not in item.hidden]
@@ -791,6 +825,7 @@ class FenceView(FigureView):
             self.made = View3D(
                 lines,
                 boreholes=item.boreholes,
+                topography=item.heights(),
                 name=item.quantity,
                 height=item.height,
             )
@@ -800,6 +835,9 @@ class FenceView(FigureView):
         return ""
 
     def draw(self) -> None:
+        if self.item.shown == "block":
+            self._draw_block()
+            return
         try:
             missing = self._make()
         except WatexError as error:
@@ -831,6 +869,11 @@ class FenceView(FigureView):
 
     def save_page(self, path: str) -> None:
         """Write a web page that anyone can turn."""
+        if self.item.shown == "block":
+            raise ValidationError(
+                "The web page shows sections or maps. Choose one of "
+                "them in the settings, or save a picture of the block."
+            )
         missing = self._make()
         if missing:
             raise ValidationError(missing)
@@ -841,6 +884,14 @@ class FenceView(FigureView):
         return getattr(axes[0], "_watex_view", None) if axes else None
 
     def _keep_turn(self) -> None:
+        if self.item.shown == "block" and self.figure.axes:
+            ax = self.figure.axes[0]
+            turn = [float(ax.elev), float(ax.azim)]
+            if turn != list(self.item.block_turn or (28, -60)):
+                self.item.block_turn = turn
+                # The open corner comes in front again.
+                self.refresh()
+            return
         drawing = self._drawing()
         if drawing is not None and drawing.turned:
             self.item.turn = [float(v) for v in drawing.view]

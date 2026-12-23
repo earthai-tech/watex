@@ -222,7 +222,9 @@ What SBC does not have
      - Not in SBC. For MT, see `pyCSAMT <https://github.com/earthai-tech/pycsamt>`__
    * - Two dates of the same line
      - In Python: :ref:`guide-monitoring`
-   * - A 3D survey
+   * - Many parallel lines (RES3DINV)
+     - **Lines in 3D**, then **Invert in 3D**: see :ref:`app-fence`
+   * - A square grid of electrodes that are measured together
      - Not in WATex
    * - Many files without the mouse
      - In Python: :ref:`guide-automation`

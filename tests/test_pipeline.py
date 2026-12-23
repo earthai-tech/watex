@@ -552,7 +552,8 @@ def test_every_method_has_a_name():
         wx.SurveyPipeline,
         # It reads a block, not the file of a site.
         wx.TargetBodies,
-        # It reads several surveys.
+        # They read several surveys.
+        wx.ERT3D,
         wx.TimeLapse,
         # They compare villages.
         wx.PriorityIndex,
