@@ -30,6 +30,10 @@ Added
 
 .. rubric:: Surveys
 
+- |Feature| :class:`~watex.ResistivityProfiling`: the station to drill on a profile, with its
+  power, magnitude, shape, type and ``sfi``.
+- |Feature| :class:`~watex.VerticalSounding`: the layers under a sounding, each with its 95 percent
+  interval, and the ohmic area.
 - |Feature| :class:`~watex.ERT`: resistivity sections with topography, smooth or blocky.
 - |Feature| :class:`~watex.IP`: sections of the polarization, to separate clay from water.
 - |Feature| :class:`~watex.SIP` and :class:`~watex.SSIP`: sections with several
@@ -42,6 +46,8 @@ Added
   :class:`~watex.Ground2D`: the simulation of a survey.
 - |New| :meth:`~watex.ERT.explore`, for ERT and IP: many sections that explain the same
   data, the interval of a zone and the chance of a value.
+- |New| ``plot`` draws one view or any list of them, such as ``["measured", "section"]``, for ERT, IP,
+  SIP and SSIP. ``stations`` writes names on the ground.
 - |New| ``with_topography`` of :class:`~watex.ElectricalSurvey`,
   ``SpectralSurvey`` and ``SpreadSpectrumSurvey``: the same measurements on another
   ground, also with distances measured on the slope. Res2dinv files with such distances
@@ -49,14 +55,16 @@ Added
 - |New| ``constraints`` of :class:`~watex.ResistivityProfiling`: places where you cannot
   drill, with the reason.
 - |New| Readers of field files: :func:`~watex.read_erp`, :func:`~watex.read_ves`,
-  :func:`~watex.read_ert`, :func:`~watex.read_sip`, :func:`~watex.read_srs`,
+  :func:`~watex.read_soundings`, :func:`~watex.read_ert`, :func:`~watex.read_sip`, :func:`~watex.read_srs`,
   :func:`~watex.read_sp`, :func:`~watex.read_pumping`, :func:`~watex.read_flow_tests` and
-  :func:`~watex.read_water`.
+  :func:`~watex.read_water`. French files, with ``;`` and decimal commas, are read too.
+- |New| ``watex.processing``: from the recordings of SSIP to resistances and phases.
 
 .. rubric:: Boreholes and water
 
 - |Feature| :class:`~watex.PumpingTest` and :class:`~watex.StepDrawdownTest`: the
   properties of the aquifer, the losses of the borehole and its yield for years.
+- |New| :func:`~watex.specific_capacity`: the flow for each metre of drawdown, to compare boreholes.
 - |Feature| :class:`~watex.HydraulicSection`: the hydraulic conductivity between
   boreholes, from pumping tests and an ERT or IP section. :func:`~watex.simulate_flow_tests`
   helps to plan the tests.
@@ -81,7 +89,11 @@ Added
 - |Feature| :class:`~watex.Surrogate`: a fast copy of a slow simulator, which also finds the
   parameters that explain a measurement.
 - |New| :func:`~watex.validate_spatially` and :class:`~watex.SpatialBlockKFold`: scores in
-  areas that the model did not see.
+  areas that the model did not see. The areas are the same on every computer.
+- |New| :func:`~watex.validate_boreholes`: the score of a model of the permeability in boreholes that
+  it did not see.
+- |New| :func:`~watex.collect_features`, :func:`~watex.flow_classes` and
+  :func:`~watex.permeability_classes`: the table and the classes that a model needs.
 
 .. rubric:: Tools
 
@@ -90,17 +102,32 @@ Added
 - |New| :func:`~watex.api.current_tracker`: the same progress for your own methods.
 - |New| :func:`~watex.api.listen`: each step of a calculation, for an application with
   windows, which can also stop it.
-- |Feature| :ref:`The command watex <cli>`, to run the methods in a terminal. Each command has its
-  page, and ``watex example`` writes a file to try it. :ref:`watex collect <cli-collect>` joins the surveys of many
-  sites, and :ref:`cli-campaign` goes from the field files to the order in which to drill.
-- |Feature| :ref:`SBC <app>`, a desktop application for soundings, profiles, ERT, IP, SIP
-  and SSIP, with topography. No code is needed.
+- |Feature| :ref:`The command watex <cli>`: 18 commands to run the methods in a terminal.
+  ``watex example`` writes a file to try them, :ref:`watex collect <cli-collect>` joins the surveys of
+  many sites, and :ref:`cli-campaign` goes from the field files to the order in which to drill.
 - |Feature| :class:`~watex.SurveyPipeline` and :class:`~watex.SurveyFeatures`: from field
   files to a model.
 - |Feature| Plug-ins: :func:`~watex.show_plugins`, :func:`~watex.register_plugin` and
   :func:`~watex.check_plugin`.
 - |New| :func:`~watex.cite` and :func:`~watex.show_methods`: the publication and the
   assumptions of each method.
+- |New| Six datasets in ``watex.datasets``: Gbalo, Tankesse, Boundiali, Semien, Bagoue and Hongliu.
+- |New| :func:`~watex.set_options` and :func:`~watex.option_context`: the precision of the summaries
+  and the level of ``verbose``, for a session or a few lines.
+
+.. rubric:: SBC, the desktop application
+
+- |Feature| :ref:`SBC <app>` inverts soundings, profiles, ERT, IP, SIP and SSIP in a window, with
+  topography. No code is needed.
+- |Feature| An installer for Windows, with the license and the list of the installed files.
+- |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
+  the author. WATex stays free, under the BSD 3-Clause license.
+- |New| The live log of a calculation, and panels that fold.
+- |New| The Excel files have a sheet with the settings and the versions, and the table of a line
+  tells which blocks are in the figure.
+- |Enhancement| SBC opens a sounding saved as ``.dat``, and a table with AB/2 beside the full MN.
+- |Enhancement| A logo, a first picture with the steps of the start, and the tribute to Professor
+  Sombo Boko Célestin in ``Help > About SBC``.
 
 Changed
 ~~~~~~~
@@ -116,6 +143,8 @@ Changed
   basement. ``area_method="watex1"`` gives the old values.
 - |Enhancement| :class:`~watex.MXS` uses its groups only when they agree with the measured
   permeabilities.
+- |API Change| The shape and the type of an anomaly follow the drawings of the published method, so
+  a perfect V is no longer a "U".
 - |Enhancement| Soundings are drawn with a linear AB/2 axis, a logarithmic resistivity and
   a full grid.
 
@@ -125,6 +154,8 @@ Fixed
 - |Fix| Soundings are really inverted, and each layer has a 95 percent interval.
   ``invertVES`` of 0.3 was only a sketch of the
   calculation.
+- |Fix| :class:`~watex.MXS` keeps the measured permeabilities. ``makeyMXS(categorize_k=True)`` of 0.3
+  replaced them with 0.
 - |Fix| The northing of station 980 in :func:`~watex.datasets.load_tankesse` is 895887. The
   published value, 894887, was a typing error.
 
@@ -137,51 +168,40 @@ Removed
 Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-- |Docs| A new section, :ref:`App <app>`, for the application SBC: a first inversion, and one
-  page for each of its components, a :ref:`complete study <app-study>` with its files, and a page for the users of
+.. rubric:: The site
+
+- |Docs| A new site: user guide, theory, glossary, API, and :ref:`complete examples <examples>`.
+- |Docs| The :ref:`user guide <user-guide>` has six parts, with an outline whose chapters open. Each
+  chapter has the equations, all the views and options, and a script for your own data.
+- |Docs| A section :ref:`CLI <cli>` in the navigation, in four parts, with a page for each command: what
+  it does, how to choose its options, its table and the same in Python.
+- |Docs| A section :ref:`App <app>` for SBC, with a page for each of its components, a
+  :ref:`complete study <app-study>` with its files, :ref:`app-report`, and a page for the users of
   :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>`.
-- |Enhancement| SBC opens a sounding saved as ``.dat``, and a table with AB/2 beside the full MN.
-- |Feature| SBC has a logo, a first picture with the steps of its start, and an installer for
-  Windows with the license and the list of the installed files.
-- |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
-  the author. WATex stays free, under the BSD 3-Clause license.
-- |Enhancement| ``Help > About SBC`` has the tribute to Professor Sombo Boko Célestin. The first picture is simpler.
-- |Docs| :ref:`app-report`: from the results of SBC to a report, with an example in Word.
-- |Enhancement| The Excel files of SBC have a sheet with the settings and the versions, and the table
-  of a line tells which blocks are in the figure.
-- |Docs| The top of the home page is light in the light theme, with a button for SBC, the steps of
-  a survey, and what is special in WATex.
+- |Docs| A guide for the :ref:`migration <migration>` of a script of 0.3.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
-- |Docs| Five new studies: :ref:`example-campaign`, :ref:`example-errors`,
-  :ref:`example-leak`, :ref:`example-volume` and :ref:`example-salt`.
-- |Docs| Four new pages of the user guide, :ref:`guide-pumping-steps`,
-  :ref:`guide-monitoring-plan`, :ref:`guide-between-boreholes-plan` and
-  :ref:`guide-learning-tuning`, and one on :ref:`figures-for-a-report`.
-- |Docs| A new site: user guide, theory, glossary, API, and ten complete
-  :ref:`examples <examples>`.
-- |Docs| Two pages on soundings, :ref:`guide-sounding-curves` and
-  :ref:`guide-sounding-layers`, and two on sections, :ref:`guide-ert-field` and
-  :ref:`guide-ert-settings`.
-- |Docs| Two pages on induced polarization, :ref:`guide-ip-field` and
-  :ref:`guide-ip-clay`, and two on several frequencies, :ref:`guide-sip-frequencies` and
-  :ref:`guide-ssip-cables`.
-- |Docs| Two pages on self-potential, :ref:`guide-sp-field` and :ref:`guide-sp-resistivity`,
-  one on the limits of a survey, :ref:`guide-survey-limits`, and one on the porosity of a
-  section, :ref:`guide-petrophysics-section`.
-- |Docs| Six pages that go further, from the borehole to the decision:
-  :ref:`guide-pumping-limits`, :ref:`guide-water-file`, :ref:`guide-learning-surveys`,
+- |Docs| A new home page, and a new README whose examples are tested.
+
+.. rubric:: Pages that go further
+
+- |Docs| Profiles and soundings: :ref:`guide-profiling-shapes`, :ref:`guide-profiling-line`,
+  :ref:`guide-sounding-curves` and :ref:`guide-sounding-layers`.
+- |Docs| Sections: :ref:`guide-ert-field`, :ref:`guide-ert-settings`, :ref:`guide-ip-field`,
+  :ref:`guide-ip-clay`, :ref:`guide-sip-frequencies` and :ref:`guide-ssip-cables`.
+- |Docs| Self-potential, limits of a survey and rocks: :ref:`guide-sp-field`,
+  :ref:`guide-sp-resistivity`, :ref:`guide-survey-limits` and :ref:`guide-petrophysics-section`.
+- |Docs| Boreholes and water: :ref:`guide-pumping-limits`, :ref:`guide-pumping-steps`,
+  :ref:`guide-between-boreholes-plan`, :ref:`guide-monitoring-plan` and :ref:`guide-water-file`.
+- |Docs| Prediction: :ref:`guide-learning-surveys`, :ref:`guide-learning-tuning`,
   :ref:`guide-uncertainty-limits`, :ref:`guide-exploration-budget` and
   :ref:`guide-pipeline-campaign`.
-- |Docs| The :ref:`user guide <user-guide>` shows each method with its name and its picture.
-- |Docs| The :ref:`user guide <user-guide>` has six parts, with an outline whose chapters open.
-- |Docs| A guide for the :ref:`migration <migration>` of a script of 0.3.
-- |Docs| A new README, whose examples are tested.
-- |Docs| Complete pages on :ref:`the other solvers <guide-solvers>` and on
-  :ref:`their precision <guide-solvers-precision>`, with a script for your own line.
-- |Docs| Complete chapters for every method: equations, all the views and options, and a
-  script for your own data.
-- |Docs| Two pages that go further with a profile: :ref:`guide-profiling-shapes` and
-  :ref:`guide-profiling-line`.
+- |Docs| :ref:`The other solvers <guide-solvers>`, :ref:`their precision <guide-solvers-precision>`, and
+  :ref:`figures-for-a-report`.
+- |Docs| Five studies: :ref:`example-campaign`, :ref:`example-errors`, :ref:`example-leak`,
+  :ref:`example-volume` and :ref:`example-salt`.
+
+.. rubric:: Tests and package
+
 - |Tests| Every example of the documentation is run as a test, and its output compared.
 - |Tests| Each change is tested on Linux and Windows, with the oldest and the newest
   versions of the libraries.

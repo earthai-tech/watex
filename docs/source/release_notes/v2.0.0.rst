@@ -15,6 +15,9 @@ The interface can still change before the release.
 Highlights
 ----------
 
+- |Feature| **Profiles and soundings.** :class:`~watex.ResistivityProfiling` finds the best station to
+  drill and avoids the places that you exclude. :class:`~watex.VerticalSounding` really inverts a
+  sounding, and gives the interval of each layer.
 - |Feature| **Sections of the ground.** :class:`~watex.ERT` inverts the resistivity,
   :class:`~watex.IP` the polarization, :class:`~watex.SIP` several frequencies, and
   :class:`~watex.SSIP` spread-spectrum recordings. All of them follow the topography. See
@@ -44,9 +47,11 @@ Highlights
 - |Feature| **Other solvers.** ``ERT(solver="pygimli")`` or ``"simpeg"`` checks a section with
   an independent program. The solver of WATex stays the usual one, and needs nothing more.
 - |Feature| **A command for the terminal.** :ref:`watex <cli>` runs a method on a file, and
-  writes its table and its figure, without any Python.
+  writes its table and its figure, without any Python. Its 18 commands have a page each, and
+  ``watex example`` writes files to try them.
 - |Feature| **A desktop application.** :ref:`SBC <app>` inverts soundings, profiles and
-  lines in a window, without code.
+  lines in a window, without code. It has its own license: free for 30 days, then with a
+  :ref:`key <app-license>`. WATex itself stays free and open source.
 - |Feature| **Pipelines and plug-ins.** :class:`~watex.SurveyPipeline` chains the steps,
   :class:`~watex.SurveyFeatures` turns the files of many sites into one table, and other
   packages add their own methods.
@@ -57,8 +62,8 @@ What changes for your scripts
 -----------------------------
 
 - |Breaking| **A script written for 0.3 does not run with 2.0.** The names have moved and
-  the options are clearer. An old name stops the script with a message that gives the new
-  one, and the :ref:`migration guide <migration>` shows the change step by step.
+  the options are clearer. Five functions still work with a warning. Any other old
+  name stops the script with a message that gives the new one, and the :ref:`migration guide <migration>` shows the change step by step.
 - |Breaking| **The electromagnetic methods are gone.** They continue in `pyCSAMT
   <https://github.com/earthai-tech/pycsamt>`__.
 - |API Change| **Some numbers are different.** The anomaly of a profile and the ohmic area
@@ -70,9 +75,23 @@ Known limits
 
 - Self-potential, pumping tests, rock physics and water quality were checked with
   simulated data and published formulas, not yet with new field data.
+- The changes with time, the sections between boreholes and the fast copies of a simulator were
+  checked on simulated grounds only.
+- An interval depends on the errors that you give. When the real errors are larger, the truth is
+  outside more often.
+- A model of the flow is as good as its boreholes. Give it known boreholes of your region, and read
+  the score in new areas.
 - The forecast of the water supply was checked with exact calculations, not yet with
   villages followed for years. The weights and the starting errors are choices.
 - The sections are in two dimensions. A structure beside the line can appear under it.
+
+What you need
+-------------
+
+Python 3.11 or later. Each change is tested on Windows and Linux; macOS is not tested yet. ``pip``
+installs the libraries: NumPy 1.26,
+SciPy 1.12, pandas 2.2, scikit-learn 1.6 and Matplotlib 3.8, or later. pyGIMLi and SimPEG are
+optional. SBC has an installer for Windows, which needs no Python.
 
 Install it
 ----------
