@@ -242,6 +242,13 @@ def method_table(item: Item) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["what", "value"])
 
 
+def describe_arrays(survey) -> str:
+    """Return the names of the electrode arrays of a line."""
+    names = [*survey.arrays]
+    text = ", ".join(names)
+    return text[0].upper() + text[1:]
+
+
 def _line_method(line: Line) -> list[tuple[str, Any]]:
     result, survey = line.result, line.result.survey_
     x = np.sort(survey.electrodes["x"].to_numpy())
@@ -249,6 +256,7 @@ def _line_method(line: Line) -> list[tuple[str, Any]]:
     flat = np.ptp(height) == 0
     rows = [
         ("Measurements", f"{len(survey)} of {len(line.survey)}"),
+        ("Array", describe_arrays(survey)),
         ("Electrodes", len(x)),
         ("First and last electrode (m)", f"{x[0]:g} to {x[-1]:g}"),
         ("Electrode spacing (m)", float(np.median(np.diff(x)))),

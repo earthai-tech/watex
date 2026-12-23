@@ -18,6 +18,13 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "the three distances between the electrodes are equal. A "
         "wrong array gives wrong thicknesses.",
     ),
+    "line_array": (
+        "Array",
+        "SBC recognizes the array from the places of the electrodes: "
+        "Wenner (alpha, beta or gamma), Schlumberger, gradient, "
+        "dipole-dipole, pole-dipole or pole-pole. There is nothing "
+        "to choose, and a line can have several arrays.",
+    ),
     "position": (
         "Position on the line",
         "Distance of the sounding along the line (m). It is only used "
@@ -191,7 +198,8 @@ PARTS = {
     "Profiles": ("station", "constraints", "buffer", "anomaly"),
     "Maps": ("quantity", "west"),
     "Lines of electrodes": (
-        *("method", "style", "error", "phase_error", "flatness"),
+        *("line_array", "method", "style", "error"),
+        *("phase_error", "flatness"),
         *("depth", "max_iter", "robust", "views", "frequency"),
         "stations",
     ),

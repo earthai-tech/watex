@@ -20,7 +20,10 @@ _NAN = float("nan")
 # Positions of a, b, m and n for a dipole s and a separation n, both
 # counted in electrodes.
 _ARRAYS: dict[str, Callable[[int, int], tuple[float, ...]]] = {
+    "gradient": lambda s, n: (0, (n + 2) * s, s, 2 * s),
     "wenner": lambda s, n: (0, 3 * s, s, 2 * s),
+    "wenner_beta": lambda s, n: (s, 0, 2 * s, 3 * s),
+    "wenner_gamma": lambda s, n: (0, 2 * s, s, 3 * s),
     "schlumberger": lambda s, n: (
         0,
         (2 * n + 1) * s,
@@ -58,7 +61,8 @@ def make_survey(
     Parameters
     ----------
     array : str, default="dipole_dipole"
-        ``"dipole_dipole"``, ``"wenner"``, ``"schlumberger"``,
+        ``"dipole_dipole"``, ``"wenner"``, ``"wenner_beta"``,
+        ``"wenner_gamma"``, ``"schlumberger"``, ``"gradient"``,
         ``"pole_dipole"`` or ``"pole_pole"``.
     n_electrodes : int, default=48
         Electrodes on the line.
@@ -69,7 +73,9 @@ def make_survey(
         see deeper with a stronger signal.
     separations : iterable of int, default=1 to 6
         Distances between current and potential electrodes, in number
-        of dipoles. Wenner does not use them.
+        of dipoles. The Wenner arrays do not use them. For
+        ``"gradient"``, it is the number of dipoles MN that are
+        measured side by side between A and B.
 
     Returns
     -------
@@ -85,7 +91,7 @@ def make_survey(
     place = _ARRAYS[check_option(array, list(_ARRAYS), "array")]
     if not spacing > 0:
         raise ValidationError("`spacing` must be more than 0.")
-    if array == "wenner":
+    if array.startswith("wenner"):
         separations = [1]
     elif array == "pole_pole":
         dipoles = [1]
@@ -95,8 +101,9 @@ def make_survey(
             "`dipoles` and `separations` must be 1 or more."
         )
     rows = [
-        np.array(place(s, n)) + start
+        np.array(place(s, n)) + start + [0, 0, k * s, k * s]
         for s, n in steps
+        for k in range(n if array == "gradient" else 1)
         for start in range(n_electrodes - int(np.nanmax(place(s, n))))
     ]
     if not rows:

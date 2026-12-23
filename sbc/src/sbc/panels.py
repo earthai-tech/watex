@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 from watex.survey import SpreadSpectrumSurvey
 from watex.utils.validation import COLUMN_ALIASES, normalize_name
 
-from .contents import quantity_title
+from .contents import describe_arrays, quantity_title
 from .help import SETTINGS, setting
 from .project import (
     CrossSection,
@@ -288,6 +288,12 @@ class LinePanel(Panel):
     def __init__(self, item: Line, parent=None) -> None:
         super().__init__(item, parent)
         recorded = isinstance(item.data, SpreadSpectrumSurvey)
+        form = self.group("Line")
+        self.row(
+            form,
+            QLabel(describe_arrays(item.survey)),
+            "line_array",
+        )
         self._make_ground()
         if recorded:
             form = self.group("Recordings")

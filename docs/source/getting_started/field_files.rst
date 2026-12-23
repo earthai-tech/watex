@@ -155,7 +155,8 @@ electrodes and draws its measurements:
 
 The positions of the electrodes are in metres along the line. Leave out the column
 ``B`` when this electrode is very far away (pole-dipole). ``topography`` takes a table
-with ``x`` and ``elevation``.
+with ``x`` and ``elevation``. Every array along a line is read, and :ref:`arrays` shows
+them.
 
 Files with errors
 -----------------

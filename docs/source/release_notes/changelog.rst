@@ -44,6 +44,10 @@ Added
   and where the water leaves and arrives.
 - |Feature| :func:`~watex.make_survey`, :class:`~watex.Mesh2D` and
   :class:`~watex.Ground2D`: the simulation of a survey.
+- |Feature| Every array along a line is read, recognized by its electrodes and inverted: Wenner alpha,
+  beta and gamma, Schlumberger, gradient, dipole-dipole, pole-dipole and pole-pole.
+  ``arrays`` of :class:`~watex.ElectricalSurvey` gives their names. An electrode that is
+  very far is taken as infinite, and half a Schlumberger sounding is read. See :ref:`arrays`.
 - |New| :meth:`~watex.ERT.explore`, for ERT and IP: many sections that explain the same
   data, the interval of a zone and the chance of a value.
 - |New| ``plot`` draws one view or any list of them, such as ``["measured", "section"]``, for ERT, IP,

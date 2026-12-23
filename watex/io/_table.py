@@ -41,7 +41,7 @@ def read_table(
         frame = source.copy()
         if wanted is not None and _syscal.is_syscal(frame):
             log += frame.attrs["log"]
-            frame = _syscal.arrange(frame, wanted)
+            frame = _syscal.arrange(frame, wanted, log)
     else:
         try:
             path = Path(source)
@@ -97,7 +97,9 @@ def _read_instrument(
     for text in _syscal.find_doubts(frame):
         log.append(text)
         warnings.warn(text, WatexWarning, stacklevel=5)
-    return frame if wanted is None else _syscal.arrange(frame, wanted)
+    if wanted is None:
+        return frame
+    return _syscal.arrange(frame, wanted, log)
 
 
 def _read_excel(

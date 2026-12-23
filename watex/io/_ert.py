@@ -12,6 +12,7 @@ from ..api.typing import NDArray, SurveyLike
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..survey import ElectricalSurvey
+from ..survey._names import leave_far
 from ..utils.validation import find_columns
 from ._table import read_table
 
@@ -26,13 +27,15 @@ _ARRAYS = {
         "dipole-dipole",
         lambda s, n: (s, 0, s + n * s, 2 * s + n * s),
     ),
+    4: ("Wenner beta", lambda s, n: (s, 0, 2 * s, 3 * s)),
+    5: ("Wenner gamma", lambda s, n: (0, 2 * s, s, 3 * s)),
     6: ("pole-dipole", lambda s, n: (0, _NAN, n * s, n * s + s)),
     7: (
         "Wenner-Schlumberger",
         lambda s, n: (0, 2 * n * s + s, n * s, n * s + s),
     ),
 }
-_WITHOUT_N = (1, 2)
+_WITHOUT_N = (1, 2, 4, 5)
 _OPTIONAL = [
     "b",
     "n",
@@ -113,7 +116,7 @@ def read_ert(
             )
     if topography is not None:
         ground, slope = read_ground(topography), False
-    table = _same_sign(table, log)
+    table = _same_sign(leave_far(table, log), log)
     if slope:
         # Without the hill, the file has the distances of the tape.
         survey = ElectricalSurvey(table).with_topography(
@@ -189,12 +192,21 @@ def _read_wda(path: Path) -> pd.DataFrame:
         numbers * spacing - spacing, columns=["a", "m", "n", "b"]
     )
     table["resistivity"] = resistivity
-    # The other arrays of this instrument were never seen, so check.
-    dipole = (table["n"] - table["m"]).to_numpy()
-    expected = 2 * np.pi * dipole * voltage / current
-    if not np.allclose(expected, resistivity, rtol=1e-3):
+    # An electrode without a number is far away.
+    table[["a", "m", "n", "b"]] = table[["a", "m", "n", "b"]].where(
+        numbers > 0
+    )
+    # Only Wenner files of this instrument were seen, so check that
+    # the electrodes explain the resistivity.
+    try:
+        factor = ElectricalSurvey(table).geometric_factor
+    except SurveyError:
+        factor = np.full(len(table), np.nan)
+    expected = np.abs(factor * voltage / current)
+    if not np.allclose(expected, np.abs(resistivity), rtol=1e-3):
         raise SurveyError(
-            f"{path.name!r} does not hold a Wenner array. Export it "
+            f"The electrodes of {path.name!r} do not agree with its "
+            "resistivities. Export it "
             "to the Res2dinv format with the software of the "
             "instrument, and read the .dat file."
         )

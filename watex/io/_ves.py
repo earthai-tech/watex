@@ -122,6 +122,7 @@ def read_soundings(
     ['SE1', 'SE2']
     """
     table, log = read_table(data, sheet=sheet, wanted="sounding")
+    table = _read_wenner(table, columns, log)
     table, columns = _halve(table, dict(columns or {}), log)
     found, renamed = find_columns(
         table, ["ab2"], ["mn2", "resistivity"], columns=columns
@@ -183,6 +184,30 @@ def read_soundings(
         name: _sounding(name, spacings, v, log)
         for name, v in values.items()
     }
+
+
+def _read_wenner(
+    table: pd.DataFrame,
+    columns: Mapping[str, str] | None,
+    log: list[str],
+) -> pd.DataFrame:
+    """Read the field sheet of a Wenner sounding: only ``a``."""
+    names = {normalize_name(c): c for c in table}
+    spacing = names.get("a")
+    if spacing is None or columns or {"m", "n", "b"} & set(names):
+        return table
+    if find_columns(table, [], ["ab2"])[0] or {"ab"} & set(names):
+        return table
+    log.append(
+        f"Column {spacing!r} is the distance between the electrodes "
+        "of a Wenner array: AB/2 is 1.5 times this distance, and "
+        "MN/2 is half of it."
+    )
+    size = check_series(table[spacing], str(spacing), positive=True)
+    table = table.drop(columns=spacing)
+    table.insert(0, "AB/2", 1.5 * size)
+    table.insert(1, "MN/2", size / 2)
+    return table
 
 
 def _halve(

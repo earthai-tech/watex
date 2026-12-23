@@ -13,6 +13,7 @@ from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..utils.validation import check_option, check_series
 from ._ground import check_ground, flatten
+from ._names import name_arrays
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -150,6 +151,26 @@ class ElectricalSurvey:
             f"ElectricalSurvey({len(self)} measurements, {len(x)} "
             f"electrodes from {x.min():g} to {x.max():g} m)"
         )
+
+    @property
+    def arrays(self) -> dict[str, int]:
+        """Names of the electrode arrays, with their measurements.
+
+        They are recognized from the places of the electrodes, so
+        nothing has to be declared.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> wx.make_survey("wenner", n_electrodes=10).arrays
+        {'Wenner': 12}
+        """
+        x = np.append(self.electrodes["x"].to_numpy(), np.nan)
+        names = name_arrays(x[self.data[list(POLES)].to_numpy()])
+        return {
+            str(name): int(count)
+            for name, count in pd.Series(names).value_counts().items()
+        }
 
     @property
     def geometric_factor(self) -> NDArray[np.float64]:
