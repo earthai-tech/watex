@@ -49,7 +49,7 @@ WATex: water exploration in Python
              aria-hidden="true"></i></a>
            <a class="wx-btn wx-btn--plain wx-btn--app"
               href="app/start/install.html"><img alt=""
-              src="_static/logo/sbc-symbol.svg">Download SBC <i
+              src="_static/sbc/sbc-cube.svg">Download SBC <i
               class="fa-solid fa-download" aria-hidden="true"></i></a>
            <a class="wx-btn wx-btn--plain"
               href="user_guide/index.html"><i class="fa-solid

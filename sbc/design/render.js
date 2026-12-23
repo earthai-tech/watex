@@ -8,6 +8,7 @@ const { chromium } = require("playwright");
 const here = __dirname;
 const app = path.join(here, "../src/sbc/pictures");
 const setup = path.join(here, "../packaging/setup");
+const site = path.join(here, "../../docs/source/_static/sbc");
 
 const address = (name) =>
   "data:image/svg+xml;base64," +
@@ -59,6 +60,22 @@ function ico(images) {
     images.push({ size, png: await draw(size, size, all(symbol)) });
   }
   fs.writeFileSync(path.join(setup, "sbc.ico"), ico(images));
+  // The logo of the site, also to give to others.
+  fs.writeFileSync(path.join(site, "sbc-cube.ico"), ico(images));
+  fs.writeFileSync(
+    path.join(site, "sbc-cube.png"),
+    await draw(1024, 1024, all(symbol))
+  );
+  fs.writeFileSync(
+    path.join(site, "sbc-cube-logo.png"),
+    await draw(1845, 768, all(address("logo.svg")))
+  );
+  for (const [from, to] of [
+    ["symbol.svg", "sbc-cube.svg"],
+    ["logo.svg", "sbc-cube-logo.svg"],
+  ]) {
+    fs.copyFileSync(path.join(here, from), path.join(site, to));
+  }
   fs.copyFileSync(
     path.join(here, "symbol.svg"),
     path.join(app, "symbol.svg")
