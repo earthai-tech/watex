@@ -57,9 +57,15 @@ def wait(window: MainWindow, seconds: float = 300) -> None:
     """Let the window live until its calculation ends."""
     loop = QEventLoop()
     if window.worker is not None:
-        window.worker.finished.connect(loop.quit)
+        # A short calculation can end before a signal is connected.
+        look = QTimer()
+        look.timeout.connect(
+            lambda: window.worker is None and loop.quit()
+        )
+        look.start(20)
         QTimer.singleShot(int(seconds * 1000), loop.quit)
         loop.exec()
+        look.stop()
     settle()
     if window.worker is not None:
         raise TimeoutError("The calculation did not end.")

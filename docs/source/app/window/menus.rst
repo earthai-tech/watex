@@ -130,7 +130,7 @@ All the other keys
    * - F5
      - Invert
    * - F6
-     - Invert all the soundings
+     - Invert all the soundings, or all the lines if one is open
    * - F11
      - Figure alone, or all the panels again
    * - Ctrl+Z

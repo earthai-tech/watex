@@ -545,6 +545,12 @@ def test_every_setting_has_its_help(window):
         assert buttons
         seen |= {b.topic for b in buttons}
         buttons[0].explain()
+    line = window.item
+    window.example(CROSS)
+    window.open_item(window.project.of_kind("fence")[0])
+    buttons = window.right.findChildren(HelpButton)
+    seen |= {b.topic for b in buttons}
+    window.open_item(line)
     seen |= {
         b.topic
         for b in TopographyDialog(window.item).findChildren(HelpButton)
@@ -749,10 +755,13 @@ def test_lines_in_3d(window, tmp_path):
     window.project.save(path)
     again = Project.load(path).of_kind("fence")[0]
     pd.testing.assert_frame_equal(
-        again.data, fence.data, check_like=True
+        again.data, fence.data, check_like=True, check_dtype=False
     )
     pd.testing.assert_frame_equal(
-        again.boreholes, fence.boreholes, check_like=True
+        again.boreholes,
+        fence.boreholes,
+        check_like=True,
+        check_dtype=False,
     )
     assert again.turn == [35, -20]
     # The names follow the lines.

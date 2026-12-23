@@ -527,8 +527,11 @@ class FencePanel(Panel):
             box = QCheckBox(line.name)
             box.setChecked(line.name not in item.hidden)
             box.toggled.connect(self._choose)
+            first = not self._ticks
             self._ticks[line.name] = box
-            form.addRow(box)
+            form.addRow(
+                with_help(box, "fence_lines") if first else box
+            )
         self.box.addStretch()
 
     def _store_depths(self, box: QLineEdit) -> None:
