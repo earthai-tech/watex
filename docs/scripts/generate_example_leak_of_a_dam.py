@@ -21,8 +21,8 @@ def save(figure, name):
     plt.close(figure)
 
 
-def make_dam():
-    """The self-potential over the resistivity of the dam."""
+def simulate_dam():
+    """The voltage of the dam, its section, and where water leaves."""
     plan = wx.make_survey("dipole_dipole", n_electrodes=40, spacing=3)
     mesh = wx.Mesh2D.from_survey(plan)
     rho = mesh.fill(500)
@@ -44,7 +44,13 @@ def make_dam():
         }
     )
     flow = wx.SPSection().fit(profile, resistivity=ert)
-    best = float(flow.zones_["x"].iloc[0])
+    return profile, ert, float(flow.zones_["x"].iloc[0])
+
+
+def make_dam():
+    """The self-potential over the resistivity of the dam."""
+    profile, ert, best = simulate_dam()
+    x = profile["station"]
 
     figure, (top, bottom) = plt.subplots(
         2,

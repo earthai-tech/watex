@@ -1,0 +1,405 @@
+"""Draw the animated gallery of the home page.
+
+Each plot is computed by WATex, takes its colors and its moves from
+``watex-home.css``, and is complete without its animation.
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from generate_example_leak_of_a_dam import simulate_dam
+from generate_example_salt_near_a_borehole import simulate_years
+from generate_home_figures import OUTPUT, path_of, scale, wait
+from generate_user_guide_sip import simulate_line
+from generate_user_guide_uncertainty import find_intervals
+
+import watex as wx
+
+W, H = 480, 300
+LEFT, RIGHT = 52, 464  # the sides of a plot
+
+
+def write(name, label, parts):
+    """Write one plot of the gallery."""
+    body = "\n".join(parts)
+    text = f"""\
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 {W} {H}" role="img"
+ aria-label="{label}">
+{body}
+</svg>
+"""
+    file = OUTPUT / f"gallery-{name}.svg"
+    file.write_text(text, encoding="utf-8")
+
+
+def text_at(x, y, words, kind="", anchor="middle", after=None):
+    """Return a text of the plot."""
+    delay = "" if after is None else wait(after)
+    return (
+        f'<text class="{kind}" x="{x:.0f}" y="{y:.0f}" '
+        f'text-anchor="{anchor}" {delay}>{words}</text>'
+    )
+
+
+def rows(to_y, values, unit=""):
+    """Return the horizontal lines of a plot, with their values."""
+    return [
+        f'<path class="wx-grid" d="M{LEFT} {to_y(v):.0f} H{RIGHT}"/>'
+        + text_at(LEFT - 8, to_y(v) + 5, f"{v:g}{unit}", "", "end")
+        for v in values
+    ]
+
+
+def draw_sounding():
+    data = wx.datasets.load_boundiali(sounding="SE4")
+    ves = wx.VerticalSounding(n_layers=3).fit(data)
+    points, layers = ves.data_, ves.layers_
+    order = points["ab2"].argsort(kind="stable")
+    to_x = scale(0, 115, LEFT, RIGHT)
+    to_y = scale(20, 1500, 262, 40, log=True)
+    top = np.r_[0, ves.depth_]
+    foot = np.r_[ves.depth_, 115]
+    steps_x = to_x(np.column_stack([top, foot]).ravel())
+    steps_y = to_y(np.repeat(ves.resistivity_, 2))
+    middle = layers.iloc[1]
+    first = layers["thickness"].iloc[0]
+    low = to_x(first + middle["thickness_low"])
+    high = to_x(first + middle["thickness_high"])
+    x, y = to_x(points["ab2"]), to_y(points["resistivity"])
+    curve = np.asarray(ves.predicted_)[order]
+    rock = ves.depth_[-1]
+    write(
+        "sounding",
+        f"A sounding with three layers. The rock is at {rock:.0f} m.",
+        [
+            text_at(LEFT, 22, "Resistivity (ohm.m)", "", "start"),
+            *rows(to_y, (30, 100, 300, 1000)),
+            *(
+                text_at(to_x(v), 288, f"{v} m")
+                for v in (0, 25, 50, 75, 100)
+            ),
+            f'<rect class="wx-band-found" x="{low:.0f}" y="40" '
+            f'width="{high - low:.0f}" height="222" {wait(3.6)}/>',
+            f'<path class="wx-line wx-trace" pathLength="1" d="'
+            f'{path_of(x.iloc[order], to_y(curve))}" {wait(1)}/>',
+            f'<path class="wx-bad wx-trace" pathLength="1" d="'
+            f'{path_of(steps_x, steps_y)}" {wait(2.2)}/>',
+            *(
+                f'<circle class="wx-dot wx-pop" cx="{a:.0f}" '
+                f'cy="{b:.0f}" r="4" {wait(0.05 * i)}/>'
+                for i, (a, b) in enumerate(zip(x, y, strict=True))
+            ),
+            text_at(
+                high + 12,
+                to_y(ves.resistivity_[-1]) + 32,
+                f"Rock at {rock:.0f} m",
+                "wx-big wx-late",
+                "start",
+                4,
+            ),
+        ],
+    )
+
+
+def draw_salt():
+    lapse = wx.TimeLapse().fit(simulate_years())
+    changes = lapse.changes_
+    deep = changes["depth"].between(9, 18)
+    names = ["2024", "2025", "2026"]
+    along = changes[deep].groupby("x")[names].median()
+    front = [along.index[along[y] < -50].max() for y in names]
+    speed, start = np.polyfit([int(y) for y in names], front, 1)
+    arrival = (150 - start) / speed
+    to_x = scale(0, 195, 16, RIGHT)
+    to_y = scale(0, 30, 72, 232)
+    frames = []
+    for i, name in enumerate(names):
+        grid = changes.pivot(index="depth", columns="x", values=name)
+        figure = plt.figure(figsize=(8, 8 * 160 / (RIGHT - 16)))
+        ax = figure.add_axes((0, 0, 1, 1))
+        ax.contourf(
+            grid.columns,
+            grid.index,
+            grid,
+            levels=[-100, -75, -60, -45, -30, -20],
+            colors=[
+                "#c2410c",
+                "#e8660c",
+                "#f7931e",
+                "#fbb45c",
+                "#fdd9a8",
+            ],
+        )
+        ax.set(xlim=(0, 195), ylim=(30, 0))
+        ax.set_axis_off()
+        save_picture(figure, f"salt-{i}")
+        kind = "wx-frame-last" if i == 2 else "wx-frame"
+        frames.append(
+            f'<g class="{kind}" {wait(0.3 + 1.1 * i)}>'
+            f"{picture(f'salt-{i}', 16, 72, RIGHT - 16, 160)}"
+            + text_at(
+                16,
+                24,
+                f"Resistivity lost since 2023: {name}",
+                "",
+                "start",
+            )
+            + "</g>"
+        )
+    well, last = to_x(150), to_x(front[-1])
+    middle = to_y(14)
+    write(
+        "salt",
+        "Salt water that moves to a borehole. It arrives in "
+        f"{int(arrival)}.",
+        [
+            f'<rect class="wx-ground" x="16" y="72" '
+            f'width="{RIGHT - 16}" height="160"/>',
+            *frames,
+            f'<path class="wx-soil" d="M16 72 H{RIGHT}"/>',
+            f'<path class="wx-pipe" d="M{well:.0f} 50 V200"/>'
+            f'<path class="wx-pipe-in" d="M{well:.0f} 50 V200"/>',
+            f'<path class="wx-limit wx-late" d="M{last + 8:.0f} '
+            f'{middle:.0f} H{well - 12:.0f}" {wait(3.4)}/>',
+            *(text_at(to_x(v), 254, f"{v} m") for v in (50, 100, 150)),
+            text_at(
+                RIGHT,
+                286,
+                f"At the borehole in {int(arrival)}",
+                "wx-big wx-late",
+                "end",
+                3.8,
+            ),
+        ],
+    )
+
+
+def save_picture(figure, name):
+    figure.savefig(
+        OUTPUT / f"gallery-{name}.webp",
+        dpi=110,
+        transparent=True,
+        pil_kwargs={"quality": 86},
+    )
+    plt.close(figure)
+
+
+def picture(name, x, y, width, height):
+    return (
+        f'<image href="_static/home/gallery-{name}.webp" x="{x:.0f}" '
+        f'y="{y:.0f}" width="{width:.0f}" height="{height:.0f}" '
+        'preserveAspectRatio="none"/>'
+    )
+
+
+def save_section(model, kind, name, size, x, depth, **options):
+    """Save a section alone, to lay the drawing over it."""
+    figure = plt.figure(figsize=(8, 8 * size[1] / size[0]))
+    ax = figure.add_axes((0, 0, 1, 1))
+    model.plot(kind, ax, title="", **options)
+    for child in (*ax.texts, *ax.child_axes, *ax.lines):
+        child.remove()
+    ax.set(xlim=x, ylim=(-depth, 0))
+    ax.set_axis_off()
+    save_picture(figure, name)
+
+
+def draw_frequencies():
+    sip = wx.SIP().fit(simulate_line())
+    size = (RIGHT - 16, 116)
+    levels = [5, 10, 15, 20, 30, 40, 50, 60]
+    shown = (0.05, 0.5, 5, 100)
+    to_x = scale(0.03, 170, LEFT, RIGHT, log=True)
+    to_y = scale(0, 85, 262, 172)
+    frames = []
+    for i, frequency in enumerate(shown):
+        save_section(
+            sip,
+            "phase",
+            f"frequency-{i}",
+            size,
+            (0, 115),
+            16,
+            frequency=frequency,
+            levels=levels,
+        )
+        kind = "wx-frame-last" if i == 3 else "wx-frame"
+        a = to_x(frequency)
+        frames.append(
+            f'<g class="{kind}" {wait(0.3 + 1.1 * i)}>'
+            f"{picture(f'frequency-{i}', 16, 34, *size)}"
+            + text_at(
+                16, 22, f"Phase at {frequency:g} Hz", "wx-big", "start"
+            )
+            + f'<path class="wx-now" d="M{a:.0f} 166 V262"/></g>'
+        )
+    lines = []
+    for x, kind, delay in ((35, "wx-bad", 0), (80, "wx-line", 0.4)):
+        seen = sip.spectrum(x=x, depth=7)
+        path = path_of(to_x(seen["frequency"]), to_y(-seen["phase"]))
+        lines.append(
+            f'<path class="{kind} wx-trace" pathLength="1" '
+            f'd="{path}" {wait(delay)}/>'
+        )
+    write(
+        "frequencies",
+        "Two polarized zones. One answers at low frequencies, the "
+        "other at high frequencies.",
+        [
+            *rows(to_y, (0, 40, 80)),
+            *frames,
+            *lines,
+            *(
+                text_at(to_x(v), 288, f"{v:g} Hz")
+                for v in (0.1, 1, 10, 100)
+            ),
+        ],
+    )
+
+
+def draw_leak():
+    profile, ert, best = simulate_dam()
+    x_shown, depth = (0, 117), 14
+    size = (RIGHT - LEFT, 112)
+    save_section(ert, "section", "leak", size, x_shown, depth)
+    to_x = scale(*x_shown, LEFT, RIGHT)
+    to_y = scale(5, -45, 36, 142)
+    x, y = to_x(profile["station"]), to_y(profile["potential"])
+    at = to_x(best)
+    write(
+        "leak",
+        f"The voltage at the surface of a dam. Water leaves at "
+        f"{best:.0f} m.",
+        [
+            text_at(LEFT, 20, "Natural voltage (mV)", "", "start"),
+            *rows(to_y, (0, -20, -40)),
+            picture("leak", LEFT, 160, *size),
+            f'<path class="wx-soil" d="M{LEFT} 160 H{RIGHT}"/>',
+            f'<path class="wx-line wx-trace" pathLength="1" '
+            f'd="{path_of(x, y)}"/>',
+            f'<g class="wx-drop" {wait(2.2)}><path class="wx-now" '
+            f'd="M{at:.0f} 36 V214"/>'
+            f'<circle class="wx-best" cx="{at:.0f}" cy="214" r="8"/>'
+            "</g>",
+            text_at(
+                at + 12,
+                56,
+                f"Leak at {best:.0f} m",
+                "wx-big wx-late",
+                "start",
+                2.8,
+            ),
+            *(
+                text_at(to_x(v), 292, f"{v} m")
+                for v in (0, 25, 50, 75, 100)
+            ),
+        ],
+    )
+
+
+def draw_waters():
+    """Take the Piper diagram of WATex, and put it in motion."""
+    lab = pd.DataFrame(
+        {
+            "site": ["F1", "F2", "F3", "F4"],
+            "Ca": [48, 60, 9, 75],
+            "Mg": [12, 18, 4, 20],
+            "Na": [14, 45, 110, 30],
+            "K": [2, 6, 3, 4],
+            "HCO3": [214, 150, 300, 210],
+            "Cl": [12, 85, 15, 25],
+            "SO4": [8, 25, 12, 20],
+            "NO3": [4, 92, 2, 10],
+        }
+    )
+    figure, ax = plt.subplots()
+    wx.WaterQuality().fit(lab).plot(ax=ax)
+    frame = [n for n in ax.lines if n.get_linestyle() != "None"]
+    sites = [n for n in ax.lines if n.get_linestyle() == "None"]
+    ends = np.concatenate([n.get_xydata() for n in frame])
+    (x0, y0), (x1, y1) = ends.min(axis=0), ends.max(axis=0)
+    zoom = 270 / (y1 - y0)
+
+    def place(points):
+        points = np.asarray(points, dtype=float)
+        x = 240 + zoom * (points[:, 0] - (x0 + x1) / 2)
+        return x, 288 - zoom * (points[:, 1] - y0)
+
+    sides = [path_of(*place(n.get_xydata())) for n in frame]
+    parts = [f'<path class="wx-grid" d="{side}"/>' for side in sides]
+    kinds = ("wx-site-1", "wx-site-2", "wx-site-3", "wx-site-4")
+    for i, (site, kind) in enumerate(zip(sites, kinds, strict=True)):
+        x, y = place(site.get_xydata())
+        start = 0.3 + 1.1 * i
+        for a, b in ((0, 2), (1, 2)):
+            parts.append(
+                f'<path class="{kind} wx-trace wx-join" '
+                'pathLength="1" '
+                f'd="{path_of(x[[a, b]], y[[a, b]])}" '
+                f"{wait(start + 0.2)}/>"
+            )
+        parts += [
+            f'<circle class="{kind} wx-pop" cx="{a:.0f}" '
+            f'cy="{b:.0f}" r="{r}" {wait(start + late)}/>'
+            for a, b, r, late in zip(
+                x, y, (6, 6, 8), (0, 0, 0.8), strict=True
+            )
+        ]
+        parts.append(
+            f'<circle class="{kind}" cx="26" cy="{26 + 24 * i}" '
+            'r="6"/>'
+            + text_at(40, 32 + 24 * i, site.get_label(), "", "start")
+        )
+    plt.close(figure)
+    write("waters", "A Piper diagram of four waters.", parts)
+
+
+def draw_predictions():
+    flow, found, chosen = find_intervals()
+    chosen = chosen[::2]
+    to_x = scale(0, len(chosen) - 1, LEFT + 12, RIGHT - 8)
+    to_y = scale(0, 20, 270, 40)
+    parts = [
+        text_at(LEFT, 22, "Flow (m3/h)", "", "start"),
+        *rows(to_y, (0, 5, 10, 15)),
+    ]
+    inside = 0
+    for i, row in enumerate(chosen):
+        _, low, high = found[row]
+        good = low <= flow[row] <= high
+        inside += good
+        x = to_x(i)
+        parts.append(
+            f'<rect class="wx-range wx-rise" x="{x - 6:.0f}" '
+            f'y="{to_y(high):.0f}" width="12" rx="6" '
+            f'height="{to_y(low) - to_y(high):.0f}" '
+            f"{wait(0.05 * i)}/>"
+            f'<circle class="{"wx-known-flow" if good else "wx-best"} '
+            f'wx-drop" cx="{x:.0f}" cy="{to_y(flow[row]):.0f}" '
+            f'r="5" {wait(1.6 + 0.08 * i)}/>'
+        )
+    parts.append(
+        text_at(
+            LEFT + 8,
+            66,
+            f"{inside} of {len(chosen)} inside",
+            "wx-big wx-late",
+            "start",
+            3.8,
+        )
+    )
+    write(
+        "predictions",
+        f"Predicted flows of {len(chosen)} boreholes with their "
+        f"intervals. {inside} real flows are inside.",
+        parts,
+    )
+
+
+if __name__ == "__main__":
+    draw_sounding()
+    draw_salt()
+    draw_frequencies()
+    draw_leak()
+    draw_waters()
+    draw_predictions()

@@ -1,0 +1,29 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
+ aria-label="Predicted flows of 20 boreholes with their intervals. 19 real flows are inside.">
+<text class="" x="52" y="22" text-anchor="start" >Flow (m3/h)</text>
+<path class="wx-grid" d="M52 270 H464"/><text class="" x="44" y="275" text-anchor="end" >0</text>
+<path class="wx-grid" d="M52 212 H464"/><text class="" x="44" y="218" text-anchor="end" >5</text>
+<path class="wx-grid" d="M52 155 H464"/><text class="" x="44" y="160" text-anchor="end" >10</text>
+<path class="wx-grid" d="M52 98 H464"/><text class="" x="44" y="102" text-anchor="end" >15</text>
+<rect class="wx-range wx-rise" x="58" y="264" width="12" rx="6" height="6" style="animation-delay:0.00s"/><circle class="wx-known-flow wx-drop" cx="64" cy="270" r="5" style="animation-delay:1.60s"/>
+<rect class="wx-range wx-rise" x="79" y="262" width="12" rx="6" height="8" style="animation-delay:0.05s"/><circle class="wx-known-flow wx-drop" cx="85" cy="270" r="5" style="animation-delay:1.68s"/>
+<rect class="wx-range wx-rise" x="99" y="258" width="12" rx="6" height="12" style="animation-delay:0.10s"/><circle class="wx-known-flow wx-drop" cx="105" cy="258" r="5" style="animation-delay:1.76s"/>
+<rect class="wx-range wx-rise" x="120" y="255" width="12" rx="6" height="15" style="animation-delay:0.15s"/><circle class="wx-known-flow wx-drop" cx="126" cy="265" r="5" style="animation-delay:1.84s"/>
+<rect class="wx-range wx-rise" x="141" y="254" width="12" rx="6" height="16" style="animation-delay:0.20s"/><circle class="wx-known-flow wx-drop" cx="147" cy="270" r="5" style="animation-delay:1.92s"/>
+<rect class="wx-range wx-rise" x="161" y="249" width="12" rx="6" height="19" style="animation-delay:0.25s"/><circle class="wx-known-flow wx-drop" cx="167" cy="255" r="5" style="animation-delay:2.00s"/>
+<rect class="wx-range wx-rise" x="182" y="247" width="12" rx="6" height="20" style="animation-delay:0.30s"/><circle class="wx-known-flow wx-drop" cx="188" cy="258" r="5" style="animation-delay:2.08s"/>
+<rect class="wx-range wx-rise" x="202" y="247" width="12" rx="6" height="21" style="animation-delay:0.35s"/><circle class="wx-known-flow wx-drop" cx="208" cy="255" r="5" style="animation-delay:2.16s"/>
+<rect class="wx-range wx-rise" x="223" y="246" width="12" rx="6" height="21" style="animation-delay:0.40s"/><circle class="wx-known-flow wx-drop" cx="229" cy="258" r="5" style="animation-delay:2.24s"/>
+<rect class="wx-range wx-rise" x="244" y="246" width="12" rx="6" height="21" style="animation-delay:0.45s"/><circle class="wx-known-flow wx-drop" cx="250" cy="261" r="5" style="animation-delay:2.32s"/>
+<rect class="wx-range wx-rise" x="264" y="236" width="12" rx="6" height="26" style="animation-delay:0.50s"/><circle class="wx-known-flow wx-drop" cx="270" cy="245" r="5" style="animation-delay:2.40s"/>
+<rect class="wx-range wx-rise" x="285" y="230" width="12" rx="6" height="31" style="animation-delay:0.55s"/><circle class="wx-known-flow wx-drop" cx="291" cy="252" r="5" style="animation-delay:2.48s"/>
+<rect class="wx-range wx-rise" x="306" y="229" width="12" rx="6" height="31" style="animation-delay:0.60s"/><circle class="wx-known-flow wx-drop" cx="312" cy="256" r="5" style="animation-delay:2.56s"/>
+<rect class="wx-range wx-rise" x="326" y="229" width="12" rx="6" height="31" style="animation-delay:0.65s"/><circle class="wx-known-flow wx-drop" cx="332" cy="258" r="5" style="animation-delay:2.64s"/>
+<rect class="wx-range wx-rise" x="347" y="224" width="12" rx="6" height="34" style="animation-delay:0.70s"/><circle class="wx-known-flow wx-drop" cx="353" cy="250" r="5" style="animation-delay:2.72s"/>
+<rect class="wx-range wx-rise" x="367" y="221" width="12" rx="6" height="36" style="animation-delay:0.75s"/><circle class="wx-known-flow wx-drop" cx="373" cy="249" r="5" style="animation-delay:2.80s"/>
+<rect class="wx-range wx-rise" x="388" y="210" width="12" rx="6" height="41" style="animation-delay:0.80s"/><circle class="wx-known-flow wx-drop" cx="394" cy="234" r="5" style="animation-delay:2.88s"/>
+<rect class="wx-range wx-rise" x="409" y="183" width="12" rx="6" height="59" style="animation-delay:0.85s"/><circle class="wx-known-flow wx-drop" cx="415" cy="218" r="5" style="animation-delay:2.96s"/>
+<rect class="wx-range wx-rise" x="429" y="136" width="12" rx="6" height="85" style="animation-delay:0.90s"/><circle class="wx-known-flow wx-drop" cx="435" cy="176" r="5" style="animation-delay:3.04s"/>
+<rect class="wx-range wx-rise" x="450" y="98" width="12" rx="6" height="107" style="animation-delay:0.95s"/><circle class="wx-best wx-drop" cx="456" cy="61" r="5" style="animation-delay:3.12s"/>
+<text class="wx-big wx-late" x="60" y="66" text-anchor="start" style="animation-delay:3.80s">19 of 20 inside</text>
+</svg>

@@ -22,8 +22,8 @@ def save(figure, name):
 FEATURES = ["power", "magnitude", "shape", "type", "geology"]
 
 
-def draw_intervals():
-    """Intervals of hidden boreholes, and how the errors grow."""
+def find_intervals():
+    """Predict every borehole from the others, far from it."""
     table, flow = wx.datasets.load_bagoue(return_X_y=True)
     flow = np.asarray(flow)
     places = table[["easting", "northing"]].to_numpy()
@@ -36,13 +36,18 @@ def draw_intervals():
         )
         model.fit(table.iloc[train], flow[train], groups=places[train])
         found[test] = model.predict_interval(table.iloc[test])
-    figure, (left, right) = plt.subplots(
-        1, 2, figsize=(13, 5), layout="constrained"
-    )
     chosen = np.random.default_rng(0).choice(
         len(flow), 40, replace=False
     )
-    chosen = chosen[np.argsort(found[chosen, 0])]
+    return flow, found, chosen[np.argsort(found[chosen, 0])]
+
+
+def draw_intervals():
+    """Intervals of hidden boreholes, and how the errors grow."""
+    flow, found, chosen = find_intervals()
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=(13, 5), layout="constrained"
+    )
     for place, row in enumerate(chosen):
         _, low, high = found[row]
         good = low <= flow[row] <= high

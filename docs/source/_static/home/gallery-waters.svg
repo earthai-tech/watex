@@ -1,0 +1,75 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
+ aria-label="A Piper diagram of four waters.">
+<path class="wx-grid" d="M84.1 288.0 L223.3 288.0"/>
+<path class="wx-grid" d="M84.1 288.0 L153.7 167.5"/>
+<path class="wx-grid" d="M84.1 288.0 L84.1 288.0"/>
+<path class="wx-grid" d="M256.7 288.0 L395.9 288.0"/>
+<path class="wx-grid" d="M256.7 288.0 L326.3 167.5"/>
+<path class="wx-grid" d="M256.7 288.0 L256.7 288.0"/>
+<path class="wx-grid" d="M240.0 259.1 L309.6 138.5"/>
+<path class="wx-grid" d="M240.0 259.1 L170.4 138.5"/>
+<path class="wx-grid" d="M98.0 263.9 L209.4 263.9"/>
+<path class="wx-grid" d="M112.0 288.0 L167.6 191.6"/>
+<path class="wx-grid" d="M112.0 288.0 L98.0 263.9"/>
+<path class="wx-grid" d="M270.6 263.9 L382.0 263.9"/>
+<path class="wx-grid" d="M284.5 288.0 L340.2 191.6"/>
+<path class="wx-grid" d="M284.5 288.0 L270.6 263.9"/>
+<path class="wx-grid" d="M226.1 235.0 L295.7 114.4"/>
+<path class="wx-grid" d="M253.9 235.0 L184.3 114.4"/>
+<path class="wx-grid" d="M112.0 239.8 L195.5 239.8"/>
+<path class="wx-grid" d="M139.8 288.0 L181.5 215.7"/>
+<path class="wx-grid" d="M139.8 288.0 L112.0 239.8"/>
+<path class="wx-grid" d="M284.5 239.8 L368.0 239.8"/>
+<path class="wx-grid" d="M312.4 288.0 L354.1 215.7"/>
+<path class="wx-grid" d="M312.4 288.0 L284.5 239.8"/>
+<path class="wx-grid" d="M212.2 210.9 L281.8 90.3"/>
+<path class="wx-grid" d="M267.8 210.9 L198.2 90.3"/>
+<path class="wx-grid" d="M125.9 215.7 L181.5 215.7"/>
+<path class="wx-grid" d="M167.6 288.0 L195.5 239.8"/>
+<path class="wx-grid" d="M167.6 288.0 L125.9 215.7"/>
+<path class="wx-grid" d="M298.5 215.7 L354.1 215.7"/>
+<path class="wx-grid" d="M340.2 288.0 L368.0 239.8"/>
+<path class="wx-grid" d="M340.2 288.0 L298.5 215.7"/>
+<path class="wx-grid" d="M198.2 186.8 L267.8 66.2"/>
+<path class="wx-grid" d="M281.8 186.8 L212.2 66.2"/>
+<path class="wx-grid" d="M139.8 191.6 L167.6 191.6"/>
+<path class="wx-grid" d="M195.5 288.0 L209.4 263.9"/>
+<path class="wx-grid" d="M195.5 288.0 L139.8 191.6"/>
+<path class="wx-grid" d="M312.4 191.6 L340.2 191.6"/>
+<path class="wx-grid" d="M368.0 288.0 L382.0 263.9"/>
+<path class="wx-grid" d="M368.0 288.0 L312.4 191.6"/>
+<path class="wx-grid" d="M184.3 162.6 L253.9 42.1"/>
+<path class="wx-grid" d="M295.7 162.6 L226.1 42.1"/>
+<path class="wx-grid" d="M153.7 167.5 L153.7 167.5"/>
+<path class="wx-grid" d="M223.3 288.0 L223.3 288.0"/>
+<path class="wx-grid" d="M223.3 288.0 L153.7 167.5"/>
+<path class="wx-grid" d="M326.3 167.5 L326.3 167.5"/>
+<path class="wx-grid" d="M395.9 288.0 L395.9 288.0"/>
+<path class="wx-grid" d="M395.9 288.0 L326.3 167.5"/>
+<path class="wx-grid" d="M170.4 138.5 L240.0 18.0"/>
+<path class="wx-grid" d="M309.6 138.5 L240.0 18.0"/>
+<path class="wx-site-1 wx-trace wx-join" pathLength="1" d="M123.8 258.6 L191.5 141.4" style="animation-delay:0.50s"/>
+<path class="wx-site-1 wx-trace wx-join" pathLength="1" d="M273.3 283.1 L191.5 141.4" style="animation-delay:0.50s"/>
+<circle class="wx-site-1 wx-pop" cx="124" cy="259" r="6" style="animation-delay:0.30s"/>
+<circle class="wx-site-1 wx-pop" cx="273" cy="283" r="6" style="animation-delay:0.30s"/>
+<circle class="wx-site-1 wx-pop" cx="191" cy="141" r="8" style="animation-delay:1.10s"/>
+<circle class="wx-site-1" cx="26" cy="26" r="6"/><text class="" x="40" y="32" text-anchor="start" >F1</text>
+<path class="wx-site-2 wx-trace wx-join" pathLength="1" d="M144.4 260.9 L237.4 99.8" style="animation-delay:1.60s"/>
+<path class="wx-site-2 wx-trace wx-join" pathLength="1" d="M340.7 278.9 L237.4 99.8" style="animation-delay:1.60s"/>
+<circle class="wx-site-2 wx-pop" cx="144" cy="261" r="6" style="animation-delay:1.40s"/>
+<circle class="wx-site-2 wx-pop" cx="341" cy="279" r="6" style="animation-delay:1.40s"/>
+<circle class="wx-site-2 wx-pop" cx="237" cy="100" r="8" style="animation-delay:2.20s"/>
+<circle class="wx-site-2" cx="26" cy="50" r="6"/><text class="" x="40" y="56" text-anchor="start" >F2</text>
+<path class="wx-site-3 wx-trace wx-join" pathLength="1" d="M208.2 281.0 L239.1 227.3" style="animation-delay:2.70s"/>
+<path class="wx-site-3 wx-trace wx-join" pathLength="1" d="M271.1 282.6 L239.1 227.3" style="animation-delay:2.70s"/>
+<circle class="wx-site-3 wx-pop" cx="208" cy="281" r="6" style="animation-delay:2.50s"/>
+<circle class="wx-site-3 wx-pop" cx="271" cy="283" r="6" style="animation-delay:2.50s"/>
+<circle class="wx-site-3 wx-pop" cx="239" cy="227" r="8" style="animation-delay:3.30s"/>
+<circle class="wx-site-3" cx="26" cy="74" r="6"/><text class="" x="40" y="80" text-anchor="start" >F3</text>
+<path class="wx-site-4 wx-trace wx-join" pathLength="1" d="M129.8 258.8 L203.7 130.8" style="animation-delay:3.80s"/>
+<path class="wx-site-4 wx-trace wx-join" pathLength="1" d="M288.4 277.4 L203.7 130.8" style="animation-delay:3.80s"/>
+<circle class="wx-site-4 wx-pop" cx="130" cy="259" r="6" style="animation-delay:3.60s"/>
+<circle class="wx-site-4 wx-pop" cx="288" cy="277" r="6" style="animation-delay:3.60s"/>
+<circle class="wx-site-4 wx-pop" cx="204" cy="131" r="8" style="animation-delay:4.40s"/>
+<circle class="wx-site-4" cx="26" cy="98" r="6"/><text class="" x="40" y="104" text-anchor="start" >F4</text>
+</svg>

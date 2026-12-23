@@ -1,0 +1,50 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
+ aria-label="A sounding with three layers. The rock is at 30 m.">
+<text class="" x="52" y="22" text-anchor="start" >Resistivity (ohm.m)</text>
+<path class="wx-grid" d="M52 241 H464"/><text class="" x="44" y="246" text-anchor="end" >30</text>
+<path class="wx-grid" d="M52 179 H464"/><text class="" x="44" y="184" text-anchor="end" >100</text>
+<path class="wx-grid" d="M52 123 H464"/><text class="" x="44" y="128" text-anchor="end" >300</text>
+<path class="wx-grid" d="M52 61 H464"/><text class="" x="44" y="66" text-anchor="end" >1000</text>
+<text class="" x="52" y="288" text-anchor="middle" >0 m</text>
+<text class="" x="142" y="288" text-anchor="middle" >25 m</text>
+<text class="" x="231" y="288" text-anchor="middle" >50 m</text>
+<text class="" x="321" y="288" text-anchor="middle" >75 m</text>
+<text class="" x="410" y="288" text-anchor="middle" >100 m</text>
+<rect class="wx-band-found" x="143" y="40" width="36" height="222" style="animation-delay:3.60s"/>
+<path class="wx-line wx-trace" pathLength="1" d="M55.6 176.8 L59.2 198.6 L62.7 216.7 L62.7 211.2 L66.3 226.1 L66.3 223.1 L69.9 228.4 L73.5 230.8 L80.7 232.5 L87.8 232.9 L95.0 232.9 L102.2 232.6 L109.3 232.1 L116.5 231.5 L123.7 230.6 L123.7 228.9 L138.0 228.5 L138.0 226.8 L152.3 224.3 L166.6 221.3 L181.0 218.2 L195.3 214.9 L213.2 210.7 L231.1 206.5 L249.0 202.6 L249.0 203.2 L267.0 198.8 L267.0 199.4 L302.8 192.3 L338.6 186.0 L374.4 180.5 L410.3 175.5 L446.1 171.1" style="animation-delay:1.00s"/>
+<path class="wx-bad wx-trace" pathLength="1" d="M52.0 168.3 L55.0 168.3 L55.0 233.5 L159.8 233.5 L159.8 64.2 L464.0 64.2" style="animation-delay:2.20s"/>
+<circle class="wx-dot wx-pop" cx="56" cy="177" r="4" style="animation-delay:0.00s"/>
+<circle class="wx-dot wx-pop" cx="59" cy="198" r="4" style="animation-delay:0.05s"/>
+<circle class="wx-dot wx-pop" cx="63" cy="215" r="4" style="animation-delay:0.10s"/>
+<circle class="wx-dot wx-pop" cx="66" cy="228" r="4" style="animation-delay:0.15s"/>
+<circle class="wx-dot wx-pop" cx="63" cy="212" r="4" style="animation-delay:0.20s"/>
+<circle class="wx-dot wx-pop" cx="66" cy="225" r="4" style="animation-delay:0.25s"/>
+<circle class="wx-dot wx-pop" cx="70" cy="228" r="4" style="animation-delay:0.30s"/>
+<circle class="wx-dot wx-pop" cx="73" cy="232" r="4" style="animation-delay:0.35s"/>
+<circle class="wx-dot wx-pop" cx="81" cy="232" r="4" style="animation-delay:0.40s"/>
+<circle class="wx-dot wx-pop" cx="88" cy="230" r="4" style="animation-delay:0.45s"/>
+<circle class="wx-dot wx-pop" cx="95" cy="230" r="4" style="animation-delay:0.50s"/>
+<circle class="wx-dot wx-pop" cx="102" cy="232" r="4" style="animation-delay:0.55s"/>
+<circle class="wx-dot wx-pop" cx="109" cy="233" r="4" style="animation-delay:0.60s"/>
+<circle class="wx-dot wx-pop" cx="116" cy="233" r="4" style="animation-delay:0.65s"/>
+<circle class="wx-dot wx-pop" cx="124" cy="232" r="4" style="animation-delay:0.70s"/>
+<circle class="wx-dot wx-pop" cx="138" cy="229" r="4" style="animation-delay:0.75s"/>
+<circle class="wx-dot wx-pop" cx="124" cy="230" r="4" style="animation-delay:0.80s"/>
+<circle class="wx-dot wx-pop" cx="138" cy="228" r="4" style="animation-delay:0.85s"/>
+<circle class="wx-dot wx-pop" cx="152" cy="224" r="4" style="animation-delay:0.90s"/>
+<circle class="wx-dot wx-pop" cx="167" cy="220" r="4" style="animation-delay:0.95s"/>
+<circle class="wx-dot wx-pop" cx="181" cy="217" r="4" style="animation-delay:1.00s"/>
+<circle class="wx-dot wx-pop" cx="195" cy="214" r="4" style="animation-delay:1.05s"/>
+<circle class="wx-dot wx-pop" cx="213" cy="210" r="4" style="animation-delay:1.10s"/>
+<circle class="wx-dot wx-pop" cx="231" cy="206" r="4" style="animation-delay:1.15s"/>
+<circle class="wx-dot wx-pop" cx="249" cy="204" r="4" style="animation-delay:1.20s"/>
+<circle class="wx-dot wx-pop" cx="267" cy="200" r="4" style="animation-delay:1.25s"/>
+<circle class="wx-dot wx-pop" cx="249" cy="205" r="4" style="animation-delay:1.30s"/>
+<circle class="wx-dot wx-pop" cx="267" cy="200" r="4" style="animation-delay:1.35s"/>
+<circle class="wx-dot wx-pop" cx="303" cy="193" r="4" style="animation-delay:1.40s"/>
+<circle class="wx-dot wx-pop" cx="339" cy="186" r="4" style="animation-delay:1.45s"/>
+<circle class="wx-dot wx-pop" cx="374" cy="180" r="4" style="animation-delay:1.50s"/>
+<circle class="wx-dot wx-pop" cx="410" cy="174" r="4" style="animation-delay:1.55s"/>
+<circle class="wx-dot wx-pop" cx="446" cy="171" r="4" style="animation-delay:1.60s"/>
+<text class="wx-big wx-late" x="191" y="96" text-anchor="start" style="animation-delay:4.00s">Rock at 30 m</text>
+</svg>
