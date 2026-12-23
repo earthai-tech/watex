@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-from matplotlib import patches
+from matplotlib import colormaps, patches
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.path import Path
 from matplotlib.ticker import MaxNLocator
@@ -12,6 +12,7 @@ from matplotlib.tri import LinearTriInterpolator, Triangulation
 from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import ConvexHull
 
+from ..api.options import get_options
 from ..api.typing import ArrayLike, NDArray, Stations
 from ..exceptions import ValidationError
 from ._style import SECTION, new_axes
@@ -56,11 +57,27 @@ def section_colors(
     """Return the colors, one more than the limits between them."""
     levels = np.asarray(levels, dtype=float)
     count = len(levels) + 1
-    pick = np.linspace(0, len(SECTION) - 1, count).round().astype(int)
-    colors = ListedColormap([SECTION[i] for i in pick])
-    colors = colors.with_extremes(under=SECTION[0], over=SECTION[-1])
+    shown = _named_colors(count)
+    colors = ListedColormap(shown)
+    colors = colors.with_extremes(under=shown[0], over=shown[-1])
     ends = np.concatenate([[-np.inf], levels, [np.inf]])
     return colors, BoundaryNorm(ends, count)
+
+
+def _named_colors(count: int) -> list[Any]:
+    """Return colors of the option ``section_colors``, low to high."""
+    name = get_options()["section_colors"]
+    place = np.linspace(0, 1, count)
+    if name == "res2dinv":
+        pick = (place * (len(SECTION) - 1)).round().astype(int)
+        return [SECTION[i] for i in pick]
+    if name not in colormaps:
+        raise ValidationError(
+            f"Matplotlib has no colormap {name!r}. The option "
+            "`section_colors` can be 'res2dinv', 'jet' or 'jet_r', "
+            "for example."
+        )
+    return [tuple(color) for color in colormaps[name](place)]
 
 
 def draw_scale(ax: Axes, levels: ArrayLike, label: str) -> None:

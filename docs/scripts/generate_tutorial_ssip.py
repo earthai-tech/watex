@@ -268,13 +268,16 @@ def draw_cables(work):
 def draw_sections(work):
     """The resistivity and the phase of L22."""
     fit = work.fitted("L22")
-    figure = fit.plot(["section", "phase"])
+    with wx.option_context(section_colors="jet"):
+        figure = fit.plot(["section", "phase"])
     work.save(figure, "sections")
 
 
 def draw_check(work):
     """The misfit and the coverage of L22."""
-    work.save(work.fitted("L22").plot(["misfit", "coverage"]), "check")
+    with wx.option_context(section_colors="jet"):
+        figure = work.fitted("L22").plot(["misfit", "coverage"])
+    work.save(figure, "check")
 
 
 def draw_correction(work):
@@ -288,7 +291,7 @@ def draw_correction(work):
     }
     for ax, (title, options) in zip(axes, cases.items(), strict=True):
         fit = work.fitted("L22", **options)
-        image = show(work, ax, fit, "L22", "phase", (0, 60), "magma_r")
+        image = show(work, ax, fit, "L22", "phase", (0, 60), "jet")
         tidy(ax, title, y="Elevation (m)")
     axes[-1].set_xlabel("Distance along the line (m)")
     figure.colorbar(image, ax=axes, label="Minus phase (mrad)")
@@ -312,7 +315,7 @@ def draw_paper(work):
     """The phase of L22 with the zones and boreholes of the paper."""
     figure, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
     fit = work.fitted("L22")
-    image = show(work, ax, fit, "L22", "phase", (0, 60), "magma_r")
+    image = show(work, ax, fit, "L22", "phase", (0, 60), "jet")
     for name, boxes in ZONES.items():
         for x, end, low, high in boxes:
             ax.add_patch(
@@ -321,12 +324,12 @@ def draw_paper(work):
                     end - x,
                     high - low,
                     fill=False,
-                    ec=BLUE,
+                    ec="black",
                     ls="--",
                     lw=1.4,
                 )
             )
-        ax.text(x + 15, low + 20, name, color=BLUE, weight="bold")
+        ax.text(x + 15, low + 20, name, color="black", weight="bold")
     ground = work.ground("L22")
     for name, (x, bottom) in BOREHOLES.items():
         top = np.interp(x, ground["x"], ground["elevation"])
@@ -425,10 +428,10 @@ def draw_lines(work):
             "resistivity",
             "Resistivity (ohm.m)",
             (30, 10000),
-            "turbo",
+            "jet",
             True,
         ),
-        ("phase", "Minus phase (mrad)", (0, 60), "magma_r", False),
+        ("phase", "Minus phase (mrad)", (0, 60), "jet", False),
     ):
         figure, axes = plt.subplots(
             3, 1, figsize=(9, 11), sharex=True, layout="constrained"

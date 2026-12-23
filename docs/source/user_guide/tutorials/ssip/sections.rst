@@ -24,6 +24,7 @@ one measurement, 2.8 mrad. So the section explains the data as well as they dese
 
 .. code-block:: pycon
 
+   >>> wx.set_options(section_colors="jet")  # doctest: +SKIP
    >>> ssip.plot(["section", "phase"])  # doctest: +SKIP
 
 .. figure:: /images/tutorials/ssip/sections.png
@@ -31,7 +32,9 @@ one measurement, 2.8 mrad. So the section explains the data as well as they dese
    :align: center
    :width: 95%
 
-   Resistivity (top) and minus the phase (bottom) of L22. South is on the left.
+   Resistivity (top) and minus the phase (bottom) of L22. South is on the left. Red is high in both: resistive, or polarized.
+
+The sections of the tutorial have the colors ``jet``, in the same direction as the paper. Without the first line, WATex takes the colors of Res2dinv. With ``"jet_r"``, the conductors are red.
 
 Resistivity
 -----------

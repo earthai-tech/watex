@@ -69,7 +69,7 @@ Phase
 
 - **From 600 to 1400 m**, all the lines have a polarized zone. Its strongest part is at 1300 m on L22, and near 1250 m on the two others, between 50 and 400 m deep. It is much stronger on L24 and L26, where it passes 100 mrad.
 - **At 1400 m** it stops, on the three lines, at the foot of the hill.
-- **The black corners** at the lower left of L24 and L26 are not targets. They are outside the part that the measurements see, and only a few long measurements decide their value. L22 does not have them.
+- **The dark red corners** at the lower left of L24 and L26 are not targets. They are outside the part that the measurements see, and only a few long measurements decide their value. L22 does not have them.
 
 .. warning::
 

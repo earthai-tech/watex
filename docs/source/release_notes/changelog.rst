@@ -114,6 +114,8 @@ Added
 - |New| :func:`~watex.cite` and :func:`~watex.show_methods`: the publication and the
   assumptions of each method.
 - |New| Six datasets in ``watex.datasets``: Gbalo, Tankesse, Boundiali, Semien, Bagoue and Hongliu.
+- |New| the option ``section_colors`` of :func:`~watex.set_options`: the colors of the sections, for example
+  ``"jet"`` or ``"jet_r"``.
 - |New| :func:`~watex.set_options` and :func:`~watex.option_context`: the precision of the summaries
   and the level of ``verbose``, for a session or a few lines.
 

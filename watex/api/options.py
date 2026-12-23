@@ -12,7 +12,11 @@ from ..exceptions import ValidationError
 
 __all__ = ["get_options", "option_context", "set_options"]
 
-_DEFAULTS: dict[str, Any] = {"precision": 4, "verbose": 0}
+_DEFAULTS: dict[str, Any] = {
+    "precision": 4,
+    "verbose": 0,
+    "section_colors": "res2dinv",
+}
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "precision": (
@@ -26,6 +30,10 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "verbose": (
         lambda v: isinstance(v, int) and v >= 0,
         "0, 1, 2 or 3 (True is 1)",
+    ),
+    "section_colors": (
+        lambda v: isinstance(v, str) and bool(v),
+        "'res2dinv' or the name of a Matplotlib colormap",
     ),
 }
 
@@ -76,6 +84,10 @@ def set_options(**options: Any) -> None:
         for nothing, 1 for a progress bar and the result, 2 for each
         step and each decision, 3 for the details. From 1, the
         decisions also go to ``logging``.
+    section_colors : str
+        Colors of the sections: ``"res2dinv"``, or a colormap of
+        Matplotlib such as ``"jet"``. With ``"jet_r"``, the low
+        values are red.
 
     Examples
     --------
