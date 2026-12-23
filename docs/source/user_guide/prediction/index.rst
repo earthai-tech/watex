@@ -10,3 +10,4 @@ Machine learning and choice of sites
    learning
    uncertainty
    exploration
+   site_maps

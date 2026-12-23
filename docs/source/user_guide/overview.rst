@@ -144,6 +144,9 @@ The boreholes that were drilled teach where to drill the next ones. These chapte
    * - Rank the sites to drill
      - Known boreholes, and surveys of new sites
      - :doc:`prediction/exploration`
+   * - See the lines and sites on a satellite image
+     - Their coordinates
+     - :doc:`prediction/site_maps`
 
 Pipelines and plug-ins
 ----------------------

@@ -36,6 +36,8 @@ Highlights
 - |Feature| **Ranked sites.** :class:`~watex.GroundwaterExploration` goes from known
   boreholes to an order of new sites, with an interval around each prediction and a score
   in areas that the model did not see.
+- |Feature| **Maps on a satellite image.** :func:`~watex.plot_map` draws lines and sites, colored by
+  a result, on an image of the ground. See :ref:`guide-maps`.
 - |Feature| **Test a survey before the field.** :func:`~watex.make_survey` and
   :class:`~watex.Ground2D` simulate the measurements, so that you know if a target can be
   seen.

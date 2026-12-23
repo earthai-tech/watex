@@ -153,6 +153,17 @@ Read files
    read_flow_tests
    read_water
 
+Draw a map
+----------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   plot_map
+
 Options and references
 ----------------------
 

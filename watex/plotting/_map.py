@@ -1,0 +1,374 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib import colors, patheffects, ticker
+
+from ..exceptions import SurveyError, ValidationError
+from ..utils.validation import check_series, find_columns
+from ._background import find_background, load_background
+from ._style import DATA, new_axes
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
+
+__all__ = ["plot_map"]
+
+# Identity colors, in this order. More groups than this is not legible.
+_GROUPS = (
+    *("#257de0", "#f47230", "#1b9e77", "#d6389c"),
+    *("#8a63d2", "#e0b000", "#6b4c35", "#00a9b8"),
+)
+
+
+def plot_map(
+    data: pd.DataFrame,
+    *,
+    color: str | None = None,
+    label: str | None = None,
+    line: str | None = None,
+    crs: Any = None,
+    background: str | None = None,
+    credit: str | None = None,
+    shift: tuple[float, float] = (0.0, 0.0),
+    margin: float = 0.15,
+    log: bool = False,
+    cmap: str = "viridis",
+    size: float = 45,
+    ax: Axes | None = None,
+) -> Axes:
+    """Draw stations, lines or sites on a map.
+
+    With ``background="satellite"``, the map lies on a satellite image.
+    It is downloaded, so this needs the internet and ``pyproj``.
+
+    Parameters
+    ----------
+    data : DataFrame
+        One row for each station or site, with ``easting`` and
+        ``northing`` in metres, or ``longitude`` and ``latitude`` in
+        degrees. Usual names such as ``x``, ``y``, ``lon`` and ``lat``
+        are found too.
+    color : str, optional
+        Column that colors the points: numbers or names.
+    label : str, optional
+        Column written beside the points.
+    line : str, optional
+        Column that names the lines. The points of one line are joined
+        in the order of the rows. A column called ``line`` is used if
+        there is one.
+    crs : int or str, optional
+        Coordinate system of ``easting`` and ``northing``, as an EPSG
+        code such as 32629 for UTM zone 29N. Only the background needs
+        it. With longitude and latitude it is found.
+    background : str, optional
+        ``"satellite"`` for the images of Esri, or the https address
+        of another map with ``{x}``, ``{y}`` and ``{z}``.
+    credit : str, optional
+        Text that the owner of the background asks you to show. It is
+        known for ``"satellite"``.
+    shift : tuple of float, default=(0, 0)
+        Metres to the east and to the north between your coordinates
+        and the image. Use it when the lines are clearly beside their
+        true place. The axes keep your coordinates.
+    margin : float, default=0.15
+        Space around the points, as a part of the size of the map.
+    log : bool, default=False
+        Logarithmic colors, for resistivity.
+    cmap : str, default="viridis"
+        Colors for numbers.
+    size : float, default=45
+        Size of the points.
+    ax : Axes, optional
+        Axes to draw in.
+
+    Returns
+    -------
+    Axes
+
+    Notes
+    -----
+    The owner of the background receives the area of the map and your
+    internet address, never your measurements. The credit must stay on
+    the figure. Read the conditions of the owner before you publish it.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> stations = wx.datasets.load_gbalo()
+    >>> ax = wx.plot_map(stations, color="resistivity", log=True)
+
+    On a satellite image, with the internet::
+
+        wx.plot_map(stations, crs=32629, background="satellite")
+    """
+    if not isinstance(data, pd.DataFrame):
+        raise ValidationError(
+            "`data` must be a DataFrame, got "
+            f"{type(data).__name__}. For a file, use pandas.read_csv."
+        )
+    if background is not None:
+        source = find_background(background, credit)
+    x, y, crs = _coordinates(data, crs)
+    if background is not None and crs is None:
+        raise ValidationError(
+            "A background needs `crs`, the EPSG code of your "
+            "coordinates. For example crs=32629 is UTM zone 29N."
+        )
+    for name, column in (
+        ("color", color),
+        ("label", label),
+        ("line", line),
+    ):
+        if column is not None and column not in data.columns:
+            raise SurveyError(
+                f"`{name}`: column {column!r} not found. Columns are: "
+                f"{', '.join(map(str, data.columns))}."
+            )
+    limits = _limits(x, y, margin)
+    if background is not None:
+        # Before the figure, so that a failure leaves no empty one.
+        east, north = shift
+        picture = load_background(
+            source,
+            (
+                limits[0] + east,
+                limits[1] + east,
+                limits[2] + north,
+                limits[3] + north,
+            ),
+            crs,
+        )
+    wide = (limits[1] - limits[0]) / (limits[3] - limits[2])
+    ax = new_axes(ax, (8, float(np.clip(7 / wide, 3.5, 9))))
+    on_image = background is not None
+    if on_image:
+        ax.imshow(picture, extent=limits, zorder=0)
+        # Outside the axes, so that nothing hides it.
+        ax.text(
+            *(1, 1.01),
+            source.credit,
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=6.5,
+            color="#666666",
+        )
+    else:
+        ax.grid(color="#e7e7e7", linewidth=0.8)
+        ax.set_axisbelow(True)
+
+    if line is None and "line" in data.columns:
+        line = "line"
+    if line is not None:
+        for _, rows in data.groupby(line, sort=False).indices.items():
+            ax.plot(
+                x[rows],
+                y[rows],
+                color="white" if on_image else "#999999",
+                linewidth=1.6,
+                zorder=2,
+            )
+    _draw_points(ax, data, x, y, color, log, cmap, size)
+    if label is not None:
+        for i, text in enumerate(data[label]):
+            if pd.notna(text):
+                _write(ax, str(text), (x[i], y[i]), on_image)
+    elif line is not None and line != color:
+        for name, rows in data.groupby(
+            line, sort=False
+        ).indices.items():
+            place = (x[rows[0]], y[rows[0]])
+            _write(ax, str(name), place, on_image)
+    _finish(ax, limits, on_image)
+    return ax
+
+
+def _coordinates(
+    data: pd.DataFrame, crs: Any
+) -> tuple[np.ndarray, np.ndarray, Any]:
+    pairs = (("easting", "northing"), ("longitude", "latitude"))
+    for pair in pairs:
+        found, _ = find_columns(data, (), pair)
+        if len(found) == 2:
+            break
+    else:
+        raise SurveyError(
+            "The map needs the columns easting and northing, or "
+            "longitude and latitude. Columns are: "
+            f"{', '.join(map(str, data.columns)) or 'none'}."
+        )
+    first, second = (
+        check_series(data[found[name]], name) for name in pair
+    )
+    if pair[0] == "easting":
+        if np.abs(first).max() <= 180 and np.abs(second).max() <= 90:
+            if crs is not None:
+                raise SurveyError(
+                    "The coordinates look like degrees. Name the "
+                    "columns longitude and latitude, without `crs`."
+                )
+        return first, second, crs
+    from ..utils.geo import to_utm
+
+    if crs is not None:
+        raise ValidationError(
+            "`crs` is only for easting and northing. Longitude and "
+            "latitude are read as WGS 84."
+        )
+    return to_utm(second, first)
+
+
+def _limits(
+    x: np.ndarray, y: np.ndarray, margin: float
+) -> tuple[float, float, float, float]:
+    if not 0 <= margin <= 5:
+        raise ValidationError(
+            f"`margin` must be between 0 and 5, got {margin}."
+        )
+    size = max(np.ptp(x), np.ptp(y))
+    space = max(size * margin, 1.0 if size else 100.0)
+    halves = [
+        # A straight line still needs some ground on both sides.
+        max(np.ptp(values) / 2 + space, 0.3 * size)
+        for values in (x, y)
+    ]
+    centers = [(v.min() + v.max()) / 2 for v in (x, y)]
+    return (
+        float(centers[0] - halves[0]),
+        float(centers[0] + halves[0]),
+        float(centers[1] - halves[1]),
+        float(centers[1] + halves[1]),
+    )
+
+
+def _draw_points(ax, data, x, y, color, log, cmap, size) -> None:
+    style = {
+        "s": size,
+        "edgecolors": "white",
+        "linewidths": min(0.8, size / 50),
+        "zorder": 3,
+    }
+    if color is None:
+        ax.scatter(x, y, color=DATA, **style)
+        return
+    values = data[color]
+    if pd.api.types.is_numeric_dtype(
+        values
+    ) and not pd.api.types.is_bool_dtype(values):
+        numbers = values.to_numpy(dtype=float)
+        known = np.isfinite(numbers)
+        if log and (numbers[known] <= 0).any():
+            raise SurveyError(
+                f"`log` needs values above zero in {color!r}."
+            )
+        ax.scatter(x[~known], y[~known], color="#bbbbbb", **style)
+        points = ax.scatter(
+            x[known],
+            y[known],
+            c=numbers[known],
+            cmap=cmap,
+            norm=colors.LogNorm() if log else None,
+            **style,
+        )
+        bar = ax.figure.colorbar(
+            points, ax=ax, label=color, shrink=0.8
+        )
+        if log:
+            bar.ax.yaxis.set_major_locator(
+                ticker.LogLocator(subs=(1, 2, 5))
+            )
+            bar.ax.yaxis.set_major_formatter("{x:g}")
+            bar.ax.yaxis.set_minor_formatter(ticker.NullFormatter())
+        return
+    names = list(pd.unique(values.dropna()))
+    if len(names) > len(_GROUPS):
+        raise SurveyError(
+            f"{color!r} has {len(names)} different names, and a map "
+            f"can show {len(_GROUPS)}. Use `label` instead."
+        )
+    for name, paint in zip(names, _GROUPS, strict=False):
+        here = (values == name).to_numpy(dtype=bool, na_value=False)
+        ax.scatter(
+            x[here], y[here], color=paint, label=str(name), **style
+        )
+    ax.legend(title=color, fontsize="small", framealpha=0.9)
+
+
+def _write(ax, text, place, on_image) -> None:
+    ax.annotate(
+        text,
+        place,
+        (6, 5),
+        textcoords="offset points",
+        fontsize="small",
+        color="white" if on_image else "#222222",
+        path_effects=[
+            patheffects.withStroke(
+                linewidth=2.5,
+                foreground="#222222" if on_image else "white",
+            )
+        ],
+        zorder=4,
+    )
+
+
+def _finish(ax, limits, on_image) -> None:
+    ink = "white" if on_image else "#222222"
+    halo = [
+        patheffects.withStroke(
+            linewidth=3, foreground="#222222" if on_image else "white"
+        )
+    ]
+    west, east, south, north = limits
+    ax.set(
+        xlim=(west, east),
+        ylim=(south, north),
+        aspect="equal",
+        xlabel="Easting (m)",
+        ylabel="Northing (m)",
+    )
+    ax.ticklabel_format(style="plain", useOffset=False)
+    ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+    # A length of 1, 2 or 5 that takes about a quarter of the width.
+    wanted = (east - west) / 4
+    power = 10 ** np.floor(np.log10(wanted))
+    length = max(k * power for k in (1, 2, 5) if k * power <= wanted)
+    left = west + 0.04 * (east - west)
+    low = south + 0.05 * (north - south)
+    ax.plot(
+        [left, left + length],
+        [low, low],
+        color=ink,
+        linewidth=3,
+        solid_capstyle="butt",
+        path_effects=halo,
+        zorder=5,
+    )
+    ax.annotate(
+        f"{length / 1000:g} km" if length >= 1000 else f"{length:g} m",
+        (left + length / 2, low),
+        (0, 4),
+        textcoords="offset points",
+        ha="center",
+        color=ink,
+        fontsize="small",
+        path_effects=halo,
+        zorder=5,
+    )
+    ax.annotate(
+        "N",
+        xy=(0.96, 0.96),
+        xytext=(0.96, 0.84),
+        xycoords="axes fraction",
+        ha="center",
+        va="center",
+        color=ink,
+        fontweight="bold",
+        arrowprops={"arrowstyle": "-|>", "color": ink},
+        path_effects=halo,
+        zorder=5,
+    )

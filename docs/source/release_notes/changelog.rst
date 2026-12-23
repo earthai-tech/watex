@@ -111,6 +111,8 @@ Added
   files to a model.
 - |Feature| Plug-ins: :func:`~watex.show_plugins`, :func:`~watex.register_plugin` and
   :func:`~watex.check_plugin`.
+- |Feature| :func:`~watex.plot_map`: stations, lines and sites on a map, with a satellite
+  image under them as an option. See :ref:`guide-maps`.
 - |New| :func:`~watex.cite` and :func:`~watex.show_methods`: the publication and the
   assumptions of each method.
 - |New| Six datasets in ``watex.datasets``: Gbalo, Tankesse, Boundiali, Semien, Bagoue and Hongliu.

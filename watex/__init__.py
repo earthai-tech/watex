@@ -47,6 +47,7 @@ _PUBLIC = {
     "make_survey": "survey",
     "option_context": "api.options",
     "permeability_classes": "learning",
+    "plot_map": "plotting",
     "read_erp": "io",
     "read_ert": "io",
     "read_flow_tests": "io",
