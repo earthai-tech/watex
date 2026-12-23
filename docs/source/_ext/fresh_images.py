@@ -8,7 +8,7 @@ the address ends with a sum of the content, such as
 
 import re
 import zlib
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 ADDRESS = re.compile(
@@ -17,7 +17,7 @@ ADDRESS = re.compile(
 )
 
 
-@lru_cache(maxsize=None)
+@cache
 def sum_of(path):
     return f"{zlib.crc32(Path(path).read_bytes()):08x}"
 
