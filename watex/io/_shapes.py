@@ -192,17 +192,22 @@ def read_shapes(path: PathLike) -> pd.DataFrame:
         if degrees
         else ("easting", "northing")
     )
-    tables = []
-    for number, (parts, values) in enumerate(shapes, 1):
+    tables, owner = [], []
+    for number, (parts, _) in enumerate(shapes):
         for part, place in enumerate(parts):
             table = pd.DataFrame(place, columns=names)
             table.insert(0, "part", part)
-            table.insert(0, "shape", number)
-            for name, value in values.items():
-                if name not in table:
-                    table[name] = value
+            table.insert(0, "shape", number + 1)
             tables.append(table)
-    return pd.concat(tables, ignore_index=True)
+            owner += [number] * len(table)
+    points = pd.concat(tables, ignore_index=True)
+    # One row of values for each shape, repeated at its points.
+    facts = pd.DataFrame(
+        [values for _, values in shapes], index=range(len(shapes))
+    )
+    facts = facts.drop(columns=[c for c in points if c in facts])
+    facts = facts.loc[owner].reset_index(drop=True)
+    return pd.concat([points, facts], axis=1)
 
 
 def check_crs(crs: int | str | None) -> int | None:
@@ -287,6 +292,8 @@ def _make_shapes(
     if shape == "points":
         places = data[[x, y]].to_numpy(float)
         rows = data[others].to_dict("records")
+        # Without other columns, old versions of pandas give no row.
+        rows = rows or [{} for _ in places]
         for place, row in zip(places, rows, strict=True):
             yield [place[None]], row
         return
