@@ -114,6 +114,8 @@ Added
 - |New| :func:`~watex.cite` and :func:`~watex.show_methods`: the publication and the
   assumptions of each method.
 - |New| Six datasets in ``watex.datasets``: Gbalo, Tankesse, Boundiali, Semien, Bagoue and Hongliu.
+- |New| the option ``section_colors`` of :func:`~watex.set_options`: the colors of the sections, for example
+  ``"jet"`` or ``"jet_r"``.
 - |New| :func:`~watex.set_options` and :func:`~watex.option_context`: the precision of the summaries
   and the level of ``verbose``, for a session or a few lines.
 
@@ -158,6 +160,9 @@ Fixed
   calculation.
 - |Fix| :class:`~watex.MXS` keeps the measured permeabilities. ``makeyMXS(categorize_k=True)`` of 0.3
   replaced them with 0.
+- |Fix| :func:`~watex.read_srs` reads a recording that was stopped during a repeat, and
+  :class:`~watex.SSIP` turns the shots whose current was recorded with the opposite sign. A
+  channel with an impossible sign is left out.
 - |Fix| The northing of station 980 in :func:`~watex.datasets.load_tankesse` is 895887. The
   published value, 894887, was a typing error.
 
@@ -185,7 +190,8 @@ Documentation and tools
 - |Docs| A new home page, and a new README whose examples are tested.
 
 - |Docs| :ref:`Tutorials <guide-tutorials>`, complete studies with real field data. The first one goes from
-  the published field files of :ref:`Gbalo, in the Bagoue region <tutorial-bagoue>`, to the points to drill.
+  the published field files of :ref:`Gbalo, in the Bagoue region <tutorial-bagoue>`, to the points to drill. The
+  second one goes from the recordings of three SSIP lines at :ref:`Baohuashan <tutorial-ssip>` to a target for copper.
 
 .. rubric:: Pages that go further
 

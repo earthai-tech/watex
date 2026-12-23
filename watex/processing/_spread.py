@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -26,6 +26,8 @@ if TYPE_CHECKING:
 _MODEL = 0.001
 # Residuals above this many errors count less.
 _LIMIT = 2.5
+# A shot is turned if this part of its near channels is opposite.
+_OPPOSITE = 0.8
 # A measurement with a larger error (part of its value) is left out.
 _WORST = 0.5
 
@@ -156,7 +158,7 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
         self.frequency_ = np.array(
             [survey.frequency[g].mean() for g in groups]
         )
-        parts, used = [], []
+        parts, used, turned = [], [], []
         for shot in current_tracker().loop(survey.shots, "shots"):
             if len(shot.current) < 3:
                 log.append(
@@ -165,11 +167,20 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
                 )
                 continue
             shot = _complete(shot)
+            if _is_reversed(shot):
+                shot = replace(shot, voltage=-shot.voltage)
+                turned.append(shot.name)
             fit = _fit_shot(shot)
             parts.append(self._tabulate(shot, fit, groups))
             used.append((shot, fit))
         if not parts:
             raise SurveyError("No shot has 3 repeats or more.")
+        if turned:
+            log.append(
+                f"The current was recorded with the opposite sign in "
+                f"{len(turned)} of the {len(used)} shots, and was "
+                f"turned: {', '.join(turned)}."
+            )
         table = pd.concat(parts, ignore_index=True)
         bad = ~(table["error"] < _WORST) | table["reversed"]
         self.n_removed_ = int(bad.sum())
@@ -221,7 +232,7 @@ class SpreadSpectrumProcessor(BaseSurveyModel):
             "phase": 1000 * fit.model[:, 1],
             "phase_error": error,
             "coupling": 1000 * fit.model[:, 2],
-            "reversed": np.cos(fit.model[:, 1]) <= 0,
+            "reversed": np.abs(fit.model[:, 1]) >= np.pi / 2,
         }
         for i, g in enumerate(groups):
             total = weight[:, g].sum(axis=1)
@@ -323,6 +334,23 @@ def _expected_sign(shot: Shot) -> NDArray:
             + 1 / np.abs(shot.b - shot.n)
         )
     return np.where(total < 0, -1.0, 1.0)
+
+
+def _is_reversed(shot: Shot) -> bool:
+    """Tell if the current was recorded with the opposite sign.
+
+    Close to the current electrode, the ground can not change the
+    sign of a voltage. If most of these channels are opposite, the
+    clamp or the cable of the current was reversed.
+    """
+    away = np.minimum(np.abs(shot.a - shot.m), np.abs(shot.a - shot.n))
+    near = np.argsort(away)[: max(3, len(away) // 4)]
+    if len(near) < 3:
+        return False
+    current = shot.current
+    ratio = (shot.voltage[near] * current.conj()).sum(axis=(1, 2))
+    ratio = ratio.real * _expected_sign(shot)[near]
+    return bool((ratio < 0).mean() >= _OPPOSITE)
 
 
 def _complete(shot: Shot) -> Shot:

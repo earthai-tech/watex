@@ -17,9 +17,13 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`bagoue/index`
      - You have resistivity profiles and soundings of a village, and boreholes of the region
      - Two points to drill or to measure again, their depth, and the chance of enough water
+   * - :doc:`ssip/index`
+     - You have spread-spectrum recordings of long lines, and look for sulfides or clays
+     - Polarized zones without the effect of the cables, and which of them the data prove
 
 .. toctree::
    :maxdepth: 3
    :class: wx-outline
 
    bagoue/index
+   ssip/index

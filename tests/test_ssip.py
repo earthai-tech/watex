@@ -1,6 +1,7 @@
 """Spread-spectrum recordings: files, processing and sections."""
 
 import struct
+from types import SimpleNamespace
 
 import matplotlib
 import numpy as np
@@ -189,6 +190,30 @@ def test_a_negative_voltage_keeps_its_sign():
     assert table["phase"][0] == pytest.approx(-20, abs=1)
 
 
+def test_a_reversed_current_is_turned():
+    m = 20 + 10.0 * np.arange(8)
+    ratio = ground(np.geomspace(1, 0.01, 8), np.full(8, -12.0))
+    good = make_shot(ratio, m, noise=0.0001)
+    other = make_shot(-ratio, m, noise=0.0001, a=1.0, seed=1)
+    work = process(good, other)
+    table = work.table_
+    assert work.n_data_ == 16
+    assert (table["resistance"] > 0).all()
+    assert np.allclose(table["phase"], -12, atol=1.5)
+    text = " ".join(work.fit_log_)
+    assert "opposite sign in 1 of the 2 shots" in text
+    assert "shot1." in text
+
+
+def test_one_opposite_channel_is_not_a_reversed_current():
+    m = 20 + 10.0 * np.arange(8)
+    ratio = ground(np.geomspace(1, 0.1, 8), np.full(8, -12.0))
+    ratio[5] *= -1
+    work = process(make_shot(ratio, m, noise=0.001))
+    assert (work.n_data_, work.n_removed_) == (7, 1)
+    assert not any("opposite" in line for line in work.fit_log_)
+
+
 def test_repeated_measurements_are_averaged():
     ratio = ground(1.0, -20.0)
     shots = [
@@ -242,6 +267,30 @@ def test_an_srs_file_is_read(tmp_path):
     assert near.shots[0].b == 5000
     assert not near.log
     assert survey.summary()["repeats"][0] == 20
+
+
+@pytest.mark.parametrize("part", ["current", "voltage"])
+def test_a_recording_stopped_in_a_repeat_is_read(tmp_path, part):
+    shot = make_shot(ground(1.0, -10.0), [20], noise=0.01)
+    values = shot.current, shot.voltage
+    if part == "current":
+        values = shot.current[:-1], shot.voltage
+    else:
+        values = shot.current, shot.voltage[:, :-1]
+    cut = SimpleNamespace(
+        name=shot.name,
+        a=shot.a,
+        m=shot.m,
+        n=shot.n,
+        current=values[0],
+        voltage=values[1],
+    )
+    write_srs(tmp_path / "cut.SRS", cut)
+    survey = wx.read_srs(tmp_path)
+    found = survey.shots[0]
+    assert len(found.current) == 19
+    assert np.allclose(found.voltage, shot.voltage[:, :19])
+    assert "first 19 complete repeats" in survey.log[0]
 
 
 def test_wrong_srs_files_are_refused(tmp_path):

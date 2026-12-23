@@ -15,6 +15,7 @@ from watex.api import (
     registry,
 )
 from watex.exceptions import ValidationError
+from watex.plotting import section_colors
 
 
 @pytest.fixture
@@ -114,13 +115,34 @@ def test_options_are_checked():
     assert wx.get_options()["precision"] == 4
 
 
+def test_colors_of_sections():
+    limits = [1, 2, 3]
+    usual, _ = section_colors(limits)
+    with wx.option_context(section_colors="jet"):
+        jet, _ = section_colors(limits)
+    with wx.option_context(section_colors="jet_r"):
+        turned, _ = section_colors(limits)
+    assert usual(0) != jet(0)
+    # Red is high with jet, and low with jet_r.
+    assert jet(3)[0] > jet(3)[2] and jet(0)[2] > jet(0)[0]
+    for i in range(4):
+        assert jet(i) == pytest.approx(turned(3 - i))
+    assert section_colors(limits)[0](0) == usual(0)
+    with (
+        wx.option_context(section_colors="jets"),
+        pytest.raises(ValidationError, match="no colormap 'jets'"),
+    ):
+        section_colors(limits)
+    with pytest.raises(ValidationError, match="Matplotlib"):
+        wx.set_options(section_colors=3)
+
+
 def test_options_nested_blocks_and_errors():
     with wx.option_context(precision=2):
         with wx.option_context(verbose=True):
-            assert wx.get_options() == {
-                "precision": 2,
-                "verbose": True,
-            }
+            shown = wx.get_options()
+            assert shown["precision"] == 2
+            assert shown["verbose"] is True
         assert not wx.get_options()["verbose"]
         with (
             pytest.raises(RuntimeError),
