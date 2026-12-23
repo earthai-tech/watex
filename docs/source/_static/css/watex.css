@@ -113,8 +113,10 @@ html[data-theme="dark"] {
   max-height: 40px;
 }
 
-.bd-header .navbar-nav .nav-link {
-  font-weight: 600;
+.bd-header ul.navbar-nav > li.nav-item > .nav-link,
+.bd-header ul.navbar-nav > li.nav-item.current > .nav-link,
+.bd-header ul.navbar-nav > li.nav-item > .dropdown-toggle {
+  font-weight: 700;
 }
 
 .wx-versions .btn {
