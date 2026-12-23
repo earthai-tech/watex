@@ -3,8 +3,8 @@
 Question, files and steps
 =========================
 
-A road needs crushed stone. Hard rock shows at the surface in one place, and the geologist wants to know if it continues beside it, under a thin cover. The team measured a map with the gradient array and
-three soundings, and a colleague already worked on them in Geosoft Oasis montaj. This tutorial starts from all these files. It ends with the zone to open, its area, and files for Geosoft and ArcGIS.
+A road needs crushed stone. Hard rock shows at the surface in one place, and the geologist wants to know if it continues beside it, under a thin cover. The team measured a map with the gradient array,
+three soundings and later five lines that cross, and a colleague already worked on them in Geosoft Oasis montaj. This tutorial starts from all these files. It ends with the zone to open, its area, and files for Geosoft and ArcGIS.
 
 .. figure:: /images/tutorials/quarry/overview.png
    :alt: The five lines beside the outcrop, the ground under the three soundings, and the map with the zone of shallow rock beside the outcrop.
@@ -41,6 +41,12 @@ Files
    * - ``SE1.bin`` to ``SE3.bin``
      - Three Schlumberger soundings of the Syscal
      - :func:`~watex.read_ves`
+   * - ``E1.bin`` to ``C2.bin``, ``lines_gps.txt``
+     - Five lines of 32 electrodes that cross, dipole-dipole, and their GPS points
+     - :class:`~watex.ERT`
+   * - ``boreholes.csv``
+     - Four short boreholes
+     - :meth:`TargetBodies.fit <watex.TargetBodies.fit>`
 
 .. admonition:: Simulated files
 
@@ -52,6 +58,8 @@ Files
 :download:`quarry.gdb <data/quarry.gdb>`, :download:`quarry.grd <data/quarry.grd>`, :download:`outcrop.ply <data/outcrop.ply>`,
 :download:`outcrop_gps.txt <data/outcrop_gps.txt>`, :download:`soundings_gps.txt <data/soundings_gps.txt>`,
 :download:`SE1.bin <data/SE1.bin>`, :download:`SE2.bin <data/SE2.bin>`, :download:`SE3.bin <data/SE3.bin>`
+
+The page :doc:`block` has the files of the lines and of the boreholes.
 
 Put them in one folder, and start Python there.
 
@@ -72,6 +80,8 @@ Steps
      - The rock is at 2 m, 10 m and 27 m
    * - :doc:`rock`
      - The zone with less than 5 m of cover, and its area
+   * - :doc:`block`
+     - The rock in 3D, with its volume and its tonnage
    * - :doc:`export`
      - The files for Geosoft, ArcGIS and QGIS
    * - :doc:`in_sbc`

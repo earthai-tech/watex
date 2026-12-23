@@ -144,6 +144,9 @@ Added
 - |Feature| :func:`~watex.make_grid` makes a :class:`~watex.MapGrid` from a map, with its area above a
   limit and the outline of a zone. :func:`~watex.export_map` and ``MapGrid.save`` write the files for
   Geosoft and ArcGIS.
+- |Feature| :func:`~watex.make_block` joins lines that cross, soundings and the topography into a block of the
+  ground in 3D, and compares the lines where they cross. :class:`~watex.TargetBodies` finds the rock, the
+  water or the ore in it, with the volume, the tonnage and the place to drill. See :ref:`guide-block`.
 - |New| :func:`~watex.earth_resistance`: the resistance of earth rods in layered ground, for one rod or
   several rods connected together.
 - |Fix| :class:`~watex.VerticalSounding` and SBC recognize a Wenner sounding when every MN is one third of

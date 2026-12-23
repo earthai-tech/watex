@@ -12,5 +12,6 @@ Rock for a quarry, with Geosoft and ArcGIS
    grid
    soundings
    rock
+   block
    export
    in_sbc

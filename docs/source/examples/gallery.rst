@@ -138,6 +138,14 @@ Electrical resistivity methods
 
       A section of the ground, with topography and with the measured, calculated and model views.
 
+   .. grid-item-card:: 3D block of the ground
+      :img-top: /images/user_guide/block_ore.png
+      :img-alt: Lines that cross and the body between them
+      :link: /user_guide/resistivity/block
+      :link-type: doc
+
+      Lines that cross become a volume, with the body inside and its place to drill.
+
    .. grid-item-card:: Time-lapse ERT
       :img-top: /images/user_guide/ert_changes.png
       :img-alt: Time-lapse ERT

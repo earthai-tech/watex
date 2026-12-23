@@ -18,7 +18,7 @@ studies.
 Electrical resistivity methods
 ------------------------------
 
-A current goes into the ground between two electrodes, and two others measure a voltage. These four methods use the same measurement and differ by the places of the electrodes. A profile finds the place along a line, a sounding finds the depth at one point, and a section gives both.
+A current goes into the ground between two electrodes, and two others measure a voltage. These methods use the same measurement and differ by the places of the electrodes. A profile finds the place along a line, a sounding finds the depth at one point, and a section gives both.
 
 .. list-table::
    :header-rows: 1
@@ -37,6 +37,9 @@ A current goes into the ground between two electrodes, and two others measure a 
    * - See a section of the ground
      - A line of 16 electrodes or more
      - :doc:`resistivity/ert`
+   * - Find a body in 3D, its volume and where to drill
+     - Several lines that cross, or soundings
+     - :doc:`resistivity/block`
    * - Follow what changes from one date to the next
      - The same line at two dates or more
      - :doc:`resistivity/monitoring`

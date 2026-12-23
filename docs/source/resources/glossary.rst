@@ -101,6 +101,10 @@ Glossary
       Method that learns a smooth function from a few examples. Near an example it follows it,
       and it learns how far each parameter counts. See :ref:`guide-surrogate`.
 
+   kriging
+      Estimation of a value between the measurements, from those around it. The near ones count more. It
+      also says how large the error can be. See :ref:`guide-block`.
+
    solver
       Program that computes the voltages, or the water levels, over a known ground. An
       inversion calls it many times. See :ref:`guide-solvers`.

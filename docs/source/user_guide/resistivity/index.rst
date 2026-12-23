@@ -10,4 +10,5 @@ Electrical resistivity methods
    profiling
    sounding
    ert
+   block
    monitoring

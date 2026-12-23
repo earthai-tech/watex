@@ -33,6 +33,20 @@ LINES = (-80, -40, 0, 40, 80)
 STATIONS = np.arange(-95, 96, 10.0)
 SOUNDINGS = {"SE1": (-45, 0), "SE2": (25, 0), "SE3": (75, -80)}
 CRS = 32630
+# Lines of 32 electrodes for the block: both ends, in the same axes.
+SECTIONS = {
+    "E1": ((-85, -40), (70, -40)),
+    "E2": ((-85, 5), (70, 5)),
+    "E3": ((-85, 50), (70, 50)),
+    "C1": ((-50, -72), (-50, 83)),
+    "C2": ((15, -72), (15, 83)),
+}
+HOLES = {
+    "B1": (-60, -2),
+    "B2": (-20, 10),
+    "B3": (0, 25),
+    "B4": (45, -30),
+}
 # The outcrop, in the axes of the lines.
 OUTCROP = [
     *((-108, 28), (-104, 52), (-128, 66), (-165, 58), (-196, 30)),
@@ -108,12 +122,59 @@ def write():
     )
     edge = pd.DataFrame(corners, columns=["easting", "northing", "z"])
     wx.export_map(edge.round(1), DATA / "outcrop.ply")
+    write_sections()
     lines = {
         f"L{line}": rows.drop(columns="line")
         for line, rows in table.groupby("line")
     }
     write_database(DATA / "quarry.gdb", lines)
     write_grid(DATA / "quarry.grd", table)
+
+
+def write_sections():
+    """Dipole-dipole lines, their GPS points, and four boreholes."""
+    points = []
+    plan = wx.make_survey("dipole_dipole", n_electrodes=32, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    x = (mesh.x[1:] + mesh.x[:-1]) / 2
+    depth = (mesh.depth[1:] + mesh.depth[:-1]) / 2
+    along = np.clip(x, 0, 155) / 155
+    for i, (name, ends) in enumerate(SECTIONS.items()):
+        start, end = np.array(ends, float)
+        cover = find_cover(*(start + along[:, None] * (end - start)).T)
+        rho = np.full((len(depth), len(x)), 7000.0)
+        rho[depth[:, None] < cover] = 80
+        rho[depth[:, None] < 0.3 * cover] = 350
+        line = wx.Ground2D(mesh, rho.ravel()).simulate(
+            plan, random_state=i
+        )
+        table = line.to_frame()
+        field.write_syscal(
+            f"{name}.bin",
+            table[[*"abmn"]].to_numpy(),
+            table["resistivity"].to_numpy(),
+            f"2026-03-09 {8 + 2 * i:02d}:00",
+            array=1,
+        )
+        points += [
+            (
+                f"{name} {25 * k}",
+                *locate(*(start + k / 6.2 * (end - start))),
+            )
+            for k in range(7)
+        ]
+        points.append((f"{name} 155", *locate(*end)))
+    field.write_gps("lines_gps.txt", points)
+    rows = []
+    for name, place in HOLES.items():
+        easting, northing, _ = locate(*place)
+        top = float(find_cover(*place))
+        rows.append((name, easting, northing, top, 20.0))
+    names = ["name", "easting", "northing", "top", "bottom"]
+    table = pd.DataFrame(rows, columns=names).round(1)
+    # Nobody met the rock deeper than the borehole.
+    table.loc[table["top"] > table["bottom"], "top"] = np.nan
+    table.to_csv(DATA / "boreholes.csv", index=False)
 
 
 def write_soundings():
@@ -441,6 +502,35 @@ def draw():
     ):
         ax.set_title(title, loc="left", weight="bold")
     save(figure, "overview.png")
+
+
+def make_volume():
+    """Return the block, and the rock with the boreholes."""
+    gps = wx.read_waypoints(DATA / "lines_gps.txt")
+    lines = {}
+    for name in SECTIONS:
+        path = gps[gps["name"].str.startswith(name)]
+        lines[name] = wx.ERT().fit(DATA / f"{name}.bin"), path
+    block = wx.make_block(lines, topography=gps)
+    holes = pd.read_csv(DATA / "boreholes.csv")
+    rock = wx.TargetBodies(
+        resistivity=(1000, None),
+        depth=(2, 15),
+        density=2.6,
+        min_volume=5000,
+    ).fit(block, boreholes=holes)
+    return block, rock
+
+
+def draw_block():
+    """Draw the figures of the page about the block."""
+    block, rock = make_volume()
+    print(block, block.factor, block.crossings, sep="\n")
+    print(rock.summary(), rock.bodies_.T, rock.sites_.T, sep="\n")
+    print(rock.boreholes_)
+    for kind in ("fence", "block"):
+        save(block.plot(kind).figure, f"{kind}.png")
+    save(rock.plot().figure, "rock_body.png")
 
 
 def draw_sbc():

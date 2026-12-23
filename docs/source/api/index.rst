@@ -188,6 +188,19 @@ Grids and files of Geosoft and ArcGIS
    read_shapes
    read_map_links
 
+Ground in 3D
+------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   make_block
+   GroundBlock
+   TargetBodies
+
 Draw a map
 ----------
 
