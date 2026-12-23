@@ -128,12 +128,14 @@ Layers
    SE4         2        10        20
    >>> values = pd.DataFrame({name: m.resistivity_ for name, m in models.items()}).T
    >>> values.columns = ["layer 1", "layer 2", "layer 3", "layer 4"]
-   >>> values.round(0).astype(int)
+   >>> values.map(lambda ohm_m: float(f"{ohm_m:.2g}")).astype(int)
         layer 1  layer 2  layer 3  layer 4
-   SE1     1197      402       18     2174
-   SE2      186     1326       26      338
-   SE3     1019      299       33     1417
-   SE4      402      181       19      322
+   SE1     1200      400       18     2200
+   SE2      190     1300       26      340
+   SE3     1000      300       33     1400
+   SE4      400      180       19      320
+
+The resistivities have two digits here. More digits would mean nothing with errors of 10 percent.
 
 .. figure:: /images/tutorials/bagoue/layers.png
    :alt: Four columns of layers with their resistivities and depths.
