@@ -11,6 +11,7 @@ First example
 An error of 5 percent is written 0.05:
 
 .. code-block:: pycon
+   :class: wx-wrap
 
    >>> import watex as wx
    >>> line = wx.datasets.load_gbalo(line=1)
@@ -28,6 +29,7 @@ Usual mistakes
 Three mistakes come back often, and the message helps with each one. The first is a number between quotes, for example from a file or a form:
 
 .. code-block:: pycon
+   :class: wx-wrap
 
    >>> wx.VerticalSounding(n_layers="4").fit(sounding)
    Traceback (most recent call last):
@@ -37,6 +39,7 @@ Three mistakes come back often, and the message helps with each one. The first i
 The second is a small error in a name:
 
 .. code-block:: pycon
+   :class: wx-wrap
 
    >>> wx.VerticalSounding(array="schlumberge").fit(sounding)
    Traceback (most recent call last):
@@ -46,6 +49,7 @@ The second is a small error in a name:
 The third is ``"no"`` in place of ``False``. For Python, a text that is not empty is true, so ``robust="no"`` would do the opposite of what it says:
 
 .. code-block:: pycon
+   :class: wx-wrap
 
    >>> wx.ERT(robust="no").fit(line)
    Traceback (most recent call last):
@@ -82,6 +86,7 @@ Values that depend on the data
 Some values can be judged only with the measurements. A station must exist on the profile, for example. These checks come after the file is read:
 
 .. code-block:: pycon
+   :class: wx-wrap
 
    >>> wx.ResistivityProfiling(station=83).fit(line)
    Traceback (most recent call last):
@@ -96,6 +101,7 @@ Errors in a script
 :class:`~watex.exceptions.ValidationError` is also a ``ValueError``, so a script that treats many files can catch it:
 
 .. code-block:: pycon
+   :class: wx-wrap
 
    >>> for error in (0.05, 5):
    ...     try:

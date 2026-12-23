@@ -893,3 +893,9 @@ button.wx-badge[aria-pressed="true"] {
   font-weight: 700;
   text-align: center;
 }
+
+/* Examples whose long messages must be read in full */
+.wx-wrap pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
