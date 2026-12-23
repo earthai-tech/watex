@@ -63,13 +63,20 @@ def read_srs(
     """
     files = _find(data)
     far = np.inf if b is None else float(b)
-    shots, written = [], set()
+    shots, written, notes = [], set(), []
     for file in files:
-        shot, there = _read(file, far)
+        shot, there, lost = _read(file, far)
         shots.append(shot)
         written.add(there)
+        if lost:
+            notes.append(
+                f"{shot.name} was stopped during a repeat. Only its "
+                f"first {len(shot.current)} complete repeats were "
+                "read."
+            )
     ground = None if topography is None else read_ground(topography)
     survey = SpreadSpectrumSurvey(shots, ground)
+    survey.log.extend(notes)
     if b is None:
         places = ", ".join(f"{x:g}" for x in sorted(written))
         survey.log.append(
@@ -132,7 +139,7 @@ class _Cursor:
         return channels, count, spectrum
 
 
-def _read(path: Path, b: float) -> tuple[Shot, float]:
+def _read(path: Path, b: float) -> tuple[Shot, float, int]:
     try:
         return _parse(_Cursor(path.read_bytes()), path.stem, b)
     except (struct.error, ValueError) as error:
@@ -141,7 +148,9 @@ def _read(path: Path, b: float) -> tuple[Shot, float]:
         ) from error
 
 
-def _parse(file: _Cursor, name: str, b: float) -> tuple[Shot, float]:
+def _parse(
+    file: _Cursor, name: str, b: float
+) -> tuple[Shot, float, int]:
     _, stations, _ = file.take("3i")
     file.text()  # The project.
     _, a, _, there, _, _, _ = file.take("i4f2i")
@@ -176,6 +185,10 @@ def _parse(file: _Cursor, name: str, b: float) -> tuple[Shot, float]:
     m, n = np.array(places, dtype=float).T
     # In the file, the channels of one frequency are side by side.
     voltage = voltage.reshape(-1, count, channels)
+    current = current.reshape(-1, count)
+    # A recording that was stopped can miss the last repeat of one.
+    whole = min(len(current), len(voltage))
+    lost = max(len(current), len(voltage)) - whole
     return (
         Shot(
             name=name,
@@ -184,8 +197,9 @@ def _parse(file: _Cursor, name: str, b: float) -> tuple[Shot, float]:
             m=m,
             n=n,
             frequency=base * np.arange(1, count + 1),
-            current=current.reshape(-1, count),
-            voltage=voltage.transpose(2, 0, 1),
+            current=current[:whole],
+            voltage=voltage[:whole].transpose(2, 0, 1),
         ),
         there,
+        lost,
     )
