@@ -1028,35 +1028,139 @@ html .bd-main .bd-content .wx-btn--app img {
   }
 }
 
-/* --- Code ------------------------------------------------------ */
-.wx-home .wx-try,
-.wx-try.container {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 clamp(1rem, 4vw, 2.4rem);
+/* --- The gallery ----------------------------------------------- */
+.wx-shows-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.wx-try .sd-tab-set {
+.wx-tour {
+  width: 5rem;
+  padding: 0.25rem 0;
+  border: 1px solid var(--wx-line);
+  border-radius: 8px;
+  background: var(--wx-surface);
+  color: var(--wx-water);
+  font-size: 0.88rem;
+}
+
+.wx-tour:hover {
+  border-color: var(--wx-orange);
+  color: var(--wx-orange);
+}
+
+.wx-shows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.wx-home a.wx-show {
+  overflow: hidden;
+  padding-bottom: 1rem;
   border: 1px solid var(--wx-line);
   border-radius: 14px;
   background: var(--wx-surface);
+  color: var(--wx-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.wx-home a.wx-show:hover,
+.wx-home a.wx-show:focus-visible,
+.wx-show.is-next {
+  border-color: var(--wx-aqua);
   box-shadow: var(--wx-shadow);
 }
 
-.wx-try .sd-tab-set > label {
-  padding: 0.9rem 1.2rem 0.7rem;
-  font-weight: 700;
+.wx-show > b,
+.wx-show > span {
+  display: block;
+  margin: 0 1.1rem;
 }
 
-.wx-try .sd-tab-content {
-  padding: 1rem 1.2rem;
-  box-shadow: none;
+.wx-show > b {
+  margin-top: 0.7rem;
+  color: var(--wx-deep);
+  font-size: 1.1rem;
+  font-weight: 750;
 }
 
-.wx-try .sd-tab-content img {
-  padding: 0.4rem;
-  border-radius: 8px;
-  background: #fff;
+.wx-show:hover > b {
+  color: var(--wx-orange);
+}
+
+.wx-show > span {
+  color: var(--wx-muted);
+  font-size: 0.92rem;
+}
+
+.wx-show .wx-plot text {
+  font-size: 17px;
+}
+
+.wx-show .wx-plot .wx-big {
+  font-size: 20px;
+}
+
+.wx-ground {
+  fill: var(--wx-aqua);
+  opacity: 0.16;
+}
+
+.wx-now {
+  stroke: var(--wx-orange-fill);
+  stroke-width: 3;
+}
+
+.wx-known-flow {
+  fill: var(--wx-ink);
+}
+
+.wx-site-1 {
+  --wx-site: var(--wx-aqua);
+}
+
+.wx-site-2 {
+  --wx-site: var(--wx-orange-fill);
+}
+
+.wx-site-3 {
+  --wx-site: #2a9d6f;
+}
+
+.wx-site-4 {
+  --wx-site: #9b72cf;
+}
+
+circle[class*="wx-site-"] {
+  fill: var(--wx-site);
+  stroke: var(--wx-surface);
+  stroke-width: 1.5;
+}
+
+.wx-join {
+  stroke: var(--wx-site);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-ready .wx-rise {
+    animation: wx-rise 0.6s ease-out backwards;
+    transform-box: fill-box;
+    transform-origin: bottom;
+  }
+}
+
+@keyframes wx-rise {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 /* --- End of the page ------------------------------------------- */
@@ -1114,6 +1218,10 @@ html .bd-main .bd-content .wx-btn--app img {
   .wx-points li + li {
     border-top: 1px solid var(--wx-hero-line);
     border-left: 0;
+  }
+
+  .wx-shows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .wx-story {
@@ -1174,6 +1282,7 @@ html .bd-main .bd-content .wx-btn--app img {
     display: none;
   }
 
+  .wx-shows,
   .wx-tools {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -275,84 +275,69 @@ WATex: water exploration in Python
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <h2>One pattern for every method</h2>
-       <p class="wx-lead">Create, <code>fit</code>, read the results. The
-         outputs below are real: the documentation is run as a test at each
-         change of the code.</p>
-     </div>
+       <div class="wx-shows-head">
+         <h2>Watch the methods work</h2>
+         <button class="wx-tour" type="button" hidden>Pause</button>
+       </div>
+       <p class="wx-lead">Six plots, computed by WATex. Choose one to
+         see how it is made.</p>
+       <div class="wx-shows">
+         <a class="wx-show" href="user_guide/resistivity/sounding.html">
 
-.. container:: wx-try
-
-   .. tab-set::
-
-      .. tab-item:: Choose a station
-
-         .. code-block:: pycon
-
-            >>> import watex as wx
-            >>> line = wx.datasets.load_gbalo(line=3)
-            >>> erp = wx.ResistivityProfiling(constraints={360: "waste site"})
-            >>> print(erp.fit(line).summary())
-            Electrical resistivity profiling
-              station      320 m
-              resistivity  93 ohm.m
-              power        30 m
-              magnitude    75 ohm.m
-              shape        V
-              type         NC
-              sfi          1.073
-              (note: Station 360 is more conductive, but it is within 30 m of a constraint.)
-
-      .. tab-item:: Find the layers
-
-         .. code-block:: pycon
-
-            >>> sounding = wx.datasets.load_boundiali(sounding="SE4")
-            >>> ves = wx.VerticalSounding(n_layers=3).fit(sounding)
-            >>> print(ves.summary())
-            Vertical electrical sounding
-              resistivity  123.7, 34.83, 936.2 ohm.m
-              thickness    0.8327, 29.25 m
-              depth        0.8327, 30.08 m
-              misfit       2.331 %
-              ohmic_area   571 ohm.m2
-              ohmic_ratio  0.09438
-              (layer 1: 95% interval 108 to 142 ohm.m, 0.746 to 0.929 m thick)
-              (layer 2: 95% interval 32.4 to 37.5 ohm.m, 24.7 to 34.7 m thick)
-              (layer 3: 95% interval 160 to 5490 ohm.m)
-
-      .. tab-item:: Test a survey
-
-         .. code-block:: pycon
-
-            >>> plan = wx.make_survey("wenner", n_electrodes=24, spacing=5)
-            >>> mesh = wx.Mesh2D.from_survey(plan)
-            >>> rho = mesh.fill(300)
-            >>> rho[mesh.box(depth=(0, 5))] = 50
-            >>> line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
-            >>> print(wx.ERT().fit(line).summary())
-            Electrical resistivity tomography
-              misfit      2.765 %
-              abs_error   2.407 %
-              n_data      54
-              n_doubtful  2
-              n_iter      6
-
-      .. tab-item:: Chain the steps
-
-         .. code-block:: pycon
-
-            >>> def cut_peaks(profile):
-            ...     rho = profile["resistivity"]
-            ...     profile["resistivity"] = rho.clip(upper=150)
-            ...     return profile
-            >>> line = wx.datasets.load_gbalo(line=3)
-            >>> pipeline = wx.SurveyPipeline([cut_peaks, "erp"]).fit(line)
-            >>> pipeline.station_, pipeline.fit_log_
-            (360.0, ["Step 'cut_peaks' was applied."])
+.. raw:: html
+   :file: _static/home/gallery-sounding.svg
 
 .. raw:: html
 
+           <b>Find the layers</b>
+           <span>Measured at Boundiali. The rock comes with its interval.</span></a>
+         <a class="wx-show" href="examples/salt_near_a_borehole.html">
+
+.. raw:: html
+   :file: _static/home/gallery-salt.svg
+
+.. raw:: html
+
+           <b>Follow the salt</b>
+           <span>Simulated years. The front moves, and the date follows.</span></a>
+         <a class="wx-show" href="user_guide/polarization/sip.html">
+
+.. raw:: html
+   :file: _static/home/gallery-frequencies.svg
+
+.. raw:: html
+
+           <b>Change the frequency</b>
+           <span>Simulated ground. Each zone answers at its own frequency.</span></a>
+         <a class="wx-show" href="examples/leak_of_a_dam.html">
+
+.. raw:: html
+   :file: _static/home/gallery-leak.svg
+
+.. raw:: html
+
+           <b>Locate a leak</b>
+           <span>Simulated dam. The voltage tells the leak from the repair.</span></a>
+         <a class="wx-show" href="user_guide/hydrogeology/water_quality.html">
+
+.. raw:: html
+   :file: _static/home/gallery-waters.svg
+
+.. raw:: html
+
+           <b>Compare the waters</b>
+           <span>Example analyses. Each water finds its place.</span></a>
+         <a class="wx-show" href="user_guide/prediction/uncertainty.html">
+
+.. raw:: html
+   :file: _static/home/gallery-predictions.svg
+
+.. raw:: html
+
+           <b>Check the predictions</b>
+           <span>Boreholes of Bagoue. The dots are the real flows.</span></a>
+       </div>
+     </div>
    </section>
 
    <section class="wx-band wx-band--wash">

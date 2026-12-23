@@ -167,3 +167,56 @@ if (story) {
   ).observe(story);
   show(0);
 }
+
+/* The gallery of the home page plays its plots one after the other. */
+const shows = [...document.querySelectorAll(".wx-show")];
+if (
+  shows.length &&
+  matchMedia("(prefers-reduced-motion: no-preference)").matches
+) {
+  const button = document.querySelector(".wx-tour");
+  const visible = new Set();
+  let next = 0;
+  let playing = true;
+
+  const replay = (card) => {
+    card.classList.remove("is-ready");
+    void card.offsetWidth; // The animations start again.
+    card.classList.add("is-ready");
+  };
+  const advance = () => {
+    const held = shows.some((card) => card.matches(":hover, :focus-visible"));
+    if (!playing || held || document.hidden || !visible.size) return;
+    while (!visible.has(shows[next])) next = (next + 1) % shows.length;
+    shows.forEach((card, i) => card.classList.toggle("is-next", i === next));
+    replay(shows[next]);
+    next = (next + 1) % shows.length;
+  };
+
+  shows.forEach((card) => {
+    card.addEventListener("pointerenter", () => replay(card));
+    card.addEventListener("focus", () => {
+      if (card.matches(":focus-visible")) replay(card);
+    });
+  });
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      const first = !visible.size;
+      entries.forEach(({ target, isIntersecting }) =>
+        isIntersecting ? visible.add(target) : visible.delete(target),
+      );
+      if (first && visible.size) advance();
+    },
+    { threshold: 0.6 },
+  );
+  shows.forEach((card) => watcher.observe(card));
+  setInterval(advance, 6000);
+
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    playing = !playing;
+    button.textContent = playing ? "Pause" : "Play";
+    if (playing) advance();
+    else shows.forEach((card) => card.classList.remove("is-next", "is-ready"));
+  });
+}

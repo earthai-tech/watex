@@ -1,0 +1,17 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
+ aria-label="The voltage at the surface of a dam. Water leaves at 79 m.">
+<text class="" x="52" y="20" text-anchor="start" >Natural voltage (mV)</text>
+<path class="wx-grid" d="M52 47 H464"/><text class="" x="44" y="52" text-anchor="end" >0</text>
+<path class="wx-grid" d="M52 89 H464"/><text class="" x="44" y="94" text-anchor="end" >-20</text>
+<path class="wx-grid" d="M52 131 H464"/><text class="" x="44" y="136" text-anchor="end" >-40</text>
+<image href="_static/home/gallery-leak.webp" x="52" y="160" width="412" height="112" preserveAspectRatio="none"/>
+<path class="wx-soil" d="M52 160 H464"/>
+<path class="wx-line wx-trace" pathLength="1" d="M52.0 46.6 L62.6 49.7 L73.1 50.6 L83.7 54.4 L94.3 58.5 L104.8 59.4 L115.4 60.4 L125.9 63.8 L136.5 69.2 L147.1 72.2 L157.6 72.8 L168.2 74.7 L178.8 83.2 L189.3 82.2 L199.9 87.9 L210.5 90.5 L221.0 93.8 L231.6 97.2 L242.2 99.6 L252.7 102.4 L263.3 109.2 L273.8 110.5 L284.4 119.5 L295.0 122.1 L305.5 125.4 L316.1 130.9 L326.7 134.3 L337.2 133.7 L347.8 129.4 L358.4 123.5 L368.9 121.4 L379.5 115.1 L390.1 110.5 L400.6 104.7 L411.2 101.2 L421.7 96.9 L432.3 95.1 L442.9 90.3 L453.4 84.7 L464.0 79.7"/>
+<g class="wx-drop" style="animation-delay:2.20s"><path class="wx-now" d="M330 36 V214"/><circle class="wx-best" cx="330" cy="214" r="8"/></g>
+<text class="wx-big wx-late" x="342" y="56" text-anchor="start" style="animation-delay:2.80s">Leak at 79 m</text>
+<text class="" x="52" y="292" text-anchor="middle" >0 m</text>
+<text class="" x="140" y="292" text-anchor="middle" >25 m</text>
+<text class="" x="228" y="292" text-anchor="middle" >50 m</text>
+<text class="" x="316" y="292" text-anchor="middle" >75 m</text>
+<text class="" x="404" y="292" text-anchor="middle" >100 m</text>
+</svg>
