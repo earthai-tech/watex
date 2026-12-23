@@ -26,6 +26,8 @@ Highlights
   a value.
 - |Feature| **Several lines in 3D.** :class:`~watex.View3D` puts the sections at their places, as a fence or as maps
   at some depths. Turn them with the mouse, and send them as one web page. See :ref:`guide-view3d`.
+- |Feature| **A 3D inversion.** :class:`~watex.ERT3D` inverts many close lines together,
+  as one block of ground. It was checked on simulated ground, not yet on field data.
 - |Feature| **What changes with time.** :class:`~watex.TimeLapse` compares surveys of one
   line, and marks the changes that the errors cannot explain.
 - |Feature| **Where the water flows.** :class:`~watex.HydraulicSection` joins pumping tests

@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Laurent Kouadio" }]
 requires-python = ">=3.11"
 dependencies = [
-    "watex>=2.0.0.dev0",
+    "watex>=2.0.0",
     "PySide6-Essentials>=6.7",
     "matplotlib>=3.8",
     "cryptography>=42",
