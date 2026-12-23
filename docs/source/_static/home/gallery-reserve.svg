@@ -1,0 +1,43 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="The wet sand of a valley, and the water that it can give.">
+<rect class="wx-ground" x="16" y="62" width="448" height="150"/>
+<image href="_static/home/gallery-reserve.webp" x="16" y="62" width="448" height="150" preserveAspectRatio="none"/>
+<path class="wx-soil" d="M16 62 H464"/>
+<rect class="wx-water wx-rise" x="153.8" y="84" width="6.1" height="50" style="animation-delay:0.60s"/>
+<rect class="wx-water wx-rise" x="159.6" y="84" width="6.1" height="50" style="animation-delay:0.66s"/>
+<rect class="wx-water wx-rise" x="165.3" y="84" width="6.1" height="50" style="animation-delay:0.72s"/>
+<rect class="wx-water wx-rise" x="171.1" y="84" width="6.1" height="50" style="animation-delay:0.78s"/>
+<rect class="wx-water wx-rise" x="176.8" y="84" width="6.1" height="50" style="animation-delay:0.84s"/>
+<rect class="wx-water wx-rise" x="182.6" y="84" width="6.1" height="50" style="animation-delay:0.90s"/>
+<rect class="wx-water wx-rise" x="188.3" y="84" width="6.1" height="50" style="animation-delay:0.96s"/>
+<rect class="wx-water wx-rise" x="194.1" y="84" width="6.1" height="50" style="animation-delay:1.02s"/>
+<rect class="wx-water wx-rise" x="199.8" y="84" width="6.1" height="50" style="animation-delay:1.08s"/>
+<rect class="wx-water wx-rise" x="205.5" y="84" width="6.1" height="50" style="animation-delay:1.14s"/>
+<rect class="wx-water wx-rise" x="211.3" y="84" width="6.1" height="50" style="animation-delay:1.20s"/>
+<rect class="wx-water wx-rise" x="217.0" y="84" width="6.1" height="50" style="animation-delay:1.26s"/>
+<rect class="wx-water wx-rise" x="222.8" y="84" width="6.1" height="50" style="animation-delay:1.32s"/>
+<rect class="wx-water wx-rise" x="228.5" y="84" width="6.1" height="50" style="animation-delay:1.38s"/>
+<rect class="wx-water wx-rise" x="234.3" y="84" width="6.1" height="50" style="animation-delay:1.44s"/>
+<rect class="wx-water wx-rise" x="240.0" y="84" width="6.1" height="50" style="animation-delay:1.50s"/>
+<rect class="wx-water wx-rise" x="245.7" y="84" width="6.1" height="50" style="animation-delay:1.56s"/>
+<rect class="wx-water wx-rise" x="251.5" y="84" width="6.1" height="50" style="animation-delay:1.62s"/>
+<rect class="wx-water wx-rise" x="257.2" y="84" width="6.1" height="50" style="animation-delay:1.68s"/>
+<rect class="wx-water wx-rise" x="263.0" y="84" width="6.1" height="50" style="animation-delay:1.74s"/>
+<rect class="wx-water wx-rise" x="268.7" y="84" width="6.1" height="50" style="animation-delay:1.80s"/>
+<rect class="wx-water wx-rise" x="274.5" y="84" width="6.1" height="50" style="animation-delay:1.86s"/>
+<rect class="wx-water wx-rise" x="280.2" y="84" width="6.1" height="50" style="animation-delay:1.92s"/>
+<rect class="wx-water wx-rise" x="285.9" y="84" width="6.1" height="50" style="animation-delay:1.98s"/>
+<rect class="wx-water wx-rise" x="291.7" y="84" width="6.1" height="50" style="animation-delay:2.04s"/>
+<rect class="wx-water wx-rise" x="297.4" y="84" width="6.1" height="50" style="animation-delay:2.10s"/>
+<rect class="wx-water wx-rise" x="303.2" y="84" width="6.1" height="50" style="animation-delay:2.16s"/>
+<rect class="wx-water wx-rise" x="308.9" y="84" width="6.1" height="50" style="animation-delay:2.22s"/>
+<rect class="wx-water wx-rise" x="314.7" y="84" width="6.1" height="50" style="animation-delay:2.28s"/>
+<rect class="wx-water wx-rise" x="320.4" y="84" width="6.1" height="50" style="animation-delay:2.34s"/>
+<rect class="wx-water wx-rise" x="326.2" y="84" width="6.1" height="50" style="animation-delay:2.40s"/>
+<rect class="wx-water wx-rise" x="331.9" y="84" width="6.1" height="50" style="animation-delay:2.46s"/>
+<text class="" x="16" y="24" text-anchor="start" >Water that can be pumped</text>
+<text class="" x="131" y="236" text-anchor="middle" >50 m</text>
+<text class="" x="246" y="236" text-anchor="middle" >100 m</text>
+<text class="" x="361" y="236" text-anchor="middle" >150 m</text>
+<text class="wx-big wx-late" x="464" y="276" text-anchor="end" style="animation-delay:3.60s">61,000 to 194,000 m3</text>
+</svg>

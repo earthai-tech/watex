@@ -270,78 +270,109 @@ WATex: water exploration in Python
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <div class="wx-shows-head">
-         <h2>Watch the methods work</h2>
-         <button class="wx-tour" type="button" hidden>Pause</button>
-       </div>
-       <p class="wx-lead">Seven plots, computed by WATex. Choose one to
-         see how it is made.</p>
+       <h2>Watch the methods work</h2>
+       <p class="wx-lead">Nine plots, computed by WATex. Press the button of a
+         plot to see it move, or its title to see how it is made.</p>
        <div class="wx-shows">
-         <a class="wx-show" href="user_guide/resistivity/sounding.html">
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-sounding.svg
 
 .. raw:: html
 
-           <b>Find the layers</b>
-           <span>Measured at Boundiali. The rock comes with its interval.</span></a>
-         <a class="wx-show" href="examples/salt_near_a_borehole.html">
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Find the layers"></button>
+           <h3><a href="user_guide/resistivity/sounding.html">Find the layers</a></h3>
+           <p>Measured at Boundiali. The rock comes with its interval.</p></article>
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-salt.svg
 
 .. raw:: html
 
-           <b>Follow the salt</b>
-           <span>Simulated years. The front moves, and the date follows.</span></a>
-         <a class="wx-show" href="user_guide/polarization/sip.html">
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Follow the salt"></button>
+           <h3><a href="examples/salt_near_a_borehole.html">Follow the salt</a></h3>
+           <p>Simulated years. The front moves, and the date follows.</p></article>
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-frequencies.svg
 
 .. raw:: html
 
-           <b>Change the frequency</b>
-           <span>Simulated ground. Each zone answers at its own frequency.</span></a>
-         <a class="wx-show" href="examples/leak_of_a_dam.html">
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Change the frequency"></button>
+           <h3><a href="user_guide/polarization/sip.html">Change the frequency</a></h3>
+           <p>Simulated ground. Each zone answers at its own frequency.</p></article>
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-leak.svg
 
 .. raw:: html
 
-           <b>Locate a leak</b>
-           <span>Simulated dam. The voltage tells the leak from the repair.</span></a>
-         <a class="wx-show" href="user_guide/hydrogeology/water_quality.html">
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Locate a leak"></button>
+           <h3><a href="examples/leak_of_a_dam.html">Locate a leak</a></h3>
+           <p>Simulated dam. The voltage tells the leak from the repair.</p></article>
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-waters.svg
 
 .. raw:: html
 
-           <b>Compare the waters</b>
-           <span>Example analyses. Each water finds its place.</span></a>
-         <a class="wx-show" href="user_guide/prediction/uncertainty.html">
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Compare the waters"></button>
+           <h3><a href="user_guide/hydrogeology/water_quality.html">Compare the waters</a></h3>
+           <p>Example analyses. Each water finds its place.</p></article>
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-predictions.svg
 
 .. raw:: html
 
-           <b>Check the predictions</b>
-           <span>Boreholes of Bagoue. The dots are the real flows.</span></a>
-         <a class="wx-show wx-show--wide" href="examples/map_of_sites.html">
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Check the predictions"></button>
+           <h3><a href="user_guide/prediction/uncertainty.html">Check the predictions</a></h3>
+           <p>Boreholes of Bagoue. The dots are the real flows.</p></article>
+         <article class="wx-show">
 
 .. raw:: html
    :file: _static/home/gallery-map.svg
 
 .. raw:: html
 
-           <div><b>Rank the villages</b>
-           <span>Boreholes of Bagoue. A model learns from 320 of them, and
-             gives the order of fifty new sites with the flow to expect.</span>
-           </div></a>
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Rank the villages"></button>
+           <h3><a href="examples/map_of_sites.html">Rank the villages</a></h3>
+           <p>Boreholes of Bagoue. A model gives the order of fifty new sites.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-survey.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Try a survey first"></button>
+           <h3><a href="user_guide/planning/survey_design.html">Try a survey first</a></h3>
+           <p>Simulated ground. The line sees the zone before you go to the field.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-reserve.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Estimate the reserve"></button>
+           <h3><a href="examples/volume_of_water.html">Estimate the reserve</a></h3>
+           <p>Simulated valley. The section gives a volume, with its range.</p></article>
        </div>
      </div>
    </section>

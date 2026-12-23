@@ -851,6 +851,7 @@ html .bd-main .bd-content .wx-btn--app img {
 }
 
 .wx-water {
+  shape-rendering: crispEdges;
   fill: var(--wx-aqua);
 }
 
@@ -941,6 +942,10 @@ html .bd-main .bd-content .wx-btn--app img {
 
   .is-ready .wx-band-found {
     transform-origin: center;
+  }
+
+  .is-ready .wx-stay {
+    animation: none;
   }
 
   .is-ready .wx-frame {
@@ -1059,81 +1064,103 @@ html .bd-main .bd-content .wx-btn--app img {
 }
 
 /* --- The gallery ----------------------------------------------- */
-.wx-shows-head {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.wx-tour {
-  width: 5rem;
-  padding: 0.25rem 0;
-  border: 1px solid var(--wx-line);
-  border-radius: 8px;
-  background: var(--wx-surface);
-  color: var(--wx-water);
-  font-size: 0.88rem;
-}
-
-.wx-tour:hover {
-  border-color: var(--wx-orange);
-  color: var(--wx-orange);
-}
-
 .wx-shows {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.1rem;
 }
 
-.wx-home a.wx-show {
+.wx-show {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
   overflow: hidden;
   padding-bottom: 1rem;
   border: 1px solid var(--wx-line);
   border-radius: 14px;
   background: var(--wx-surface);
-  color: var(--wx-ink);
-  text-decoration: none;
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
 }
 
-.wx-home a.wx-show:hover,
-.wx-home a.wx-show:focus-visible,
-.wx-show.is-next {
+.wx-show:hover {
   border-color: var(--wx-aqua);
   box-shadow: var(--wx-shadow);
 }
 
-.wx-show b,
-.wx-show span {
-  display: block;
-  margin: 0 1.1rem;
+.wx-show svg {
+  grid-column: 1 / -1;
 }
 
-.wx-show b {
-  margin-top: 0.7rem;
-  color: var(--wx-deep);
+.wx-show h3 {
+  grid-column: 1;
+  margin: 0.7rem 0.6rem 0 1.1rem;
   font-size: 1.1rem;
   font-weight: 750;
 }
 
-.wx-show:hover b {
+.wx-home .wx-show h3 a {
+  color: var(--wx-deep);
+  text-decoration: none;
+}
+
+.wx-home .wx-show h3 a:hover {
   color: var(--wx-orange);
 }
 
-.wx-show span {
+.wx-show p {
+  grid-column: 1;
+  margin: 0 0.6rem 0 1.1rem;
   color: var(--wx-muted);
   font-size: 0.92rem;
 }
 
-.wx-show--wide {
+/* A triangle, or a square while the plot moves. */
+.wx-play {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  grid-column: 1 / -1;
-  align-items: center;
+  grid-row: 2 / span 2;
+  grid-column: 2;
+  place-items: center;
+  align-self: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-right: 1rem;
+  padding: 0;
+  border: 1px solid var(--wx-line);
+  border-radius: 50%;
+  background: var(--wx-wash);
+}
+
+.wx-play[hidden] {
+  display: none;
+}
+
+.wx-play::before {
+  width: 0.85rem;
+  height: 0.95rem;
+  margin-left: 0.2rem;
+  background: var(--wx-water);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  content: "";
+}
+
+.wx-show.is-ready .wx-play::before {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-left: 0;
+  clip-path: none;
+}
+
+.wx-play:hover {
+  border-color: var(--wx-orange);
+}
+
+.wx-play:hover::before {
+  background: var(--wx-orange-fill);
+}
+
+.wx-play:focus-visible {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: 2px;
 }
 
 .wx-show .wx-plot text {
@@ -1333,17 +1360,7 @@ circle[class*="wx-site-"] {
   }
 
   .wx-shows,
-  .wx-tools,
-  .wx-show--wide {
+  .wx-tools {
     grid-template-columns: minmax(0, 1fr);
-    grid-column: auto;
-  }
-
-  .wx-show--wide .wx-plot text {
-    font-size: 26px;
-  }
-
-  .wx-show--wide .wx-plot .wx-big {
-    font-size: 30px;
   }
 }
