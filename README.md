@@ -28,11 +28,12 @@
 
 <div align="center">
 
-[**Quick start**](https://github.com/earthai-tech/watex/blob/v2/docs/source/getting_started/quickstart.rst) ·
-[User guide](https://github.com/earthai-tech/watex/tree/v2/docs/source/user_guide) ·
-[Examples](https://github.com/earthai-tech/watex/tree/v2/docs/source/examples) ·
-[Theory](https://github.com/earthai-tech/watex/tree/v2/docs/source/theory) ·
-[Changelog](https://github.com/earthai-tech/watex/blob/v2/docs/source/release_notes/changelog.rst)
+[**Documentation**](https://watex.readthedocs.io/en/latest/) ·
+[Quick start](https://watex.readthedocs.io/en/latest/getting_started/quickstart.html) ·
+[User guide](https://watex.readthedocs.io/en/latest/user_guide/index.html) ·
+[Examples](https://watex.readthedocs.io/en/latest/examples/index.html) ·
+[API](https://watex.readthedocs.io/en/latest/api/index.html) ·
+[Changelog](https://watex.readthedocs.io/en/latest/release_notes/changelog.html)
 
 </div>
 
@@ -53,21 +54,21 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/examples/water_or_clay.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/examples/hill_water_or_clay.png" alt="Resistivity and chargeability sections under a hill"/></a>
+      <a href="https://watex.readthedocs.io/en/latest/examples/water_or_clay.html"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/examples/hill_water_or_clay.png" alt="Resistivity and chargeability sections under a hill"/></a>
       <p align="center"><b>Water or clay?</b> Two zones conduct the current. Only the right one is polarized: it is clay.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/examples/map_of_sites.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/examples/bagoue_map.png" alt="Map of fifty sites and intervals of the ten best ones"/></a>
+      <a href="https://watex.readthedocs.io/en/latest/examples/map_of_sites.html"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/examples/bagoue_map.png" alt="Map of fifty sites and intervals of the ten best ones"/></a>
       <p align="center"><b>Where first?</b> Fifty sites of Bagoue ranked by their expected flow. The crosses are the measured flows.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/pumping.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/user_guide/pumping_and_step_tests.png" alt="A pumping test and a step test with their models"/></a>
+      <a href="https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/pumping.html"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/user_guide/pumping_and_step_tests.png" alt="A pumping test and a step test with their models"/></a>
       <p align="center"><b>How much, and for how long?</b> A pumping test for the aquifer, a step test for the borehole.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/water_quality.rst"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/user_guide/water_piper_and_limits.png" alt="Piper diagram and each value against its limit"/></a>
+      <a href="https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/water_quality.html"><img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/user_guide/water_piper_and_limits.png" alt="Piper diagram and each value against its limit"/></a>
       <p align="center"><b>Good to drink?</b> Piper diagram, and each substance against its limit.</p>
     </td>
   </tr>
@@ -79,38 +80,7 @@
 pip install "git+https://github.com/earthai-tech/watex@v2"
 ```
 
-It needs **Python 3.11 or later** and [Git](https://git-scm.com). `pip install watex` alone gives version 0.3.
-
-<details>
-<summary><b>With conda, optional packages, and installation from the source</b></summary>
-
-If your Python is older, conda makes an environment with a new one:
-
-```bash
-conda create -n watex python=3.12
-conda activate watex
-pip install "git+https://github.com/earthai-tech/watex@v2"
-```
-
-WATex works without these packages:
-
-| Command | What it adds |
-| --- | --- |
-| `pip install pyproj` | Changes of coordinates, such as UTM to longitude and latitude |
-| `pip install pygimli` | A second solver, to check a section |
-| `pip install simpeg` | A third solver (Python 3.12 or later) |
-
-To change the code:
-
-```bash
-git clone -b v2 https://github.com/earthai-tech/watex.git
-cd watex
-pip install -e ".[dev,docs]"
-```
-
-The [installation page](https://github.com/earthai-tech/watex/blob/v2/docs/source/install/installation.rst) lists the common problems.
-
-</details>
+It needs **Python 3.11 or later** and [Git](https://git-scm.com). `pip install watex` alone gives version 0.3. The [installation page](https://watex.readthedocs.io/en/latest/install/installation.html) explains conda, the optional packages and the common problems.
 
 ## ⚡ Quick start
 
@@ -163,185 +133,52 @@ sites = study.predict(new)  # the best site first
 study.plot(sites.head(10))
 ```
 
-<details>
-<summary><b>Layers under a sounding, and the intervals of a section</b></summary>
+**Continue with the documentation**, whose examples are tested too:
 
-```python
-sounding = wx.datasets.load_boundiali()
-ves = wx.VerticalSounding(n_layers=3).fit(sounding)
-print(ves.summary())  # with 95 percent intervals
-ves.plot()
-```
-
-An ERT section can say how sure it is. The usual section is one answer among many that explain the data, and `explore` looks for the others, in about a minute:
-
-```python
-ert = wx.ERT().fit(line)
-ert.explore(random_state=0)
-ert.zone(x=(40, 52), depth=(5, 12))  # low, median, high
-ert.plot(["low", "high"])
-ert.plot_chance(below=100)
-```
-
-</details>
-
-<details>
-<summary><b>Pumping tests and long-term yield</b></summary>
-
-Three boreholes give 5 m3/h, but they are not equal:
-
-```python
-wx.specific_capacity(5, static_level=10, dynamic_level=[12, 20, 35])
-# 2.5, 0.5 and 0.2 m3/h for each metre of drawdown
-```
-
-```python
-import pandas as pd
-
-field = pd.DataFrame(
-    {
-        "time": [1, 3, 10, 30, 100, 300, 1000, 2880],  # minutes
-        "drawdown": [3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5, 5.9],
-    }
-)
-test = wx.PumpingTest()  # or method="cooper_jacob", "recovery"
-test.fit(field, pumping_rate=6)
-test.long_term_yield(available_drawdown=7, years=10)  # 4.9 m3/h
-```
-
-</details>
-
-<details>
-<summary><b>Water quality and treatments</b></summary>
-
-```python
-analyses = pd.DataFrame(
-    {
-        "site": ["Well", "Spring"],
-        "Ca": [62, 18],  # mg/L
-        "Mg": [14, 5],
-        "Na": [35, 9],
-        "HCO3": [180, 80],
-        "Cl": [30, 7],
-        "SO4": [25, 5],
-        "NO3": [75, 4],
-        "F": [2.8, 0.2],
-    }
-)
-water = wx.WaterQuality().fit(analyses)
-water.exceedances_  # each limit passed, the worst first
-water.treatment("home")  # what a family can use
-water.plot()  # Piper diagram
-```
-
-</details>
-
-<details>
-<summary><b>Pipelines and plug-ins</b></summary>
-
-A step is a function, and the last step is the method:
-
-```python
-def cut_peaks(profile):
-    rho = profile["resistivity"]
-    return profile.assign(resistivity=rho.clip(upper=1500))
-
-
-pipeline = wx.SurveyPipeline([cut_peaks, "erp"]).fit(profile)
-print(pipeline.summary())  # also says what each step did
-```
-
-Give the step a name to use it everywhere, or put it in a package of your own:
-
-```python
-wx.register_plugin("cut_peaks", cut_peaks)
-wx.SurveyPipeline(["cut_peaks", "erp"]).fit(profile)
-wx.show_plugins()  # all the names that you can use
-```
-
-`wx.SurveyFeatures` measures all your sites in one call, as the first step of a scikit-learn pipeline. See the guides on [pipelines](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/automation/pipeline.rst) and [plug-ins](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/automation/plugins.rst).
-
-</details>
-
-<details>
-<summary><b>Without Python, in a terminal</b></summary>
-
-```bash
-watex example gbalo line.csv --line 3
-watex erp line.csv --constraints 360=road --figure line.png
-```
-
-`watex --help` lists the commands. See the [command line](https://github.com/earthai-tech/watex/blob/v2/docs/source/cli/index.rst).
-
-</details>
-
-<details>
-<summary><b>Follow a long calculation</b></summary>
-
-```python
-wx.ERT(verbose=1).fit(line)  # a progress bar
-wx.set_options(verbose=0)  # the same choice for a whole script
-```
-
-`verbose=2` shows each iteration, and `3` the details.
-
-</details>
+| To do | Page |
+| --- | --- |
+| Read your own Excel, CSV or Res2dinv files | [Files from the field](https://watex.readthedocs.io/en/latest/getting_started/field_files.html) |
+| Find the layers under a sounding | [Vertical sounding](https://watex.readthedocs.io/en/latest/user_guide/resistivity/sounding.html) |
+| Say how sure a section is | [Resistivity tomography](https://watex.readthedocs.io/en/latest/user_guide/resistivity/ert.html) |
+| Interpret a pumping test | [Pumping tests](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/pumping.html) |
+| Check water and choose a treatment | [Water quality](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/water_quality.html) |
+| Chain the steps, or add your own | [Pipelines](https://watex.readthedocs.io/en/latest/user_guide/automation/pipeline.html) and [plug-ins](https://watex.readthedocs.io/en/latest/user_guide/automation/plugins.html) |
+| Work without Python, in a terminal | [Command line](https://watex.readthedocs.io/en/latest/cli/index.html) |
+| Follow a complete study | [Examples](https://watex.readthedocs.io/en/latest/examples/index.html) and [tutorials](https://watex.readthedocs.io/en/latest/user_guide/tutorials/index.html) |
 
 ## 🧭 Methods
 
-One name for each question. The last column says what each method was tested on, so that you know how far to trust it.
+Each name links to its chapter. The last column says what the methods were tested on, so that you know how far to trust them.
 
-| Question | Use | Tested on |
+| Subject | Use | Tested on |
 | --- | --- | --- |
-| Which station of a profile? | [`ResistivityProfiling`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/profiling.rst) | Field lines |
-| Which layers under a point? | [`VerticalSounding`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/sounding.rst) | Simulated and field soundings |
-| What is under the line? | [`ERT`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/ert.rst) | Exact solutions, pyGIMLi, SimPEG, field lines |
-| What changed since the last survey? | [`TimeLapse`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/resistivity/monitoring.rst) | Simulated grounds |
-| Water or clay? | [`IP`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/ip.rst) | Simulated grounds, a field line |
-| How does it depend on the frequency? | [`SIP`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/sip.rst), [`SSIP`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/ssip.rst) | Simulated grounds, a field line |
-| Where does the water flow? | [`SelfPotential`, `SPSection`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/polarization/self_potential.rst) | Simulated grounds |
-| Can my survey see the target? | [`make_survey`, `Ground2D`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/survey_design.rst) | Exact solutions |
-| Is the section computed correctly? | [`ERT(solver="pygimli")`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/solvers.rst) | Exact solutions |
-| What do the rock samples say? | [`watex.petrophysics`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/petrophysics.rst) | Simulated data |
-| My simulator is too slow | [`Surrogate`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/planning/surrogate.rst) | Simulated data |
-| How much can the borehole give? | [`PumpingTest`, `StepDrawdownTest`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/pumping.rst) | Simulated tests |
-| Where is the ground permeable? | [`HydraulicSection`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/between_boreholes.rst) | Simulated grounds |
-| Which layers are permeable? | [`MXS`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/permeability.rst) | 11 boreholes: not reliable yet in a new one |
-| Is the water safe? | [`WaterQuality`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/water_quality.rst) | Simulated analyses |
-| Which village first? | [`SupplyForecast`, `PriorityIndex`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/hydrogeology/supply.rst) | Simulated villages |
-| Which flow can I expect? | [`GroundwaterClassifier`, `GroundwaterRegressor`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/prediction/learning.rst) | 431 boreholes of Bagoue |
-| Where to drill first? | [`GroundwaterExploration`](https://github.com/earthai-tech/watex/blob/v2/docs/source/user_guide/prediction/exploration.rst) | 370 productive boreholes of Bagoue |
+| Profiles and soundings | [`ResistivityProfiling`](https://watex.readthedocs.io/en/latest/user_guide/resistivity/profiling.html), [`VerticalSounding`](https://watex.readthedocs.io/en/latest/user_guide/resistivity/sounding.html) | Field data; soundings on simulated data too |
+| Resistivity sections | [`ERT`](https://watex.readthedocs.io/en/latest/user_guide/resistivity/ert.html), [`TimeLapse`](https://watex.readthedocs.io/en/latest/user_guide/resistivity/monitoring.html) | Exact solutions and field lines; `TimeLapse` on simulated grounds |
+| Polarization | [`IP`](https://watex.readthedocs.io/en/latest/user_guide/polarization/ip.html), [`SIP`](https://watex.readthedocs.io/en/latest/user_guide/polarization/sip.html), [`SSIP`](https://watex.readthedocs.io/en/latest/user_guide/polarization/ssip.html) | Simulated grounds and a field line |
+| Self-potential | [`SelfPotential`, `SPSection`](https://watex.readthedocs.io/en/latest/user_guide/polarization/self_potential.html) | Simulated grounds |
+| Planning and rock physics | [`make_survey`](https://watex.readthedocs.io/en/latest/user_guide/planning/survey_design.html), [`Surrogate`](https://watex.readthedocs.io/en/latest/user_guide/planning/surrogate.html), [`watex.petrophysics`](https://watex.readthedocs.io/en/latest/user_guide/planning/petrophysics.html) | Exact solutions and simulated data |
+| Boreholes and aquifers | [`PumpingTest`, `StepDrawdownTest`](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/pumping.html), [`HydraulicSection`](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/between_boreholes.html) | Simulated data |
+| Permeability | [`MXS`](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/permeability.html) | 11 boreholes: not reliable yet in a new one |
+| Water and villages | [`WaterQuality`](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/water_quality.html), [`SupplyForecast`, `PriorityIndex`](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/supply.html) | Simulated data |
+| Prediction and choice of sites | [`GroundwaterClassifier`, `GroundwaterRegressor`](https://watex.readthedocs.io/en/latest/user_guide/prediction/learning.html), [`GroundwaterExploration`](https://watex.readthedocs.io/en/latest/user_guide/prediction/exploration.html) | Boreholes of Bagoue |
 
 They share the same words: `fit` and `summary` everywhere, `plot` for the figures, and results that end with an underscore, such as `ves.resistivity_`. Learn one, and you can read the others.
 
 > [!IMPORTANT]
 > WATex helps to decide, and does not replace a hydrogeologist. A model trained in one region needs known boreholes of the next one before it can be trusted there.
 
-## 📚 Documentation
-
-It has a chapter for each method, the theory, the full API, and a [script for each method](https://github.com/earthai-tech/watex/tree/v2/docs/scripts) to start from with your own data (the `study_*.py` files). It is not online yet, so build it:
-
-```bash
-pip install -e ".[docs]"
-sphinx-build docs/source docs/_build/html
-```
-
-Then open `docs/_build/html/index.html`.
-
 <a id="coming-from-03"></a>
 
 ## 🔁 Coming from version 0.3
 
-- Version 0.3 stays available with `pip install watex`, with its code on the [`v1` branch](https://github.com/earthai-tech/watex/tree/v1) and its [documentation](https://watex.readthedocs.io/en/0.3.3/) online.
-- The names and some results of 2.0 are different. An old name stops your script with a message that gives the new one, and the [migration guide](https://github.com/earthai-tech/watex/blob/v2/docs/source/release_notes/migration.rst) shows each change. For the profile parameters of 0.3, use `ResistivityProfiling(method="watex1")`, for example with a model trained on them.
-- The electromagnetic methods (EDI files, MT, CSAMT) are now in [pyCSAMT](https://github.com/earthai-tech/pycsamt).
+Version 0.3 stays available with `pip install watex`, with its [code](https://github.com/earthai-tech/watex/tree/v1) and its [documentation](https://watex.readthedocs.io/en/0.3.3/). In 2.0, an old name stops your script with a message that gives the new one, and the [migration guide](https://watex.readthedocs.io/en/latest/release_notes/migration.html) shows each change. The electromagnetic methods (EDI files, MT, CSAMT) are now in [pyCSAMT](https://github.com/earthai-tech/pycsamt).
 
 ## 📖 Citation
 
-If WATex helps your research, please cite [Kouadio et al. (2023), *SoftwareX*](https://doi.org/10.1016/j.softx.2023.101367). `wx.cite()` prints this reference.
+If WATex helps your research, please cite [Kouadio et al. (2023), *SoftwareX*](https://doi.org/10.1016/j.softx.2023.101367). `wx.cite()` prints this reference, and the [references](https://watex.readthedocs.io/en/latest/resources/references.html) list the papers behind the methods.
 
 <details>
-<summary><b>BibTeX, with the papers behind the methods</b></summary>
+<summary><b>BibTeX</b></summary>
 
 ```bibtex
 @article{kouadio2023,
@@ -355,42 +192,13 @@ If WATex helps your research, please cite [Kouadio et al. (2023), *SoftwareX*](h
 }
 ```
 
-```bibtex
-@article{kouadio2022,
-  author = {Kouadio, Kouao Laurent and Kouame, Loukou Nicolas and Drissa, Coulibaly and Mi, Binbin and Kouamelan, Kouamelan Serge and Gnoleba, Serge Pacôme Déguine and Zhang, Hongyu and Xia, Jianghai},
-  title = {{Groundwater Flow Rate Prediction From Geo-Electrical Features Using Support Vector Machines}},
-  journal = {Water Resources Research},
-  year = {2022},
-  volume = {58},
-  pages = {e2021WR031623},
-  doi = {10.1029/2021WR031623}
-}
-```
-
-```bibtex
-@article{kouadio2025,
-  author = {Kouadio, Kouao Laurent and Liu, Jianxin and Liu, Wenxiang and Liu, Rong},
-  title = {{A mixture learning strategy for predicting aquifer permeability coefficient K}},
-  journal = {Computers \& Geosciences},
-  year = {2025},
-  volume = {196},
-  pages = {105819},
-  doi = {10.1016/j.cageo.2024.105819}
-}
-```
-
 </details>
 
 ## 🤝 Contributing and license
 
-Bug reports, ideas and field data are welcome on the [issue tracker](https://github.com/earthai-tech/watex/issues). Before a pull request, read the [contributing page](https://github.com/earthai-tech/watex/blob/v2/docs/source/development/contributing.rst), then run:
+Bug reports, ideas and field data are welcome on the [issue tracker](https://github.com/earthai-tech/watex/issues). Before a pull request, read the [contributing page](https://watex.readthedocs.io/en/latest/development/contributing.html) and the [Code of Conduct](https://github.com/earthai-tech/watex/blob/v2/CODE_OF_CONDUCT.md).
 
-```bash
-pytest
-ruff check .
-```
-
-Everyone follows the [Code of Conduct](https://github.com/earthai-tech/watex/blob/v2/CODE_OF_CONDUCT.md). WATex is free software under the [BSD-3-Clause license](https://github.com/earthai-tech/watex/blob/v2/LICENSE). The desktop application in the folder `sbc` has [its own license](https://github.com/earthai-tech/watex/blob/v2/sbc/LICENSE): 30 days free, then a key.
+WATex is free software under the [BSD-3-Clause license](https://github.com/earthai-tech/watex/blob/v2/LICENSE). SBC, the [desktop application](https://watex.readthedocs.io/en/latest/app/index.html), has [its own license](https://github.com/earthai-tech/watex/blob/v2/sbc/LICENSE): 30 days free, then a key.
 
 ---
 

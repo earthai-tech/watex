@@ -15,6 +15,8 @@ entries:
 - |Fix| a corrected error
 - |API Change| a new name or default
 - |Breaking| read it before you upgrade
+- |Docs| A shorter README, whose details are in the documentation, and a link to PyPI in the
+  navigation bar.
 - |Docs| A search box on the page of the :ref:`API <api>`, for names, methods and usual words such
   as VES.
 - |Docs| The references of the guide and the tutorials open on a click, with a link to the paper.

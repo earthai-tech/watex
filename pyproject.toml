@@ -54,8 +54,8 @@ watex = "watex.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/earthai-tech/watex"
-Documentation = "https://github.com/earthai-tech/watex/tree/v2/docs/source"
-Changelog = "https://github.com/earthai-tech/watex/blob/v2/docs/source/release_notes/changelog.rst"
+Documentation = "https://watex.readthedocs.io/en/latest/"
+Changelog = "https://watex.readthedocs.io/en/latest/release_notes/changelog.html"
 Issues = "https://github.com/earthai-tech/watex/issues"
 
 [tool.setuptools.dynamic]

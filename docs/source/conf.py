@@ -140,6 +140,12 @@ html_theme_options = {
             "url": "https://github.com/earthai-tech/watex/issues",
             "icon": "fa-solid fa-bug",
         },
+        # This page always shows the last release.
+        {
+            "name": "WATex on PyPI",
+            "url": "https://pypi.org/project/watex/",
+            "icon": "fa-solid fa-cube",
+        },
     ],
     "use_edit_page_button": True,
     "secondary_sidebar_items": [
