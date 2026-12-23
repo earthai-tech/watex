@@ -325,6 +325,67 @@ def make_contaminants() -> pd.DataFrame:
     return table.rename(columns={"total PCB": "total PCB (µg/kg)"})
 
 
+#: Tributaries of ``basin``: mean flow (m3/s), day of the year with
+#: most rain, concentration at this flow (mg/L), lead (mg/kg).
+TRIBUTARIES = {
+    "alpine": (60, 170, 60, 25),
+    "southern": (30, 330, 120, 35),
+    "northern": (90, 20, 25, 45),
+}
+
+
+def make_basin() -> dict[str, pd.DataFrame]:
+    """Three tributaries, their outlet, and the lead of each one.
+
+    Between them, matter settles at low water and leaves in the
+    floods, and a town adds lead.
+    """
+    random = np.random.default_rng(1)
+    dates = pd.date_range("2018-09-01", "2022-08-31")
+    number = len(dates)
+    day = dates.day_of_year.to_numpy()
+    files, lead = {}, {}
+    water, flux = np.zeros(number), np.zeros(number)
+    metal = np.zeros(number)
+    for name, (usual, peak, matter, pb) in TRIBUTARIES.items():
+        season = 0.6 + 0.4 * np.cos(2 * np.pi * (day - peak) / 365.25)
+        storm = random.random(number) < 0.12 * season
+        rain = storm * random.gamma(1, 1.6, number)
+        flood = np.zeros(number)
+        for i in range(1, number):
+            flood[i] = 0.6 * flood[i - 1] + rain[i]
+        flow = usual * season * (1 + flood)
+        content = matter * (flow / usual) ** 1.3
+        content *= np.exp(random.normal(0, 0.2, number))
+        files[name] = (flow, content)
+        water, flux = water + flow, flux + flow * content
+        metal += flow * content * pb
+        lead[name] = np.full(number, float(pb))
+    calm = water < np.quantile(water, 0.9)
+    left, bed = np.empty(number), 0.0
+    for i in range(number):
+        moved = -0.35 * flux[i] if calm[i] else 0.25 * bed
+        bed -= moved
+        left[i] = flux[i] + moved
+    files["outlet"] = (water, left / water)
+    lead["outlet"] = 1.7 * metal / flux
+    out, rows = {}, []
+    for name, (flow, content) in files.items():
+        out[f"{name}.csv"] = pd.DataFrame(
+            {
+                "date": dates,
+                "flow": flow.round(1),
+                "concentration": content.round(1),
+            }
+        )
+        for i in range(10, number, 30):
+            value = lead[name][i] * np.exp(random.normal(0, 0.1))
+            rows.append(
+                {"site": name, "date": dates[i], "Pb": round(value, 1)}
+            )
+    return out | {"lead.csv": pd.DataFrame(rows)}
+
+
 def make_pumping() -> pd.DataFrame:
     """The drawdown in a borehole of 0.1 m that gives 6 m3/h."""
     from scipy.special import exp1
@@ -413,6 +474,12 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "water": make_water,
     "river": make_river,
     "contaminants": make_contaminants,
+}
+
+#: Examples of several files, that need a folder.
+FOLDERS: dict[str, Callable[[], dict[str, pd.DataFrame]]] = {
+    "campaign": make_campaign,
+    "basin": make_basin,
 }
 
 

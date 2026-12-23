@@ -18,6 +18,7 @@ _PUBLIC = {
     "ElectricalSurvey": "survey",
     "Ground2D": "forward",
     "ContaminantFlux": "hydrology",
+    "FluxBudget": "hydrology",
     "GapFiller": "hydrology",
     "GroundBlock": "interpretation",
     "GroundwaterClassifier": "learning",

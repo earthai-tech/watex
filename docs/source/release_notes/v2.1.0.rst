@@ -17,5 +17,7 @@ Highlights
 - |Feature| **Contaminants.** :class:`~watex.SedimentQuality` compares the metals, PAHs and PCBs of the particles with
   limits of toxicity, and :class:`~watex.ContaminantFlux` gives what the river carries of each one. See
   :ref:`guide-river-contaminants`.
+- |Feature| **Budget.** :class:`~watex.FluxBudget` compares the tributaries with the outlet, and finds what is stored or
+  added in between. See :ref:`guide-river-budget`.
 
 Nothing changes for the code written with 2.0. The complete list is in the :ref:`changelog <changelog-2-1-0>`.

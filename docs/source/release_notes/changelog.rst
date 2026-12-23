@@ -38,15 +38,17 @@ Added
   or from the flow with one or two power laws.
 - |Feature| :class:`~watex.ContaminantFlux`: the metals, PAHs and PCBs that the suspended matter carries, with the load
   of each year and month and its interval.
+- |Feature| :class:`~watex.FluxBudget`: the part of each tributary in what the outlet carries, and what is stored or
+  added between the stations, for the suspended matter or for one contaminant.
 - |Feature| :class:`~watex.SedimentQuality`: these substances against two limits of toxicity, with their season and
   their trend over the years.
 - |New| :func:`~watex.read_contaminants`: analyses with symbols or names, units and detection limits.
 - |New| :func:`~watex.read_river`: the file of a station, with English or French names.
 - |New| :func:`~watex.datasets.load_mara` and :func:`~watex.datasets.load_mara_samples`: two stations of the Mara River
   in Kenya, from public data.
-- |New| Six commands in the terminal: :ref:`watex turbidity <cli-turbidity>`, :ref:`watex rating <cli-rating>`,
-  :ref:`watex gaps <cli-gaps>`, :ref:`watex flux <cli-flux>`, :ref:`watex sediment-quality <cli-sediment-quality>` and
-  :ref:`watex contaminants <cli-contaminants>`.
+- |New| Seven commands in the terminal: :ref:`watex turbidity <cli-turbidity>`, :ref:`watex rating <cli-rating>`,
+  :ref:`watex gaps <cli-gaps>`, :ref:`watex flux <cli-flux>`, :ref:`watex sediment-quality <cli-sediment-quality>`,
+  :ref:`watex contaminants <cli-contaminants>` and :ref:`watex budget <cli-budget>`.
 - |Docs| A new part of the user guide, :ref:`guide-rivers`.
 
 .. _changelog-2-0-0:

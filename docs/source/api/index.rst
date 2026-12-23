@@ -101,6 +101,7 @@ Rivers and suspended matter
    SedimentFlux
    SedimentQuality
    ContaminantFlux
+   FluxBudget
 
 Water supply of villages
 ------------------------

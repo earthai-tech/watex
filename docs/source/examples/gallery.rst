@@ -303,6 +303,14 @@ Hydrogeology and water quality
 
       Metals and PCBs on the particles, their limits and their loads.
 
+   .. grid-item-card:: Budget between river stations
+      :img-top: /images/user_guide/river_budget.png
+      :img-alt: Load of three tributaries and of their outlet in each year.
+      :link: /user_guide/rivers/budget
+      :link-type: doc
+
+      The part of each tributary, and what is stored between the stations.
+
    .. grid-item-card:: Water supply of villages
       :img-top: /images/user_guide/supply_risk.png
       :img-alt: Chance of a water deficit for six villages, now and in 1, 3 and 5 years.

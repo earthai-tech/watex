@@ -48,6 +48,7 @@ METHODS = {
         "contaminants",
         "metals, PAHs and PCBs that a river carries",
     ),
+    "budget": ("budget", "part of each tributary, and what is stored"),
 }
 #: Commands that also need the electrical section of the line.
 GUIDED = ("sp-section", "hydraulic-section")
@@ -62,6 +63,8 @@ OTHERS = {
 RIVERS = ("turbidity", "rating", "gaps", "flux", "contaminants")
 #: Those that add the flux over the time.
 LOADS = ("flux", "contaminants")
+#: Arguments of ``fit`` that have their own word in a terminal.
+_ASKED = {"surveys", "samples", "outlet", "inputs", "substance"}
 #: Methods that read several files.
 SEVERAL = {"sip", "ssip", "timelapse"}
 
@@ -193,7 +196,11 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         else "File of the field.",
     )
     reading = parser.add_argument_group("reading of the file")
-    fit = add_options(reading, method.fit, skip={"surveys", "samples"})
+    fit = add_options(
+        reading,
+        method.fit,
+        skip=_ASKED,
+    )
     if name in GUIDED:
         _add_guide(reading, name)
     settings = parser.add_argument_group("settings of the method")
@@ -224,6 +231,8 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
             choices=["home", "village", "plant"],
             help="Propose treatments, up to this size.",
         )
+    if name == "budget":
+        _add_budget(reading, results)
     if name in RIVERS:
         _add_river(reading, results, name)
     parser.set_defaults(
@@ -270,24 +279,68 @@ def _add_river(
             help="First month of the year. [default: 1]",
         )
     if name in LOADS:
-        reading.add_argument(
-            "--complete",
-            action="store_true",
-            help="Estimate the missing concentrations first, as "
-            "watex gaps does.",
-        )
-        reading.add_argument(
-            "--max-gap",
-            metavar="TIME",
-            help="With --complete, leave longer gaps empty, such as "
-            "30D.",
-        )
+        _add_complete(reading)
         results.add_argument(
             "--by",
             choices=["year", "month", "day", "month of the year"],
             default="year",
             help="Periods of --table. [default: year]",
         )
+
+
+def _add_complete(group: argparse._ArgumentGroup) -> None:
+    group.add_argument(
+        "--complete",
+        action="store_true",
+        help="Estimate the missing concentrations first, as watex "
+        "gaps does.",
+    )
+    group.add_argument(
+        "--max-gap",
+        metavar="TIME",
+        help="With --complete, leave longer gaps empty, such as 30D.",
+    )
+
+
+def _add_budget(
+    reading: argparse._ArgumentGroup, results: argparse._ArgumentGroup
+) -> None:
+    """Ask for the stations upstream."""
+    reading.add_argument(
+        "--inputs",
+        nargs="+",
+        required=True,
+        type=pair(str),
+        metavar="NAME=FILE",
+        help="Tributaries and stations upstream, with their names.",
+    )
+    _add_complete(reading)
+    results.add_argument(
+        "--by",
+        choices=["year", "month", "month of the year"],
+        help="Write one row for each period in --table. By default, "
+        "one row for each station.",
+    )
+
+
+def _fit_budget(model: Any, values: argparse.Namespace) -> None:
+    from ..hydrology import GapFiller
+
+    def read(file: str) -> Any:
+        if not values.complete:
+            return file
+        print(f"{Path(file).name}: ", end="")
+        filler = GapFiller(
+            max_gap=values.max_gap, verbose=values.verbose
+        ).fit(file)
+        print(f"{filler.filled_:.3g} % estimated")
+        return filler
+
+    model.fit(
+        read(values.data),
+        {name: read(file) for name, file in values.inputs},
+        **given(values, values._names["fit"]),
+    )
 
 
 def _find_river(values: argparse.Namespace) -> dict[str, Any]:
@@ -426,7 +479,9 @@ def _run_method(values: argparse.Namespace) -> None:
     _check_files(values)
     settings = given(values, names["init"])
     model = values._method(verbose=values.verbose, **settings)
-    if hasattr(values, "samples"):
+    if hasattr(values, "inputs"):
+        _fit_budget(model, values)
+    elif hasattr(values, "samples"):
         river = _find_river(values)
         if getattr(values, "contents", None):
             river["samples"] = values.contents
@@ -443,6 +498,9 @@ def _run_method(values: argparse.Namespace) -> None:
         _show_substances(model.table_)
     else:
         _show_summary(model, values._options)
+    if hasattr(model, "balance_"):
+        table = model.table_.reset_index()
+        print(table.to_string(index=False, float_format=_short))
     for name in ("zones_", "sites_"):
         table = getattr(model, name, None)
         if table is not None and len(table):
@@ -476,6 +534,13 @@ def _flux_from(month: int) -> Any:
     return SedimentFlux(year_start=month)
 
 
+def _short(x: float) -> str:
+    """Write three digits that count, without any exponent."""
+    if abs(x) < 1000:
+        return f"{x:,.3g}"
+    return f"{float(f'{x:.3g}'):,.0f}"
+
+
 def _show_substances(table: Any) -> None:
     """Print one row for each contaminant."""
     shown = table.drop(
@@ -487,11 +552,7 @@ def _show_substances(table: Any) -> None:
         shown.reset_index().to_string(
             index=False,
             na_rep="",
-            float_format=lambda x: (
-                f"{x:,.3g}"
-                if abs(x) < 1000
-                else f"{float(f'{x:.3g}'):,.0f}"
-            ),
+            float_format=_short,
         )
     )
 
@@ -504,6 +565,8 @@ def _river_table(model: Any, values: argparse.Namespace) -> Any:
         return model.transform(values.station)
     if hasattr(model, "filled_"):
         return model.data_
+    if hasattr(model, "balance_"):
+        return model.table_.reset_index()
     if hasattr(model, "trends_"):
         trends = model.trends_.rename(
             columns={"low": "trend_low", "high": "trend_high"}
@@ -788,21 +851,21 @@ def _run_check(values: argparse.Namespace) -> None:
 
 
 def _build_example(parser: argparse.ArgumentParser) -> None:
-    from ._examples import DATES, FIELD, SIMULATED
+    from ._examples import DATES, FIELD, FOLDERS, SIMULATED
 
     parser.description = "Write a file to try the commands."
     parser.add_argument(
         "name",
         metavar="NAME",
-        choices=[*FIELD, *SIMULATED, "campaign"],
+        choices=[*FIELD, *SIMULATED, *FOLDERS],
         help=f"from the field: {', '.join(FIELD)}; "
-        f"simulated: {', '.join(SIMULATED)}, campaign",
+        f"simulated: {', '.join([*SIMULATED, *FOLDERS])}",
     )
     parser.add_argument(
         "file",
         metavar="FILE",
         type=Path,
-        help="File to write. A folder for campaign.",
+        help=f"File to write. A folder for {' and '.join(FOLDERS)}.",
     )
     parser.add_argument(
         "--line",
@@ -834,17 +897,16 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
 
 
 def _run_example(values: argparse.Namespace) -> None:
-    from ._examples import FIELD, SIMULATED, make_campaign
+    from ._examples import FIELD, FOLDERS, SIMULATED
 
-    if values.name == "campaign":
+    if values.name in FOLDERS:
         _check_folder(values.file)
-        for name, table in make_campaign().items():
+        files = FOLDERS[values.name]()
+        for name, table in files.items():
             path = values.file / name
             path.parent.mkdir(parents=True, exist_ok=True)
             table.to_csv(path, index=False)
-        print(
-            f"Written: {len(make_campaign())} files in {values.file}"
-        )
+        print(f"Written: {len(files)} files in {values.file}")
         return
     make = (FIELD | SIMULATED)[values.name]
     options = {}

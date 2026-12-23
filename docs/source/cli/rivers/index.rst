@@ -13,3 +13,4 @@ Commands for rivers
    flux
    sediment_quality
    contaminants
+   budget

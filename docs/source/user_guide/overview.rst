@@ -153,6 +153,9 @@ A river carries soil, and what sticks to it. A sensor of turbidity and a few sam
    * - Know if the particles are polluted, and what they carry
      - Analyses of metals, PAHs or PCBs, with the flow and the suspended matter
      - :doc:`rivers/contaminants`
+   * - Find which tributary brings the most, and where matter is stored
+     - A station at the outlet and one on each tributary
+     - :doc:`rivers/budget`
 
 Machine learning and choice of sites
 ------------------------------------

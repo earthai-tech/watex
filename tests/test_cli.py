@@ -458,6 +458,23 @@ def test_contaminants_against_their_truth(capsys):
     assert ratio == pytest.approx(1, abs=0.06)
 
 
+def test_budget_of_a_basin(capsys):
+    assert run("example basin basin") == 0
+    names = ("alpine", "southern", "northern")
+    files = " ".join(f"{n}=basin/{n}.csv" for n in names)
+    line = f"budget basin/outlet.csv --inputs {files}"
+    assert run(f"{line} --by month --table m.csv --name Sea") == 0
+    assert "balanced" in capsys.readouterr().out
+    assert len(pd.read_csv("m.csv")) == 48
+    river = pd.read_csv("basin/alpine.csv")
+    river.loc[300:340, "concentration"] = None
+    river.to_csv("basin/alpine.csv", index=False)
+    assert run(f"{line} --complete --table t.csv") == 0
+    assert "alpine.csv: 2.81 % estimated" in capsys.readouterr().out
+    table = pd.read_csv("t.csv").set_index("station")
+    assert table.loc["alpine", "share"] == pytest.approx(37, abs=3)
+
+
 def test_own_limits_of_the_sediment(capsys):
     run("example contaminants trap.csv")
     line = "sediment-quality trap.csv"

@@ -34,6 +34,7 @@ First run
    flux               suspended matter that a river carries
    sediment-quality   metals, PAHs and PCBs against limits of toxicity
    contaminants       metals, PAHs and PCBs that a river carries
+   budget             part of each tributary, and what is stored
 
 Each name is a command: ``watex erp --help`` explains the first one.
 
@@ -74,6 +75,8 @@ Choose a method
      - ``rating``
    * - Analyses of the suspended matter or of the sediment
      - ``sediment-quality``, then ``contaminants``
+   * - Several stations of one river
+     - ``budget``
 
 ``collect``, ``rank``, ``check`` and ``example`` are not in the list, because they are not methods: they work with the files and the results
 of the others.

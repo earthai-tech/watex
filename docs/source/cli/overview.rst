@@ -137,6 +137,8 @@ These commands read the series of a station, and samples weighed in a laboratory
      - The metals, PAHs and PCBs above the :ref:`limits of toxicity <guide-river-contaminants>`
    * - :ref:`watex contaminants <cli-contaminants>`
      - The kilograms of each one that a river carries
+   * - :ref:`watex budget <cli-budget>`
+     - The :ref:`part of each tributary <guide-river-budget>`, and what is stored between the stations
 
 Tools of the command line
 -------------------------

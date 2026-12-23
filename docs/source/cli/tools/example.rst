@@ -103,6 +103,9 @@ truth. The page of each command describes its ground.
    * - ``contaminants``
      - Metals and PCBs of 31 traps left in this river
      - :ref:`watex sediment-quality <cli-sediment-quality>`, :ref:`watex contaminants <cli-contaminants>`
+   * - ``basin``
+     - A folder with three tributaries, their outlet, and the lead of their particles
+     - :ref:`watex budget <cli-budget>`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`

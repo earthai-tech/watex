@@ -236,9 +236,37 @@ def make_contaminants():
     save(figure, "river_contaminants.png")
 
 
+def make_budget():
+    """The matter and the lead of three tributaries."""
+    from watex.cli._examples import make_basin
+
+    files = make_basin()
+    names = ("alpine", "southern", "northern", "outlet")
+    lab = files["lead.csv"]
+    flux = {
+        n: wx.ContaminantFlux().fit(
+            files[f"{n}.csv"], wx.read_contaminants(lab, site=n)
+        )
+        for n in names
+    }
+    outlet = flux.pop("outlet")
+    budget = wx.FluxBudget(year_start=9).fit(outlet, flux)
+    figure, axes = plt.subplots(
+        1, 2, figsize=(14, 4.8), layout="constrained"
+    )
+    budget.plot("years", ax=axes[0])
+    budget.plot("months", ax=axes[1])
+    save(figure, "river_budget.png")
+    save(budget.plot("stored").figure, "river_stored.png")
+    budget = wx.FluxBudget(year_start=9)
+    budget.fit(outlet, flux, substance="lead")
+    save(budget.plot("share").figure, "river_lead.png")
+
+
 if __name__ == "__main__":
     make_flux()
     make_gap()
     make_models()
     make_contaminants()
+    make_budget()
     check_models()

@@ -492,3 +492,133 @@ def test_plots_of_the_contaminants(river):
         flux.plot(view)
     with pytest.raises(ValidationError, match="gold"):
         flux.plot(substances=["gold"])
+
+
+def make_stations(change=1.0, days=500, seed=0):
+    """Two tributaries, and an outlet that carries their sum."""
+    random = np.random.default_rng(seed)
+    dates = pd.date_range("2021-01-01", periods=days)
+    inputs, water, flux = {}, 0, 0
+    for name, usual in (("North", 20), ("South", 50)):
+        flow = random.gamma(2, usual, days)
+        matter = 4 * flow**0.8
+        inputs[name] = pd.DataFrame(
+            {"date": dates, "flow": flow, "concentration": matter}
+        )
+        water, flux = water + flow, flux + flow * matter
+    outlet = pd.DataFrame(
+        {
+            "date": dates,
+            "flow": water,
+            "concentration": change * flux / water,
+        }
+    )
+    return outlet, inputs
+
+
+@pytest.mark.parametrize(
+    ("change", "status"),
+    [(1.0, "balanced"), (0.5, "storage"), (1.9, "other inputs")],
+)
+def test_balance_between_stations(change, status):
+    outlet, inputs = make_stations(change)
+    budget = wx.FluxBudget().fit(outlet, inputs)
+    load = wx.SedimentFlux().fit(outlet).total_
+    assert budget.outlet_ == pytest.approx(load)
+    wanted = (1 - 1 / change) * load
+    assert budget.balance_ == pytest.approx(
+        wanted, rel=0.02, abs=0.02 * load
+    )
+    assert budget.status_ == status
+    low, high = budget.balance_interval_
+    assert low < budget.balance_ < high
+    stored = budget.series_["stored"].iloc[-1]
+    assert stored == pytest.approx(-budget.balance_, abs=1e-6 * load)
+
+
+def test_periods_of_the_budget_add_up():
+    outlet, inputs = make_stations()
+    budget = wx.FluxBudget(year_start=9).fit(outlet, inputs)
+    for period in ("year", "month", "month of the year"):
+        table = budget.by(period)
+        assert table["inputs"].sum() == pytest.approx(budget.inputs_)
+        assert table["days"].sum() == budget.days_
+    assert list(budget.by("year").index) == ["2020-2021", "2021-2022"]
+    assert budget.by("month of the year").index[0] == "Sep"
+    alone = wx.SedimentFlux(year_start=9).fit(outlet).by("year")
+    assert budget.by("year")["Outlet"].tolist() == pytest.approx(
+        alone["load"].tolist(), rel=0.02
+    )
+
+
+def test_only_the_common_days_are_compared():
+    outlet, inputs = make_stations()
+    inputs["North"].loc[100:199, "concentration"] = np.nan
+    budget = wx.FluxBudget().fit(outlet, inputs)
+    assert 395 <= budget.days_ <= 400
+    assert budget.balance_ == pytest.approx(
+        0, abs=0.02 * budget.outlet_
+    )
+    assert any("'North' has the fewest" in m for m in budget.fit_log_)
+    inputs["North"]["date"] += pd.Timedelta("900D")
+    with pytest.raises(SurveyError, match="no day in common"):
+        wx.FluxBudget().fit(outlet, inputs)
+
+
+def test_values_each_hour_against_values_each_day():
+    outlet, inputs = make_stations(days=60)
+    hours = outlet.set_index("date").resample("1h").interpolate()
+    budget = wx.FluxBudget().fit(hours.reset_index(), inputs)
+    assert budget.days_ >= 58
+    assert budget.status_ == "balanced"
+
+
+def test_budget_holds_the_error_of_the_gaps():
+    outlet, inputs = make_stations()
+    sure = wx.FluxBudget().fit(outlet, inputs)
+    inputs["South"].loc[100:260, "concentration"] = np.nan
+    filler = wx.GapFiller(method="season").fit(inputs["South"])
+    guess = wx.FluxBudget().fit(outlet, {**inputs, "South": filler})
+    assert guess.days_ == sure.days_
+    rows = [b.table_.loc["South"] for b in (sure, guess)]
+    width = [(r["high"] - r["low"]) / r["load"] for r in rows]
+    assert width[1] > width[0]
+
+
+def test_budget_of_a_contaminant():
+    outlet, inputs = make_stations()
+
+    def carry(river, content):
+        lab = river.loc[::25, ["date"]].assign(Pb=content)
+        return wx.ContaminantFlux().fit(river, lab)
+
+    inputs = {name: carry(r, 30.0) for name, r in inputs.items()}
+    budget = wx.FluxBudget().fit(
+        carry(outlet, 90.0), inputs, substance="lead"
+    )
+    assert budget.status_ == "other inputs"
+    assert budget.inputs_ / budget.outlet_ == pytest.approx(
+        1 / 3, rel=0.02
+    )
+    assert "kg" in str(budget.summary())
+    with pytest.raises(ValidationError, match="ContaminantFlux"):
+        wx.FluxBudget().fit(outlet, inputs, substance="lead")
+
+
+def test_wrong_inputs_of_the_budget():
+    outlet, inputs = make_stations()
+    with pytest.raises(ValidationError, match="dictionary"):
+        wx.FluxBudget().fit(outlet, [inputs["North"]])
+    with pytest.raises(ValidationError, match="of the outlet"):
+        wx.FluxBudget().fit(outlet, inputs, name="North")
+
+
+def test_plots_of_the_budget():
+    outlet, inputs = make_stations()
+    many = {f"R{i}": inputs["North"] for i in range(9)}
+    for budget in (
+        wx.FluxBudget().fit(outlet, inputs),
+        wx.FluxBudget().fit(outlet, many),
+    ):
+        for view in ("years", "months", "share", "total", "stored"):
+            budget.plot(view)
