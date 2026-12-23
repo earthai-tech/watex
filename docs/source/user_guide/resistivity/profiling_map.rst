@@ -61,8 +61,14 @@ The factor changes from one station to the next, and depends strongly on AB:
    >>> gradient_factor([0, 300], ab=3000, mn=20).round().tolist()
    [353413.0, 313175.0]
 
-A wrong AB gives a map with the right shapes and the wrong values. If the file already has a
-resistivity, give ``ab`` and ``mn`` anyway: the log says how much the two differ.
+A wrong AB changes the values, and it can also draw zones that do not exist. At 490 m from the middle,
+the factor is 0.47 times that of the middle with AB = 2000 m, but 0.72 times with 3000 m. If AB is
+taken too short, the resistivity falls at both ends of every line, and an axis seems to follow
+them. The voltage shows it: over an even ground, it must grow towards the ends as the factor falls. The
+log says when it does not.
+
+If the file already has a resistivity, give ``ab`` and ``mn`` anyway: the log says how much the two
+differ.
 
 .. code-block:: pycon
 
@@ -199,7 +205,8 @@ The options that change the axes most are:
      - The number of lines that an axis must cross, 3 by default.
 
 If an axis stays at the end of the lines, the log says it. The real zone can be wider, so measure
-longer lines before you drill.
+longer lines before you drill. Check AB too, and find the axes again with another value: an axis that
+goes away was not in the ground.
 
 One line of the map
 -------------------

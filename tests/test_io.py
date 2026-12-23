@@ -297,6 +297,31 @@ def test_gradient_units():
     )
 
 
+def test_gradient_with_a_short_ab():
+    line, station = np.meshgrid(
+        np.arange(-300, 301, 100), np.arange(-490, 491, 20)
+    )
+    table = pd.DataFrame(
+        {"line": line.ravel(), "station": station.ravel()}
+    )
+    noise = np.random.default_rng(0).normal(0, 0.2, len(table))
+    factor = gradient_factor(
+        table["station"], table["line"], ab=3000, mn=20
+    )
+    table["Vp"] = 3e6 * np.exp(noise) / factor
+    table["I"] = 1.0
+
+    def notes(ab):
+        log = wx.read_gradient(table, ab=ab, mn=20).attrs["log"]
+        return [n for n in log if "as AB = " in n]
+
+    assert notes(3000) == notes(4000) == []
+    assert len(notes(1500)) == 1
+    # Too few lines to say anything.
+    table = table[table["line"].abs() <= 100]
+    assert notes(1500) == []
+
+
 def test_gradient_factor_is_the_one_of_four_electrodes():
     k = gradient_factor(100, ab=400, mn=20)
     am, bm, an, bn = 290, 110, 310, 90

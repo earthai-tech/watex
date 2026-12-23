@@ -200,17 +200,15 @@ def _compute(
             f"{negative} voltage(s) are negative. Their size was "
             "used, as if M and N were exchanged."
         )
-    out = (
-        gradient_factor(
-            check_series(frame["station"], "station"),
-            check_series(frame["line"], "line"),
-            ab=ab,
-            mn=mn,
-        )
-        * np.abs(voltage)
-        * unit
-        / check_series(frame["current"], "current", positive=True)
+    line = check_series(frame["line"], "line")
+    factor = gradient_factor(
+        check_series(frame["station"], "station"),
+        line,
+        ab=ab,
+        mn=mn,
     )
+    current = check_series(frame["current"], "current", positive=True)
+    out = factor * np.abs(voltage) * unit / current
     if "resistivity" in frame:
         given = check_series(
             frame["resistivity"], "resistivity", positive=True
@@ -220,4 +218,37 @@ def _compute(
             "The resistivity was computed again. It is "
             f"{change:.3g} times the one of the file, in the median."
         )
+    if _voltage_ignores(factor, line, np.abs(voltage) / current):
+        log.append(
+            "The voltage does not grow towards the ends of the lines "
+            f"as AB = {ab:g} m needs, so the resistivity falls there. "
+            "This can be the ground, or a real AB that is longer. "
+            "Check `ab` before you trust a low at the ends."
+        )
     return check_series(out, "resistivity", positive=True)
+
+
+def _voltage_ignores(
+    factor: np.ndarray, line: np.ndarray, voltage: np.ndarray
+) -> bool:
+    """Say if the voltage does not follow the geometric factor.
+
+    Over an even ground, the logarithm of the voltage changes along a
+    line as that of 1 / factor, with a slope of 1. With an AB that is
+    too short, the slope is lower on most of the lines.
+    """
+    slopes = []
+    with np.errstate(divide="ignore"):
+        x, y = -np.log(factor), np.log(voltage)
+    for name in np.unique(line):
+        here = (line == name) & np.isfinite(y)
+        # A line where the factor changes by less than 30 percent
+        # says nothing.
+        if here.sum() < 10 or np.ptp(x[here]) < np.log(1.3):
+            continue
+        a, b = x[here] - x[here].mean(), y[here] - y[here].mean()
+        slopes.append((a @ b) / (a @ a))
+    if len(slopes) < 5:
+        return False
+    error = np.std(slopes, ddof=1) / np.sqrt(len(slopes))
+    return bool(np.mean(slopes) + 2 * error < 0.6)

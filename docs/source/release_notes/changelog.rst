@@ -52,6 +52,8 @@ Added
   ``SpectralSurvey`` and ``SpreadSpectrumSurvey``: the same measurements on another
   ground, also with distances measured on the slope. Res2dinv files with such distances
   are read too.
+- |Enhancement| :func:`~watex.read_gradient` says when the voltages do not fit the distance AB, which
+  can draw a false low at the ends of all the lines.
 - |Feature| :class:`~watex.ResistivityMap`: the conductive and the polarizable axes of a map of
   parallel lines, the chance of each one, and the places to check first.
 - |New| ``constraints`` of :class:`~watex.ResistivityProfiling`: places where you cannot
