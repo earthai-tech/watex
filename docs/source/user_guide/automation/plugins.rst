@@ -30,7 +30,7 @@ value by the median of three neighbours, which removes single peaks:
    >>> line = wx.datasets.load_gbalo(line=3)
    >>> pipeline = wx.SurveyPipeline(["smooth", "erp"]).fit(line)
    >>> pipeline.station_, pipeline.magnitude_
-   (350.0, 680.0)
+   (350.0, 68.0)
 
 The filter moved the station by 10 m, from 360 to 350 m, and took away 40 percent of
 the magnitude. A filter is never neutral: compare with and
@@ -120,8 +120,8 @@ After a name is given, the method works wherever ``"erp"`` does. ``_results`` be
    >>> table.fit_transform(lines)[["magnitude", "roughness"]].round(2)
        magnitude  roughness
    L1      442.0       0.09
-   L2     1130.0       0.32
-   L3     1130.0       0.41
+   L2      113.0       0.32
+   L3      113.0       0.41
 
 .. figure:: /images/user_guide/plugin_roughness.png
    :alt: Three profiles with their roughness.
@@ -145,7 +145,7 @@ A function has no option that ``set_params`` can change. A class with ``transfor
    ... class Limit(BaseEstimator):
    ...     """Cut the values above a limit."""
    ...
-   ...     def __init__(self, highest=1500):
+   ...     def __init__(self, highest=150):
    ...         self.highest = highest
    ...
    ...     def fit(self, profile, y=None):
@@ -155,12 +155,12 @@ A function has no option that ``set_params`` can change. A class with ``transfor
    ...         rho = profile["resistivity"].clip(upper=self.highest)
    ...         return profile.assign(resistivity=rho)
    >>> pipeline = wx.SurveyPipeline(["limit", "erp"])
-   >>> for highest in (800, 1500, 3000):
+   >>> for highest in (80, 150, 300):
    ...     pipeline = pipeline.set_params(limit__highest=highest).fit(line)
    ...     print(highest, pipeline.magnitude_)
-   800 300.0
-   1500 1000.0
-   3000 1130.0
+   80 30.0
+   150 100.0
+   300 113.0
 
 Check of a plug-in
 ------------------

@@ -33,6 +33,13 @@ def plain(value):
     return value.item() if isinstance(value, np.generic) else value
 
 
+def correct(frame):
+    """Lines 2 and 3 of Gbalo are ten times too high in 0.3.3."""
+    late = frame["station"] >= 100
+    frame.loc[late, "resistivity"] //= 10
+    return frame
+
+
 def profile(frame, station=None):
     model = ResistivityProfiling(station=station, auto=station is None)
     model.fit(frame)
@@ -57,7 +64,7 @@ def sounding(loader, index, depth, **options):
 result = {
     "watex": "0.3.3",
     "erp": {
-        "gbalo": profile(load_gbalo()),
+        "gbalo": profile(correct(load_gbalo())),
         "tankesse": profile(load_tankesse()),
     },
     "ohmic_area": {

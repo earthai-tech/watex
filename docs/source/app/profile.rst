@@ -60,14 +60,14 @@ The example has three lines around the same village. Find the station of each on
      - 0
    * - Line 2
      - 270 m
-     - 800 ohm.m
-     - 1130
+     - 80 ohm.m
+     - 113
      - 40 m
      - 0.92
    * - Line 3
      - 360 m
-     - 500 ohm.m
-     - 1130
+     - 50 ohm.m
+     - 113
      - 40 m
      - 1.21
 

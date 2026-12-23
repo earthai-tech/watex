@@ -165,6 +165,8 @@ Fixed
   channel with an impossible sign is left out.
 - |Fix| The northing of station 980 in :func:`~watex.datasets.load_tankesse` is 895887. The
   published value, 894887, was a typing error.
+- |Fix| Lines 2 and 3 of :func:`~watex.datasets.load_gbalo` have the resistivities of the field sheets. The values of 0.3
+  were ten times too high.
 
 Removed
 ~~~~~~~

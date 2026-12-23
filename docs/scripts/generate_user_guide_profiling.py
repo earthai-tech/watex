@@ -54,22 +54,22 @@ def draw_anatomy():
     )
     ax.hlines(level, x[0], crossing, color="#f7931e", linestyle="--")
     arrow = {"arrowstyle": "<->", "linewidth": 1.6}
-    ax.annotate("", (x[0], 390), (x[-1], 390), arrowprops=arrow)
-    ax.text(360, 330, "power, 40 m", ha="center", va="center")
+    ax.annotate("", (x[0], 39), (x[-1], 39), arrowprops=arrow)
+    ax.text(360, 33, "power, 40 m", ha="center", va="center")
     ax.annotate(
         "", (385, rho.min()), (385, rho.max()), arrowprops=arrow
     )
-    ax.text(387, 1000, "magnitude, 1130 ohm.m", va="center")
+    ax.text(387, 100, "magnitude, 113 ohm.m", va="center")
     orange = {**arrow, "color": "#c96a00"}
-    ax.annotate("", (x[0], 1530), (crossing, 1530), arrowprops=orange)
-    ax.text(357, 1580, "width under the line", ha="center")
+    ax.annotate("", (x[0], 153), (crossing, 153), arrowprops=orange)
+    ax.text(357, 158, "width under the line", ha="center")
     ax.annotate("", (360, rho.min()), (360, level), arrowprops=orange)
     ax.text(
-        359, 1230, "depth\nunder\nthe line", va="center", ha="right"
+        359, 123, "depth\nunder\nthe line", va="center", ha="right"
     )
     ax.set(
         xlim=(325, 412),
-        ylim=(280, 1780),
+        ylim=(28, 178),
         xlabel="Station (m)",
         ylabel="Apparent resistivity (ohm.m)",
         title=f"sfi = {erp.sfi_:.3f}",
@@ -103,6 +103,7 @@ def draw_map():
         data["northing"],
         c=data["resistivity"],
         cmap="viridis",
+        norm="log",
         s=45,
     )
     figure.colorbar(dots, label="Apparent resistivity (ohm.m)")
@@ -120,7 +121,8 @@ def draw_map():
         ax.annotate(
             f"line {number}, {erp.station_:g} m",
             (place["easting"], place["northing"]),
-            xytext=(12, 6),
+            xytext=(-12, 6) if number == 1 else (12, 6),
+            ha="right" if number == 1 else "left",
             textcoords="offset points",
         )
     ax.set(xlabel="Easting (m)", ylabel="Northing (m)")

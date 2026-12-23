@@ -26,15 +26,15 @@ def remove_spikes(profile):
 
 
 def cut_peaks(profile):
-    """Cut the values above 1500 ohm.m."""
-    profile["resistivity"] = profile["resistivity"].clip(upper=1500)
+    """Cut the values above 150 ohm.m."""
+    profile["resistivity"] = profile["resistivity"].clip(upper=150)
     return profile
 
 
 def draw_steps():
     """What was measured, and what the method receives."""
     field = wx.datasets.load_gbalo(line=3)
-    field.loc[5, "resistivity"] = 4000
+    field.loc[5, "resistivity"] = 400
     pipeline = wx.SurveyPipeline([remove_spikes, cut_peaks, "erp"])
     pipeline.fit(field)
     figure, ax = plt.subplots(figsize=(9, 4.4), layout="constrained")

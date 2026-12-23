@@ -21,9 +21,9 @@ line of Gbalo, in the north of Ivory Coast: 15 stations, one every 10 metres.
    >>> print(erp.summary())
    Electrical resistivity profiling
      station      360 m
-     resistivity  500 ohm.m
+     resistivity  50 ohm.m
      power        40 m
-     magnitude    1130 ohm.m
+     magnitude    113 ohm.m
      shape        V
      type         NC
      sfi          1.205
@@ -37,8 +37,8 @@ line of Gbalo, in the north of Ivory Coast: 15 stations, one every 10 metres.
    used in Kouadio et al. (2022), *Water Resources Research*,
    `doi:10.1029/2021WR031623 <https://doi.org/10.1029/2021WR031623>`__.
 
-The resistivity falls to 500 ohm.m at 360 m, while half of the stations are above
-1380 ohm.m. The other lines describe this low:
+The resistivity falls to 50 ohm.m at 360 m, while half of the stations are above
+138 ohm.m. The other lines describe this low:
 
 - ``power`` is its width, here 40 m. A wide low is a wide weathered zone.
 - ``magnitude`` is the difference between its highest and lowest resistivity.
@@ -64,7 +64,7 @@ times the distance between two stations unless you set ``buffer``:
    >>> erp = wx.ResistivityProfiling(constraints={360: "waste site"})
    >>> erp = erp.fit(line)
    >>> erp.station_, erp.resistivity_
-   (320.0, 930.0)
+   (320.0, 93.0)
    >>> print(erp.fit_log_[0])
    Station 360 is more conductive, but it is within 30 m of a constraint.
 
@@ -76,7 +76,7 @@ times the distance between two stations unless you set ``buffer``:
    The same line without a constraint (top) and with a waste site at 360 m
    (bottom). The band is the anomaly, and the triangle is the station to drill.
 
-The second choice has a higher resistivity, 930 against 500 ohm.m, and a
+The second choice has a higher resistivity, 93 against 50 ohm.m, and a
 smaller magnitude. It is the best place that is left, not a place as good as the
 first one. ``fit_log_`` keeps the reason, so that you can put it in a report.
 
@@ -166,14 +166,14 @@ row, ready for a spreadsheet, and ``zone_`` holds the stations of the anomaly:
    >>> erp = wx.ResistivityProfiling().fit(line)
    >>> erp.to_frame().round(2)
       station  resistivity  power  magnitude shape type   sfi
-   0    360.0        500.0   40.0     1130.0     V   NC  1.21
+   0    360.0         50.0   40.0      113.0     V   NC  1.21
    >>> erp.zone_[["station", "resistivity"]]
       station  resistivity
-   0    340.0       1450.0
-   1    350.0        950.0
-   2    360.0        500.0
-   3    370.0       1300.0
-   4    380.0       1630.0
+   0    340.0        145.0
+   1    350.0         95.0
+   2    360.0         50.0
+   3    370.0        130.0
+   4    380.0        163.0
 
 .. figure:: /images/user_guide/profiling_anatomy.png
    :alt: The anomaly of Gbalo with its power, its magnitude and the two parts of sfi.
@@ -184,13 +184,13 @@ row, ready for a spreadsheet, and ``zone_`` holds the stations of the anomaly:
    compares the part under this line with the whole anomaly.
 
 The figure shows where the numbers come from, and they can be calculated by hand. The low shoulder is at
-340 m, with 1450 ohm.m. On the other side, the curve reaches 1450 ohm.m between 370 and 380 m:
+340 m, with 145 ohm.m. On the other side, the curve reaches 145 ohm.m between 370 and 380 m:
 
 .. code-block:: pycon
 
-   >>> crossing = 370 + 10 * (1450 - 1300) / (1630 - 1300)
+   >>> crossing = 370 + 10 * (145 - 130) / (163 - 130)
    >>> width = (crossing - 340) / erp.power_
-   >>> depth = (1450 - 500) / erp.magnitude_
+   >>> depth = (145 - 50) / erp.magnitude_
    >>> round(crossing, 1), round(width, 2), round(depth, 2)
    (374.5, 0.86, 0.84)
    >>> round(float(np.hypot(width, depth)), 3), round(erp.sfi_, 3)
@@ -315,9 +315,9 @@ The distance around a constraint changes the answer, so it is worth a test. The 
    ...     erp = wx.ResistivityProfiling(constraints=[360], buffer=buffer)
    ...     erp = erp.fit(line)
    ...     print(f"{buffer} m away: {erp.station_:g} m, {erp.resistivity_:g} ohm.m")
-   0 m away: 320 m, 930 ohm.m
-   30 m away: 320 m, 930 ohm.m
-   60 m away: 430 m, 1130 ohm.m
+   0 m away: 320 m, 93 ohm.m
+   30 m away: 320 m, 93 ohm.m
+   60 m away: 430 m, 113 ohm.m
 
 Up to 30 m, the second low of the line is chosen. At 60 m it is lost too, and the station that remains is a poor one.
 The right distance is a question of health, not of geophysics: ask the water service for the rule

@@ -20,21 +20,21 @@ Start with the best station of each line:
    >>> for name, erp in lines.items():
    ...     print(name, erp.station_, erp.resistivity_, erp.shape_, erp.type_)
    line 1 0.0 1101.0 C CP
-   line 2 270.0 800.0 V NC
-   line 3 360.0 500.0 V NC
+   line 2 270.0 80.0 V NC
+   line 3 360.0 50.0 V NC
    >>> lines["line 1"].fit_log_
    ['The drilling station is at the end of the line, so the anomaly may continue. Extend the line.']
 
 Line 1 is a doubtful choice. Its best station is the first one, so nobody knows where
-the anomaly ends: the line should be longer. Its resistivity is also twice that of
-line 3.
+the anomaly ends: the line should be longer. Its resistivity is also twenty times
+that of line 3.
 
 .. figure:: /images/examples/gbalo_three_lines.png
    :alt: Three profiles, each with its anomaly and its drilling station.
    :align: center
    :width: 100%
 
-   The three lines with the same scale. The band is the anomaly, and the triangle is
+   The three lines with the same logarithmic scale. The band is the anomaly, and the triangle is
    the station to drill.
 
 The lowest resistivity is not enough to choose. The boreholes of the Bagoue region say
@@ -55,17 +55,23 @@ what such anomalies gave in the past:
    >>> ranking[["rank", "chance", "flow", "low", "high"]].round(2)
            rank  chance  flow   low  high
    site
-   line 2     1    0.94  2.83  1.48  4.19
-   line 3     2    0.94  2.83  1.48  4.19
-   line 1     3    0.91  2.51  1.27  3.76
+   line 1     1    0.91  2.51  1.27  3.76
+   line 2     2    0.11  0.70  0.06  1.33
+   line 3     3    0.11  0.70  0.06  1.33
 
-Lines 2 and 3 get the same prediction, near 2.8 m3/h. Their anomalies have the same width,
-magnitude, shape and type, and the model knows nothing else. Line 1 comes last.
+The ranking puts line 1 first, and this is a trap. Its anomaly was cut by the end of the line, so its width, magnitude
+and shape are not those of the ground. The model cannot know this. The note of ``fit_log_`` does, so read the notes before the
+ranks.
 
-The model cannot separate the first two, but the profiles can. The rock is at 500 ohm.m on
-line 3 and at 800 on line 2. With everything else equal, the more conductive one has the
-better chance of an open and wet fracture. Go first to line 3, at 360 m, and keep line 2,
-at 270 m, for a second borehole.
+Lines 2 and 3 have complete anomalies. They get the same prediction, near 0.7 m3/h, because they have the same width,
+magnitude, shape and type, and the model knows nothing else. The profiles separate them: 50 ohm.m on line 3, and 80 on
+line 2.
+
+So the work is not finished:
+
+1. extend line 1 beyond its first station, then rank the three lines again;
+2. if this is not possible, go to line 3, at 360 m, and expect a small flow, enough for a hand pump at best;
+3. keep line 2, at 270 m, for a second borehole.
 
 .. warning::
 

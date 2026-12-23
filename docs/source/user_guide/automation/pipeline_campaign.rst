@@ -72,8 +72,8 @@ keep the message:
    >>> table[columns].round(2)
        power  magnitude shape  ohmic_ratio
    V1   50.0      442.0     C         0.07
-   V2   40.0     1130.0     V         0.29
-   V3   40.0     1130.0     V         0.37
+   V2   40.0      113.0     V         0.29
+   V3   40.0      113.0     V         0.37
    V4    NaN        NaN   NaN          NaN
 
 The site stays in the table with empty cells, so nobody forgets it.
@@ -100,9 +100,9 @@ If every profile needs the same correction, write it once and give it to the col
    >>> good = {site: files[site] for site in ("V1", "V2", "V3")}
    >>> after = cleaned.fit_transform(good)
    >>> after["magnitude"] - table["magnitude"][:3]
-   V1    -43.0
-   V2   -430.0
-   V3   -130.0
+   V1   -43.0
+   V2     0.0
+   V3     0.0
    Name: magnitude, dtype: float64
 
 Compare the two tables, as here, before you keep the correction. A difference shows the sites that it changed.

@@ -155,7 +155,7 @@ def test_constraints(line):
 
 def test_chosen_station(line):
     erp = fit(line, station=420, constraints={410: "waste site"})
-    assert (erp.station_, erp.resistivity_) == (420, 930)
+    assert (erp.station_, erp.resistivity_) == (420, 93)
     assert "constraint at 410 (waste site)" in erp.fit_log_[-1]
     assert erp.coordinates_ == {"easting": 790250, "northing": 1093101}
 

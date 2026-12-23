@@ -134,10 +134,9 @@ is used at the end of the study, to confirm the drilling points.
 
 .. note::
 
-   The crossings also check the units. In WATex, :func:`~watex.datasets.load_gbalo` gives lines 2
-   and 3, which are lines 10 and 11 of this file, with values ten times higher from station 100 to station
-   440. The crossings and the soundings agree with the values of this file. Use this file for a study of
-   the site. The dataset of the package stays as it was published, because old results depend on it.
+   The crossings also check the units. Until version 0.3, :func:`~watex.datasets.load_gbalo` gave lines 10
+   and 11 of this file with values ten times too high, as its lines 2 and 3. Such an error is easy to miss on one
+   line. The crossings and the soundings show it at once, and WATex 2.0 corrects it.
 
 Next: :ref:`the anomalies of each line <tutorial-bagoue-profiles>`.
 

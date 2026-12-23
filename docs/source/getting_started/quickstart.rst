@@ -22,15 +22,15 @@ instead:
    >>> print(erp.summary())
    Electrical resistivity profiling
      station      360 m
-     resistivity  500 ohm.m
+     resistivity  50 ohm.m
      power        40 m
-     magnitude    1130 ohm.m
+     magnitude    113 ohm.m
      shape        V
      type         NC
      sfi          1.205
 
-The most conductive station is at 360 m. The resistivity falls there to 500 ohm.m,
-in a rock that is mostly above 1000. This is what a fracture with water looks like,
+The most conductive station is at 360 m. The resistivity falls there to 50 ohm.m,
+in a ground that is mostly above 130. This is what a fracture with water looks like,
 though clay can look the same.
 
 .. code-block:: pycon
@@ -91,16 +91,16 @@ gives a chance to pass 1 m3/h at a new site:
    >>> study.predict(site)[["chance", "flow", "low", "high"]].round(2)
                 chance  flow   low  high
    site
-   our village    0.94  2.83  1.48  4.19
+   our village    0.11   0.7  0.06  1.33
 
-The model expects about 2.8 m3/h, between 1.5 and 4.2, and 94 chances out of 100 to
-pass 1 m3/h. Read this with its condition: every borehole of the lesson gave water. The
+The model expects about 0.7 m3/h, between 0.1 and 1.3, and only 11 chances out of 100 to
+pass 1 m3/h. The anomaly is sharp but small: boreholes on such a ``magnitude`` gave little. Read this with its condition: every borehole of the lesson gave water. The
 model says how much to expect if the fracture holds water, not whether it does. It
 also knows nothing of the sounding, because the last call used the profile only.
 
-The decision is then clear enough. Drill at 360 m, expect the hard rock near 30 m, and
-plan a :ref:`pumping test <guide-pumping>`, because the flow of the first hour is not
-the flow of the year.
+The decision depends on the need. For a hand pump, this flow can be enough: drill at 360 m, expect
+the hard rock near 30 m, and plan a :ref:`pumping test <guide-pumping>`, because the flow of the first
+hour is not the flow of the year. For more people, measure other lines before you drill.
 
 The same pattern everywhere
 ---------------------------

@@ -127,8 +127,8 @@ fitted surveys of each site, with one row for each:
    >>> table = wx.collect_features({k: [v] for k, v in sites.items()})
    >>> table[["power", "magnitude", "shape", "sfi"]].round(2)
            power  magnitude shape   sfi
-   line 2   40.0     1130.0     V  0.92
-   line 3   40.0     1130.0     V  1.21
+   line 2   40.0      113.0     V  0.92
+   line 3   40.0      113.0     V  1.21
 
 For many sites, :ref:`guide-pipeline` does it in one step. If you compare
 boreholes by their :ref:`performance <guide-pumping>`, the target can be the

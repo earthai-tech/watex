@@ -74,8 +74,8 @@ Tables
    >>> table.round(2)
             easting   northing  resistivity  power  magnitude shape type   sfi
    line 1  790752.0  1092750.0       1101.0   50.0      442.0     C   CP  0.00
-   line 2  790187.0  1093022.0        800.0   40.0     1130.0     V   NC  0.92
-   line 3  790232.0  1093057.0        500.0   40.0     1130.0     V   NC  1.21
+   line 2  790187.0  1093022.0         80.0   40.0      113.0     V   NC  0.92
+   line 3  790232.0  1093057.0         50.0   40.0      113.0     V   NC  1.21
 
 For Excel, write ``table.to_excel("features.xlsx")``.
 

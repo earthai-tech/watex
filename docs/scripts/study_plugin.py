@@ -55,7 +55,7 @@ class Roughness(BaseSurveyModel):
 class Limit(BaseEstimator):
     """Cut the values of a profile above a limit."""
 
-    def __init__(self, highest=1500):
+    def __init__(self, highest=150):
         self.highest = highest
 
     def fit(self, profile, y=None):

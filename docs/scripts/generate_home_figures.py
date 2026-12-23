@@ -64,12 +64,12 @@ def draw_profile():
     erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
     profile = erp.data_
     to_x = scale(300, 440, 78, 730)
-    to_y = scale(400, 1800, 360, 50)
+    to_y = scale(40, 180, 360, 50)
     x, y = to_x(profile["station"]), to_y(profile["resistivity"])
     left, right = to_x(erp.zone_["station"].iloc[[0, -1]].to_numpy())
     low, high = to_x(erp.station_), to_y(erp.resistivity_)
     parts = []
-    for value in (500, 1000, 1500):
+    for value in (50, 100, 150):
         parts.append(
             f'<path class="wx-grid" d="M78 {to_y(value):.0f} H730"/>'
             f'<text x="66" y="{to_y(value) + 5:.0f}" '

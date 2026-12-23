@@ -36,6 +36,10 @@ def make_lines():
         )
         if i > 1:
             ax.set_ylabel("")
+    axes[0].set_yscale("log")
+    axes[0].set_yticks([50, 100, 200, 500, 1000, 2000])
+    axes[0].yaxis.set_major_formatter("{x:g}")
+    axes[0].yaxis.set_minor_formatter("")
     save(figure, "examples/gbalo_three_lines.png")
 
 

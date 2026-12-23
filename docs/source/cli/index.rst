@@ -18,9 +18,9 @@ where to drill on a line:
    $ watex erp line.csv --constraints 360=road --figure line.png
    Electrical resistivity profiling
      station      320 m
-     resistivity  930 ohm.m
+     resistivity  93 ohm.m
      power        30 m
-     magnitude    750 ohm.m
+     magnitude    75 ohm.m
      shape        V
      type         NC
      sfi          1.073

@@ -295,9 +295,9 @@ WATex: water exploration in Python
             >>> print(erp.fit(line).summary())
             Electrical resistivity profiling
               station      320 m
-              resistivity  930 ohm.m
+              resistivity  93 ohm.m
               power        30 m
-              magnitude    750 ohm.m
+              magnitude    75 ohm.m
               shape        V
               type         NC
               sfi          1.073
@@ -344,7 +344,7 @@ WATex: water exploration in Python
 
             >>> def cut_peaks(profile):
             ...     rho = profile["resistivity"]
-            ...     profile["resistivity"] = rho.clip(upper=1500)
+            ...     profile["resistivity"] = rho.clip(upper=150)
             ...     return profile
             >>> line = wx.datasets.load_gbalo(line=3)
             >>> pipeline = wx.SurveyPipeline([cut_peaks, "erp"]).fit(line)

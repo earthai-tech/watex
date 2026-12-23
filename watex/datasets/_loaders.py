@@ -88,10 +88,9 @@ def load_gbalo(
     from the second. Schlumberger array. Measured for the National
     Drinking Water Supply Program of Ivory Coast (PNAEP), 2012-2014.
 
-    In lines 2 and 3, the values are ten times those of the published
-    field sheets (doi:10.5281/zenodo.5571534), which agree with the
-    soundings and with the lines that cross. For a study of the site,
-    use the files of the Bagoue tutorial.
+    Lines 2 and 3 are lines 10 and 11 of the published field sheets
+    (doi:10.5281/zenodo.5571534). WATex 0.3 gave them with values ten
+    times too high.
 
     Examples
     --------

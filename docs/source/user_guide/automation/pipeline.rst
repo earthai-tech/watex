@@ -20,16 +20,16 @@ an object:
    >>> import watex as wx
    >>> def cut_peaks(profile):
    ...     rho = profile["resistivity"]
-   ...     profile["resistivity"] = rho.clip(upper=1500)
+   ...     profile["resistivity"] = rho.clip(upper=150)
    ...     return profile
    >>> line = wx.datasets.load_gbalo(line=3)
    >>> pipeline = wx.SurveyPipeline([cut_peaks, "erp"]).fit(line)
    >>> print(pipeline.summary())
    Electrical resistivity profiling
      station      360 m
-     resistivity  500 ohm.m
+     resistivity  50 ohm.m
      power        40 m
-     magnitude    1000 ohm.m
+     magnitude    100 ohm.m
      shape        V
      type         NC
      sfi          1.335
@@ -105,8 +105,8 @@ before it is measured:
    ... )
    >>> features.fit_transform(sites[["erp"]])[["magnitude"]]
        magnitude
-   S1      700.0
-   S2     1000.0
+   S1       70.0
+   S2      100.0
 
 .. note::
 
@@ -130,13 +130,13 @@ it is more than twice this mean:
    ...     profile["resistivity"] = rho.where(~(rho > times * near), near)
    ...     return profile
    >>> field = data.load_gbalo(line=3)
-   >>> field.loc[5, "resistivity"] = 4000
+   >>> field.loc[5, "resistivity"] = 400
    >>> both = wx.SurveyPipeline([("spikes", remove_spikes), ("limit", cut_peaks), "erp"])
    >>> both = both.fit(field)
    >>> list(both.steps_), both.magnitude_
-   (['spikes', 'limit'], 1000.0)
+   (['spikes', 'limit'], 100.0)
    >>> wx.ResistivityProfiling().fit(field).magnitude_
-   3500.0
+   350.0
 
 .. figure:: /images/user_guide/pipeline_steps.png
    :alt: A profile with a spike, and the profile that the method receives.
@@ -146,7 +146,7 @@ it is more than twice this mean:
    The profile with a bad value at 350 m, and what the method receives after the two steps. The orange line marks the station
    that is found.
 
-The bad electrode would give a false magnitude of 3,500 ohm.m to this site, and a model would learn from it. After the steps it is gone. ``fit_log_`` keeps the
+The bad electrode would give a false magnitude of 350 ohm.m to this site, and a model would learn from it. After the steps it is gone. ``fit_log_`` keeps the
 name of each step, so a reader of your report knows what was done:
 
 .. code-block:: pycon
@@ -157,22 +157,21 @@ name of each step, so a reader of your report knows what was done:
 Control of the corrections
 --------------------------
 
-A correction must repair the bad lines and leave the good ones as they are. Check it on all the lines at once:
+A correction must repair the bad lines and leave the good ones as they are. Check it on several lines at once:
 
 .. code-block:: pycon
 
-   >>> lines = pd.DataFrame({"erp": [data.load_gbalo(line=i) for i in (1, 2, 3)] + [field]})
-   >>> lines.index = ["L1", "L2", "L3", "L3 bad"]
+   >>> lines = pd.DataFrame({"erp": [data.load_gbalo(line=i) for i in (2, 3)] + [field]})
+   >>> lines.index = ["L2", "L3", "L3 bad"]
    >>> raw = wx.SurveyFeatures().fit_transform(lines)
    >>> clean = wx.SurveyFeatures({"erp": both}).fit_transform(lines)
    >>> pd.DataFrame({"raw": raw["magnitude"], "clean": clean["magnitude"]})
-              raw   clean
-   L1       442.0   399.0
-   L2      1130.0   700.0
-   L3      1130.0  1000.0
-   L3 bad  3500.0  1000.0
+             raw  clean
+   L2      113.0   70.0
+   L3      113.0  100.0
+   L3 bad  350.0  100.0
 
-The lines without a bad electrode change too, and some of them a lot, because the limit of 1500 ohm.m cuts real rock.
+The lines without a bad electrode change too, and L2 a lot, because the limit of 150 ohm.m cuts real rock.
 Take away this step, and look again:
 
 .. code-block:: pycon
@@ -180,11 +179,10 @@ Take away this step, and look again:
    >>> gentle = wx.SurveyPipeline([remove_spikes, "erp"])
    >>> clean = wx.SurveyFeatures({"erp": gentle}).fit_transform(lines)
    >>> pd.DataFrame({"raw": raw["magnitude"], "clean": clean["magnitude"]})
-              raw   clean
-   L1       442.0   442.0
-   L2      1130.0  1130.0
-   L3      1130.0  1130.0
-   L3 bad  3500.0  1130.0
+             raw  clean
+   L2      113.0  113.0
+   L3      113.0  113.0
+   L3 bad  350.0  113.0
 
 Now only the bad line changes, and it gets back the magnitude of the line without the bad value. This is the pipeline to keep.
 

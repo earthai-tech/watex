@@ -17,9 +17,9 @@ First run
    $ watex erp line.csv --figure best.png
    Electrical resistivity profiling
      station      360 m
-     resistivity  500 ohm.m
+     resistivity  50 ohm.m
      power        40 m
-     magnitude    1130 ohm.m
+     magnitude    113 ohm.m
      shape        V
      type         NC
      sfi          1.205
@@ -79,11 +79,11 @@ are found. ``watex check`` shows what was read:
    $ watex check erp line.csv
    15 rows, read as erp
     station  resistivity  easting  northing
-      300.0       1680.0 790210.0 1093010.0
-      310.0       1300.0 790214.0 1093016.0
-      320.0        930.0 790218.0 1093026.0
-      330.0       1460.0 790221.0 1093033.0
-      340.0       1450.0 790224.0 1093040.0
+      300.0        168.0 790210.0 1093010.0
+      310.0        130.0 790214.0 1093016.0
+      320.0         93.0 790218.0 1093026.0
+      330.0        146.0 790221.0 1093033.0
+      340.0        145.0 790224.0 1093040.0
 
 Places where you cannot drill
 -----------------------------
@@ -96,9 +96,9 @@ lengths around it, or the distance of ``--buffer``:
    $ watex erp line.csv --constraints 360=road --buffer 15 --figure road.png
    Electrical resistivity profiling
      station      320 m
-     resistivity  930 ohm.m
+     resistivity  93 ohm.m
      power        30 m
-     magnitude    750 ohm.m
+     magnitude    75 ohm.m
      shape        V
      type         NC
      sfi          1.073
@@ -123,9 +123,9 @@ When the place is already decided, ``--station`` describes the anomaly there:
    $ watex erp line.csv --station 320
    Electrical resistivity profiling
      station      320 m
-     resistivity  930 ohm.m
+     resistivity  93 ohm.m
      power        30 m
-     magnitude    750 ohm.m
+     magnitude    75 ohm.m
      shape        V
      type         NC
      sfi          1.073
@@ -141,9 +141,9 @@ them:
    $ watex erp line.csv --method watex1 --table old.csv
    Electrical resistivity profiling
      station      360 m
-     resistivity  500 ohm.m
+     resistivity  50 ohm.m
      power        60 m
-     magnitude    1130 ohm.m
+     magnitude    113 ohm.m
      shape        V
      type         CB2P
      sfi          0.07639
@@ -192,16 +192,16 @@ line, and the anomaly that it finds is often weaker:
    $ watex erp line.csv --constraints 360=road --constraints 320=house
    Electrical resistivity profiling
      station      420 m
-     resistivity  930 ohm.m
+     resistivity  93 ohm.m
      power        40 m
-     magnitude    740 ohm.m
+     magnitude    74 ohm.m
      shape        V
      type         NC
      sfi          0.9156
      (note: Station 360 is more conductive, but it is within 30 m of a
       constraint.)
 
-The new station has 930 ohm.m instead of 500. When the result falls that much, ask first if the road or the house
+The new station has 93 ohm.m instead of 50. When the result falls that much, ask first if the road or the house
 really forbids the place, or measure a second line.
 
 An anomaly at the end of the line

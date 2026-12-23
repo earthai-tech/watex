@@ -1,8 +1,8 @@
 <svg class="wx-scene-svg" viewBox="0 0 760 440" role="img"
  aria-label="A resistivity profile. The lowest value is at 360 metres.">
-<path class="wx-grid" d="M78 338 H730"/><text x="66" y="343" text-anchor="end">500</text>
-<path class="wx-grid" d="M78 227 H730"/><text x="66" y="232" text-anchor="end">1000</text>
-<path class="wx-grid" d="M78 116 H730"/><text x="66" y="121" text-anchor="end">1500</text>
+<path class="wx-grid" d="M78 338 H730"/><text x="66" y="343" text-anchor="end">50</text>
+<path class="wx-grid" d="M78 227 H730"/><text x="66" y="232" text-anchor="end">100</text>
+<path class="wx-grid" d="M78 116 H730"/><text x="66" y="121" text-anchor="end">150</text>
 <text x="78" y="388" text-anchor="middle">300 m</text>
 <text x="264" y="388" text-anchor="middle">340 m</text>
 <text x="451" y="388" text-anchor="middle">380 m</text>
@@ -23,5 +23,5 @@
 <circle class="wx-dot wx-pop" cx="637" cy="243" r="5" style="animation-delay:1.80s"/>
 <circle class="wx-dot wx-pop" cx="683" cy="198" r="5" style="animation-delay:1.95s"/>
 <circle class="wx-dot wx-pop" cx="730" cy="143" r="5" style="animation-delay:2.10s"/>
-<g class="wx-drop" style="animation-delay:2.80s"><path class="wx-mark" d="M357 324 l-13 -22 h26 Z"/></g><g class="wx-late" style="animation-delay:3.30s"><text class="wx-big" x="465" y="310">Drill at 360 m</text><text class="wx-minor" x="465" y="332">500 ohm.m, the lowest</text></g><text x="78" y="26">Apparent resistivity (ohm.m)</text><path class="wx-axis" d="M78 360 H730"/>
+<g class="wx-drop" style="animation-delay:2.80s"><path class="wx-mark" d="M357 324 l-13 -22 h26 Z"/></g><g class="wx-late" style="animation-delay:3.30s"><text class="wx-big" x="465" y="310">Drill at 360 m</text><text class="wx-minor" x="465" y="332">50 ohm.m, the lowest</text></g><text x="78" y="26">Apparent resistivity (ohm.m)</text><path class="wx-axis" d="M78 360 H730"/>
 </svg>
