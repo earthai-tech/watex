@@ -163,8 +163,7 @@ Each name links to its chapter. The last column says what the methods were teste
 
 They share the same words: `fit` and `summary` everywhere, `plot` for the figures, and results that end with an underscore, such as `ves.resistivity_`. Learn one, and you can read the others.
 
-> [!IMPORTANT]
-> WATex helps to decide, and does not replace a hydrogeologist. A model trained in one region needs known boreholes of the next one before it can be trusted there.
+> **Important:** WATex helps to decide, and does not replace a hydrogeologist. A model trained in one region needs known boreholes of the next one before it can be trusted there.
 
 <a id="coming-from-03"></a>
 
