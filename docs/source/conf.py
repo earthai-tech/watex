@@ -34,6 +34,7 @@ extensions = [
     "api_search",
     "cli_options",
     "code_dropdown",
+    "fresh_images",
     "guide_outline",
     "method_table",
     "paper",
