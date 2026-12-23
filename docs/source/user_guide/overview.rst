@@ -188,6 +188,9 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/ssip/index`
      - You have spread-spectrum recordings of long lines, and look for sulfides or clays
      - Polarized zones without the effect of the cables, and which of them the data prove
+   * - :doc:`tutorials/chaling/index`
+     - You have many resistivity lines over a landfill, and look for a leak
+     - The place to check first, what the data prove, and a comparison with the excavation
    * - :doc:`tutorials/mxs/index`
      - You have logs of many boreholes, and few pumping tests
      - Classes of permeability with their risk, and the next sections to pump
