@@ -3,21 +3,20 @@
 Installation
 ============
 
-WATex 2.0 is in development, so it comes from its branch on GitHub and not yet from PyPI.
+WATex is on `PyPI <https://pypi.org/project/watex/>`__, so ``pip`` installs it.
 
 Requirements
 ------------
 
 - Python 3.11 or later. ``python --version`` gives yours.
 - Windows, Linux or macOS.
-- `Git <https://git-scm.com>`__, because ``pip`` uses it to take the branch.
 
 NumPy, SciPy, pandas, scikit-learn, matplotlib and openpyxl are installed with WATex.
 
 .. warning::
 
-   ``pip install watex``, without the address, gives version 0.3. Its functions
-   have other names, and the examples of these pages do not work with it.
+   With Python 3.9 or 3.10, ``pip install watex`` gives version 0.3 without a warning. Its
+   functions have other names, and the examples of these pages do not work with it.
 
 Installation with pip
 ---------------------
@@ -28,7 +27,7 @@ Use an environment of its own, so that WATex does not change your other projects
 
    python -m venv watex-env
    source watex-env/bin/activate
-   pip install "git+https://github.com/earthai-tech/watex@v2"
+   pip install watex
 
 In Git Bash on Windows, the second line is ``source watex-env/Scripts/activate``.
 
@@ -42,7 +41,7 @@ newer one:
 
    conda create -n watex python=3.12
    conda activate watex
-   pip install "git+https://github.com/earthai-tech/watex@v2"
+   pip install watex
 
 Check of the installation
 -------------------------
@@ -91,7 +90,12 @@ Take the whole repository, and install it so that your changes work at once:
 Update
 ------
 
-The branch changes often. This takes the last version:
+.. code-block:: bash
+
+   pip install --upgrade watex
+
+The next version is prepared on the branch ``v2``. This takes it before its release, and needs
+`Git <https://git-scm.com>`__:
 
 .. code-block:: bash
 
@@ -114,6 +118,6 @@ Common problems
    * - ``Cannot find command 'git'``
      - Install Git, then open a new terminal
    * - ``module 'watex' has no attribute 'ERT'``
-     - This is version 0.3. Install from the address of the branch
+     - This is version 0.3. Use Python 3.11 or later, then ``pip install --upgrade watex``
    * - ``No module named 'watex'``
      - The environment is not active in this terminal

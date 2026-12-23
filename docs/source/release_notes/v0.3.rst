@@ -5,7 +5,7 @@ Version 0.3
 
 |Feature| |API Change| |Fix| |Enhancement|
 
-The version that ``pip install watex`` gives today. It is no longer developed. Its
+The first WATex, for Python 3.9 to 3.11. It is no longer developed. Its
 documentation is on `Read the Docs <https://watex.readthedocs.io/en/0.3.3/>`__.
 
 .. rubric:: 0.3.3, 14 March 2024

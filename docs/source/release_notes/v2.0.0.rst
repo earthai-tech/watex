@@ -5,12 +5,11 @@ Version 2.0.0
 
 |Feature| |New| |Breaking| |API Change| |Fix| |Docs| |Build| |Tests|
 
-*In development. Not on PyPI yet.*
+*23 December 2026*
 
 WATex 2.0 is written again from the start, around one pattern: create, ``fit``, read the
 results. It goes further than the choice of a drilling site: it draws sections of the
 ground, says how sure they are, and follows the borehole up to its pump and its water.
-The interface can still change before the release.
 
 Highlights
 ----------
@@ -108,7 +107,7 @@ Install it
 
 .. code-block:: bash
 
-   pip install "git+https://github.com/earthai-tech/watex@v2"
+   pip install watex
 
-``pip install watex`` still gives version 0.3. Keep ``watex==0.3.3`` in its own
+Before Python 3.11, this command gives version 0.3. Keep ``watex==0.3.3`` in its own
 environment until your scripts have moved.

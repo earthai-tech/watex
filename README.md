@@ -6,7 +6,7 @@
   <br/>
   <a href="https://github.com/earthai-tech/watex/actions/workflows/tests.yml?query=branch%3Av2"><img alt="Tests" src="https://github.com/earthai-tech/watex/actions/workflows/tests.yml/badge.svg?branch=v2"/></a>
   <a href="https://codecov.io/gh/earthai-tech/watex/tree/v2"><img alt="Coverage" src="https://codecov.io/gh/earthai-tech/watex/branch/v2/graph/badge.svg"/></a>
-  <img alt="Version 2.0 in development" src="https://img.shields.io/badge/v2.0-in%20development-orange"/>
+  <a href="https://pypi.org/project/watex/"><img alt="Version on PyPI" src="https://img.shields.io/pypi/v/watex?color=blue"/></a>
   <a href="https://github.com/earthai-tech/watex/blob/v2/LICENSE"><img alt="License BSD-3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-blue"/></a>
   <a href="https://doi.org/10.1016/j.softx.2023.101367"><img alt="Paper in SoftwareX" src="https://img.shields.io/badge/paper-SoftwareX%202023-0b7285"/></a>
   <br/>
@@ -37,8 +37,7 @@
 
 </div>
 
-> [!NOTE]
-> Version 2.0 is a complete rewrite, still in development. Its functions can change before the release. The published version is 0.3: see [Coming from version 0.3](#coming-from-03).
+Version 2.0 is a complete rewrite. Scripts of version 0.3 need changes: see [Coming from version 0.3](#coming-from-03).
 
 ## ✨ Highlights
 
@@ -77,10 +76,10 @@
 ## 🚀 Installation
 
 ```bash
-pip install "git+https://github.com/earthai-tech/watex@v2"
+pip install watex
 ```
 
-It needs **Python 3.11 or later** and [Git](https://git-scm.com). `pip install watex` alone gives version 0.3. The [installation page](https://watex.readthedocs.io/en/latest/install/installation.html) explains conda, the optional packages and the common problems.
+It needs **Python 3.11 or later**. With an older Python, `pip` installs version 0.3 without a warning. The [installation page](https://watex.readthedocs.io/en/latest/install/installation.html) explains conda, the optional packages and the common problems.
 
 ## ⚡ Quick start
 
@@ -171,7 +170,7 @@ They share the same words: `fit` and `summary` everywhere, `plot` for the figure
 
 ## 🔁 Coming from version 0.3
 
-Version 0.3 stays available with `pip install watex`, with its [code](https://github.com/earthai-tech/watex/tree/v1) and its [documentation](https://watex.readthedocs.io/en/0.3.3/). In 2.0, an old name stops your script with a message that gives the new one, and the [migration guide](https://watex.readthedocs.io/en/latest/release_notes/migration.html) shows each change. The electromagnetic methods (EDI files, MT, CSAMT) are now in [pyCSAMT](https://github.com/earthai-tech/pycsamt).
+Version 0.3 stays available with `pip install "watex==0.3.3"`, with its [code](https://github.com/earthai-tech/watex/tree/v1) and its [documentation](https://watex.readthedocs.io/en/0.3.3/). In 2.0, an old name stops your script with a message that gives the new one, and the [migration guide](https://watex.readthedocs.io/en/latest/release_notes/migration.html) shows each change. The electromagnetic methods (EDI files, MT, CSAMT) are now in [pyCSAMT](https://github.com/earthai-tech/pycsamt).
 
 ## 📖 Citation
 

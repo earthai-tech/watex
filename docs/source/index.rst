@@ -34,7 +34,7 @@ WATex: water exploration in Python
      <div class="wx-wrap wx-hero-body">
        <div class="wx-hero-copy">
          <ul class="wx-badges">
-           <li>v2.0 in development</li>
+           <li>Version 2.0</li>
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
@@ -405,8 +405,7 @@ WATex: water exploration in Python
        </div>
        <p class="wx-cite">WATex in your research? Cite Kouadio, Liu and Liu
          (2023), <em>SoftwareX</em>,
-         <a href="https://doi.org/10.1016/j.softx.2023.101367">doi:10.1016/j.softx.2023.101367</a>.
-         Version 2.0 is in development and can still change.</p>
+         <a href="https://doi.org/10.1016/j.softx.2023.101367">doi:10.1016/j.softx.2023.101367</a>.</p>
      </div>
    </section>
    </div>
