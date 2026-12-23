@@ -84,7 +84,7 @@ def read_erp(
         if isinstance(line, float) and line.is_integer():
             wanted = f"{line:g}"
         return profiles[check_option(wanted, list(profiles), "line")]
-    table, log = read_table(data, sheet=sheet)
+    table, log = read_table(data, sheet=sheet, wanted="profile")
     names = _names_of_lines(table, columns)
     if names is not None and names.nunique() > 1:
         repeated = _repeats_stations(table, columns)
@@ -140,7 +140,7 @@ def read_profiles(
     >>> lines["L2"]["resistivity"].tolist()
     [95.0, 60.0]
     """
-    table, log = read_table(data, sheet=sheet)
+    table, log = read_table(data, sheet=sheet, wanted="profile")
     names = _names_of_lines(table, columns)
     if names is None:
         return {"1": _read(table, log, columns)}

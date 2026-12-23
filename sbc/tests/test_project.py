@@ -389,3 +389,29 @@ def test_file_of_boreholes(tmp_path):
     project.save(tmp_path / "p.sbc")
     (again,) = Project.load(tmp_path / "p.sbc").items
     assert again.used()["site"].tolist() == ["A", "C"]
+
+
+def test_files_of_a_syscal(tmp_path):
+    rows = "\tEl-array\txA(m)\txB(m)\txM(m)\txN(m)\tRho (Ohm.m)"
+    rows += "\tDev.\tyA (m)\tyB (m)\tyM (m)\tyN (m)\tVMN (mV)"
+    rows += "\tIAB (mA)\n"
+    paths = []
+    for y in (0, 50, 100):
+        path = tmp_path / f"L{y}.txt"
+        path.write_text(
+            rows
+            + "".join(
+                f"\tGrad\t-200\t200\t{x}\t{x + 10}\t{900 + x}\t0.1"
+                f"\t0\t0\t{y}\t{y}\t5\t100\n"
+                for x in (0, 10, 20)
+            )
+        )
+        paths.append(path)
+    single, groups = reading.sort_files(paths)
+    assert not single and groups == [paths]
+    (item,) = reading.open_together(paths)
+    assert item.kind == "map" and len(item.data) == 9
+    (item,) = reading.open_file(paths[0])
+    assert item.kind == "profile"
+    # Two lines are not a map.
+    assert reading.sort_files(paths[:2]) == (paths[:2], [])

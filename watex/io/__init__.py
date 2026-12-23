@@ -9,8 +9,10 @@ from ._pumping import read_pumping
 from ._sip import read_sip
 from ._sp import read_sp
 from ._srs import read_srs
+from ._syscal import read_syscal
 from ._ves import read_soundings, read_ves
 from ._water import read_water
+from ._waypoints import read_waypoints
 
 __all__ = [
     "read_boreholes",
@@ -24,6 +26,8 @@ __all__ = [
     "read_sp",
     "read_srs",
     "read_soundings",
+    "read_syscal",
     "read_ves",
     "read_water",
+    "read_waypoints",
 ]

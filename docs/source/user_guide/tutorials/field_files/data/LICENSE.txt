@@ -1,0 +1,7 @@
+All the files of this folder are simulated. They were written by
+docs/scripts/generate_tutorial_field_files.py, in the formats of the
+Syscal Pro, of WinSev and of Garmin MapSource. The village, the values
+and the coordinates do not exist.
+
+License: Creative Commons Zero (CC0 1.0),
+https://creativecommons.org/publicdomain/zero/1.0/

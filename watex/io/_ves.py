@@ -121,7 +121,7 @@ def read_soundings(
     >>> list(read_soundings(field))
     ['SE1', 'SE2']
     """
-    table, log = read_table(data, sheet=sheet)
+    table, log = read_table(data, sheet=sheet, wanted="sounding")
     table, columns = _halve(table, dict(columns or {}), log)
     found, renamed = find_columns(
         table, ["ab2"], ["mn2", "resistivity"], columns=columns

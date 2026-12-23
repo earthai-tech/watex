@@ -1,0 +1,26 @@
+Grid	UTM
+Datum	WGS 84
+
+Header	Name	Description	Type	Position	Altitude
+
+Waypoint	L1-0		User Waypoint	30 N 400000 800000	311 m
+Waypoint	L1-20		User Waypoint	30 N 400016 800011	312 m
+Waypoint	L1-40		User Waypoint	30 N 400033 800023	313 m
+Waypoint	L1-60		User Waypoint	30 N 400049 800034	315 m
+Waypoint	L1-80		User Waypoint	30 N 400066 800046	316 m
+Waypoint	L1-100		User Waypoint	30 N 400082 800057	316 m
+Waypoint	L1-120		User Waypoint	30 N 400098 800069	315 m
+Waypoint	L1-140		User Waypoint	30 N 400115 800080	313 m
+Waypoint	L1-160		User Waypoint	30 N 400131 800092	312 m
+Waypoint	L1-180		User Waypoint	30 N 400147 800103	311 m
+Waypoint	L1-200		User Waypoint	30 N 400164 800115	310 m
+Waypoint	L1-220		User Waypoint	30 N 400180 800126	310 m
+Waypoint	L1-240		User Waypoint	30 N 400197 800138	310 m
+Waypoint	L1-260		User Waypoint	30 N 400213 800149	310 m
+Waypoint	L1-280		User Waypoint	30 N 400229 800161	310 m
+Waypoint	L1-300		User Waypoint	30 N 400246 800172	310 m
+Waypoint	L1-320		User Waypoint	30 N 400262 800184	310 m
+Waypoint	L1-340		User Waypoint	30 N 400279 800195	310 m
+Waypoint	L1-360		User Waypoint	30 N 400295 800206	310 m
+Waypoint	L1-380		User Waypoint	30 N 400311 800218	310 m
+Waypoint	L1-400		User Waypoint	30 N 400328 800229	310 m

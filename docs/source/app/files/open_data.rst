@@ -17,7 +17,7 @@ Formats
      - Formats
      - Columns of a table
    * - Soundings
-     - CSV, text, Excel
+     - CSV, text, Excel, WinSev ``.ws3``
      - AB/2, resistivity; MN/2 if you have it
    * - Profiles
      - CSV, text, Excel
@@ -40,8 +40,11 @@ Formats
    * - SSIP lines
      - ``.SRS`` recordings, or their folder
      -
+   * - Soundings, profiles and lines of a Syscal
+     - ``.bin``, or the text that Prosys exports
+     - None to choose: the electrodes say what it is
    * - Topography
-     - CSV, text, Excel, in :ref:`its own window <app-topography>`
+     - CSV, text, Excel, or Garmin GPS text, in :ref:`its own window <app-topography>`
      - Distance, elevation
 
 If an Excel file has several sheets, SBC asks which one to open.
@@ -61,6 +64,8 @@ Files that belong together
      - One SIP line
    * - Res2dinv files of several lines
      - One item for each line
+   * - Three gradient lines or more of a Syscal
+     - One map
    * - Tables
      - One item or more for each file
 
@@ -108,6 +113,8 @@ Try the examples
      - Topography, and the coupling between the cables
    * - Simulated map of eleven lines
      - Resistivity and chargeability of a whole :ref:`zone <app-map>`
+
+The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 
 SBC reads your files and never changes them. :ref:`app-other-software` says how to bring those of another
 program.

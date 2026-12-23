@@ -335,7 +335,7 @@ _FILES = """
 <h2>Files</h2>
 <table cellpadding="4">
 <tr><td><b>Soundings</b></td><td>CSV, text or Excel with AB/2,
-resistivity, and MN/2 if you have it</td></tr>
+resistivity, and MN/2 if you have it; WinSev .ws3</td></tr>
 <tr><td><b>Profiles</b></td><td>CSV, text or Excel with the station
 and the resistivity</td></tr>
 <tr><td><b>Maps</b></td><td>CSV, text or Excel with the line, the
@@ -348,8 +348,12 @@ the positions A, B, M, N and a resistance or a resistivity</td></tr>
 table with a column <i>frequency</i></td></tr>
 <tr><td><b>SSIP</b></td><td>.SRS recordings</td></tr>
 <tr><td><b>Topography</b></td><td>CSV, text or Excel with a distance
-and an elevation</td></tr>
+and an elevation, or the points of a Garmin GPS (.txt)</td></tr>
 </table>
+<p>SBC also opens the files of a <b>Syscal</b> (.bin), and the texts
+that Prosys exports. The electrodes say if it is a sounding, a profile
+or an ERT line. Select three gradient lines or more together, and they
+make a map.</p>
 <p>If SBC does not know the columns, it asks for them.</p>
 <h3>Projects</h3>
 <p>A project (.sbc) keeps the data, the settings, the layers and the

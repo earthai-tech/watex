@@ -1521,7 +1521,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         """Read items and show them, or say what is wrong."""
         try:
-            with _patience():
+            with _patience(), reading.as_notes() as doubts:
                 items = read()
         except WatexError as error:
             if ask is None:
@@ -1537,7 +1537,7 @@ class MainWindow(QMainWindow):
             with _patience():
                 self.add(items)
             self.say(f"Opened {name}")
-            for note in reading_notes(items):
+            for note in [*doubts, *reading_notes(items)]:
                 self.say(f"  {note}")
 
     def _ask_columns(
