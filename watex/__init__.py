@@ -55,6 +55,8 @@ _PUBLIC = {
     "read_ert": "io",
     "read_flow_tests": "io",
     "read_gradient": "io",
+    "read_syscal": "io",
+    "read_waypoints": "io",
     "read_profiles": "io",
     "read_pumping": "io",
     "read_sip": "io",

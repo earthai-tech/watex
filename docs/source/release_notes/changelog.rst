@@ -130,6 +130,10 @@ Added
   ``"jet"`` or ``"jet_r"``.
 - |New| the option ``ruler_gap`` of :func:`~watex.set_options`: the space between the line of distances
   and a section, in points. With 0, the line lies on the ground, as before.
+- |Feature| :func:`~watex.read_syscal`: the ``.bin`` files of a Syscal Pro and the texts of Prosys. The
+  readers of soundings, profiles, sections and maps open them too, and warn about the wrong readings.
+- |New| :func:`~watex.read_ves` opens the ``.ws3`` files of WinSev, and :func:`~watex.read_waypoints` the
+  points of a Garmin GPS, which can be a topography.
 - |Feature| :func:`~watex.read_gradient` and :func:`~watex.survey.gradient_factor`: maps of
   resistivity and chargeability measured with the rectangle gradient array.
 - |New| :func:`~watex.read_profiles`: all the lines of a file, also from several villages.
@@ -150,6 +154,8 @@ Added
 - |Feature| An installer for Windows, with the license and the list of the installed files.
 - |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
   the author. WATex stays free, under the BSD 3-Clause license.
+- |Feature| SBC 0.6 opens the files of a Syscal (``.bin``), of Prosys, of WinSev and of a Garmin GPS. Several
+  gradient lines make a map.
 - |Enhancement| The logo of SBC is at the left of the menus, and opens ``Help > About SBC``.
 - |Feature| :ref:`Maps <app-map>` of parallel lines and of boreholes, and files with many profiles.
 - |New| The live log of a calculation, and panels that fold.
@@ -229,7 +235,8 @@ Documentation and tools
   third one looks for the leak under :ref:`the landfill of Chaling <tutorial-chaling>`, and compares its proposal
   with the excavation. The fourth one goes from the logs of :ref:`the Hongliu mine <tutorial-mxs>` to the next
   sections to pump, with :class:`~watex.MXS`. The fifth one looks for fractures in three villages of :ref:`Agnibilékrou
-  <tutorial-agnibilekrou>`, with maps of parallel lines, soundings and boreholes.
+  <tutorial-agnibilekrou>`, with maps of parallel lines, soundings and boreholes. The sixth one starts
+  from simulated :ref:`files of a Syscal and of a GPS <tutorial-field-files>`.
 
 .. rubric:: Pages that go further
 

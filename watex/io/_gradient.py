@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from ..api.docs import SHARED_DOCS
-from ..api.typing import SurveyLike
+from ..api.typing import PathLike, SurveyLike
 from ..compat.sklearn import POSITIVE, StrOptions, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError, WatexWarning
@@ -39,7 +40,7 @@ _OTHERS = (
     }
 )
 def read_gradient(
-    data: SurveyLike,
+    data: SurveyLike | Sequence[PathLike],
     *,
     ab: float | None = None,
     mn: float | None = None,
@@ -59,7 +60,8 @@ def read_gradient(
         It needs the columns ``line`` and ``station``, and either
         ``resistivity`` or ``voltage`` and ``current``. French names
         such as ``Profils`` and usual ones such as ``Vp``, ``I``,
-        ``Chg`` and ``ResCalc`` are found too.
+        ``Chg`` and ``ResCalc`` are found too. With a Syscal, give
+        the list of its files (``.bin``), one for each line.
     ab, mn : float, optional
         Distances AB and MN (m). With both, the resistivity is
         computed again from the voltage and the current. Lines and
@@ -107,7 +109,7 @@ def read_gradient(
     >>> survey["resistivity"].round().tolist()
     [3768.0, 2512.0, 3028.0]
     """
-    table, log = read_table(data, sheet=sheet)
+    table, log = _read_files(data, sheet)
     frame, renamed = match_columns(
         table,
         ["line", "station"],
@@ -157,6 +159,21 @@ def read_gradient(
             out[name] = pd.to_numeric(frame[name], errors="coerce")
     out.attrs["log"] = log
     return out
+
+
+def _read_files(
+    data: SurveyLike | Sequence[PathLike], sheet: str | int | None
+) -> tuple[pd.DataFrame, list[str]]:
+    if not isinstance(data, (list, tuple)):
+        return read_table(data, sheet=sheet, wanted="map")
+    if not data:
+        raise SurveyError("The list of files is empty.")
+    tables, log = [], []
+    for path in data:
+        table, notes = read_table(path, sheet=sheet, wanted="map")
+        tables.append(table)
+        log += [f"{Path(path).name}: {note}" for note in notes]
+    return pd.concat(tables, ignore_index=True), log
 
 
 def _keep_first(frame: pd.DataFrame, log: list[str]) -> pd.DataFrame:

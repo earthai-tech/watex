@@ -14,6 +14,7 @@ import pandas as pd
 
 import watex as wx
 from watex.exceptions import WatexError, WatexWarning
+from watex.io import _syscal
 from watex.io._table import read_table
 from watex.survey import (
     ElectricalSurvey,
@@ -28,7 +29,7 @@ from .project import FieldMap, Item, Line, Profile, Sounding
 
 FILTER = (
     "Field data (*.csv *.txt *.xlsx *.xlsm *.xls *.dat *.wda *.WDA "
-    "*.srs *.SRS);;"
+    "*.srs *.SRS *.bin *.BIN *.ws3 *.WS3);;"
     "All files (*)"
 )
 #: Fields that each kind of file can have. The first ones are needed.
@@ -82,6 +83,10 @@ def open_file(
             raise
     if kind is None and path.suffix.lower() == ".wda":
         kind = "line"
+    if kind is None:
+        kind = _syscal_kind(path)
+        # A map needs several lines. One alone is a profile.
+        kind = "profile" if kind == "map" else kind
     if kind is not None:
         return _READERS[kind](path, columns, sheet)
     reasons = []
@@ -94,6 +99,17 @@ def open_file(
     raise WatexError(
         f"SBC did not recognize {path.name}.\n\n" + "\n".join(reasons)
     )
+
+
+def _syscal_kind(path: Path) -> str | None:
+    """Say what a file of a Syscal holds. None for another file."""
+    if path.suffix.lower() not in (".bin", ".txt"):
+        return None
+    with contextlib.suppress(OSError, WatexError):
+        found = _syscal.load(path)
+        if found is not None:
+            return found.attrs["kind"]
+    return None
 
 
 def _read_line(
@@ -114,9 +130,14 @@ def sort_files(
     """Separate single files from those that make one line together.
 
     The recordings of a folder are one line, and so can be several
-    Res2dinv files, one for each frequency.
+    Res2dinv files, one for each frequency. Three lines or more of a
+    Syscal, with the same A and B, are one map.
     """
     single, groups = [], {}
+    lines = [p for p in paths if _syscal_kind(p) == "map"]
+    if len(lines) >= 3:
+        paths = [p for p in paths if p not in lines]
+        groups[lines[0].parent, "map"] = lines
     for path in paths:
         if path.is_dir():
             inside = sorted(
@@ -143,6 +164,11 @@ def open_together(paths: list[Path]) -> list[Item]:
     """Read recordings, or Res2dinv files, as few lines."""
     if paths[0].suffix.lower() == ".srs":
         return [Line(_shared_name(paths), wx.read_srs(paths))]
+    if paths[0].suffix.lower() in (".bin", ".txt"):
+        with as_notes() as notes:
+            table = wx.read_gradient(paths)
+        name = paths[0].parent.name
+        return [FieldMap(name, table, notes=notes)]
     surveys = {path: wx.read_ert(path) for path in paths}
     found = _join(surveys)
     if found is not None:
@@ -245,7 +271,7 @@ def _read_profile(
 def _read_map(
     path: Path, columns: Mapping[str, str] | None, sheet: str | None
 ) -> list[Item]:
-    with _as_notes() as notes:
+    with as_notes() as notes:
         table = wx.read_gradient(path, columns=columns, sheet=sheet)
     if table["line"].nunique() < 3:
         raise WatexError("A map needs at least three lines.")
@@ -272,7 +298,7 @@ def _find_map(
 def _read_boreholes(
     path: Path, columns: Mapping[str, str] | None, sheet: str | None
 ) -> list[Item]:
-    with _as_notes() as notes:
+    with as_notes() as notes:
         table = wx.read_boreholes(path, columns=columns, sheet=sheet)
     if not {"longitude", "easting"} & set(table):
         raise WatexError("The places of the boreholes are absent.")
@@ -281,7 +307,7 @@ def _read_boreholes(
 
 
 @contextlib.contextmanager
-def _as_notes():
+def as_notes():
     """Keep the warnings of watex, to write them in the messages."""
     notes: list[str] = []
     with warnings.catch_warnings(record=True) as caught:

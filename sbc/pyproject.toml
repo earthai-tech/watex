@@ -16,6 +16,7 @@ dependencies = [
     "PySide6-Essentials>=6.7",
     "matplotlib>=3.8",
     "cryptography>=42",
+    "xlrd>=2.0.1",
 ]
 
 [project.optional-dependencies]

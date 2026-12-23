@@ -4,22 +4,32 @@ from __future__ import annotations
 
 import csv
 import re
+import warnings
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
 from ..api.typing import SurveyLike
-from ..exceptions import SurveyError
+from ..exceptions import SurveyError, WatexWarning
 from ..utils.optional import import_optional
+from . import _syscal, _waypoints
+from ._winsev import read_winsev
 
 _EXCEL = {".xlsx", ".xlsm", ".xls"}
 
 
 def read_table(
-    source: SurveyLike, *, sheet: str | int | None = None
+    source: SurveyLike,
+    *,
+    sheet: str | int | None = None,
+    wanted: str | None = None,
 ) -> tuple[pd.DataFrame, list[str]]:
     """Return the table and a log of what was decided.
+
+    ``wanted`` is ``"sounding"``, ``"profile"``, ``"map"`` or
+    ``"line"``. The files of a Syscal have the places of the
+    electrodes, and it says which columns to make from them.
 
     Text files may use a comma, semicolon, tab or spaces between
     columns, and a decimal comma. A title above the column names is
@@ -29,6 +39,9 @@ def read_table(
     log: list[str] = []
     if isinstance(source, pd.DataFrame):
         frame = source.copy()
+        if wanted is not None and _syscal.is_syscal(frame):
+            log += frame.attrs["log"]
+            frame = _syscal.arrange(frame, wanted)
     else:
         try:
             path = Path(source)
@@ -45,7 +58,9 @@ def read_table(
                 "one."
             )
         else:
-            frame = _read_text(path, log)
+            frame = _read_instrument(path, wanted, log)
+            if frame is None:
+                frame = _read_text(path, log)
 
     unnamed = [c for c in frame if str(c).startswith("Unnamed:")]
     frame = frame.drop(
@@ -58,6 +73,27 @@ def read_table(
     if frame.empty:
         raise SurveyError("The table has no data rows.")
     return frame.reset_index(drop=True), log
+
+
+def _read_instrument(
+    path: Path, wanted: str | None, log: list[str]
+) -> pd.DataFrame | None:
+    """Read a file without usual columns. None for a usual table."""
+    if path.suffix.lower() == ".ws3":
+        return read_winsev(path, log)
+    points = _waypoints.load(path)
+    if points is not None:
+        log += points.attrs["log"]
+        return points
+    frame = _syscal.load(path)
+    if frame is None:
+        return None
+    log.append("This is a file of a Syscal resistivity meter.")
+    log += frame.attrs["log"]
+    for text in _syscal.find_doubts(frame):
+        log.append(text)
+        warnings.warn(text, WatexWarning, stacklevel=5)
+    return frame if wanted is None else _syscal.arrange(frame, wanted)
 
 
 def _read_excel(

@@ -62,10 +62,12 @@ def read_ert(
         (``.WDA``, Wenner array), or a table with the positions of
         the electrodes ``a``, ``b``, ``m`` and ``n`` (m), and
         ``resistance`` or ``resistivity``. Files with a phase or a
-        chargeability are read too.
+        chargeability are read too, and those of a Syscal
+        (``.bin``).
     topography : str, path-like or DataFrame, optional
-        A table with ``x`` and ``elevation`` (m). By default, the one
-        of the Res2dinv file, if there is one.
+        A table with ``x`` and ``elevation`` (m), or the points of a
+        GPS as :func:`read_waypoints` reads them. By default, the
+        one of the Res2dinv file, if there is one.
     %(columns)s
     %(sheet)s
 
@@ -97,7 +99,7 @@ def read_ert(
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
-        frame, log = read_table(data, sheet=sheet)
+        frame, log = read_table(data, sheet=sheet, wanted="line")
         found, renamed = find_columns(
             frame, ["a", "m"], _OPTIONAL, columns=columns
         )

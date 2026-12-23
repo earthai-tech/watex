@@ -152,6 +152,8 @@ Read files
    read_ert
    read_sip
    read_srs
+   read_syscal
+   read_waypoints
    read_sp
    read_pumping
    read_flow_tests

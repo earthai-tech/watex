@@ -12,3 +12,4 @@ Tutorials
    chaling/index
    mxs/index
    agnibilekrou/index
+   field_files/index
