@@ -34,6 +34,12 @@ QToolButton#help {
     min-height: 14px; max-height: 14px;
 }
 QToolButton#help:hover { background: #d6e6fb; }
+QMenuBar { background: palette(window); border: none; }
+QMenuBar::item { background: transparent; padding: 6px 8px; }
+QMenuBar::item:selected { background: #d6e6fb; }
+QToolButton#logo {
+    border: none; padding: 1px; margin: 1px 2px 1px 6px;
+}
 QToolBar { spacing: 2px; padding: 3px; }
 """
 

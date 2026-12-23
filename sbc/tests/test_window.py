@@ -545,6 +545,16 @@ def test_help_is_at_the_right_end(window):
         assert 0 <= window.width() - right < 20
 
 
+def test_logo_is_left_of_the_menus(window):
+    bar = window.menuBar()
+    logo = bar.cornerWidget(Qt.Corner.TopLeftCorner)
+    first = bar.actionGeometry(bar.actions()[0])
+    assert logo.isVisible()
+    assert logo.geometry().right() <= first.left()
+    logo.click()
+    assert "Sombo Boko" in window.help.text.toPlainText()
+
+
 def test_help_window(window):
     window.show_help()
     assert "First steps" in window.help.text.toPlainText()

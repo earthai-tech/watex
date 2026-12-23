@@ -416,6 +416,14 @@ class MainWindow(QMainWindow):
 
     def _make_menus(self) -> None:
         bar = self.menuBar()
+        logo = QToolButton(bar)
+        logo.setObjectName("logo")
+        logo.setIcon(icon("app"))
+        logo.setIconSize(QSize(20, 20))
+        logo.setToolTip(PAGES["about"])
+        logo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        logo.clicked.connect(lambda: self.show_help("about"))
+        bar.setCornerWidget(logo, Qt.Corner.TopLeftCorner)
         file = bar.addMenu("&File")
         file.addActions(
             [
