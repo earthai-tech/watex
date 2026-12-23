@@ -99,7 +99,7 @@ WATex: water exploration in Python
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <h2>What you can do with it</h2>
+       <h2>All the tools for a water study</h2>
        <div class="wx-tools">
          <article class="wx-tool">
            <svg viewBox="0 0 260 110" aria-hidden="true">
