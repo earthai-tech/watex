@@ -56,6 +56,8 @@ from .contents import (
 from .dialogs import FigureWindow, HelpWindow, tell_problem
 from .help import PAGES
 from .icons import icon
+from .license import Keeper
+from .licensing import LicenseWindow
 from .panels import (
     HelpButton,
     ImportDialog,
@@ -138,6 +140,7 @@ class MainWindow(QMainWindow):
         self.project = Project()
         self.worker: Worker | None = None
         self.help: HelpWindow | None = None
+        self.keeper: Keeper | None = None
         self.backup: Backup | None = None
         self.folds: list[QAction] = []
         self._folded: list[QDockWidget] = []
@@ -501,6 +504,10 @@ class MainWindow(QMainWindow):
                 self._action(title, lambda n=name: self.show_help(n))
             )
 
+        self.do_license = self._action("&License...", self.ask_license)
+        self.do_license.setVisible(False)
+        help_menu.addAction(self.do_license)
+
         # In a narrow window, the bar on the left hides its last
         # buttons behind an arrow. The one on the right never does.
         tools, end = QToolBar(), QToolBar()
@@ -554,6 +561,8 @@ class MainWindow(QMainWindow):
         self.points = QLabel()
         self.layers = QLabel()
         self.rms = QLabel()
+        self.trial = QLabel()
+        self.trial.hide()
         self.bar = QProgressBar()
         # The text is on the left, where it has room.
         self.bar.setFixedWidth(160)
@@ -562,6 +571,7 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.place, 1)
         for label in (self.points, self.layers, self.rms, self.bar):
             bar.addPermanentWidget(label)
+        bar.addPermanentWidget(self.trial)
 
     def _make_edges(self) -> None:
         """Put a button beside each panel, to fold and unfold it.
@@ -1604,6 +1614,23 @@ class MainWindow(QMainWindow):
             if isinstance(item, Line) and item.method.endswith("SIP"):
                 name = "spectral"
         self.help.open_page(name)
+
+    def show_license(self, keeper: Keeper) -> None:
+        """Say how long the trial still is, or whose license it is."""
+        self.keeper = keeper
+        status = keeper.status()
+        self.do_license.setVisible(bool(status.text))
+        self.trial.setVisible(status.days is not None)
+        self.trial.setText(status.text)
+        last = status.days is not None and status.days <= 7
+        self.trial.setStyleSheet(
+            "color: #b3400a; font-weight: bold;" if last else ""
+        )
+
+    def ask_license(self) -> None:
+        """Open the window of the license."""
+        LicenseWindow(self.keeper, self).exec()
+        self.show_license(self.keeper)
 
     # Accidents
 

@@ -538,7 +538,7 @@ def test_help_window(window):
     window.do_help.trigger()
     assert "relaxation time" in window.help.text.toPlainText()
     window.show_help("about")
-    assert "BSD 3-Clause" in window.help.text.toPlainText()
+    assert "30 days free" in window.help.text.toPlainText()
     window.show_help("methods")
     assert "10.1190/geo2016-0109.1" in window.help.text.toPlainText()
     window.help.copy_versions()

@@ -64,6 +64,10 @@ SBC keeps a copy of an unsaved project every two minutes. After an accident, it 
 
 SBC follows the programs that geophysicists know. The curve beside the layers, and the layers that follow the mouse, come from IX1D. The table of the layers, and the measured section over the section of the layers, come from IPI2Win. The colors of the sections are those of RES2DINV.
 
+## License
+
+SBC is free for 30 days. After that, it asks for a license key: open `Help > License`, press `Copy the request`, and send the message to the author, Laurent Kouadio. SBC checks the key without internet. The text is in [LICENSE](LICENSE). WATex, which does the calculations, stays under the BSD 3-Clause license, and so do the versions of SBC up to 0.3.0.
+
 ## For developers
 
 ```bash
@@ -72,3 +76,5 @@ pytest sbc/tests -c sbc/pyproject.toml
 ```
 
 `project.py`, `storage.py`, `calculations.py`, `reading.py` and `help.py` have no window, so they can be tested and used alone. To build the program for Windows: `pip install "./sbc[exe]"`, then `pyinstaller sbc/packaging/SBC.spec`. The installer comes from `sbc/packaging/SBC.iss`, with [Inno Setup](https://jrsoftware.org/isinfo.php). The logo and the splash are in `design/`: after a change there, `node sbc/design/render.js` draws the pictures again.
+
+The keys are signed (Ed25519). `src/sbc/license.py` has the public half, and `keys/sbc_keys.py` is the program of the author, who alone has the secret half. Never put a file `secret-key.pem` in the repository.

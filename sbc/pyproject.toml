@@ -7,13 +7,15 @@ name = "sbc"
 dynamic = ["version"]
 description = "Desktop application for resistivity surveys, built on watex"
 readme = "README.md"
-license = "BSD-3-Clause"
+license = "LicenseRef-SBC"
+license-files = ["LICENSE"]
 authors = [{ name = "Laurent Kouadio" }]
 requires-python = ">=3.11"
 dependencies = [
     "watex>=2.0.0.dev0",
     "PySide6-Essentials>=6.7",
     "matplotlib>=3.8",
+    "cryptography>=42",
 ]
 
 [project.optional-dependencies]

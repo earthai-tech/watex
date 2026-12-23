@@ -390,7 +390,7 @@ pytest
 ruff check .
 ```
 
-Everyone follows the [Code of Conduct](https://github.com/earthai-tech/watex/blob/v2/CODE_OF_CONDUCT.md). WATex is free software under the [BSD-3-Clause license](https://github.com/earthai-tech/watex/blob/v2/LICENSE).
+Everyone follows the [Code of Conduct](https://github.com/earthai-tech/watex/blob/v2/CODE_OF_CONDUCT.md). WATex is free software under the [BSD-3-Clause license](https://github.com/earthai-tech/watex/blob/v2/LICENSE). The desktop application in the folder `sbc` has [its own license](https://github.com/earthai-tech/watex/blob/v2/sbc/LICENSE): 30 days free, then a key.
 
 ---
 

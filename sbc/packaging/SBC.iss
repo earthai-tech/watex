@@ -26,7 +26,7 @@ DisableProgramGroupPage=yes
 DisableDirPage=no
 DirExistsWarning=no
 DisableWelcomePage=no
-LicenseFile=..\..\LICENSE
+LicenseFile=..\LICENSE
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -59,7 +59,8 @@ Type: filesandordirs; Name: "{app}\_internal"
 [Files]
 Source: "setup\splash.png"; Flags: dontcopy
 Source: "{#Program}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE-watex.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\SBC"; Filename: "{app}\SBC.exe"

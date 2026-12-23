@@ -452,7 +452,8 @@ def _about() -> str:
         "polarization surveys: soundings, profiles, ERT, IP, SIP and "
         "SSIP, with topography. watex does the calculations.</p>"
         "<p>Author: Laurent Kouadio (earthai-tech)<br>"
-        "License: BSD 3-Clause, free to use and to change<br>"
+        "License: 30 days free, then a key from the author (Help > "
+        "License)<br>"
         f'Code and new versions: <a href="{site}">{site}</a><br>'
         f'Questions and problems: <a href="{site}/issues">'
         f"{site}/issues</a></p>"
