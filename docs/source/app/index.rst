@@ -15,8 +15,6 @@ SBC inverts resistivity and polarization surveys in a window, without any code. 
 files of the field, press **Invert**, and read the layers or the section of the ground. The
 calculations are those of WATex.
 
-SBC is named in memory of Professor Sombo Boko Celestin.
-
 .. container:: wx-app-actions
 
    .. button-ref:: app-install
@@ -174,6 +172,13 @@ continue in the other: SBC exports its results as tables.
    * - Predict the flow and rank the sites
      - No
      - Yes
+
+The name of SBC
+---------------
+
+SBC are the initials of Professor **Sombo Boko Celestin**. He was the first professor of geophysics of
+the author, in Côte d'Ivoire, and he died in October 2026. This software honors his memory, and what
+he gave to his students.
 
 .. admonition:: A young application
    :class: note

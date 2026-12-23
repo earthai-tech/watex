@@ -87,6 +87,17 @@ def test_a_key_needs_a_name(secret):
             make_key(secret, a_license(name=name))
 
 
+def test_sbc_has_the_key_of_the_author(keeper):
+    assert rules.PUBLIC_KEYS
+    for one in rules.PUBLIC_KEYS:
+        assert len(bytes.fromhex(one)) == 32
+    # A key of someone else is not accepted.
+    with pytest.raises(LicenseError, match="not correct"):
+        read_key(make_key(new_secret(), a_license()))
+    assert keeper.status(DAY).days == TRIAL
+    assert not keeper.status(DAY + timedelta(TRIAL)).allowed
+
+
 def test_nothing_is_asked_without_a_public_key(keeper, monkeypatch):
     monkeypatch.setattr(rules, "PUBLIC_KEYS", ())
     status = keeper.status(DAY)
@@ -144,6 +155,11 @@ def test_a_key_for_one_computer(keeper, secret):
         keeper.accept(
             make_key(secret, a_license(computer="ABCD-EFGH"))
         )
+
+
+def test_the_request_has_the_code(keeper, app):
+    LicenseWindow(keeper).copy_request()
+    assert computer_code() in app.clipboard().text()
 
 
 def test_window_takes_a_key(keeper, secret):

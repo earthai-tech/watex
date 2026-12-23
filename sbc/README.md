@@ -2,8 +2,6 @@
 
 # SBC, Geophysical Imaging
 
-SBC is named in memory of Professor Sombo Boko Celestin.
-
 SBC is a desktop application for resistivity surveys. It opens your field files, finds the layers or the section, and lets you change the result by hand. [WATex](https://github.com/earthai-tech/watex/tree/v2) does the calculations.
 
 ![A sounding in SBC, with its layers and the equivalent models](images/sounding.png)
@@ -64,9 +62,13 @@ SBC keeps a copy of an unsaved project every two minutes. After an accident, it 
 
 SBC follows the programs that geophysicists know. The curve beside the layers, and the layers that follow the mouse, come from IX1D. The table of the layers, and the measured section over the section of the layers, come from IPI2Win. The colors of the sections are those of RES2DINV.
 
+## The name
+
+SBC are the initials of Professor Sombo Boko Celestin. He was the first professor of geophysics of the author, in Côte d'Ivoire, and he died in October 2026. This software honors his memory, and what he gave to his students.
+
 ## License
 
-SBC is free for 30 days. After that, it asks for a license key: open `Help > License`, press `Copy the request`, and send the message to the author, Laurent Kouadio. SBC checks the key without internet. The text is in [LICENSE](LICENSE). WATex, which does the calculations, stays under the BSD 3-Clause license, and so do the versions of SBC up to 0.3.0.
+SBC is free for 30 days. After that, it asks for a license key: open `Help > License`, press `Copy the request`, and send the message to the author, Laurent Kouadio (kouadio.laurent@inphb.ci). SBC checks the key without internet. The text is in [LICENSE](LICENSE). WATex, which does the calculations, stays under the BSD 3-Clause license, and so do the versions of SBC up to 0.3.0.
 
 ## For developers
 

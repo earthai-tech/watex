@@ -145,6 +145,7 @@ Documentation and tools
   Windows with the license and the list of the installed files.
 - |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
   the author. WATex stays free, under the BSD 3-Clause license.
+- |Enhancement| ``Help > About SBC`` tells whose name SBC has. The first picture is simpler.
 - |Docs| :ref:`app-report`: from the results of SBC to a report, with an example in Word.
 - |Enhancement| The Excel files of SBC have a sheet with the settings and the versions, and the table
   of a line tells which blocks are in the figure.

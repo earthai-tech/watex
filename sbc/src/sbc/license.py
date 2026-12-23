@@ -25,9 +25,11 @@ from PySide6.QtCore import QSettings, QSysInfo
 
 #: The public keys of the author. While there is none, SBC asks for
 #: nothing. After a loss, add the new one and keep the old ones.
-PUBLIC_KEYS: tuple[str, ...] = ()
+PUBLIC_KEYS: tuple[str, ...] = (
+    "90b3e1316e338fb872195f959a41beecda66914eaaaa7a870f7fbb540c077fc4",
+)
 #: Where a person asks for a key.
-CONTACT = ""
+CONTACT = "kouadio.laurent@inphb.ci"
 #: The length of the trial.
 TRIAL = 30
 

@@ -45,13 +45,14 @@ class LicenseWindow(QDialog):
         font.setPointSizeF(1.25 * font.pointSizeF())
         font.setBold(True)
         self.state.setFont(font)
-        write = f" to {CONTACT}" if CONTACT else ""
         how = QLabel(
             "To use SBC after the free month, ask its author, "
-            f"Laurent Kouadio, for a key. Send your name{write}, "
-            "with the code of this computer:"
+            "Laurent Kouadio, for a key. Send your name to "
+            f'<a href="mailto:{CONTACT}?subject=License key for SBC">'
+            f"{CONTACT}</a>, with the code of this computer:"
         )
         how.setWordWrap(True)
+        how.setOpenExternalLinks(True)
         code = QLabel(computer_code())
         code.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -105,7 +106,9 @@ class LicenseWindow(QDialog):
             f"{__version__}.\n\nName: \nOrganization: \n"
             f"Code of the computer: {computer_code()}\n"
         )
-        self.answer.setText("Copied. Paste it in a message.")
+        self.answer.setText(
+            f"Copied. Paste it in a message to {CONTACT}."
+        )
 
     def use_key(self) -> None:
         """Keep the key if it is good, or say why it is not."""

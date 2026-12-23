@@ -446,8 +446,7 @@ def _about() -> str:
     site = "https://github.com/earthai-tech/watex"
     return (
         f"<h2>SBC {__version__}</h2>"
-        "<p><b>SBC, Geophysical Imaging</b><br>Named in memory of "
-        "Professor Sombo Boko Celestin.</p>"
+        "<p><b>SBC, Geophysical Imaging</b></p>"
         "<p>A desktop application for resistivity and induced "
         "polarization surveys: soundings, profiles, ERT, IP, SIP and "
         "SSIP, with topography. watex does the calculations.</p>"
@@ -457,6 +456,11 @@ def _about() -> str:
         f'Code and new versions: <a href="{site}">{site}</a><br>'
         f'Questions and problems: <a href="{site}/issues">'
         f"{site}/issues</a></p>"
+        "<h3>The name of SBC</h3><p>SBC are the initials of "
+        "Professor <b>Sombo Boko Celestin</b>. He was the first "
+        "professor of geophysics of the author, in Côte d'Ivoire, "
+        "and he died in October 2026. This software honors his "
+        "memory, and what he gave to his students.</p>"
         f"<h3>Versions</h3><table cellpadding='3'>{rows}</table>"
         "<h3>What SBC can not promise</h3><p>Several grounds can "
         "explain the same measurements. Compare a result with the "
