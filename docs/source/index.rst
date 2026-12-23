@@ -175,40 +175,35 @@ WATex: water exploration in Python
    <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
        <h2>From the field to the borehole</h2>
-       <p class="wx-lead">Five steps, each computed by WATex and drawn from
-         its results.</p>
+       <p class="wx-lead">One village, money for one borehole. The ground is
+         simulated, and WATex computes each step.</p>
        <div class="wx-story">
          <div class="wx-steps" role="tablist" aria-orientation="vertical"
               aria-label="From the field to the borehole">
            <button class="wx-step" type="button" role="tab" id="step-profile"
                    aria-controls="scene-profile">
              <b>Choose a station</b>
-             <span>The most conductive place of the line is where the rock
-              may be broken.</span>
+             <span>The profile alone chooses its lowest value, at 70 m.</span>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-section"
                    aria-controls="scene-section">
-             <b>See under the hill</b>
-             <span>The section takes shape from 666 measurements, one
-              iteration after the other.</span>
+             <b>See under the line</b>
+             <span>The section shows a second conductive zone, that the profile had hardly seen.</span>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-polarization"
                    aria-controls="scene-polarization">
              <b>Reject the clay</b>
-             <span>Both zones conduct the current. Only the clay stores
-              charges, so drill the other one.</span>
+             <span>Both zones conduct the current. Only the clay stores charges.</span>
              <i class="wx-progress"></i></button>
-           <button class="wx-step" type="button" role="tab" id="step-map"
-                   aria-controls="scene-map">
-             <b>Rank the villages</b>
-             <span>A model learns from 320 boreholes and gives the order of
-              fifty new sites.</span>
+           <button class="wx-step" type="button" role="tab" id="step-borehole"
+                   aria-controls="scene-borehole">
+             <b>Drill in the rock</b>
+             <span>The borehole meets the fracture, and the water rises. The dashed lines are the true ground.</span>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-pumping"
                    aria-controls="scene-pumping">
              <b>Set the pump</b>
-             <span>The flow of the test empties the borehole too early. A
-              smaller one lasts ten years.</span>
+             <span>The flow of the test empties the borehole in days. A smaller one lasts ten years.</span>
              <i class="wx-progress"></i></button>
          </div>
          <div class="wx-stage">
@@ -220,8 +215,8 @@ WATex: water exploration in Python
 
 .. raw:: html
 
-             <figcaption><span>Measured at Gbalo, line 3</span>
-               <a href="user_guide/resistivity/profiling.html">Profiles</a></figcaption>
+             <figcaption><span>A simulated village</span>
+               <a href="app/start/study.html">The whole study</a></figcaption>
            </figure>
            <figure class="wx-scene" role="tabpanel" id="scene-section"
                    aria-labelledby="step-section">
@@ -231,7 +226,7 @@ WATex: water exploration in Python
 
 .. raw:: html
 
-             <figcaption><span>Simulated ground, <code>ERT</code></span>
+             <figcaption><span>666 measurements, <code>ERT</code></span>
                <a href="user_guide/resistivity/ert.html">Sections</a></figcaption>
            </figure>
            <figure class="wx-scene" role="tabpanel" id="scene-polarization"
@@ -242,19 +237,19 @@ WATex: water exploration in Python
 
 .. raw:: html
 
-             <figcaption><span>The same ground, <code>IP</code></span>
-               <a href="examples/water_or_clay.html">This study</a></figcaption>
+             <figcaption><span>The same line, <code>IP</code></span>
+               <a href="user_guide/polarization/ip.html">Polarization</a></figcaption>
            </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-map"
-                   aria-labelledby="step-map">
+           <figure class="wx-scene" role="tabpanel" id="scene-borehole"
+                   aria-labelledby="step-borehole">
 
 .. raw:: html
-   :file: _static/home/story-map.svg
+   :file: _static/home/story-borehole.svg
 
 .. raw:: html
 
-             <figcaption><span>Boreholes of Bagoue</span>
-               <a href="examples/map_of_sites.html">This study</a></figcaption>
+             <figcaption><span>The ground of the simulation</span>
+               <a href="app/start/study.html">The whole study</a></figcaption>
            </figure>
            <figure class="wx-scene" role="tabpanel" id="scene-pumping"
                    aria-labelledby="step-pumping">
@@ -264,8 +259,8 @@ WATex: water exploration in Python
 
 .. raw:: html
 
-             <figcaption><span>Example test, <code>PumpingTest</code></span>
-               <a href="examples/supply_a_village.html">This study</a></figcaption>
+             <figcaption><span>Simulated test, <code>PumpingTest</code></span>
+               <a href="user_guide/hydrogeology/pumping.html">Pumping tests</a></figcaption>
            </figure>
            <button class="wx-pause" type="button" hidden>Pause</button>
          </div>
@@ -279,7 +274,7 @@ WATex: water exploration in Python
          <h2>Watch the methods work</h2>
          <button class="wx-tour" type="button" hidden>Pause</button>
        </div>
-       <p class="wx-lead">Six plots, computed by WATex. Choose one to
+       <p class="wx-lead">Seven plots, computed by WATex. Choose one to
          see how it is made.</p>
        <div class="wx-shows">
          <a class="wx-show" href="user_guide/resistivity/sounding.html">
@@ -336,6 +331,17 @@ WATex: water exploration in Python
 
            <b>Check the predictions</b>
            <span>Boreholes of Bagoue. The dots are the real flows.</span></a>
+         <a class="wx-show wx-show--wide" href="examples/map_of_sites.html">
+
+.. raw:: html
+   :file: _static/home/gallery-map.svg
+
+.. raw:: html
+
+           <div><b>Rank the villages</b>
+           <span>Boreholes of Bagoue. A model learns from 320 of them, and
+             gives the order of fifty new sites with the flow to expect.</span>
+           </div></a>
        </div>
      </div>
    </section>

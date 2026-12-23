@@ -1,27 +1,11 @@
 <svg class="wx-scene-svg" viewBox="0 0 760 440" role="img"
- aria-label="A resistivity profile. The lowest value is at 360 metres.">
-<path class="wx-grid" d="M78 338 H730"/><text x="66" y="343" text-anchor="end">50</text>
-<path class="wx-grid" d="M78 227 H730"/><text x="66" y="232" text-anchor="end">100</text>
-<path class="wx-grid" d="M78 116 H730"/><text x="66" y="121" text-anchor="end">150</text>
-<text x="78" y="388" text-anchor="middle">300 m</text>
-<text x="264" y="388" text-anchor="middle">340 m</text>
-<text x="451" y="388" text-anchor="middle">380 m</text>
-<text x="637" y="388" text-anchor="middle">420 m</text>
-<rect class="wx-band-found" x="264" y="40" width="186" height="320" style="animation-delay:2.40s"/><path class="wx-area" d="M78.0 76.6 L124.6 160.7 L171.1 242.6 L217.7 125.3 L264.3 127.5 L310.9 238.2 L357.4 337.9 L404.0 160.7 L450.6 87.6 L497.1 138.6 L543.7 78.8 L590.3 107.6 L636.9 242.6 L683.4 198.4 L730.0 143.0 L730 360 L78 360 Z"/><path class="wx-line wx-trace" pathLength="1" d="M78.0 76.6 L124.6 160.7 L171.1 242.6 L217.7 125.3 L264.3 127.5 L310.9 238.2 L357.4 337.9 L404.0 160.7 L450.6 87.6 L497.1 138.6 L543.7 78.8 L590.3 107.6 L636.9 242.6 L683.4 198.4 L730.0 143.0"/>
-<circle class="wx-dot wx-pop" cx="78" cy="77" r="5" style="animation-delay:0.00s"/>
-<circle class="wx-dot wx-pop" cx="125" cy="161" r="5" style="animation-delay:0.15s"/>
-<circle class="wx-dot wx-pop" cx="171" cy="243" r="5" style="animation-delay:0.30s"/>
-<circle class="wx-dot wx-pop" cx="218" cy="125" r="5" style="animation-delay:0.45s"/>
-<circle class="wx-dot wx-pop" cx="264" cy="128" r="5" style="animation-delay:0.60s"/>
-<circle class="wx-dot wx-pop" cx="311" cy="238" r="5" style="animation-delay:0.75s"/>
-<circle class="wx-dot wx-pop" cx="357" cy="338" r="5" style="animation-delay:0.90s"/>
-<circle class="wx-dot wx-pop" cx="404" cy="161" r="5" style="animation-delay:1.05s"/>
-<circle class="wx-dot wx-pop" cx="451" cy="88" r="5" style="animation-delay:1.20s"/>
-<circle class="wx-dot wx-pop" cx="497" cy="139" r="5" style="animation-delay:1.35s"/>
-<circle class="wx-dot wx-pop" cx="544" cy="79" r="5" style="animation-delay:1.50s"/>
-<circle class="wx-dot wx-pop" cx="590" cy="108" r="5" style="animation-delay:1.65s"/>
-<circle class="wx-dot wx-pop" cx="637" cy="243" r="5" style="animation-delay:1.80s"/>
-<circle class="wx-dot wx-pop" cx="683" cy="198" r="5" style="animation-delay:1.95s"/>
-<circle class="wx-dot wx-pop" cx="730" cy="143" r="5" style="animation-delay:2.10s"/>
-<g class="wx-drop" style="animation-delay:2.80s"><path class="wx-mark" d="M357 324 l-13 -22 h26 Z"/></g><g class="wx-late" style="animation-delay:3.30s"><text class="wx-big" x="465" y="310">Drill at 360 m</text><text class="wx-minor" x="465" y="332">50 ohm.m, the lowest</text></g><text x="78" y="26">Apparent resistivity (ohm.m)</text><path class="wx-axis" d="M78 360 H730"/>
+ aria-label="A resistivity profile over a hill. Its lowest value is at 70 metres.">
+<text class="wx-big wx-late" x="46" y="30" text-anchor="start" style="animation-delay:2.80s">Drill at 70 m?</text>
+<text class="" x="744" y="30" text-anchor="end" >Resistivity (ohm.m)</text>
+<path class="wx-ground" d="M46.0 196.9 L60.9 196.9 L75.7 197.3 L90.6 197.3 L105.4 197.3 L120.3 197.7 L135.1 197.3 L150.0 197.3 L164.8 196.9 L179.7 196.4 L194.5 196.0 L209.4 194.8 L224.2 194.0 L239.1 192.3 L253.9 191.1 L268.8 189.4 L283.6 187.7 L298.5 185.7 L313.3 184.4 L328.2 183.2 L343.0 181.9 L357.9 181.5 L372.7 181.5 L387.6 181.9 L402.4 183.2 L417.3 184.4 L432.1 186.5 L447.0 188.2 L461.8 190.6 L476.7 192.7 L491.5 194.8 L506.4 196.9 L521.2 198.9 L536.1 200.6 L550.9 201.8 L565.8 203.1 L580.6 203.9 L595.5 204.7 L610.3 205.6 L625.2 206.0 L640.0 206.4 L654.9 206.8 L669.7 207.2 L684.6 207.6 L699.4 207.6 L714.3 208.0 L729.1 208.5 L744.0 208.5 L744 404 L46 404 Z"/>
+<path class="wx-soil" d="M46.0 196.9 L60.9 196.9 L75.7 197.3 L90.6 197.3 L105.4 197.3 L120.3 197.7 L135.1 197.3 L150.0 197.3 L164.8 196.9 L179.7 196.4 L194.5 196.0 L209.4 194.8 L224.2 194.0 L239.1 192.3 L253.9 191.1 L268.8 189.4 L283.6 187.7 L298.5 185.7 L313.3 184.4 L328.2 183.2 L343.0 181.9 L357.9 181.5 L372.7 181.5 L387.6 181.9 L402.4 183.2 L417.3 184.4 L432.1 186.5 L447.0 188.2 L461.8 190.6 L476.7 192.7 L491.5 194.8 L506.4 196.9 L521.2 198.9 L536.1 200.6 L550.9 201.8 L565.8 203.1 L580.6 203.9 L595.5 204.7 L610.3 205.6 L625.2 206.0 L640.0 206.4 L654.9 206.8 L669.7 207.2 L684.6 207.6 L699.4 207.6 L714.3 208.0 L729.1 208.5 L744.0 208.5"/>
+<path class="wx-grid" d="M46 150 H744"/><text class="wx-minor" x="40" y="155" text-anchor="end" >0</text><path class="wx-grid" d="M46 105 H744"/><text class="wx-minor" x="40" y="110" text-anchor="end" >300</text><path class="wx-grid" d="M46 60 H744"/><text class="wx-minor" x="40" y="65" text-anchor="end" >600</text><path class="wx-line wx-trace" pathLength="1" d="M194.5 59.5 L224.2 95.3 L253.9 134.6 L283.6 125.7 L313.3 71.8 L343.0 84.1 L372.7 83.1 L402.4 89.4 L432.1 89.4 L461.8 83.7 L491.5 90.4 L521.2 98.9 L550.9 78.7 L580.6 67.7"/><circle class="wx-dot wx-pop" cx="195" cy="60" r="5" style="animation-delay:0.00s"/><circle class="wx-dot wx-pop" cx="224" cy="95" r="5" style="animation-delay:0.12s"/><circle class="wx-dot wx-pop" cx="254" cy="135" r="5" style="animation-delay:0.24s"/><circle class="wx-dot wx-pop" cx="284" cy="126" r="5" style="animation-delay:0.36s"/><circle class="wx-dot wx-pop" cx="313" cy="72" r="5" style="animation-delay:0.48s"/><circle class="wx-dot wx-pop" cx="343" cy="84" r="5" style="animation-delay:0.60s"/><circle class="wx-dot wx-pop" cx="373" cy="83" r="5" style="animation-delay:0.72s"/><circle class="wx-dot wx-pop" cx="402" cy="89" r="5" style="animation-delay:0.84s"/><circle class="wx-dot wx-pop" cx="432" cy="89" r="5" style="animation-delay:0.96s"/><circle class="wx-dot wx-pop" cx="462" cy="84" r="5" style="animation-delay:1.08s"/><circle class="wx-dot wx-pop" cx="492" cy="90" r="5" style="animation-delay:1.20s"/><circle class="wx-dot wx-pop" cx="521" cy="99" r="5" style="animation-delay:1.32s"/><circle class="wx-dot wx-pop" cx="551" cy="79" r="5" style="animation-delay:1.44s"/><circle class="wx-dot wx-pop" cx="581" cy="68" r="5" style="animation-delay:1.56s"/>
+<path class="wx-limit wx-late" d="M254 143 V191" style="animation-delay:2.40s"/>
+<circle class="wx-best wx-late" cx="254" cy="249" r="24" style="animation-delay:2.80s"/><text class="wx-on wx-late" x="254" y="257" text-anchor="middle" style="animation-delay:2.80s">?</text>
+<text class="" x="46" y="430" text-anchor="middle" >0 m</text><text class="" x="195" y="430" text-anchor="middle" >50 m</text><text class="" x="343" y="430" text-anchor="middle" >100 m</text><text class="" x="492" y="430" text-anchor="middle" >150 m</text><text class="" x="640" y="430" text-anchor="middle" >200 m</text>
 </svg>

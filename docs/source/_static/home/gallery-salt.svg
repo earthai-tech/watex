@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
- aria-label="Salt water that moves to a borehole. It arrives in 2028.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="Salt water that moves to a borehole. It arrives in 2028.">
 <rect class="wx-ground" x="16" y="72" width="448" height="160"/>
 <g class="wx-frame" style="animation-delay:0.30s"><image href="_static/home/gallery-salt-0.webp" x="16" y="72" width="448" height="160" preserveAspectRatio="none"/><text class="" x="16" y="24" text-anchor="start" >Resistivity lost since 2023: 2024</text></g>
 <g class="wx-frame" style="animation-delay:1.40s"><image href="_static/home/gallery-salt-1.webp" x="16" y="72" width="448" height="160" preserveAspectRatio="none"/><text class="" x="16" y="24" text-anchor="start" >Resistivity lost since 2023: 2025</text></g>

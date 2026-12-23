@@ -834,6 +834,36 @@ html .bd-main .bd-content .wx-btn--app img {
   stroke-width: 5;
 }
 
+.wx-hole-wall {
+  stroke: var(--wx-ink);
+  stroke-width: 15;
+}
+
+.wx-hole {
+  stroke: var(--wx-surface);
+  stroke-width: 10;
+}
+
+.wx-hole-side {
+  fill: var(--wx-surface);
+  stroke: var(--wx-ink);
+  stroke-width: 3;
+}
+
+.wx-water {
+  fill: var(--wx-aqua);
+}
+
+.wx-pump {
+  fill: var(--wx-ink);
+}
+
+.wx-true {
+  stroke: var(--wx-ink);
+  stroke-dasharray: 6 5;
+  stroke-width: 2.5;
+}
+
 .wx-scan {
   stroke: var(--wx-orange-fill);
   stroke-width: 4;
@@ -1077,26 +1107,33 @@ html .bd-main .bd-content .wx-btn--app img {
   box-shadow: var(--wx-shadow);
 }
 
-.wx-show > b,
-.wx-show > span {
+.wx-show b,
+.wx-show span {
   display: block;
   margin: 0 1.1rem;
 }
 
-.wx-show > b {
+.wx-show b {
   margin-top: 0.7rem;
   color: var(--wx-deep);
   font-size: 1.1rem;
   font-weight: 750;
 }
 
-.wx-show:hover > b {
+.wx-show:hover b {
   color: var(--wx-orange);
 }
 
-.wx-show > span {
+.wx-show span {
   color: var(--wx-muted);
   font-size: 0.92rem;
+}
+
+.wx-show--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  align-items: center;
 }
 
 .wx-show .wx-plot text {
@@ -1107,7 +1144,8 @@ html .bd-main .bd-content .wx-btn--app img {
   font-size: 20px;
 }
 
-.wx-ground {
+.wx-ground,
+.wx-scene-svg .wx-ground {
   fill: var(--wx-aqua);
   opacity: 0.16;
 }
@@ -1154,6 +1192,18 @@ circle[class*="wx-site-"] {
     animation: wx-rise 0.6s ease-out backwards;
     transform-box: fill-box;
     transform-origin: bottom;
+  }
+
+  .is-ready .wx-fall {
+    animation: wx-fall 2.2s ease-in-out backwards;
+    transform-box: fill-box;
+    transform-origin: bottom;
+  }
+}
+
+@keyframes wx-fall {
+  from {
+    transform: scaleY(var(--wx-from));
   }
 }
 
@@ -1283,7 +1333,17 @@ circle[class*="wx-site-"] {
   }
 
   .wx-shows,
-  .wx-tools {
+  .wx-tools,
+  .wx-show--wide {
     grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+  }
+
+  .wx-show--wide .wx-plot text {
+    font-size: 26px;
+  }
+
+  .wx-show--wide .wx-plot .wx-big {
+    font-size: 30px;
   }
 }

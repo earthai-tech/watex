@@ -9,7 +9,13 @@ import numpy as np
 import pandas as pd
 from generate_example_leak_of_a_dam import simulate_dam
 from generate_example_salt_near_a_borehole import simulate_years
-from generate_home_figures import OUTPUT, path_of, scale, wait
+from generate_home_figures import (
+    OUTPUT,
+    path_of,
+    scale,
+    text_at,
+    wait,
+)
 from generate_user_guide_sip import simulate_line
 from generate_user_guide_uncertainty import find_intervals
 
@@ -19,26 +25,17 @@ W, H = 480, 300
 LEFT, RIGHT = 52, 464  # the sides of a plot
 
 
-def write(name, label, parts):
+def write(name, label, parts, size=(W, H)):
     """Write one plot of the gallery."""
     body = "\n".join(parts)
     text = f"""\
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 {W} {H}" role="img"
- aria-label="{label}">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 {size[0]} {size[1]}"
+ role="img" aria-label="{label}">
 {body}
 </svg>
 """
     file = OUTPUT / f"gallery-{name}.svg"
     file.write_text(text, encoding="utf-8")
-
-
-def text_at(x, y, words, kind="", anchor="middle", after=None):
-    """Return a text of the plot."""
-    delay = "" if after is None else wait(after)
-    return (
-        f'<text class="{kind}" x="{x:.0f}" y="{y:.0f}" '
-        f'text-anchor="{anchor}" {delay}>{words}</text>'
-    )
 
 
 def rows(to_y, values, unit=""):
@@ -396,6 +393,75 @@ def draw_predictions():
     )
 
 
+def rank_sites():
+    """Rank fifty boreholes of Bagoue that the model never saw."""
+    known = wx.datasets.load_bagoue()
+    known = known[known["flow"] > 0]
+    learn = known.sample(320, random_state=0)
+    hidden = known.drop(learn.index)
+    study = wx.GroundwaterExploration(
+        features=["power", "magnitude", "shape", "type", "geology"],
+        minimum_flow=1.0,
+        random_state=0,
+    ).fit(learn)
+    sites = study.predict(hidden.drop(columns="flow"))
+    places = hidden.set_index("borehole")[["easting", "northing"]]
+    return learn, sites[["flow", "low", "high"]].join(places)
+
+
+def draw_map():
+    learn, sites = rank_sites()
+    # One kilometre has the same length in both directions.
+    to_x = scale(725e3, 812e3, 20, 230)
+    to_y = scale(1015e3, 1184e3, 428, 20)
+    parts = [
+        f'<circle class="wx-known" cx="{to_x(a):.0f}" '
+        f'cy="{to_y(b):.0f}" r="3"/>'
+        for a, b in learn[["easting", "northing"]].to_numpy()
+    ]
+    for rank in range(len(sites) - 1, -1, -1):
+        site = sites.iloc[rank]
+        best = "wx-best" if rank < 6 else "wx-new"
+        parts.append(
+            f'<circle class="{best} wx-pop" '
+            f'cx="{to_x(site["easting"]):.0f}" '
+            f'cy="{to_y(site["northing"]):.0f}" '
+            f'r="{4 + 0.6 * site["flow"]:.1f}" '
+            f"{wait(0.4 + 0.03 * (len(sites) - rank))}/>"
+        )
+    to_flow = scale(0, 15, 330, 730)
+    parts.append(
+        '<text x="286" y="40">Six best sites, flow in m3/h</text>'
+    )
+    for value in (0, 5, 10, 15):
+        a = to_flow(value)
+        parts.append(
+            f'<path class="wx-grid" d="M{a:.0f} 62 V388"/>'
+            f'<text x="{a:.0f}" y="412" text-anchor="middle">'
+            f"{value}</text>"
+        )
+    for i in range(6):
+        site = sites.iloc[i]
+        low, flow, high = to_flow(site[["low", "flow", "high"]])
+        y = 88 + 54 * i
+        delay = wait(2 + 0.25 * i)
+        parts.append(
+            f'<text class="wx-big" x="286" y="{y + 7}">{i + 1}</text>'
+            f'<rect class="wx-range wx-grow" x="{low:.0f}" '
+            f'y="{y - 11}" width="{high - low:.0f}" height="22" '
+            f'rx="11" {delay}/>'
+            f'<circle class="wx-best wx-pop" cx="{flow:.0f}" '
+            f'cy="{y}" r="7" {delay}/>'
+        )
+    write(
+        "map",
+        "A map of boreholes, and the six best new sites with the "
+        "intervals of their flows.",
+        parts,
+        size=(760, 440),
+    )
+
+
 if __name__ == "__main__":
     draw_sounding()
     draw_salt()
@@ -403,3 +469,4 @@ if __name__ == "__main__":
     draw_leak()
     draw_waters()
     draw_predictions()
+    draw_map()

@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
- aria-label="A sounding with three layers. The rock is at 30 m.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="A sounding with three layers. The rock is at 30 m.">
 <text class="" x="52" y="22" text-anchor="start" >Resistivity (ohm.m)</text>
 <path class="wx-grid" d="M52 241 H464"/><text class="" x="44" y="246" text-anchor="end" >30</text>
 <path class="wx-grid" d="M52 179 H464"/><text class="" x="44" y="184" text-anchor="end" >100</text>

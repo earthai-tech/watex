@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg" viewBox="0 0 760 440" role="img"
- aria-label="A map of boreholes, and the six best new sites with the intervals of their flows.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 760 440"
+ role="img" aria-label="A map of boreholes, and the six best new sites with the intervals of their flows.">
 <circle class="wx-known" cx="177" cy="240" r="3"/>
 <circle class="wx-known" cx="177" cy="240" r="3"/>
 <circle class="wx-known" cx="144" cy="361" r="3"/>
