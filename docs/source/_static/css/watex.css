@@ -408,38 +408,47 @@ dl.py > dt.sig {
   text-underline-offset: 0.18em;
 }
 
-/* A part of the guide, on its first page. */
-.wx-outline-root > ul > li.toctree-l1 {
-  margin-top: 1.4rem;
-  padding: 1rem 1.2rem 0.7rem;
-  border: 1px solid var(--wx-line);
-  border-left: 5px solid var(--wx-orange-fill);
-  border-radius: 12px;
-  background: var(--wx-surface);
+/* The first level is large and bold, as in the scikit-learn guide. */
+.toctree-wrapper.wx-outline > ul > li.toctree-l1 {
+  padding: 1rem 0;
+  border-top: 1px solid var(--wx-line);
 }
 
-.toctree-wrapper.wx-outline-root > ul > li.toctree-l1 > a {
-  margin-bottom: 0.4rem;
-  font-size: 1.45rem;
+/* No line under the title of the page. */
+h1 + .toctree-wrapper.wx-outline > ul > li.toctree-l1:first-child {
+  border-top: 0;
+}
+
+.toctree-wrapper.wx-outline > ul > li.toctree-l1[class^="toctree-l"] > a {
+  font-size: 1.7rem;
   font-weight: 700;
+  line-height: 1.3;
+}
+
+.wx-outline li.toctree-l1.wx-chapter > details > summary {
+  top: 1.15rem;
+}
+
+.wx-outline > ul > li.toctree-l1 > ul {
+  margin-top: 0.4rem;
+  padding-left: 1.5rem;
 }
 
 /* A chapter: its title, and an arrow that opens its sections. */
 .wx-outline li.wx-chapter {
   position: relative;
-  border-top: 1px solid var(--wx-line);
 }
 
 .toctree-wrapper.wx-outline li.wx-chapter[class^="toctree-l"] > a {
-  width: calc(100% - 2.6rem);
-  padding: 0.55rem 0;
-  font-size: 1.12rem;
+  margin-right: 2.6rem;
+  padding: 0.25rem 0;
+  font-size: 1.28rem;
   font-weight: 600;
 }
 
 .wx-outline li.wx-chapter > details > summary {
   position: absolute;
-  top: 0.4rem;
+  top: 0.15rem;
   right: 0;
   display: flex;
   width: 2.1rem;

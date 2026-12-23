@@ -3,10 +3,6 @@
 API reference
 =============
 
-Everything that you can import, with its options and its results. The names of the
-first groups come directly from ``watex``: ``import watex as wx``, then ``wx.ERT``.
-For an explanation with examples, start from the :ref:`user guide <user-guide>`.
-
 Surveys at a point or along a line
 ----------------------------------
 

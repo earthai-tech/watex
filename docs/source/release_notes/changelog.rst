@@ -180,8 +180,8 @@ Documentation and tools
 .. rubric:: The site
 
 - |Docs| A new site: user guide, theory, glossary, API, and :ref:`complete examples <examples>`.
-- |Docs| The :ref:`user guide <user-guide>` has seven parts, with an outline whose chapters open. Each
-  chapter has the equations, all the views and options, and a script for your own data.
+- |Docs| The :ref:`user guide <user-guide>` has seven parts, with an outline whose chapters open, and
+  a page on :ref:`how to read it <guide-overview>`. Each chapter has the equations, all the views and options, and a script for your own data.
 - |Docs| A section :ref:`CLI <cli>` in the navigation, in four parts, with a page for each command: what
   it does, how to choose its options, its table and the same in Python.
 - |Docs| A section :ref:`App <app>` for SBC, with a page for each of its components, a

@@ -3,10 +3,8 @@
 Release notes
 =============
 
-What each version brings, what it changes for your scripts, and what it cannot do yet.
-The :ref:`changelog <changelog>` lists every change in one line.
-
 .. toctree::
+   :numbered: 2
    :maxdepth: 2
    :class: wx-outline
 

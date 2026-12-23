@@ -1,0 +1,187 @@
+.. _guide-overview:
+
+How to read the guide
+=====================
+
+The guide has seven parts. Six go from the field to the choice of a site, and the last one has
+:ref:`tutorials <guide-tutorials>` with real field data. In the list of the parts, the arrow of a chapter shows what it
+holds.
+
+The examples use the data that come with WATex, or a ground that is simulated on the page,
+so you can run them as they are. They all follow the same pattern: create an object, call
+``fit``, read the results that end with an underscore.
+
+Two other sections complete the guide. The :ref:`scientific background <theory>` gives the reasoning behind each
+method, and the :ref:`examples <guide-pictures>` show each method with a picture and join several of them in complete
+studies.
+
+Electrical resistivity methods
+------------------------------
+
+A current goes into the ground between two electrodes, and two others measure a voltage. These four methods use the same measurement and differ by the places of the electrodes. A profile finds the place along a line, a sounding finds the depth at one point, and a section gives both.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Find the best station along a line
+     - A line with one length of AB
+     - :doc:`resistivity/profiling`
+   * - Find the depth and the resistivity of the layers
+     - One point, AB longer and longer
+     - :doc:`resistivity/sounding`
+   * - See a section of the ground
+     - A line of 16 electrodes or more
+     - :doc:`resistivity/ert`
+   * - Follow what changes from one date to the next
+     - The same line at two dates or more
+     - :doc:`resistivity/monitoring`
+
+Polarization and self-potential methods
+---------------------------------------
+
+Resistivity alone cannot separate clay from water, because both conduct the current. The polarization reacts to the clay and to the size of the grains, and the self-potential to the movement of the water.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Separate clay from water
+     - An ERT line with chargeability or phase
+     - :doc:`polarization/ip`
+   * - Learn about the size of the grains or pores
+     - The same line at four frequencies or more
+     - :doc:`polarization/sip`
+   * - Use the recordings of a spread-spectrum instrument
+     - ``.SRS`` files, or current and voltage
+     - :doc:`polarization/ssip`
+   * - Find where water leaves and arrives
+     - A line of natural voltages
+     - :doc:`polarization/self_potential`
+
+Survey planning and rock physics
+--------------------------------
+
+A simulation says before the field work if a target can be seen. Rock physics says after it what the resistivity means: porosity, clay or water.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Choose the array and the spacing
+     - An idea of the target
+     - :doc:`planning/survey_design`
+   * - Turn a resistivity into porosity or clay
+     - Samples, or a law of your area
+     - :doc:`planning/petrophysics`
+   * - Replace a slow simulator by a fast one
+     - A simulator written in Python
+     - :doc:`planning/surrogate`
+   * - Check a section with pyGIMLi or SimPEG
+     - A line of measurements
+     - :doc:`planning/solvers`
+
+Hydrogeology and water quality
+------------------------------
+
+Geophysics chooses the place. After the drilling, a test tells how much water the borehole can give, and an analysis tells if people can drink it. With the population of the villages, WATex then says how long this water will be enough.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Know the aquifer and the flow for years
+     - Levels during a pumping
+     - :doc:`hydrogeology/pumping`
+   * - See the permeable layers between boreholes
+     - A section, and pumping tests in intervals
+     - :doc:`hydrogeology/between_boreholes`
+   * - Estimate K in layers without a test
+     - Logs, and K in a part of the layers
+     - :doc:`hydrogeology/permeability`
+   * - Check an analysis and choose a treatment
+     - The file of the laboratory
+     - :doc:`hydrogeology/water_quality`
+   * - Know which villages will lack water, and where to act first
+     - Population and flow of each village
+     - :doc:`hydrogeology/supply`
+
+Machine learning and choice of sites
+------------------------------------
+
+The boreholes that were drilled teach where to drill the next ones. These chapters train a model, test it in new areas, give the uncertainty of each prediction, and rank the sites.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Predict the flow or its class
+     - A table of known boreholes
+     - :doc:`prediction/learning`
+   * - Give an interval and a chance
+     - The same table
+     - :doc:`prediction/uncertainty`
+   * - Rank the sites to drill
+     - Known boreholes, and surveys of new sites
+     - :doc:`prediction/exploration`
+
+Pipelines and plug-ins
+----------------------
+
+A study with many lines needs the same treatment for each of them. A pipeline writes the treatment down, and a plug-in adds your own method to WATex.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Treat many surveys in the same way
+     - The files of the field
+     - :doc:`automation/pipeline`
+   * - Add your own method or correction
+     - A Python function or class
+     - :doc:`automation/plugins`
+
+Tutorials
+---------
+
+A tutorial is a complete study with real field data. It starts with the files and their errors, and ends with a decision. The chapters of the guide teach one method at a
+time. Here the methods work together, and the data are not always kind.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 36 36
+   :class: wx-choose
+
+   * - Tutorial
+     - Use it when
+     - What you get
+   * - :doc:`tutorials/bagoue/index`
+     - You have resistivity profiles and soundings of a village, and boreholes of the region
+     - Two points to drill or to measure again, their depth, and the chance of enough water
+   * - :doc:`tutorials/ssip/index`
+     - You have spread-spectrum recordings of long lines, and look for sulfides or clays
+     - Polarized zones without the effect of the cables, and which of them the data prove
