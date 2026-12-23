@@ -34,6 +34,10 @@ METHODS = {
         "hydraulic conductivity between boreholes",
     ),
     "water": ("water", "quality of water samples"),
+    "turbidity": ("turbidity", "suspended matter from the turbidity"),
+    "rating": ("rating", "suspended matter from the flow of a river"),
+    "gaps": ("gaps", "missing values of a river station"),
+    "flux": ("flux", "suspended matter that a river carries"),
 }
 #: Commands that also need the electrical section of the line.
 GUIDED = ("sp-section", "hydraulic-section")
@@ -44,6 +48,8 @@ OTHERS = {
     "example": "write a field dataset of WATex in a file",
     "methods": "list the methods, also those of other packages",
 }
+#: Methods that read a station, which can need its turbidity curve.
+RIVERS = ("turbidity", "rating", "gaps", "flux")
 #: Methods that read several files.
 SEVERAL = {"sip", "ssip", "timelapse"}
 
@@ -206,12 +212,90 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
             choices=["home", "village", "plant"],
             help="Propose treatments, up to this size.",
         )
+    if name in RIVERS:
+        _add_river(reading, results, name)
     parser.set_defaults(
         _run=_run_method,
         _method=method,
         _names={"init": init, "fit": fit, "plot": plot},
         _options=[*init, *fit, *plot],
     )
+
+
+def _add_river(
+    reading: argparse._ArgumentGroup,
+    results: argparse._ArgumentGroup,
+    name: str,
+) -> None:
+    """Join the steps from the turbidity to the flux."""
+    if name == "turbidity":
+        results.add_argument(
+            "--station",
+            metavar="FILE",
+            help="A station with a date and a turbidity. --table "
+            "writes it with its concentration.",
+        )
+        return
+    reading.add_argument(
+        "--samples",
+        metavar="FILE",
+        help="Samples with turbidity and concentration, for a "
+        "station that has only the turbidity.",
+    )
+    if name == "flux":
+        reading.add_argument(
+            "--complete",
+            action="store_true",
+            help="Estimate the missing concentrations first, as "
+            "watex gaps does.",
+        )
+        reading.add_argument(
+            "--max-gap",
+            metavar="TIME",
+            help="With --complete, leave longer gaps empty, such as "
+            "30D.",
+        )
+        results.add_argument(
+            "--by",
+            choices=["year", "month", "day", "month of the year"],
+            default="year",
+            help="Periods of --table. [default: year]",
+        )
+
+
+def _find_river(values: argparse.Namespace) -> dict[str, Any]:
+    """Return what ``fit`` reads, with the concentration."""
+    from ..hydrology import GapFiller, TurbidityCurve
+    from ..io import read_river
+
+    options = given(values, values._names["fit"])
+    if values.samples is None and not getattr(
+        values, "complete", False
+    ):
+        return {"data": values.data, **options}
+    reading = {
+        n: options.pop(n) for n in ("columns", "sheet") if n in options
+    }
+    data = read_river(values.data, **reading)
+    if values.samples is not None:
+        curve = TurbidityCurve().fit(values.samples)
+        print(
+            f"Turbidity curve of {Path(values.samples).name}: "
+            f"C = {curve.factor_:.3g} T^{curve.power_:.3g}, usual "
+            f"error x{curve.error_factor_:.2f}"
+        )
+        data = curve.transform(data)
+        others = options.get("stations", {})
+        for name, file in others.items():
+            other = read_river(file)
+            if "turbidity" in other:
+                others[name] = curve.transform(other)
+    if getattr(values, "complete", False):
+        data = GapFiller(
+            max_gap=values.max_gap, verbose=values.verbose
+        ).fit(data)
+        _show_summary(data, values._options)
+    return {"data": data, **options}
 
 
 def _add_guide(group: argparse._ArgumentGroup, name: str) -> None:
@@ -315,8 +399,11 @@ def _run_method(values: argparse.Namespace) -> None:
     _check_files(values)
     settings = given(values, names["init"])
     model = values._method(verbose=values.verbose, **settings)
-    more = _find_guide(values) if hasattr(values, "ert") else {}
-    model.fit(_data(values), **given(values, names["fit"]), **more)
+    if hasattr(values, "samples"):
+        model.fit(**_find_river(values))
+    else:
+        more = _find_guide(values) if hasattr(values, "ert") else {}
+        model.fit(_data(values), **given(values, names["fit"]), **more)
     _show_summary(model, values._options)
     for name in ("zones_", "sites_"):
         table = getattr(model, name, None)
@@ -337,12 +424,23 @@ def _run_method(values: argparse.Namespace) -> None:
         print()
         _show_treatment(plan)
     if values.table:
-        _write_table(_table_of(model), values.table)
+        _write_table(_river_table(model, values), values.table)
     if values.figure:
         kind = drawing.get("kind")
         if kind and "," in kind:
             drawing["kind"] = [k.strip() for k in kind.split(",")]
         _save_figure(lambda: model.plot(**drawing), values.figure)
+
+
+def _river_table(model: Any, values: argparse.Namespace) -> Any:
+    """Return the series or the loads of a river, or the results."""
+    if getattr(values, "by", None):
+        return model.by(values.by).reset_index()
+    if getattr(values, "station", None):
+        return model.transform(values.station)
+    if hasattr(model, "filled_"):
+        return model.data_
+    return _table_of(model)
 
 
 def _data(values: argparse.Namespace) -> Any:
@@ -658,6 +756,11 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
         "or 20 others without it (new). Part of hydraulic-section: "
         "the pumping tests or the resistivity line.",
     )
+    parser.add_argument(
+        "--station",
+        choices=["New Mara Bridge", "Emarti"],
+        help="Station of mara. Emarti is upstream.",
+    )
     parser.set_defaults(_run=_run_example)
 
 
@@ -676,7 +779,7 @@ def _run_example(values: argparse.Namespace) -> None:
         return
     make = (FIELD | SIMULATED)[values.name]
     options = {}
-    for name in ("line", "sounding", "date", "part"):
+    for name in ("line", "sounding", "date", "part", "station"):
         value = getattr(values, name)
         if value is None:
             continue
@@ -791,6 +894,10 @@ def _for_terminal(message: str, options: list[str]) -> str:
     message = message.replace(
         ", or read them all with read_soundings", ""
     )
+    message = message.replace(
+        "TurbidityCurve gives it from the turbidity.",
+        "Add --samples FILE to find it from the turbidity.",
+    ).replace("see GapFiller.", "see watex gaps.")
 
     def typed(name: str) -> str:
         name = "view" if name == "kind" else name

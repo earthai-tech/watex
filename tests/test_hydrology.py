@@ -1,0 +1,351 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pytest
+
+import watex as wx
+from watex.exceptions import SurveyError, ValidationError
+from watex.hydrology._power import fit_limit, fit_power
+from watex.hydrology._series import (
+    Memory,
+    bridge,
+    draw_errors,
+    error_memory,
+    travel_time,
+)
+
+
+@pytest.fixture(autouse=True)
+def close():
+    yield
+    plt.close("all")
+
+
+def make_river(days=700, seed=0):
+    """Return a daily river whose matter follows flow and rain."""
+    random = np.random.default_rng(seed)
+    rain = random.gamma(0.3, 12, days)
+    flow = np.empty(days)
+    level = 20.0
+    for i, r in enumerate(rain):
+        level += 0.15 * (12 - level) + 1.2 * r
+        flow[i] = level
+    noise = random.normal(0, 0.15, days)
+    matter = 0.5 * flow**1.4 * np.exp(0.05 * rain + noise)
+    return pd.DataFrame(
+        {
+            "date": pd.date_range("2022-01-01", periods=days),
+            "flow": flow,
+            "rain": rain,
+            "concentration": matter,
+        }
+    )
+
+
+@pytest.fixture
+def river():
+    return make_river()
+
+
+@pytest.fixture
+def damaged(river):
+    out = river.copy()
+    for first in (40, 200, 430):
+        out.loc[first : first + 20, "concentration"] = np.nan
+    return out
+
+
+def test_french_file_with_units(tmp_path):
+    path = tmp_path / "station.csv"
+    path.write_text(
+        "Date;Débit;MES\n"
+        "13/01/2024 08:00;1500;0,02\n"
+        "14/01/2024 08:00;3000;0,05\n"
+        "14/01/2024 08:00;5000;0,07\n"
+    )
+    table = wx.read_river(
+        path, flow_unit="L/s", concentration_unit="g/L"
+    )
+    assert table["flow"].tolist() == pytest.approx([1.5, 4.0])
+    assert table["concentration"].tolist() == pytest.approx([20, 60])
+    assert table["date"].iloc[0] == pd.Timestamp("2024-01-13 08:00")
+    assert any("more than once" in n for n in table.attrs["log"])
+
+
+def test_several_stations_need_a_name():
+    table = pd.DataFrame(
+        {
+            "date": ["2024-01-01", "2024-01-01"],
+            "station": ["A", "B"],
+            "flow": [1.0, 2.0],
+        }
+    )
+    with pytest.raises((SurveyError, ValidationError), match="A"):
+        wx.read_river(table)
+    assert wx.read_river(table, site="B")["flow"].tolist() == [2.0]
+
+
+def test_power_laws_find_their_numbers():
+    x = np.geomspace(1, 1000, 200)
+    law = fit_power(x, 3 * x**1.5)
+    assert law.slopes[0] == pytest.approx(1.5)
+    assert law.smearing == pytest.approx(1)
+    y = np.where(x < 50, 2 * x**0.5, 2 * 50**-1.5 * x**2)
+    law = fit_limit(x, y)
+    assert law.slopes == pytest.approx((0.5, 2.0), abs=0.05)
+    assert law.limit == pytest.approx(50, rel=0.15)
+
+
+def test_smearing_gives_the_mean():
+    random = np.random.default_rng(0)
+    x = random.uniform(1, 100, 20000)
+    y = 2 * x * np.exp(random.normal(0, 0.6, x.size))
+    law = fit_power(x, y, slope=1.0)
+    assert law.predict(x).mean() == pytest.approx(y.mean(), rel=0.03)
+
+
+def test_curve_of_the_mara_river():
+    curve = wx.TurbidityCurve().fit(wx.datasets.load_mara_samples())
+    assert curve.method_ == "linear"
+    # The paper gives 0.9483.
+    assert curve.factor_ == pytest.approx(0.9483, rel=0.02)
+    assert curve.predict([0.0, 100.0])[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("station", "published"),
+    [("Emarti", 220), ("New Mara Bridge", 710)],
+)
+def test_flux_of_the_mara_river(station, published):
+    curve = wx.TurbidityCurve().fit(wx.datasets.load_mara_samples())
+    river = curve.transform(wx.datasets.load_mara(station))
+    flux = wx.SedimentFlux(n_draws=50).fit(river)
+    assert flux.daily_ == pytest.approx(published, rel=0.12)
+    assert flux.covered_ == pytest.approx(26, abs=2)
+
+
+def test_drift_of_the_sensor_is_said():
+    random = np.random.default_rng(0)
+    t = random.uniform(50, 500, 40)
+    drift = np.exp(np.linspace(0, 0.8, 40))
+    samples = pd.DataFrame(
+        {
+            "date": pd.date_range("2024-01-01", periods=40, freq="7D"),
+            "turbidity": t,
+            "concentration": t * drift,
+        }
+    )
+    curve = wx.TurbidityCurve().fit(samples)
+    assert any("drift" in note for note in curve.fit_log_)
+
+
+def test_flux_of_a_constant_river():
+    table = pd.DataFrame(
+        {
+            "date": pd.date_range("2024-01-01", "2025-01-01"),
+            "flow": 10.0,
+            "concentration": 100.0,
+        }
+    )
+    flux = wx.SedimentFlux().fit(table)
+    # 1 kg/s during 366 days.
+    assert flux.total_ == pytest.approx(86.4 * 366)
+    assert flux.water_ == pytest.approx(10 * 86400 * 366)
+    assert flux.concentration_ == pytest.approx(100)
+    assert flux.half_time_ == pytest.approx(50)
+    assert flux.covered_ == pytest.approx(100)
+    low, high = flux.total_interval_
+    assert low < flux.total_ < high
+    months = flux.by("month")
+    assert len(months) == 12
+    assert months["load"].sum() == pytest.approx(flux.total_)
+
+
+def test_gap_is_not_in_the_load(river):
+    whole = wx.SedimentFlux().fit(river)
+    cut = river.copy()
+    cut.loc[100:200, "concentration"] = np.nan
+    flux = wx.SedimentFlux().fit(cut)
+    assert flux.total_ < whole.total_
+    assert flux.covered_ < 90
+    assert any("not in the total" in n for n in flux.fit_log_)
+
+
+def test_hydrological_year(river):
+    flux = wx.SedimentFlux(year_start=9).fit(river)
+    names = flux.yearly_.index.tolist()
+    assert names == ["2021-2022", "2022-2023", "2023-2024"]
+    months = flux.by("month of the year")
+    assert months.index[0] == "Sep"
+    assert flux.yearly_["load"].sum() == pytest.approx(flux.total_)
+
+
+def test_missing_concentration_asks_for_a_curve():
+    table = wx.datasets.load_mara()
+    with pytest.raises(SurveyError, match="TurbidityCurve"):
+        wx.SedimentFlux().fit(table)
+
+
+def test_gaps_are_estimated_with_their_interval(river, damaged):
+    filler = wx.GapFiller(random_state=0).fit(damaged)
+    gap = damaged["concentration"].isna().to_numpy()
+    data = filler.data_
+    assert filler.method_ == "trees"
+    assert (data["source"][gap] == "estimated").all()
+    assert (data["source"][~gap] == "measured").all()
+    kept = data["concentration"][~gap]
+    np.testing.assert_allclose(kept, river["concentration"][~gap])
+    true = river["concentration"][gap]
+    inside = (true >= data["low"][gap]) & (true <= data["high"][gap])
+    assert inside.mean() > 0.75
+    wrong = np.log(data["concentration"][gap] / true)
+    assert np.exp(np.sqrt(np.mean(wrong**2))) < 1.5
+    assert len(filler.gaps_) == 3
+    assert filler.filled_ == pytest.approx(9, abs=0.1)
+    coverage = filler.scores_["coverage"]
+    assert coverage.between(80, 97).all()
+
+
+def test_load_holds_the_error_of_the_gaps(river, damaged):
+    filler = wx.GapFiller().fit(damaged)
+    exact = {"flow_error": 0.0, "concentration_error": 0.0}
+    flux = wx.SedimentFlux(**exact).fit(filler)
+    low, high = flux.total_interval_
+    assert low < flux.total_ < high
+    truth = wx.SedimentFlux(**exact).fit(river).total_
+    assert flux.total_ == pytest.approx(truth, rel=0.1)
+    # The table alone does not know the errors of its values.
+    table = wx.SedimentFlux(**exact).fit(filler.data_)
+    assert np.ptp(table.total_interval_) == pytest.approx(0, abs=1e-6)
+    assert table.estimated_ == pytest.approx(flux.estimated_)
+
+
+def test_same_seed_same_result(damaged):
+    first, second = (
+        wx.SedimentFlux().fit(wx.GapFiller().fit(damaged))
+        for _ in range(2)
+    )
+    np.testing.assert_array_equal(
+        first.total_interval_, second.total_interval_
+    )
+
+
+def test_other_station_gives_the_travel_time(river, damaged):
+    upstream = river[["date", "concentration"]].copy()
+    upstream["date"] -= pd.Timedelta("3D")
+    filler = wx.GapFiller(max_travel="10D").fit(
+        damaged[["date", "flow", "concentration"]],
+        stations={"up": upstream},
+    )
+    assert filler.travel_time_ == {"up": 72.0}
+    assert filler.scores_["error_factor"]["trees"] < 1.3
+
+
+def test_season_is_used_when_nothing_else_is_known(damaged):
+    damaged.loc[200:220, ["flow", "rain"]] = np.nan
+    filler = wx.GapFiller().fit(damaged)
+    source = filler.data_["source"][200:221]
+    assert (source == "season only").all()
+
+
+def test_column_that_stops_with_the_sensor_is_not_used(damaged):
+    damaged["turbidity"] = damaged["concentration"] / 0.9
+    filler = wx.GapFiller().fit(damaged)
+    assert any("'turbidity' stopped" in n for n in filler.fit_log_)
+    without = wx.GapFiller().fit(damaged.drop(columns="turbidity"))
+    pd.testing.assert_frame_equal(filler.scores_, without.scores_)
+
+
+def test_nothing_known_in_the_gaps_leaves_the_season(damaged):
+    empty = damaged["concentration"].isna()
+    damaged.loc[empty, ["flow", "rain"]] = np.nan
+    filler = wx.GapFiller().fit(damaged)
+    assert filler.method_ == "season"
+    assert any("time of the year" in n for n in filler.fit_log_)
+
+
+def test_long_gaps_can_stay_empty(damaged):
+    damaged.loc[300:380, "concentration"] = np.nan
+    filler = wx.GapFiller(max_gap="30D").fit(damaged)
+    assert filler.data_["concentration"][300:381].isna().all()
+    assert (filler.data_["source"] == "missing").sum() == 81
+
+
+def test_flood_that_was_never_measured_is_said(river):
+    river.loc[river["flow"].idxmax(), "concentration"] = np.nan
+    filler = wx.GapFiller("concentration").fit(river)
+    assert any("extrapolation" in note for note in filler.fit_log_)
+
+
+def test_flow_can_be_completed(river):
+    table = river[["date", "flow", "rain"]].copy()
+    table.loc[100:115, "flow"] = np.nan
+    filler = wx.GapFiller("flow").fit(table)
+    ratio = (filler.data_["flow"] / river["flow"])[100:116]
+    assert ratio.between(0.5, 2).all()
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({"target": "rainfall"}, "target"),
+        ({"max_gap": "long"}, "max_gap"),
+        ({"method": "magic"}, "method"),
+    ],
+)
+def test_wrong_options_are_explained(damaged, options, message):
+    with pytest.raises(ValidationError, match=message):
+        wx.GapFiller(**options).fit(damaged)
+
+
+def test_too_few_values_are_refused(river):
+    with pytest.raises(SurveyError, match="30"):
+        wx.GapFiller().fit(river[:20])
+
+
+def test_memory_of_the_errors():
+    random = np.random.RandomState(0)
+    errors = draw_errors(20000, Memory(40.0, 0.8), random)
+    assert errors.std() == pytest.approx(1, abs=0.1)
+    errors[::7] = np.nan
+    found = error_memory(errors)
+    assert found.steps == pytest.approx(40, rel=0.4)
+    assert found.share == pytest.approx(0.8, abs=0.1)
+
+
+def test_bridge_is_sure_at_its_sides():
+    errors = np.full(41, np.nan)
+    errors[[0, 40]] = 1.0, -1.0
+    known = np.isfinite(errors)
+    move, kept = bridge(errors, known, Memory(10.0, 1.0))
+    assert move[[0, 40]] == pytest.approx([1, -1])
+    assert move[20] == pytest.approx(0)
+    assert kept[0] == pytest.approx(0)
+    assert kept.argmax() == 20
+    assert kept.max() < 1
+
+
+def test_travel_time():
+    random = np.random.default_rng(0)
+    there = np.cumsum(random.normal(size=500))
+    here = np.r_[np.full(7, np.nan), there[:-7]]
+    shift, r = travel_time(here, there, 20, 1)
+    assert shift == 7
+    assert r == pytest.approx(1)
+
+
+def test_plots(damaged):
+    filler = wx.GapFiller().fit(damaged)
+    assert filler.plot(start="2022-02", end="2022-04").get_title(
+        loc="left"
+    )
+    filler.plot("test")
+    flux = wx.SedimentFlux().fit(filler)
+    assert len(flux.plot("series")) == 3
+    for view in ("years", "months", "total", "time"):
+        flux.plot(view)
+    wx.SedimentRating().fit(damaged).plot()
+    with pytest.raises(ValidationError, match="start"):
+        filler.plot(start="soon")
+    with pytest.raises(ValidationError, match="No value"):
+        filler.plot(end="1999")

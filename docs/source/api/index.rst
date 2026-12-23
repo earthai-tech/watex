@@ -86,6 +86,20 @@ Water quality
 
    WaterQuality
 
+Rivers and suspended matter
+---------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   TurbidityCurve
+   SedimentRating
+   GapFiller
+   SedimentFlux
+
 Water supply of villages
 ------------------------
 
@@ -170,6 +184,7 @@ Read files
    read_flow_tests
    read_water
    read_boreholes
+   read_river
 
 Grids and files of Geosoft and ArcGIS
 -------------------------------------
@@ -327,6 +342,8 @@ In :mod:`watex.datasets`.
    load_boundiali
    load_gbalo
    load_hongliu
+   load_mara
+   load_mara_samples
    load_semien
    load_tankesse
 

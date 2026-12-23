@@ -17,4 +17,5 @@ Command line
    start/index
    surveys/index
    boreholes/index
+   rivers/index
    tools/index

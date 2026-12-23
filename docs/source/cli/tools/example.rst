@@ -41,6 +41,12 @@ Files from the field
    * - ``bagoue``
      - 431 boreholes with their parameters. ``--part`` gives two files, to rank places.
      - :ref:`watex rank <cli-rank>`
+   * - ``mara``
+     - Flow and turbidity of a river, each hour. ``--station Emarti`` gives the station upstream.
+     - :ref:`watex flux <cli-flux>`
+   * - ``mara-samples``
+     - 44 samples of this river, weighed in a laboratory
+     - :ref:`watex turbidity <cli-turbidity>`
    * - ``hongliu``
      - Logs of boreholes, for the :ref:`permeability <guide-permeability>` in Python
      - none
@@ -91,6 +97,9 @@ truth. The page of each command describes its ground.
    * - ``hydraulic-section``
      - Tests between three boreholes (``--part tests``) and their line (``--part line``)
      - :ref:`watex hydraulic-section <cli-hydraulic-section>`
+   * - ``river``
+     - Flow, rain and concentration of three years, with three gaps
+     - :ref:`watex gaps <cli-gaps>`, :ref:`watex flux <cli-flux>`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`

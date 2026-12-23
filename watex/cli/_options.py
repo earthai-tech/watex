@@ -39,6 +39,8 @@ TEXTS = {
     "Repeat it for each element.",
     "pumping_rate": "Constant flow of the pump, in the unit of "
     "--flow-unit.",
+    "start": "First date to draw, such as 2014-10-01.",
+    "end": "Last date to draw.",
     "stations": "Write S1, S2 and so on along the ground.",
 }
 
@@ -59,7 +61,8 @@ def describe(
     for entry in re.split(r"\n(?=\w)", match[1].strip("\n")):
         head, _, text = entry.partition("\n")
         name, _, kind = head.partition(" : ")
-        found[name] = (kind, _plain(text))
+        for each in name.split(", "):
+            found[each] = (kind, _plain(text))
     return found
 
 
@@ -161,6 +164,14 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
             "type": _place,
             "metavar": "PLACE[=REASON]",
         }
+    if annotation.startswith("Mapping[str, SurveyLike]"):
+        return {
+            "action": "append",
+            "type": pair(str),
+            "metavar": "NAME=FILE",
+            "help": "File of another station of the river, with its "
+            "name. Repeat it for each station.",
+        }
     if annotation.startswith("Mapping[str, float]"):
         return {
             "action": "append",
@@ -182,6 +193,10 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": int, "metavar": "N"}
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
+    if name in ("step", "max_gap", "max_step", "hidden", "max_travel"):
+        return {"metavar": "TIME"}
+    if name in ("start", "end"):
+        return {"metavar": "DATE"}
     if types == {"str"} or name == "estimator":
         return {"metavar": "NAME"}
     if "SurveyLike" in types:

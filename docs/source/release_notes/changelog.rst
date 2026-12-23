@@ -18,6 +18,31 @@ entries:
 - |Docs| documentation
 - |Build| |Tests| tools of the project
 
+.. _changelog-2-1-0:
+
+2.1.0
+-----
+
+*In development*
+
+Added
+~~~~~
+
+.. rubric:: Rivers
+
+- |Feature| :class:`~watex.SedimentFlux`: the suspended matter that a river carries, flow times concentration, with
+  the load of each year and month, its interval, and the part of the time that was measured.
+- |Feature| :class:`~watex.GapFiller`: the missing values of a station, from the flow, the rain and
+  other stations. It tests its methods on hidden periods, and marks each value as measured or estimated.
+- |Feature| :class:`~watex.TurbidityCurve` and :class:`~watex.SedimentRating`: the concentration from the turbidity,
+  or from the flow with one or two power laws.
+- |New| :func:`~watex.read_river`: the file of a station, with English or French names.
+- |New| :func:`~watex.datasets.load_mara` and :func:`~watex.datasets.load_mara_samples`: two stations of the Mara River
+  in Kenya, from public data.
+- |New| Four commands in the terminal: :ref:`watex turbidity <cli-turbidity>`, :ref:`watex rating <cli-rating>`,
+  :ref:`watex gaps <cli-gaps>` and :ref:`watex flux <cli-flux>`.
+- |Docs| A new part of the user guide, :ref:`guide-rivers`.
+
 .. _changelog-2-0-0:
 
 2.0.0

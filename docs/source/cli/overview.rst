@@ -114,6 +114,26 @@ These commands read what you measured in a borehole or in a laboratory, and comp
    * - :ref:`watex rank <cli-rank>`
      - The :ref:`order in which to drill <guide-exploration>` the sites of a campaign
 
+Commands for rivers
+-------------------
+
+These commands read the series of a station, and samples weighed in a laboratory.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it finds
+   * - :ref:`watex turbidity <cli-turbidity>`
+     - The suspended matter from a :ref:`turbidity sensor <guide-suspended-matter>`
+   * - :ref:`watex rating <cli-rating>`
+     - The same from the flow, with one or two power laws
+   * - :ref:`watex gaps <cli-gaps>`
+     - The :ref:`missing values <guide-missing-river-data>` of a station
+   * - :ref:`watex flux <cli-flux>`
+     - The :ref:`tonnes that a river carries <guide-suspended-matter>`, by year or by month
+
 Tools of the command line
 -------------------------
 

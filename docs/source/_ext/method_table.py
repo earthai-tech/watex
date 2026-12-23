@@ -6,6 +6,7 @@ publications. A new method appears without any change here.
 
 import importlib
 import pkgutil
+from urllib.parse import quote
 
 from docutils import nodes
 from docutils.statemachine import StringList
@@ -49,7 +50,9 @@ class MethodTable(FromRegistry):
                 assumes = " ".join(assumes)
             link = ""
             if row.doi:
-                link = f" (`paper <https://doi.org/{row.doi}>`__)"
+                link = (
+                    f" (`paper <https://doi.org/{quote(row.doi)}>`__)"
+                )
             lines += [
                 f"   * - ``{row.name}``",
                 f"     - {row.summary}{link}",

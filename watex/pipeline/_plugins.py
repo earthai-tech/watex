@@ -34,6 +34,10 @@ _BUILT_IN = {
     "step_test": "watex.hydrogeology:StepDrawdownTest",
     "hydraulic_section": "watex.hydrogeology:HydraulicSection",
     "water": "watex.water:WaterQuality",
+    "turbidity": "watex.hydrology:TurbidityCurve",
+    "rating": "watex.hydrology:SedimentRating",
+    "gaps": "watex.hydrology:GapFiller",
+    "flux": "watex.hydrology:SedimentFlux",
 }
 # Entry point group that another package declares: kind of plug-in.
 _GROUPS = {"watex.methods": "method", "watex.steps": "step"}

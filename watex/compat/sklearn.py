@@ -20,6 +20,7 @@ from numbers import Integral, Real
 from typing import Any, TypeVar
 
 import numpy as np
+import pandas as pd
 from sklearn.utils._param_validation import (
     HasMethods,
     Interval,
@@ -33,6 +34,7 @@ from ..exceptions import ValidationError
 
 __all__ = [
     "COUNT",
+    "DURATION",
     "FRACTION",
     "JOBS",
     "NOT_NEGATIVE",
@@ -61,6 +63,21 @@ class StrOptions(_StrOptions):
         super().__init__(set(self.names))
 
 
+class _Duration(StrOptions):
+    """A length of time that pandas can read, above 0."""
+
+    def __init__(self) -> None:
+        super().__init__(("15min", "1h", "1D", "30D"))
+
+    def is_satisfied_by(self, val: Any) -> bool:
+        if not isinstance(val, str):
+            return False
+        try:
+            return bool(pd.Timedelta(val) > pd.Timedelta(0))
+        except ValueError:
+            return False
+
+
 def whole_from(low: int, high: int | None = None) -> Interval:
     """Return the rule of a whole number, both limits included."""
     closed = "left" if high is None else "both"
@@ -78,6 +95,8 @@ SHARE = [Interval(Real, 0, 1, closed="both")]
 COUNT = [whole_from(1)]
 YES_NO = ["boolean"]
 SEED = ["random_state"]
+#: A length of time, such as "1h".
+DURATION = [_Duration()]
 #: Number of processors, where -1 is all of them.
 JOBS = [
     whole_from(1),
@@ -194,6 +213,8 @@ def _follows(value: Any, rule: Any, check: Any) -> bool:
 
 def _describe(rule: Any, check: Any) -> list[str]:
     """Say in plain words what a rule accepts."""
+    if isinstance(check, _Duration):
+        return ["a time such as '15min', '1h' or '30D'"]
     if isinstance(check, StrOptions):
         names = [repr(name) for name in check.names]
         return [

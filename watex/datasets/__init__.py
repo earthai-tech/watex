@@ -1,7 +1,8 @@
 """Field datasets, ready to use in examples and tests.
 
-Hongliu is in China, the others in Ivory Coast. They come from WATex
-0.x with the same values. Only the names of columns and strata changed.
+Mara is a river of Kenya, Hongliu is in China, and the others are in
+Ivory Coast. All but Mara come from WATex 0.x with the same values.
+Only the names of columns and strata changed.
 """
 
 from __future__ import annotations
@@ -13,6 +14,8 @@ from ._loaders import (
     load_boundiali,
     load_gbalo,
     load_hongliu,
+    load_mara,
+    load_mara_samples,
     load_semien,
     load_tankesse,
 )
@@ -22,6 +25,8 @@ __all__ = [
     "load_boundiali",
     "load_gbalo",
     "load_hongliu",
+    "load_mara",
+    "load_mara_samples",
     "load_semien",
     "load_tankesse",
 ]

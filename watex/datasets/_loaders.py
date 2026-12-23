@@ -270,3 +270,58 @@ def load_hongliu(
         return frame
     left_out = ["depth_bottom", "aquifer_group", "k"]
     return frame.drop(columns=left_out), frame["k"]
+
+
+def load_mara(station: str = "New Mara Bridge") -> pd.DataFrame:
+    """Load the flow and the turbidity of the Mara River, Kenya.
+
+    One row for each hour, from June 2011 to December 2014, with long
+    periods without a sensor. The values are the hourly means of those
+    published by Dutton et al. (2018), in the public domain (CC0).
+
+    Parameters
+    ----------
+    station : {"New Mara Bridge", "Emarti"}
+        ``"Emarti"`` is upstream, some hours before for the water.
+
+    Returns
+    -------
+    DataFrame
+        ``date``, ``flow`` (m3/s) and ``turbidity`` (NTU).
+
+    See Also
+    --------
+    load_mara_samples : The samples weighed in the laboratory.
+
+    References
+    ----------
+    Dutton, C. L. et al. (2018). The influence of a semi-arid
+    sub-catchment on suspended sediments in the Mara River, Kenya.
+    PLOS ONE, 13, e0192828. https://doi.org/10.1371/journal.pone.0192828
+
+    Data: https://doi.org/10.5061/dryad.d0397
+    """
+    check_option(station, ["New Mara Bridge", "Emarti"], "station")
+    end = "_" + station.lower().replace(" ", "_")
+    frame = _read("mara")
+    names = {f"{c}{end}": c for c in ("flow", "turbidity")}
+    frame = frame[["date", *names]].rename(columns=names)
+    frame["date"] = pd.to_datetime(frame["date"])
+    frame = frame.dropna(how="all", subset=["flow", "turbidity"])
+    return frame.reset_index(drop=True)
+
+
+def load_mara_samples() -> pd.DataFrame:
+    """Load the 44 water samples of the Mara River, Kenya.
+
+    Returns
+    -------
+    DataFrame
+        ``station``, ``turbidity`` (NTU) and ``concentration`` of
+        suspended matter (mg/L).
+
+    See Also
+    --------
+    load_mara : The river, hour by hour, and the source of the data.
+    """
+    return _read("mara_samples")

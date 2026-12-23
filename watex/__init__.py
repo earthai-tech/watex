@@ -8,7 +8,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-__version__ = "2.0.0"
+__version__ = "2.1.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
@@ -17,6 +17,7 @@ _PUBLIC = {
     "IP": "geophysics.ip",
     "ElectricalSurvey": "survey",
     "Ground2D": "forward",
+    "GapFiller": "hydrology",
     "GroundBlock": "interpretation",
     "GroundwaterClassifier": "learning",
     "GroundwaterExploration": "workflows",
@@ -26,6 +27,8 @@ _PUBLIC = {
     "SIP": "geophysics.sip",
     "SPSection": "geophysics.sp",
     "SSIP": "geophysics.ssip",
+    "SedimentFlux": "hydrology",
+    "SedimentRating": "hydrology",
     "SelfPotential": "geophysics.sp",
     "SpectralGround2D": "forward",
     "HydraulicSection": "hydrogeology",
@@ -42,6 +45,7 @@ _PUBLIC = {
     "SurveyPipeline": "pipeline",
     "TargetBodies": "interpretation",
     "TimeLapse": "geophysics.ert",
+    "TurbidityCurve": "hydrology",
     "VerticalSounding": "geophysics.ves",
     "View3D": "interpretation",
     "check_plugin": "pipeline",
@@ -72,6 +76,7 @@ _PUBLIC = {
     "read_waypoints": "io",
     "read_profiles": "io",
     "read_pumping": "io",
+    "read_river": "io",
     "read_sip": "io",
     "read_sp": "io",
     "read_srs": "io",

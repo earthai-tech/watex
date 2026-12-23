@@ -9,6 +9,7 @@ from ._gradient import read_gradient
 from ._grids import MapGrid, make_grid, read_grid
 from ._links import read_map_links
 from ._pumping import read_pumping
+from ._river import read_river
 from ._shapes import export_map, read_shapes
 from ._sip import read_sip
 from ._sp import read_sp
@@ -33,6 +34,7 @@ __all__ = [
     "read_gradient",
     "read_profiles",
     "read_pumping",
+    "read_river",
     "read_sip",
     "read_sp",
     "read_srs",

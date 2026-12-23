@@ -150,6 +150,12 @@ Units
    * - Flow
      - m³/h
      - ``--flow-unit``
+   * - Flow of a river
+     - m³/s
+     - none
+   * - Suspended matter of a river
+     - mg/L
+     - none
    * - Substances in the water
      - mg/L
      - ``--unit``, or the unit in the name of the column

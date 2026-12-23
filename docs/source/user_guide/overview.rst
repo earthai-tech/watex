@@ -3,7 +3,7 @@
 How to read the guide
 =====================
 
-The guide has seven parts. Six go from the field to the choice of a site, and the last one has
+The guide has eight parts. Seven of them teach the methods, from the field to the choice of a site, and the last one has
 :ref:`tutorials <guide-tutorials>` with real field data. In the list of the parts, the arrow of a chapter shows what it
 holds.
 
@@ -130,6 +130,26 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
    * - Know which villages will lack water, and where to act first
      - Population and flow of each village
      - :doc:`hydrogeology/supply`
+
+Rivers and suspended matter
+---------------------------
+
+A river carries soil, and what sticks to it. A sensor of turbidity and a few samples give the load of each year, also when the sensor stopped for some weeks.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Know the soil that a river carries
+     - Flow and turbidity, and samples weighed in a laboratory
+     - :doc:`rivers/suspended_matter`
+   * - Complete the dates without a measurement
+     - A series with gaps, and the flow, the rain or another station
+     - :doc:`rivers/missing_data`
 
 Machine learning and choice of sites
 ------------------------------------

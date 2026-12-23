@@ -117,6 +117,59 @@ def test_water_and_treatment(capsys):
     assert Path("out.xlsx").exists()
 
 
+def test_river_from_the_turbidity_to_the_load(capsys):
+    run("example mara river.csv")
+    run("example mara-samples samples.csv")
+    assert run("flux river.csv") == 1
+    assert "--samples FILE" in capsys.readouterr().err
+    assert (
+        run("turbidity samples.csv --station river.csv --table c.csv")
+        == 0
+    )
+    assert run("flux c.csv --by month --table one.csv") == 0
+    assert (
+        run(
+            "flux river.csv --samples samples.csv --by month "
+            "--table two.csv"
+        )
+        == 0
+    )
+    one, two = (pd.read_csv(f"{n}.csv") for n in ("one", "two"))
+    curve = wx.TurbidityCurve().fit("samples.csv")
+    flux = wx.SedimentFlux().fit(curve.transform("river.csv"))
+    for table in (one, two):
+        assert table["load"].sum() == pytest.approx(
+            flux.total_, rel=1e-6
+        )
+
+
+def test_river_with_estimated_values(capsys):
+    run("example mara river.csv")
+    run("example mara-samples samples.csv")
+    run("example mara up.csv --station Emarti")
+    table = pd.read_csv("river.csv")
+    table["date"] = pd.to_datetime(table["date"])
+    table = table[table["date"] >= "2014-06-01"]
+    hidden = table["date"].between("2014-10-20", "2014-10-27")
+    table.loc[hidden, "turbidity"] = None
+    table.to_csv("river.csv", index=False)
+    options = "--samples samples.csv --max-gap 10D"
+    assert (
+        run(
+            f"gaps river.csv {options} --stations Emarti=up.csv "
+            "--table full.csv"
+        )
+        == 0
+    )
+    assert "'Emarti' looks most like" in capsys.readouterr().out
+    full = pd.read_csv("full.csv")
+    assert {"measured", "estimated"} <= set(full["source"].dropna())
+    assert run(f"flux river.csv {options} --complete") == 0
+    out = capsys.readouterr().out
+    assert out.index("Missing data") < out.index("Flux of susp")
+    assert run("example gbalo a.csv --station Emarti") == 2
+
+
 def test_rank(capsys):
     table = wx.datasets.load_bagoue()
     table[:200].to_csv("known.csv", index=False)
@@ -211,18 +264,23 @@ def test_examples_of_the_pages(page, capsys):
             if first
             else printed.out + printed.err
         )
-        assert_same_words(found.split(), wanted.split(), line)
+        # The trees that fill a gap change with scikit-learn.
+        near = 0.06 if page.stem == "flux" else 0.03
+        assert_same_words(found.split(), wanted.split(), line, near)
 
 
-def assert_same_words(found, wanted, line):
+def to_number(word):
+    """Read a number, also an error such as x1.28."""
+    return float(word.strip(",").removeprefix("x"))
+
+
+def assert_same_words(found, wanted, line, rel=0.03):
     """Another version of SciPy can change the last digits."""
     assert len(found) == len(wanted), line
     for a, b in zip(found, wanted, strict=True):
         try:
-            near = pytest.approx(
-                float(b.strip(",")), rel=0.03, abs=0.03
-            )
-            same = float(a.strip(",")) == near
+            near = pytest.approx(to_number(b), rel=rel, abs=0.03)
+            same = to_number(a) == near
         except ValueError:
             same = a == b
         assert same or a == b, f"{line}: {a} instead of {b}"
@@ -374,3 +432,14 @@ def test_map_with_a_forbidden_place(capsys):
     assert len(table) == len(expected)
     assert run("erp-map map.csv --constraints 150") == 2
     assert "not a line and a station" in capsys.readouterr().err
+
+
+def test_simulated_river_against_its_truth(capsys):
+    from watex.cli._examples import simulate_river
+
+    run("example river river.csv")
+    true = wx.SedimentFlux().fit(simulate_river()).total_
+    assert run("flux river.csv --complete --table a.csv") == 0
+    table = pd.read_csv("a.csv")
+    assert table["load"].sum() == pytest.approx(true, rel=0.1)
+    assert true == pytest.approx(126_000, rel=0.01)

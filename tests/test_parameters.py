@@ -107,7 +107,9 @@ def test_fit_refuses_a_wrong_option_before_the_data(item, name):
             with pytest.raises(ValidationError, match="must be"):
                 model.fit(**args)
         else:
-            assert value == -7.5  # A free number, such as a place.
+            # A free number, such as a place, or the name of a column.
+            free = str in item._parameter_constraints[name]
+            assert value == -7.5 or free
 
 
 @pytest.mark.parametrize(

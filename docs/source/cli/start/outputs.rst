@@ -93,6 +93,12 @@ What the tables hold
      - Test
    * - ``water``
      - Sample
+   * - ``gaps``, ``turbidity --station``
+     - Date of the station
+   * - ``flux``
+     - Year, or another period with ``--by``
+   * - ``rating``
+     - River
    * - ``rank``, ``collect``
      - Site
 

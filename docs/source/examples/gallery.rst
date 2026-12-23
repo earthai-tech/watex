@@ -279,6 +279,22 @@ Hydrogeology and water quality
 
       Drinking and irrigation limits, and the choice of a treatment.
 
+   .. grid-item-card:: Suspended matter of a river
+      :img-top: /images/user_guide/river_flux.png
+      :img-alt: Flow, suspended matter and flux of a river during three months.
+      :link: /user_guide/rivers/suspended_matter
+      :link-type: doc
+
+      The soil that a river carries, from its flow and its turbidity.
+
+   .. grid-item-card:: Missing data of a river
+      :img-top: /images/user_guide/river_models.png
+      :img-alt: Concentration and load in a gap, true and estimated by two methods.
+      :link: /user_guide/rivers/missing_data
+      :link-type: doc
+
+      A gap of some weeks, estimated from the flow, the rain and other stations.
+
    .. grid-item-card:: Water supply of villages
       :img-top: /images/user_guide/supply_risk.png
       :img-alt: Chance of a water deficit for six villages, now and in 1, 3 and 5 years.

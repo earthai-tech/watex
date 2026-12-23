@@ -1,0 +1,18 @@
+.. _release-2-1-0:
+
+Version 2.1.0
+=============
+
+|Feature| |New| |Docs|
+
+*In development, not released yet*
+
+Highlights
+----------
+
+- |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
+  flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
+- |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and
+  other stations, and says how far each value can be wrong. See :ref:`guide-missing-river-data`.
+
+Nothing changes for the code written with 2.0. The complete list is in the :ref:`changelog <changelog-2-1-0>`.

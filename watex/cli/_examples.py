@@ -212,6 +212,56 @@ def make_inflows() -> pd.DataFrame:
     )
 
 
+#: Days when the turbidity sensor of ``river`` did not work.
+RIVER_GAPS = (
+    ("2021-11-20", "2021-12-14"),
+    ("2022-06-05", "2022-06-24"),
+    ("2022-12-10", "2023-01-08"),
+)
+
+
+def simulate_river() -> pd.DataFrame:
+    """Three years of a river, without any gap.
+
+    Its floods wash a stock of loose soil that needs weeks to come
+    back, so the same flow does not always carry the same matter.
+    """
+    random = np.random.default_rng(3)
+    dates = pd.date_range("2021-01-01", "2023-12-31", freq="1D")
+    day = np.arange(len(dates))
+    season = 0.5 + 0.5 * np.cos(2 * np.pi * (day - 20) / 365.25)
+    storm = random.random(day.size) < 0.12 + 0.2 * season
+    rain = np.round(storm * random.gamma(1.1, 14, day.size), 1)
+    flow, matter = np.empty(day.size), np.empty(day.size)
+    fast, slow, stock = 0.0, 40.0, 1.0
+    for i, water in enumerate(rain):
+        fast = 0.45 * fast + water
+        slow = 0.96 * slow + water
+        flow[i] = 5 + 4 * season[i] + 0.9 * fast + 0.05 * slow
+        matter[i] = 25 * (flow[i] / 10) ** 1.5 * stock**1.3
+        matter[i] *= np.exp(0.02 * water)
+        stock += (1.5 - stock) / 25
+        stock *= np.exp(-0.012 * fast)
+    matter *= np.exp(random.normal(0, 0.15, day.size))
+    return pd.DataFrame(
+        {
+            "date": dates,
+            "flow": flow.round(2),
+            "rain": rain,
+            "concentration": matter.round(1),
+        }
+    )
+
+
+def make_river() -> pd.DataFrame:
+    """The same river, with three gaps in its concentration."""
+    table = simulate_river()
+    for start, end in RIVER_GAPS:
+        lost = table["date"].between(start, end)
+        table.loc[lost, "concentration"] = np.nan
+    return table
+
+
 def make_pumping() -> pd.DataFrame:
     """The drawdown in a borehole of 0.1 m that gives 6 m3/h."""
     from scipy.special import exp1
@@ -280,7 +330,9 @@ def load_gbalo(
 
 
 FIELD: dict[str, Callable[..., Any]] = {
-    name.removeprefix("load_"): getattr(datasets, name)
+    name.removeprefix("load_").replace("_", "-"): getattr(
+        datasets, name
+    )
     for name in datasets.__all__
 } | {"bagoue": load_bagoue, "gbalo": load_gbalo}
 SIMULATED: dict[str, Callable[..., Any]] = {
@@ -296,6 +348,7 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "step-test": make_step_test,
     "hydraulic-section": make_hydraulic,
     "water": make_water,
+    "river": make_river,
 }
 
 

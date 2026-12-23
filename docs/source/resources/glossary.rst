@@ -153,6 +153,10 @@ Glossary
       Self-potential: the natural voltages of the ground, partly made by moving water. See
       :ref:`guide-self-potential`.
 
+   sediment rating curve
+      Relation between the flow of a river and its concentration of suspended matter, often a power of the flow.
+      See :ref:`guide-missing-river-data`.
+
    specific capacity
       Flow for each metre of drawdown. It compares boreholes better than the flow alone.
 
@@ -171,6 +175,10 @@ Glossary
    transmissivity
       Permeability coefficient times the thickness of the aquifer (m\ :sup:`2`/s). See
       :ref:`theory-pumping`.
+
+   turbidity
+      How much light the particles in the water stop, in NTU or a similar unit. It becomes a concentration with a
+      curve from samples. See :ref:`guide-suspended-matter`.
 
    VES
       Vertical electrical sounding. The center stays and the current electrodes go farther

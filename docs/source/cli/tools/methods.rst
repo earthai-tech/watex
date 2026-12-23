@@ -28,6 +28,10 @@ First run
    step-test          losses and efficiency of a borehole
    hydraulic-section  hydraulic conductivity between boreholes
    water              quality of water samples
+   turbidity          suspended matter from the turbidity
+   rating             suspended matter from the flow of a river
+   gaps               missing values of a river station
+   flux               suspended matter that a river carries
 
 Each name is a command: ``watex erp --help`` explains the first one.
 
@@ -62,6 +66,10 @@ Choose a method
      - ``hydraulic-section``
    * - An analysis of a laboratory
      - ``water``
+   * - The turbidity or the concentration of a river
+     - ``turbidity``, ``gaps``, then ``flux``
+   * - The flow of a river and some samples
+     - ``rating``
 
 ``collect``, ``rank``, ``check`` and ``example`` are not in the list, because they are not methods: they work with the files and the results
 of the others.

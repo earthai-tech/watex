@@ -18,6 +18,7 @@ User guide
    polarization/index
    planning/index
    hydrogeology/index
+   rivers/index
    prediction/index
    automation/index
    tutorials/index
