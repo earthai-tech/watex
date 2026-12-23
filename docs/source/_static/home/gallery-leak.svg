@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
- aria-label="The voltage at the surface of a dam. Water leaves at 79 m.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="The voltage at the surface of a dam. Water leaves at 79 m.">
 <text class="" x="52" y="20" text-anchor="start" >Natural voltage (mV)</text>
 <path class="wx-grid" d="M52 47 H464"/><text class="" x="44" y="52" text-anchor="end" >0</text>
 <path class="wx-grid" d="M52 89 H464"/><text class="" x="44" y="94" text-anchor="end" >-20</text>

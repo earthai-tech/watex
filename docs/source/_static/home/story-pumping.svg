@@ -1,22 +1,26 @@
 <svg class="wx-scene-svg" viewBox="0 0 760 440" role="img"
- aria-label="Drawdown for ten years. The flow of the test empties the borehole, a smaller one does not.">
-<text x="70" y="420" text-anchor="middle">1 min</text>
-<text x="243" y="420" text-anchor="middle">1 h</text>
-<text x="378" y="420" text-anchor="middle">1 day</text>
-<text x="522" y="420" text-anchor="middle">1 month</text>
-<text x="725" y="420" text-anchor="end">10 years</text>
-<path class="wx-grid" d="M70 40 H725"/><text x="58" y="45" text-anchor="end">0 m</text>
-<path class="wx-grid" d="M70 117 H725"/><text x="58" y="122" text-anchor="end">2 m</text>
-<path class="wx-grid" d="M70 193 H725"/><text x="58" y="198" text-anchor="end">4 m</text>
-<path class="wx-grid" d="M70 270 H725"/><text x="58" y="275" text-anchor="end">6 m</text>
-<rect class="wx-dry" x="70" y="308" width="655" height="77"/><path class="wx-limit" d="M70 308 H725"/><text class="wx-minor" x="84" y="334">The pump runs dry</text><path class="wx-bad wx-trace" pathLength="1" d="M70.0 159.0 L81.1 162.5 L92.2 166.0 L103.3 169.5 L114.4 173.0 L125.5 176.5 L136.6 180.1 L147.7 183.6 L158.8 187.1 L169.9 190.6 L181.0 194.1 L192.1 197.6 L203.2 201.1 L214.3 204.6 L225.4 208.1 L236.5 211.7 L247.6 215.2 L258.7 218.7 L269.8 222.2 L280.9 225.7 L292.0 229.2 L303.1 232.7 L314.2 236.2 L325.3 239.7 L336.4 243.3 L347.5 246.8 L358.6 250.3 L369.7 253.8 L380.8 257.3 L391.9 260.8 L403.1 264.3 L414.2 267.8 L425.3 271.3 L436.4 274.8 L447.5 278.4 L458.6 281.9 L469.7 285.4 L480.8 288.9 L491.9 292.4 L503.0 295.9 L514.1 299.4 L525.2 302.9 L536.3 306.4 L547.4 310.0 L558.5 313.5 L569.6 317.0 L580.7 320.5 L591.8 324.0 L602.9 327.5 L614.0 331.0 L625.1 334.5 L636.2 338.0 L647.3 341.6 L658.4 345.1 L669.5 348.6 L680.6 352.1 L691.7 355.6 L702.8 359.1 L713.9 362.6 L725.0 366.1" style="animation-delay:1.40s"/><path class="wx-line wx-trace" pathLength="1" d="M70.0 137.9 L81.1 140.8 L92.2 143.7 L103.3 146.6 L114.4 149.5 L125.5 152.3 L136.6 155.2 L147.7 158.1 L158.8 161.0 L169.9 163.9 L181.0 166.8 L192.1 169.7 L203.2 172.6 L214.3 175.5 L225.4 178.3 L236.5 181.2 L247.6 184.1 L258.7 187.0 L269.8 189.9 L280.9 192.8 L292.0 195.7 L303.1 198.6 L314.2 201.5 L325.3 204.3 L336.4 207.2 L347.5 210.1 L358.6 213.0 L369.7 215.9 L380.8 218.8 L391.9 221.7 L403.1 224.6 L414.2 227.5 L425.3 230.3 L436.4 233.2 L447.5 236.1 L458.6 239.0 L469.7 241.9 L480.8 244.8 L491.9 247.7 L503.0 250.6 L514.1 253.4 L525.2 256.3 L536.3 259.2 L547.4 262.1 L558.5 265.0 L569.6 267.9 L580.7 270.8 L591.8 273.7 L602.9 276.6 L614.0 279.4 L625.1 282.3 L636.2 285.2 L647.3 288.1 L658.4 291.0 L669.5 293.9 L680.6 296.8 L691.7 299.7 L702.8 302.6 L713.9 305.4 L725.0 308.3" style="animation-delay:3.00s"/><circle class="wx-bad-end wx-pop" cx="543" cy="308" r="9" style="animation-delay:2.90s"/><text class="wx-late" x="529" y="334" text-anchor="end" style="animation-delay:3.00s">6 m3/h: too much</text><text class="wx-big wx-late" x="722" y="196" text-anchor="end" style="animation-delay:4.80s">4.9 m3/h lasts ten years</text>
-<circle class="wx-dot wx-pop" cx="70" cy="159" r="6" style="animation-delay:0.00s"/>
-<circle class="wx-dot wx-pop" cx="116" cy="174" r="6" style="animation-delay:0.15s"/>
-<circle class="wx-dot wx-pop" cx="167" cy="190" r="6" style="animation-delay:0.30s"/>
-<circle class="wx-dot wx-pop" cx="214" cy="205" r="6" style="animation-delay:0.45s"/>
-<circle class="wx-dot wx-pop" cx="265" cy="220" r="6" style="animation-delay:0.60s"/>
-<circle class="wx-dot wx-pop" cx="311" cy="236" r="6" style="animation-delay:0.75s"/>
-<circle class="wx-dot wx-pop" cx="362" cy="251" r="6" style="animation-delay:0.90s"/>
-<circle class="wx-dot wx-pop" cx="407" cy="266" r="6" style="animation-delay:1.05s"/>
-<text x="70" y="24">Drawdown in the borehole</text>
+ aria-label="The water level in the borehole for ten years. The flow of the test empties it, a smaller one does not.">
+<text class="wx-big wx-late" x="46" y="30" text-anchor="start" style="animation-delay:4.80s">Pump 4.4 m3/h for ten years</text>
+<text class="wx-minor" x="560" y="30" text-anchor="end" >Water level</text>
+<text class="" x="80" y="424" text-anchor="middle" >1 min</text>
+<text class="" x="207" y="424" text-anchor="middle" >1 h</text>
+<text class="" x="306" y="424" text-anchor="middle" >1 day</text>
+<text class="wx-minor" x="412" y="424" text-anchor="middle" >1 month</text>
+<text class="" x="560" y="424" text-anchor="end" >10 years</text>
+<path class="wx-grid" d="M80 62 H560"/><text class="" x="70" y="67" text-anchor="end" >10 m</text>
+<path class="wx-grid" d="M80 144 H560"/><text class="" x="70" y="149" text-anchor="end" >15 m</text>
+<path class="wx-grid" d="M80 226 H560"/><text class="" x="70" y="231" text-anchor="end" >20 m</text>
+<rect class="wx-dry" x="80" y="308" width="480" height="82"/><path class="wx-limit" d="M80 308 H740"/>
+<text class="wx-minor" x="90" y="332" text-anchor="start" >Pump at 25 m</text>
+<path class="wx-bad wx-trace" pathLength="1" d="M80.0 176.7 L88.1 180.5 L96.3 184.2 L104.4 188.0 L112.5 191.8 L120.7 195.5 L128.8 199.3 L136.9 203.1 L145.1 206.8 L153.2 210.6 L161.4 214.3 L169.5 218.1 L177.6 221.9 L185.8 225.6 L193.9 229.4 L202.0 233.2 L210.2 236.9 L218.3 240.7 L226.4 244.4 L234.6 248.2 L242.7 252.0 L250.8 255.7 L259.0 259.5 L267.1 263.2 L275.3 267.0 L283.4 270.8 L291.5 274.5 L299.7 278.3 L307.8 282.1 L315.9 285.8 L324.1 289.6 L332.2 293.3 L340.3 297.1 L348.5 300.9 L356.6 304.6 L364.7 308.4 L372.9 312.2 L381.0 315.9 L389.2 319.7 L397.3 323.4 L405.4 327.2 L413.6 331.0 L421.7 334.7 L429.8 338.5 L438.0 342.3 L446.1 346.0 L454.2 349.8 L462.4 353.5 L470.5 357.3 L478.6 361.1 L486.8 364.8 L494.9 368.6 L503.1 372.4 L511.2 376.1 L519.3 379.9 L527.5 383.6 L535.6 387.4" style="animation-delay:1.40s"/><path class="wx-line wx-trace" pathLength="1" d="M80.0 145.8 L88.1 148.6 L96.3 151.3 L104.4 154.1 L112.5 156.8 L120.7 159.6 L128.8 162.3 L136.9 165.1 L145.1 167.8 L153.2 170.6 L161.4 173.3 L169.5 176.1 L177.6 178.8 L185.8 181.6 L193.9 184.3 L202.0 187.0 L210.2 189.8 L218.3 192.5 L226.4 195.3 L234.6 198.0 L242.7 200.8 L250.8 203.5 L259.0 206.3 L267.1 209.0 L275.3 211.8 L283.4 214.5 L291.5 217.3 L299.7 220.0 L307.8 222.8 L315.9 225.5 L324.1 228.3 L332.2 231.0 L340.3 233.8 L348.5 236.5 L356.6 239.3 L364.7 242.0 L372.9 244.8 L381.0 247.5 L389.2 250.3 L397.3 253.0 L405.4 255.8 L413.6 258.5 L421.7 261.3 L429.8 264.0 L438.0 266.8 L446.1 269.5 L454.2 272.3 L462.4 275.0 L470.5 277.8 L478.6 280.5 L486.8 283.3 L494.9 286.0 L503.1 288.8 L511.2 291.5 L519.3 294.3 L527.5 297.0 L535.6 299.8 L543.7 302.5 L551.9 305.3 L560.0 308.0" style="animation-delay:3.00s"/><circle class="wx-bad-end wx-pop" cx="364" cy="308" r="9" style="animation-delay:2.90s"/>
+<text class="wx-late" x="352" y="356" text-anchor="end" style="animation-delay:3.00s">6 m3/h: dry in 7 days</text>
+<circle class="wx-dot wx-pop" cx="80" cy="177" r="6" style="animation-delay:0.00s"/>
+<circle class="wx-dot wx-pop" cx="114" cy="192" r="6" style="animation-delay:0.15s"/>
+<circle class="wx-dot wx-pop" cx="151" cy="210" r="6" style="animation-delay:0.30s"/>
+<circle class="wx-dot wx-pop" cx="185" cy="225" r="6" style="animation-delay:0.45s"/>
+<circle class="wx-dot wx-pop" cx="223" cy="242" r="6" style="animation-delay:0.60s"/>
+<circle class="wx-dot wx-pop" cx="257" cy="258" r="6" style="animation-delay:0.75s"/>
+<circle class="wx-dot wx-pop" cx="294" cy="276" r="6" style="animation-delay:0.90s"/>
+<circle class="wx-dot wx-pop" cx="327" cy="291" r="6" style="animation-delay:1.05s"/>
+<rect class="wx-ground" x="600" y="44" width="140" height="346"/><rect class="wx-hole-side" x="648" y="44" width="44" height="346"/><rect class="wx-water wx-fall" x="650" y="308" width="40" height="82" style="--wx-from:4.00;animation-delay:3s"/><path class="wx-limit" d="M600 62 H740"/><path class="wx-pipe-in" d="M670 44 V308"/><rect class="wx-pump" x="660" y="302" width="20" height="30" rx="5"/>
 </svg>

@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
- aria-label="Predicted flows of 20 boreholes with their intervals. 19 real flows are inside.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="Predicted flows of 20 boreholes with their intervals. 19 real flows are inside.">
 <text class="" x="52" y="22" text-anchor="start" >Flow (m3/h)</text>
 <path class="wx-grid" d="M52 270 H464"/><text class="" x="44" y="275" text-anchor="end" >0</text>
 <path class="wx-grid" d="M52 212 H464"/><text class="" x="44" y="218" text-anchor="end" >5</text>

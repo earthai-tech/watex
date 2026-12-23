@@ -20,8 +20,8 @@ def save(figure, name):
     plt.close(figure)
 
 
-def make_valley():
-    """The section of the valley and the volumes that follow."""
+def simulate_valley():
+    """The section of the valley, with the area of each block."""
     plan = wx.make_survey("dipole_dipole", n_electrodes=40)
     mesh = wx.Mesh2D.from_survey(plan)
     rho = mesh.fill(1500)
@@ -30,13 +30,29 @@ def make_valley():
     rho[mesh.box(x=(60, 140), depth=(4, 16))] = wet
     line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
     ert = wx.ERT(style="blocky").fit(line)
-    section = ert.section_
+    section = ert.section_.copy()
     depths = section["depth"].unique()
     edges = [0.0]
     for middle in depths:
         edges.append(2 * middle - edges[-1])
     height = dict(zip(depths, np.diff(edges), strict=True))
-    area = 2.5 * section["depth"].map(height)
+    section["area"] = 2.5 * section["depth"].map(height)
+    return ert, section
+
+
+def pump_volumes(section, limits, part):
+    """The water of 800 m of valley, for each limit of the sand."""
+    volumes = []
+    for limit in limits:
+        inside = section["resistivity"] < limit
+        inside &= section["depth"] > 4
+        volumes.append(800 * section["area"][inside].sum() * part)
+    return np.array(volumes)
+
+
+def make_valley():
+    """The section of the valley and the volumes that follow."""
+    ert, section = simulate_valley()
 
     figure, (left, right) = plt.subplots(
         1,
@@ -53,14 +69,9 @@ def make_valley():
     limits = np.array([300, 400, 500, 600])
     colors = ("#9ecbe0", "#3d94ba", "#0b4f6c")
     for part, color in zip((0.10, 0.17, 0.25), colors, strict=True):
-        volumes = []
-        for limit in limits:
-            inside = section["resistivity"] < limit
-            inside &= section["depth"] > 4
-            volumes.append(800 * area[inside].sum() * part / 1000)
         right.plot(
             limits,
-            volumes,
+            pump_volumes(section, limits, part) / 1000,
             "o-",
             color=color,
             label=f"{part:.0%} drainable",

@@ -1,0 +1,196 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="The measurements of a line, simulated over a fractured zone.">
+<text class="wx-big" x="16" y="24" text-anchor="start" >167 measurements</text>
+<rect class="wx-ground" x="16" y="54" width="448" height="200"/><rect class="wx-band-found wx-stay" x="206" y="66" width="68" height="188"/><path class="wx-soil" d="M16 54 H464"/>
+<path class="wx-soil" d="M24 46 v8"/>
+<path class="wx-soil" d="M47 46 v8"/>
+<path class="wx-soil" d="M69 46 v8"/>
+<path class="wx-soil" d="M92 46 v8"/>
+<path class="wx-soil" d="M115 46 v8"/>
+<path class="wx-soil" d="M138 46 v8"/>
+<path class="wx-soil" d="M160 46 v8"/>
+<path class="wx-soil" d="M183 46 v8"/>
+<path class="wx-soil" d="M206 46 v8"/>
+<path class="wx-soil" d="M229 46 v8"/>
+<path class="wx-soil" d="M251 46 v8"/>
+<path class="wx-soil" d="M274 46 v8"/>
+<path class="wx-soil" d="M297 46 v8"/>
+<path class="wx-soil" d="M320 46 v8"/>
+<path class="wx-soil" d="M342 46 v8"/>
+<path class="wx-soil" d="M365 46 v8"/>
+<path class="wx-soil" d="M388 46 v8"/>
+<path class="wx-soil" d="M411 46 v8"/>
+<path class="wx-soil" d="M433 46 v8"/>
+<path class="wx-soil" d="M456 46 v8"/>
+<circle class="wx-pop" cx="58" cy="96" r="6" fill="#00ff00" style="animation-delay:0.00s"/>
+<circle class="wx-pop" cx="81" cy="96" r="6" fill="#00ff00" style="animation-delay:0.03s"/>
+<circle class="wx-pop" cx="104" cy="96" r="6" fill="#00ff00" style="animation-delay:0.05s"/>
+<circle class="wx-pop" cx="126" cy="96" r="6" fill="#008000" style="animation-delay:0.08s"/>
+<circle class="wx-pop" cx="149" cy="96" r="6" fill="#008000" style="animation-delay:0.10s"/>
+<circle class="wx-pop" cx="172" cy="96" r="6" fill="#00ff00" style="animation-delay:0.12s"/>
+<circle class="wx-pop" cx="195" cy="96" r="6" fill="#00c080" style="animation-delay:0.15s"/>
+<circle class="wx-pop" cx="217" cy="96" r="6" fill="#0080ff" style="animation-delay:0.18s"/>
+<circle class="wx-pop" cx="240" cy="96" r="6" fill="#0080ff" style="animation-delay:0.20s"/>
+<circle class="wx-pop" cx="263" cy="96" r="6" fill="#0080ff" style="animation-delay:0.23s"/>
+<circle class="wx-pop" cx="285" cy="96" r="6" fill="#00c080" style="animation-delay:0.25s"/>
+<circle class="wx-pop" cx="308" cy="96" r="6" fill="#008000" style="animation-delay:0.28s"/>
+<circle class="wx-pop" cx="331" cy="96" r="6" fill="#008000" style="animation-delay:0.30s"/>
+<circle class="wx-pop" cx="354" cy="96" r="6" fill="#00ff00" style="animation-delay:0.33s"/>
+<circle class="wx-pop" cx="376" cy="96" r="6" fill="#00ff00" style="animation-delay:0.35s"/>
+<circle class="wx-pop" cx="399" cy="96" r="6" fill="#00ff00" style="animation-delay:0.38s"/>
+<circle class="wx-pop" cx="422" cy="96" r="6" fill="#00ff00" style="animation-delay:0.40s"/>
+<circle class="wx-pop" cx="69" cy="108" r="6" fill="#ffff00" style="animation-delay:0.43s"/>
+<circle class="wx-pop" cx="92" cy="108" r="6" fill="#ffff00" style="animation-delay:0.45s"/>
+<circle class="wx-pop" cx="115" cy="108" r="6" fill="#ffff00" style="animation-delay:0.48s"/>
+<circle class="wx-pop" cx="138" cy="108" r="6" fill="#ffff00" style="animation-delay:0.50s"/>
+<circle class="wx-pop" cx="160" cy="108" r="6" fill="#c08000" style="animation-delay:0.53s"/>
+<circle class="wx-pop" cx="183" cy="108" r="6" fill="#008000" style="animation-delay:0.55s"/>
+<circle class="wx-pop" cx="206" cy="108" r="6" fill="#0000ff" style="animation-delay:0.58s"/>
+<circle class="wx-pop" cx="229" cy="108" r="6" fill="#0000aa" style="animation-delay:0.60s"/>
+<circle class="wx-pop" cx="251" cy="108" r="6" fill="#000080" style="animation-delay:0.62s"/>
+<circle class="wx-pop" cx="274" cy="108" r="6" fill="#0000ff" style="animation-delay:0.65s"/>
+<circle class="wx-pop" cx="297" cy="108" r="6" fill="#008000" style="animation-delay:0.68s"/>
+<circle class="wx-pop" cx="320" cy="108" r="6" fill="#c08000" style="animation-delay:0.70s"/>
+<circle class="wx-pop" cx="342" cy="108" r="6" fill="#c08000" style="animation-delay:0.73s"/>
+<circle class="wx-pop" cx="365" cy="108" r="6" fill="#ffff00" style="animation-delay:0.75s"/>
+<circle class="wx-pop" cx="388" cy="108" r="6" fill="#ffff00" style="animation-delay:0.78s"/>
+<circle class="wx-pop" cx="411" cy="108" r="6" fill="#80c000" style="animation-delay:0.80s"/>
+<circle class="wx-pop" cx="92" cy="114" r="6" fill="#c08000" style="animation-delay:0.83s"/>
+<circle class="wx-pop" cx="115" cy="114" r="6" fill="#c08000" style="animation-delay:0.85s"/>
+<circle class="wx-pop" cx="138" cy="114" r="6" fill="#ff8000" style="animation-delay:0.88s"/>
+<circle class="wx-pop" cx="160" cy="114" r="6" fill="#c08000" style="animation-delay:0.90s"/>
+<circle class="wx-pop" cx="183" cy="114" r="6" fill="#008000" style="animation-delay:0.93s"/>
+<circle class="wx-pop" cx="206" cy="114" r="6" fill="#0000ff" style="animation-delay:0.95s"/>
+<circle class="wx-pop" cx="229" cy="114" r="6" fill="#0000aa" style="animation-delay:0.98s"/>
+<circle class="wx-pop" cx="251" cy="114" r="6" fill="#000080" style="animation-delay:1.00s"/>
+<circle class="wx-pop" cx="274" cy="114" r="6" fill="#0000ff" style="animation-delay:1.03s"/>
+<circle class="wx-pop" cx="297" cy="114" r="6" fill="#008000" style="animation-delay:1.05s"/>
+<circle class="wx-pop" cx="320" cy="114" r="6" fill="#ff8000" style="animation-delay:1.07s"/>
+<circle class="wx-pop" cx="342" cy="114" r="6" fill="#ff8000" style="animation-delay:1.10s"/>
+<circle class="wx-pop" cx="365" cy="114" r="6" fill="#c08000" style="animation-delay:1.12s"/>
+<circle class="wx-pop" cx="388" cy="114" r="6" fill="#ff8000" style="animation-delay:1.15s"/>
+<circle class="wx-pop" cx="81" cy="120" r="6" fill="#c08000" style="animation-delay:1.18s"/>
+<circle class="wx-pop" cx="104" cy="120" r="6" fill="#ff8000" style="animation-delay:1.20s"/>
+<circle class="wx-pop" cx="126" cy="120" r="6" fill="#ff8000" style="animation-delay:1.23s"/>
+<circle class="wx-pop" cx="149" cy="120" r="6" fill="#ff0000" style="animation-delay:1.25s"/>
+<circle class="wx-pop" cx="172" cy="120" r="6" fill="#ffff00" style="animation-delay:1.28s"/>
+<circle class="wx-pop" cx="195" cy="120" r="6" fill="#0080ff" style="animation-delay:1.30s"/>
+<circle class="wx-pop" cx="217" cy="120" r="6" fill="#000080" style="animation-delay:1.33s"/>
+<circle class="wx-pop" cx="240" cy="120" r="6" fill="#000080" style="animation-delay:1.35s"/>
+<circle class="wx-pop" cx="263" cy="120" r="6" fill="#000080" style="animation-delay:1.38s"/>
+<circle class="wx-pop" cx="285" cy="120" r="6" fill="#0080ff" style="animation-delay:1.40s"/>
+<circle class="wx-pop" cx="308" cy="120" r="6" fill="#ffff00" style="animation-delay:1.43s"/>
+<circle class="wx-pop" cx="331" cy="120" r="6" fill="#ff0000" style="animation-delay:1.45s"/>
+<circle class="wx-pop" cx="354" cy="120" r="6" fill="#ff8000" style="animation-delay:1.48s"/>
+<circle class="wx-pop" cx="376" cy="120" r="6" fill="#ff8000" style="animation-delay:1.50s"/>
+<circle class="wx-pop" cx="399" cy="120" r="6" fill="#ff8000" style="animation-delay:1.53s"/>
+<circle class="wx-pop" cx="92" cy="131" r="6" fill="#ff0000" style="animation-delay:1.55s"/>
+<circle class="wx-pop" cx="115" cy="131" r="6" fill="#d40000" style="animation-delay:1.58s"/>
+<circle class="wx-pop" cx="138" cy="131" r="6" fill="#d40000" style="animation-delay:1.60s"/>
+<circle class="wx-pop" cx="160" cy="131" r="6" fill="#c08000" style="animation-delay:1.62s"/>
+<circle class="wx-pop" cx="183" cy="131" r="6" fill="#00ffff" style="animation-delay:1.65s"/>
+<circle class="wx-pop" cx="206" cy="131" r="6" fill="#0000aa" style="animation-delay:1.68s"/>
+<circle class="wx-pop" cx="229" cy="131" r="6" fill="#0000aa" style="animation-delay:1.70s"/>
+<circle class="wx-pop" cx="251" cy="131" r="6" fill="#0000d4" style="animation-delay:1.73s"/>
+<circle class="wx-pop" cx="274" cy="131" r="6" fill="#0000aa" style="animation-delay:1.75s"/>
+<circle class="wx-pop" cx="297" cy="131" r="6" fill="#00ffff" style="animation-delay:1.78s"/>
+<circle class="wx-pop" cx="320" cy="131" r="6" fill="#c08000" style="animation-delay:1.80s"/>
+<circle class="wx-pop" cx="342" cy="131" r="6" fill="#d40000" style="animation-delay:1.83s"/>
+<circle class="wx-pop" cx="365" cy="131" r="6" fill="#d40000" style="animation-delay:1.85s"/>
+<circle class="wx-pop" cx="388" cy="131" r="6" fill="#ff0000" style="animation-delay:1.88s"/>
+<circle class="wx-pop" cx="126" cy="133" r="6" fill="#d40000" style="animation-delay:1.90s"/>
+<circle class="wx-pop" cx="149" cy="133" r="6" fill="#ff8000" style="animation-delay:1.93s"/>
+<circle class="wx-pop" cx="172" cy="133" r="6" fill="#008000" style="animation-delay:1.95s"/>
+<circle class="wx-pop" cx="195" cy="133" r="6" fill="#0080ff" style="animation-delay:1.98s"/>
+<circle class="wx-pop" cx="217" cy="133" r="6" fill="#0000d4" style="animation-delay:2.00s"/>
+<circle class="wx-pop" cx="240" cy="133" r="6" fill="#0000d4" style="animation-delay:2.02s"/>
+<circle class="wx-pop" cx="263" cy="133" r="6" fill="#0000d4" style="animation-delay:2.05s"/>
+<circle class="wx-pop" cx="285" cy="133" r="6" fill="#0000ff" style="animation-delay:2.08s"/>
+<circle class="wx-pop" cx="308" cy="133" r="6" fill="#008000" style="animation-delay:2.10s"/>
+<circle class="wx-pop" cx="331" cy="133" r="6" fill="#ff8000" style="animation-delay:2.12s"/>
+<circle class="wx-pop" cx="354" cy="133" r="6" fill="#d40000" style="animation-delay:2.15s"/>
+<circle class="wx-pop" cx="115" cy="139" r="6" fill="#900040" style="animation-delay:2.18s"/>
+<circle class="wx-pop" cx="138" cy="139" r="6" fill="#ff0000" style="animation-delay:2.20s"/>
+<circle class="wx-pop" cx="160" cy="139" r="6" fill="#ffff00" style="animation-delay:2.23s"/>
+<circle class="wx-pop" cx="183" cy="139" r="6" fill="#0080ff" style="animation-delay:2.25s"/>
+<circle class="wx-pop" cx="206" cy="139" r="6" fill="#0000ff" style="animation-delay:2.27s"/>
+<circle class="wx-pop" cx="229" cy="139" r="6" fill="#0000ff" style="animation-delay:2.30s"/>
+<circle class="wx-pop" cx="251" cy="139" r="6" fill="#0000ff" style="animation-delay:2.33s"/>
+<circle class="wx-pop" cx="274" cy="139" r="6" fill="#0000ff" style="animation-delay:2.35s"/>
+<circle class="wx-pop" cx="297" cy="139" r="6" fill="#00ffff" style="animation-delay:2.38s"/>
+<circle class="wx-pop" cx="320" cy="139" r="6" fill="#ffff00" style="animation-delay:2.40s"/>
+<circle class="wx-pop" cx="342" cy="139" r="6" fill="#d40000" style="animation-delay:2.43s"/>
+<circle class="wx-pop" cx="365" cy="139" r="6" fill="#900040" style="animation-delay:2.45s"/>
+<circle class="wx-pop" cx="104" cy="143" r="6" fill="#900040" style="animation-delay:2.48s"/>
+<circle class="wx-pop" cx="126" cy="143" r="6" fill="#900040" style="animation-delay:2.50s"/>
+<circle class="wx-pop" cx="149" cy="143" r="6" fill="#ff8000" style="animation-delay:2.53s"/>
+<circle class="wx-pop" cx="172" cy="143" r="6" fill="#00ffff" style="animation-delay:2.55s"/>
+<circle class="wx-pop" cx="195" cy="143" r="6" fill="#0000aa" style="animation-delay:2.58s"/>
+<circle class="wx-pop" cx="217" cy="143" r="6" fill="#0000ff" style="animation-delay:2.60s"/>
+<circle class="wx-pop" cx="240" cy="143" r="6" fill="#0000ff" style="animation-delay:2.62s"/>
+<circle class="wx-pop" cx="263" cy="143" r="6" fill="#0000ff" style="animation-delay:2.65s"/>
+<circle class="wx-pop" cx="285" cy="143" r="6" fill="#0000d4" style="animation-delay:2.68s"/>
+<circle class="wx-pop" cx="308" cy="143" r="6" fill="#00c080" style="animation-delay:2.70s"/>
+<circle class="wx-pop" cx="331" cy="143" r="6" fill="#ff8000" style="animation-delay:2.73s"/>
+<circle class="wx-pop" cx="354" cy="143" r="6" fill="#900040" style="animation-delay:2.75s"/>
+<circle class="wx-pop" cx="376" cy="143" r="6" fill="#900040" style="animation-delay:2.78s"/>
+<circle class="wx-pop" cx="115" cy="154" r="6" fill="#600060" style="animation-delay:2.80s"/>
+<circle class="wx-pop" cx="138" cy="154" r="6" fill="#ff8000" style="animation-delay:2.83s"/>
+<circle class="wx-pop" cx="160" cy="154" r="6" fill="#00c080" style="animation-delay:2.85s"/>
+<circle class="wx-pop" cx="183" cy="154" r="6" fill="#0000d4" style="animation-delay:2.88s"/>
+<circle class="wx-pop" cx="206" cy="154" r="6" fill="#0080ff" style="animation-delay:2.90s"/>
+<circle class="wx-pop" cx="229" cy="154" r="6" fill="#0080ff" style="animation-delay:2.93s"/>
+<circle class="wx-pop" cx="251" cy="154" r="6" fill="#00ffff" style="animation-delay:2.95s"/>
+<circle class="wx-pop" cx="274" cy="154" r="6" fill="#0080ff" style="animation-delay:2.98s"/>
+<circle class="wx-pop" cx="297" cy="154" r="6" fill="#0000d4" style="animation-delay:3.00s"/>
+<circle class="wx-pop" cx="320" cy="154" r="6" fill="#00c080" style="animation-delay:3.03s"/>
+<circle class="wx-pop" cx="342" cy="154" r="6" fill="#ff0000" style="animation-delay:3.05s"/>
+<circle class="wx-pop" cx="365" cy="154" r="6" fill="#600060" style="animation-delay:3.08s"/>
+<circle class="wx-pop" cx="138" cy="162" r="6" fill="#c08000" style="animation-delay:3.10s"/>
+<circle class="wx-pop" cx="160" cy="162" r="6" fill="#00ffff" style="animation-delay:3.12s"/>
+<circle class="wx-pop" cx="183" cy="162" r="6" fill="#0080ff" style="animation-delay:3.15s"/>
+<circle class="wx-pop" cx="206" cy="162" r="6" fill="#00ffff" style="animation-delay:3.18s"/>
+<circle class="wx-pop" cx="229" cy="162" r="6" fill="#00c080" style="animation-delay:3.20s"/>
+<circle class="wx-pop" cx="251" cy="162" r="6" fill="#00c080" style="animation-delay:3.23s"/>
+<circle class="wx-pop" cx="274" cy="162" r="6" fill="#00ffff" style="animation-delay:3.25s"/>
+<circle class="wx-pop" cx="297" cy="162" r="6" fill="#0080ff" style="animation-delay:3.28s"/>
+<circle class="wx-pop" cx="320" cy="162" r="6" fill="#00ffff" style="animation-delay:3.30s"/>
+<circle class="wx-pop" cx="342" cy="162" r="6" fill="#ffff00" style="animation-delay:3.33s"/>
+<circle class="wx-pop" cx="160" cy="169" r="6" fill="#00ffff" style="animation-delay:3.35s"/>
+<circle class="wx-pop" cx="183" cy="169" r="6" fill="#00ffff" style="animation-delay:3.38s"/>
+<circle class="wx-pop" cx="206" cy="169" r="6" fill="#00c080" style="animation-delay:3.40s"/>
+<circle class="wx-pop" cx="229" cy="169" r="6" fill="#00c080" style="animation-delay:3.43s"/>
+<circle class="wx-pop" cx="251" cy="169" r="6" fill="#00ff00" style="animation-delay:3.45s"/>
+<circle class="wx-pop" cx="274" cy="169" r="6" fill="#00c080" style="animation-delay:3.48s"/>
+<circle class="wx-pop" cx="297" cy="169" r="6" fill="#00ffff" style="animation-delay:3.50s"/>
+<circle class="wx-pop" cx="320" cy="169" r="6" fill="#00ffff" style="animation-delay:3.53s"/>
+<circle class="wx-pop" cx="160" cy="185" r="6" fill="#00ffff" style="animation-delay:3.55s"/>
+<circle class="wx-pop" cx="183" cy="185" r="6" fill="#00ff00" style="animation-delay:3.58s"/>
+<circle class="wx-pop" cx="206" cy="185" r="6" fill="#00ff00" style="animation-delay:3.60s"/>
+<circle class="wx-pop" cx="229" cy="185" r="6" fill="#00ff00" style="animation-delay:3.62s"/>
+<circle class="wx-pop" cx="251" cy="185" r="6" fill="#008000" style="animation-delay:3.65s"/>
+<circle class="wx-pop" cx="274" cy="185" r="6" fill="#008000" style="animation-delay:3.68s"/>
+<circle class="wx-pop" cx="297" cy="185" r="6" fill="#00ff00" style="animation-delay:3.70s"/>
+<circle class="wx-pop" cx="320" cy="185" r="6" fill="#00ffff" style="animation-delay:3.73s"/>
+<circle class="wx-pop" cx="195" cy="204" r="6" fill="#80c000" style="animation-delay:3.75s"/>
+<circle class="wx-pop" cx="217" cy="204" r="6" fill="#80c000" style="animation-delay:3.78s"/>
+<circle class="wx-pop" cx="240" cy="204" r="6" fill="#80c000" style="animation-delay:3.80s"/>
+<circle class="wx-pop" cx="263" cy="204" r="6" fill="#80c000" style="animation-delay:3.83s"/>
+<circle class="wx-pop" cx="285" cy="204" r="6" fill="#008000" style="animation-delay:3.85s"/>
+<circle class="wx-pop" cx="183" cy="207" r="6" fill="#80c000" style="animation-delay:3.88s"/>
+<circle class="wx-pop" cx="206" cy="207" r="6" fill="#80c000" style="animation-delay:3.90s"/>
+<circle class="wx-pop" cx="229" cy="207" r="6" fill="#80c000" style="animation-delay:3.93s"/>
+<circle class="wx-pop" cx="251" cy="207" r="6" fill="#80c000" style="animation-delay:3.95s"/>
+<circle class="wx-pop" cx="274" cy="207" r="6" fill="#80c000" style="animation-delay:3.98s"/>
+<circle class="wx-pop" cx="297" cy="207" r="6" fill="#80c000" style="animation-delay:4.00s"/>
+<circle class="wx-pop" cx="206" cy="229" r="6" fill="#ffff00" style="animation-delay:4.03s"/>
+<circle class="wx-pop" cx="229" cy="229" r="6" fill="#c08000" style="animation-delay:4.05s"/>
+<circle class="wx-pop" cx="251" cy="229" r="6" fill="#ffff00" style="animation-delay:4.08s"/>
+<circle class="wx-pop" cx="274" cy="229" r="6" fill="#ffff00" style="animation-delay:4.10s"/>
+<circle class="wx-pop" cx="229" cy="238" r="6" fill="#c08000" style="animation-delay:4.12s"/>
+<circle class="wx-pop" cx="251" cy="238" r="6" fill="#c08000" style="animation-delay:4.15s"/>
+<text class="" x="24" y="284" text-anchor="middle" >0 m</text>
+<text class="" x="138" y="284" text-anchor="middle" >25 m</text>
+<text class="" x="251" y="284" text-anchor="middle" >50 m</text>
+<text class="" x="365" y="284" text-anchor="middle" >75 m</text>
+</svg>

@@ -14,7 +14,9 @@ import watex as wx
 from watex.exceptions import ConvergenceWarning
 from watex.plotting._style import SECTION
 
-OUTPUT = Path(__file__).parents[1] / "source" / "_static" / "home"
+SOURCE = Path(__file__).parents[1] / "source"
+OUTPUT = SOURCE / "_static" / "home"
+DATA = SOURCE / "app" / "data"
 
 
 def path_of(x, y):
@@ -60,89 +62,113 @@ def scale(low, high, start, end, log=False):
     return place
 
 
-def draw_profile():
-    erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
-    profile = erp.data_
-    to_x = scale(300, 440, 78, 730)
-    to_y = scale(40, 180, 360, 50)
-    x, y = to_x(profile["station"]), to_y(profile["resistivity"])
-    left, right = to_x(erp.zone_["station"].iloc[[0, -1]].to_numpy())
-    low, high = to_x(erp.station_), to_y(erp.resistivity_)
-    parts = []
-    for value in (50, 100, 150):
-        parts.append(
-            f'<path class="wx-grid" d="M78 {to_y(value):.0f} H730"/>'
-            f'<text x="66" y="{to_y(value) + 5:.0f}" '
-            f'text-anchor="end">{value}</text>'
+# --- The village -----------------------------------------------------
+# One ground for the first four steps: the simulated village of the
+# page "A complete study". The distances have the same place in all of
+# them, so that the eye follows 70 m and 160 m.
+
+to_x = scale(0, 235, 46, 744)
+to_y = scale(318, 262, 172, 404)  # elevation
+to_rho = scale(0, 650, 150, 52)
+
+CLAY, WATER = 70, 160  # the two places, in metres
+REST, PUMP, FOOT = 10, 25, 45  # depths in the borehole, in metres
+
+
+def read_village():
+    """Return the profile, the line and the elevations."""
+    hill = pd.read_csv(DATA / "village_topography.csv")
+    line = pd.read_csv(DATA / "village_line.csv")
+    profile = pd.read_csv(DATA / "village_profile.csv")
+    return profile, wx.ElectricalSurvey(line, hill), hill
+
+
+def text_at(x, y, words, kind="", anchor="middle", after=None):
+    """Return a text of the drawing."""
+    delay = "" if after is None else wait(after)
+    return (
+        f'<text class="{kind}" x="{x:.0f}" y="{y:.0f}" '
+        f'text-anchor="{anchor}" {delay}>{words}</text>'
+    )
+
+
+def decide(words, after):
+    """Return the decision of a step, always at the same place."""
+    return text_at(46, 30, words, "wx-big wx-late", "start", after)
+
+
+class Village:
+    """The parts that the steps share."""
+
+    def __init__(self):
+        self.profile, self.line, self.hill = read_village()
+        self.erp = wx.ResistivityProfiling().fit(self.profile)
+
+    def place(self, x, depth=0):
+        """Return the position of a point of the ground."""
+        height = np.interp(x, self.hill["x"], self.hill["elevation"])
+        return to_x(x), to_y(height - depth)
+
+    def surface(self):
+        x, y = to_x(self.hill["x"]), to_y(self.hill["elevation"])
+        return f'<path class="wx-soil" d="{path_of(x, y)}"/>'
+
+    def ground(self):
+        """The ground before any image of it."""
+        x, y = to_x(self.hill["x"]), to_y(self.hill["elevation"])
+        return (
+            f'<path class="wx-ground" d="{path_of(x, y)} '
+            f'L{x.iloc[-1]:.0f} 404 L{x.iloc[0]:.0f} 404 Z"/>'
         )
-    parts += [
-        f'<text x="{to_x(v):.0f}" y="388" text-anchor="middle">'
-        f"{v} m</text>"
-        for v in (300, 340, 380, 420)
-    ]
-    parts.append(
-        f'<rect class="wx-band-found" x="{left:.0f}" y="40" '
-        f'width="{right - left:.0f}" height="320" {wait(2.4)}/>'
-        f'<path class="wx-area" d="{path_of(x, y)} L{x.iloc[-1]:.0f} '
-        f'360 L{x.iloc[0]:.0f} 360 Z"/>'
-        f'<path class="wx-line wx-trace" pathLength="1" '
-        f'd="{path_of(x, y)}"/>'
-    )
-    parts += [
-        f'<circle class="wx-dot wx-pop" cx="{a:.0f}" cy="{b:.0f}" '
-        f'r="5" {wait(0.15 * i)}/>'
-        for i, (a, b) in enumerate(zip(x, y, strict=True))
-    ]
-    parts.append(
-        f'<g class="wx-drop" {wait(2.8)}>'
-        f'<path class="wx-mark" d="M{low:.0f} {high - 14:.0f} '
-        f'l-13 -22 h26 Z"/></g>'
-        f'<g class="wx-late" {wait(3.3)}><text class="wx-big" '
-        f'x="{right + 14:.0f}" y="{high - 28:.0f}">Drill at '
-        f"{erp.station_:.0f} m</text>"
-        f'<text class="wx-minor" x="{right + 14:.0f}" '
-        f'y="{high - 6:.0f}">'
-        f"{erp.resistivity_:.0f} ohm.m, the lowest</text></g>"
-        '<text x="78" y="26">Apparent resistivity (ohm.m)</text>'
-        '<path class="wx-axis" d="M78 360 H730"/>'
-    )
-    scene(
-        "profile",
-        "A resistivity profile. The lowest value is at 360 metres.",
-        "\n".join(parts),
-    )
 
+    def axis(self):
+        return "".join(
+            text_at(to_x(v), 430, f"{v} m")
+            for v in (0, 50, 100, 150, 200)
+        )
 
-def simulate_hill():
-    """The ground of the example "Water or clay under a hill"."""
-    x = np.linspace(0, 235, 60)
-    hill = 8 * np.exp(-(((x - 70) / 55) ** 2))
-    valley = 3 * np.exp(-(((x - 190) / 40) ** 2))
-    surface = pd.DataFrame({"x": x, "elevation": hill - valley})
-    flat = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
-    plan = wx.ElectricalSurvey(flat.to_frame(), topography=surface)
-    mesh = wx.Mesh2D.from_survey(plan)
-    rho, m = mesh.fill(700), mesh.fill(4)
-    rho[mesh.box(depth=(0, 5))] = 180
-    rho[mesh.box(x=(62, 76), depth=(5, 45))] = 45
-    clay = mesh.box(x=(155, 185), depth=(4, 15))
-    rho[clay], m[clay] = 40, 70
-    ground = wx.Ground2D(mesh, rho, chargeability=m)
-    return surface, ground.simulate(plan, noise=0.02, random_state=0)
+    def curve(self, moving=False):
+        """The profile over the ground, drawn or already there."""
+        x = to_x(self.profile["station"])
+        y = to_rho(self.profile["resistivity"])
+        trace, pop = ("wx-trace", "wx-pop") if moving else ("", "")
+        parts = [
+            f'<path class="wx-grid" d="M46 {to_rho(v):.0f} H744"/>'
+            + text_at(40, to_rho(v) + 5, f"{v}", "wx-minor", "end")
+            for v in (0, 300, 600)
+        ]
+        parts.append(
+            f'<path class="wx-line {trace}" pathLength="1" '
+            f'd="{path_of(x, y)}"/>'
+        )
+        parts += [
+            f'<circle class="wx-dot {pop}" cx="{a:.0f}" '
+            f'cy="{b:.0f}" r="5" {wait(0.12 * i)}/>'
+            for i, (a, b) in enumerate(zip(x, y, strict=True))
+        ]
+        return "".join(parts)
 
-
-LINE = (-5, 240)  # what the pictures show, in metres
-HEIGHT_SHOWN = (-31, 11)
+    def guide(self, x, after=None):
+        """Join a station of the profile to the ground under it."""
+        rho = np.interp(
+            x, self.profile["station"], self.profile["resistivity"]
+        )
+        a, b = self.place(x)
+        late = "" if after is None else "wx-late"
+        return (
+            f'<path class="wx-limit {late}" d="M{a:.0f} '
+            f'{to_rho(rho) + 8:.0f} V{b:.0f}" {wait(after or 0)}/>'
+        )
 
 
 def save_section(model, kind, name, levels):
     """Save a section without any text, to lay the drawing over."""
-    figure = plt.figure(figsize=(9.5, 4.2))
+    figure = plt.figure(figsize=(9.5, 9.5 * 232 / 698))
     ax = figure.add_axes((0, 0, 1, 1))
     model.plot(kind, ax, levels=levels, title="")
     for child in (*ax.texts, *ax.child_axes, *ax.lines):
         child.remove()
-    ax.set(xlim=LINE, ylim=HEIGHT_SHOWN)
+    ax.set(xlim=(0, 235), ylim=(262, 318))
     ax.set_axis_off()
     figure.savefig(
         OUTPUT / f"story-{name}.webp",
@@ -153,201 +179,221 @@ def save_section(model, kind, name, levels):
     plt.close(figure)
 
 
-def draw_sections():
-    surface, line = simulate_hill()
-    levels = np.geomspace(45, 850, 16)
-    steps = (1, 2, 3, 4)
-    models = []
-    with warnings.catch_warnings():
-        # The first iterations are stopped on purpose.
-        warnings.simplefilter("ignore", ConvergenceWarning)
-        for n in steps:
-            models.append(wx.ERT(max_iter=n).fit(line))
-    ip = wx.IP().fit(line)
-    models.append(ip)
-    for i, model in enumerate(models):
-        save_section(model, "section", f"section-{i}", levels)
-    save_section(ip, "ip", "polarization", np.linspace(5, 65, 16))
-
-    to_x = scale(*LINE, 0, W)
-    to_y = scale(*HEIGHT_SHOWN, 390, 54)
-    x = to_x(surface["x"].to_numpy())
-    y = to_y(surface["elevation"].to_numpy())
-    electrodes = " ".join(
-        f"M{to_x(e):.1f} "
-        f"{to_y(np.interp(e, *surface.to_numpy().T)) - 8:.1f} v8"
-        for e in line.electrodes["x"]
-    )
-    hill = (
-        f'<path class="wx-soil" d="{path_of(x, y)}"/>'
-        f'<path class="wx-soil" d="{electrodes}"/>'
+def picture(name, extra=""):
+    return (
+        f'<image href="_static/home/story-{name}.webp" x="46" y="172" '
+        f'width="698" height="232" {extra}/>'
     )
 
-    def picture(name, extra=""):
-        return (
-            f'<image href="_static/home/story-{name}.webp" x="0" '
-            f'y="54" width="{W}" height="336" {extra}/>'
-        )
 
-    def place(at, depth):
-        height = np.interp(at, *surface.to_numpy().T) - depth
-        return to_x(at), to_y(height)
-
-    frames, words = [], []
-    for i, model in enumerate(models):
-        last = i == len(models) - 1
-        kind = "wx-frame-last" if last else "wx-frame"
-        delay = wait(0.5 + 0.8 * i)
-        frames.append(
-            picture(f"section-{i}", f'class="{kind}" {delay}')
-        )
-        words.append(
-            f'<text class="{kind}" x="20" y="30" {delay}>Iteration '
-            f"{model.n_iter_}: the section misses the data by "
-            f"{model.misfit_:.0f}%</text>"
-        )
-    left, right = place(69, 10), place(170, 9)
-    rings = "".join(
-        f'<circle class="wx-ring wx-late" cx="{a:.0f}" cy="{b:.0f}" '
-        f'r="30" {wait(4.6 + 0.3 * i)}/>'
-        f'<text class="wx-on wx-late" x="{a:.0f}" y="{b + 8:.0f}" '
-        f'text-anchor="middle" {wait(4.6 + 0.3 * i)}>?</text>'
-        for i, (a, b) in enumerate((left, right))
-    )
-    bar = color_bar(levels, "ohm.m")
+def draw_profile(village):
+    station = village.erp.station_
+    x, y = village.place(station, 14)
     scene(
-        "section",
-        "A resistivity section with two conductive zones.",
-        "\n".join([*frames, hill, *words, rings, bar]),
-    )
-
-    top = place(69, 0)
-    foot = place(69, 22)
-    body = [
-        picture(f"section-{len(models) - 1}"),
-        f'<g class="wx-wipe">{picture("polarization")}</g>',
-        '<path class="wx-scan" d="M0 44 V392"/>',
-        hill,
-        f'<g class="wx-drill" {wait(3.4)}>'
-        f'<path class="wx-pipe" d="M{top[0]:.0f} {top[1] - 26:.0f} '
-        f'V{foot[1]:.0f}"/>'
-        f'<path class="wx-pipe-in" d="M{top[0]:.0f} '
-        f'{top[1] - 26:.0f} V{foot[1]:.0f}"/></g>',
-        f'<g class="wx-late" {wait(4)}><text class="wx-big" '
-        f'x="{top[0] + 16:.0f}" y="{top[1] - 14:.0f}">'
-        "Drill here</text>"
-        f'<text class="wx-on" x="{right[0]:.0f}" '
-        f'y="{right[1] + 7:.0f}" text-anchor="middle">Clay</text></g>',
-        '<text x="20" y="30">Resistivity, then chargeability</text>',
-        color_bar(np.linspace(5, 65, 16), "mV/V"),
-    ]
-    scene(
-        "polarization",
-        "The same ground. Only the right zone is polarized.",
-        "\n".join(body),
+        "profile",
+        "A resistivity profile over a hill. Its lowest value is at "
+        f"{station:.0f} metres.",
+        "\n".join(
+            [
+                decide(f"Drill at {station:.0f} m?", 2.8),
+                text_at(744, 30, "Resistivity (ohm.m)", "", "end"),
+                village.ground(),
+                village.surface(),
+                village.curve(moving=True),
+                village.guide(station, 2.4),
+                f'<circle class="wx-best wx-late" cx="{x:.0f}" '
+                f'cy="{y:.0f}" r="24" {wait(2.8)}/>'
+                + text_at(x, y + 8, "?", "wx-on wx-late", after=2.8),
+                village.axis(),
+            ]
+        ),
     )
 
 
 def color_bar(levels, unit):
     """Return the colors, with the values of the ends."""
     boxes = "".join(
-        f'<rect x="{20 + 15 * i}" y="404" width="14" height="12" '
+        f'<rect x="{46 + 11 * i}" y="386" width="10" height="11" '
         f'fill="{color}"/>'
         for i, color in enumerate(SECTION)
     )
-    end = 20 + 15 * len(SECTION) + 8
+    end = 46 + 11 * len(SECTION) + 8
     return (
         f'<g class="wx-minor">{boxes}'
-        f'<text x="{end}" y="416">{levels[0]:.0f} to '
-        f"{levels[-1]:.0f} {unit}</text></g>"
+        + text_at(
+            end,
+            397,
+            f"{levels[0]:.0f} to {levels[-1]:.0f} {unit}",
+            "",
+            "start",
+        )
+        + "</g>"
     )
 
 
-def rank_sites():
-    """Rank fifty boreholes of Bagoue that the model never saw."""
-    known = wx.datasets.load_bagoue()
-    known = known[known["flow"] > 0]
-    learn = known.sample(320, random_state=0)
-    hidden = known.drop(learn.index)
-    study = wx.GroundwaterExploration(
-        features=["power", "magnitude", "shape", "type", "geology"],
-        minimum_flow=1.0,
-        random_state=0,
-    ).fit(learn)
-    sites = study.predict(hidden.drop(columns="flow"))
-    places = hidden.set_index("borehole")[["easting", "northing"]]
-    return learn, sites[["flow", "low", "high"]].join(places)
+def draw_sections(village):
+    levels = np.geomspace(20, 2000, 16)
+    charges = np.linspace(5, 65, 16)
+    models = []
+    with warnings.catch_warnings():
+        # The first iterations are stopped on purpose.
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        for n in (1, 2, 3, 4):
+            models.append(wx.ERT(max_iter=n).fit(village.line))
+    ip = wx.IP().fit(village.line)
+    models.append(ip)
+    for i, model in enumerate(models):
+        save_section(model, "section", f"section-{i}", levels)
+    save_section(ip, "ip", "polarization", charges)
 
-
-def draw_map():
-    learn, sites = rank_sites()
-    # One kilometre has the same length in both directions.
-    to_x = scale(725e3, 812e3, 20, 230)
-    to_y = scale(1015e3, 1184e3, 428, 20)
-    parts = [
-        f'<circle class="wx-known" cx="{to_x(a):.0f}" '
-        f'cy="{to_y(b):.0f}" r="3"/>'
-        for a, b in learn[["easting", "northing"]].to_numpy()
-    ]
-    for rank in range(len(sites) - 1, -1, -1):
-        site = sites.iloc[rank]
-        best = "wx-best" if rank < 6 else "wx-new"
-        parts.append(
-            f'<circle class="{best} wx-pop" '
-            f'cx="{to_x(site["easting"]):.0f}" '
-            f'cy="{to_y(site["northing"]):.0f}" '
-            f'r="{4 + 0.6 * site["flow"]:.1f}" '
-            f"{wait(0.4 + 0.03 * (len(sites) - rank))}/>"
+    frames = []
+    for i, model in enumerate(models):
+        last = i == len(models) - 1
+        kind = "wx-frame-last" if last else "wx-frame"
+        frames.append(
+            f'<g class="{kind}" {wait(0.4 + 0.8 * i)}>'
+            f"{picture(f'section-{i}')}"
+            + text_at(
+                744,
+                30,
+                f"Iteration {model.n_iter_}, error "
+                f"{model.misfit_:.0f}%",
+                "",
+                "end",
+            )
+            + "</g>"
         )
-    to_flow = scale(0, 15, 330, 730)
-    parts.append(
-        '<text x="286" y="40">Six best sites, flow in m3/h</text>'
+    left, right = village.place(72, 9), village.place(158, 14)
+    rings = "".join(
+        f'<circle class="wx-ring wx-late" cx="{a:.0f}" cy="{b:.0f}" '
+        f'r="24" {wait(4.6 + 0.3 * i)}/>'
+        + text_at(a, b + 8, "?", "wx-on wx-late", after=4.6 + 0.3 * i)
+        for i, (a, b) in enumerate((left, right))
     )
-    for value in (0, 5, 10, 15):
-        a = to_flow(value)
-        parts.append(
-            f'<path class="wx-grid" d="M{a:.0f} 62 V388"/>'
-            f'<text x="{a:.0f}" y="412" text-anchor="middle">'
-            f"{value}</text>"
-        )
-    for i in range(6):
-        site = sites.iloc[i]
-        low, flow, high = to_flow(site[["low", "flow", "high"]])
-        y = 88 + 54 * i
-        delay = wait(2 + 0.25 * i)
-        parts.append(
-            f'<text class="wx-big" x="286" y="{y + 7}">{i + 1}</text>'
-            f'<rect class="wx-range wx-grow" x="{low:.0f}" '
-            f'y="{y - 11}" width="{high - low:.0f}" height="22" '
-            f'rx="11" {delay}/>'
-            f'<circle class="wx-best wx-pop" cx="{flow:.0f}" '
-            f'cy="{y}" r="7" {delay}/>'
-        )
+    guides = village.guide(CLAY) + village.guide(WATER, 4.9)
     scene(
-        "map",
-        "A map of boreholes, and the six best new sites with the "
-        "intervals of their flows.",
-        "\n".join(parts),
+        "section",
+        "The section under the profile, with two conductive zones.",
+        "\n".join(
+            [
+                decide("Two places are possible", 5),
+                village.ground(),
+                *frames,
+                village.surface(),
+                village.curve(),
+                guides,
+                rings,
+                color_bar(levels, "ohm.m"),
+                village.axis(),
+            ]
+        ),
     )
+
+    a, b = left
+    cross = f"M{a - 17:.0f} {b - 17:.0f} l34 34 m0 -34 l-34 34"
+    scene(
+        "polarization",
+        "The same ground. Only the zone at 70 metres is polarized.",
+        "\n".join(
+            [
+                decide("70 m is clay", 3.6),
+                village.ground(),
+                picture(f"section-{len(models) - 1}"),
+                f'<g class="wx-wipe">{picture("polarization")}</g>',
+                '<path class="wx-scan" d="M0 166 V404"/>',
+                village.surface(),
+                village.curve(),
+                village.guide(CLAY) + village.guide(WATER),
+                f'<path class="wx-ring wx-late" d="{cross}" '
+                f"{wait(3.6)}/>",
+                f'<circle class="wx-ring wx-late" cx="{right[0]:.0f}" '
+                f'cy="{right[1]:.0f}" r="24" {wait(4.1)}/>',
+                color_bar(charges, "mV/V"),
+                village.axis(),
+            ]
+        ),
+    )
+    return len(models) - 1
+
+
+def draw_borehole(village, last):
+    """Drill in the ground, and compare with what is really there."""
+
+    def outline(x, depth):
+        corners = [
+            village.place(a, b)
+            for a, b in (
+                (x[0], depth[0]),
+                (x[1], depth[0]),
+                (x[1], depth[1]),
+                (x[0], depth[1]),
+            )
+        ]
+        path = path_of(*np.transpose(corners))
+        return f'<path class="wx-true" d="{path} Z"/>'
+
+    clay = village.place(72, 13)
+    x, top = village.place(WATER)
+    rest, foot = (village.place(WATER, d)[1] for d in (REST, FOOT))
+    scene(
+        "borehole",
+        f"A borehole at {WATER} metres, in the fractured rock. The "
+        "water rises in it.",
+        "\n".join(
+            [
+                decide(f"Drill at {WATER} m", 0.3),
+                village.ground(),
+                picture(f"section-{last}"),
+                outline((60, 85), (2, 20)),
+                outline((150, 165), (20, 47)),
+                village.surface(),
+                village.curve(),
+                f'<g class="wx-drill" {wait(0.8)}>'
+                f'<path class="wx-hole-wall" d="M{x:.0f} '
+                f'{top - 26:.0f} V{foot:.0f}"/>'
+                f'<path class="wx-hole" d="M{x:.0f} {top - 26:.0f} '
+                f'V{foot:.0f}"/></g>',
+                f'<rect class="wx-water wx-rise" x="{x - 5:.0f}" '
+                f'y="{rest:.0f}" width="10" '
+                f'height="{foot - rest:.0f}" {wait(2.8)}/>',
+                text_at(
+                    x + 34,
+                    foot - 4,
+                    f"{FOOT} m deep",
+                    "wx-big wx-late",
+                    "start",
+                    3.6,
+                ),
+                text_at(*clay, "Clay", "wx-on wx-late", after=3.6),
+                village.axis(),
+            ]
+        ),
+    )
+
+
+def simulate_test(flow=6):
+    """A test of two days in the borehole of the village."""
+    time = np.array([1, 3, 10, 30, 100, 300, 1000, 2880])
+    noise = np.random.default_rng(0).normal(0, 0.05, time.size)
+    fall = 7 + 2 * np.log10(time) + noise
+    return pd.DataFrame({"time": time, "drawdown": fall.round(2)})
 
 
 def draw_pumping():
-    field = pd.DataFrame(
-        {
-            "time": [1, 3, 10, 30, 100, 300, 1000, 2880],
-            "drawdown": [3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5, 5.9],
-        }
-    )
+    field = simulate_test()
+    available = PUMP - REST
     test = wx.PumpingTest().fit(field, pumping_rate=6)
-    flow = test.long_term_yield(available_drawdown=7, years=10)
+    flow = test.long_term_yield(available_drawdown=available, years=10)
     years = np.geomspace(1 / 525600, 10, 60)
     # A small drawdown keeps the yields under the flow of the test.
     fall = 6 / np.array(
         [test.long_term_yield(1, years=t) for t in years]
     )
-    to_x = scale(years[0], 10, 70, 725, log=True)
-    to_y = scale(0, 9, 40, 385)
-    x, limit = to_x(years), to_y(7)
+    x_of = scale(years[0], 10, 80, 560, log=True)
+    y_of = scale(0, 20, 62, 390)
+    x, limit = x_of(years), y_of(available)
+    seen = fall <= 20
+    late = np.interp(available, fall, years)
     ticks = {
         "1 min": 1 / 525600,
         "1 h": 1 / 8766,
@@ -356,59 +402,86 @@ def draw_pumping():
         "10 years": 10,
     }
     parts = [
-        f'<text x="{to_x(v):.0f}" y="420" text-anchor="'
-        f'{"end" if v == 10 else "middle"}">{name}</text>'
-        for name, v in ticks.items()
-    ]
-    parts += [
-        f'<path class="wx-grid" d="M70 {to_y(v):.0f} H725"/>'
-        f'<text x="58" y="{to_y(v) + 5:.0f}" text-anchor="end">'
-        f"{v} m</text>"
-        for v in (0, 2, 4, 6)
-    ]
-    late = to_x(np.interp(7, fall, years))
-    parts.append(
-        f'<rect class="wx-dry" x="70" y="{limit:.0f}" width="655" '
-        f'height="{385 - limit:.0f}"/>'
-        f'<path class="wx-limit" d="M70 {limit:.0f} H725"/>'
-        f'<text class="wx-minor" x="84" y="{limit + 26:.0f}">'
-        "The pump runs dry</text>"
-        f'<path class="wx-bad wx-trace" pathLength="1" '
-        f'd="{path_of(x, to_y(fall))}" {wait(1.4)}/>'
-        f'<path class="wx-line wx-trace" pathLength="1" '
-        f'd="{path_of(x, to_y(fall * flow / 6))}" {wait(3)}/>'
-        f'<circle class="wx-bad-end wx-pop" cx="{late:.0f}" '
-        f'cy="{limit:.0f}" r="9" {wait(2.9)}/>'
-        f'<text class="wx-late" x="{late - 14:.0f}" '
-        f'y="{limit + 26:.0f}" text-anchor="end" {wait(3)}>'
-        "6 m3/h: too much</text>"
-        f'<text class="wx-big wx-late" x="722" y="196" '
-        f'text-anchor="end" {wait(4.8)}>{flow:.1f} m3/h lasts '
-        "ten years</text>"
-    )
-    parts += [
-        f'<circle class="wx-dot wx-pop" cx="{a:.0f}" cy="{b:.0f}" '
-        f'r="6" {wait(0.15 * i)}/>'
-        for i, (a, b) in enumerate(
-            zip(
-                to_x(field["time"] / 525960),
-                to_y(field["drawdown"]),
-                strict=True,
+        decide(f"Pump {flow:.1f} m3/h for ten years", 4.8),
+        text_at(560, 30, "Water level", "wx-minor", "end"),
+        *(
+            text_at(
+                x_of(v),
+                424,
+                name,
+                "wx-minor" if name == "1 month" else "",
+                "end" if v == 10 else "middle",
             )
-        )
+            for name, v in ticks.items()
+        ),
+        *(
+            f'<path class="wx-grid" d="M80 {y_of(v):.0f} H560"/>'
+            + text_at(70, y_of(v) + 5, f"{REST + v} m", "", "end")
+            for v in (0, 5, 10)
+        ),
+        f'<rect class="wx-dry" x="80" y="{limit:.0f}" width="480" '
+        f'height="{390 - limit:.0f}"/>'
+        f'<path class="wx-limit" d="M80 {limit:.0f} H740"/>',
+        text_at(
+            90,
+            limit + 24,
+            f"Pump at {PUMP} m",
+            "wx-minor",
+            "start",
+        ),
+        f'<path class="wx-bad wx-trace" pathLength="1" '
+        f'd="{path_of(x[seen], y_of(fall[seen]))}" {wait(1.4)}/>'
+        f'<path class="wx-line wx-trace" pathLength="1" '
+        f'd="{path_of(x, y_of(fall * flow / 6))}" {wait(3)}/>'
+        f'<circle class="wx-bad-end wx-pop" cx="{x_of(late):.0f}" '
+        f'cy="{limit:.0f}" r="9" {wait(2.9)}/>',
+        text_at(
+            x_of(late) - 12,
+            limit + 48,
+            f"6 m3/h: dry in {365.25 * late:.0f} days",
+            "wx-late",
+            "end",
+            3,
+        ),
+        *(
+            f'<circle class="wx-dot wx-pop" cx="{a:.0f}" '
+            f'cy="{b:.0f}" r="6" {wait(0.15 * i)}/>'
+            for i, (a, b) in enumerate(
+                zip(
+                    x_of(field["time"] / 525960),
+                    y_of(field["drawdown"]),
+                    strict=True,
+                )
+            )
+        ),
     ]
-    parts.append('<text x="70" y="24">Drawdown in the borehole</text>')
+    # The borehole beside the curve, on the same scale of depth.
+    level, start = y_of(fall[-1] * flow / 6), y_of(0)
+    parts.append(
+        '<rect class="wx-ground" x="600" y="44" width="140" '
+        'height="346"/>'
+        '<rect class="wx-hole-side" x="648" y="44" width="44" '
+        'height="346"/>'
+        f'<rect class="wx-water wx-fall" x="650" y="{level:.0f}" '
+        f'width="40" height="{390 - level:.0f}" style="--wx-from:'
+        f"{(390 - start) / (390 - level):.2f};"
+        'animation-delay:3s"/>'
+        f'<path class="wx-limit" d="M600 {start:.0f} H740"/>'
+        f'<path class="wx-pipe-in" d="M670 44 V{limit:.0f}"/>'
+        f'<rect class="wx-pump" x="660" y="{limit - 6:.0f}" '
+        'width="20" height="30" rx="5"/>'
+    )
     scene(
         "pumping",
-        "Drawdown for ten years. The flow of the test empties the "
-        "borehole, a smaller one does not.",
+        "The water level in the borehole for ten years. The flow of "
+        "the test empties it, a smaller one does not.",
         "\n".join(parts),
     )
 
 
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    draw_profile()
-    draw_sections()
-    draw_map()
+    village = Village()
+    draw_profile(village)
+    draw_borehole(village, draw_sections(village))
     draw_pumping()

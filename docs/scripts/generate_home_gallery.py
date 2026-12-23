@@ -9,11 +9,22 @@ import numpy as np
 import pandas as pd
 from generate_example_leak_of_a_dam import simulate_dam
 from generate_example_salt_near_a_borehole import simulate_years
-from generate_home_figures import OUTPUT, path_of, scale, wait
+from generate_example_volume_of_water import (
+    pump_volumes,
+    simulate_valley,
+)
+from generate_home_figures import (
+    OUTPUT,
+    path_of,
+    scale,
+    text_at,
+    wait,
+)
 from generate_user_guide_sip import simulate_line
 from generate_user_guide_uncertainty import find_intervals
 
 import watex as wx
+from watex.plotting._style import SECTION
 
 W, H = 480, 300
 LEFT, RIGHT = 52, 464  # the sides of a plot
@@ -23,22 +34,13 @@ def write(name, label, parts):
     """Write one plot of the gallery."""
     body = "\n".join(parts)
     text = f"""\
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 {W} {H}" role="img"
- aria-label="{label}">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 {W} {H}"
+ role="img" aria-label="{label}">
 {body}
 </svg>
 """
     file = OUTPUT / f"gallery-{name}.svg"
     file.write_text(text, encoding="utf-8")
-
-
-def text_at(x, y, words, kind="", anchor="middle", after=None):
-    """Return a text of the plot."""
-    delay = "" if after is None else wait(after)
-    return (
-        f'<text class="{kind}" x="{x:.0f}" y="{y:.0f}" '
-        f'text-anchor="{anchor}" {delay}>{words}</text>'
-    )
 
 
 def rows(to_y, values, unit=""):
@@ -396,6 +398,164 @@ def draw_predictions():
     )
 
 
+def rank_sites():
+    """Rank fifty boreholes of Bagoue that the model never saw."""
+    known = wx.datasets.load_bagoue()
+    known = known[known["flow"] > 0]
+    learn = known.sample(320, random_state=0)
+    hidden = known.drop(learn.index)
+    study = wx.GroundwaterExploration(
+        features=["power", "magnitude", "shape", "type", "geology"],
+        minimum_flow=1.0,
+        random_state=0,
+    ).fit(learn)
+    sites = study.predict(hidden.drop(columns="flow"))
+    places = hidden.set_index("borehole")[["easting", "northing"]]
+    return learn, sites[["flow", "low", "high"]].join(places)
+
+
+def draw_map():
+    learn, sites = rank_sites()
+    # One kilometre has the same length in both directions.
+    to_x = scale(725e3, 812e3, 16, 158)
+    to_y = scale(1015e3, 1184e3, 290, 14)
+    parts = [
+        f'<circle class="wx-known" cx="{to_x(a):.0f}" '
+        f'cy="{to_y(b):.0f}" r="2"/>'
+        for a, b in learn[["easting", "northing"]].to_numpy()
+    ]
+    for rank in range(len(sites) - 1, -1, -1):
+        site = sites.iloc[rank]
+        best = "wx-best" if rank < 5 else "wx-new"
+        parts.append(
+            f'<circle class="{best} wx-pop" '
+            f'cx="{to_x(site["easting"]):.0f}" '
+            f'cy="{to_y(site["northing"]):.0f}" '
+            f'r="{3 + 0.4 * site["flow"]:.1f}" '
+            f"{wait(0.4 + 0.03 * (len(sites) - rank))}/>"
+        )
+    to_flow = scale(0, 15, 220, 460)
+    parts.append(text_at(196, 24, "Best sites (m3/h)", "", "start"))
+    for value in (0, 5, 10, 15):
+        a = to_flow(value)
+        parts.append(
+            f'<path class="wx-grid" d="M{a:.0f} 40 V262"/>'
+            + text_at(a, 286, f"{value}")
+        )
+    for i in range(5):
+        site = sites.iloc[i]
+        low, flow, high = to_flow(site[["low", "flow", "high"]])
+        y = 62 + 44 * i
+        delay = wait(2 + 0.25 * i)
+        parts.append(
+            text_at(196, y + 7, f"{i + 1}", "wx-big", "start")
+            + f'<rect class="wx-range wx-grow" x="{low:.0f}" '
+            f'y="{y - 9}" width="{high - low:.0f}" height="18" '
+            f'rx="9" {delay}/>'
+            f'<circle class="wx-best wx-pop" cx="{flow:.0f}" '
+            f'cy="{y}" r="6" {delay}/>'
+        )
+    write(
+        "map",
+        "A map of boreholes, and the five best new sites with the "
+        "intervals of their flows.",
+        parts,
+    )
+
+
+def draw_survey():
+    """A line measured in a simulated ground, before the field."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=20, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho = mesh.fill(800)
+    rho[mesh.box(depth=(0, 4))] = 200
+    rho[mesh.box(x=(40, 55), depth=(4, 40))] = 60
+    line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
+    place = line.pseudo_position()
+    seen = line.data["resistivity"].to_numpy()
+    levels = np.geomspace(seen.min(), seen.max(), len(SECTION) + 1)
+    colors = np.searchsorted(levels[1:-1], seen)
+    order = np.lexsort((place["x"], place["depth"].round(3)))
+    to_x = scale(0, 95, 24, 456)
+    to_y = scale(0, place["depth"].max(), 78, 238)
+    ground = [to_x(40), to_x(55)]
+    parts = [
+        text_at(
+            16, 24, f"{len(seen)} measurements", "wx-big", "start"
+        ),
+        '<rect class="wx-ground" x="16" y="54" width="448" '
+        'height="200"/>'
+        f'<rect class="wx-band-found wx-stay" x="{ground[0]:.0f}" '
+        f'y="66" width="{ground[1] - ground[0]:.0f}" height="188"/>'
+        '<path class="wx-soil" d="M16 54 H464"/>',
+        *(
+            f'<path class="wx-soil" d="M{to_x(x):.0f} 46 v8"/>'
+            for x in line.electrodes["x"]
+        ),
+        *(
+            f'<circle class="wx-pop" cx="'
+            f'{to_x(place["x"].iloc[row]):.0f}" cy="'
+            f'{to_y(place["depth"].iloc[row]):.0f}" r="6" '
+            f'fill="{SECTION[colors[row]]}" {wait(0.025 * i)}/>'
+            for i, row in enumerate(order)
+        ),
+        *(text_at(to_x(v), 284, f"{v} m") for v in (0, 25, 50, 75)),
+    ]
+    write(
+        "survey",
+        "The measurements of a line, simulated over a fractured zone.",
+        parts,
+    )
+
+
+def draw_reserve():
+    """Fill the wet sand of the valley, and give its volume."""
+    ert, section = simulate_valley()
+    size = (RIGHT - 16, 150)
+    save_section(ert, "section", "reserve", size, (0, 195), 27)
+    low, high = (
+        pump_volumes(section, [limit], part)[0].round(-3)
+        for limit, part in ((300, 0.10), (600, 0.25))
+    )
+    wet = section[
+        (section["resistivity"] < 500) & (section["depth"] > 4)
+    ]
+    to_x = scale(0, 195, 16, RIGHT)
+    to_y = scale(0, 27, 62, 212)
+    columns = wet.groupby("x")["depth"].agg(["min", "max"])
+    body = [
+        '<rect class="wx-ground" x="16" y="62" width="448" '
+        'height="150"/>',
+        picture("reserve", 16, 62, *size),
+        f'<path class="wx-soil" d="M16 62 H{RIGHT}"/>',
+    ]
+    for i, (x, (top, foot)) in enumerate(columns.iterrows()):
+        a, b = to_x(x - 1.25), to_x(x + 1.25)
+        body.append(
+            f'<rect class="wx-water wx-rise" x="{a:.1f}" '
+            f'y="{to_y(top):.0f}" width="{b - a + 0.4:.1f}" '
+            f'height="{to_y(foot) - to_y(top):.0f}" '
+            f"{wait(0.6 + 0.06 * i)}/>"
+        )
+    body += [
+        text_at(16, 24, "Water that can be pumped", "", "start"),
+        *(text_at(to_x(v), 236, f"{v} m") for v in (50, 100, 150)),
+        text_at(
+            RIGHT,
+            276,
+            f"{low:,.0f} to {high:,.0f} m3",
+            "wx-big wx-late",
+            "end",
+            3.6,
+        ),
+    ]
+    write(
+        "reserve",
+        "The wet sand of a valley, and the water that it can give.",
+        body,
+    )
+
+
 if __name__ == "__main__":
     draw_sounding()
     draw_salt()
@@ -403,3 +563,6 @@ if __name__ == "__main__":
     draw_leak()
     draw_waters()
     draw_predictions()
+    draw_map()
+    draw_survey()
+    draw_reserve()

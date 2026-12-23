@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
- aria-label="Two polarized zones. One answers at low frequencies, the other at high frequencies.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="Two polarized zones. One answers at low frequencies, the other at high frequencies.">
 <path class="wx-grid" d="M52 262 H464"/><text class="" x="44" y="267" text-anchor="end" >0</text>
 <path class="wx-grid" d="M52 220 H464"/><text class="" x="44" y="225" text-anchor="end" >40</text>
 <path class="wx-grid" d="M52 177 H464"/><text class="" x="44" y="182" text-anchor="end" >80</text>

@@ -1,5 +1,5 @@
-<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300" role="img"
- aria-label="A Piper diagram of four waters.">
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="A Piper diagram of four waters.">
 <path class="wx-grid" d="M84.1 288.0 L223.3 288.0"/>
 <path class="wx-grid" d="M84.1 288.0 L153.7 167.5"/>
 <path class="wx-grid" d="M84.1 288.0 L84.1 288.0"/>
