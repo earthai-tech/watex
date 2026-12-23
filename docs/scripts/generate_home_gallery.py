@@ -194,14 +194,14 @@ def picture(name, x, y, width, height):
     )
 
 
-def save_section(model, kind, name, size, x, depth, **options):
+def save_section(model, kind, name, size, x, y, **options):
     """Save a section alone, to lay the drawing over it."""
     figure = plt.figure(figsize=(8, 8 * size[1] / size[0]))
     ax = figure.add_axes((0, 0, 1, 1))
     model.plot(kind, ax, title="", **options)
     for child in (*ax.texts, *ax.child_axes, *ax.lines):
         child.remove()
-    ax.set(xlim=x, ylim=(-depth, 0))
+    ax.set(xlim=x, ylim=y)
     ax.set_axis_off()
     save_picture(figure, name)
 
@@ -221,7 +221,7 @@ def draw_frequencies():
             f"frequency-{i}",
             size,
             (0, 115),
-            16,
+            (-16, 0),
             frequency=frequency,
             levels=levels,
         )
@@ -261,9 +261,9 @@ def draw_frequencies():
 
 def draw_leak():
     profile, ert, best = simulate_dam()
-    x_shown, depth = (0, 117), 14
+    x_shown = (0, 117)
     size = (RIGHT - LEFT, 112)
-    save_section(ert, "section", "leak", size, x_shown, depth)
+    save_section(ert, "section", "leak", size, x_shown, (-14, 0))
     to_x = scale(*x_shown, LEFT, RIGHT)
     to_y = scale(5, -45, 36, 142)
     x, y = to_x(profile["station"]), to_y(profile["potential"])
@@ -510,9 +510,10 @@ def draw_survey():
 
 def draw_reserve():
     """Fill the wet sand of the valley, and give its volume."""
-    ert, section = simulate_valley()
-    size = (RIGHT - 16, 150)
-    save_section(ert, "section", "reserve", size, (0, 195), 27)
+    ert, section, hills = simulate_valley()
+    size = (RIGHT - 16, 188)
+    heights = (-27, 13)
+    save_section(ert, "section", "reserve", size, (0, 195), heights)
     low, high = (
         pump_volumes(section, [limit], part)[0].round(-3)
         for limit, part in ((300, 0.10), (600, 0.25))
@@ -521,28 +522,28 @@ def draw_reserve():
         (section["resistivity"] < 500) & (section["depth"] > 4)
     ]
     to_x = scale(0, 195, 16, RIGHT)
-    to_y = scale(0, 27, 62, 212)
+    to_y = scale(*heights, 224, 36)
     columns = wet.groupby("x")["depth"].agg(["min", "max"])
+    surface = path_of(to_x(hills["x"]), to_y(hills["elevation"]))
     body = [
-        '<rect class="wx-ground" x="16" y="62" width="448" '
-        'height="150"/>',
-        picture("reserve", 16, 62, *size),
-        f'<path class="wx-soil" d="M16 62 H{RIGHT}"/>',
+        f'<path class="wx-ground" d="{surface} V224 H16 Z"/>',
+        picture("reserve", 16, 36, *size),
+        f'<path class="wx-soil" d="{surface}"/>',
     ]
     for i, (x, (top, foot)) in enumerate(columns.iterrows()):
         a, b = to_x(x - 1.25), to_x(x + 1.25)
         body.append(
             f'<rect class="wx-water wx-rise" x="{a:.1f}" '
-            f'y="{to_y(top):.0f}" width="{b - a + 0.4:.1f}" '
-            f'height="{to_y(foot) - to_y(top):.0f}" '
+            f'y="{to_y(-top):.0f}" width="{b - a + 0.4:.1f}" '
+            f'height="{to_y(-foot) - to_y(-top):.0f}" '
             f"{wait(0.6 + 0.06 * i)}/>"
         )
     body += [
-        text_at(16, 24, "Water that can be pumped", "", "start"),
-        *(text_at(to_x(v), 236, f"{v} m") for v in (50, 100, 150)),
+        text_at(240, 24, "Water that can be pumped"),
+        *(text_at(to_x(v), 246, f"{v} m") for v in (50, 100, 150)),
         text_at(
             RIGHT,
-            276,
+            282,
             f"{low:,.0f} to {high:,.0f} m3",
             "wx-big wx-late",
             "end",

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.patches import Rectangle
 
 import watex as wx
@@ -22,7 +23,11 @@ def save(figure, name):
 
 def simulate_valley():
     """The section of the valley, with the area of each block."""
+    x = np.arange(0, 200, 5)
+    slope = np.clip(abs(x - 100) - 40, 0, None) / 60
+    hills = pd.DataFrame({"x": x, "elevation": 12 * slope**1.5})
     plan = wx.make_survey("dipole_dipole", n_electrodes=40)
+    plan = plan.with_topography(hills)
     mesh = wx.Mesh2D.from_survey(plan)
     rho = mesh.fill(1500)
     rho[mesh.box(x=(60, 140), depth=(0, 4))] = 700
@@ -37,7 +42,7 @@ def simulate_valley():
         edges.append(2 * middle - edges[-1])
     height = dict(zip(depths, np.diff(edges), strict=True))
     section["area"] = 2.5 * section["depth"].map(height)
-    return ert, section
+    return ert, section, hills
 
 
 def pump_volumes(section, limits, part):
@@ -52,7 +57,7 @@ def pump_volumes(section, limits, part):
 
 def make_valley():
     """The section of the valley and the volumes that follow."""
-    ert, section = simulate_valley()
+    ert, section, _ = simulate_valley()
 
     figure, (left, right) = plt.subplots(
         1,

@@ -6,15 +6,21 @@ Volume of water in a valley
 A valley is filled with sand, and a village wants to know how much water it holds before it plans gardens. One ERT
 line crosses the valley. This study goes from the resistivity to a volume, with its uncertainty.
 
-The ground is simulated, so the right answer is known. The sand is 80 m wide and full of water between 4 and 16 m. Its
-porosity is 25 percent, and the water has 20 ohm.m. Archie's law, :eq:`eq-archie`, gives its resistivity:
+The ground is simulated, so the right answer is known. The floor of the valley is flat, and its sides rise by 12 m. The
+elevations of the electrodes go into the survey, so that the slopes do not look like a change of the ground. The sand is
+80 m wide and full of water between 4 and 16 m. Its porosity is 25 percent, and the water has 20 ohm.m. Archie's law, :eq:`eq-archie`, gives its resistivity:
 
 .. code-block:: pycon
 
    >>> import numpy as np
+   >>> import pandas as pd
    >>> import watex as wx
    >>> from watex.petrophysics import archie
+   >>> x = np.arange(0, 200, 5)
+   >>> slope = np.clip(abs(x - 100) - 40, 0, None) / 60
+   >>> hills = pd.DataFrame({"x": x, "elevation": 12 * slope**1.5})
    >>> plan = wx.make_survey("dipole_dipole", n_electrodes=40)
+   >>> plan = plan.with_topography(hills)
    >>> mesh = wx.Mesh2D.from_survey(plan)
    >>> rho = mesh.fill(1500)
    >>> rho[mesh.box(x=(60, 140), depth=(0, 4))] = 700
@@ -67,7 +73,7 @@ of each block:
    >>> porosity = (20 / section["resistivity"][area.index]) ** (1 / 1.5)
    >>> stored = 800 * float((area * porosity).sum())
    >>> print(f"{stored:,.0f} m3 in the pores, true {800 * 80 * 12 * 0.25:,.0f}")
-   174,751 m3 in the pores, true 192,000
+   174,078 m3 in the pores, true 192,000
 
 A sand keeps a part of its water against its grains. Only the drainable part, or specific yield, flows to a borehole: for a fine to medium sand, often 10 to
 25 percent of the volume of the ground. Combine this with the limit that was chosen, 300 to 600 ohm.m:
