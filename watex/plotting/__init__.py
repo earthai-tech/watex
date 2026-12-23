@@ -1,5 +1,6 @@
 """Colors, axes and sections shared by all the figures."""
 
+from ._look import set_plot_style
 from ._map import plot_map
 from ._section import (
     above_ground,
@@ -32,6 +33,7 @@ __all__ = [
     "plot_section",
     "section_colors",
     "section_levels",
+    "set_plot_style",
     "station_names",
     "tidy",
 ]

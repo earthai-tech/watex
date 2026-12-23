@@ -148,12 +148,18 @@ Figures
      - Flow, concentration and flux along the time
    * - ``years``, ``months``
      - Load of each year, or of each month of the year
+   * - ``regime``
+     - Water and matter of each month, in percent of the year
    * - ``total``
      - What was carried since the start
+   * - ``double``
+     - The matter since the start against the water since the start
    * - ``time``
      - Part of the time that carries each part of the total
 
 ``--start`` and ``--end`` limit ``series`` and ``total`` to some dates.
+
+The options of the title, language, size and colors are explained in :ref:`guide-river-look`.
 
 Options
 -------

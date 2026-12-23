@@ -292,26 +292,38 @@ class FluxBudget(BaseSurveyModel):
         table.index.name = period
         return table[table["days"] > 0]
 
-    def plot(self, kind: str = "years", *, ax: Any = None) -> Any:
+    def plot(
+        self, kind: str = "years", *, ax: Any = None, **style: Any
+    ) -> Any:
         """Draw the budget.
 
         Parameters
         ----------
-        kind : {"years", "months", "share", "total", "stored"}
+        kind : {"years", "months", "share", "ring", "river", \
+"total", "stored"}
             ``"years"`` draws the inputs one above the other, next to
             the outlet. ``"months"`` draws the part of each input in
             each month of the year. ``"share"`` compares each input
-            with the outlet. ``"total"`` draws the loads since the
+            with the outlet, and ``"ring"`` the inputs with each
+            other. ``"river"`` draws them as branches that join, as
+            wide as their loads. ``"total"`` draws the loads since the
             start, and ``"stored"`` their difference: it rises when
             matter settles between the stations, and falls when the
             river takes it again.
         ax : matplotlib Axes, optional
             Axes to draw on.
+        **style : optional
+            Look of the figure, such as ``title="Jons"``,
+            ``language="fr"``, ``size=(12, 6)``,
+            ``colors={"matter": "navy"}``, ``legend="right"`` or
+            ``frame="box"``. :func:`watex.set_plot_style` lists all of
+            them, and can choose them once for all the figures.
 
         Returns
         -------
         matplotlib Axes
         """
+        from ..plotting._look import read_look
         from . import _plot_budget as figures
 
         self._check_fitted()
@@ -319,11 +331,14 @@ class FluxBudget(BaseSurveyModel):
             "years": figures.plot_years,
             "months": figures.plot_months,
             "share": figures.plot_share,
+            "ring": figures.plot_ring,
+            "river": figures.plot_river,
             "total": figures.plot_total,
             "stored": figures.plot_stored,
         }
         check_option(kind, tuple(draw), "kind")
-        return draw[kind](self, ax)
+        with read_look(style).drawing() as look:
+            return draw[kind](self, ax, look)
 
     @property
     def _inputs(self) -> list[str]:

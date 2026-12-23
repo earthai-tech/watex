@@ -317,36 +317,55 @@ class ContaminantFlux(BaseSurveyModel):
         *,
         substances: Sequence[str] | None = None,
         ax: Any = None,
+        **style: Any,
     ) -> Any:
         """Draw the load of the contaminants.
 
         Parameters
         ----------
-        kind : {"years", "months", "series"}
+        kind : {"years", "months", "regime", "series"}
             ``"years"`` and ``"months"`` draw the load of each year,
-            or of each month of the year. ``"series"`` draws the
-            content used at each time, with the samples.
+            or of each month of the year. ``"regime"`` compares the
+            months of the water, the matter and the contaminants, in
+            percent of a year. ``"series"`` draws the content used at
+            each time, with the samples and the floods.
         substances : list of str, optional
-            Substances to draw, one panel each. By default, the first
-            six.
+            Substances to draw, one panel each, or one line each for
+            ``"regime"``. By default, the first six, or three.
         ax : matplotlib Axes, optional
-            Axes to draw on, one for each substance.
+            Axes to draw on, one for each substance except for
+            ``"regime"``.
+        **style : optional
+            Look of the figure, such as ``title="Jons"``,
+            ``language="fr"``, ``size=(12, 6)``,
+            ``colors={"matter": "navy"}``, ``legend="right"`` or
+            ``frame="box"``. :func:`watex.set_plot_style` lists all of
+            them, and can choose them once for all the figures.
 
         Returns
         -------
         matplotlib Axes, or an array of them
         """
+        from ..plotting._look import read_look
         from . import _plot_quality as figures
 
         self._check_fitted()
-        check_option(kind, ("years", "months", "series"), "kind")
+        kinds = ("years", "months", "regime", "series")
+        check_option(kind, kinds, "kind")
         names = choose(self.substances_, substances)
         if substances is None:
-            names = names[:6]
-        if kind == "series":
-            return figures.plot_contents(self, names, ax)
-        period = {"years": "year", "months": "month of the year"}[kind]
-        return figures.plot_contaminants(self, names, period, ax)
+            names = names[: 3 if kind == "regime" else 6]
+        with read_look(style).drawing() as look:
+            if kind == "series":
+                return figures.plot_contents(self, names, ax, look)
+            if kind == "regime":
+                return figures.plot_contaminant_regime(
+                    self, names, ax, look
+                )
+            period = "year" if kind == "years" else "month of the year"
+            return figures.plot_contaminants(
+                self, names, period, ax, look
+            )
 
     def _find_flood(self, flux: SedimentFlux, log: list[str]) -> float:
         if self.flood_flow is not None:

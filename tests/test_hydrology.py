@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.colors import to_hex
 
 import watex as wx
 from watex.exceptions import SurveyError, ValidationError
@@ -336,9 +337,8 @@ def test_travel_time():
 
 def test_plots(damaged):
     filler = wx.GapFiller().fit(damaged)
-    assert filler.plot(start="2022-02", end="2022-04").get_title(
-        loc="left"
-    )
+    ax = filler.plot(start="2022-02", end="2022-04")
+    assert any(a.get_title(loc="left") for a in ax.figure.axes)
     filler.plot("test")
     flux = wx.SedimentFlux().fit(filler)
     assert len(flux.plot("series")) == 3
@@ -622,3 +622,108 @@ def test_plots_of_the_budget():
     ):
         for view in ("years", "months", "share", "total", "stored"):
             budget.plot(view)
+
+
+@pytest.fixture(scope="module")
+def drawn():
+    """One fitted estimator of each kind, with its views."""
+    from watex.cli._examples import make_contaminants as contents
+    from watex.cli._examples import make_river as station
+
+    river, samples = station(), contents()
+    filler = wx.GapFiller().fit(river)
+    outlet, inputs = make_stations()
+    return [
+        (
+            wx.TurbidityCurve().fit(wx.datasets.load_mara_samples()),
+            [None],
+        ),
+        (wx.SedimentRating().fit(river), [None]),
+        (filler, ["series", "methods", "test"]),
+        (
+            wx.SedimentFlux().fit(filler),
+            "series years months regime total double time".split(),
+        ),
+        (
+            wx.SedimentQuality().fit(samples),
+            ["limits", "boxes", "trend", "season"],
+        ),
+        (
+            wx.ContaminantFlux().fit(filler, samples),
+            ["years", "months", "regime", "series"],
+        ),
+        (
+            wx.FluxBudget().fit(outlet, inputs),
+            "years months share ring river total stored".split(),
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    "style",
+    [
+        {},
+        {
+            "language": "fr",
+            "frame": "box",
+            "letters": True,
+            "grid": "light",
+            "numbers": False,
+            "notes": False,
+            "title": False,
+            "legend": "right",
+        },
+    ],
+)
+def test_every_view_in_two_languages(drawn, style):
+    for model, views in drawn:
+        for view in views:
+            kind = {} if view is None else {"kind": view}
+            axes = np.ravel(model.plot(**kind, **style))
+            axes[0].figure.canvas.draw()
+            plt.close("all")
+
+
+def test_own_look(drawn):
+    flux = drawn[3][0]
+    ax = flux.plot(
+        "years",
+        title="My river",
+        labels={"Year": "An"},
+        colors={"matter": "navy"},
+        size=(9, 5),
+    )
+    assert tuple(ax.figure.get_size_inches()) == (9, 5)
+    faces = {to_hex(p.get_facecolor()) for p in ax.patches}
+    assert to_hex("navy") in faces
+    titles = [a.get_title(loc="left") for a in ax.figure.axes]
+    assert "My river" in titles
+
+
+def test_look_of_the_session(drawn):
+    flux = drawn[3][0]
+    first = flux.plot("total").get_title(loc="left")
+    try:
+        wx.set_plot_style(language="fr")
+        french = flux.plot("total").get_title(loc="left")
+        again = flux.plot("total", language="en")
+        assert french != first
+        assert again.get_title(loc="left") == first
+    finally:
+        wx.set_plot_style()
+    assert flux.plot("total").get_title(loc="left") == first
+    plt.close("all")
+
+
+@pytest.mark.parametrize(
+    "style",
+    [
+        {"colour": "red"},
+        {"size": 9},
+        {"language": "de"},
+        {"colors": {"matter": "no color"}},
+    ],
+)
+def test_wrong_look(drawn, style):
+    with pytest.raises((ValidationError, TypeError, ValueError)):
+        drawn[3][0].plot("years", **style)

@@ -48,6 +48,13 @@ The concentration in mg/L is 0.96 times the turbidity. The authors of the data f
 ``C = a * T**b``, and kept the straight line, because the power did not predict the samples better when they were hidden.
 ``transform`` adds the column ``concentration`` to the table.
 
+.. figure:: /images/user_guide/river_turbidity.png
+   :alt: Samples of the Mara River with the turbidity curve, and the samples divided by the curve.
+   :align: center
+   :width: 72%
+
+   ``curve.plot()``. Below, each sample divided by the curve: 1 is a perfect sample.
+
 The usual error is proportional to the concentration, so the curve is fitted on logarithms, and its factor is corrected
 to give the mean of the concentration [#duan]_:
 
@@ -91,7 +98,8 @@ time, because the sensors were often absent.
    :align: center
    :width: 95%
 
-   ``flux.plot("series", start="2014-10", end="2014-12-14")``. The scales of the matter and of the flux are logarithmic.
+   ``flux.plot("series", start="2014-10", end="2014-12-14")``. The largest floods have their value and their date. The
+   scales of the matter and of the flux are logarithmic.
 
 The two floods of the figure teach something. The one of December has twice the flow of the one of October, but it
 carried less matter: the October flood had already washed the loose soil. A calculation from the flow alone would give
@@ -122,12 +130,19 @@ Load of each year
    2014  100000  83000  120000
 
 .. figure:: /images/user_guide/river_totals.png
-   :alt: Load of each year with its interval, and load since the start.
+   :alt: Water and load of each year, with the interval of the load.
    :align: center
-   :width: 100%
+   :width: 80%
 
-   Left: ``flux.plot("years")``, with the part of the time that was measured. Right: ``flux.plot("total")``. A flat dotted
-   line is a period without data.
+   ``flux.plot("years")``: the water above, the suspended matter below. Under each year, the part of the time that was
+   measured.
+
+.. figure:: /images/user_guide/river_since.png
+   :alt: Suspended matter carried since the start, with the load of each year.
+   :align: center
+   :width: 90%
+
+   ``flux.plot("total")``. A flat dotted line is a period without data. The number at the top is the load of the year.
 
 .. important::
 
@@ -147,16 +162,29 @@ Time that carries the matter
    >>> round(flux.half_time_, 1)
    7.9
 
-.. figure:: /images/user_guide/river_turbidity_and_time.png
-   :alt: The turbidity curve, and the part of the time that carries the suspended matter.
+.. figure:: /images/user_guide/river_time.png
+   :alt: Part of the time that carries the suspended matter and the water.
    :align: center
-   :width: 100%
+   :width: 70%
 
-   Left: ``curve.plot()``. Right: ``flux.plot("time")``.
+   ``flux.plot("time")``. The matter passes in less time than the water.
 
 Half of the matter passed in 8 percent of the time. One sample each month would miss most of it. In a small
 river of the mountains, half can pass in less than 1 percent of the time, and then only a sensor or an automatic sampler
 gives a load that means something.
+
+Matter against water
+--------------------
+
+Hydrologists draw the matter against the water, both since the start. The line is straight if the river always carries the
+same soil. It turns up when the water becomes dirtier, and down when it becomes cleaner:
+
+.. figure:: /images/user_guide/river_double.png
+   :alt: Suspended matter since the start against the water since the start, with the start of each year.
+   :align: center
+   :width: 70%
+
+   ``flux.plot("double")``. The water of 2013 and 2014 carried more soil than the water of 2012.
 
 Options
 -------

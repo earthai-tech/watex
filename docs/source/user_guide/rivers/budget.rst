@@ -40,11 +40,25 @@ The shares are parts of the load of the outlet, so their sum is not exactly 100.
 :class:`~watex.SedimentFlux` with its own errors, or a :class:`~watex.GapFiller` if it has missing values.
 
 .. figure:: /images/user_guide/river_budget.png
-   :alt: Load of three tributaries and of their outlet in each year, and part of each one in each month.
+   :alt: Load of three tributaries and of their outlet in each year, with their mean.
    :align: center
-   :width: 100%
+   :width: 80%
 
-   Left: ``budget.plot("years")``. Right: ``budget.plot("months")``.
+   ``budget.plot("years")``. The diamond is the outlet, with its interval. The last bar is the mean of the years.
+
+.. figure:: /images/user_guide/river_budget_months.png
+   :alt: Mean load and part of each tributary in each month.
+   :align: center
+   :width: 85%
+
+   ``budget.plot("months")``. The alpine river brings almost everything in summer, when its snow melts.
+
+.. figure:: /images/user_guide/river_ring.png
+   :alt: Ring with the part and the mean load of each tributary.
+   :align: center
+   :width: 62%
+
+   ``budget.plot("ring")``, for a report.
 
 The parts change with the season. The Alpine river carries almost everything in June, when the snow melts, and the Southern
 river leads in October, with its autumn storms. One share for the whole year hides this. ``by("year")``, ``by("month")`` and
@@ -90,11 +104,11 @@ The balance is the outlet minus the inputs:
 In four years, what enters equals what leaves. But the budget moves a lot between the two dates:
 
 .. figure:: /images/user_guide/river_stored.png
-   :alt: Matter that settled between the stations since the start.
+   :alt: Loads of the inputs and of the outlet since the start, and what is stored.
    :align: center
    :width: 95%
 
-   ``budget.plot("stored")``: the inputs minus the outlet, since the start.
+   ``budget.plot("total")``. Below, the inputs minus the outlet. ``budget.plot("stored")`` draws only this part.
 
 The curve rises at low water, when the matter settles, and falls in a few days when a flood takes it again. In the last
 autumn, 40,000 t were waiting on the bed. An early flood would bring them, with their contaminants, to the outlet.
@@ -122,11 +136,18 @@ The same budget works for one substance. Each station is then a :class:`~watex.C
    'other inputs'
 
 .. figure:: /images/user_guide/river_lead.png
-   :alt: Lead of each tributary as a part of the lead of the outlet, and the part without a source.
+   :alt: Part of each tributary in the lead of the outlet, and the part that no tributary explains.
    :align: center
    :width: 80%
 
    ``lead.plot("share")``. About 40 percent of the lead does not come from the three tributaries.
+
+.. figure:: /images/user_guide/river_branches.png
+   :alt: Tributaries drawn as branches that join, as wide as their load of lead.
+   :align: center
+   :width: 95%
+
+   ``lead.plot("river")``: the same result as branches that join. The hatched one is what no station measured.
 
 The matter is balanced but the lead is not, so lead enters between the stations: in the simulation, from a town. This is how
 the towns and the factories of a valley are found [#delile]_. The balance says that a source exists, not where: a sample

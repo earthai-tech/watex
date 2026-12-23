@@ -496,3 +496,14 @@ def test_simulated_river_against_its_truth(capsys):
     table = pd.read_csv("a.csv")
     assert table["load"].sum() == pytest.approx(true, rel=0.1)
     assert true == pytest.approx(126_000, rel=0.01)
+
+
+def test_look_of_a_figure(capsys):
+    run("example river river.csv")
+    line = "flux river.csv --complete --view years --figure y.png"
+    look = "--language fr --size 9,5 --frame box --no-numbers"
+    assert run(f"{line} {look} --colors matter=navy") == 0
+    assert run(f"{line} --colors matter=nothing") == 1
+    capsys.readouterr()
+    assert run(f"{line} --size 9") == 2
+    assert "width and a height" in capsys.readouterr().err

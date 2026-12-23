@@ -107,11 +107,17 @@ Figures
    * - ``years``
      - Inputs and outlet of each year
    * - ``months``
-     - Part of each input in each month of the year
+     - Load and part of each input in each month of the year
    * - ``share``
      - Each input as a part of the outlet, with its interval
+   * - ``ring``
+     - Parts of the inputs as a ring, for a report
+   * - ``river``
+     - Branches that join, as wide as their load
    * - ``total``, ``stored``
      - Loads since the start, and their difference
+
+The options of the title, language, size and colors are explained in :ref:`guide-river-look`.
 
 Options
 -------

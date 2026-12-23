@@ -259,21 +259,30 @@ class TurbidityCurve(BaseSurveyModel):
         return out
 
     @with_docs(SHARED_DOCS)
-    def plot(self, ax: Axes | None = None) -> Axes:
+    def plot(self, ax: Axes | None = None, **style: Any) -> Axes:
         """Draw the samples, the curve and its interval.
 
         Parameters
         ----------
         %(ax)s
+        **style : optional
+            Look of the figure, such as ``title="Jons"``,
+            ``language="fr"``, ``size=(12, 6)``,
+            ``colors={"matter": "navy"}``, ``legend="right"`` or
+            ``frame="box"``. :func:`watex.set_plot_style` lists all of
+            them, and can choose them once for all the figures.
 
         Returns
         -------
         matplotlib Axes
+            The main axes. Its figure holds the other panels.
         """
+        from ..plotting._look import read_look
         from ._plot import plot_turbidity
 
         self._check_fitted()
-        return plot_turbidity(self, ax)
+        with read_look(style).drawing() as look:
+            return plot_turbidity(self, ax, look)
 
     def _look_for_drift(
         self, frame: pd.DataFrame, log: list[str]

@@ -39,6 +39,14 @@ The usual answer is a power of the flow, the :term:`sediment rating curve`:
    >>> rating.power_.round(1), round(rating.r2_, 1)
    (array([0.5]), 0.1)
 
+.. figure:: /images/user_guide/river_rating.png
+   :alt: Number of measurements by flow and concentration, with the rating curve.
+   :align: center
+   :width: 75%
+
+   ``rating.plot()`` on the complete series. Top: the part of the measurements, and of the matter, in each range of flow. The
+   black points are the medians.
+
 On many large rivers this works well. Here the flow explains only 10 percent of the variations, because the first flood
 after a dry month carries far more soil than the next one. With enough data, WATex also tries two powers, with a limit
 between low water and floods, and keeps them if they predict hidden periods better.
@@ -80,12 +88,19 @@ three errors are close, between 1.8 and 2.0 times too high or too low. This rive
 say it before you use the result.
 
 .. figure:: /images/user_guide/river_gap.png
-   :alt: Series with two weeks estimated and their interval, and the test on hidden periods.
+   :alt: Flow and suspended matter, with two weeks estimated, their interval and the hidden values.
    :align: center
-   :width: 100%
+   :width: 95%
 
-   Left: ``filler.plot(start="2014-10-08", end="2014-11-18")`` with ``method="trees"``, and in gray the values that were
-   hidden. Right: ``filler.plot("test")``, the estimates of all the hidden periods.
+   ``filler.plot(start="2014-10-08", end="2014-11-18")`` with ``method="trees"``. The bands are the gaps. The gray line
+   is the values that were hidden, added to the figure.
+
+.. figure:: /images/user_guide/river_gap_test.png
+   :alt: Hidden values and their estimates, with the scores.
+   :align: center
+   :width: 62%
+
+   ``filler.plot("test")``: all the hidden periods. A dark cell has many values.
 
 The estimate follows the level of the river but not its peaks of a few hours. The interval holds most of
 them. At both sides of the gap, WATex also uses the last values measured: if the model was too low
@@ -107,13 +122,30 @@ go into the load:
    1.05
 
 With two weeks hidden, the load of 2014 is only 5 percent above that of the complete data, and the interval holds the
-true value. The bar plot, ``flux.plot("years")``, draws the estimated part in another color.
+true value. The bar plot, ``flux.plot("years")``, draws the estimated part with hatches.
+
+.. figure:: /images/user_guide/river_months.png
+   :alt: Water and load of each month, with the estimated part in hatches.
+   :align: center
+   :width: 85%
+
+   ``flux.plot("months")`` on a simulated river. The hatches are the estimated part, and they widen the interval.
 
 Rivers with rain data
 ---------------------
 
 The trees need something to learn from. The river below is simulated, so the truth is known. Its floods wash a stock
-of loose soil that needs weeks to come back, and the file has the rain:
+of loose soil that needs weeks to come back, and the file has the rain. ``"methods"`` draws the largest flood, and what
+each method gave when it was hidden:
+
+.. figure:: /images/user_guide/river_methods.png
+   :alt: Rain, flow and suspended matter of a flood, measured and estimated by three methods.
+   :align: center
+   :width: 95%
+
+   ``filler.plot("methods")``. The number of each method is its usual error on all the hidden periods.
+
+Here is a longer gap of another river:
 
 .. figure:: /images/user_guide/river_models.png
    :alt: Concentration and load in a gap of five weeks, true and estimated by two methods.

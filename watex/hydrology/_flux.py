@@ -363,40 +363,67 @@ class SedimentFlux(BaseSurveyModel):
         start: str | None = None,
         end: str | None = None,
         ax: Any = None,
+        **style: Any,
     ) -> Any:
         """Draw the flux, its totals, or how it is spread in time.
 
         Parameters
         ----------
-        kind : {"series", "years", "months", "total", "time"}
+        kind : {"series", "years", "months", "regime", "total", \
+"double", "time"}
             ``"series"`` draws the flow, the concentration and the
             flux under each other. ``"years"`` and ``"months"`` draw
-            the load of each period. ``"total"`` draws what was
-            carried since the start. ``"time"`` shows the part of the
-            time that carries the matter.
+            the load of each period, under its water. ``"regime"``
+            compares the water and the matter of each month, in
+            percent of a year. ``"total"`` draws what was carried
+            since the start, and ``"double"`` draws it against the
+            water. ``"time"`` shows the part of the time that carries
+            the matter.
         start, end : str, optional
             Dates to show, for ``"series"`` and ``"total"``.
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default. For
             ``"series"``, a sequence of three.
+        **style : optional
+            Look of the figure, such as ``title="Jons"``,
+            ``language="fr"``, ``size=(12, 6)``,
+            ``colors={"matter": "navy"}``, ``legend="right"`` or
+            ``frame="box"``. :func:`watex.set_plot_style` lists all of
+            them, and can choose them once for all the figures.
 
         Returns
         -------
         matplotlib Axes, or an array of three for ``"series"``
         """
+        from ..plotting._look import read_look
         from . import _plot
 
         self._check_fitted()
-        kinds = ("series", "years", "months", "total", "time")
+        kinds = (
+            "series",
+            "years",
+            "months",
+            "regime",
+            "total",
+            "double",
+            "time",
+        )
         check_option(kind, kinds, "kind")
-        if kind == "series":
-            return _plot.plot_flux(self, start, end, ax)
-        if kind == "total":
-            return _plot.plot_total(self, start, end, ax)
-        if kind == "time":
-            return _plot.plot_half_time(self, ax)
-        period = {"years": "year", "months": "month of the year"}[kind]
-        return _plot.plot_loads(self, period, ax)
+        with read_look(style).drawing() as look:
+            if kind == "series":
+                return _plot.plot_flux(self, start, end, ax, look)
+            if kind == "total":
+                return _plot.plot_total(self, start, end, ax, look)
+            if kind == "double":
+                return _plot.plot_double(self, ax, look)
+            if kind == "time":
+                return _plot.plot_half_time(self, ax, look)
+            if kind == "regime":
+                parts = _plot.regime_of(self)
+                months = self._place("month of the year")[0]
+                return _plot.plot_regime(parts, months, [], ax, look)
+            period = "year" if kind == "years" else "month of the year"
+            return _plot.plot_loads(self, period, ax, look)
 
     def _pairs(self, values: NDArray) -> NDArray:
         """Add a value over the time between two dates."""

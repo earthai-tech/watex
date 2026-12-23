@@ -105,7 +105,7 @@ Own limits
 Trend and season
 ----------------
 
-``--view trend`` draws the change over the years, and ``--view season`` the four seasons. ``--substances`` chooses what to
+``--view boxes`` draws each substance beside its limits. ``--view trend`` draws the change over the years, and ``--view season`` the four seasons. ``--substances`` chooses what to
 draw. The table of ``--table`` holds the trend of each substance in percent each year, with its interval ``trend_low`` and
 ``trend_high``:
 

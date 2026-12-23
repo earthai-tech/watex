@@ -44,6 +44,21 @@ TEXTS = {
     "stations": "Write S1, S2 and so on along the ground.",
 }
 
+#: Explanations of the look that differ in a terminal.
+LOOKS = {
+    "title": 'Your own title, or "" for no title.',
+    "size": "Width and height of the figure in inches, such as 12,6.",
+    "font_size": "Size of the text.",
+    "line_width": "Width of the lines.",
+    "colors": "Color of water, matter, flux, estimated, outlet, "
+    "limit or none, or of a station, a substance or a method, such "
+    "as matter=navy. Repeat it for each color.",
+    "labels": "Your own words for a text of the figure, such as "
+    "Flow=Discharge. Repeat it for each text.",
+    "legend": "Place of the legend.",
+    "date_format": "Format of the dates, such as %d/%m/%Y.",
+}
+
 
 def describe(
     function: Callable[..., Any],
@@ -102,6 +117,43 @@ def add_options(
         )
         names.append(name)
     return names
+
+
+def add_look(parser: argparse._ActionsContainer) -> list[str]:
+    """Add the options of ``set_plot_style``, for one figure."""
+    from ..plotting import set_plot_style
+
+    several = {"action": "append", "type": pair(str)}
+    shapes = {
+        "title": {"metavar": "TEXT"},
+        "size": {"type": _size, "metavar": "WIDTH,HEIGHT"},
+        "font_size": {"type": float, "metavar": "NUMBER"},
+        "line_width": {"type": float, "metavar": "NUMBER"},
+        "colors": {**several, "metavar": "NAME=COLOR"},
+        "labels": {**several, "metavar": "TEXT=YOURS"},
+        "date_format": {"metavar": "FORMAT"},
+    }
+    for name, (kind, text) in describe(set_plot_style).items():
+        choices = re.match(r"\{(.*)\}, default", kind)
+        if choices:
+            how = {"choices": re.findall(r'"([^"]*)"', choices[1])}
+        else:
+            how = shapes.get(
+                name, {"action": argparse.BooleanOptionalAction}
+            )
+        default = kind.partition("default=")[2].strip('"')
+        default = {"True": "yes", "False": "no"}.get(default, default)
+        text = LOOKS.get(name, text)
+        if default:
+            text = f"{text} [default: {default}]"
+        parser.add_argument(
+            f"--{name.replace('_', '-')}",
+            dest=name,
+            default=argparse.SUPPRESS,
+            help=text.strip().replace("%", "%%"),
+            **how,
+        )
+    return list(describe(set_plot_style))
 
 
 #: Views that need ``explore``, which a terminal does not have.
@@ -244,6 +296,15 @@ def pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:
 def _two_numbers(text: str) -> tuple[float, float]:
     low, high = (float(part) for part in text.split(","))
     return low, high
+
+
+def _size(text: str) -> tuple[float, float]:
+    try:
+        return _two_numbers(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a width and a height, such as 12,6"
+        ) from None
 
 
 def _place(text: str) -> tuple:

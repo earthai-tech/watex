@@ -68,24 +68,26 @@ def simulate_river(seed, years=3):
     )
 
 
+def show(name, model, kind=None, **options):
+    """Draw one view of a method and save it."""
+    if kind is not None:
+        options["kind"] = kind
+    axes = model.plot(**options)
+    save(np.ravel(axes)[0].figure, name)
+
+
 def make_flux():
-    """The curve, the flux of a year, and its totals."""
+    """The curves, the flux of three months, and the totals."""
     curve, river, _ = read_mara()
-    figure, axes = plt.subplots(
-        1, 2, figsize=(13, 5.2), layout="constrained"
-    )
-    curve.plot(ax=axes[0])
+    show("river_turbidity.png", curve)
+    show("river_rating.png", wx.SedimentRating().fit(river))
     flux = wx.SedimentFlux().fit(river)
-    flux.plot("time", ax=axes[1])
-    save(figure, "river_turbidity_and_time.png")
-    axes = flux.plot("series", start="2014-10", end="2014-12-14")
-    save(axes[0].figure, "river_flux.png")
-    figure, axes = plt.subplots(
-        1, 2, figsize=(14, 4.8), layout="constrained"
-    )
-    flux.plot("years", ax=axes[0])
-    flux.plot("total", ax=axes[1])
-    save(figure, "river_totals.png")
+    months = {"start": "2014-10", "end": "2014-12-14"}
+    show("river_flux.png", flux, "series", **months)
+    show("river_totals.png", flux, "years")
+    show("river_since.png", flux, "total")
+    show("river_double.png", flux, "double")
+    show("river_time.png", flux, "time")
 
 
 def make_gap():
@@ -96,30 +98,40 @@ def make_gap():
     damaged.loc[hidden, "concentration"] = np.nan
     filler = wx.GapFiller(max_gap="20D", method="trees")
     filler.fit(damaged, stations={"Emarti": upstream})
-    figure, axes = plt.subplots(
-        1,
-        2,
-        figsize=(14, 5),
-        layout="constrained",
-        width_ratios=(2, 1),
+    ax = filler.plot(
+        start="2014-10-08", end="2014-11-18", legend="none"
     )
-    filler.plot(start="2014-10-08", end="2014-11-18", ax=axes[0])
-    axes[0].plot(
+    ax.plot(
         river["date"][hidden],
         river["concentration"][hidden],
-        color="0.35",
-        lw=1,
+        color="0.3",
+        lw=0.9,
         label="Hidden from WATex",
     )
-    axes[0].legend(
-        loc="lower left",
-        bbox_to_anchor=(0, -0.32),
-        ncols=4,
-        frameon=False,
-        fontsize="small",
+    ax.legend(loc="upper left", ncols=4, framealpha=0.9)
+    save(ax.figure, "river_gap.png")
+    show("river_gap_test.png", filler, "test")
+
+
+def make_methods():
+    """The three methods around a flood that was measured."""
+    from watex.cli._examples import make_river
+
+    filler = wx.GapFiller().fit(make_river())
+    show("river_methods.png", filler, "methods")
+    flux = wx.SedimentFlux().fit(filler)
+    show("river_months.png", flux, "months")
+    show(
+        "river_look.png",
+        flux,
+        "years",
+        language="fr",
+        title="Flux de MES de la rivière",
+        colors={"matter": "#33506b", "estimated": "#c9d3dc"},
+        frame="box",
+        letters=True,
+        size=(8, 5.4),
     )
-    filler.plot("test", ax=axes[1])
-    save(figure, "river_gap.png")
 
 
 def make_models():
@@ -221,19 +233,16 @@ def make_contaminants():
 
     samples = make_contaminants()
     quality = wx.SedimentQuality().fit(samples)
-    save(quality.plot().figure, "river_limits.png")
+    show("river_limits.png", quality)
+    show("river_boxes.png", quality, "boxes")
     names = ["lead", "cadmium", "total PCB"]
-    axes = quality.plot("trend", substances=names)
-    save(axes.flat[0].figure, "river_trends.png")
+    show("river_trends.png", quality, "trend", substances=names)
     filler = wx.GapFiller().fit(make_river())
     flux = wx.ContaminantFlux().fit(filler, samples)
-    figure, axes = plt.subplots(
-        2, 2, figsize=(12, 7.5), layout="constrained"
-    )
-    names = ["lead", "total PCB"]
-    flux.plot("years", substances=names, ax=axes[0])
-    flux.plot("series", substances=names, ax=axes[1])
-    save(figure, "river_contaminants.png")
+    names = ["lead", "zinc", "total PCB"]
+    show("river_contaminants.png", flux, "years", substances=names)
+    show("river_contents.png", flux, "series", substances=names)
+    show("river_regime.png", flux, "regime", substances=names)
 
 
 def make_budget():
@@ -251,21 +260,20 @@ def make_budget():
     }
     outlet = flux.pop("outlet")
     budget = wx.FluxBudget(year_start=9).fit(outlet, flux)
-    figure, axes = plt.subplots(
-        1, 2, figsize=(14, 4.8), layout="constrained"
-    )
-    budget.plot("years", ax=axes[0])
-    budget.plot("months", ax=axes[1])
-    save(figure, "river_budget.png")
-    save(budget.plot("stored").figure, "river_stored.png")
+    show("river_budget.png", budget, "years")
+    show("river_budget_months.png", budget, "months")
+    show("river_ring.png", budget, "ring")
+    show("river_stored.png", budget, "total")
     budget = wx.FluxBudget(year_start=9)
     budget.fit(outlet, flux, substance="lead")
-    save(budget.plot("share").figure, "river_lead.png")
+    show("river_lead.png", budget, "share")
+    show("river_branches.png", budget, "river")
 
 
 if __name__ == "__main__":
     make_flux()
     make_gap()
+    make_methods()
     make_models()
     make_contaminants()
     make_budget()

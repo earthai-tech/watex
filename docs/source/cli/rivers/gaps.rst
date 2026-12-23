@@ -58,7 +58,7 @@ only those that were measured during the gaps. ``--target flow`` completes the f
 Test of the methods
 -------------------
 
-``--view test`` compares the estimates of the hidden periods with their true values. Look at it before you use the
+``--view methods`` draws the largest flood with the three methods. ``--view test`` compares the estimates of the hidden periods with their true values. Look at it before you use the
 estimates:
 
 .. code-block:: console

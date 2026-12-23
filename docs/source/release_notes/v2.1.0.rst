@@ -19,5 +19,7 @@ Highlights
   :ref:`guide-river-contaminants`.
 - |Feature| **Budget.** :class:`~watex.FluxBudget` compares the tributaries with the outlet, and finds what is stored or
   added in between. See :ref:`guide-river-budget`.
+- |Feature| **Figures of the rivers.** Boxes beside the limits, floods with their dates, tributaries drawn as branches,
+  and one set of options for the title, colors, size and language, English or French. See :ref:`guide-river-look`.
 
 Nothing changes for the code written with 2.0. The complete list is in the :ref:`changelog <changelog-2-1-0>`.

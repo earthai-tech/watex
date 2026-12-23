@@ -243,6 +243,7 @@ Options and references
    :nosignatures:
 
    set_options
+   set_plot_style
    get_options
    option_context
    show_methods

@@ -275,40 +275,52 @@ class SedimentQuality(BaseSurveyModel):
         *,
         substances: Sequence[str] | None = None,
         ax: Any = None,
+        **style: Any,
     ) -> Any:
         """Draw the limits, the trends or the seasons.
 
         Parameters
         ----------
-        kind : {"limits", "trend", "season"}
+        kind : {"limits", "boxes", "trend", "season"}
             ``"limits"`` draws the samples of all the substances,
-            divided by their first limit. ``"trend"`` and ``"season"``
-            draw one panel for each substance.
+            divided by their first limit. The others draw one panel
+            for each substance: ``"boxes"`` its samples beside the
+            two limits, ``"trend"`` its change with time, and
+            ``"season"`` its four seasons.
         substances : list of str, optional
             Substances to draw. By default, all of them for
             ``"limits"``, or the first six.
         ax : matplotlib Axes, optional
             Axes to draw on, one for each substance except for
             ``"limits"``.
+        **style : optional
+            Look of the figure, such as ``title="Jons"``,
+            ``language="fr"``, ``size=(12, 6)``,
+            ``colors={"matter": "navy"}``, ``legend="right"`` or
+            ``frame="box"``. :func:`watex.set_plot_style` lists all of
+            them, and can choose them once for all the figures.
 
         Returns
         -------
         matplotlib Axes, or an array of them
         """
+        from ..plotting._look import read_look
         from . import _plot_quality as figures
 
         self._check_fitted()
-        check_option(kind, ("limits", "trend", "season"), "kind")
+        kinds = ("limits", "boxes", "trend", "season")
+        check_option(kind, kinds, "kind")
         names = choose(self.substances_, substances)
-        if kind == "limits":
-            return figures.plot_limits(self, names, ax)
-        if substances is None:
-            names = names[:6]
+        if substances is None and kind != "limits":
+            names = names[:8] if kind == "boxes" else names[:6]
         draw = {
+            "limits": figures.plot_limits,
+            "boxes": figures.plot_boxes,
             "trend": figures.plot_trend,
             "season": figures.plot_season,
         }[kind]
-        return draw(self, names, ax)
+        with read_look(style).drawing() as look:
+            return draw(self, names, ax, look)
 
 
 def as_contaminants(

@@ -61,11 +61,21 @@ harmful effects on the animals of the sediment are not expected. Above the secon
    total PCB    0.022    0.06    0.676  below the first limit
 
 .. figure:: /images/user_guide/river_limits.png
-   :alt: Content of eight substances divided by their first limit.
+   :alt: Content of eight substances divided by their first limit, with the part of the samples above it.
    :align: center
-   :width: 80%
+   :width: 85%
 
-   ``quality.plot()``. Each point is a sample. The substance nearest to its second limit is at the top: here, nickel.
+   ``quality.plot()``. Each point is a sample. The substance nearest to its second limit is at the top: here, nickel. The
+   numbers at the right are the parts of the samples above the first limit.
+
+``"boxes"`` keeps the unit of each substance, and separates the seasons:
+
+.. figure:: /images/user_guide/river_boxes.png
+   :alt: Boxes of eight substances for all the samples and for each season, beside the two limits.
+   :align: center
+   :width: 100%
+
+   ``quality.plot("boxes")``. A box holds half of the samples, and its line is the median.
 
 Your country may have other limits. Give them in mg/kg, and WATex uses them instead:
 
@@ -144,11 +154,29 @@ The river carried about 3600 kg of lead in three years, or 1200 kg each year. Th
 It is inside the 90% interval, which goes from about 2800 to 5000 kg.
 
 .. figure:: /images/user_guide/river_contaminants.png
-   :alt: Load of lead and PCB in each year, and content used at each date.
+   :alt: Load of lead, zinc and PCB in each year.
    :align: center
    :width: 100%
 
-   Top: ``flux.plot("years")``. Bottom: ``flux.plot("series")``, the content used at each date.
+   ``flux.plot("years", substances=["lead", "zinc", "total PCB"])``.
+
+.. figure:: /images/user_guide/river_contents.png
+   :alt: Content of lead, zinc and PCB used at each date.
+   :align: center
+   :width: 100%
+
+   ``flux.plot("series", substances=["lead", "zinc", "total PCB"])``: the content used at each date.
+
+``"regime"`` shows the months that matter. Everything is in percent of a year, so the water, the soil and the contaminants
+share one axis:
+
+.. figure:: /images/user_guide/river_regime.png
+   :alt: Part of the year that passes in each month for the water, the suspended matter and three contaminants.
+   :align: center
+   :width: 90%
+
+   ``flux.plot("regime", substances=["lead", "zinc", "total PCB"])``. The contaminants follow the suspended matter, not the
+   water.
 
 Weeks without a sample
 ~~~~~~~~~~~~~~~~~~~~~~

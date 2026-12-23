@@ -90,6 +90,7 @@ _PUBLIC = {
     "read_water": "io",
     "read_water4all": "supply",
     "set_options": "api.options",
+    "set_plot_style": "plotting",
     "show_methods": "api.registry",
     "show_plugins": "pipeline",
     "simulate_flow_tests": "hydrogeology",

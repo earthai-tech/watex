@@ -14,7 +14,13 @@ from typing import Any
 import numpy as np
 
 from ..exceptions import SurveyError, WatexError, WatexWarning
-from ._options import add_options, describe_views, given, pair
+from ._options import (
+    add_look,
+    add_options,
+    describe_views,
+    given,
+    pair,
+)
 
 #: Commands that run one method: name of the method, and its help.
 METHODS = {
@@ -210,6 +216,9 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
     plot = []
     if hasattr(method, "plot"):
         plot = _add_plot(results, method)
+        if "style" in inspect.signature(method.plot).parameters:
+            look = parser.add_argument_group("look of the figure")
+            plot += add_look(look)
     if name == "pumping":
         results.add_argument(
             "--available-drawdown",

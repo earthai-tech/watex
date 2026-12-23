@@ -113,8 +113,12 @@ Figures
      - What it draws
    * - ``years``, ``months``
      - Load of each year, or of each month of the year
+   * - ``regime``
+     - Water, matter and contaminants of each month, in percent of the year
    * - ``series``
      - Content used at each date, from a sample or from a median
+
+The options of the title, language, size and colors are explained in :ref:`guide-river-look`.
 
 Options
 -------

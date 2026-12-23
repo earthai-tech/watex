@@ -156,6 +156,9 @@ A river carries soil, and what sticks to it. A sensor of turbidity and a few sam
    * - Find which tributary brings the most, and where matter is stored
      - A station at the outlet and one on each tributary
      - :doc:`rivers/budget`
+   * - Draw these figures in French, or with your own colors
+     - Any result about rivers
+     - :doc:`rivers/look`
 
 Machine learning and choice of sites
 ------------------------------------

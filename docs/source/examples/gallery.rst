@@ -311,6 +311,14 @@ Hydrogeology and water quality
 
       The part of each tributary, and what is stored between the stations.
 
+   .. grid-item-card:: Look of the river figures
+      :img-top: /images/user_guide/river_look.png
+      :img-alt: Water and suspended matter of each year, with French texts and other colors.
+      :link: /user_guide/rivers/look
+      :link-type: doc
+
+      Your title, language, colors and size on every figure.
+
    .. grid-item-card:: Water supply of villages
       :img-top: /images/user_guide/supply_risk.png
       :img-alt: Chance of a water deficit for six villages, now and in 1, 3 and 5 years.

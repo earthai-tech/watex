@@ -367,6 +367,7 @@ class GapFiller(BaseSurveyModel):
                 rows[name], self._errors[name], self._tables[name] = (
                     found
                 )
+        self._factors = {n: r["error_factor"] for n, r in rows.items()}
         self.scores_ = pd.DataFrame(rows).T.loc[
             [m for m in tested if m in methods]
         ]
@@ -444,30 +445,44 @@ class GapFiller(BaseSurveyModel):
         start: str | None = None,
         end: str | None = None,
         ax: Axes | None = None,
+        **style: Any,
     ) -> Axes:
         """Draw the complete series, or the test on hidden periods.
 
         Parameters
         ----------
-        kind : {"series", "test"}, default="series"
+        kind : {"series", "methods", "test"}, default="series"
             ``"series"`` shows what was measured and what was
-            estimated. ``"test"`` compares the values that were
-            hidden with their estimates.
+            estimated, under the rain and the flow. ``"methods"``
+            draws the measured values and what each method gave
+            without them, by default around the largest flood.
+            ``"test"`` compares all the hidden values with their
+            estimates.
         start, end : str, optional
             Dates to show, such as ``"2024-06"``.
         %(ax)s
+        **style : optional
+            Look of the figure, such as ``title="Jons"``,
+            ``language="fr"``, ``size=(12, 6)``,
+            ``colors={"matter": "navy"}``, ``legend="right"`` or
+            ``frame="box"``. :func:`watex.set_plot_style` lists all of
+            them, and can choose them once for all the figures.
 
         Returns
         -------
         matplotlib Axes
+            The main axes. Its figure holds the other panels.
         """
-        from ._plot import plot_gaps, plot_test
+        from ..plotting._look import read_look
+        from ._plot import plot_gaps, plot_methods, plot_test
 
         self._check_fitted()
-        check_option(kind, ("series", "test"), "kind")
-        if kind == "test":
-            return plot_test(self, ax)
-        return plot_gaps(self, start, end, ax)
+        check_option(kind, ("series", "methods", "test"), "kind")
+        with read_look(style).drawing() as look:
+            if kind == "test":
+                return plot_test(self, ax, look)
+            draw = plot_methods if kind == "methods" else plot_gaps
+            return draw(self, start, end, ax, look)
 
     def _labels(self) -> list[tuple[str, str]]:
         return [(self.method_, ESTIMATED), ("season", SEASON)]
