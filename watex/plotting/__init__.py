@@ -2,6 +2,7 @@
 
 from ._map import plot_map
 from ._section import (
+    above_ground,
     draw_scale,
     plot_section,
     section_colors,
@@ -23,6 +24,7 @@ __all__ = [
     "FORBIDDEN",
     "MARK",
     "SECTION",
+    "above_ground",
     "draw_scale",
     "fit_log_axis",
     "new_axes",

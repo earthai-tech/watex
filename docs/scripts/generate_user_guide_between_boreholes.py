@@ -40,8 +40,8 @@ def make_section():
     ert = wx.ERT().fit(line)
     water = wx.HydraulicSection().fit(tests, guide=ert)
     levels = np.geomspace(1e-5, 4e-4, 12)
-    figure, axes = plt.subplots(2, 1, figsize=(8, 7.5))
-    figure.subplots_adjust(hspace=0.75)
+    figure, axes = plt.subplots(2, 1, figsize=(8, 8.2))
+    figure.subplots_adjust(hspace=0.95)
     # The same drawing for both, so that they can be compared.
     truth = copy.copy(water)
     truth.section_ = place = water.section_.copy()

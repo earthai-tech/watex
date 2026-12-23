@@ -25,7 +25,8 @@ what is open: ``Split a layer``, for example, waits for a sounding with layers.
    * - Edit
      - Undo a change of layers, rename, remove from the project
    * - View
-     - Logarithmic AB/2 and depth for the soundings, fold each panel, *Figure alone*
+     - Logarithmic AB/2 and depth for the soundings, *Space under the distances* of the
+       sections, fold each panel, *Figure alone*
    * - Calculate
      - Invert, invert all the soundings, stop
    * - Model

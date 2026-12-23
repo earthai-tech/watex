@@ -15,6 +15,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
 
+from watex import get_options
 from watex.plotting import (
     DATA,
     MARK,
@@ -715,6 +716,7 @@ class SectionView(FigureView):
             if s.model is not None
         ]
         axes = self.stack([UNDER_SCALE] * (2 if layers else 1))
+        gap = get_options()["ruler_gap"]
         # The ground has more contrast than what is measured, so each
         # one has its own colors.
         self._draw_curves(
@@ -741,13 +743,15 @@ class SectionView(FigureView):
             if placed:
                 over = ax.secondary_xaxis("top")
                 over.tick_params(labelsize="small", pad=1)
+                over.spines["top"].set_position(("outward", gap))
+                ax.spines["top"].set_visible(False)
         title = "Apparent resistivity"
         title += "" if placed else " (positions not given)"
         axes[0].set_title(
             f"{self.item.name}: {title}",
             loc="left",
             fontsize="medium",
-            pad=18 if placed else 6,
+            pad=18 + gap if placed else 6,
         )
 
     def _draw_curves(self, ax, soundings, x, levels) -> None:

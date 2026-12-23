@@ -137,6 +137,16 @@ def test_colors_of_sections():
         wx.set_options(section_colors=3)
 
 
+def test_space_under_the_distances():
+    assert wx.get_options()["ruler_gap"] == 5
+    with wx.option_context(ruler_gap=0):
+        assert wx.get_options()["ruler_gap"] == 0
+    for wrong in (-1, 73, True, "5"):
+        with pytest.raises(ValidationError, match="0 to 72"):
+            wx.set_options(ruler_gap=wrong)
+    assert wx.get_options()["ruler_gap"] == 5
+
+
 def test_options_nested_blocks_and_errors():
     with wx.option_context(precision=2):
         with wx.option_context(verbose=True):
