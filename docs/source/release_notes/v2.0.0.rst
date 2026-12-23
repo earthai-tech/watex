@@ -59,7 +59,8 @@ Highlights
   packages add their own methods.
 - |Docs| **Tutorials with field data.** :ref:`The first one <tutorial-bagoue>` takes the published files of
   a site of the Bagoue region, and ends with the points to drill. The others look for :ref:`copper under hills
-  <tutorial-ssip>` and for :ref:`a leak under a landfill <tutorial-chaling>`.
+  <tutorial-ssip>`, for :ref:`a leak under a landfill <tutorial-chaling>` and for :ref:`the permeability of
+  aquifers in a coal mine <tutorial-mxs>`.
 - |Feature| **Fits that you can follow.** ``verbose=1`` shows a bar, 2 each iteration and
   3 the details, in every method. ``fit_history_`` keeps the steps. See :ref:`progress`.
 
