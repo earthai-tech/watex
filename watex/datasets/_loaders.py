@@ -88,6 +88,11 @@ def load_gbalo(
     from the second. Schlumberger array. Measured for the National
     Drinking Water Supply Program of Ivory Coast (PNAEP), 2012-2014.
 
+    In lines 2 and 3, the values are ten times those of the published
+    field sheets (doi:10.5281/zenodo.5571534), which agree with the
+    soundings and with the lines that cross. For a study of the site,
+    use the files of the Bagoue tutorial.
+
     Examples
     --------
     >>> from watex.datasets import load_gbalo
@@ -185,6 +190,10 @@ def load_bagoue(
     Notes
     -----
     ``sfi`` and ``ohmic_area`` were computed as in WATex 0.x.
+
+    The authors changed the coordinates in the published data, to
+    protect the places. Distances between boreholes, and scores in new
+    areas, are therefore only indicative.
 
     The 431 boreholes stand on 294 different places only. Boreholes of
     one place must stay on the same side of a train and test split.

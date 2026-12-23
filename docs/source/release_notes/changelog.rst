@@ -82,6 +82,8 @@ Added
 - |Feature| :class:`~watex.GroundwaterClassifier` and
   :class:`~watex.GroundwaterRegressor`: the flow of a borehole before it is drilled.
 - |Feature| :class:`~watex.GroundwaterExploration`: from known boreholes to ranked sites.
+- |Enhancement| The ranking keeps the names of the sites when they are the index of the table, as
+  :func:`~watex.collect_features` writes them.
 - |Feature| ``watex.uncertainty``: an interval around every prediction.
 - |Feature| ``solver="pygimli"`` or ``"simpeg"`` in :class:`~watex.ERT`, :class:`~watex.IP`,
   :class:`~watex.SIP` and :class:`~watex.SSIP`: the voltages of another program, as an option.
@@ -171,7 +173,7 @@ Documentation and tools
 .. rubric:: The site
 
 - |Docs| A new site: user guide, theory, glossary, API, and :ref:`complete examples <examples>`.
-- |Docs| The :ref:`user guide <user-guide>` has six parts, with an outline whose chapters open. Each
+- |Docs| The :ref:`user guide <user-guide>` has seven parts, with an outline whose chapters open. Each
   chapter has the equations, all the views and options, and a script for your own data.
 - |Docs| A section :ref:`CLI <cli>` in the navigation, in four parts, with a page for each command: what
   it does, how to choose its options, its table and the same in Python.
@@ -181,6 +183,9 @@ Documentation and tools
 - |Docs| A guide for the :ref:`migration <migration>` of a script of 0.3.
 - |Docs| A menu beside the logo opens the documentation of version 0.3.
 - |Docs| A new home page, and a new README whose examples are tested.
+
+- |Docs| :ref:`Tutorials <guide-tutorials>`, complete studies with real field data. The first one goes from
+  the published field files of :ref:`Gbalo, in the Bagoue region <tutorial-bagoue>`, to the points to drill.
 
 .. rubric:: Pages that go further
 

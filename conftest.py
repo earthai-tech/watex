@@ -1,5 +1,6 @@
 """Shared by the tests and the examples of the code and the pages."""
 
+import shutil
 from importlib.util import find_spec
 
 import matplotlib.pyplot as plt
@@ -27,3 +28,14 @@ def no_figure_left():
     """Close the figures, because Matplotlib warns after 20."""
     yield
     plt.close("all")
+
+
+@pytest.fixture(autouse=True)
+def files_of_the_tutorial(request, tmp_path, monkeypatch):
+    """Run a tutorial beside its files, as the reader does."""
+    page = request.node.path
+    if page.suffix == ".rst" and "tutorials" in page.parts:
+        files = page.parent / "data"
+        if files.is_dir():
+            shutil.copytree(files, tmp_path, dirs_exist_ok=True)
+        monkeypatch.chdir(tmp_path)

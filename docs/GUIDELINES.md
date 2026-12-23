@@ -266,6 +266,7 @@ For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu besi
 ## 28. Examples and home page
 
 - A chapter of the user guide teaches one method. A page of `examples/` is a complete study that joins several methods, ends with a decision, and has a card with its figure in `examples/index.rst`.
+- A page of `user_guide/tutorials/` is one step of a complete study with real data that are public. Each tutorial is a folder, with an `index.rst` (paper and data with their license, what you will learn, the steps), one page for each step, and its files in `data/` with a `LICENSE.txt`. The tests run its examples beside a copy of these files. Its figures are in `images/tutorials/<name>/`, and its scripts are `generate_tutorial_<name>.py` and `study_<name>.py`.
 - The picture at the top of the home page is `docs/design/watex-2.0-docs-hero.svg`. After a change of it, run `docs/scripts/generate_hero.py`, which cuts it into light layers that can move. It is light behind in the light theme and dark in the dark one (the `--wx-hero-*` colors of `watex.css`), and its text stays short.
 - The home page shows and links. It does not explain: explanations go to the user guide.
 - The five steps of the home page come from `docs/scripts/generate_home_figures.py`. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.

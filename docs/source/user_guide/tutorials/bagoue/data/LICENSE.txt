@@ -1,0 +1,13 @@
+gbalo_profiles.csv and gbalo_soundings.csv come from:
+
+Kouadio, K. L., Kouame, L. N., Mi, B., Gnoleba, S. P. D.,
+Kouamelan, K. S. (2021). Bagoue dataset-Cote d'Ivoire: Electrical
+profiling, electrical sounding and boreholes data (v0.1). Zenodo.
+https://doi.org/10.5281/zenodo.5571534
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: the sheets of the workbook "DONNEES GBALO.xlsx" were joined
+in two tables. The values are the same. The coordinates are not the
+real ones: the authors changed them before publication.

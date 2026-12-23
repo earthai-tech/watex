@@ -102,6 +102,15 @@ def test_surveys_of_each_site(tmp_path):
         study.predict({"A": {"mt": "x.csv"}})
 
 
+def test_names_in_the_index(study, tables):
+    new = tables[1][:3].drop(columns=["borehole", "flow"])
+    assert set(study.predict(new).index) == {1, 2, 3}
+    new.index = ["Gbalo", "Kouto", "Tingrela"]
+    assert set(study.predict(new).index) == set(new.index)
+    new.loc["Empty"] = np.nan
+    assert set(study.predict(new).index) == set(new.index[:3])
+
+
 def test_longitude_and_latitude(tables):
     known = tables[0].drop(columns=["easting", "northing"])
     rng = np.random.default_rng(0)

@@ -402,7 +402,7 @@ def _read_named(
     log += [*notes, *renamed]
     frame = frame.rename(columns={v: k for k, v in found.items()})
     if "site" not in frame:
-        frame.insert(0, "site", np.arange(1, len(frame) + 1))
+        frame.insert(0, "site", _names_of_rows(source, len(frame)))
     twice = frame["site"].duplicated()
     if twice.any():
         raise SurveyError(
@@ -410,6 +410,15 @@ def _read_named(
             "twice. Each site needs its own name."
         )
     return _to_metres(frame.set_index("site"), log)
+
+
+def _names_of_rows(source: Any, n_rows: int) -> Any:
+    """Return the text index of a table, or numbers from 1."""
+    if isinstance(source, pd.DataFrame):
+        names = source.index[~source.isna().all(axis=1)]
+        if names.inferred_type == "string":
+            return names
+    return np.arange(1, n_rows + 1)
 
 
 def _measure(site: str, surveys: Any) -> Iterable[BaseSurveyModel]:
