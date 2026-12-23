@@ -182,8 +182,8 @@ Côte d'Ivoire, who died on 5 October 2026.
 At the Université Félix Houphouët-Boigny, in Abidjan, he founded and directed the Laboratory of Applied
 Geophysics. He trained generations of Ivorian geophysicists, and the author of SBC is one of them.
 
-His laboratory and his students carry on his work. This software is dedicated to him, with respect and
-gratitude.
+His laboratory, part of the LGRME since 2022, and his students carry on his work. This software is
+dedicated to him, with respect and gratitude.
 
 .. admonition:: A young application
    :class: note

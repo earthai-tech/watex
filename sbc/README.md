@@ -68,7 +68,7 @@ SBC carries the initials of Professor **Sombo Boko Célestin**, an eminent profe
 
 At the Université Félix Houphouët-Boigny, in Abidjan, he founded and directed the Laboratory of Applied Geophysics. He trained generations of Ivorian geophysicists, and the author of SBC is one of them.
 
-His laboratory and his students carry on his work. This software is dedicated to him, with respect and gratitude.
+His laboratory, part of the LGRME since 2022, and his students carry on his work. This software is dedicated to him, with respect and gratitude.
 
 ## License
 
