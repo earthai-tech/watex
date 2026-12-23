@@ -1,6 +1,7 @@
 """Forward calculations: what a survey measures over a known ground."""
 
 from ._adapters import SOLVERS, make_solver
+from ._earthing import earth_resistance
 from ._flow import FlowSolver
 from ._section import Ground2D, SectionSolver
 from ._sources import source_response
@@ -14,6 +15,7 @@ __all__ = [
     "SectionSolver",
     "SpectralGround2D",
     "cole_cole",
+    "earth_resistance",
     "SOLVERS",
     "make_solver",
     "source_response",

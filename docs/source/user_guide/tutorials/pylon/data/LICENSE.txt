@@ -1,0 +1,5 @@
+The files of this folder are simulated for the WATex tutorials.
+The places, the values and the coordinates do not exist.
+
+CC0 1.0: you may use them without conditions.
+https://creativecommons.org/publicdomain/zero/1.0/

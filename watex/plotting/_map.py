@@ -225,10 +225,7 @@ def plot_map(
 
 def draw_grid(grid, ax, log, cmap, levels, label) -> Axes:
     """Draw a :class:`~watex.MapGrid`."""
-    from ..io._grids import is_resistivity
-
     values = np.ma.masked_invalid(grid.values)
-    log = is_resistivity(grid.name) if log is None else log
     if values.count() == 0:
         raise SurveyError("The grid is empty.")
     if log and values.min() <= 0:

@@ -271,6 +271,7 @@ class MapGrid:
         """
         from ..plotting._map import draw_grid
 
+        log = is_resistivity(self.name) if log is None else log
         return draw_grid(self, ax, log, cmap, levels, label)
 
     def _find_parts(

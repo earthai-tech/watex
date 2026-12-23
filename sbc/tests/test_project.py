@@ -442,3 +442,14 @@ def test_files_of_geosoft(tmp_path):
         reading.open_file(drawing)
     with pytest.raises(WatexError, match="is a grid"):
         reading.open_file(tmp_path / "m.grd")
+
+
+def test_wenner_sounding_is_recognized(tmp_path):
+    a = np.array([0.5, 1, 2, 4, 8, 16])
+    for name, mn2 in (("wenner", a / 2), ("schlumberger", 0.2)):
+        table = pd.DataFrame({"ab2": 1.5 * a, "mn2": mn2})
+        table["resistivity"] = np.linspace(50, 90, 6)
+        path = tmp_path / f"{name}.csv"
+        table.to_csv(path, index=False)
+        (item,) = reading.open_file(path)
+        assert item.array == name

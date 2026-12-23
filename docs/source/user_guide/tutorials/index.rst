@@ -14,3 +14,5 @@ Tutorials
    agnibilekrou/index
    field_files/index
    quarry/index
+   pylon/index
+   crossing/index

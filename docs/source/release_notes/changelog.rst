@@ -140,6 +140,10 @@ Added
 - |Feature| :func:`~watex.make_grid` makes a :class:`~watex.MapGrid` from a map, with its area above a
   limit and the outline of a zone. :func:`~watex.export_map` and ``MapGrid.save`` write the files for
   Geosoft and ArcGIS.
+- |New| :func:`~watex.earth_resistance`: the resistance of earth rods in layered ground, for one rod or
+  several rods connected together.
+- |Fix| :class:`~watex.VerticalSounding` and SBC recognize a Wenner sounding when every MN is one third of
+  AB. Before, its points were shifted as if MN had been changed in a Schlumberger sounding.
 - |New| :func:`~watex.read_map_links` lists the files that a ``.map`` of Geosoft or an ``.mxd`` of ArcMap shows.
 - |Feature| :func:`~watex.read_gradient` and :func:`~watex.survey.gradient_factor`: maps of
   resistivity and chargeability measured with the rectangle gradient array.

@@ -171,7 +171,7 @@ A study with many lines needs the same treatment for each of them. A pipeline wr
 Tutorials
 ---------
 
-A tutorial is a complete study, with real field data in all but the last two. It starts with the files and their errors, and ends with a decision. The chapters of the guide teach one method at a
+A tutorial is a complete study, with real field data in all but the last four. It starts with the files and their errors, and ends with a decision. The chapters of the guide teach one method at a
 time. Here the methods work together, and the data are not always kind.
 
 .. list-table::
@@ -203,3 +203,9 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/quarry/index`
      - You receive a database and a grid of Geosoft, and must give files for Geosoft or ArcGIS
      - The rock to open for a quarry, its cover and its area; its files are simulated
+   * - :doc:`tutorials/pylon/index`
+     - You have Wenner soundings, and must choose the earth rods of a pylon or a building
+     - The length and the number of the rods, also for the dry season; its files are simulated
+   * - :doc:`tutorials/crossing/index`
+     - You have lines that cross each other, and soundings on their lows
+     - The direction of the fractures, and the place where they cross; its files are simulated

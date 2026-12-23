@@ -48,6 +48,17 @@ Plan and simulate a survey
    Ground2D
    SpectralGround2D
 
+Earth rods of a pylon or a building
+-----------------------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   earth_resistance
+
 Boreholes and pumping tests
 ---------------------------
 

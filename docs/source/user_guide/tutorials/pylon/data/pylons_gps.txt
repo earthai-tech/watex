@@ -1,0 +1,7 @@
+Grid	UTM
+Datum	WGS 84
+
+Header	Name	Description	Type	Position	Altitude
+
+Waypoint	P1		User Waypoint	30 N 612240 702315	187 m
+Waypoint	P2		User Waypoint	30 N 612655 702410	181 m

@@ -57,6 +57,7 @@ _PUBLIC = {
     "read_gradient": "io",
     "read_syscal": "io",
     "MapGrid": "io",
+    "earth_resistance": "forward",
     "export_map": "io",
     "make_grid": "io",
     "read_geosoft": "io",

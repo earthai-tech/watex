@@ -277,9 +277,21 @@ def _read_soundings(
     path: Path, columns: Mapping[str, str] | None, sheet: str | None
 ) -> list[Item]:
     found = wx.read_soundings(path, columns=columns, sheet=sheet)
-    if len(found) == 1:
-        return [Sounding(path.stem, t) for t in found.values()]
-    return [Sounding(name, table) for name, table in found.items()]
+    return [
+        Sounding(
+            path.stem if len(found) == 1 else name,
+            table,
+            array="wenner" if _is_wenner(table) else "schlumberger",
+        )
+        for name, table in found.items()
+    ]
+
+
+def _is_wenner(table: pd.DataFrame) -> bool:
+    """Tell whether MN is one third of AB at every point."""
+    return "mn2" in table and np.allclose(
+        table["mn2"], table["ab2"] / 3, rtol=0.02
+    )
 
 
 def _read_profile(
