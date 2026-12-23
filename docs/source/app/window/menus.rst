@@ -6,6 +6,8 @@ Menus and keys
 Where is an action that has no button? The menus hold all of them. An action in gray does not fit
 what is open: ``Split a layer``, for example, waits for a sounding with layers.
 
+The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
+
 .. figure:: /images/app/file_menu.png
    :alt: The menu File of SBC, with its keys.
    :align: center

@@ -134,6 +134,7 @@ Added
 - |Feature| An installer for Windows, with the license and the list of the installed files.
 - |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
   the author. WATex stays free, under the BSD 3-Clause license.
+- |Enhancement| The logo of SBC is at the left of the menus, and opens ``Help > About SBC``.
 - |New| The live log of a calculation, and panels that fold.
 - |New| ``View > Space under the distances`` moves the line of distances away from the sections.
 - |New| The Excel files have a sheet with the settings and the versions, and the table of a line
