@@ -231,7 +231,8 @@ Summary
 -------
 
 So look at ``agreement_`` first, then at the score in new
-boreholes, and use the predictions only if both are good.
+boreholes, and use the predictions only if both are good. In a borehole that already has a pumping test, the answer is better:
+:ref:`the tutorial on Hongliu <tutorial-mxs>` measures it, and chooses the next sections to pump.
 
 .. code-dropdown:: /../scripts/generate_user_guide_permeability.py
    :language: python

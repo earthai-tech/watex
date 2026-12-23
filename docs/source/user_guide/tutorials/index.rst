@@ -10,3 +10,4 @@ Tutorials
    bagoue/index
    ssip/index
    chaling/index
+   mxs/index

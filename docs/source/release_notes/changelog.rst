@@ -205,7 +205,8 @@ Documentation and tools
   the published field files of :ref:`Gbalo, in the Bagoue region <tutorial-bagoue>`, to the points to drill. The
   second one goes from the recordings of three SSIP lines at :ref:`Baohuashan <tutorial-ssip>` to a target for copper. The
   third one looks for the leak under :ref:`the landfill of Chaling <tutorial-chaling>`, and compares its proposal
-  with the excavation.
+  with the excavation. The fourth one goes from the logs of :ref:`the Hongliu mine <tutorial-mxs>` to the next
+  sections to pump, with :class:`~watex.MXS`.
 
 .. rubric:: Pages that go further
 
