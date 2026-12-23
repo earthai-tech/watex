@@ -186,7 +186,21 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "<b>Sections</b> stand at their places, as a fence. "
         "<b>Maps at some depths</b> cut all the lines at the same "
         "depth. The colors between two lines are calculated, not "
-        "measured.",
+        "measured. <b>Block of the ground</b> shows one inversion of "
+        "all the lines: press <i>Invert in 3D</i> first.",
+    ),
+    "fence_cut": (
+        "Open corner",
+        "Take out the front corner of the block, to see inside. After "
+        "you turn the block, the corner in front of you is open.",
+    ),
+    "fence_volume": (
+        "Invert in 3D",
+        "Finds one ground that explains all the lines together. Use "
+        "it for lines close to each other: not more than about 4 "
+        "times the distance between the electrodes. It needs the true "
+        "places of the lines. 13 lines of 53 electrodes take about 5 "
+        "minutes. Lines that you hide are left out.",
     ),
     "fence_places": (
         "Places of the lines",
@@ -248,7 +262,7 @@ PARTS = {
     "Lines in 3D": (
         *("fence_shown", "fence_quantity", "fence_places"),
         *("fence_boreholes", "fence_depths", "fence_height"),
-        "fence_lines",
+        *("fence_cut", "fence_lines", "fence_volume"),
     ),
     "Recordings (SSIP)": ("b", "n_bands", "remove_coupling"),
     "Topography": ("topography", "along_ground"),
@@ -359,6 +373,12 @@ check the coordinates and the measurements first.</li>
 <li>Each line is inverted alone, in two dimensions. A body beside a
 line can appear under it.</li>
 </ul>
+<h3>Block of the ground, inverted in 3D</h3>
+<p>For lines close to each other, press <b>Invert in 3D</b> (F5). One
+calculation uses all the measurements, and the figure becomes a block
+with an open corner. The lines must not be more than about 4 times the
+distance between the electrodes apart. File &gt; Export writes the
+block for ParaView (.vtk) or as a table.</p>
 """
 
 _SIP = """
@@ -476,6 +496,7 @@ _USED = {
     "ves.inversion": "Soundings (VES)",
     "erp.anomaly": "Profiles (ERP)",
     "ert.inversion": "ERT",
+    "ert.volume": "Lines in 3D",
     "ip.inversion": "IP",
     "sip.inversion": "SIP",
     "ssip.inversion": "SSIP",

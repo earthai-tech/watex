@@ -197,6 +197,7 @@ Ground in 3D
    :toctree: generated/
    :nosignatures:
 
+   ERT3D
    make_block
    View3D
    GroundBlock

@@ -17,7 +17,7 @@ from sbc import app as sbc_app
 from sbc import reading
 from watex import get_options
 
-VES, ERP, ERT, SSIP, MAP, CROSS = reading.EXAMPLES
+VES, ERP, ERT, SSIP, MAP, CROSS, FLAT = reading.EXAMPLES
 BOX = Qt.ItemDataRole.CheckStateRole
 
 
@@ -771,6 +771,49 @@ def test_lines_in_3d(window, tmp_path):
     window.project.remove(west)
     assert len(fence.names) == 3
     assert not window.errors
+
+
+def test_inversion_in_3d(window, tmp_path):
+    window.example(FLAT)
+    fence = window.project.of_kind("fence")[0]
+    window.open_item(fence)
+    assert fence.shown == "block" and fence.result is None
+    assert window.do_invert.isEnabled()
+    window.invert()
+    sbc_app.wait(window)
+    assert not window.errors
+    block = fence.result.block_
+    # The gravel is thicker under the old river than beside it.
+    under = block.at(20, 46).set_index("depth")["resistivity"]
+    beside = block.at(20, 90).set_index("depth")["resistivity"]
+    assert under[8:11].mean() > 1.5 * beside[8:11].mean()
+    view = window.view
+    view.draw()
+    ax = view.figure.axes[0]
+    ax.view_init(20, 40)
+    view._keep_turn()
+    assert fence.block_turn == [20, 40]
+    for name in ("block.vtk", "block.csv", "block.xlsx"):
+        window.export_to(tmp_path / name)
+        assert (tmp_path / name).stat().st_size > 1000
+    window.save_figure_to(tmp_path / "block.png")
+    path = tmp_path / f"all{SUFFIX}"
+    window.project.save(path)
+    again = Project.load(path).of_kind("fence")[0]
+    pd.testing.assert_frame_equal(
+        again.result.block_.to_frame(), block.to_frame()
+    )
+    assert again.inverted == again.places()
+    again.result.block_.plot()
+    # Another place asks for another inversion.
+    fence.data.loc[0, "easting"] = -3
+    view.refresh()
+    assert any(
+        "places changed" in t.get_text() for t in view.figure.texts
+    )
+    assert not window.errors
+    window.save_figure_to(tmp_path / "block.html")
+    assert "sections or maps" in window.errors[-1]
 
 
 def test_lines_without_a_place(window):

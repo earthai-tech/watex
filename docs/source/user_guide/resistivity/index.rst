@@ -12,4 +12,5 @@ Electrical resistivity methods
    ert
    view3d
    block
+   volume
    monitoring

@@ -127,6 +127,7 @@ _DRAWN = (
     "hidden",
     "depths",
     "height",
+    "cut",
 )
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
@@ -894,6 +895,8 @@ class MainWindow(QMainWindow):
             points = f"{len(item.used())} places"
         elif isinstance(item, Fence):
             points = f"{len(self.project.lines_of(item))} lines"
+            if item.result is not None and item.shown == "block":
+                rms = _quality(item.result)
         elif isinstance(item, Line):
             points = f"{int(item.use.sum())} measurements"
             if item.result is not None:
@@ -910,7 +913,7 @@ class MainWindow(QMainWindow):
         for action, possible in (
             (
                 self.do_invert,
-                isinstance(item, (Sounding, Profile, Line)),
+                isinstance(item, (Sounding, Profile, Line, Fence)),
             ),
             (
                 self.do_invert_all,
@@ -1406,6 +1409,14 @@ class MainWindow(QMainWindow):
             )
         elif isinstance(item, FieldMap):
             self.add(item.profiles())
+        elif isinstance(item, Fence):
+            lines = self.project.lines_of(item)
+            self._start(
+                item.name,
+                lambda: [
+                    (item, calculations.invert_volume(item, lines))
+                ],
+            )
 
     def _to_invert(self) -> list[Item]:
         """Return what `Invert all` calculates.
@@ -1486,6 +1497,8 @@ class MainWindow(QMainWindow):
                 text = f"RMS {error:.2f}%"
             else:
                 item.result, notes = result, result.fit_log_
+                if isinstance(item, Fence):
+                    item.shown, item.inverted = "block", item.places()
                 text = (
                     f"station {result.station_:g} m"
                     if isinstance(item, Profile)
@@ -1793,6 +1806,8 @@ class MainWindow(QMainWindow):
         formats = ["Table (*.csv)", "Excel (*.xlsx)"]
         if isinstance(self.item, FieldMap):
             formats += MAP_FORMATS.values()
+        elif isinstance(self.item, Fence):
+            formats.insert(0, "ParaView (*.vtk)")
         path, _ = QFileDialog.getSaveFileName(
             self, "Export results", str(name), ";;".join(formats)
         )
@@ -1809,6 +1824,8 @@ class MainWindow(QMainWindow):
                 and suffix in MAP_FORMATS
             ):
                 export_map(self.item, Path(path))
+            elif isinstance(self.item, Fence) and suffix == ".vtk":
+                self.item.result.block_.save(path)
             elif Path(path).suffix.lower() == ".xlsx":
                 with pd.ExcelWriter(path) as book:
                     table.to_excel(

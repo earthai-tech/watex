@@ -11,7 +11,7 @@ import watex as wx
 from watex.exceptions import ValidationError
 from watex.forward import LayeredEarth
 
-from .project import LayerModel, Line, Profile, Sounding
+from .project import Fence, LayerModel, Line, Profile, Sounding
 
 
 def invert_sounding(sounding: Sounding) -> LayerModel:
@@ -171,6 +171,25 @@ def invert_line(line: Line) -> wx.ERT:
     method = getattr(wx, line.method)
     options = {name: getattr(line, name) for name in names}
     return method(**options).fit(line.used())
+
+
+def invert_volume(fence: Fence, lines: list[Line]) -> wx.ERT3D:
+    """Find the ground under all the lines, in one inversion."""
+    if fence.guessed:
+        raise ValidationError(
+            "Give the places of the lines first. An inversion in 3D "
+            "needs the true distances between them."
+        )
+    places = fence.used()
+    surveys = {}
+    for line in lines:
+        path = places[places["line"] == line.name]
+        if line.name not in fence.hidden and len(path) > 1:
+            surveys[line.name] = (line.used(), path)
+    names = ["style", "robust", "error", "flatness", "depth"]
+    names.append("max_iter")
+    options = {name: getattr(fence, name) for name in names}
+    return wx.ERT3D(**options).fit(surveys, topography=fence.heights())
 
 
 def _measured(sounding: Sounding) -> pd.DataFrame:

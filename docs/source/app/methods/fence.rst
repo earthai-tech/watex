@@ -53,6 +53,29 @@ In the settings, change **Figure** to *Maps at some depths*, and write the depth
 
 The colors between the lines are calculated, not measured. With only two lines far from each other, do not use them.
 
+Block of the ground, inverted in 3D
+-----------------------------------
+
+With lines close to each other, SBC can invert them all together. The ground then changes in all directions, and the figure is a block with an open corner. ``File > Examples > Simulated ERT lines in
+parallel`` has five lines to try.
+
+.. figure:: /images/app/block_in_3d.png
+   :alt: Block of the ground with an open corner, and the settings of the inversion on the right.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Gravel in red under clay in blue, from five parallel lines.
+
+1. Open the lines, press **3D** and give their places. The lines do not need an inversion of their own.
+2. Press **Invert in 3D** (F5). Five lines take some seconds, and 13 lines of 53 electrodes some minutes. **Stop** works after each iteration.
+3. Drag the block to turn it. When you release the mouse, the corner in front of you opens. Untick **Open the front corner of the block** to close it.
+4. ``File > Export results`` writes the block for ParaView (``.vtk``), or as a table.
+
+The lines must be at most 4 times the electrode spacing apart. With more, SBC says it, and the ground between them is not known. If the table of the places has an ``elevation``, it gives the hills.
+
+:ref:`tutorial-gravel` shows the whole work, from the plan of the lines to the volume.
+
 Settings of the figure
 ----------------------
 
@@ -68,7 +91,7 @@ Before you use the figure
 -------------------------
 
 - Where two lines cross, their colors must agree. If they do not, check the coordinates and the direction of the lines first.
-- Each line is inverted alone. A body beside a line can appear under it.
+- In *Sections* and *Maps*, each line is inverted alone. A body beside a line can appear under it.
 - The figure does not show a bad line. Look at the misfit of each one before.
 
 With Python, :ref:`guide-view3d` also draws faults and roads, and :ref:`tutorial-landslide` is a study with real lines.

@@ -146,6 +146,14 @@ Electrical resistivity methods
 
       Lines that cross become a volume, with the body inside and its place to drill.
 
+   .. grid-item-card:: 3D inversion of close lines
+      :img-top: /images/tutorials/gravel/block.png
+      :img-alt: Block of the ground with an open corner
+      :link: /user_guide/resistivity/volume
+      :link-type: doc
+
+      One inversion of many parallel lines, and a block with an open corner.
+
    .. grid-item-card:: Time-lapse ERT
       :img-top: /images/user_guide/ert_changes.png
       :img-alt: Time-lapse ERT

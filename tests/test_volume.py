@@ -1,0 +1,202 @@
+"""One inversion for many lines."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import watex as wx
+from watex.exceptions import SurveyError, ValidationError
+from watex.forward import VolumeSolver
+from watex.interpretation._volume import _flat_factor
+from watex.mesh import Mesh3D
+from watex.survey import ElectricalSurvey
+
+UNIT = 5.0
+LONG = 14
+GAPS = np.arange(5) * 10.0
+
+
+@pytest.fixture(scope="module")
+def site():
+    """Five lines over a conductive body on one side of the site."""
+    plan = wx.make_survey(
+        "dipole_dipole", n_electrodes=LONG, spacing=UNIT
+    )
+    x = plan.electrodes["x"].to_numpy()
+    place = np.array([(a, b) for b in GAPS for a in x])
+    group = np.repeat(range(len(GAPS)), LONG)
+    one = plan.data[list("abmn")].to_numpy()
+    abmn = np.vstack([one + LONG * i for i in range(len(GAPS))])
+    mesh = Mesh3D.from_places(place, (2.5, 5.0), 20)
+    return plan, place, group, abmn, mesh
+
+
+@pytest.fixture(scope="module")
+def solver(site):
+    _, place, group, abmn, mesh = site
+    return VolumeSolver(mesh, place, group, abmn)
+
+
+def test_uniform_ground(site, solver):
+    _, place, _, abmn, mesh = site
+    exact = 1 / _flat_factor(place, abmn)
+    # The mesh is coarse near the electrodes. This error cancels in
+    # the inversion.
+    error = np.abs(solver.uniform / exact - 1)
+    assert np.median(error) < 0.03 and error.max() < 0.25
+    ten = solver.measure(np.full(mesh.n_cells, 10.0))
+    assert np.allclose(ten / solver.uniform, 10, rtol=1e-3)
+
+
+def test_layers_agree_with_the_exact_answer(site, solver):
+    _, place, _, abmn, mesh = site
+    top = mesh.depth[np.searchsorted(mesh.depth, 5)]
+    rho = np.where(mesh.centers[:, 2] < top, 100.0, 600.0)
+    part = 500 / 700
+    n = np.arange(1, 300)[:, None]
+
+    def potential(one, two):
+        away = place[abmn[:, one]] - place[abmn[:, two]]
+        r = np.linalg.norm(away, axis=1)
+        image = part**n / np.sqrt(r**2 + (2 * n * top) ** 2)
+        return 100 / (2 * np.pi) * (1 / r + 2 * image.sum(axis=0))
+
+    voltage = potential(0, 2) - potential(0, 3)
+    voltage -= potential(1, 2) - potential(1, 3)
+    exact = voltage * _flat_factor(place, abmn)
+    found = solver.measure(rho) / solver.uniform
+    assert np.abs(found / exact - 1).max() < 0.015
+
+
+def test_derivatives(site, solver):
+    mesh = site[-1]
+    along, _, depth = mesh.centers.T
+    rho = np.where(depth < 4, 80.0, 300.0)
+    blocks = np.where(along < 30, 0, 1) + 2 * (depth > 6)
+    voltage, change = solver.sensitivity(rho, blocks, 4)
+    assert np.allclose(change.sum(axis=1), 1, atol=2e-3)
+    more, less = (
+        np.log(solver.measure(np.where(blocks == 2, part * rho, rho)))
+        for part in (1.1, 1 / 1.1)
+    )
+    moved = (more - less) / (2 * np.log(1.1))
+    assert np.allclose(moved, change[:, 2], atol=4e-3)
+
+
+def make_lines(site, solver, hills=0.0, noise=0.01):
+    """Measure a body that only the last lines are over."""
+    plan, _, _, abmn, mesh = site
+    along, across, depth = mesh.centers.T
+    body = (
+        (np.abs(along - 32) < 13)
+        & (across > 22)
+        & (depth > 3)
+        & (depth < 12)
+    )
+    rho = np.where(body, 20.0, 200.0)
+    if hills:
+        u, v = np.meshgrid(mesh.along, mesh.across, indexing="ij")
+        ground = hills * np.sin(np.clip(u, 0, 65) / 20)
+        mesh = mesh.with_elevation(ground + 0 * v)
+        solver = VolumeSolver(mesh, site[1], site[2], abmn)
+    voltage = solver.measure(rho).reshape(len(GAPS), -1)
+    rng = np.random.default_rng(0)
+    voltage *= 1 + noise * rng.standard_normal(voltage.shape)
+    x = plan.electrodes["x"].to_numpy()
+    topography = None
+    if hills:
+        topography = pd.DataFrame(
+            {"x": x, "elevation": hills * np.sin(x / 20)}
+        )
+    lines = {}
+    for i, gap in enumerate(GAPS):
+        table = pd.DataFrame(
+            x[plan.data[list("abmn")].to_numpy()], columns=list("abmn")
+        )
+        table["resistance"] = voltage[i]
+        # The lines go to the north-east on the map.
+        start = np.array([1000.0, 5000.0]) + gap * np.array(
+            [-0.8, 0.6]
+        )
+        end = start + 65 * np.array([0.6, 0.8])
+        lines[f"L{i}"] = (
+            ElectricalSurvey(table, topography),
+            [start, end],
+        )
+    return lines
+
+
+def at(block, along, across):
+    place = np.array([1000.0, 5000.0])
+    place = place + along * np.array([0.6, 0.8])
+    place = place + across * np.array([-0.8, 0.6])
+    rows = block.at(*place).set_index("depth")["resistivity"]
+    return float(np.interp(7, rows.index, rows))
+
+
+@pytest.mark.parametrize("style", ["smooth", "blocky"])
+def test_body_is_found_at_its_place(site, solver, style):
+    model = wx.ERT3D(style=style).fit(make_lines(site, solver))
+    assert model.misfit_ < 4
+    assert at(model.block_, 32, 34) < 60
+    assert at(model.block_, 32, 5) > 130
+    assert model.n_lines_ == 5
+    assert model.lines_["n_data"].sum() == len(model.data_)
+    assert isinstance(model.block_, wx.GroundBlock)
+
+
+def test_hills_do_not_change_the_ground(site, solver):
+    lines = make_lines(site, solver, hills=4)
+    model = wx.ERT3D().fit(lines)
+    assert model.misfit_ < 4
+    assert np.ptp(model.block_.elevation) > 2
+    assert at(model.block_, 32, 34) < 60
+    assert at(model.block_, 32, 5) > 130
+
+
+def test_bad_line_is_named(site, solver):
+    lines = make_lines(site, solver)
+    survey, path = lines["L1"]
+    rng = np.random.default_rng(3)
+    wrong = survey.data["resistivity"] * rng.uniform(
+        0.3, 3, len(survey)
+    )
+    lines["L1"] = survey.with_data(resistivity=wrong), path
+    model = wx.ERT3D().fit(lines)
+    assert model.lines_["doubtful"].idxmax() == "L1"
+    assert any("'L1'" in text for text in model.fit_log_)
+
+
+def test_lines_far_apart_are_reported(site, solver):
+    lines = {
+        name: (
+            survey,
+            np.array(path) * [1, 1] + i * np.array([-24, 18]),
+        )
+        for i, (name, (survey, path)) in enumerate(
+            make_lines(site, solver).items()
+        )
+    }
+    model = wx.ERT3D(max_iter=6).fit(lines)
+    assert any("unknown" in text for text in model.fit_log_)
+
+
+def test_wrong_input(site, solver):
+    lines = make_lines(site, solver)
+    with pytest.raises(SurveyError, match="two lines"):
+        wx.ERT3D().fit({"L0": lines["L0"]})
+    with pytest.raises(ValidationError, match="a survey or a file"):
+        wx.ERT3D().fit({**lines, "L9": (3, [(0, 0), (1, 1)])})
+    with pytest.raises(ValidationError, match="both ends"):
+        wx.ERT3D().fit({**lines, "L9": (lines["L0"][0], [(0, 0)])})
+    with pytest.raises(SurveyError, match="no measurements"):
+        wx.ERT3D().fit({**lines, "L9": (site[0], [(0, 0), (1, 1)])})
+
+
+def test_many_lines_are_drawn(site, solver):
+    model = wx.ERT3D(max_iter=2)
+    with pytest.warns(wx.exceptions.ConvergenceWarning):
+        model.fit(make_lines(site, solver))
+    ax = model.plot()
+    assert len(ax.figure.axes) == 2
+    assert any(t.get_text() == "N" for t in ax.texts)
