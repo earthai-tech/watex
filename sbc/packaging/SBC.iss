@@ -44,7 +44,7 @@ OutputBaseFilename=SBC-{#Version}-setup
 
 [Messages]
 WelcomeLabel1=Welcome to SBC
-WelcomeLabel2=SBC, Geophysical Imaging, is a program for resistivity and induced polarization surveys: soundings, profiles, ERT, IP, SIP and SSIP.%n%nIt is named in memory of Professor Sombo Boko Celestin.%n%nThis will install [name/ver] on your computer.
+WelcomeLabel2=SBC, Geophysical Imaging, is a program for resistivity and induced polarization surveys: soundings, profiles, ERT, IP, SIP and SSIP.%n%nThis will install [name/ver] on your computer.
 FinishedHeadingLabel=SBC is ready
 FinishedLabel=SBC is installed on your computer. Open it from the Start menu.
 

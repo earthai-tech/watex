@@ -539,6 +539,7 @@ def test_help_window(window):
     assert "relaxation time" in window.help.text.toPlainText()
     window.show_help("about")
     assert "30 days free" in window.help.text.toPlainText()
+    assert "Sombo Boko" in window.help.text.toPlainText()
     window.show_help("methods")
     assert "10.1190/geo2016-0109.1" in window.help.text.toPlainText()
     window.help.copy_versions()

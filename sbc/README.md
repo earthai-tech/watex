@@ -2,8 +2,6 @@
 
 # SBC, Geophysical Imaging
 
-SBC is named in memory of Professor Sombo Boko Celestin.
-
 SBC is a desktop application for resistivity surveys. It opens your field files, finds the layers or the section, and lets you change the result by hand. [WATex](https://github.com/earthai-tech/watex/tree/v2) does the calculations.
 
 ![A sounding in SBC, with its layers and the equivalent models](images/sounding.png)
@@ -63,6 +61,10 @@ SBC keeps a copy of an unsaved project every two minutes. After an accident, it 
 ## Layout
 
 SBC follows the programs that geophysicists know. The curve beside the layers, and the layers that follow the mouse, come from IX1D. The table of the layers, and the measured section over the section of the layers, come from IPI2Win. The colors of the sections are those of RES2DINV.
+
+## The name
+
+SBC are the initials of Professor Sombo Boko Celestin. He was the first professor of geophysics of the author, in Côte d'Ivoire, and he died in October 2026. This software honors his memory, and what he gave to his students.
 
 ## License
 
