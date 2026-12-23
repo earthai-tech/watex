@@ -17,3 +17,4 @@ Tutorials
    pylon/index
    crossing/index
    landslide/index
+   gravel/index

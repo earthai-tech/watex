@@ -42,7 +42,9 @@ from watex.survey import ElectricalSurvey
 SOURCE = Path(__file__).parents[1] / "source"
 FOLDER = SOURCE / "images" / "app"
 DATA = SOURCE / "app" / "data"
-SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP, CROSS = reading.EXAMPLES
+SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP, CROSS, FLAT = (
+    reading.EXAMPLES
+)
 
 
 def picture(widget):
@@ -257,6 +259,18 @@ def draw_fence():
     window.view.refresh()
     settle(900)
     keep(window, "maps_in_3d")
+    close(window)
+
+
+def draw_volume():
+    """One inversion of parallel lines."""
+    window = open_window(1360, 860)
+    window.example(FLAT)
+    fence = window.project.of_kind("fence")[0]
+    window.open_item(fence)
+    invert(window)
+    settle(900)
+    keep(window, "block_in_3d")
     close(window)
 
 
@@ -665,6 +679,7 @@ DRAWINGS = {
     "soundings": draw_soundings,
     "map": draw_map,
     "fence": draw_fence,
+    "volume": draw_volume,
     "profile": draw_profile,
     "line": draw_line,
     "choices": draw_choices,

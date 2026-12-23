@@ -1,0 +1,6 @@
+All the files of this folder are simulated. They were written by
+docs/scripts/generate_tutorial_gravel.py. The site, the values and the
+coordinates do not exist.
+
+License: Creative Commons Zero (CC0 1.0),
+https://creativecommons.org/publicdomain/zero/1.0/

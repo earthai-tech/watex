@@ -43,6 +43,9 @@ A current goes into the ground between two electrodes, and two others measure a 
    * - Find a body in 3D, its volume and where to drill
      - Several lines that cross, or soundings
      - :doc:`resistivity/block`
+   * - See the ground in 3D, from one inversion of all the lines
+     - Parallel lines, at most 4 electrode spacings apart
+     - :doc:`resistivity/volume`
    * - Follow what changes from one date to the next
      - The same line at two dates or more
      - :doc:`resistivity/monitoring`
@@ -218,3 +221,6 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/landslide/index`
      - You have several ERT lines on a slope, and want to see them together
      - Four sections in 3D, maps at some depths, and the place where the water goes down
+   * - :doc:`tutorials/gravel/index`
+     - You have, or plan, many parallel lines close to each other
+     - One block of the ground in 3D, and the volume of the gravel in it; its files are simulated

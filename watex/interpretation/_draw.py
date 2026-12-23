@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import colors as mcolors
+from mpl_toolkits.mplot3d import proj3d
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from scipy import ndimage
 from scipy.spatial import ConvexHull
@@ -26,6 +27,8 @@ _INK = "#222222"
 # Points of the drawings: along a line, down, and for the bodies.
 _ALONG, _DOWN, _FINE = 90, 36, 130
 _SITE = "#111111"
+# With more lines than this, only the first and last have a name.
+_NAMED = 7
 _BODIES = ("#e8590c", "#1971c2", "#2f9e44", "#9c36b5", "#c2255c")
 _LIGHT = np.array([-0.45, -0.6, 0.95])
 _LIGHT = _LIGHT / np.linalg.norm(_LIGHT)
@@ -93,9 +96,12 @@ def _add_scale(ax: Axes3D, levels: NDArray, label: str) -> None:
     box = ax.get_position()
     # The numbers need some room to be read.
     wide = max(0.8 * box.width, 6 / ax.figure.get_figwidth())
-    below = ax.figure.add_axes(
-        [box.x0 + 0.1 * box.width, box.y0 + 0.08, wide, 0.09]
-    )
+    place = [box.x0 + 0.1 * box.width, box.y0 + 0.08, wide, 0.09]
+    if len(ax.figure.axes) == 1:
+        tall = ax.figure.get_figheight()
+        # The scale is drawn under these axes.
+        place = [(1 - wide) / 2, 1.18 / tall, wide, 0.02]
+    below = ax.figure.add_axes(place)
     below.set_axis_off()
     draw_scale(below, levels, label)
 
@@ -187,14 +193,16 @@ def _finish(
     side = block.cell[0]
     x, y = edges(block.easting, side), edges(block.northing, side)
     ax.set(xlim=(x[0], x[-1]), ylim=(y[0], y[-1]), zlim=(low, high))
-    ax.set_box_aspect(
-        (np.ptp(x), np.ptp(y), scale * (high - low)),
-        zoom=1.25 if alone else 1.0,
-    )
+    shape = np.ptp(x), np.ptp(y), scale * (high - low)
+    ax.set_box_aspect(shape)
+    if alone:
+        _fill(ax, (x[[0, -1]], y[[0, -1]], (low, high)), shape)
     ax.set_xlabel("Easting (m)", labelpad=6)
     ax.set_ylabel("Northing (m)", labelpad=6)
     times = "" if scale == 1 else f", {scale:g} times higher"
-    ax.set_zlabel(f"Elevation (m){times}", labelpad=4)
+    # In a small window, the names of the axes must not go out.
+    small = "small" if ax.figure.get_figheight() < 5 else "medium"
+    ax.set_zlabel(f"Elevation (m){times}", labelpad=4, fontsize=small)
     ax.ticklabel_format(useOffset=False, style="plain")
     ax.tick_params(labelsize="x-small")
     ax.grid(False)
@@ -202,6 +210,27 @@ def _finish(
         axis.set_pane_color((1, 1, 1, 0))
         axis.set_major_locator(plt.MaxNLocator(4))
         axis.line.set_color("#888888")
+
+
+def _fill(
+    ax: Axes3D, limits: Sequence[ArrayLike], shape: tuple[float, ...]
+) -> None:
+    """Make the view as large as the figure allows."""
+    corners = np.array(list(itertools.product(*limits))).T
+    # The scale of colors stays under the ground.
+    tall = ax.figure.get_figheight()
+    ax.set_position((0, 0.55 / tall - 0.03, 1, 1.08))
+    ax.apply_aspect()
+    ax.M = ax.get_proj()
+    x, y, _ = proj3d.proj_transform(*corners, ax.M)
+    seen = ax.transData.transform(np.column_stack([x, y]))
+    # The rest is for the numbers and the names of the axes.
+    room = (
+        np.array([0.8, np.clip(1 - 1.4 / tall, 0.4, 0.7)])
+        * ax.figure.bbox.size
+    )
+    larger = float((room / np.ptp(seen, axis=0)).min())
+    ax.set_box_aspect(shape, zoom=np.clip(larger, 0.5, 2.5))
 
 
 def _draw_box(ax: Axes3D, block: GroundBlock) -> None:
@@ -236,8 +265,10 @@ def _draw_lines(
     removed: Callable[[NDArray], NDArray] | None = None,
 ) -> None:
     lift = 0.01 * np.ptp(_bottom_top(block))
+    many = len(block.sheets) > _NAMED
+    ends = (0, len(block.sheets) - 1)
     # The start of a line that begins in the corner has no name there.
-    for name, sheet in block.sheets.items():
+    for i, (name, sheet) in enumerate(block.sheets.items()):
         x = np.linspace(sheet.x[0], sheet.x[-1], 200)
         path = np.column_stack(
             [
@@ -251,7 +282,15 @@ def _draw_lines(
             if not shown.any():
                 continue
         seen = np.where(shown[:, None], path, np.nan)
-        ax.plot(*seen.T, color=_INK, linewidth=1.3, zorder=15)
+        ax.plot(
+            *seen.T,
+            color=_INK,
+            linewidth=0.5 if many else 1.3,
+            alpha=0.6 if many else 1,
+            zorder=15,
+        )
+        if many and i not in ends:
+            continue
         first = 0 if shown[0] else len(x) - 1
         ax.text(
             *path[first, :2],
@@ -512,9 +551,62 @@ def _solid(
             some = middle + np.linspace(0, reach, 2000)[:, None] * way
             last = some[_within(some, hull) >= 0][-1]
             stand(np.array([middle, last]), (0.9, 0.97)[axis], False)
+        _draw_corner(ax, block, hull, middle, side, corner_at)
     faces = np.concatenate([f for f, _ in found])
     light = np.concatenate([np.full((len(f), 3), v) for f, v in found])
     return faces, read(faces), light
+
+
+def _draw_corner(
+    ax: Axes3D,
+    block: GroundBlock,
+    hull: NDArray,
+    middle: NDArray,
+    side: NDArray,
+    corner_at: Callable[[NDArray], NDArray],
+) -> None:
+    """Draw the limits of what was taken out, its floor and north."""
+    step = np.max(np.ptp(hull, axis=0)) / _ALONG
+    deep = block.depth[-1] + block.cell[1] / 2
+    thin = {"color": "#777777", "linewidth": 0.7, "zorder": 13}
+
+    def draw(path: NDArray, down: float, **style: float) -> None:
+        path = _follow(path, step)
+        out = (corner_at(path) < -1e-6) | (_within(path, hull) < -1e-6)
+        z = np.where(out, np.nan, _ground(block, path) - down)
+        ax.plot(*path.T, z, **{**thin, **style})
+
+    outline = np.vstack([hull, hull[:1]])
+    for down in (0, deep):
+        draw(outline, down)
+    for corner in hull[corner_at(hull) > 0]:
+        z = _ground(block, corner[None])[0]
+        ax.plot(*([v, v] for v in corner), [z, z - deep], **thin)
+    # The floor, as thin lines from west to east.
+    end = np.where(side > 0, hull.max(axis=0), hull.min(axis=0))
+    for y in np.linspace(middle[1], end[1], 28)[1:-1]:
+        path = np.array([[middle[0], y], [end[0], y]])
+        draw(path, deep, linewidth=0.3)
+    place = middle + 0.5 * (end - middle)
+    long = 0.3 * np.abs(end - middle).min()
+    z = _ground(block, place[None])[0] - deep
+    arrow = np.array(
+        [(0, -1), (0, 1), (-0.35, 0.4), (0, 1), (0.35, 0.4)]
+    )
+    ax.plot(
+        *(place + long * arrow).T,
+        np.full(len(arrow), z),
+        color=_INK,
+        linewidth=2,
+        zorder=16,
+    )
+    ax.text(
+        *(place[0], place[1] + 1.5 * long, z),
+        "N",
+        weight="bold",
+        ha="center",
+        zorder=25,
+    )
 
 
 def _down(values: NDArray) -> NDArray:

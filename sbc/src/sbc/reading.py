@@ -535,6 +535,12 @@ def read_places(path: Path, names: list[str]) -> pd.DataFrame:
             "northing": table[found["northing"]].astype(float),
         }
     )
+    ground, _ = find_columns(table, [], ["elevation"])
+    if "elevation" in ground:
+        height = table[ground["elevation"]].astype(float)
+        # Without all the heights, the ground of the lines is used.
+        if height[line.notna()].notna().all():
+            out["elevation"] = height
     return out.dropna().reset_index(drop=True)
 
 
@@ -577,6 +583,50 @@ def _crossed() -> list[Item]:
     return [*lines, Fence("Four lines in 3D", points)]
 
 
+def _parallel() -> list[Item]:
+    """Return gravel under clay, below five parallel lines."""
+    from watex.forward import VolumeSolver
+    from watex.mesh import Mesh3D
+
+    plan = wx.make_survey("dipole_dipole", n_electrodes=20, spacing=5)
+    x = plan.electrodes["x"].to_numpy()
+    apart = 10.0 * np.arange(5)
+    place = np.array([(a, b) for b in apart for a in x])
+    one = plan.data[list("abmn")].to_numpy()
+    count = len(x)
+    mesh = Mesh3D.from_places(place, (2.5, 5.0), 25)
+    along, across, depth = mesh.centers.T
+    # The gravel is thicker in an old river that crosses the lines.
+    river = np.exp(-(((along - 30 - 0.8 * across) / 16) ** 2))
+    bottom = 6 + 8 * river
+    rho = np.where(depth < 3, 70, np.where(depth < bottom, 900, 120))
+    solver = VolumeSolver(
+        mesh,
+        place,
+        np.repeat(range(5), count),
+        np.vstack([one + i * count for i in range(5)]),
+    )
+    voltage = solver.measure(rho).reshape(5, -1)
+    rng = np.random.default_rng(4)
+    voltage *= 1 + 0.02 * rng.standard_normal(voltage.shape)
+    names = [f"P{i}" for i in range(1, 6)]
+    lines = [
+        Line(name, plan.with_data(resistance=some))
+        for name, some in zip(names, voltage, strict=True)
+    ]
+    points = pd.DataFrame(
+        {
+            "line": np.repeat(names, 2),
+            "easting": np.repeat(apart, 2),
+            "northing": np.tile([0.0, x[-1]], 5),
+        }
+    )
+    return [
+        *lines,
+        Fence("Five parallel lines", points, shown="block"),
+    ]
+
+
 EXAMPLES: dict[str, Callable[[], list[Item]]] = {
     "Four soundings of Boundiali": _boundiali,
     "Three profiles of Gbalo": _gbalo,
@@ -584,6 +634,7 @@ EXAMPLES: dict[str, Callable[[], list[Item]]] = {
     "Simulated SSIP line on a hill": _recorded,
     "Simulated map of eleven lines": _mapped,
     "Simulated ERT lines that cross": _crossed,
+    "Simulated ERT lines in parallel": _parallel,
 }
 
 

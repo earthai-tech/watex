@@ -144,6 +144,9 @@ Added
 - |Feature| :func:`~watex.make_grid` makes a :class:`~watex.MapGrid` from a map, with its area above a
   limit and the outline of a zone. :func:`~watex.export_map` and ``MapGrid.save`` write the files for
   Geosoft and ArcGIS.
+- |Feature| :class:`~watex.ERT3D` inverts many close lines together, in three dimensions, with the
+  topography. The block is drawn with an open corner, and SBC has the same inversion. See :ref:`guide-volume`.
+- |Docs| The tutorial :ref:`tutorial-gravel`: 13 parallel lines, the block of the ground and the volume of the gravel.
 - |Feature| :class:`~watex.View3D` puts the sections of several lines at their places in 3D, as a
   fence or as maps at some depths, with boreholes, faults and roads. The mouse turns the figure, and ``save``
   writes a picture or one web page that anyone can turn. SBC has the same view. See :ref:`guide-view3d`.

@@ -600,6 +600,17 @@ class Fence:
     boreholes: pd.DataFrame | None = None
     # The places are only a guess until someone gives them.
     guessed: bool = False
+    cut: bool = True
+    block_turn: list[float] | None = None
+    style: str = "blocky"
+    robust: bool = True
+    error: float = 0.03
+    flatness: float = 1.0
+    depth: float | None = None
+    max_iter: int = 10
+    #: One inversion of all the lines, and the places that it used.
+    result: Any = field(default=None, repr=False)
+    inverted: str = ""
 
     def __post_init__(self) -> None:
         self.data = _with_use(self.data, ("easting", "northing"))
@@ -614,6 +625,17 @@ class Fence:
         rows = self.data[self.data["use"].astype(bool)]
         rows = rows.dropna(subset=["easting", "northing"])
         return rows.drop(columns="use").reset_index(drop=True)
+
+    def heights(self) -> pd.DataFrame | None:
+        """Return the ground, if the places have an elevation."""
+        rows = self.used()
+        if "elevation" not in rows or rows["elevation"].isna().any():
+            return None
+        return rows
+
+    def places(self) -> str:
+        """Return a text that changes when a place does."""
+        return self.used().round(3).to_csv(index=False)
 
     def read_depths(self) -> list[float] | None:
         """Return the depths of the maps, or None for the usual."""
@@ -640,19 +662,33 @@ class Fence:
             **{name: getattr(self, name) for name in _FENCE},
             "data": _pack(self.data),
             "boreholes": _pack(self.boreholes),
+            "result": self._pack_result(),
         }
+
+    def _pack_result(self) -> Any:
+        try:
+            return pack(self.result)
+        except StorageError:
+            return None
 
     @classmethod
     def from_dict(cls, saved: dict[str, Any]) -> Fence:
         tables = {
             n: _unpack_text(saved[n]) for n in ("data", "boreholes")
         }
-        return cls(**{**saved, **tables})
+        saved = dict(saved)
+        result = saved.pop("result", None)
+        out = cls(**{**saved, **tables})
+        # A result of another watex can be different: the data stay.
+        with contextlib.suppress(Exception):
+            out.result = unpack(result)
+        return out
 
 
 _FENCE = (
     *("name", "shown", "quantity", "hidden", "depths", "height"),
-    *("turn", "guessed"),
+    *("turn", "guessed", "cut", "block_turn", "style", "robust"),
+    *("error", "flatness", "depth", "max_iter", "inverted"),
 )
 
 

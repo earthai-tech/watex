@@ -13,6 +13,7 @@ __version__ = "2.0.0"
 # Public name: submodule that defines it.
 _PUBLIC = {
     "ERT": "geophysics.ert",
+    "ERT3D": "interpretation",
     "IP": "geophysics.ip",
     "ElectricalSurvey": "survey",
     "Ground2D": "forward",

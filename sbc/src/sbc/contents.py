@@ -186,6 +186,8 @@ def result_table(item: Item) -> pd.DataFrame:
         return item.result.to_frame()
     if isinstance(item, FieldMap):
         return item.used()
+    if isinstance(item, Fence):
+        return item.result.block_.to_frame()
     table = item.result.section_
     if hasattr(item.result, "phases_"):
         phases = item.result.phases_
@@ -243,6 +245,16 @@ def method_table(item: Item) -> pd.DataFrame:
         ]
     elif isinstance(item, Profile):
         rows += [("Calculation", "ERP"), *_options(item.result)]
+    elif isinstance(item, Fence):
+        rows = [
+            ("Name", item.name),
+            ("Lines", item.result.n_lines_),
+            ("Measurements", item.result.n_data_),
+            ("Calculation", "ERT3D"),
+            *_options(item.result),
+            ("Iterations done", item.result.n_iter_),
+            ("RMS (%)", round(item.result.misfit_, 2)),
+        ]
     rows += [
         ("SBC", __version__),
         ("watex", wx.__version__),

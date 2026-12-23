@@ -4,8 +4,10 @@ from ._block import GroundBlock
 from ._bodies import TargetBodies
 from ._build import make_block
 from ._view3d import View3D, check_boreholes
+from ._volume import ERT3D
 
 __all__ = [
+    "ERT3D",
     "GroundBlock",
     "TargetBodies",
     "View3D",
