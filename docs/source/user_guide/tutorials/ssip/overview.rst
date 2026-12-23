@@ -21,14 +21,18 @@ Paper and data
 
 The survey and the drilling are published in an open-access paper, which this tutorial follows and compares with:
 
+.. paper:: Kouabena et al. (2026)
+   :doi: 10.1016/j.oregeorev.2026.107690
+
    Kouabena, K. A. W., Zhou, J., Chen, R., Yin, L., Cai, H., Lu, Z., Gu, J., Yu, W., Cheng, S., Ahmad, J., Bah, G. K. C., Biabak Indrick, A. A. (2026). Laboratory SIP petrophysics and spread-spectrum IP
-   imaging of the concealed Baohuashan Cu–Mo porphyry system, eastern China. *Ore Geology Reviews*, **199**, 107690.
-   `doi:10.1016/j.oregeorev.2026.107690 <https://doi.org/10.1016/j.oregeorev.2026.107690>`__, license CC BY 4.0.
+   imaging of the concealed Baohuashan Cu–Mo porphyry system, eastern China. *Ore Geology Reviews*, **199**, 107690. License CC BY 4.0.
 
 The method of processing comes from:
 
+.. paper:: Liu et al. (2017)
+   :doi: 10.1190/geo2016-0109.1
+
    Liu, W., Chen, R., Cai, H., Luo, W., Revil, A. (2017). Correlation analysis for spread-spectrum induced-polarization signal processing in electromagnetically noisy environments. *Geophysics*, **82** (5), E243–E256.
-   `doi:10.1190/geo2016-0109.1 <https://doi.org/10.1190/geo2016-0109.1>`__
 
 .. important::
 

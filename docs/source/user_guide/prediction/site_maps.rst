@@ -76,6 +76,40 @@ Try these in order:
 The image moves, and the axes keep your coordinates. Write the shift in the report, and do not send a drilling machine to such coordinates before a
 check in the field.
 
+Coordinates in China
+--------------------
+
+Chinese surveys come in three systems. Each has a code for every central meridian, for example 114°E in most of Hunan and Hubei:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 16 58
+
+   * - System
+     - Code, 114°E
+     - Its numbers against CGCS2000
+   * - CGCS2000
+     - 4547
+     - The same. This is the official system since 2008, and it agrees with a GPS
+   * - Xi'an 1980
+     - 2383
+     - 76 to 119 m too far west, and from 43 m too far south to 9 m too far north
+   * - Beijing 1954
+     - 2435
+     - 29 to 62 m too far north, and from 84 m too far west to 56 m too far east
+
+The two old systems have no exact public parameters. For Beijing 1954, the map is corrected to about 15 m. For Xi'an 1980 no correction is known, so
+:func:`~watex.plot_map` warns you, and you give the ``shift``. For exact points, ask the survey office for
+control points known in both systems. The ranges come from a `summary of the change to CGCS2000 <https://www.jishulink.com/post/1810475>`__.
+
+.. tip::
+
+   Do not trust the name of the system on a map. A plan marked CGCS2000 can hold numbers in Xi'an 1980. If the lines fall about 100 m too far west,
+   this is the usual reason.
+
+The phone maps made in China use another system, GCJ-02, which is moved on purpose by several hundred metres. Do not give their coordinates to WATex, and do not type yours in
+them, without a conversion.
+
 .. warning::
 
    An image looks exact, and it is not. It can be several metres beside its true place, and several years old. Mark the drilling point on the ground, with

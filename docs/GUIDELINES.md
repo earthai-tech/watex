@@ -136,6 +136,19 @@ Long code must not fill a page. Put it in `docs/scripts/` and show it with `code
 
 The path starts from `docs/source`, so `/../scripts/` is `docs/scripts/`.
 
+## 11b. References
+
+A complete reference takes four lines. Show it closed with `paper`, which writes the short name and the DOI, and the rest after a click. `:kind: data` is for a dataset, and `:open:` leaves it open:
+
+```rst
+.. paper:: Kouadio et al. (2022)
+   :doi: 10.1029/2021WR031623
+
+   Kouadio, K. L., Kouame, L. N., ... (2022). Groundwater flow rate prediction ... *Water Resources Research*, **58**, e2021WR031623.
+```
+
+The link to the publication is added by the directive. Say before it, in one sentence, why the reader needs this paper.
+
 ## 12. Do not import these scripts
 
 An example must work when it is copied into a notebook, outside the repository. It never imports a file of `docs/scripts/`.
@@ -276,7 +289,7 @@ For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu besi
 
 ## 29. Sections and themes
 
-Each section is a folder with an `index.rst`, and each part of the user guide too. The `index.rst` holds only its title and its `toctree` with the class `wx-outline`, as in pyCSAMT and scikit-learn: no text, no table and no picture. The `toctree` of a section is numbered, and that of a part inside a section is not, because it takes its numbers from the section. Text that explains how a section is organized goes to its `overview.rst` (`gallery.rst` for the examples), in a first `toctree` without numbers. The index of the API keeps its tables of names. No other page stays at the top of `docs/source`, except the home page. Link to a page with `:ref:` and its label, so that a page can move.
+Each section is a folder with an `index.rst`, and each part of the user guide too. The `index.rst` holds only its title and its `toctree` with the class `wx-outline`, as in pyCSAMT and scikit-learn: no text, no table and no picture. The `toctree` of a section is numbered, and that of a part inside a section is not, because it takes its numbers from the section. The list stops at the third level, such as 7.2.1: `_ext/guide_outline.py` leaves out the sections below, and keeps the pages of "Detailed guides". Text that explains how a section is organized goes to its `overview.rst` (`gallery.rst` for the examples), in a first `toctree` without numbers. The index of the API keeps its tables of names. No other page stays at the top of `docs/source`, except the home page. Link to a page with `:ref:` and its label, so that a page can move.
 
 The site uses the PyData theme with the colors of WATex: deep blue `#0a3d56`, water blue `#0b6f94`, aqua `#1b9fd4`, and the orange of the logo `#f7931e`. They are at the top of `docs/source/_static/css/watex.css`, for the light and the dark theme. Do not write a color anywhere else. The right sidebar has the contents of the page and the link to edit it. The card `docs/source/_templates/support-card.html` is only on the `index.rst` of each section; the pages of the API have no right sidebar and use the whole width (`set_right_sidebar` in `conf.py`). Check a new page in both themes and on a phone.
 

@@ -6,6 +6,7 @@ import io
 import math
 import urllib.error
 import urllib.request
+import warnings
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
@@ -14,7 +15,7 @@ from typing import Any
 import numpy as np
 
 from ..api.typing import NDArray
-from ..exceptions import SurveyError, ValidationError
+from ..exceptions import SurveyError, ValidationError, WatexWarning
 
 __all__ = ["Background", "find_background", "load_background"]
 
@@ -75,6 +76,7 @@ def load_background(
     """
     west, east, south, north = limits
     step = max(east - west, north - south) / _WIDTH
+    _warn_old_system(crs)
     x = np.arange(west + step / 2, east, step)
     y = np.arange(north - step / 2, south, -step)
     # Position on the world, from 0 to 1. A coarse grid is enough,
@@ -96,6 +98,40 @@ def load_background(
         if mosaic is not None:
             return _sample(*mosaic, u, v)
     raise SurveyError("The map has no picture of this place.")
+
+
+def _warn_old_system(crs: Any) -> None:
+    """Warn if nobody published how to go from ``crs`` to a GPS.
+
+    Pyproj then changes the projection only, without a word, and the
+    points are about 100 m from their place.
+    """
+    from pyproj import CRS, exceptions
+    from pyproj.transformer import TransformerGroup
+
+    try:
+        system = CRS.from_user_input(crs)
+        with warnings.catch_warnings():
+            # About finer grids that pyproj could download.
+            warnings.simplefilter("ignore")
+            ways = TransformerGroup(system, 4326).transformers
+    except exceptions.ProjError:
+        return  # The conversion explains the error.
+    ellipsoid = system.ellipsoid
+    # Systems on this ellipsoid, or nearly, agree with a GPS to 1 or
+    # 2 m, so the simple way is right for them.
+    modern = ellipsoid is not None and (
+        abs(ellipsoid.semi_major_metre - 6378137) < 0.5
+    )
+    if modern or any(way.accuracy >= 0 for way in ways):
+        return
+    warnings.warn(
+        f"The exact change from {system.name!r} to the background is "
+        "not public, so the points can be 100 m beside their place. "
+        "Measure the distance on the image and give it to `shift`.",
+        WatexWarning,
+        stacklevel=4,
+    )
 
 
 def _to_world(x, y, crs) -> tuple[NDArray, NDArray]:

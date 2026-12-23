@@ -24,13 +24,13 @@ layers, of which 382 have a measured K.
    >>> round(float(model.agreement_), 2), model.uses_groups_
    (0.24, False)
 
-.. dropdown:: Origin of the data
-   :animate: fade-in
-   :color: secondary
+The data and the method come from this paper:
 
-   Kouadio, K. L., et al. (2025). *Computers & Geosciences*,
-   `doi:10.1016/j.cageo.2024.105819
-   <https://doi.org/10.1016/j.cageo.2024.105819>`__.
+.. paper:: Kouadio et al. (2025)
+   :doi: 10.1016/j.cageo.2024.105819
+
+   Kouadio, K. L., Liu, J., Liu, W., Liu, R. (2025). A mixture learning strategy for predicting aquifer permeability coefficient K.
+   *Computers & Geosciences*, **196**, 105819.
 
 :func:`~watex.permeability_classes` makes three classes, with limits at 0.01 and
 0.07 m/d. ``agreement_`` then asks if the groups follow them, from 0 for chance
