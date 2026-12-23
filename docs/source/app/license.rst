@@ -30,7 +30,8 @@ Do it some days before the end, because a person answers you.
 
 1. Open ``Help > License``. After the 30 days, this window opens by itself when you start SBC.
 2. Press **Copy the request**. It puts a message in the clipboard, with the code of your computer.
-3. Paste it in an e-mail to the author, and write your name and your organization in it.
+3. Paste it in an e-mail to `kouadio.laurent@inphb.ci <mailto:kouadio.laurent@inphb.ci>`__, and write
+   your name and your organization in it.
 
 The **code of the computer** has 8 letters, as in ``ABCD-EFGH``. It lets the author make a key for this
 computer only. It holds neither your name nor anything from your files.

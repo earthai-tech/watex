@@ -68,7 +68,7 @@ SBC are the initials of Professor Sombo Boko Celestin. He was the first professo
 
 ## License
 
-SBC is free for 30 days. After that, it asks for a license key: open `Help > License`, press `Copy the request`, and send the message to the author, Laurent Kouadio. SBC checks the key without internet. The text is in [LICENSE](LICENSE). WATex, which does the calculations, stays under the BSD 3-Clause license, and so do the versions of SBC up to 0.3.0.
+SBC is free for 30 days. After that, it asks for a license key: open `Help > License`, press `Copy the request`, and send the message to the author, Laurent Kouadio (kouadio.laurent@inphb.ci). SBC checks the key without internet. The text is in [LICENSE](LICENSE). WATex, which does the calculations, stays under the BSD 3-Clause license, and so do the versions of SBC up to 0.3.0.
 
 ## For developers
 
