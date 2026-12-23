@@ -112,7 +112,9 @@ def test_holes_are_not_smoothed():
 
     station = np.r_[0:100:20, 300:400:20].astype(float)
     values = np.r_[np.zeros(5), np.ones(5)]
-    assert np.array_equal(smooth_line(station, values, 40), values)
+    smooth = smooth_line(station, values, 40)
+    # The last digit depends on the processor.
+    np.testing.assert_allclose(smooth, values, atol=1e-12)
 
 
 def test_without_coordinates_or_chargeability(survey):
