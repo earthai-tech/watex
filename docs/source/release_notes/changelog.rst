@@ -15,6 +15,8 @@ entries:
 - |Fix| a corrected error
 - |API Change| a new name or default
 - |Breaking| read it before you upgrade
+- |Docs| A search box on the page of the :ref:`API <api>`, for names, methods and usual words such
+  as VES.
 - |Docs| The references of the guide and the tutorials open on a click, with a link to the paper.
 - |Docs| documentation
 - |Build| |Tests| tools of the project

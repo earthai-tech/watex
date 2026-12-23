@@ -31,6 +31,7 @@ extensions = [
     "numpydoc",
     "sphinx_copybutton",
     "sphinx_design",
+    "api_search",
     "cli_options",
     "code_dropdown",
     "guide_outline",

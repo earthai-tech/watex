@@ -1,0 +1,64 @@
+"""Prepare the search box of the API page.
+
+Each row of its tables gets the methods of its class and a few words
+that users type but that its description does not hold, such as VES.
+``watex.js`` draws the box and filters the rows, so a reader without
+JavaScript sees the complete page.
+"""
+
+import json
+
+from bs4 import BeautifulSoup
+
+# Usual words, in English and in French, that a description lacks.
+WORDS = {
+    "watex.ResistivityProfiling": "ERP profile anomaly sfi traine",
+    "watex.VerticalSounding": "VES sounding layers sondage",
+    "watex.SelfPotential": "SP PS",
+    "watex.SPSection": "SP PS flow",
+    "watex.ERT": "tomography tomographie inversion 2D",
+    "watex.IP": "induced chargeability phase PP inversion 2D",
+    "watex.SIP": "spectral induced frequency Cole-Cole",
+    "watex.SSIP": "spectral induced srs SipProc",
+    "watex.TimeLapse": "monitoring ERT",
+    "watex.PumpingTest": "Theis Cooper Jacob recovery pompage",
+    "watex.StepDrawdownTest": "well loss pompage paliers",
+    "watex.specific_capacity": "drawdown yield debit",
+    "watex.HydraulicSection": "conductivity permeability",
+    "watex.WaterQuality": "WHO piper treatment hardness qualite",
+    "watex.GroundwaterExploration": "rank drill site forage",
+    "watex.GroundwaterClassifier": "machine learning SVM yield",
+    "watex.GroundwaterRegressor": "machine learning yield",
+    "watex.MXS": "mixture learning permeability",
+    "watex.Surrogate": "Gaussian process fast copy",
+    "watex.plot_map": "satellite basemap coordinates carte",
+}
+
+
+def add_words(app, pagename, templatename, context, doctree):
+    """Write the words and the methods of each row in the page."""
+    if pagename != "api/index" or not context.get("body"):
+        return
+    objects = app.env.domaindata["py"]["objects"]
+    methods = {}
+    for name, entry in objects.items():
+        if entry.objtype in ("method", "property"):
+            owner, _, short = name.rpartition(".")
+            methods.setdefault(owner, []).append(short)
+    soup = BeautifulSoup(context["body"], "html.parser")
+    known = set()
+    for link in soup.select("table.autosummary a[title]"):
+        name = link["title"]
+        row = link.find_parent("tr")
+        known.add(name)
+        row["data-words"] = WORDS.get(name, "")
+        row["data-methods"] = json.dumps(sorted(methods.get(name, [])))
+    # A name that has left the page must leave the words too.
+    if missing := sorted(WORDS.keys() - known):
+        raise ValueError(f"Not on the API page: {', '.join(missing)}")
+    context["body"] = str(soup)
+
+
+def setup(app):
+    app.connect("html-page-context", add_words)
+    return {"parallel_read_safe": True, "parallel_write_safe": True}

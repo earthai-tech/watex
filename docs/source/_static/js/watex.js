@@ -196,3 +196,129 @@ if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     });
   });
 }
+
+/* The search box of the API page. It hides the rows without the words
+ * of the reader, and shows the methods that have them. */
+const rows = [...document.querySelectorAll("tr[data-methods]")];
+if (rows.length) {
+  const simplify = (text) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  // "plot_map" answers to "plot", "map" and "plot_m".
+  const answers = (name, word) =>
+    `_${simplify(name)}`.includes(`_${word}`);
+  const items = rows.map((row) => {
+    const link = row.querySelector("a");
+    const section = row.closest("section");
+    return {
+      row,
+      link,
+      section,
+      name: simplify(link.textContent),
+      methods: JSON.parse(row.dataset.methods),
+      usual: simplify(row.dataset.words).split(" "),
+      text: simplify(
+        [
+          row.lastElementChild.textContent,
+          section.querySelector("h2").firstChild.textContent,
+          row.dataset.words,
+        ].join(" "),
+      ).split(/[^a-z0-9]+/),
+    };
+  });
+  const sections = new Set(items.map((item) => item.section));
+
+  const box = document.createElement("form");
+  box.className = "wx-api-search";
+  box.setAttribute("role", "search");
+  box.innerHTML = `
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" autocomplete="off" spellcheck="false"
+      aria-label="Search the API"
+      placeholder="Search a class, a function or a method">
+    <kbd aria-hidden="true">/</kbd>
+    <p role="status"></p>`;
+  const input = box.querySelector("input");
+  const status = box.querySelector("p");
+  document.querySelector(".bd-article h1").after(box);
+
+  const none = document.createElement("p");
+  none.className = "wx-api-none";
+  none.hidden = true;
+  const everywhere = document.createElement("a");
+  everywhere.textContent = "Search the whole documentation";
+  none.append("No name matches here. ", everywhere);
+  box.after(none);
+
+  let found = [];
+  const filter = () => {
+    const words = simplify(input.value).split(/\s+/).filter(Boolean);
+    found = items.filter((item) => {
+      const hits = item.methods.filter((name) =>
+        words.some((word) => answers(name, word)),
+      );
+      const shown =
+        !words.length ||
+        words.every(
+          (word) =>
+            item.name.includes(word) ||
+            item.text.some((part) => part.startsWith(word)) ||
+            hits.some((name) => answers(name, word)),
+        );
+      item.row.hidden = !shown;
+      item.row.querySelector(".wx-api-methods")?.remove();
+      if (words.length && shown && hits.length) {
+        const list = document.createElement("p");
+        list.className = "wx-api-methods";
+        hits.forEach((name) => {
+          const link = document.createElement("a");
+          link.href = `${item.link.href}.${name}`;
+          link.textContent = `.${name}`;
+          list.append(link);
+        });
+        item.row.lastElementChild.append(list);
+      }
+      return shown;
+    });
+    sections.forEach((section) => {
+      section.hidden = !found.some((item) => item.section === section);
+    });
+    status.textContent = words.length
+      ? `${found.length} of ${items.length} names`
+      : `${items.length} names`;
+    none.hidden = found.length > 0;
+    everywhere.href = `../search.html?q=${encodeURIComponent(input.value)}`;
+    // Enter opens the closest name.
+    const query = words.join("_");
+    const score = ({ name, usual }) => {
+      if (name === query) return 0;
+      if (usual.includes(query)) return 1;
+      if (name.startsWith(query)) return 2;
+      return name.includes(query) ? 3 : 4;
+    };
+    found.sort((a, b) => score(a) - score(b));
+    return words.length > 0;
+  };
+  input.addEventListener("input", () => {
+    filter();
+    scrollTo({ top: 0, behavior: "instant" }); // The list is shorter.
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    input.value = "";
+    filter();
+  });
+  box.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (filter()) location.href = (found[0]?.link ?? everywhere).href;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest("input, textarea, select, dialog")) return;
+    event.preventDefault();
+    input.focus();
+  });
+  filter(); // The browser may keep the words after "Back".
+}
