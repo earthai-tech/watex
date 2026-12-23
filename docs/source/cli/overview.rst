@@ -67,6 +67,8 @@ These commands read what you measured at the surface. The first two need a profi
      - What it finds
    * - :ref:`watex erp <cli-erp>`
      - The best place to drill on a :ref:`resistivity profile <guide-profiling>`
+   * - :ref:`watex erp-map <cli-erp-map>`
+     - The conductive axes of a :ref:`map of parallel lines <guide-profiling-map>`, and the places to check
    * - :ref:`watex ves <cli-ves>`
      - The layers under a :ref:`vertical electrical sounding <guide-sounding>`
    * - :ref:`watex ert <cli-ert>`
@@ -95,6 +97,8 @@ These commands read what you measured in a borehole or in a laboratory, and comp
 
    * - Command
      - What it finds
+   * - :ref:`watex inflows <cli-inflows>`
+     - :ref:`How deep to drill <guide-inflow-depth>`, from the inflows of older boreholes
    * - :ref:`watex pumping <cli-pumping>`
      - The properties of an aquifer, from a :ref:`pumping test <guide-pumping>`, and the flow
        that the borehole can keep for years

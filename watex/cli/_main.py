@@ -17,6 +17,7 @@ from ._options import add_options, describe_views, given, pair
 #: Commands that run one method: name of the method, and its help.
 METHODS = {
     "erp": ("erp", "best place to drill on a resistivity profile"),
+    "erp-map": ("erp_map", "axes and places to check on many lines"),
     "ves": ("ves", "layers under a vertical electrical sounding"),
     "ert": ("ert", "section of the resistivity under a line"),
     "ip": ("ip", "section of the polarization, clay or water"),
@@ -25,6 +26,7 @@ METHODS = {
     "timelapse": ("", "what changed under a line between two dates"),
     "sp": ("sp", "sources of a self-potential profile"),
     "sp-section": ("sp_section", "where water leaves and arrives"),
+    "inflows": ("inflows", "how deep to drill, from old boreholes"),
     "pumping": ("pumping", "properties of an aquifer"),
     "step-test": ("step_test", "losses and efficiency of a borehole"),
     "hydraulic-section": (
@@ -316,8 +318,10 @@ def _run_method(values: argparse.Namespace) -> None:
     more = _find_guide(values) if hasattr(values, "ert") else {}
     model.fit(_data(values), **given(values, names["fit"]), **more)
     _show_summary(model, values._options)
-    if hasattr(model, "zones_"):
-        print(model.zones_.round(2).to_string(index=False))
+    for name in ("zones_", "sites_"):
+        table = getattr(model, name, None)
+        if table is not None and len(table):
+            print(table.round(2).to_string(index=False))
     if getattr(values, "available_drawdown", None) is not None:
         flow = model.long_term_yield(
             available_drawdown=values.available_drawdown,
@@ -725,8 +729,9 @@ def _check_folder(path: Path) -> None:
 
 
 def _table_of(model: Any) -> Any:
-    """Return the most detailed table: blocks, layers or sources."""
-    for name in ("section_", "changes_", "layers_", "sources_"):
+    """Return the most detailed table, such as blocks or layers."""
+    tables = ("section_", "changes_", "layers_", "sources_")
+    for name in (*tables, "points_", "table_"):
         if hasattr(model, name):
             return getattr(model, name)
     return model.to_frame()

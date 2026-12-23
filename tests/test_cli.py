@@ -362,3 +362,15 @@ def test_notes_name_the_options(capsys):
     line = "hydraulic-section tests.csv --ert line.csv"
     assert run(f"{line} --view depth --figure out.png") != 0
     assert "--view" in capsys.readouterr().err
+
+
+def test_map_with_a_forbidden_place(capsys):
+    run("example erp-map map.csv")
+    place = "--constraints=-100,150=cemetery"
+    assert run(f"erp-map map.csv {place} --table axes.csv") == 0
+    model = wx.ResistivityMap(constraints={(-100, 150): "cemetery"})
+    table = pd.read_csv("axes.csv")
+    expected = model.fit("map.csv").points_
+    assert len(table) == len(expected)
+    assert run("erp-map map.csv --constraints 150") == 2
+    assert "not a line and a station" in capsys.readouterr().err

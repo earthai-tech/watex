@@ -8,6 +8,7 @@ Commands for surveys
    :class: wx-outline
 
    erp
+   erp_map
    ves
    ert
    timelapse

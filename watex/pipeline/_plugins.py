@@ -21,6 +21,7 @@ T = TypeVar("T")
 # at the first use.
 _BUILT_IN = {
     "erp": "watex.geophysics.erp:ResistivityProfiling",
+    "erp_map": "watex.geophysics.erp:ResistivityMap",
     "ves": "watex.geophysics.ves:VerticalSounding",
     "ert": "watex.geophysics.ert:ERT",
     "ip": "watex.geophysics.ip:IP",
@@ -28,6 +29,7 @@ _BUILT_IN = {
     "ssip": "watex.geophysics.ssip:SSIP",
     "sp": "watex.geophysics.sp:SelfPotential",
     "sp_section": "watex.geophysics.sp:SPSection",
+    "inflows": "watex.hydrogeology:InflowDepth",
     "pumping": "watex.hydrogeology:PumpingTest",
     "step_test": "watex.hydrogeology:StepDrawdownTest",
     "hydraulic_section": "watex.hydrogeology:HydraulicSection",

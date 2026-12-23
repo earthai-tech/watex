@@ -96,7 +96,7 @@ What to look at
 Methods that can be checked
 ---------------------------
 
-``check`` accepts ``erp``, ``ves``, ``ert``, ``ip``, ``sip``, ``ssip``, ``sp``, ``sp-section``, ``pumping``, ``step-test``,
+``check`` accepts ``erp``, ``erp-map``, ``ves``, ``ert``, ``ip``, ``sip``, ``ssip``, ``sp``, ``sp-section``, ``inflows``, ``pumping``, ``step-test``,
 ``hydraulic-section`` and ``water``. For a time-lapse study, check each date as ``ert``. For a line of electrodes, ``a``, ``b``, ``m`` and ``n`` become the numbers of the electrodes, from 0:
 
 .. code-block:: console

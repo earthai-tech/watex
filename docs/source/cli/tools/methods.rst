@@ -14,6 +14,7 @@ First run
 
    $ watex methods
    erp                best place to drill on a resistivity profile
+   erp-map            axes and places to check on many lines
    ves                layers under a vertical electrical sounding
    ert                section of the resistivity under a line
    ip                 section of the polarization, clay or water
@@ -22,6 +23,7 @@ First run
    timelapse          what changed under a line between two dates
    sp                 sources of a self-potential profile
    sp-section         where water leaves and arrives
+   inflows            how deep to drill, from old boreholes
    pumping            properties of an aquifer
    step-test          losses and efficiency of a borehole
    hydraulic-section  hydraulic conductivity between boreholes
@@ -40,6 +42,8 @@ Choose a method
      - Use
    * - One resistivity value at each station of a line
      - ``erp``
+   * - The same on several parallel lines
+     - ``erp-map``
    * - Readings at one point with AB longer and longer
      - ``ves``
    * - A line of 16 electrodes or more
@@ -50,6 +54,8 @@ Choose a method
      - ``sip``, or ``ssip`` for the ``.SRS`` files
    * - A potential without any current
      - ``sp``, then ``sp-section``
+   * - The depths where older boreholes met water
+     - ``inflows``
    * - Levels during a pumping
      - ``pumping``, or ``step-test`` with several flows
    * - Pumping tests between boreholes, with a line

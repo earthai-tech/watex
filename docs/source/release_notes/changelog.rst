@@ -112,7 +112,7 @@ Added
 - |New| :func:`~watex.api.current_tracker`: the same progress for your own methods.
 - |New| :func:`~watex.api.listen`: each step of a calculation, for an application with
   windows, which can also stop it.
-- |Feature| :ref:`The command watex <cli>`: 18 commands to run the methods in a terminal.
+- |Feature| :ref:`The command watex <cli>`: 20 commands to run the methods in a terminal.
   ``watex example`` writes a file to try them, :ref:`watex collect <cli-collect>` joins the surveys of
   many sites, and :ref:`cli-campaign` goes from the field files to the order in which to drill.
 - |Feature| :class:`~watex.SurveyPipeline` and :class:`~watex.SurveyFeatures`: from field

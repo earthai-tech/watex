@@ -199,6 +199,8 @@ class ResistivityMap(BaseSurveyModel):
         self,
         data: SurveyLike,
         *,
+        ab: float | None = None,
+        mn: float | None = None,
         columns: Mapping[str, str] | None = None,
         sheet: str | int | None = None,
     ) -> ResistivityMap:
@@ -209,6 +211,9 @@ class ResistivityMap(BaseSurveyModel):
         %(data_survey)s
             It needs ``line``, ``station`` and ``resistivity``, and
             can have ``chargeability`` and coordinates.
+        ab, mn : float, optional
+            Distances AB and MN of a gradient survey (m), to compute
+            the resistivity from ``voltage`` and ``current``.
         %(columns)s
         %(sheet)s
 
@@ -217,7 +222,9 @@ class ResistivityMap(BaseSurveyModel):
         ResistivityMap
             The fitted object.
         """
-        frame = read_gradient(data, columns=columns, sheet=sheet)
+        frame = read_gradient(
+            data, ab=ab, mn=mn, columns=columns, sheet=sheet
+        )
         log = list(frame.attrs["log"])
         frame, groups = _split(frame, log)
         if len(groups) < self.min_lines:

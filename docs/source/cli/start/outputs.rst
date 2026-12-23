@@ -75,6 +75,8 @@ What the tables hold
      - One row for each
    * - ``erp``
      - Profile, with the parameters of its anomaly
+   * - ``erp-map``
+     - Place where an axis crosses a line
    * - ``ves``
      - Layer, with its 95% interval
    * - ``ert``, ``ip``, ``sip``, ``ssip``
@@ -85,6 +87,8 @@ What the tables hold
      - Source
    * - ``sp-section``, ``hydraulic-section``
      - Block
+   * - ``inflows``
+     - Slice of the depth
    * - ``pumping``, ``step-test``
      - Test
    * - ``water``

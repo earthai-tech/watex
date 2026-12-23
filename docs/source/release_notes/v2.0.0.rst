@@ -49,7 +49,7 @@ Highlights
 - |Feature| **Other solvers.** ``ERT(solver="pygimli")`` or ``"simpeg"`` checks a section with
   an independent program. The solver of WATex stays the usual one, and needs nothing more.
 - |Feature| **A command for the terminal.** :ref:`watex <cli>` runs a method on a file, and
-  writes its table and its figure, without any Python. Its 18 commands have a page each, and
+  writes its table and its figure, without any Python. Its 20 commands have a page each, and
   ``watex example`` writes files to try them.
 - |Feature| **A desktop application.** :ref:`SBC <app>` inverts soundings, profiles and
   lines in a window, without code. It has its own license: free for 30 days, then with a

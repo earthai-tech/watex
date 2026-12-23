@@ -7,6 +7,7 @@ Commands for boreholes and water
    :maxdepth: 3
    :class: wx-outline
 
+   inflows
    pumping
    step_test
    hydraulic_section

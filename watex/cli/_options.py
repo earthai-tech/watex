@@ -88,14 +88,13 @@ def add_options(
         if how is None:
             continue
         required = argument.default is argument.empty
+        text = how.pop("help", text) + _default(argument.default)
         parser.add_argument(
             f"--{name.replace('_', '-')}",
             dest=name,
             default=argparse.SUPPRESS,
             required=required,
-            help=(text + _default(argument.default)).replace(
-                "%", "%%"
-            ),
+            help=text.replace("%", "%%"),
             **how,
         )
         names.append(name)
@@ -147,6 +146,14 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
             "action": "append",
             "type": pair(str),
             "metavar": "YOURS=WATEX",
+        }
+    if name == "constraints" and "tuple[float, float]" in annotation:
+        return {
+            "action": "append",
+            "type": _place_on_map,
+            "metavar": "LINE,STATION[=REASON]",
+            "help": "Place where you cannot drill, with the reason if "
+            "you want: 100,40=cemetery. Repeat it for each place.",
         }
     if name == "constraints":
         return {
@@ -214,6 +221,17 @@ def _place(text: str) -> tuple:
         raise argparse.ArgumentTypeError(
             f"{place!r} is not a distance along the line"
         ) from None
+
+
+def _place_on_map(text: str) -> tuple:
+    place, _, reason = text.partition("=")
+    try:
+        line, station = (float(part) for part in place.split(","))
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{place!r} is not a line and a station, such as 100,40"
+        ) from None
+    return (line, station), reason
 
 
 def _join(pairs: list[tuple]) -> dict:

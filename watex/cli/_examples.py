@@ -167,6 +167,51 @@ def make_campaign() -> dict[str, pd.DataFrame]:
     return files
 
 
+def make_erp_map() -> pd.DataFrame:
+    """Eleven lines over a fracture zone and a pocket of clay."""
+    random = np.random.default_rng(0)
+    line, station = (
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(-500, 501, 100), np.arange(-490, 491, 20)
+        )
+    )
+    band = np.exp(-(((0.8 * station + 0.6 * line - 60) / 45) ** 2))
+    clay = np.exp(
+        -(((station + 260) ** 2 + (line - 250) ** 2) / 110**2)
+    )
+    noise = np.exp(random.normal(0, 0.05, (2, line.size)))
+    table = pd.DataFrame(
+        {
+            "line": line,
+            "station": station,
+            "resistivity": 4000 / (1 + 5 * band + 9 * clay) * noise[0],
+            "chargeability": (3 + 2 * band + 9 * clay) * noise[1],
+            "easting": 300000 + 0.77 * line + 0.64 * station,
+            "northing": 800000 + 0.64 * line - 0.77 * station,
+        }
+    )
+    return table.sort_values(["line", "station"]).round(2)
+
+
+def make_inflows() -> pd.DataFrame:
+    """Fourteen invented boreholes, two of them dry."""
+    return pd.DataFrame(
+        {
+            "borehole": [f"F{i}" for i in range(1, 15)],
+            "weathered": [32, 41, 28, 36, 22, 45, 30]
+            + [38, 26, 34, 40, 29, 35, 31],
+            "depth": [66, 82, 60, 75, 70, 90, 62]
+            + [80, 85, 72, 98, 64, 78, 92],
+            "inflow": ["48", "58 - 74", "42", "55", None, "71"]
+            + ["46 - 57", "62", "38", "51 - 66", "88", "49"]
+            + ["60 - 70", None],
+            "flow": [2.4, 5, 1.1, 0.8, None, 3, 6]
+            + [1.5, 0.7, 4, 0.9, 2, 7, None],
+        }
+    )
+
+
 def make_pumping() -> pd.DataFrame:
     """The drawdown in a borehole of 0.1 m that gives 6 m3/h."""
     from scipy.special import exp1
@@ -245,6 +290,8 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "sip": make_sip,
     "sp": make_sp,
     "sp-section": make_sp_section,
+    "erp-map": make_erp_map,
+    "inflows": make_inflows,
     "pumping": make_pumping,
     "step-test": make_step_test,
     "hydraulic-section": make_hydraulic,

@@ -76,6 +76,12 @@ truth. The page of each command describes its ground.
    * - ``sp-section``
      - Water that leaves and arrives, in the ground of ``ert``
      - :ref:`watex sp-section <cli-sp-section>`
+   * - ``erp-map``
+     - Eleven lines over a fracture zone and a pocket of clay
+     - :ref:`watex erp-map <cli-erp-map>`
+   * - ``inflows``
+     - Fourteen invented boreholes
+     - :ref:`watex inflows <cli-inflows>`
    * - ``pumping``
      - A test of 12 hours
      - :ref:`watex pumping <cli-pumping>`
