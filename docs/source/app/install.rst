@@ -49,7 +49,7 @@ and removes it. The list below shows only the builds where all of this worked.
 3. Go down to **Artifacts** and press **SBC for Windows**. *SBC pictures* is only for the
    developers.
 4. In your folder of downloads, open ``SBC for Windows.zip``, then the file inside. Its name has
-   the version, for example ``SBC-0.3.0-setup.exe``.
+   the version, for example ``SBC-0.4.0-setup.exe``.
 
 The installation
 ~~~~~~~~~~~~~~~~
@@ -63,7 +63,7 @@ The installation
    of Windows.
 
 1. After a picture and the welcome page, read the **license**. Choose *I accept the agreement*,
-   then **Next**. SBC is free to use, to share and to change.
+   then **Next**. SBC is free for 30 days, then it needs a key: see :ref:`app-license`.
 2. Choose the **folder**, or keep the one that is proposed. It is in your own account, so Windows
    does not ask for an administrator.
 3. Choose if you want an **icon on the desktop**, and if a double click on a project (``.sbc``)
@@ -216,7 +216,7 @@ What SBC writes on your computer
      - Where you save them, and nowhere else
    * - The log and the :ref:`safety copies <app-projects>`
      - ``%LOCALAPPDATA%\SBC`` on Windows, ``~/.local/share/SBC`` on Linux
-   * - The place of the panels, and the last folder
+   * - The place of the panels, the last folder, the first day and your license key
      - The settings of your Windows or Linux account
 
 To remove SBC, use ``Settings > Apps`` of Windows, or delete the environment ``sbc-env`` if you used

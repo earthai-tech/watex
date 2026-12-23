@@ -1,0 +1,46 @@
+SBC License
+
+Copyright (c) 2026 Laurent Kouadio (earthai-tech). All rights reserved.
+
+This license is for SBC, Geophysical Imaging ("SBC"): the content of the
+folder "sbc" of the watex repository from version 0.4.0, and the program
+that is built from it.
+
+1. Free trial. You may install SBC and use it for 30 days, for any
+   purpose, without a key.
+
+2. License key. After the trial, you need a key from the author to use
+   SBC. A key is for the person or the organization that is named in it.
+   It can have a last day, and it can be for one computer only. It has no
+   other limit on the number of surveys or on the use of your results.
+
+3. Your work. Your data, your projects, and the results that you obtain
+   with SBC are yours. They stay on your computer.
+
+4. What you may not do without a written permission of the author:
+   a. give, sell or publish a key;
+   b. make a key, or remove or go around the check of the key;
+   c. sell or rent SBC, or distribute a changed version of it.
+   You may give unchanged copies of the installer to other persons. Each
+   of them has the free trial, and then needs a key.
+
+5. The code. The code of SBC can be read by everyone. You may read it,
+   build it and change it for your own use, for study, and to propose
+   changes to the author, as long as sections 1, 2 and 4 are respected.
+
+6. Other software. SBC uses watex (BSD 3-Clause), Qt and PySide6
+   (LGPL 3) and other libraries. Each one keeps its own license, and
+   nothing here limits the rights that those licenses give to you. This
+   includes changing these libraries, and the reverse engineering that is
+   needed to correct such changes.
+
+7. Earlier versions. SBC 0.3.0 and the versions before it were published
+   under the BSD 3-Clause license. They keep it.
+
+8. End. Your right to use SBC ends if you do not respect this license.
+
+9. No warranty. SBC IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED. AS FAR AS THE LAW ALLOWS, THE AUTHOR IS NOT LIABLE
+   FOR ANY DAMAGE THAT COMES FROM THE USE OF SBC, OR FROM A DECISION,
+   SUCH AS THE PLACE OR THE DEPTH OF A BOREHOLE, THAT IS BASED ON ITS
+   RESULTS.

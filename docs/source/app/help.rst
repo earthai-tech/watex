@@ -47,6 +47,9 @@ the list on the left, and in the menu ``Help``:
    * - About SBC
      - The author, the license, and the versions of SBC, WATex and the libraries
 
+Under these pages, ``License`` shows the days that are left and takes your key: see
+:ref:`app-license`.
+
 Ask a question
 --------------
 

@@ -138,11 +138,13 @@ Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 - |Docs| A new section, :ref:`App <app>`, for the application SBC: a first inversion, and one
-  page for each of its 21 components, a :ref:`complete study <app-study>` with its files, and a page for the users of
+  page for each of its components, a :ref:`complete study <app-study>` with its files, and a page for the users of
   :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>`.
 - |Enhancement| SBC opens a sounding saved as ``.dat``, and a table with AB/2 beside the full MN.
 - |Feature| SBC has a logo, a first picture with the steps of its start, and an installer for
   Windows with the license and the list of the installed files.
+- |Breaking| SBC 0.4 has its own license: 30 days free, then a :ref:`license key <app-license>` from
+  the author. WATex stays free, under the BSD 3-Clause license.
 - |Docs| :ref:`app-report`: from the results of SBC to a report, with an example in Word.
 - |Enhancement| The Excel files of SBC have a sheet with the settings and the versions, and the table
   of a line tells which blocks are in the figure.

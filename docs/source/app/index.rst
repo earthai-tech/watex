@@ -142,6 +142,9 @@ Files
    * - 21
      - :ref:`app-problems`
      - What a message means, and what to do
+   * - 22
+     - :ref:`app-license`
+     - The free month, and the key that comes after it
 
 SBC or Python
 -------------
@@ -175,7 +178,7 @@ continue in the other: SBC exports its results as tables.
 .. admonition:: A young application
    :class: note
 
-   SBC is at version 0.2. Compare its results with the program that you know before an
+   SBC is at version 0.4. Compare its results with the program that you know before an
    important decision, and `tell us
    <https://github.com/earthai-tech/watex/issues>`__ what differs.
 
@@ -224,3 +227,4 @@ continue in the other: SBC exports its results as tables.
    projects
    results
    problems
+   license

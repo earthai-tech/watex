@@ -70,6 +70,15 @@ jobs:
             Start-Sleep 1
           }
           exit 1
+      # The program of the author. It has no secret in it.
+      - run: pyinstaller sbc/keys/SBC-Keys.spec
+      - name: Make a key with it
+        shell: pwsh
+        run: |
+          $run = Start-Process dist/SBC-Keys.exe -Wait -PassThru `
+            -ArgumentList "--self-test", "try-keys"
+          if ($run.ExitCode -ne 0) { exit 1 }
+          Copy-Item try-keys/window.png pictures/keys.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -83,3 +92,7 @@ jobs:
         with:
           name: SBC without installation
           path: dist/SBC
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SBC Keys (author only)
+          path: dist/SBC-Keys.exe

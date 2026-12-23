@@ -10,3 +10,7 @@ dist/
 /docs/source/api/generated/
 .coverage*
 coverage.xml
+
+# The secret and the list of the license keys of SBC
+secret-key.pem
+licenses.csv

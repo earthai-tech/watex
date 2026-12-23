@@ -8,11 +8,13 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, choices, study, sip, recordings, files.
+line, choices, study, sip, recordings, files, license.
 """
 
 import os
 import sys
+import tempfile
+from datetime import date, timedelta
 from io import BytesIO
 from pathlib import Path
 
@@ -22,9 +24,10 @@ os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
 import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw, ImageFont
-from PySide6.QtCore import QBuffer, QPoint
+from PySide6.QtCore import QBuffer, QPoint, QSettings
 from PySide6.QtWidgets import QMenu, QTableView, QToolBar
 from sbc.app import make_app, settle, wait
+from sbc.license import Keeper
 from sbc.loading import Splash
 from sbc.panels import ImportDialog
 from sbc.project import Line
@@ -32,7 +35,8 @@ from sbc.topography import TopographyDialog
 from sbc.window import MainWindow
 
 import watex as wx
-from sbc import reading
+from sbc import license as rules
+from sbc import licensing, reading
 from watex.survey import ElectricalSurvey
 
 SOURCE = Path(__file__).parents[1] / "source"
@@ -121,6 +125,23 @@ def draw_start():
     keep(window.help, "about_window")
     window.help.close()
     close(window)
+
+
+def draw_license():
+    """The window of the license, on the tenth day of a trial."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = str(Path(folder) / "settings.ini")
+        settings = QSettings(path, QSettings.Format.IniFormat)
+        keeper = Keeper(settings, Path(folder))
+        first = date.today() - timedelta(9)
+        settings.setValue("first_day", first.isoformat())
+        rules.PUBLIC_KEYS = rules.PUBLIC_KEYS or ("00" * 32,)
+        licensing.computer_code = lambda: "ABCD-EFGH"
+        window = licensing.LicenseWindow(keeper)
+        window.show()
+        settle()
+        keep(window, "license_window")
+        window.close()
 
 
 def draw_soundings():
@@ -624,6 +645,7 @@ DRAWINGS = {
     "sip": draw_sip,
     "recordings": draw_recordings,
     "files": draw_files,
+    "license": draw_license,
 }
 
 if __name__ == "__main__":

@@ -8,11 +8,14 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEventLoop, QTimer
+from PySide6.QtCore import QEventLoop, QSettings, QTimer
 from PySide6.QtWidgets import QApplication
 
 from . import __version__
+from .license import Keeper
+from .licensing import LicenseWindow, may_open
 from .loading import Splash, load, open_window
+from .safety import home
 
 if TYPE_CHECKING:
     from .window import MainWindow
@@ -87,6 +90,11 @@ def self_test(folder: Path) -> None:
     window.show_help("about")
     settle()
     window.help.grab().save(str(folder / "about.png"))
+    keeper = Keeper(
+        QSettings(str(folder / "s.ini"), QSettings.Format.IniFormat),
+        folder,
+    )
+    LicenseWindow(keeper).grab().save(str(folder / "license.png"))
     window.project.changed = False
     window.close()
 
@@ -132,8 +140,12 @@ def main(arguments: list[str] | None = None) -> int:
             (options.self_test / "error.txt").write_text(text)
             return 1
         return 0
+    keeper = Keeper(QSettings("earthai-tech", "SBC"), home())
+    if not may_open(keeper):
+        return 0
     window = open_window(picture=not options.no_splash)
     window.protect()
+    window.show_license(keeper)
     if options.files:
         window.open_paths(options.files)
     return app.exec()
