@@ -17,11 +17,12 @@ if find_spec("pygimli") is None or find_spec("simpeg") is None:
         "docs/source/user_guide/planning/solvers_precision.rst",
     ]
 
-# The field files of this tutorial are not public.
+# The field files of these tutorials are not public.
 collect_ignore_glob = []
-_CHALING = "docs/source/user_guide/tutorials/chaling"
-if not (Path(__file__).parent / _CHALING / "data").is_dir():
-    collect_ignore_glob += [f"{_CHALING}/*.rst"]
+for _name in ("agnibilekrou", "chaling"):
+    _pages = f"docs/source/user_guide/tutorials/{_name}"
+    if not (Path(__file__).parent / _pages / "data").is_dir():
+        collect_ignore_glob += [f"{_pages}/*.rst"]
 
 
 @pytest.fixture(autouse=True)

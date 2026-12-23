@@ -194,3 +194,6 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/mxs/index`
      - You have logs of many boreholes, and few pumping tests
      - Classes of permeability with their risk, and the next sections to pump
+   * - :doc:`tutorials/agnibilekrou/index`
+     - You have maps of parallel lines with resistivity and chargeability, soundings, and boreholes of the region
+     - The conductive axes that luck does not explain, the first place to drill, and its depth

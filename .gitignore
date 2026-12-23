@@ -16,4 +16,5 @@ secret-key.pem
 licenses.csv
 
 # Field files of a tutorial that are not public
+/docs/source/user_guide/tutorials/agnibilekrou/data/
 /docs/source/user_guide/tutorials/chaling/data/
