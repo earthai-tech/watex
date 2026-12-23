@@ -3,9 +3,8 @@
 Development
 ===========
 
-How to report a problem, change WATex, add a method, and write these pages.
-
 .. toctree::
+   :numbered: 2
    :maxdepth: 2
    :class: wx-outline
 

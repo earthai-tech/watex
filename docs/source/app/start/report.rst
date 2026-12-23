@@ -7,7 +7,7 @@ The client did not see the field, and often does not know what an ohm.m is. The 
 where to drill, why, and what is still unknown. This page goes from the results of SBC to this
 document, with the village of the :ref:`complete study <app-study>`.
 
-:download:`Download the example report <data/village_report.docx>` (Word, 3 pages). Its data are
+:download:`Download the example report </app/data/village_report.docx>` (Word, 3 pages). Its data are
 simulated. Keep its order, and replace every number and the words in [brackets].
 
 .. figure:: /images/app/report_pages.png

@@ -18,13 +18,13 @@ The files
 
    * - File
      - What it holds
-   * - :download:`village_profile.csv <data/village_profile.csv>`
+   * - :download:`village_profile.csv </app/data/village_profile.csv>`
      - 14 stations, one every 10 m, with AB = 100 m and MN = 10 m
-   * - :download:`village_line.csv <data/village_line.csv>`
+   * - :download:`village_line.csv </app/data/village_line.csv>`
      - A dipole-dipole line of 48 electrodes, one every 5 m, with resistance and chargeability
-   * - :download:`village_topography.csv <data/village_topography.csv>`
+   * - :download:`village_topography.csv </app/data/village_topography.csv>`
      - The elevation of each electrode
-   * - :download:`village_sounding.csv <data/village_sounding.csv>`
+   * - :download:`village_sounding.csv </app/data/village_sounding.csv>`
      - A sounding at 160 m, up to AB/2 = 70 m
 
 Save them in one folder. The distances are the same in all of them.

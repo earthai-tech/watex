@@ -1,0 +1,129 @@
+.. _cli-all:
+
+What each command does
+======================
+
+.. rst-class:: wx-app-lead
+
+Run the methods of WATex in a terminal, without writing any Python. One line reads the file of
+the field, does the calculation, and writes the table and the figure.
+
+The command ``watex`` comes with the package, so :ref:`installation` is enough. Here it finds
+where to drill on a line:
+
+.. code-block:: console
+
+   $ watex example gbalo line.csv --line 3
+   Written: line.csv
+   $ watex erp line.csv --constraints 360=road --figure line.png
+   Electrical resistivity profiling
+     station      320 m
+     resistivity  93 ohm.m
+     power        30 m
+     magnitude    75 ohm.m
+     shape        V
+     type         NC
+     sfi          1.073
+     (note: Station 360 is more conductive, but it is within 30 m of a
+      constraint.)
+   Written: line.png
+
+The first command writes a line of the field, Gbalo in Côte d'Ivoire, in a file. The second one
+proposes to drill at 320 m, because the road at 360 m leaves no room at the best station.
+
+First steps in the terminal
+---------------------------
+
+Read the overview first, then the page about files. The three others help when a study grows.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 60 40
+   :class: wx-choose
+
+   * - You want to
+     - Read
+   * - Write a command and understand its answer
+     - :doc:`start/overview`
+   * - Know what a file must look like
+     - :doc:`start/files`
+   * - Keep the results for a report, a spreadsheet or a map
+     - :doc:`start/outputs`
+   * - Do the same on a whole folder, or write a script
+     - :doc:`start/many_files`
+   * - Follow a study from the field files to the choice of a site
+     - :doc:`start/campaign`
+
+Commands for surveys
+--------------------
+
+These commands read what you measured at the surface. The first two need a profile or one point, the others a line of electrodes.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it finds
+   * - :ref:`watex erp <cli-erp>`
+     - The best place to drill on a :ref:`resistivity profile <guide-profiling>`
+   * - :ref:`watex ves <cli-ves>`
+     - The layers under a :ref:`vertical electrical sounding <guide-sounding>`
+   * - :ref:`watex ert <cli-ert>`
+     - The :ref:`section of the resistivity <guide-ert>` under a line
+   * - :ref:`watex timelapse <cli-timelapse>`
+     - What :ref:`changed under a line <guide-monitoring>` between two dates or more
+   * - :ref:`watex ip <cli-ip>`
+     - The :ref:`section of the polarization <guide-ip>`, to separate clay from water
+   * - :ref:`watex sip <cli-sip>`
+     - The :ref:`phase at several frequencies <guide-sip>`
+   * - :ref:`watex ssip <cli-ssip>`
+     - The same, from :ref:`raw .SRS recordings <guide-ssip>`
+   * - :ref:`watex sp <cli-sp>`
+     - The sources of a :ref:`self-potential profile <guide-self-potential>`
+   * - :ref:`watex sp-section <cli-sp-section>`
+     - Where :ref:`water leaves and arrives <guide-sp-resistivity>` under this profile
+
+Commands for boreholes and water
+--------------------------------
+
+These commands read what you measured in a borehole or in a laboratory, and compare the sites with each other.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it finds
+   * - :ref:`watex pumping <cli-pumping>`
+     - The properties of an aquifer, from a :ref:`pumping test <guide-pumping>`, and the flow
+       that the borehole can keep for years
+   * - :ref:`watex step-test <cli-step-test>`
+     - The losses and the efficiency of a borehole, from a :ref:`step test
+       <guide-pumping-steps>`
+   * - :ref:`watex hydraulic-section <cli-hydraulic-section>`
+     - How easily water moves :ref:`between the boreholes <guide-between-boreholes>` of a line
+   * - :ref:`watex water <cli-water>`
+     - The :ref:`quality of water samples <guide-water>`, and the treatments that they need
+   * - :ref:`watex collect <cli-collect>`
+     - One table with the surveys of many sites
+   * - :ref:`watex rank <cli-rank>`
+     - The :ref:`order in which to drill <guide-exploration>` the sites of a campaign
+
+Tools of the command line
+-------------------------
+
+These commands calculate nothing. They help to prepare a file and to learn the others.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it does
+   * - :ref:`watex check <cli-check>`
+     - Shows how WATex reads a file, before any calculation
+   * - :ref:`watex example <cli-example>`
+     - Writes a file from the field or a simulated one, to try the commands
+   * - :ref:`watex methods <cli-methods>`
+     - Lists the methods, also those of :ref:`other packages <guide-plugins>`
