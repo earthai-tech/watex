@@ -22,14 +22,13 @@ sounding, the geology and the flow (m3/h):
    1     70        142     V   EC                GRANITES
    2     80         87     V   EC                GRANITES
 
-.. dropdown:: Origin of the data
-   :animate: fade-in
-   :color: secondary
+The boreholes come from this paper:
 
-   Kouadio, K. L., et al. (2022). Groundwater flow rate prediction from
-   geo-electrical features using support vector machines. *Water Resources
-   Research*, `doi:10.1029/2021WR031623
-   <https://doi.org/10.1029/2021WR031623>`__.
+.. paper:: Kouadio et al. (2022)
+   :doi: 10.1029/2021WR031623
+
+   Kouadio, K. L., Kouame, L. N., Drissa, C., Mi, B., Kouamelan, K. S., Gnoleba, S. P. D., Zhang, H., Xia, J. (2022). Groundwater flow rate prediction from
+   geo-electrical features using support vector machines. *Water Resources Research*, **58**, e2021WR031623.
 
 Check of the training data
 --------------------------

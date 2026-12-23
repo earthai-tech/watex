@@ -136,6 +136,19 @@ Long code must not fill a page. Put it in `docs/scripts/` and show it with `code
 
 The path starts from `docs/source`, so `/../scripts/` is `docs/scripts/`.
 
+## 11b. References
+
+A complete reference takes four lines. Show it closed with `paper`, which writes the short name and the DOI, and the rest after a click. `:kind: data` is for a dataset, and `:open:` leaves it open:
+
+```rst
+.. paper:: Kouadio et al. (2022)
+   :doi: 10.1029/2021WR031623
+
+   Kouadio, K. L., Kouame, L. N., ... (2022). Groundwater flow rate prediction ... *Water Resources Research*, **58**, e2021WR031623.
+```
+
+The link to the publication is added by the directive. Say before it, in one sentence, why the reader needs this paper.
+
 ## 12. Do not import these scripts
 
 An example must work when it is copied into a notebook, outside the repository. It never imports a file of `docs/scripts/`.

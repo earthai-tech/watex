@@ -35,6 +35,7 @@ extensions = [
     "code_dropdown",
     "guide_outline",
     "method_table",
+    "paper",
     "sbc_settings",
 ]
 exclude_patterns = ["images/README.md"]

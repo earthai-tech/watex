@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 import watex as wx
-from watex.exceptions import SurveyError, ValidationError
+from watex.exceptions import SurveyError, ValidationError, WatexWarning
 from watex.plotting import _background
 
 SITES = pd.DataFrame(
@@ -259,3 +259,14 @@ def test_a_wrong_crs_is_explained():
     pytest.importorskip("pyproj")
     with pytest.raises(ValidationError, match="don't fit crs=999999"):
         wx.plot_map(SITES, crs=999999, background="satellite")
+
+
+def test_an_old_system_without_public_shift_warns(world):
+    # Hunan, in Xi'an 1980. CGCS2000 (4547) needs no warning, and the
+    # tests turn an unexpected warning into an error.
+    china = pd.DataFrame(
+        {"x": [450000.0, 450300.0], "y": [3100000.0, 3100200.0]}
+    )
+    wx.plot_map(china, crs=4547, background="satellite")
+    with pytest.warns(WatexWarning, match="Xian 1980.*`shift`"):
+        wx.plot_map(china, crs=2383, background="satellite")

@@ -21,14 +21,20 @@ Paper and data
 
 The study follows the paper that created the features and the prediction of WATex:
 
+.. paper:: Kouadio et al. (2022)
+   :doi: 10.1029/2021WR031623
+
    Kouadio, K. L., Kouame, L. N., Drissa, C., Mi, B., Kouamelan, K. S., Gnoleba, S. P. D., Zhang, H., Xia, J. (2022). Groundwater flow rate prediction from
    geo-electrical features using support vector machines. *Water Resources Research*, **58**, e2021WR031623.
-   `doi:10.1029/2021WR031623 <https://doi.org/10.1029/2021WR031623>`__
 
 The raw data are online, and free to use with their citation:
 
+.. paper:: Bagoue dataset, Kouadio et al. (2021)
+   :doi: 10.5281/zenodo.5571534
+   :kind: data
+
    Kouadio, K. L., Kouame, L. N., Mi, B., Gnoleba, S. P. D., Kouamelan, K. S. (2021). Bagoue dataset-Cote d'Ivoire: Electrical profiling, electrical sounding and
-   boreholes data (v0.1). Zenodo. `doi:10.5281/zenodo.5571534 <https://doi.org/10.5281/zenodo.5571534>`__, license CC BY 4.0.
+   boreholes data (v0.1). Zenodo. License CC BY 4.0.
 
 The archive holds many sites, as Excel sheets of the field. For this tutorial, the sheet of Gbalo was written in two small files, without any change of the values:
 

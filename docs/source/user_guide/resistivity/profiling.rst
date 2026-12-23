@@ -28,14 +28,15 @@ line of Gbalo, in the north of Ivory Coast: 15 stations, one every 10 metres.
      type         NC
      sfi          1.205
 
-.. dropdown:: Origin of the data
-   :animate: fade-in
-   :color: secondary
+The Gbalo lines were measured with a Schlumberger array for the National
+Drinking Water Supply Program of Ivory Coast (PNAEP), 2012-2014. They are
+used in this paper:
 
-   The Gbalo lines were measured with a Schlumberger array for the National
-   Drinking Water Supply Program of Ivory Coast (PNAEP), 2012-2014. They are
-   used in Kouadio et al. (2022), *Water Resources Research*,
-   `doi:10.1029/2021WR031623 <https://doi.org/10.1029/2021WR031623>`__.
+.. paper:: Kouadio et al. (2022)
+   :doi: 10.1029/2021WR031623
+
+   Kouadio, K. L., Kouame, L. N., Drissa, C., Mi, B., Kouamelan, K. S., Gnoleba, S. P. D., Zhang, H., Xia, J. (2022). Groundwater flow rate prediction from
+   geo-electrical features using support vector machines. *Water Resources Research*, **58**, e2021WR031623.
 
 The resistivity falls to 50 ohm.m at 360 m, while half of the stations are above
 138 ohm.m. The other lines describe this low:
