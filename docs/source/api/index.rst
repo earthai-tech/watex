@@ -311,15 +311,16 @@ In :mod:`watex.petrophysics`.
 Data processing and statistics
 ------------------------------
 
-In :mod:`watex.processing` and :mod:`watex.statistics`.
-
-.. currentmodule:: watex.statistics
+.. currentmodule:: watex
 
 .. autosummary::
    :toctree: generated/
    :nosignatures:
 
+   DataProcessor
    DataStatistics
+
+In :mod:`watex.processing`:
 
 .. currentmodule:: watex.processing
 
@@ -327,7 +328,6 @@ In :mod:`watex.processing` and :mod:`watex.statistics`.
    :toctree: generated/
    :nosignatures:
 
-   DataProcessor
    SpreadSpectrumProcessor
    pseudorandom_signal
    shot_from_signals
