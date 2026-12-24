@@ -119,10 +119,14 @@ current stays in the clay, so the section draws it too deep. Suppose that a bore
 Both sections explain the data equally well: the RMS is 3.0 and 2.8%. Only the borehole can tell which one is
 true.
 
+- **IP**: the chargeability (mV/V) or the phase (mrad, without the minus sign) of the zone. It can stay empty.
 - **Error**: 10% is usual. With 1%, the zone hardly changes. With 50%, it is only a hint.
 - **Sharp**: tick it if the rock changes at the limits of the zone. Otherwise, the ground around becomes similar to it.
 - **From the section**: after an inversion, click with the right button on the section, and choose ``The ground is
   known at...``. SBC writes a zone at this place, with the value of the section. Change it.
+
+For a line with IP, the part *Calculation* also has three settings for the polarization alone: its smoothing, its
+lowest and highest value, and its style. :ref:`guide-ip-ore` shows when an ore body needs them.
 
 .. important::
 

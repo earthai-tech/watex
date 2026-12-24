@@ -343,6 +343,8 @@ def _settings(result: Any) -> list[tuple[str, Any]]:
                     + "{:g} to {:g} m deep".format(*zone["depth"])
                 )
                 text = f"{zone['resistivity']:g} ohm.m, {place}"
+                if zone.get("polarization") is not None:
+                    text += f", IP {zone['polarization']:g}"
                 rows.append((SETTINGS[name][0], text))
             continue
         if name == "boreholes":

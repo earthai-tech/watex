@@ -16,7 +16,7 @@ from ...io import read_sip
 from ...survey import SpectralSurvey
 from ..ert import ERT
 from ..ert._plot import _visible
-from ..ip._section import invert_polarization
+from ..ip._section import find_rules, invert_polarization
 from ._cells import fit_cells
 
 if TYPE_CHECKING:
@@ -254,8 +254,9 @@ class SIP(ERT):
         options = {
             "links": self.blocks_.links,
             "robust": self.robust,
-            "blocky": self.style == "blocky",
             "max_iter": 2 * self.max_iter,
+            # The phases are already in mrad.
+            **find_rules(self, np.asarray, log),
         }
         # The middle phase is not changed by one bad frequency.
         shared = invert_polarization(

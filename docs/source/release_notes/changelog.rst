@@ -83,6 +83,11 @@ Added
 - |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
   boreholes, or from soundings. It follows the topography, and the section shows the boreholes. See :ref:`guide-ert-rock-depth`.
 - |Feature| SBC 0.16.0: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
+- |Feature| IP, SIP and SSIP: smoothing, style and limits of the polarization alone (``ip_smoothing``, ``ip_style`` and
+  ``ip_bounds`` of :class:`~watex.SectionSettings`), and a known ``polarization`` in :class:`~watex.KnownZone`. See
+  :ref:`guide-ip-ore`.
+- |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
+- |Feature| SBC 0.17.0: the same settings of the polarization in the window of the :ref:`known zones <app-known-zones>`.
 - |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
   :ref:`what each version brought <app-versions>`.
