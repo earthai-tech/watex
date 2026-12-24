@@ -37,12 +37,13 @@ Added
 - |New| ``VerticalSounding(n_layers="auto")`` chooses the number of layers, ``robust=True`` gives less weight to spikes, and
   ``fixed`` keeps the values of a borehole.
 - |New| ``equivalents`` and ``smooth`` of a sounding, and views of the model, the ground and the conductance in ``plot``.
+- |New| ``smooth``, ``line_color`` and ``line_style`` for the figures of a profile.
 - |New| :func:`~watex.plot_soundings` draws several soundings in one figure.
-- |New| Five grids for the soundings and the profiles, with your own colors of the lines and the axes: ``grid``,
+- |New| Five grids for the sounding curves, and your own colors of the axes for soundings and profiles: ``grid``,
   ``axis_color`` and the options ``curve_grid`` and ``axis_color`` of :func:`~watex.set_options`. See :ref:`figures-grids`.
 - |API Change| A sounding is drawn with a logarithmic AB/2 axis and a dotted grid. ``plot(xscale="linear", grid="light")``
   gives the old figure.
-- |New| ``watex erp`` and ``watex ves`` have ``--interpret``, ``--grid`` and ``--axis-color``.
+- |New| ``watex erp`` and ``watex ves`` have ``--interpret`` and ``--axis-color``, and ``watex ves`` has ``--grid``.
 
 .. rubric:: Data processing
 

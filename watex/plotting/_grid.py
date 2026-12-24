@@ -1,4 +1,4 @@
-"""Grids and colors of the axes, for soundings and profiles."""
+"""Grids of the sounding curves, and colors of the axes."""
 
 from __future__ import annotations
 

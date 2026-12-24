@@ -57,7 +57,7 @@ The two data sets come from two places of Ivory Coast. In your report, use the l
 Grids and colors of the axes
 ----------------------------
 
-Soundings and profiles have the same choice of grids:
+A sounding curve is read on a logarithmic grid, and you can choose its look:
 
 .. code-block:: pycon
 
@@ -72,17 +72,20 @@ Soundings and profiles have the same choice of grids:
 
    ``"dotted"`` is the default. ``"paper"`` looks like the brown logarithmic paper. The last one has ``axis_color="navy"``.
 
+Only sounding curves use these grids. A profile, the layers of a model and the column of the ground keep a plain light look, because their values are not read on
+logarithmic paper. ``axis_color`` works for all of them.
+
 A dict changes one part of a grid, or of the axes:
 
 .. code-block:: pycon
 
-   >>> ax = erp.plot(
+   >>> ax = ves.plot(
    ...     grid={"style": "paper", "minor": "tan", "frame": "open"},
    ...     axis_color={"x": "navy", "y": "darkred"},
    ... )
 
-``major`` and ``minor`` are the colors of the lines, ``major_width`` and ``minor_width`` their widths in points, ``major_line`` and ``minor_line`` their styles in
-Matplotlib, and ``frame`` is ``"box"``, ``"corner"`` or ``"open"``. ``axis_color`` knows ``frame``, ``x`` and ``y``. To use one look for all the figures of a report,
+``major`` and ``minor`` are the colors of the lines, ``layers`` is the color of the layers of the model (purple on ``"paper"``, so that they do not look like the brown lines), ``major_width`` and ``minor_width`` their widths in points, ``major_line`` and ``minor_line`` their styles in
+Matplotlib, and ``frame`` is ``"box"``, ``"corner"`` or ``"open"``. ``axis_color`` knows ``frame``, ``x`` and ``y``. To use one look for all the soundings of a report,
 set it once at the start:
 
 .. code-block:: pycon

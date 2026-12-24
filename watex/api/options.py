@@ -179,17 +179,17 @@ def set_options(**options: Any) -> None:
         Draw the boreholes that refined a section, from the ground to
         the rock.
     curve_grid : {"dotted", "paper", "gray", "light", "none"} or dict
-        Grid of the soundings and the profiles. ``"dotted"`` has dark
-        lines with dots between them, ``"paper"`` is the brown
-        logarithmic paper, and ``"gray"`` has plain gray lines. A
-        dict changes one of them, such as ``{"style": "paper",
-        "minor": "tan"}``. Its keys are ``style``, ``major`` and
-        ``minor`` (colors), ``major_width``, ``minor_width``,
-        ``major_line``, ``minor_line`` and ``frame`` (``"box"``,
-        ``"corner"`` or ``"open"``).
+        Grid of the sounding curves. ``"dotted"`` has dark lines with
+        dots between them, ``"paper"`` is the brown logarithmic
+        paper, and ``"gray"`` has plain gray lines. A dict
+        changes one of them, such as ``{"style": "paper", "minor":
+        "tan"}``. Its keys are ``style``, ``major``,
+        ``minor`` and ``layers`` (colors), ``major_width``,
+        ``minor_width``, ``major_line``, ``minor_line`` and ``frame``
+        (``"box"``, ``"corner"`` or ``"open"``).
     axis_color : color or dict
-        Color of the axes of the same figures, or a dict with
-        ``"frame"``, ``"x"`` and ``"y"``.
+        Color of the axes of the soundings and the profiles, or a
+        dict with ``"frame"``, ``"x"`` and ``"y"``.
 
     Examples
     --------

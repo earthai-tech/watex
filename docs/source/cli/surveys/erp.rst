@@ -269,6 +269,32 @@ All the anomalies
 
 :ref:`guide-profiling-interpretation` explains the columns and the zones.
 
+A smooth line
+-------------
+
+``--smooth`` joins the stations with a smooth curve. ``--smooth 5`` averages five stations first. The color and the style of the line are yours too, and the
+results do not change:
+
+.. code-block:: console
+
+   $ watex erp line.csv --smooth 5 --line-color darkgreen --line-style dashed --figure smooth.png
+   Electrical resistivity profiling
+     station      360 m
+     resistivity  50 ohm.m
+     power        40 m
+     magnitude    113 ohm.m
+     shape        V
+     type         NC
+     sfi          1.205
+   Written: smooth.png
+
+.. figure:: /images/cli/erp_smooth.png
+   :alt: The line with a dashed green average of five stations.
+   :align: center
+   :width: 100%
+
+   The points are the measurements, and the dashed line is the average of five stations.
+
 Options
 -------
 

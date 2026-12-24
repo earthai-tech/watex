@@ -96,7 +96,7 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     if x == "ab2" and (old[x] > 0).any():
         fit_log_axis(ax.xaxis, old[x][old[x] > 0])
     tidy(ax, f"{name}: {int(use.sum())} measurements", full=True)
-    return style_axes(ax)
+    return style_axes(ax, None if x == "ab2" else "light")
 
 
 def _as_measured(old: Any, lost: Any, x: str) -> np.ndarray:

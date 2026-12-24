@@ -13,7 +13,8 @@ _INK = "#222222"
 _DOTS = (0, (1.6, 1.6))
 
 # For each grid: color, width and line of the major lines, then of the
-# minor ones, and the frame of the axes.
+# minor ones, and the frame of the axes. ``layers`` is the color of
+# the layers, which must be easy to separate from the lines.
 _LOOKS: dict[str, dict[str, Any]] = {
     "dotted": {
         "major": "#4a4a4a",
@@ -28,10 +29,11 @@ _LOOKS: dict[str, dict[str, Any]] = {
         "major": "#4f646b",
         "major_width": 1.2,
         "major_line": "-",
-        "minor": "#c58a4a",
-        "minor_width": 1.0,
+        "minor": "#d3a26a",
+        "minor_width": 0.9,
         "minor_line": "-",
         "frame": "box",
+        "layers": "#8e1b8e",
     },
     "gray": {
         "major": "#bdbdbd",
@@ -53,7 +55,7 @@ _LOOKS: dict[str, dict[str, Any]] = {
     },
     "none": {"frame": "box"},
 }
-_COLORS = ("major", "minor")
+_COLORS = ("major", "minor", "layers")
 _WIDTHS = ("major_width", "minor_width")
 _LINES = ("major_line", "minor_line")
 _FRAMES = ("box", "corner", "open")
@@ -85,13 +87,13 @@ def read_grid(grid: str | Mapping[str, Any]) -> dict[str, Any]:
         )
     own = {k: v for k, v in grid.items() if k != "style"}
     base = _LOOKS[style]
-    if style == "none" and set(own) - {"frame"}:
+    if style == "none" and set(own) - {"frame", "layers"}:
         raise ValidationError(
             "The grid 'none' has no lines to color. Choose another "
             "`style`."
         )
     for name in _COLORS:
-        _check_color(own.get(name, "k"), f"`grid` key {name!r}")
+        check_color(own.get(name, "k"), f"`grid` key {name!r}")
     for name in _WIDTHS:
         width = own.get(name, 1)
         if (
@@ -116,7 +118,7 @@ def read_axis_color(
 ) -> dict[str, str]:
     """Return the colors of the frame, of x and of y."""
     if not isinstance(color, Mapping):
-        _check_color(color, "`axis_color`")
+        check_color(color, "`axis_color`")
         return dict.fromkeys(_PARTS, color)
     for name, value in color.items():
         if name not in _PARTS:
@@ -124,7 +126,7 @@ def read_axis_color(
                 f"`axis_color` has no key {name!r}. Its keys are "
                 f"{', '.join(_PARTS)}.{_closest(name, _PARTS)}"
             )
-        _check_color(value, f"`axis_color` key {name!r}")
+        check_color(value, f"`axis_color` key {name!r}")
     return {**dict.fromkeys(_PARTS, _INK), **color}
 
 
@@ -133,7 +135,7 @@ def _closest(value: Any, options: Iterable[str]) -> str:
     return f" Did you mean {near[0]!r}?" if near else ""
 
 
-def _check_color(value: Any, name: str) -> None:
+def check_color(value: Any, name: str) -> None:
     from matplotlib import colors as mcolors
 
     if not mcolors.is_color_like(value):

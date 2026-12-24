@@ -60,10 +60,27 @@ SHARED_DOCS: dict[str, str] = {
     "curve_look": """
         grid : {"dotted", "paper", "gray", "light", "none"} or dict, \
 optional
-            Grid of the figure. ``"paper"`` is the brown logarithmic
-            paper. A dict changes one of them:
+            Grid of the sounding curve. ``"paper"`` is the brown
+            logarithmic paper. A dict changes one of them:
             ``{"style": "paper", "minor": "tan"}``. By default, the
             option ``curve_grid`` of :func:`~watex.set_options`.
+        axis_color : color or dict, optional
+            Color of the axes, or a dict with ``"frame"``, ``"x"`` and
+            ``"y"``. By default, the option ``axis_color``.
+        """,
+    "line_look": """
+        smooth : bool or int, default=False
+            ``True`` joins the stations with a smooth curve. An odd
+            number, such as 3 or 5, averages that many stations
+            first. The measured points stay in the figure, and the
+            results do not change.
+        line_color : color, optional
+            Color of the line and its points, blue by default.
+        line_style : {"solid", "dashed", "dashdot", "dotted", \
+"none"}, default="solid"
+            Style of the line. ``"none"`` draws only the points.
+        """,
+    "axis_color": """
         axis_color : color or dict, optional
             Color of the axes, or a dict with ``"frame"``, ``"x"`` and
             ``"y"``. By default, the option ``axis_color``.
