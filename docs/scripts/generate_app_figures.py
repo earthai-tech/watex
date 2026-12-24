@@ -7,7 +7,7 @@ needs SBC::
     pip install -e . -e ./sbc
     python docs/scripts/generate_app_figures.py
 
-Add names to draw only some of them: start, soundings, profile,
+Add names to draw only some of them: start, soundings, profile, looks,
 line, compare, display, blocks, choices, study, noisy, sip, processing,
 recordings, files, license.
 """
@@ -235,6 +235,37 @@ def draw_profile():
     window._show_item(window.item)
     invert(window)
     keep(join([free, picture(window.view)]), "profile_with_constraint")
+    close(window)
+
+
+def draw_looks():
+    """The grids of a sounding, and the smooth line of a profile."""
+    window = open_window(1000, 520)
+    window.example(SOUNDINGS)
+    invert(window)
+    window.show_whole()
+    out = []
+    for grid, color in (("dotted", "#222222"), ("paper", "navy")):
+        window.set_look("curve_grid", grid)
+        window.set_look("axis_color", color)
+        settle()
+        out.append(picture(window.view))
+    keep(join(out, down=True, gap=0), "display_sounding_grids")
+    window.set_look("curve_grid", "dotted")
+    window.set_look("axis_color", "#222222")
+    close(window)
+    window = open_window()
+    window.example(PROFILES)
+    window.open_item(window.project.items[-1])
+    invert(window)
+    line = window.item
+    out = []
+    for look in ((1, "", "solid"), (5, "darkgreen", "dashed")):
+        line.smooth, line.line_color, line.line_style = look
+        window.view.refresh()
+        settle()
+        out.append(picture(window.view))
+    keep(join(out), "profile_smooth")
     close(window)
 
 
@@ -997,6 +1028,7 @@ DRAWINGS = {
     "processing": draw_processing,
     "start": draw_start,
     "soundings": draw_soundings,
+    "looks": draw_looks,
     "map": draw_map,
     "fence": draw_fence,
     "volume": draw_volume,

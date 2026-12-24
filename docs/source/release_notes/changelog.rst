@@ -102,6 +102,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |New| SBC 0.19: :ref:`grids of the soundings and colors of the axes <app-curve-look>`, and a smooth line with its color and
+  style for the :ref:`profiles <app-profile>`. AB/2 is logarithmic from the start, and the depths of the layers never are.
 - |Feature| SBC 0.18: the sections *Kinds of ground, for ore* and *Metal factor*, for IP, SIP and SSIP.
 - |Feature| SBC 0.17: the settings of the polarization alone in the window of the :ref:`known zones <app-known-zones>`.
 - |Feature| SBC 0.16: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.

@@ -139,13 +139,32 @@ Space for the figure
      - ``Window > Separate windows``, then ``Tile``
    * - Move the distances away from the ground, or closer
      - ``View > Space under the distances``
-   * - Draw AB/2 and the depths of a sounding on a logarithmic axis
-     - ``View > Logarithmic AB/2 and depth``
+   * - Draw AB/2 on a linear axis
+     - Untick ``View > Logarithmic AB/2``
+
+.. _app-curve-look:
+
+Soundings and profiles
+----------------------
+
+The curve of a sounding has five grids in ``View > Grid of the soundings``: *Dotted*, *Brown paper*, *Gray*, *Light* and *None*. The layers and the profiles
+keep a plain light grid. On the brown paper, the layers and the calculated curve are purple, because orange is too close to the lines of the paper.
+``View > Axes of soundings and profiles`` changes the color of the axes.
+
+.. figure:: /images/app/display_sounding_grids.png
+   :alt: The same sounding on the dotted grid, and on the brown paper with navy axes.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Top: the usual grid. Bottom: the brown paper, with navy axes.
+
+A profile has its own *Look of the line* in the settings: see :ref:`app-profile`.
 
 What SBC remembers
 ------------------
 
-The options of a figure are saved in the project, for each item. The space under the distances is kept on your computer, for all
+The options of a figure are saved in the project, for each item. The space under the distances, the grid and the color of the axes are kept on your computer, for all
 the projects. ``File > Save the figure`` writes the figure with the options that you see.
 
 .. warning::

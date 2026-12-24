@@ -362,6 +362,11 @@ class Profile(_Points):
     constraints: str = ""
     buffer: float | None = None
     method: str = "shoulders"
+    #: 0 joins the stations with straight lines, 1 with a curve, and
+    #: an odd number averages that many stations first.
+    smooth: int = 0
+    line_color: str = ""
+    line_style: str = "solid"
     result: Any = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
@@ -375,6 +380,13 @@ class Profile(_Points):
             "constraints": self.constraints,
             "buffer": self.buffer,
             "method": self.method,
+            # The usual look is not written, so that an older SBC
+            # still opens the project.
+            **{
+                name: getattr(self, name)
+                for name in ("smooth", "line_color", "line_style")
+                if getattr(self, name) != getattr(Profile, name)
+            },
             **self._pack_steps(),
         }
 

@@ -131,6 +131,7 @@ _DRAWN = (
     "quantity",
     "west",
     "shown",
+    *("smooth", "line_color", "line_style"),
     "hidden",
     "depths",
     "height",
@@ -140,7 +141,36 @@ _DRAWN = (
     *("own_colors", "same_scale", "columns", "legend"),
 )
 #: Space between the line of distances and a section, in points.
-_GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
+# Options of watex in the menu View: title, choices and usual value.
+_LOOKS = {
+    "curve_grid": (
+        "&Grid of the soundings",
+        {
+            "Dotted": "dotted",
+            "Brown paper": "paper",
+            "Gray": "gray",
+            "Light": "light",
+            "None": "none",
+        },
+        "dotted",
+    ),
+    "axis_color": (
+        "&Axes of soundings and profiles",
+        {
+            "Black": "#222222",
+            "Navy": "navy",
+            "Green": "darkgreen",
+            "Red": "darkred",
+            "Gray": "dimgray",
+        },
+        "#222222",
+    ),
+    "ruler_gap": (
+        "&Space under the distances",
+        {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0},
+        5.0,
+    ),
+}
 _LAYOUT = 3
 _FOUND = Qt.ItemDataRole.UserRole
 
@@ -493,8 +523,9 @@ class MainWindow(QMainWindow):
             picture="whole",
             tip="Fold all the panels, or bring them back (F11)",
         )
-        self.do_log = make("&Logarithmic AB/2 and depth", self._log)
+        self.do_log = make("&Logarithmic AB/2", self._log)
         self.do_log.setCheckable(True)
+        self.do_log.setChecked(True)
         self.do_next = make(
             "&Next item", lambda: self._go(1), key="Ctrl+Down"
         )
@@ -560,7 +591,7 @@ class MainWindow(QMainWindow):
 
         view = self.view_menu = bar.addMenu("&View")
         view.addAction(self.do_log)
-        self._make_gaps(view)
+        self._make_looks(view)
 
         data = bar.addMenu("&Data")
         data.addActions([self.do_process, self.do_statistics])
@@ -744,35 +775,39 @@ class MainWindow(QMainWindow):
         self.view_menu.addSeparator()
         self.view_menu.addActions([*self.folds, self.do_whole])
 
-    def _make_gaps(self, menu: QMenu) -> None:
-        """Offer the space under the line of distances."""
-        now = _GAPS["Small"]
-        if self.remember:
-            # What a hand wrote in the settings can be anything.
-            with contextlib.suppress(TypeError, ValueError):
-                now = float(self.settings.value("ruler_gap", now))
-        if now not in _GAPS.values():
-            now = _GAPS["Small"]
-        set_options(ruler_gap=now)
-        inner = menu.addMenu("&Space under the distances")
-        group = QActionGroup(self)
-        self.gaps = {}
-        for name, gap in _GAPS.items():
-            action = inner.addAction(name)
-            action.setCheckable(True)
-            action.setChecked(gap == now)
-            action.triggered.connect(
-                lambda _=False, gap=gap: self.set_gap(gap)
-            )
-            group.addAction(action)
-            self.gaps[gap] = action
+    def _make_looks(self, menu: QMenu) -> None:
+        """Offer the looks that all the figures share."""
+        self.looks: dict[str, dict[Any, QAction]] = {}
+        for name, (title, choices, usual) in _LOOKS.items():
+            now = usual
+            if self.remember:
+                # What a hand wrote in the settings can be anything.
+                with contextlib.suppress(TypeError, ValueError):
+                    now = type(usual)(self.settings.value(name, usual))
+            if now not in choices.values():
+                now = usual
+            set_options(**{name: now})
+            inner = menu.addMenu(title)
+            group = QActionGroup(self)
+            self.looks[name] = {}
+            for text, value in choices.items():
+                action = inner.addAction(text)
+                action.setCheckable(True)
+                action.setChecked(value == now)
+                action.triggered.connect(
+                    lambda _=False, name=name, value=value: (
+                        self.set_look(name, value)
+                    )
+                )
+                group.addAction(action)
+                self.looks[name][value] = action
 
-    def set_gap(self, gap: float) -> None:
-        """Change the space under the distances of all sections."""
-        set_options(ruler_gap=gap)
-        self.gaps[gap].setChecked(True)
+    def set_look(self, name: str, value: Any) -> None:
+        """Change an option of watex for all the figures."""
+        set_options(**{name: value})
+        self.looks[name][value].setChecked(True)
         if self.remember:
-            self.settings.setValue("ruler_gap", gap)
+            self.settings.setValue(name, value)
         for view in self.views():
             view.refresh()
 

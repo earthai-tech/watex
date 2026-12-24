@@ -59,7 +59,7 @@ def plot_profile(
         linewidth=0,
         label=f"Anomaly, {model.power_:g} m wide",
     )
-    _draw_line(data, ax, line)
+    draw_line(data, ax, line)
     ax.plot(
         model.station_,
         model.resistivity_,
@@ -120,7 +120,7 @@ def plot_reading(
         linewidth=1.3,
         label="Background (median)",
     )
-    _draw_line(data, ax, line)
+    draw_line(data, ax, line)
     for i, row in found.anomalies.iterrows():
         ax.annotate(
             str(i),
@@ -150,7 +150,7 @@ def plot_reading(
     return ax
 
 
-def _draw_line(
+def draw_line(
     data: pd.DataFrame,
     ax: Axes,
     line: tuple[bool | int, str | None, str],

@@ -92,6 +92,23 @@ at**, each with its reason: ``360 cemetery; 420 road``.
 SBC also keeps a distance around each place: three times the length of the dipole, unless you write
 another one in **Distance to keep**. To study a station of your own choice, write it in **Station**.
 
+A smooth line
+-------------
+
+*Look of the line* changes the figure. **Line** joins the stations with straight lines or with a smooth curve, or draws the average of 3 to 9 stations.
+**Color of the line** and **Style of the line** do the rest, and the project keeps them.
+
+.. figure:: /images/app/profile_smooth.png
+   :alt: The same profile with a smooth curve, and with a dashed green average of five stations.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Left: a smooth curve through all the stations. Right: the average of five stations.
+
+The points are always the measurements, and the station does not change. An average shows the trend of a noisy line, but it can hide a narrow low: do not choose
+a station with it.
+
 The numbers of WATex 0.3
 ------------------------
 

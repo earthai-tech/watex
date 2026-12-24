@@ -231,11 +231,69 @@ def test_space_under_the_distances(window):
     window.example(ERT)
     window.example(VES)
     for gap in (20, 0):
-        window.gaps[gap].trigger()
+        window.looks["ruler_gap"][gap].trigger()
         assert get_options()["ruler_gap"] == gap
-        checked = [k for k, x in window.gaps.items() if x.isChecked()]
+        shown = window.looks["ruler_gap"].items()
+        checked = [k for k, x in shown if x.isChecked()]
         assert checked == [gap]
-    window.set_gap(before)
+    window.set_look("ruler_gap", before)
+    assert not window.errors
+
+
+def test_grid_only_on_the_curve(window):
+    window.example(VES)
+    window.start_by_hand()
+    view = window.view
+    assert view._curve_ax.get_xscale() == "log"
+    assert view._layer_ax.get_yscale() == "linear"
+    usual = view._layers.get_color()
+    window.looks["curve_grid"]["paper"].trigger()
+    window.looks["axis_color"]["navy"].trigger()
+
+    def line(axis, minor):
+        ticks = axis.get_minor_ticks if minor else axis.get_major_ticks
+        return ticks()[0].gridline
+
+    try:
+        view.figure.canvas.draw()
+        assert line(view._curve_ax.xaxis, True).get_visible()
+        assert not line(view._layer_ax.xaxis, True).get_visible()
+        assert view._layers.get_color() != usual
+        assert view._curves[0].get_color() == view._layers.get_color()
+        assert view._curve_ax.xaxis.label.get_color() == "navy"
+        window.example(ERP)
+        window.view.figure.canvas.draw()
+        grid = line(window.view.figure.axes[0].yaxis, False)
+        assert grid.get_color() == "#cfcfcf"
+    finally:
+        window.set_look("curve_grid", "dotted")
+        window.set_look("axis_color", "#222222")
+    assert not window.errors
+
+
+def test_smooth_profile(window, tmp_path):
+    window.example(ERP)
+    profile = window.item
+    assert "smooth" not in profile.to_dict()
+    window._panel._set("smooth", 1)
+    window._panel._set("line_color", "darkgreen")
+    window._panel._set("line_style", "dashed")
+
+    def curve():
+        lines = window.view.figure.axes[0].lines
+        (one,) = [x for x in lines if "Smooth" in x.get_label()]
+        return one
+
+    assert curve().get_color() == "darkgreen"
+    window.invert()
+    sbc_app.wait(window)
+    assert curve().get_linestyle() == "--"
+    station = profile.result.station_
+    window._panel._set("smooth", 5)
+    assert curve().get_label() == "Smooth line, 5 stations"
+    assert profile.result.station_ == station
+    again = type(profile).from_dict(profile.to_dict())
+    assert (again.smooth, again.line_color) == (5, "darkgreen")
     assert not window.errors
 
 
