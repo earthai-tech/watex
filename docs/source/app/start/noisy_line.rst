@@ -38,14 +38,15 @@ The wide colored shape on the right, from 150 to 210 m, is different. It has man
 Press **Statistics** (F8).
 
 .. figure:: /images/app/noisy_quality.png
-   :alt: The quality is 72 of 100. The lowest bar is that of the suspicious measurements.
+   :alt: The quality is 71 of 100. The lowest bar is that of the suspicious measurements.
    :align: center
    :width: 100%
    :figclass: wx-window
 
    The quality before any correction. The worst check is on top.
 
-The score is 72 of 100, and SBC says where to begin: 5.1% of the measurements are suspicious. In the list, open ``Quality of each electrode
+The score is 71 of 100, and SBC says where to begin: 5.1% of the measurements are suspicious, and the electrode at 120 m
+is to check. In the list, open ``Quality of each electrode
 (figure)``:
 
 .. figure:: /images/app/noisy_electrodes.png
@@ -56,8 +57,8 @@ The score is 72 of 100, and SBC says where to begin: 5.1% of the measurements ar
 
    Difference between the measurements of each electrode and their neighbors.
 
-Two bars are orange, but they are not alike. The bar at 120 m stands alone: this is a bad contact. The one at 165 m has
-high neighbors on its right, so something in the ground changes there. Keep it.
+The bar at 120 m stands alone: this is a bad contact, and SBC marks it in orange. The bars from 160 to 195 m are high too, but
+side by side. Something in the ground changes there, so keep these electrodes.
 
 3. Correct
 ----------
@@ -98,9 +99,8 @@ around them see the same ground.
 
 .. warning::
 
-   Do not work for the score. After the third step it is 92, and after the fourth it is only 68. The data are better than
-   before: the noise is lower, so the check of the electrodes now sees the two sides of the conductive body. Its advice says it: *If the ground really changes
-   there, keep them.*
+   Do not work for the score. It is 97 after the third step, and 96 after the fourth, because each rejected measurement also costs a
+   little. Stop when SBC has no more advice: a section with fewer data is not a better one.
 
 4. Invert, then look at the errors
 ----------------------------------

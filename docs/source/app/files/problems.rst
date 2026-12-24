@@ -69,7 +69,7 @@ Processing
    * - A good zone was rejected as a spike
      - **Undo**, then a larger *Limit*. Or take the points back with the mouse
    * - The score falls after a good step
-     - Read its advice. The sides of a strong body can look like bad electrodes: see :ref:`app-noisy-line`
+     - One point or two is usual, because each rejected measurement costs a little. If it falls more, read the advice
    * - *Do the same on the others* leaves out a line
      - The text says why. This line stays as it was
 

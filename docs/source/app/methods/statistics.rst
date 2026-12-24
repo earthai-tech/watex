@@ -12,7 +12,7 @@ profile or a line.
    :width: 100%
    :figclass: wx-window
 
-   A line with one bad electrode and some spikes: 72 of 100.
+   A line with one bad electrode and some spikes: 71 of 100.
 
 Score
 -----

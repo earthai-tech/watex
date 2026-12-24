@@ -456,6 +456,30 @@ def test_bad_electrodes_are_found(array):
     assert any("35, 105 m" in one for one in stats.advice_)
 
 
+def test_sides_of_a_body_are_not_bad_electrodes():
+    """The score must not fall after a good correction."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho = mesh.fill(900)
+    rho[mesh.box(depth=(0, 8))] = 130
+    rho[mesh.box(x=(165, 190), depth=(2, 18))] = 25
+    ground = wx.Ground2D(mesh, rho)
+    line = ground.simulate(plan, noise=0.02, random_state=4)
+    table = line.to_frame()
+    poles = table[["a", "b", "m", "n"]]
+    bad = (poles == 120).any(axis=1).to_numpy()
+    rng = np.random.default_rng(8)
+    table.loc[bad, "resistance"] *= rng.lognormal(0, 0.5, bad.sum())
+    table = table.drop(columns="resistivity")
+    work = wx.DataProcessor().fit(table)
+    before = wx.DataStatistics().fit(work)
+    found = before.table("electrodes")
+    assert found["x"][found["check"]].tolist() == [120]
+    after = wx.DataStatistics().fit(work.apply("bad_electrodes"))
+    assert not after.table("electrodes")["check"].any()
+    assert after.score_ > before.score_ + 5
+
+
 def test_holes_are_found():
     plan = wx.make_survey("wenner", n_electrodes=20)
     keep = np.ones(len(plan), dtype=bool)

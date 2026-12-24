@@ -10,6 +10,7 @@ import pandas as pd
 from ..exceptions import ValidationError
 from ..plotting import DATA, MARK, fit_log_axis
 from ..plotting._look import read_look
+from ..processing._lines import find_electrodes
 from ..processing._work import Work
 from ..survey import ElectricalSurvey
 from ._common import (
@@ -27,9 +28,7 @@ from ._common import (
 )
 from ._registry import view
 
-#: An electrode is to check if its measurements are this many times
-#: farther from their neighbours than usual.
-_BAD = 3.0
+#: An electrode with fewer measurements has no ratio.
 _FEWEST = 4
 
 # -- electrodes -----------------------------------------------------
@@ -38,10 +37,8 @@ _FEWEST = 4
 def judge_electrodes(work: Work) -> pd.DataFrame:
     """Return the quality of each electrode.
 
-    A bad electrode spoils all the measurements that use it, and each
-    of them has three other electrodes. So the worst electrode is
-    found first, then its measurements are left out and the next one
-    is looked for.
+    ``check`` marks those that the step ``"bad_electrodes"`` of the
+    processing rejects, so both always agree.
     """
     survey = work.survey()
     rows = survey.data[list("abmn")].to_numpy()
@@ -54,29 +51,14 @@ def judge_electrodes(work: Work) -> pd.DataFrame:
     known = np.isfinite(size)
     uses = [(rows == i).any(axis=1) for i in range(count)]
 
-    def middles(left: np.ndarray) -> np.ndarray:
-        out = np.zeros(count)
-        for i, one in enumerate(uses):
-            some = size[one & left]
-            if len(some) >= _FEWEST:
-                out[i] = np.median(some)
-        return out
-
-    first = middles(known)
-    left, bad = known.copy(), np.zeros(count, dtype=bool)
-    for _ in range(count // 4):
-        now = middles(left)
-        worst = int(now.argmax())
-        if now[worst] < _BAD * np.median(size[left]):
-            break
-        bad[worst] = True
-        left &= ~uses[worst]
-        if not left.any():
-            break
+    places = survey.electrodes["x"].to_numpy()
+    found = np.round(find_electrodes(work), 6)
+    bad = np.isin(places.round(6), found)
     percent = near.percent
     out = []
     for i, one in enumerate(uses):
         some = percent[one & np.isfinite(percent)]
+        mine = size[one & known]
         out.append(
             {
                 "electrode": i + 1,
@@ -89,7 +71,9 @@ def judge_electrodes(work: Work) -> pd.DataFrame:
                 "difference_percent": np.median(some)
                 if some.size
                 else np.nan,
-                "ratio": first[i] / np.median(size[known]),
+                "ratio": np.median(mine) / np.median(size[known])
+                if len(mine) >= _FEWEST
+                else 0.0,
                 "check": bool(bad[i]),
             }
         )
@@ -106,8 +90,8 @@ def judge_electrodes(work: Work) -> pd.DataFrame:
 )
 def electrodes(work: Work) -> pd.DataFrame:
     """How far the measurements of each electrode are from their
-    neighbours. One over 3 times the usual difference is to check:
-    poor contact, wrong place, or a sharp limit in the ground.
+    neighbours. One to check stands alone, over 3 times the others,
+    and its values jump: a poor contact, or a wrong place.
     """
     return judge_electrodes(work)
 
