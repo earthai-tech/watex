@@ -12,7 +12,11 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
-from matplotlib.ticker import AutoMinorLocator, MaxNLocator
+from matplotlib.ticker import (
+    AutoMinorLocator,
+    MaxNLocator,
+    NullFormatter,
+)
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
@@ -21,6 +25,7 @@ from watex import View3D, get_options, option_context, plot_lines
 from watex.api._grid import read_grid
 from watex.exceptions import ValidationError, WatexError
 from watex.geophysics.erp._plot import draw_line
+from watex.geophysics.ves._plot import draw_ground as draw_column
 from watex.plotting import (
     DATA,
     MARK,
@@ -42,6 +47,7 @@ from .canvas import (
 )
 from .contents import quantity_title
 from .help import SETTINGS
+from .interpretation import as_fitted, read_item
 from .project import (
     CrossSection,
     Fence,
@@ -199,8 +205,12 @@ class SoundingView(FigureView):
         connect("button_release_event", self._release)
 
     def draw(self) -> None:
-        left, right = self.figure.subplots(
-            1, 2, width_ratios=(1.75, 1)
+        shown = self.item.show_ground and self.item.model is not None
+        shown = shown and not self.item.used().empty
+        left, right, *others = self.figure.subplots(
+            1,
+            3 if shown else 2,
+            width_ratios=(1.75, 1, 0.75)[: 2 + shown],
         )
         # Orange layers are hard to see on the brown paper.
         look = read_grid(get_options()["curve_grid"])
@@ -304,10 +314,21 @@ class SoundingView(FigureView):
         for ax in (left, right):
             if ax.get_legend_handles_labels()[0]:
                 ax.legend(fontsize="small", framealpha=0.85)
+        for ax in others:
+            found = read_item(self.item)
+            draw_column(as_fitted(self.item), ax, "", found, "")
+            style_axes(ax, "none")
+            ax.set_ylim(right.get_ylim())
+            ax.set_ylabel("")
+            ax.set_title("Ground", loc="left", fontsize="medium")
+            # The layers have less room now.
+            right.xaxis.set_minor_formatter(NullFormatter())
 
     def describe(self, event) -> str:
         if event.inaxes is self._curve_ax:
             return f"AB/2 {event.xdata:.4g} m, {event.ydata:.4g} ohm.m"
+        if event.inaxes is not self._layer_ax:
+            return f"Depth {event.ydata:.4g} m"
         return f"Depth {event.ydata:.4g} m, {event.xdata:.4g} ohm.m"
 
     def _title(self) -> str:
@@ -473,7 +494,8 @@ class ProfileView(FigureView):
         smooth = {0: False, 1: True}.get(item.smooth, item.smooth)
         color = item.line_color or None
         if item.result is not None:
-            item.result.plot(
+            drawn = read_item(item) if item.show_all else item.result
+            drawn.plot(
                 ax,
                 smooth=smooth,
                 line_color=color,

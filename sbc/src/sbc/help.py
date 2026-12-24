@@ -73,6 +73,23 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "<i>Shoulders</i> goes from one side of the low to the other. "
         "<i>WATex 0.3</i> gives the numbers of the old version.",
     ),
+    "show_ground": (
+        "Column of the ground",
+        "Draw what each layer can be, such as clay or fractured rock, "
+        "beside the layers. The tab <i>Interpretation</i> has the "
+        "same names, with their limits.",
+    ),
+    "show_all": (
+        "All the anomalies and zones",
+        "Number all the lows of the line, the most conductive first, "
+        "and draw the level of each zone. Without it, the figure has "
+        "only the station to drill.",
+    ),
+    "min_drop": (
+        "Smallest drop",
+        "How much the resistivity must fall from both sides to count "
+        "as an anomaly. On a noisy line, ask for more than 20%.",
+    ),
     "smooth": (
         "Line",
         "<i>Smooth curve</i> goes through all the stations. An "
@@ -495,6 +512,7 @@ PARTS = {
     ),
     "Profiles": (
         *("station", "constraints", "buffer", "anomaly"),
+        *("show_all", "min_drop"),
         *("smooth", "line_color", "line_style"),
     ),
     "Maps": ("quantity", "west"),
@@ -574,6 +592,9 @@ almost as well. If they are very different, the sounding alone can
 not choose: use a borehole.</li>
 <li><b>Section</b> puts several soundings side by side. Give them a
 position, and an elevation if the ground is not flat.</li>
+<li>The tab <b>Interpretation</b>, under the figure, says what each
+layer can be, how deep the rock is and how well the cover protects the
+water.</li>
 <li><b>View > Grid of the soundings</b> changes the paper of the curve,
 and <b>View > Axes of soundings and profiles</b> the
 color of its axes.</li>
@@ -586,6 +607,9 @@ _ERP = """
 between the electrodes. SBC finds the lows of the resistivity, and
 proposes a station to drill. A low can be a fracture with water, and
 also clay. Check it with a sounding or a line.</p>
+<p>The tab <b>Interpretation</b>, under the figure, ranks all the
+anomalies and finds where the ground changes. Tick <i>All the
+anomalies and zones</i> to draw them.</p>
 <p><b>Look of the line</b> draws a smooth curve, with your own color
 and style. The station is always found from the measurements.</p>
 """

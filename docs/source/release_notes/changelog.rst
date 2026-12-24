@@ -102,6 +102,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.21: the tab *Interpretation* names the ground of a :ref:`sounding <app-sounding>` and ranks all the anomalies
+  of a :ref:`profile <app-profile>`, in the figure and in the Excel file too.
 - |New| SBC 0.19: :ref:`grids of the soundings and colors of the axes <app-curve-look>`, and a smooth line with its color and
   style for the :ref:`profiles <app-profile>`. AB/2 is logarithmic from the start, and the depths of the layers never are.
 - |Feature| SBC 0.18: the sections *Kinds of ground, for ore* and *Metal factor*, for IP, SIP and SSIP.

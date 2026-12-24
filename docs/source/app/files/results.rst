@@ -55,7 +55,9 @@ In the table of a line, the column ``in_figure`` is false for the blocks that th
 calculation needs them, but no measurement sees them. Remove these rows before you use the
 numbers.
 
-The Excel file has a second sheet, *Method*. It holds what a report must say about the calculation:
+For a sounding or a profile, the Excel file also has the interpretation: *Ground*, or *Anomalies* and *Zones*, and the *Notes*.
+
+The last sheet of the Excel file is *Method*. It holds what a report must say about the calculation:
 the number of measurements in use, the settings, the RMS, and the versions of SBC and WATex.
 
 A line can also go to Surfer and to other programs that make grids. Choose *Points for Surfer* (``.dat``): one row for

@@ -338,7 +338,7 @@ def _draw_conductance(
     ax.set_title("Conductance", loc="left")
 
 
-def _draw_ground(
+def draw_ground(
     model: VerticalSounding,
     ax: Axes,
     _scale: str,
@@ -348,6 +348,7 @@ def _draw_ground(
     """The column of the ground, with its names and depths."""
     bottom = _bottom(model)
     looks = _looks(reading)
+    sure = False
     with plt.rc_context({"hatch.linewidth": 0.7}):
         for _, row in reading.layers.iterrows():
             top, end = row["top"], min(row["bottom"], bottom)
@@ -378,6 +379,7 @@ def _draw_ground(
                 )
             gap = row["bottom_high"] - row["bottom_low"]
             if gap > 0.03 * bottom:
+                sure = True
                 ax.plot(
                     [0.9, 0.9],
                     [row["bottom_low"], row["bottom_high"]],
@@ -400,9 +402,11 @@ def _draw_ground(
         )
         for n in names
     ]
-    handles.append(
-        Line2D([], [], color="black", lw=1.6, label="95% interval")
-    )
+    if sure:
+        line = Line2D(
+            [], [], color="black", lw=1.6, label="95% interval"
+        )
+        handles.append(line)
     _legend(
         ax,
         handles=handles,
@@ -428,6 +432,6 @@ _DRAW: dict[str, Callable[..., None]] = {
     "curve": _draw_curve,
     "model": _draw_model,
     "smooth": _draw_smooth,
-    "ground": _draw_ground,
+    "ground": draw_ground,
     "conductance": _draw_conductance,
 }

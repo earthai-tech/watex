@@ -256,6 +256,17 @@ class _Points(Processed):
         self.data = work.table.copy()
         self.__post_init__()
 
+    def _pack_look(self, *names: str) -> dict[str, Any]:
+        """Return what is not usual.
+
+        An older SBC then still opens the project.
+        """
+        return {
+            name: getattr(self, name)
+            for name in names
+            if getattr(self, name) != getattr(type(self), name)
+        }
+
 
 @dataclass
 class Sounding(_Points):
@@ -276,6 +287,8 @@ class Sounding(_Points):
     n_layers: int = 3
     error: float = 0.05
     model: LayerModel | None = None
+    #: Draw the column of the ground beside the layers.
+    show_ground: bool = False
     #: What to return to: layers, or "data" for a step of the data.
     undo: list[LayerModel | str | None] = field(
         default_factory=list, repr=False
@@ -332,6 +345,7 @@ class Sounding(_Points):
             "n_layers": self.n_layers,
             "error": self.error,
             "model": self.model and self.model.to_dict(),
+            **self._pack_look("show_ground"),
             **self._pack_steps(),
         }
 
@@ -367,7 +381,17 @@ class Profile(_Points):
     smooth: int = 0
     line_color: str = ""
     line_style: str = "solid"
+    #: Draw all the anomalies and the zones, not only the best one.
+    show_all: bool = False
+    min_drop: float = 0.2
     result: Any = field(default=None, repr=False)
+    #: The last interpretation, with the result and the drop it is of.
+    _read: tuple[Any, float, Any] = field(
+        default=(None, 0.0, None),
+        init=False,
+        repr=False,
+        compare=False,
+    )
 
     def __post_init__(self) -> None:
         self.data = _with_use(self.data, ("station", "resistivity"))
@@ -380,13 +404,10 @@ class Profile(_Points):
             "constraints": self.constraints,
             "buffer": self.buffer,
             "method": self.method,
-            # The usual look is not written, so that an older SBC
-            # still opens the project.
-            **{
-                name: getattr(self, name)
-                for name in ("smooth", "line_color", "line_style")
-                if getattr(self, name) != getattr(Profile, name)
-            },
+            **self._pack_look(
+                *("smooth", "line_color", "line_style"),
+                *("show_all", "min_drop"),
+            ),
             **self._pack_steps(),
         }
 

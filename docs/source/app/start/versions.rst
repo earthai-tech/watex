@@ -18,6 +18,10 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.21
+     - 24
+     - The tab **Interpretation**: the ground of each layer and the depth of the rock for a :ref:`sounding <app-sounding>`, all the
+       anomalies and the zones for a :ref:`profile <app-profile>`
    * - 0.19
      - 24
      - :ref:`Grids of the soundings <app-curve-look>`: dotted, brown paper, gray, light or none, with the color of the axes. A

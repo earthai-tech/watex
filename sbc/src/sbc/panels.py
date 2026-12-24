@@ -213,6 +213,12 @@ class SoundingPanel(Panel):
         self.row(form, self.layers, "n_layers")
         self.row(form, self.percent("error"), "error")
         self.button("Invert")
+        form = self.group("Interpretation")
+        self.row(
+            form,
+            self.tick("show_ground", "Column of the ground"),
+            "show_ground",
+        )
         self.box.addStretch()
 
 
@@ -266,6 +272,13 @@ class ProfilePanel(Panel):
         self.results = QLabel()
         self.results.setWordWrap(True)
         self.group("Result").addRow(self.results)
+        form = self.group("Interpretation")
+        self.row(
+            form,
+            self.tick("show_all", "All the anomalies and zones"),
+            "show_all",
+        )
+        self.row(form, self.percent("min_drop"), "min_drop")
         form = self.group("Look of the line")
         self.row(form, self.choice("smooth", _SMOOTH), "smooth")
         self.row(

@@ -92,6 +92,24 @@ at**, each with its reason: ``360 cemetery; 420 road``.
 SBC also keeps a distance around each place: three times the length of the dipole, unless you write
 another one in **Distance to keep**. To study a station of your own choice, write it in **Station**.
 
+All the anomalies of the line
+-----------------------------
+
+The best station is not always free, or its owner says no. The tab **Interpretation**, under the figure, ranks all the lows of the line, the most
+conductive first, and says where drilling is possible. It also cuts the line into zones where its level changes, which can be a contact between
+two rocks. Tick **All the anomalies and zones** to draw them.
+
+.. figure:: /images/app/profile_interpretation.png
+   :alt: A profile with three numbered anomalies and the tab Interpretation.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Line 3 of Gbalo has three anomalies and one zone.
+
+An anomaly must fall by 20% from both sides. On a noisy line, ask for more in **Smallest drop**. :ref:`guide-profiling-interpretation` explains the
+ranks and the zones.
+
 A smooth line
 -------------
 
