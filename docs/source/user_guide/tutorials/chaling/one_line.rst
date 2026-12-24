@@ -39,11 +39,11 @@ Inversion
    >>> ert = wx.ERT(max_iter=20).fit("3010_RES2D.dat")
    >>> ert.summary()
    Electrical resistivity tomography
-     misfit      4.914 %
-     abs_error   4.579 %
+     misfit      3.183 %
+     abs_error   2.9 %
      n_data      570
-     n_doubtful  5
-     n_iter      11
+     n_doubtful  7
+     n_iter      19
 
 .. code-block:: python
 
@@ -63,9 +63,9 @@ How to read it
 - **50 to 290 m, blue and green:** the waste, 15 to 27 m thick by the limit of 100 ohm.m.
 - **Below, orange and red:** the shale.
 
-The misfit is a few percent, but the measurements repeat within 0.3 percent (:doc:`survey_files`). The difference is not
+The misfit is 3 percent, but the measurements repeat within 0.3 percent (:doc:`survey_files`). The difference is not
 noise. The ground changes across the line too, and a 2D section can't describe this. Misfits
-of 4 to 10 percent are normal on a landfill.
+of 3 to 10 percent are normal on a landfill.
 
 How deep the line sees
 ----------------------
@@ -79,22 +79,22 @@ each block, 1 for the best one:
    >>> middle = table[table["x"].between(100, 200)]
    >>> middle.groupby("depth")["coverage"].median().round(4)
    depth
-   0.662500     0.4560
-   2.156040     0.1846
-   4.029537     0.1055
-   6.379651     0.0654
-   9.327634     0.0857
-   13.025584    0.0525
-   17.664292    0.0094
-   23.483088    0.0013
-   30.782186    0.0003
-   39.938174    0.0001
+   0.662500     0.5090
+   2.156040     0.2088
+   4.029537     0.1084
+   6.379651     0.0620
+   9.327634     0.0706
+   13.025584    0.0602
+   17.664292    0.0202
+   23.483088    0.0039
+   30.782186    0.0011
+   39.938174    0.0004
    51.423446    0.0001
-   65.830570    0.0000
-   78.590347    0.0001
+   65.830570    0.0001
+   78.590347    0.0002
    Name: coverage, dtype: float64
 
-At 23 m the line sees about a hundred times less than near the surface, and at 40 m more than a thousand times less. **The waste is well known, its base is known, and the rock 15 m below it is almost
+At 23 m the line sees more than a hundred times less than near the surface, and at 40 m more than a thousand times less. **The waste is well known, its base is known, and the rock 15 m below it is almost
 a guess.** A leak is a change in this rock. This is the main difficulty of the study.
 
 The section of the report

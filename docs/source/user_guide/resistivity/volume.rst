@@ -62,7 +62,7 @@ Inversion
    (2.9, 210)
    >>> model.lines_.round(1)
          n_data  misfit  doubtful
-   line                          
+   line
    L0        42     2.7       0.0
    L1        42     3.1       2.4
    L2        42     2.8       0.0
@@ -77,9 +77,9 @@ Inversion
 
    >>> def read(east):
    ...     under = model.block_.at(east, 47)
-   ...     return round(np.interp(7, under["depth"], under["resistivity"]), -1)
-   >>> float(read(0)), float(read(40))
-   (310.0, 60.0)
+   ...     return round(float(np.interp(7, under["depth"], under["resistivity"])))
+   >>> read(0), read(40)
+   (311, 60)
 
 Drawing and files
 -----------------

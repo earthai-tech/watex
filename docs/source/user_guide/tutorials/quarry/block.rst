@@ -31,7 +31,7 @@ The GPS points have the name of their line. They give the place of each line, an
    GroundBlock(17180 cells of 5 x 5 x 1.3 m, 5 lines, 0 soundings)
    >>> block.crossings[["line", "other", "factor"]].round(1)
      line other  factor
-   0   E1    C1     1.4
+   0   E1    C1     1.5
    1   E1    C2     1.0
    2   E2    C1     1.5
    3   E2    C2     1.2
@@ -72,11 +72,11 @@ The floor is at 15 m. The dry ground of the surface is resistive too, so start a
    1   B2   3.9    4.7
    2   B3   7.5    9.6
    3   B4  18.2   18.8
-   >>> print(rock.fit_log_[0])
+   >>> print(rock.fit_log_[1])
    With 4 borehole(s), the limit of the resistivity is 320 ohm.m instead of 1000. The tops then differ by 1.2 m.
    >>> body = rock.bodies_.loc[1]
    >>> body[["volume_low", "volume", "volume_high"]].round(-3).tolist()
-   [60000.0, 80000.0, 104000.0]
+   [62000.0, 81000.0, 105000.0]
    >>> float(round(body["tonnage"], -4))
    210000.0
 
@@ -92,7 +92,7 @@ Without the boreholes, the limit of 1000 ohm.m seems reasonable, but it gives le
 .. code-block:: pycon
 
    >>> round(rule.fit(block).volume_, -3)
-   40000.0
+   41000.0
 
 The site is simulated, so the true volume in the same block is known: about 102,000 m³. The answer with the boreholes is 20 percent too low, because they found the rock 1 or 2 m
 higher than the block shows it. The interval holds the true value. For a report, write the interval, not only the middle.
@@ -106,7 +106,7 @@ higher than the block shows it. The interval holds the true value. For a report,
      - Block and boreholes
    * - Rock above the floor
      - 42,000 to 92,000 m³, only where the cover is less than 5 m
-     - 60,000 to 104,000 m³, under any cover
+     - 62,000 to 105,000 m³, under any cover
    * - Shape of the rock
      - Not known
      - Deeper to the north and to the east

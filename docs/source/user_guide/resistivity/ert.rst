@@ -37,10 +37,10 @@ Res2dinv file, a ``.WDA`` file or a table.
    >>> ert = wx.ERT().fit(line)
    >>> print(ert.summary())
    Electrical resistivity tomography
-     misfit      2.947 %
-     abs_error   2.561 %
+     misfit      2.968 %
+     abs_error   2.435 %
      n_data      378
-     n_doubtful  6
+     n_doubtful  0
      n_iter      7
 
 .. figure:: /images/user_guide/ert_fracture_zone.png
@@ -73,9 +73,9 @@ how much the data depend on it:
    ...     part = section[zone & section["depth"].between(low, high)]
    ...     rho, seen = part[["resistivity", "coverage"]].median()
    ...     print(f"{low}-{high} m: {rho:.0f} ohm.m, coverage {seen:.2f}")
-   0-4 m: 136 ohm.m, coverage 0.59
+   0-4 m: 135 ohm.m, coverage 0.59
    4-10 m: 80 ohm.m, coverage 0.14
-   10-18 m: 81 ohm.m, coverage 0.03
+   10-18 m: 80 ohm.m, coverage 0.03
 
 The zone comes out at 80 ohm.m instead of 60, because the smoothing mixes it with
 the rock on both sides. The coverage falls fast with the depth. At the bottom of
@@ -95,9 +95,9 @@ hour, so save the figures that you need:
 
    >>> ert = ert.explore(random_state=0)
    >>> print(ert.zone(x=(70, 85), depth=(4, 15)).round(0).to_string())
-   low       66.0
-   median    78.0
-   high      91.0
+   low       64.0
+   median    77.0
+   high      94.0
 
 ``zone`` gives the mean resistivity of a target with its :term:`interval <coverage>`:
 90 percent of the sections are between ``low`` and ``high``. ``chance`` answers a
@@ -113,7 +113,7 @@ rock:
    ...     part = zone & section["depth"].between(low, high)
    ...     print(f"{low}-{high} m: {chance[part].mean():.0%}")
    4-10 m: 77%
-   18-26 m: 16%
+   18-26 m: 14%
    >>> axes = ert.plot(["low", "high"])
    >>> ax = ert.plot_chance(below=100)
 
@@ -208,11 +208,11 @@ The first term is easy to check, because the calculated values are kept:
    >>> measured = line.to_frame()["resistivity"].to_numpy()
    >>> away = 100 * np.abs(np.log(measured / ert.predicted_))
    >>> print(f"half of the measurements: less than {np.median(away):.1f} %")
-   half of the measurements: less than 2.0 %
+   half of the measurements: less than 2.1 %
    >>> print(f"the worst one: {away.max():.0f} %")
-   the worst one: 22 %
+   the worst one: 9 %
    >>> int((ert.weight_ < 0.5).sum())
-   6
+   0
 
 .. figure:: /images/user_guide/ert_fit.png
    :alt: Measured against calculated resistivities, and the differences.
@@ -220,7 +220,7 @@ The first term is easy to check, because the calculated values are kept:
    :width: 95%
 
    Left: each measurement against the value that the section gives. Right: the differences, with a bell curve of 3
-   percent. The orange points count less.
+   percent. A point that counts less would be orange, and this good line has none.
 
 On a good line, the points follow the diagonal from one end to the other, and the differences look like a bell. A group of points
 that leaves the diagonal together often shares one electrode: ``ert.plot("misfit")`` shows where.
@@ -240,8 +240,8 @@ The driller asks for numbers at one place. Take the column of blocks that is nea
    >>> for x in (30, 78):
    ...     rho = column(table, x)
    ...     print(f"at {x} m:", rho[rho.index < 20].round(0).tolist())
-   at 30 m: [120.0, 140.0, 217.0, 372.0, 566.0, 693.0, 707.0]
-   at 78 m: [146.0, 123.0, 81.0, 54.0, 48.0, 56.0, 73.0]
+   at 30 m: [118.0, 138.0, 218.0, 377.0, 571.0, 699.0, 716.0]
+   at 78 m: [145.0, 123.0, 81.0, 54.0, 47.0, 55.0, 73.0]
 
 .. figure:: /images/user_guide/ert_boreholes.png
    :alt: Resistivity against depth in the rock and in the fractured zone.
@@ -267,11 +267,11 @@ Choice of a drilling point
    >>> along = chance[depth].groupby(table["x"][depth]).mean()
    >>> print(along[along > 0.3].round(2).to_string())
    x
-   71.25    0.33
-   73.75    0.71
+   71.25    0.34
+   73.75    0.72
    76.25    0.90
    78.75    0.92
-   81.25    0.75
+   81.25    0.77
    83.75    0.40
 
 .. figure:: /images/user_guide/ert_drilling_point.png

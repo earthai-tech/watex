@@ -32,8 +32,8 @@ their relaxation times differ: 1 s on the left and 0.03 s on the right.
    Spectral induced polarization
      misfit        1.785 %
      abs_error     1.343 %
-     phase_misfit  1.11 mrad
-     known         0.5107
+     phase_misfit  1.112 mrad
+     known         0.5143
      n_data        234
      n_doubtful    0
      n_iter        1
@@ -72,14 +72,14 @@ the two zones are close to the truth:
 
    >>> sip.spectrum(x=35, depth=7).round(1)
       frequency  resistivity  phase
-   0        0.0         99.1  -67.8
-   1        0.2         99.1  -78.6
-   2        0.5         99.1  -76.0
-   3        1.5         99.1  -61.7
-   4        5.0         99.1  -43.1
-   5       15.0         99.1  -28.4
-   6       50.0         99.1  -17.1
-   7      100.0         99.1  -13.1
+   0        0.0         99.1  -70.3
+   1        0.2         99.1  -81.4
+   2        0.5         99.1  -79.2
+   3        1.5         99.1  -63.7
+   4        5.0         99.1  -44.5
+   5       15.0         99.1  -28.9
+   6       50.0         99.1  -17.6
+   7      100.0         99.1  -13.2
 
 .. figure:: /images/user_guide/sip_two_spectra.png
    :alt: Two phase curves with their peaks at 0.2 Hz and near 10 Hz.
@@ -120,8 +120,8 @@ has a column for each of them:
    ...     zone = deep & section["x"].between(*x)
    ...     phase = sip.phases_[zone].median()
    ...     print(name, phase.round(0).astype(int).tolist())
-   slow [-55, -64, -58, -48, -35, -24, -15, -12]
-   fast [-16, -25, -38, -51, -60, -59, -48, -39]
+   slow [-57, -65, -61, -49, -35, -24, -15, -12]
+   fast [-17, -26, -40, -53, -62, -62, -50, -41]
    >>> ax = sip.plot("phase", frequency=100)
 
 .. figure:: /images/user_guide/sip_three_frequencies.png
@@ -170,8 +170,8 @@ Compare with the ground that was simulated, 0.25 for the chargeability, 0.5 for 
    ...     low, high = sip.relaxation_[zone][["low", "high"]].median()
    ...     print(name, section[zone][names].median().round(2).tolist())
    ...     print(f"   time between {low:.2g} and {high:.2g} s")
-   slow [0.28, 1.05, 0.45]
-      time between 0.93 and 1.5 s
+   slow [0.28, 1.05, 0.5]
+      time between 0.73 and 1.4 s
    fast [0.27, 0.03, 0.5]
       time between 0.023 and 0.037 s
 
@@ -193,9 +193,9 @@ write in a report:
    >>> model = ColeCole().fit(table["frequency"], complex_rho)
    >>> model.intervals_.round(2)
                         value     low    high
-   resistivity         131.31  120.40  143.22
-   chargeability         0.32    0.26    0.38
-   relaxation_time       1.19    0.51    2.77
+   resistivity         132.41  121.17  144.69
+   chargeability         0.33    0.27    0.39
+   relaxation_time       1.19    0.52    2.73
    frequency_exponent    0.49    0.38    0.60
 
 .. figure:: /images/user_guide/sip_against_truth.png
@@ -207,7 +207,7 @@ write in a report:
    same small phase at all frequencies.
 
 The peaks are at the right frequencies, but the points are about a third too high: a smooth section makes the middle of a zone too strong and its
-border too weak. So the time is safer than the strength. For the same reason, the interval of the chargeability of this one block, 0.26 to 0.38, misses the
+border too weak. So the time is safer than the strength. For the same reason, the interval of the chargeability of this one block, 0.27 to 0.39, misses the
 true 0.25. Use the median of the zone, as above, and take the resistivity from the section, which has one value for all
 the frequencies.
 

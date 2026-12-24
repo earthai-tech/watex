@@ -45,14 +45,14 @@ Try two arrays of the same 32 electrodes, with a usual error of 3 percent:
    ...     for top in (3, 8, 13, 18):
    ...         zone, rock = look(plan, top, noise=0.03)
    ...         print(f"{name:13} {top:2} m: {zone:.0f} against {rock:.0f} ohm.m")
-   Wenner         3 m: 198 against 758 ohm.m
-   Wenner         8 m: 423 against 651 ohm.m
-   Wenner        13 m: 636 against 708 ohm.m
-   Wenner        18 m: 700 against 732 ohm.m
-   dipole-dipole  3 m: 123 against 779 ohm.m
-   dipole-dipole  8 m: 178 against 781 ohm.m
-   dipole-dipole 13 m: 322 against 852 ohm.m
-   dipole-dipole 18 m: 375 against 793 ohm.m
+   Wenner         3 m: 171 against 760 ohm.m
+   Wenner         8 m: 387 against 641 ohm.m
+   Wenner        13 m: 631 against 706 ohm.m
+   Wenner        18 m: 699 against 732 ohm.m
+   dipole-dipole  3 m: 119 against 782 ohm.m
+   dipole-dipole  8 m: 177 against 779 ohm.m
+   dipole-dipole 13 m: 310 against 845 ohm.m
+   dipole-dipole 18 m: 360 against 805 ohm.m
 
 Choose a rule before you look at the numbers, such as "seen if the zone has less than half of the
 resistivity of the rock". With it, Wenner sees the target only when it starts at 3 m. The dipole-dipole
@@ -70,10 +70,10 @@ of 10 percent:
    >>> for top in (3, 8, 13, 18):
    ...     zone, rock = look(plans["dipole-dipole"], top, noise=0.1)
    ...     print(f"{top:2} m: {zone:.0f} against {rock:.0f} ohm.m")
-    3 m: 124 against 778 ohm.m
-    8 m: 241 against 830 ohm.m
-   13 m: 414 against 796 ohm.m
-   18 m: 497 against 691 ohm.m
+    3 m: 127 against 773 ohm.m
+    8 m: 239 against 827 ohm.m
+   13 m: 401 against 802 ohm.m
+   18 m: 477 against 697 ohm.m
 
 .. figure:: /images/user_guide/survey_limits.png
    :alt: Resistivity of the zone divided by that of the rock, against its depth.
@@ -83,7 +83,7 @@ of 10 percent:
    What is left of the contrast when the target goes down. The dashed line is the rule of one half.
 
 The zone fades faster. With the rule of one half, the target is now lost
-before 13 m, and not after 18 m. At 18 m, the section still shows a weak zone, but nobody would drill
+near 13 m, and not after 18 m. At 18 m, the section still shows a weak zone, but nobody would drill
 for it.
 
 Use of the result

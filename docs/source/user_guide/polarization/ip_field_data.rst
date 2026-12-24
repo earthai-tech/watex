@@ -55,17 +55,17 @@ grows where the voltage is weak, as in the field:
    >>> ip = wx.IP().fit(field, columns={"M": "chargeability"})
    >>> print(ip.summary())
    Induced polarization
-     misfit         3.104 %
-     abs_error      3.487 %
-     ip_misfit      3.316
+     misfit         3.062 %
+     abs_error      2.818 %
+     ip_misfit      4.336
      n_data         378
-     n_doubtful     19
-     n_ip_doubtful  71
-     n_iter         6
-     (note: 8% of the chargeability values have the sign of a ground without polarization. A few can be real near the surface. Many are noise or coupling between the cables. 19% of the chargeability values do not fit the others. Look at them with plot('ip_misfit').)
+     n_doubtful     8
+     n_ip_doubtful  39
+     n_iter         7
+     (note: 8% of the chargeability values have the sign of a ground without polarization. A few can be real near the surface. Many are noise or coupling between the cables. 10% of the chargeability values do not fit the others. Look at them with plot('ip_misfit').)
 
 The resistivity is good, with a misfit of 3 percent. The polarization is less so, and
-the two notes say why: some values have the wrong sign, and one in five does not fit. They are explained below.
+the two notes say why: some values have the wrong sign, and one in ten does not fit. They are explained below.
 
 A wrong sign is the other common mistake. WATex stops when most values have it:
 
@@ -91,10 +91,10 @@ four groups of the same size, from the weakest to the strongest voltage:
    >>> doubtful = pd.Series(ip.ip_weight_ < 0.5)
    >>> print(doubtful.groupby(group, observed=True).mean().round(2).to_string())
    resistance
-   weakest    0.52
-   weak       0.20
+   weakest    0.36
+   weak       0.05
    good       0.00
-   best       0.03
+   best       0.00
 
 The doubtful values are among the weak voltages. This is noise, and not a structure. If they
 were in all the groups, or around one electrode, the cause would be a bad contact:
@@ -132,11 +132,11 @@ of the line. Compare it with a value that is too large:
    >>> for name, result in {"default": ip, "10 mV/V": careful}.items():
    ...     inside, outside = median(result, 35, 60), median(result, 62, 75)
    ...     print(f"{name:8} clay {inside:.0f}, beside it {outside:.0f} mV/V")
-   default  clay 37, beside it 5 mV/V
-   10 mV/V  clay 37, beside it 14 mV/V
+   default  clay 38, beside it 5 mV/V
+   10 mV/V  clay 41, beside it 13 mV/V
 
 The true values are 60 and 5 mV/V. The noise takes a part of the clay away in both cases.
-With 10 mV/V of error, the ground beside the clay rises too, from 5 to 14 mV/V: the section may
+With 10 mV/V of error, the ground beside the clay rises too, from 5 to 13 mV/V: the section may
 ignore most of the signal, so the limits of the clay are lost.
 
 To measure the real error, repeat some points, or exchange AB and MN. Their usual difference is

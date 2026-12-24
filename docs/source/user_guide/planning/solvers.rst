@@ -228,7 +228,7 @@ Induced polarization with another solver
    >>> table = ip.section_
    >>> zone = table["x"].between(70, 85) & table["depth"].between(8, 15)
    >>> print(f"{table.loc[zone, 'chargeability'].mean():.0f} mV/V")
-   60 mV/V
+   61 mV/V
 
 The other solver gives the resistivity and the change of the voltages with each block, and WATex finds
 the polarization from them, as :ref:`theory-inversion` explains. :class:`~watex.SIP` and :class:`~watex.SSIP` take

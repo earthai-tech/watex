@@ -266,7 +266,11 @@ class ERT(SectionExplorer, BaseSurveyModel):
             return np.log(response), change
 
         def predict(model: NDArray) -> NDArray:
-            return np.log(solver.response(np.exp(model)[blocks.cell]))
+            response = solver.response(np.exp(model)[blocks.cell])
+            # An extreme step can give a wrong sign. It is not a
+            # number then, and the inversion tries a shorter step.
+            with np.errstate(invalid="ignore"):
+                return np.log(response)
 
         size = blocks.links.shape[1]
         tracker.info(f"{len(survey)} measurements, {size} blocks")

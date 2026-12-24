@@ -31,60 +31,51 @@ The normal equipment for one line is enough. Measure a line, move all the electr
 The limit of 4 comes from the report on Marfield Quarry. It adds that one direction of lines is usually enough for gravel. Two directions are for narrow things, such as a wall or a pipe. One or two lines across
 the others help at the ends, where the lines see less.
 
-What is lost with fewer lines
------------------------------
+Fewer lines
+-----------
 
-The site is simulated, so each plan can be compared with the true ground. The inversion was done again with every second line, every fourth and every sixth:
+The site is simulated, so each plan can be compared with the true ground. The inversion was done again with every second line, every fourth and every sixth. The same files were also inverted one by one in 2D
+with :class:`~watex.ERT`, and joined with :func:`~watex.make_block`:
 
-.. list-table::
+.. list-table:: Error of the top of the gravel, and usual error of the resistivity down to 20 m
    :header-rows: 1
-   :widths: 24 16 28 32
+   :widths: 24 12 34 30
 
    * - Distance between lines
      - Lines
-     - Error of the top of the gravel
-     - Usual error of the resistivity, down to 20 m
+     - One inversion in 3D
+     - Sections in 2D, joined
    * - 10 m
      - 13
-     - 0.6 m
-     - Factor 2.1
+     - 0.5 m, factor 2.0
+     - 0.6 m, factor 2.2
    * - 20 m
      - 7
-     - 1.6 m
-     - Factor 2.5
+     - 1.6 m, factor 2.5
+     - 0.7 m, factor 2.2
    * - 40 m
      - 4
-     - 2.7 m
-     - Factor 2.7
+     - 2.5 m, factor 2.7
+     - 0.8 m, factor 2.2
    * - 60 m
      - 3
-     - 3.3 m
-     - Factor 3.0
+     - 2.4 m, factor 3.0
+     - 0.7 m, factor 2.2
 
-The clay is only 3.5 m thick on average, so an error of 2.7 m says almost nothing about it. All four inversions explain their data within 3 percent. **A good misfit does not say that there are enough lines.**
+With 4 lines, the inversion in 3D finds no gravel at all under 27 percent of the site, and with 3 lines under 47 percent. Yet all four inversions explain their data within about 3 percent.
+**A good misfit does not say that there are enough lines.**
 
 A factor of 2 looks large. Most of it is at the limits: the true ground jumps from clay to gravel, and the inversion makes a gradual change.
 
-One inversion or 13
--------------------
+Choice of the method
+--------------------
 
-The same 13 files were also inverted one by one in 2D, and joined with :func:`~watex.make_block`:
+- **Lines at most 2 electrode spacings apart:** use the inversion in 3D. It was the best here.
+- **Lines farther apart:** join the sections with :func:`~watex.make_block`, and compare with the inversion in 3D. Between far lines the measurements see nothing, so the inversion in 3D makes a very gradual ground there, while the
+  joined sections draw a straight passage from one line to the next.
 
-.. list-table::
-   :header-rows: 1
-   :widths: 40 30 30
-
-   * - Method
-     - Error of the top of the gravel
-     - Usual error of the resistivity
-   * - 13 sections, joined
-     - 1.6 m
-     - Factor 2.6
-   * - One inversion in 3D
-     - 0.6 m
-     - Factor 2.1
-
-The sections see the gravel beside their line as if it were under it. The inversion in 3D puts it at its place.
+The joined sections do well on this site because its layers change slowly from one line to the next. They miss a thing that lies between two lines, and a section shows a thing beside its line as if it were under it.
+Only a line across the others, or a borehole, tells which block is right.
 
 Before the field
 ----------------

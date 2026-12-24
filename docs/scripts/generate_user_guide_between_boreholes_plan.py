@@ -68,7 +68,7 @@ def make_plans():
     ax.set_xticks(range(4), names)
     ax.set(
         ylabel="Error of the section (factor)",
-        ylim=(1, 3.3),
+        ylim=(1, 6.5),
         xlim=(-0.5, 3.5),
     )
     ax.grid(axis="y", alpha=0.3)

@@ -60,8 +60,8 @@ Volume between the lines
      line other  factor
    0   L0   C60    1.05
    1  L20   C60    1.35
-   2  L40   C60    1.19
-   3  L60   C60    1.41
+   2  L40   C60    1.21
+   3  L60   C60    1.40
    4  L80   C60    1.04
 
 First look at ``crossings``. Two lines that cross measured the same ground, so they must agree. ``factor`` is their usual
@@ -77,9 +77,9 @@ learns from this how wrong a value can be away from the lines:
    1.5
    >>> block.at(60, 30).iloc[[2, 9, 16], :3].round(1)
        depth  resistivity  resistivity_low
-   2     2.8        299.5            252.9
-   9    10.5         40.9             34.5
-   16   18.3         45.0             38.0
+   2     2.8        309.9            261.6
+   9    10.5         39.0             32.9
+   16   18.3         44.8             37.8
 
 ``factor`` is the usual error on a line that was hidden. ``block.distance`` is the distance to the nearest line. WATex does not
 calculate outside of the lines.
@@ -132,16 +132,16 @@ These numbers are examples. Take yours from a borehole, an outcrop or a sample o
    >>> print(ore.summary())
    Bodies in a block
      n_bodies     1
-     volume       1.806e+04 m3
-     volume_low   1.806e+04 m3
-     volume_high  3.298e+04 m3
+     volume       1.801e+04 m3
+     volume_low   1.801e+04 m3
+     volume_high  3.328e+04 m3
      easting      60 m
      northing     37.5 m
      (note: The limits were used as you gave them. A section makes limits gradual, so the volume can be far from the true one. Correct it with `boreholes` in `fit`. Body 1 goes down to the bottom of the block, so it can be larger than its volume says.)
    >>> ore.sites_[["easting", "northing", "top", "bottom"]].round()
          easting  northing  top  bottom
-   body                                
-   1        60.0      38.0  4.0    22.0
+   body
+   1        60.0      38.0  6.0    22.0
 
 ``bodies_`` has one row for each body, with its volume, its depth, its tonnage when ``density`` is given, and the volume of the ground above it. ``sites_`` has the best place to drill in each body.
 
@@ -169,7 +169,7 @@ correct it: give the depth where each one met the target, and leave it empty whe
    2  NaN    NaN
    >>> volumes = ore.volume_low_, ore.volume_, ore.volume_high_
    >>> [round(volume, -2) for volume in volumes]
-   [15200.0, 16400.0, 25900.0]
+   [15100.0, 16300.0, 25700.0]
 
 The ground is simulated, so the answer is known:
 

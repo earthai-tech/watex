@@ -12,7 +12,7 @@ calculation lasts more than a second, and shows each of its steps.
    :width: 100%
    :figclass: wx-window
 
-   The fourth iteration of a line. The misfit goes from 16 to 1.9.
+   The fourth iteration of a line. The misfit goes from 16 to 2.1.
 
 .. list-table::
    :header-rows: 1
@@ -34,7 +34,7 @@ calculation lasts more than a second, and shows each of its steps.
 Read a line of the log
 ----------------------
 
-``inversion 4/10   misfit 1.94   change 0.14   0.5 s`` says four things:
+``inversion 4/10   misfit 2.08   change 0.154   1.1 s`` says four things:
 
 - **4/10**: the fourth iteration, of 10 at most.
 - **misfit**: the difference between the measured and the calculated values, divided by the error

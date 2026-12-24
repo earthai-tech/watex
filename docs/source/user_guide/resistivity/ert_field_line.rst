@@ -75,8 +75,8 @@ under the top, first without and then with the elevations:
    ...     slope, top = rock(ert, 30, 50), rock(ert, 65, 85)
    ...     misfit = f"misfit {ert.misfit_:.1f} %"
    ...     print(f"{name}: slope {slope:.0f}, top {top:.0f} ohm.m, {misfit}")
-   flat: slope 280, top 460 ohm.m, misfit 3.0 %
-   hill: slope 280, top 280 ohm.m, misfit 3.1 %
+   flat: slope 300, top 450 ohm.m, misfit 3.0 %
+   hill: slope 290, top 310 ohm.m, misfit 3.0 %
 
 .. figure:: /images/user_guide/ert_with_and_without_topography.png
    :alt: Two sections of the same line, without and with the hill.
@@ -87,7 +87,7 @@ under the top, first without and then with the elevations:
    conductive one appear under the top of the hill. Bottom: with the elevations, both are
    gone.
 
-The upper block is more than one and a half times as resistive as the rock, and somebody could
+The upper block is one and a half times as resistive as the rock, and somebody could
 drill into the lower one. The misfit says nothing: 3 percent in both cases. The elevations are a table with ``x`` and
 ``elevation``, measured at the electrodes. Take them when the slope is more than about 10
 degrees, or when the ground has a clear top or a valley.
@@ -113,12 +113,12 @@ Now take a flat line, the fracture zone of :ref:`guide-ert`, and spoil one elect
    >>> ert = wx.ERT().fit(field)
    >>> print(ert.summary())
    Electrical resistivity tomography
-     misfit      4.074 %
-     abs_error   13.39 %
+     misfit      5.936 %
+     abs_error   13.33 %
      n_data      378
-     n_doubtful  73
-     n_iter      7
-     (note: 19% of the measurements do not fit the others. Look at them with plot('misfit').)
+     n_doubtful  64
+     n_iter      9
+     (note: 17% of the measurements do not fit the others. Look at them with plot('misfit').)
 
 Two signs show the problem. ``n_doubtful`` is high, and ``abs_error``, which counts all the
 measurements equally, is far above the misfit. ``plot("misfit")`` shows where: the bad
@@ -133,7 +133,7 @@ measurements draw two diagonals that meet at the electrode. The weights give its
    ...     for number, position in survey.electrodes["x"].items()
    ... }
    >>> pd.Series(weight).sort_values().head(3).round(1)
-   60.0    0.2
+   60.0    0.3
    55.0    0.6
    65.0    0.6
    dtype: float64
@@ -148,7 +148,7 @@ again:
    >>> good = ~(electrodes == number).any(axis=1)
    >>> clean = wx.ERT().fit(survey.select(good))
    >>> clean.n_data_, clean.n_doubtful_, round(clean.abs_error_, 1)
-   (319, 3, 2.5)
+   (319, 0, 2.4)
 
 .. figure:: /images/user_guide/ert_bad_electrode.png
    :alt: The misfit of each measurement, and the sections before and after the cleaning.

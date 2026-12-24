@@ -33,7 +33,7 @@ Read a line as usual, then give it the surveyed places:
 ``with_electrodes`` needs one row for each electrode, in the order of the line. It calculates the horizontal distances and takes the elevations, so nothing else is needed for the topography.
 
 The instrument measured a voltage and a current, and these do not change. Its apparent resistivity does, because it depends on the distances. WATex calculates it again. If you only
-correct the distances in the file and keep the old resistivity, the inversion of ``L1`` fits worse: RMS 4.3% instead of 3.3%.
+correct the distances in the file and keep the old resistivity, the inversion of ``L1`` fits worse: RMS 5.4% instead of 4.8%.
 
 Inversion of each line
 ----------------------
@@ -43,8 +43,8 @@ Inversion of each line
    >>> models = {n: wx.ERT().fit(s) for n, s in surveys.items()}
    >>> for name, model in models.items():
    ...     print(name, len(surveys[name]), "values, RMS", round(model.misfit_, 1), "%")
-   L1 570 values, RMS 3.3 %
-   L2 57 values, RMS 2.7 %
+   L1 570 values, RMS 4.8 %
+   L2 57 values, RMS 2.8 %
    L3 135 values, RMS 2.8 %
    L4 135 values, RMS 3.1 %
    >>> ax = models["L1"].plot("section")

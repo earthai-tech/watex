@@ -47,6 +47,17 @@ Added
   chosen with the mouse, and undo and redo that stay in the project.
 - |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
 
+.. rubric:: Inversion
+
+- |Enhancement| ``robust=True``, the default of :class:`~watex.ERT`, :class:`~watex.IP`, :class:`~watex.SIP`, :class:`~watex.SSIP`
+  and :class:`~watex.ERT3D`, now keeps the measurements of a strong body, such as a clay. Before, it gave them too little weight, and the clay
+  could reach the surface. On 24 simulated cases, the usual error of the section falls by 16 percent. **Sections
+  differ a little from those of 2.0.**
+- |Fix| The inversion of a line could stop too early, after a step that it had to shorten. It now continues, so
+  a difficult line can need more than the 10 iterations of the default: WATex says so, and ``max_iter=20`` gives them.
+- |Docs| All the numbers and figures of the guide and of the tutorials were calculated again. In the landfill of :ref:`Chaling <tutorial-chaling>`,
+  the first point to check stays at the same place.
+
 .. rubric:: Rivers
 
 - |Feature| :class:`~watex.SedimentFlux`: the suspended matter that a river carries, flow times concentration, with
@@ -88,6 +99,7 @@ Added
   ground, and keeps the best result.
 - |Enhancement| The blocks of :class:`~watex.ERT3D` are pale, and the maps of :class:`~watex.View3D` empty, more than
   4 electrode spacings from a line, where nothing was measured.
+- |Docs| :ref:`tutorial-gravel-plan` compares the inversion in 3D with joined sections, for four distances between lines.
 - |Docs| The landfill of Chaling in 3D, from twelve field lines in two directions: :ref:`tutorial-chaling-volume`.
 
 .. _changelog-2-0-0:

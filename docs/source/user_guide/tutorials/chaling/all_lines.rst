@@ -9,7 +9,7 @@ lines with the same settings, draws them with the same colors, and checks them w
 Twenty inversions
 -----------------
 
-One line takes about half a minute. ``joblib`` comes with scikit-learn, and uses all the processors:
+One line takes about one minute. ``joblib`` comes with scikit-learn, and uses all the processors:
 
 .. code-block:: python
 
@@ -22,7 +22,7 @@ One line takes about half a minute. ``joblib`` comes with scikit-learn, and uses
 
    def invert(name, file):
        """Invert one line, and keep its section and its quality."""
-       ert = wx.ERT().fit(file)
+       ert = wx.ERT(max_iter=20).fit(file)
        quality = {
            "misfit": ert.misfit_,
            "mean difference": ert.abs_error_,
@@ -52,91 +52,91 @@ Quality of the lines
      - Mean difference (%)
      - Doubtful measurements
    * - G1000
-     - 9.8
+     - 14.2
      - 21
-     - 82
+     - 52
    * - G1010
-     - 12.1
-     - 29
-     - 86
-   * - G1020
-     - 15.1
-     - 34
-     - 77
-   * - G1030
-     - 16.0
-     - 44
-     - 84
-   * - G1040
-     - 7.4
-     - 10
-     - 49
-   * - G1050
-     - 9.0
-     - 9
-     - 12
-   * - G1060
-     - 9.8
-     - 12
-     - 40
-   * - G1070
-     - 6.5
-     - 7
-     - 41
-   * - G2000
-     - 4.1
-     - 14
-     - 87
-   * - G2010
-     - 8.8
-     - 20
-     - 58
-   * - G2020
-     - 9.7
-     - 18
-     - 45
-   * - G2030
-     - 10.0
-     - 24
-     - 53
-   * - G2040
-     - 7.5
-     - 19
-     - 56
-   * - G2050
-     - 9.9
+     - 17.5
      - 28
-     - 70
-   * - G2060
-     - 12.5
-     - 34
-     - 62
-   * - G3000
-     - 4.3
-     - 4
+     - 48
+   * - G1020
+     - 8.6
+     - 27
+     - 81
+   * - G1030
+     - 14.6
+     - 40
+     - 86
+   * - G1040
+     - 8.6
+     - 10
+     - 28
+   * - G1050
+     - 9.5
+     - 9
+     - 2
+   * - G1060
+     - 11.5
      - 12
-   * - G3010
-     - 5.1
-     - 5
-     - 6
-   * - G3020
-     - 7.7
-     - 7
+     - 23
+   * - G1070
+     - 8.8
      - 8
-   * - G3030
-     - 3.6
+     - 21
+   * - G2000
+     - 5.5
+     - 13
+     - 59
+   * - G2010
+     - 12.6
+     - 20
+     - 34
+   * - G2020
+     - 11.9
+     - 18
+     - 28
+   * - G2030
+     - 12.5
+     - 23
+     - 35
+   * - G2040
+     - 11.4
+     - 19
+     - 35
+   * - G2050
+     - 5.2
+     - 22
+     - 83
+   * - G2060
+     - 16.3
+     - 33
+     - 40
+   * - G3000
+     - 3.1
+     - 2
+     - 7
+   * - G3010
+     - 3.2
      - 3
-     - 14
+     - 7
+   * - G3020
+     - 7.3
+     - 6
+     - 5
+   * - G3030
+     - 3.0
+     - 2
+     - 3
    * - G3040
-     - 9.3
-     - 30
-     - 72
+     - 12.7
+     - 29
+     - 39
 
-On four clean lines (G1070, G3000, G3010 and G3030), WATex warns that the section still changed after 10 iterations. With ``max_iter=20``, all four stop by themselves after 10 to
-12. G3000 changes the most: its misfit goes from 4.3 to 3.5 percent, and its resistivity by a usual factor of 1.16 between 5 and 27 m.
+By default, WATex stops after 10 iterations. This was not enough for G3000 and G3010: with ``max_iter=20``, their misfit falls from more than 5 to
+3 percent. Three noisy lines, G1020, G1030 and G2050, still change after 20 iterations, and WATex warns about them. More iterations would only follow the noise.
 
 *Misfit* counts the doubtful measurements less, and *mean difference* counts them all. When the second is much larger than the first, the line has bad measurements
-that the inversion put aside. This is the case of G1000 to G1030, as the check of the files said, and also of G2050, G2060 and G3040.
+that the inversion put aside. This is the case of G1000 to G1030, as the check of the files said, and also of G2000, G2050, G2060 and G3040.
 
 3000 lines
 ----------
@@ -148,7 +148,7 @@ that the inversion put aside. This is the case of G1000 to G1030, as the check o
 
    The black line is 100 ohm.m, the base of the waste. The red marks are the places where the report sees leakage zone 1.
 
-The five sections are alike, and this is a good sign: each was calculated alone. The waste is 15 to 30 m thick. On G3000, its base goes down to 35 m
+The five sections are alike, and this is a good sign: each was calculated alone. The waste is 15 to 30 m thick. On G3000, its base goes down to 38 m
 between 90 and 125 m.
 
 2000 lines
@@ -226,9 +226,9 @@ Two lines that cross see the same ground. Find the crossings, and compare the se
    >>> np.exp(usual.median()).unstack("pair").round(1)
    pair   12   13   23
    top
-   0     1.9  1.7  1.3
-   8     3.2  2.9  1.3
-   16    3.8  5.9  1.9
+   0     2.0  1.9  1.4
+   8     3.3  2.9  1.5
+   16    3.9  3.7  1.6
 
 .. figure:: /images/tutorials/chaling/crossings.png
    :alt: Resistivity of one family against another, where the lines cross.
@@ -237,8 +237,8 @@ Two lines that cross see the same ground. Find the crossings, and compare the se
 
    Each point is one crossing. On the gray line, both sections agree.
 
-The 2000 and 3000 lines agree within a factor of 1.3 to 1.9, also at the base of the waste. The 1000 lines do not agree with the others: a factor of almost 6 with
-the 3000 lines at 16 to 27 m. The noise of G1000 to G1030 explains a part of it. G1040 to G1070 are cleaner and still disagree. Their relief, the
+The 2000 and 3000 lines agree within a factor of 1.4 to 1.6, also at the base of the waste. The 1000 lines do not agree with the others: a factor of almost 4 with
+the others at 16 to 27 m. The noise of G1000 to G1030 explains a part of it. G1040 to G1070 are cleaner and still disagree. Their relief, the
 road, or a line that was not exactly where the map shows it are possible reasons, but the files can't tell.
 
 **For the rest of the study, we use the 2000 and 3000 lines only.** The report also saw no leak on the 1000 lines, but these lines can't prove that there is none.

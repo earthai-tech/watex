@@ -57,9 +57,9 @@ the boreholes: 1 is perfect, and 2 means twice too much or too little.
    >>> for name, (xs, depths) in plans.items():
    ...     runs = [factor(xs, depths, seed) for seed in range(3)]
    ...     print(f"{name}: {len(xs) * len(depths)} tests, factor", *np.round(runs, 1))
-   2 boreholes, 5 depths: 10 tests, factor 3.0 2.5 1.9
+   2 boreholes, 5 depths: 10 tests, factor 3.0 6.0 1.9
    3 boreholes, 3 depths: 9 tests, factor 1.8 1.8 1.7
-   3 boreholes, 5 depths: 15 tests, factor 1.8 2.0 1.9
+   3 boreholes, 5 depths: 15 tests, factor 1.8 2.1 1.8
    4 boreholes, 3 depths: 12 tests, factor 1.6 1.5 1.6
 
 .. figure:: /images/user_guide/hydraulic_plans.png
@@ -70,7 +70,7 @@ the boreholes: 1 is perfect, and 2 means twice too much or too little.
    Each point is one simulation. The plans with a borehole in the middle are stable. With two boreholes, the result
    depends on luck.
 
-- With two boreholes, the factor goes from 1.9 to 3. The same ground, with another small error, gives another section.
+- With two boreholes, the factor goes from 1.9 to 6. The same ground, with another small error, gives another section.
 - A third borehole in the middle makes the result stable, even with fewer tests.
 - With three boreholes, five depths are not better than three. The six more tests bring nothing here.
 - A fourth borehole improves the result a little. Its cost is that of a drilling, so it is rarely the best choice.
@@ -90,9 +90,9 @@ changes, and place one interval in each layer.
    1.078020      61.0
    2.014768      73.0
    3.189825      95.0
-   4.663817     123.0
-   6.512792     135.0
-   8.832146     116.0
+   4.663817     124.0
+   6.512792     136.0
+   8.832146     117.0
    11.741544     85.0
    Name: resistivity, dtype: float64
 

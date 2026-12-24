@@ -40,8 +40,8 @@ spacings. For Wenner, they set the depth. Now draw the ground on a
    ...     zone = section["x"].between(75, 85)
    ...     zone &= section["depth"].between(5, 12)
    ...     print(name, round(section[zone]["resistivity"].median()))
-   wenner 164
-   dipole_dipole 82
+   wenner 144
+   dipole_dipole 76
 
 .. figure:: /images/user_guide/survey_design_two_arrays.png
    :alt: The ground, and the sections found with the Wenner and dipole-dipole arrays.
@@ -89,11 +89,11 @@ Comparison of the arrays
    >>> names = ["measurements", "weakest (mV)", "zone, 3 %", "zone, 10 %"]
    >>> pd.DataFrame(rows, index=names).T.round(1)
                   measurements  weakest (mV)  zone, 3 %  zone, 10 %
-   wenner                153.0         227.1      164.0       389.0
-   schlumberger          296.0          20.9      132.0       264.0
-   dipole_dipole         378.0           2.2       82.0       107.0
-   pole_dipole           414.0          11.4       93.0       122.0
-   pole_pole             171.0         262.6      209.0       209.0
+   wenner                153.0         227.1      144.0       360.0
+   schlumberger          296.0          20.9      117.0       239.0
+   dipole_dipole         378.0           2.2       76.0       102.0
+   pole_dipole           414.0          11.4       82.0       103.0
+   pole_pole             171.0         262.6      142.0       193.0
 
 .. figure:: /images/user_guide/survey_design_arrays.png
    :alt: The resistivity found in the zone with five arrays, and their weakest signal.
@@ -122,9 +122,9 @@ The line always covers 155 to 160 m. Only the spacing changes:
    ...     found, _ = study(plan, noise=0.03)
    ...     deepest = plan.pseudo_position()["depth"].max()
    ...     print(f"{spacing:4} m: {len(plan.to_frame())} measurements, down to {deepest:.0f} m, zone {found}")
-    2.5 m: 936 measurements, down to 13 m, zone 77
-      5 m: 378 measurements, down to 26 m, zone 82
-     10 m: 120 measurements, down to 35 m, zone 82
+    2.5 m: 936 measurements, down to 13 m, zone 69
+      5 m: 378 measurements, down to 26 m, zone 76
+     10 m: 120 measurements, down to 35 m, zone 80
 
 With twice the electrodes, there are more than twice the measurements, but the depth is divided by two: the separations are counted in
 spacings. A spacing equal to the width of the target, 10 m here, is the largest that still finds it, and it draws it with two or three

@@ -62,7 +62,7 @@ conductive there.
 
    Above: two conductive zones, near 70 m and 160 m. Below: only the first one is polarized.
 
-The RMS is 2.8%, for an error of 3%: the section explains the data. Read both zones:
+The RMS is 2.9%, for an error of 3%: the section explains the data. Read both zones:
 
 .. list-table::
    :header-rows: 1
@@ -73,11 +73,11 @@ The RMS is 2.8%, for an error of 3%: the section explains the data. Read both zo
      - Chargeability
      - What it suggests
    * - 60 to 85 m
-     - 29 ohm.m
-     - 57 mV/V
+     - 28 ohm.m
+     - 55 mV/V
      - Clay: very conductive, and polarized
    * - 150 to 165 m, below 14 m
-     - 172 ohm.m
+     - 167 ohm.m
      - 7 mV/V
      - Weathered or fractured rock, with water
    * - Between them, below 18 m
@@ -168,7 +168,7 @@ What was really there
      - Found in SBC
    * - Clay
      - 60 to 85 m, down to 20 m, 25 ohm.m, 60 mV/V
-     - The same place, 29 ohm.m, 57 mV/V
+     - The same place, 28 ohm.m, 55 mV/V
    * - Deep weathering
      - 145 to 170 m, down to 20 m, 120 ohm.m
      - Seen, with soft limits

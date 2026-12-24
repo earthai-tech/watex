@@ -26,9 +26,9 @@ Why it matters
 
    The SSIP example with its hill, 35 m high, then as if the ground were flat.
 
-Without the hill, the top of it seems to be at 77 ohm.m, half of the 164 ohm.m of the correct section,
+Without the hill, the top of it seems to be at about 100 ohm.m, instead of 168 ohm.m in the correct section,
 and the flat parts on each side are covered with small false spots. The RMS does not show the mistake:
-it is even a little smaller, 2.7% instead of 2.9%. So decide from the field, not from the RMS. A slope of
+it is even a little smaller, 2.9% instead of 3.0%. So decide from the field, not from the RMS. A slope of
 a few degrees changes little. A hill, a valley or a dam needs its elevations.
 
 Give the elevations

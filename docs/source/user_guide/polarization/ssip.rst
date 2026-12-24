@@ -113,7 +113,7 @@ shot for each place of the current, each with ten repeats.
    >>> ssip = wx.SSIP().fit(survey)
    >>> summary = ssip.summary()
    >>> {name: round(float(summary[name]), 2) for name in ("misfit", "phase_misfit", "known", "coupling")}
-   {'misfit': 1.62, 'phase_misfit': 1.19, 'known': 0.0, 'coupling': 4.76}
+   {'misfit': 1.62, 'phase_misfit': 1.17, 'known': 0.0, 'coupling': 4.76}
 
 .. figure:: /images/user_guide/ssip_sections.png
    :alt: The resistivity, the phase and the normalized polarization of the line.
@@ -180,8 +180,8 @@ Number of frequency bands
    ...     zone = part["x"].between(270, 330) & part["depth"].between(25, 60)
    ...     phase = part["phase"][zone].median()
    ...     print(f"{bands} groups: {phase:.1f} mrad in the zone, known {test.known_:.0%}")
-   2 groups: -9.0 mrad in the zone, known 0%
-   8 groups: -8.3 mrad in the zone, known 0%
+   2 groups: -9.6 mrad in the zone, known 0%
+   8 groups: -9.1 mrad in the zone, known 0%
 
 The phase of the zone hardly changes, so the default of 4 is enough. More groups do not give a relaxation time: the band of these
 instruments, from 0.06 to 1 Hz here, is about one decade, and ``known`` stays at 0. Use the phase, and leave the numbers of Cole and

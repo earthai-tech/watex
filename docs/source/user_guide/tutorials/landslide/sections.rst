@@ -35,7 +35,7 @@ Lines that cross
    2   L1  113.3    L4      5.6
    >>> view.block.crossings[["line", "other", "factor"]].round(1)
      line other  factor
-   0   L1    L2     3.4
+   0   L1    L2     3.5
    1   L1    L3     1.4
    2   L1    L4     1.7
 
@@ -75,9 +75,9 @@ Colors exist on the whole map, but the ground was measured only under the lines.
 .. code-block:: pycon
 
    >>> round(view.block.factor, 1)
-   2.2
+   2.3
    >>> print(view.block.log[-1])
-   A hidden line is found from the others within a factor 2.2 only. The block is not reliable between the lines: add lines.
+   A hidden line is found from the others within a factor 2.3 only. The block is not reliable between the lines: add lines.
 
 With four lines and only one that joins the others, the maps are a picture to discuss, not values to use. The three short lines reach only 4 or 5 m, so deeper maps would show ``L1`` alone.
 
