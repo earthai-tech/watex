@@ -275,7 +275,9 @@ def invert_smooth(
                 if len(history) > 1
                 else 1.0
             )
-            still = moved < 0.02 or gain < _GAIN
+            # A shortened step gains little, even far from the end.
+            slow = gain < _GAIN and part_of_step == 1.0
+            still = moved < 0.02 or slow
             if still and (count >= _WARM or history[-1] <= 1):
                 converged = True
                 break
