@@ -98,7 +98,7 @@ a sounding.
 Try the examples
 ----------------
 
-``File > Examples`` has six sets of data:
+``File > Examples`` has seven sets of data:
 
 .. list-table::
    :header-rows: 1

@@ -86,7 +86,7 @@ File
      - An empty table, to write a sounding by hand
    * - Examples
      -
-     - Six sets of data to try
+     - Seven sets of data to try
    * - Save the figure
      -
      - PNG, PDF or SVG; a web page for lines in 3D

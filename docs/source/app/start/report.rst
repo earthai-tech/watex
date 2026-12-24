@@ -31,8 +31,8 @@ The order of a report
      - The place, the reason, and the places to avoid. Many clients read only this part
      - Your decision
    * - 2. What was measured
-     - The surveys, the array, the number of electrodes, the date and the weather
-     - Your field notes, and the sheet *Method*
+     - The surveys, the array, the number of electrodes, the date, the weather and the quality of the data
+     - Your field notes, the sheet *Method*, and :ref:`Statistics <app-statistics>`
    * - 3. How it was calculated
      - The software, the settings and the RMS
      - The sheet *Method*
@@ -139,7 +139,8 @@ Before you send it
 - The place is the same in the first lines, in the figures and in the tables.
 - Each number in the text is in a table or in a figure.
 - A measurement that you left out is counted: *Method* says "640 of 666", and the text says why.
-- If you changed layers by hand, the report says it.
+- If you changed layers by hand, or wrote a :ref:`known zone <app-known-zones>`, the report says it. *Method* names each zone.
+- No figure has the option *All the blocks*: a reader can take its ends for measured ground.
 - The section *What is sure, and what is not* has at least one "not known".
 - A colleague who reads only the first page can say where to drill, and why.
 - The project ``.sbc`` and the files of the field are saved with the report.

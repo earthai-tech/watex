@@ -181,5 +181,7 @@ What was really there
 
 The choice was right, and so was the caution: the fracture goes on to 60 m, far below what the line could see.
 
+The data of this village were clean. :ref:`app-noisy-line` shows what to do when they are not.
+
 On a real site, the ground is less simple and no page gives the answer. The order of the questions is the
 same: a place, its reason, a second opinion, then what you still do not know.
