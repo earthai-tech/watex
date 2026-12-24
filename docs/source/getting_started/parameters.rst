@@ -34,7 +34,7 @@ Three mistakes come back often, and the message helps with each one. The first i
    >>> wx.VerticalSounding(n_layers="4").fit(sounding)
    Traceback (most recent call last):
    ...
-   watex.exceptions.ValidationError: `n_layers` must be a whole number from 1, got '4'. Write it without quotes.
+   watex.exceptions.ValidationError: `n_layers` must be a whole number from 1 or 'auto', got '4'. Write it without quotes.
 
 The second is a small error in a name:
 

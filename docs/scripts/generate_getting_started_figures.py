@@ -1,4 +1,4 @@
-"""Draw the figure of the page "Figures and tables for a report"."""
+"""Draw the figures of the page "Figures and tables for a report"."""
 
 from pathlib import Path
 
@@ -36,5 +36,26 @@ def make_report():
     save(figure, "getting_started/report_figure.png")
 
 
+def draw_grids():
+    """One sounding with each grid."""
+    data = wx.datasets.load_boundiali(sounding="SE4")
+    ves = wx.VerticalSounding().fit(data)
+    figure, axes = plt.subplots(
+        2, 3, figsize=(15, 8.6), layout="constrained"
+    )
+    looks = [
+        {"grid": name}
+        for name in ("dotted", "paper", "gray", "light", "none")
+    ]
+    looks.append({"axis_color": "navy"})
+    for ax, look in zip(axes.flat, looks, strict=True):
+        ves.plot(ax, **look)
+        ax.get_legend().remove()
+        (option,) = look.items()
+        ax.set_title(f'{option[0]}="{option[1]}"', loc="left")
+    save(figure, "getting_started/grids.png")
+
+
 if __name__ == "__main__":
+    draw_grids()
     make_report()

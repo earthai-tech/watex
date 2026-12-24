@@ -16,6 +16,7 @@ Surveys at a point or along a line
    ResistivityMap
    VerticalSounding
    SelfPotential
+   plot_soundings
 
 Sections of the ground
 ----------------------

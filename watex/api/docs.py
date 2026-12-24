@@ -57,6 +57,17 @@ SHARED_DOCS: dict[str, str] = {
             position of some places: ``{"BH1": 120}``. If there is no
             room for all the electrodes, some names are skipped.
         """,
+    "curve_look": """
+        grid : {"dotted", "paper", "gray", "light", "none"} or dict, \
+optional
+            Grid of the figure. ``"paper"`` is the brown logarithmic
+            paper. A dict changes one of them:
+            ``{"style": "paper", "minor": "tan"}``. By default, the
+            option ``curve_grid`` of :func:`~watex.set_options`.
+        axis_color : color or dict, optional
+            Color of the axes, or a dict with ``"frame"``, ``"x"`` and
+            ``"y"``. By default, the option ``axis_color``.
+        """,
     "ax": """
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.

@@ -20,6 +20,10 @@ Highlights
   their weight. See below what this changes for you.
 - |Feature| **Known zones and blocks.** Write what a borehole found, choose the blocks and see them before the
   inversion, in WATex and in SBC. See :ref:`guide-ert-blocks` and :ref:`app-line-settings`.
+- |Feature| **Interpretation of soundings and profiles.** ``interpret`` names the ground under a sounding and ranks all the anomalies of
+  a line. Soundings also choose their number of layers, resist spikes and show their equivalent models. See :ref:`guide-sounding-interpretation`
+  and :ref:`guide-profiling-interpretation`.
+- |API Change| **Figures of soundings.** They now have two logarithmic axes and a dotted grid. See :ref:`figures-grids` for the other looks.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and

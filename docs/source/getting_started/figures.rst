@@ -52,6 +52,46 @@ Prepare the axes yourself, and give one to each ``plot``:
 
 The two data sets come from two places of Ivory Coast. In your report, use the line and the sounding of the same site.
 
+.. _figures-grids:
+
+Grids and colors of the axes
+----------------------------
+
+Soundings and profiles have the same choice of grids:
+
+.. code-block:: pycon
+
+   >>> for grid in ("dotted", "paper", "gray", "light", "none"):
+   ...     ax = ves.plot(grid=grid)
+   ...     plt.close(ax.figure)
+
+.. figure:: /images/getting_started/grids.png
+   :alt: One sounding with five grids, and with colored axes.
+   :align: center
+   :width: 100%
+
+   ``"dotted"`` is the default. ``"paper"`` looks like the brown logarithmic paper. The last one has ``axis_color="navy"``.
+
+A dict changes one part of a grid, or of the axes:
+
+.. code-block:: pycon
+
+   >>> ax = erp.plot(
+   ...     grid={"style": "paper", "minor": "tan", "frame": "open"},
+   ...     axis_color={"x": "navy", "y": "darkred"},
+   ... )
+
+``major`` and ``minor`` are the colors of the lines, ``major_width`` and ``minor_width`` their widths in points, ``major_line`` and ``minor_line`` their styles in
+Matplotlib, and ``frame`` is ``"box"``, ``"corner"`` or ``"open"``. ``axis_color`` knows ``frame``, ``x`` and ``y``. To use one look for all the figures of a report,
+set it once at the start:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(curve_grid="paper", axis_color="navy")
+   >>> wx.set_options(curve_grid="dotted", axis_color="#222222")
+
+The second line brings back the first look.
+
 Same colors for two sections
 ----------------------------
 
@@ -89,7 +129,7 @@ A result can be checked only if the settings are written. Three lines keep them:
    >>> print("WATex", wx.__version__.split(".")[0])
    WATex 2
    >>> ves.get_params()
-   {'area_method': 'basement', 'array': 'schlumberger', 'error': 0.05, 'initial_model': None, 'max_iter': 100, 'n_layers': 3, 'search_depth': 45.0, 'verbose': None}
+   {'area_method': 'basement', 'array': 'schlumberger', 'error': 0.05, 'fixed': None, 'initial_model': None, 'max_iter': 100, 'n_layers': 3, 'robust': False, 'search_depth': 45.0, 'verbose': None}
    >>> for note in lines["line 1"].fit_log_:
    ...     print("-", note)
    - The drilling station is at the end of the line, so the anomaly may continue. Extend the line.

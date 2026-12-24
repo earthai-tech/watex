@@ -12,6 +12,8 @@ import re
 from collections.abc import Callable
 from typing import Any
 
+from ..api._grid import GRIDS
+
 #: Arguments that make no sense in a terminal, or that have an option
 #: of their own.
 SKIPPED = {
@@ -35,6 +37,11 @@ TEXTS = {
     "with the reason if you want: 360=road. Repeat it for each place.",
     "estimator": "Model that learns the flow, such as random_forest. "
     "See GroundwaterRegressor.",
+    "fixed": "A layer known from a borehole, that must not change, "
+    "such as thickness_1=2. Repeat it for each value.",
+    "grid": "Grid of the figure. paper is the brown logarithmic "
+    "paper. [default: dotted]",
+    "axis_color": "Color of the axes, such as navy.",
     "limits": "Your own limit for one element, such as nitrate=50. "
     "Repeat it for each element.",
     "pumping_rate": "Constant flow of the pump, in the unit of "
@@ -202,6 +209,10 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
             "type": pair(str),
             "metavar": "YOURS=WATEX",
         }
+    if name == "grid":
+        return {"choices": list(GRIDS)}
+    if name == "axis_color":
+        return {"metavar": "COLOR"}
     if name == "constraints" and "tuple[float, float]" in annotation:
         return {
             "action": "append",

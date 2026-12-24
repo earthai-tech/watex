@@ -9,6 +9,7 @@ from contextvars import ContextVar
 from typing import Any
 
 from ..exceptions import ValidationError
+from ._grid import read_axis_color, read_grid
 
 __all__ = ["get_options", "option_context", "set_options"]
 
@@ -24,6 +25,8 @@ _DEFAULTS: dict[str, Any] = {
     "section_distance": "both",
     "section_ticks": False,
     "section_boreholes": True,
+    "curve_grid": "dotted",
+    "axis_color": "#222222",
 }
 
 SECTION_FILLS = ("contours", "blocks")
@@ -32,6 +35,22 @@ SECTION_DISTANCES = ("both", "top")
 
 def _yes_no(value: Any) -> bool:
     return isinstance(value, bool)
+
+
+def _is_grid(value: Any) -> bool:
+    try:
+        read_grid(value)
+    except ValidationError:
+        return False
+    return True
+
+
+def _is_axis_color(value: Any) -> bool:
+    try:
+        read_axis_color(value)
+    except ValidationError:
+        return False
+    return True
 
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
@@ -72,6 +91,15 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     ),
     "section_ticks": (_yes_no, "True or False"),
     "section_boreholes": (_yes_no, "True or False"),
+    "curve_grid": (
+        _is_grid,
+        "'dotted', 'paper', 'gray', 'light' or 'none', or a dict "
+        "that changes one of them",
+    ),
+    "axis_color": (
+        _is_axis_color,
+        "a color, or a dict of colors for 'frame', 'x' and 'y'",
+    ),
 }
 
 # Session values are seen by all threads, block values only by their
@@ -150,6 +178,18 @@ def set_options(**options: Any) -> None:
     section_boreholes : bool
         Draw the boreholes that refined a section, from the ground to
         the rock.
+    curve_grid : {"dotted", "paper", "gray", "light", "none"} or dict
+        Grid of the soundings and the profiles. ``"dotted"`` has dark
+        lines with dots between them, ``"paper"`` is the brown
+        logarithmic paper, and ``"gray"`` has plain gray lines. A
+        dict changes one of them, such as ``{"style": "paper",
+        "minor": "tan"}``. Its keys are ``style``, ``major`` and
+        ``minor`` (colors), ``major_width``, ``minor_width``,
+        ``major_line``, ``minor_line`` and ``frame`` (``"box"``,
+        ``"corner"`` or ``"open"``).
+    axis_color : color or dict
+        Color of the axes of the same figures, or a dict with
+        ``"frame"``, ``"x"`` and ``"y"``.
 
     Examples
     --------

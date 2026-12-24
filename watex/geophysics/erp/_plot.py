@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -12,8 +12,10 @@ from ...plotting import (
     DATA,
     FORBIDDEN,
     MARK,
+    fit_log_axis,
     new_axes,
     plot_map,
+    style_axes,
     tidy,
 )
 from ...utils.geo import to_utm
@@ -24,6 +26,7 @@ if TYPE_CHECKING:
 
     from ._map import ResistivityMap
     from ._profiling import ResistivityProfiling
+    from ._reading import ProfileInterpretation
 
 _LABELS = {
     "resistivity": "Apparent resistivity (ohm.m)",
@@ -37,10 +40,14 @@ _KIND_COLORS = {
 }
 
 
-def plot_profile(model: ResistivityProfiling, ax: Axes | None) -> Axes:
+def plot_profile(
+    model: ResistivityProfiling,
+    ax: Axes | None,
+    yscale: str,
+    grid: str | Mapping[str, Any] | None,
+    axis_color: str | Mapping[str, str] | None,
+) -> Axes:
     """Draw a fitted profile."""
-    from ._profiling import _forbidden
-
     ax = new_axes(ax)
     data, zone = model.data_, model.zone_
 
@@ -52,15 +59,7 @@ def plot_profile(model: ResistivityProfiling, ax: Axes | None) -> Axes:
         linewidth=0,
         label=f"Anomaly, {model.power_:g} m wide",
     )
-    ax.plot(
-        data["station"],
-        data["resistivity"],
-        color=DATA,
-        linewidth=2,
-        marker="o",
-        markersize=4,
-        label="Apparent resistivity",
-    )
+    _draw_line(data, ax)
     ax.plot(
         model.station_,
         model.resistivity_,
@@ -71,12 +70,115 @@ def plot_profile(model: ResistivityProfiling, ax: Axes | None) -> Axes:
         markeredgecolor="white",
         markeredgewidth=1.5,
         label=f"Drilling station, {model.station_:g} m",
+        zorder=5,
     )
+    _draw_forbidden(model, ax)
+    return _finish(
+        ax,
+        data,
+        f"Shape {model.shape_}, type {model.type_}, "
+        f"sfi {model.sfi_:.2f}",
+        yscale,
+        grid,
+        axis_color,
+    )
+
+
+def plot_reading(
+    found: ProfileInterpretation,
+    ax: Axes | None,
+    yscale: str,
+    grid: str | Mapping[str, Any] | None,
+    axis_color: str | Mapping[str, str] | None,
+) -> Axes:
+    """Draw a profile with all its anomalies and its zones."""
+    check_option(yscale, ("linear", "log"), "yscale")
+    ax = new_axes(ax, (9, 4.4))
+    data = found._model.data_
+    named = set()
+    for i, row in found.anomalies.iterrows():
+        text = "Anomaly" if row["free"] else "Anomaly, no drilling"
+        ax.axvspan(
+            row["start"],
+            row["end"],
+            color=DATA if row["free"] else FORBIDDEN,
+            alpha=0.24 if i == 1 else 0.13,
+            linewidth=0,
+            label=None if text in named else text,
+        )
+        named.add(text)
+    edges = [found.zones["start"].iloc[0], *found.zones["end"]]
+    ax.stairs(
+        found.zones["resistivity"],
+        edges,
+        baseline=None,
+        color=MARK,
+        linewidth=2,
+        label="Level of each zone",
+    )
+    ax.axhline(
+        found.background,
+        color=FORBIDDEN,
+        linestyle="--",
+        linewidth=1.3,
+        label="Background (median)",
+    )
+    _draw_line(data, ax)
+    for i, row in found.anomalies.iterrows():
+        ax.annotate(
+            str(i),
+            (row["station"], row["resistivity"]),
+            (0, -15),
+            textcoords="offset points",
+            ha="center",
+            va="center",
+            fontsize="small",
+            fontweight="bold",
+            color="white",
+            bbox={
+                "boxstyle": "circle,pad=0.25",
+                "fc": MARK if row["free"] else FORBIDDEN,
+                "ec": "white",
+            },
+            zorder=6,
+        )
+    _draw_forbidden(found._model, ax, 0.95)
+    count, zones = len(found.anomalies), len(found.zones)
+    title = f"{count} {'anomaly' if count == 1 else 'anomalies'}, "
+    title += f"{zones} {'zone' if zones == 1 else 'zones'}"
+    ax = _finish(ax, data, title, yscale, grid, axis_color)
+    # Room for the numbers under the lows.
+    low, high = ax.get_ylim()
+    if yscale == "linear":
+        ax.set_ylim(low - 0.09 * (high - low), high)
+    return ax
+
+
+def _draw_line(data: pd.DataFrame, ax: Axes) -> None:
+    ax.plot(
+        data["station"],
+        data["resistivity"],
+        color=DATA,
+        linewidth=2,
+        marker="o",
+        markersize=5,
+        markeredgecolor="white",
+        markeredgewidth=0.5,
+        label="Apparent resistivity",
+        zorder=4,
+    )
+
+
+def _draw_forbidden(
+    model: ResistivityProfiling, ax: Axes, height: float = 0.03
+) -> None:
+    from ._profiling import _forbidden
+
     places, _ = _forbidden(model.constraints)
     if places.size:
         ax.plot(
             places,
-            [0.03] * len(places),
+            [height] * len(places),
             transform=ax.get_xaxis_transform(),
             linestyle="none",
             marker="x",
@@ -85,13 +187,22 @@ def plot_profile(model: ResistivityProfiling, ax: Axes | None) -> Axes:
             color=FORBIDDEN,
             label="No drilling",
         )
+
+
+def _finish(
+    ax: Axes,
+    data: pd.DataFrame,
+    title: str,
+    yscale: str,
+    grid: str | Mapping[str, Any] | None,
+    axis_color: str | Mapping[str, str] | None,
+) -> Axes:
     ax.set_xlabel("Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
-    return tidy(
-        ax,
-        f"Shape {model.shape_}, type {model.type_}, "
-        f"sfi {model.sfi_:.2f}",
-    )
+    if yscale == "log":
+        fit_log_axis(ax.yaxis, data["resistivity"])
+    tidy(ax, title, full=True)
+    return style_axes(ax, grid, axis_color)
 
 
 def plot_axes(
