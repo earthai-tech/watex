@@ -32,12 +32,12 @@ left one is clay, with 60 mV/V, and the right one is salt water, with the same
    >>> ip = wx.IP().fit(line)
    >>> print(ip.summary())
    Induced polarization
-     misfit         3.071 %
-     abs_error      3.615 %
-     ip_misfit      0.5396
+     misfit         3.13 %
+     abs_error      2.75 %
+     ip_misfit      0.5501
      n_data         378
-     n_doubtful     20
-     n_ip_doubtful  14
+     n_doubtful     8
+     n_ip_doubtful  6
      n_iter         8
 
 :class:`~watex.IP` finds the resistivity first, then the polarization that
@@ -67,11 +67,11 @@ clay. :ref:`guide-ip-clay` shows why this matters. The table gives the numbers:
    >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
    ...     body = section[deep & section["x"].between(*x)]
    ...     print(name, body[columns].median().round(2).tolist())
-   clay [40.57, 46.06, 1.16]
-   salt [42.11, 5.02, 0.12]
+   clay [41.67, 42.36, 1.01]
+   salt [42.6, 5.08, 0.12]
 
-The two resistivities are equal, near 41 ohm.m instead of 30 because the limits
-are gradual. The chargeabilities differ by a factor of 9. The clay has 46 mV/V
+The two resistivities are equal, near 42 ohm.m instead of 30 because the limits
+are gradual. The chargeabilities differ by a factor of 8. The clay has 42 mV/V
 in the middle of the values instead of 60, for the same reason.
 
 .. note::
@@ -120,7 +120,7 @@ alternating current, and the delay is a phase in mrad. The two speak of the same
    >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
    ...     body = middle & other.section_["x"].between(*x)
    ...     print(name, round(other.section_["phase"][body].median(), 1), "mrad")
-   clay -25.0 mrad
+   clay -23.5 mrad
    salt -4.1 mrad
 
 A phase is negative over a polarized ground. The clay stands out as before. Do not compare a chargeability with a phase, or two
@@ -194,16 +194,16 @@ Two limits, read on the figure, are enough to name the groups:
    >>> groups[["resistivity", "chargeability"]].median().round(0)
                resistivity  chargeability
    ground
-   clay               43.0           44.0
+   clay               41.0           42.0
    rock              196.0            5.0
-   salt water         44.0            5.0
+   salt water         42.0            5.0
    >>> print(groups["x"].agg(["min", "max"]).round(0).drop("rock"))
                 min    max
    ground
    clay        36.0   59.0
-   salt water  96.0  119.0
+   salt water  59.0  119.0
 
-The limits of the two bodies, 35 to 60 m and 95 to 120 m, are found within a block. The points between the groups are the borders of the
+The limits of the two bodies, 35 to 60 m and 95 to 120 m, are found within a block. One block at the edge of the clay, at 59 m, takes the name of the salt water. The points between the groups are the borders of the
 bodies, where the smoothing mixes them with the rock. These limits, 80 ohm.m and 20 mV/V, belong to this line only. Read
 yours on your own figure, or from a borehole.
 
@@ -216,7 +216,7 @@ Uncertainty of the polarization
    >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
    ...     zone = ip.zone(x=x, depth=(4, 12), value="chargeability")
    ...     print(f"{name}: {zone['low']:.0f} to {zone['high']:.0f} mV/V")
-   clay: 55 to 60 mV/V
+   clay: 51 to 55 mV/V
    salt: 5 to 6 mV/V
    >>> axes = ip.plot(["ip_low", "ip_high"])
 
@@ -242,11 +242,11 @@ other values:
    ...     test = wx.IP(ip_error=error).fit(line)
    ...     values = test.section_["chargeability"]
    ...     print(f"{error} mV/V: {values.min():.0f} to {values.max():.0f}")
-   0.2 mV/V: 2 to 107
-   0.5 mV/V: 2 to 92
-   3 mV/V: 5 to 70
+   0.2 mV/V: 1 to 133
+   0.5 mV/V: 2 to 107
+   3 mV/V: 5 to 74
 
-The largest true value is 60 mV/V. With 0.2, the section follows the noise and one block goes above 100. With 3, it is
+The largest true value is 60 mV/V. With 0.2, the section follows the noise and one block goes above 130. With 3, it is
 quieter, and the clay is still there. In each case, one block alone can be far too high: report the mean of a zone,
 as above, and never the highest block. If you measured some points twice, the usual difference between the two is
 the right number.

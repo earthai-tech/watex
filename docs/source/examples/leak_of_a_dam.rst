@@ -41,7 +41,7 @@ Places that are wet
    >>> for name, (x, depth) in places.items():
    ...     part = section["x"].between(*x) & section["depth"].between(*depth)
    ...     print(f"{name}: {section['resistivity'][part].median():.0f} ohm.m")
-   repair: 29 ohm.m
+   repair: 28 ohm.m
    leak: 50 ohm.m
    dam: 61 ohm.m
 

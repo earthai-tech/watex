@@ -20,7 +20,7 @@ First run
    Time-lapse resistivity
      n_dates  2
      n_data   378
-     misfit   1.012 %
+     misfit   1.004 %
    Written: change.png
 
 The example is **simulated**. Water enters the ground between 60 and 80 m, down to 12 m in July,
@@ -65,7 +65,7 @@ say that something moved. Here nothing else changed, so both figures are the sam
    Time-lapse resistivity
      n_dates  2
      n_data   378
-     misfit   1.012 %
+     misfit   1.004 %
    Written: changes.csv
    Written: clear.png
 
@@ -92,7 +92,7 @@ Add the dates in their order. The figure has one view for each, and all of them 
    Time-lapse resistivity
      n_dates  3
      n_data   378
-     misfit   1.048 %
+     misfit   1.004 %
    Written: season.png
 
 .. figure:: /images/cli/timelapse_season.png
@@ -114,7 +114,7 @@ electrodes were planted again, 3 to 5% is safer. Only strong changes then stay c
    Time-lapse resistivity
      n_dates  2
      n_data   378
-     misfit   4.952 %
+     misfit   4.796 %
    Written: careful.png
 
 .. figure:: /images/cli/timelapse_careful.png

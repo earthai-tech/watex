@@ -102,7 +102,7 @@ The depths are under the ground, not under a level. Between the lines, the color
 .. code-block:: pycon
 
    >>> round(view.block.factor, 1)
-   1.6
+   1.7
 
 It is the usual error on a line that was hidden from the others. Over 2, do not use the maps between the lines.
 

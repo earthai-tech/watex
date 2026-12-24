@@ -56,16 +56,16 @@ Look at them in the middle of the two zones:
    ...         best = sip.relaxation_.loc[block(sip, x)]
    ...         low, high = best["low"], best["high"]
    ...         print(f"{name:6} {x} m: {low:.2g} to {high:.2g} s, known {best['known']}")
-   narrow 35 m: 0.59 to 8.5 s, known False
+   narrow 35 m: 0.59 to 3.1 s, known True
    narrow 80 m: 0.028 to 0.15 s, known False
-   high   35 m: 0.3 to 0.88 s, known False
+   high   35 m: 0.43 to 0.88 s, known False
    high   80 m: 0.02 to 0.042 s, known True
-   wide   35 m: 0.93 to 1.2 s, known True
+   wide   35 m: 0.73 to 2 s, known True
    wide   80 m: 0.023 to 0.037 s, known True
 
-The true times are 1 s at 35 m and 0.03 s at 80 m. The narrow choice knows neither of them,
-though it holds the peak of the left zone: it does not go far enough on both sides. The high one
-finds the right zone only. The wide one finds both.
+The true times are 1 s at 35 m and 0.03 s at 80 m. The narrow choice holds the peak of
+the left zone, so it knows this time, but with the widest interval. The right zone peaks outside of its frequencies.
+The high choice finds the right zone only. The wide one finds both.
 
 .. figure:: /images/user_guide/sip_three_bands.png
    :alt: Phase curves of two blocks, seen with three choices of frequencies.
@@ -96,9 +96,9 @@ frequencies that were measured, so it changes with the choice:
    ...     middle = sip.section_["phase"][row]
    ...     same = sip.phases_[1.0 if name != "wide" else 1.5][row]
    ...     print(f"{name:6} middle {middle:.0f}, near 1 Hz {same:.0f} mrad")
-   narrow middle -70, near 1 Hz -63 mrad
-   high   middle -29, near 1 Hz -64 mrad
-   wide   middle -51, near 1 Hz -62 mrad
+   narrow middle -73, near 1 Hz -66 mrad
+   high   middle -30, near 1 Hz -66 mrad
+   wide   middle -53, near 1 Hz -64 mrad
 
 The ground is the same. Compare two lines at one frequency that they share, with ``phases_`` or
 with ``sip.plot("phase", frequency=1)``.

@@ -19,8 +19,8 @@ First run
    Spectral induced polarization
      misfit        1.785 %
      abs_error     1.343 %
-     phase_misfit  1.693 mrad
-     known         0.2857
+     phase_misfit  1.682 mrad
+     known         0.25
      n_data        234
      n_doubtful    0
      n_iter        1
@@ -88,8 +88,8 @@ one:
    Spectral induced polarization
      misfit        1.785 %
      abs_error     1.343 %
-     phase_misfit  1.693 mrad
-     known         0.2857
+     phase_misfit  1.682 mrad
+     known         0.25
      n_data        234
      n_doubtful    0
      n_iter        1
@@ -142,8 +142,8 @@ Views of the figure
    Spectral induced polarization
      misfit        1.785 %
      abs_error     1.343 %
-     phase_misfit  1.693 mrad
-     known         0.2857
+     phase_misfit  1.682 mrad
+     known         0.25
      n_data        234
      n_doubtful    0
      n_iter        1

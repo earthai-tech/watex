@@ -106,9 +106,9 @@ the ground far below it:
    ...     deep = median(ssip, (200, 400), (80, 140))
    ...     print(f"{name:8} zone {zone:.0f}, below it {deep:.0f} mrad")
    removed  zone -9, below it -5 mrad
-   kept     zone -13, below it -13 mrad
+   kept     zone -14, below it -11 mrad
 
-With the cables, the ground below the zone looks as polarized as the zone. Without them, the
+With the cables, the ground below the zone looks almost as polarized as the zone. Without them, the
 phase falls below the zone, as it should.
 
 .. figure:: /images/user_guide/ssip_cables.png

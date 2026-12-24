@@ -17,12 +17,12 @@ First run
    Written: line.csv
    $ watex ip line.csv --view section,ip --figure clay.png
    Induced polarization
-     misfit         3.071 %
-     abs_error      3.615 %
-     ip_misfit      0.5396
+     misfit         3.13 %
+     abs_error      2.75 %
+     ip_misfit      0.5501
      n_data         378
-     n_doubtful     20
-     n_ip_doubtful  14
+     n_doubtful     8
+     n_ip_doubtful  6
      n_iter         8
    Written: clay.png
 
@@ -91,12 +91,12 @@ Views of the figure
 
    $ watex ip line.csv --view measured,normalized --figure normalized.png
    Induced polarization
-     misfit         3.071 %
-     abs_error      3.615 %
-     ip_misfit      0.5396
+     misfit         3.13 %
+     abs_error      2.75 %
+     ip_misfit      0.5501
      n_data         378
-     n_doubtful     20
-     n_ip_doubtful  14
+     n_doubtful     8
+     n_ip_doubtful  6
      n_iter         8
    Written: normalized.png
 
@@ -143,12 +143,12 @@ smoother section and accepts noisier data:
 
    $ watex ip line.csv --ip-error 5 --view ip --figure careful.png
    Induced polarization
-     misfit         3.071 %
-     abs_error      3.615 %
-     ip_misfit      4.723
+     misfit         3.13 %
+     abs_error      2.75 %
+     ip_misfit      4.583
      n_data         378
-     n_doubtful     20
-     n_ip_doubtful  7
+     n_doubtful     8
+     n_ip_doubtful  3
      n_iter         8
    Written: careful.png
 
@@ -159,7 +159,7 @@ smoother section and accepts noisier data:
 
    With an error of 5 mV/V, the clay stays visible, but smoother.
 
-The ``ip_misfit`` rises from 0.54 to about 5 mV/V, because the command stops earlier. If your readings repeat within
+The ``ip_misfit`` rises from 0.55 to about 5 mV/V, because the command stops earlier. If your readings repeat within
 5 mV/V in the field, this is the right section to show, not the sharper one.
 
 The table of blocks

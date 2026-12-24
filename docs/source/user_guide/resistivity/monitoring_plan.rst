@@ -50,18 +50,18 @@ Table of what is seen
    >>> table = pd.DataFrame(rows, columns=names)
    >>> table.round(1)
        noise %  top m  true %  found %  clear
-   0       0.5      3     -20     -8.5    0.9
-   1       0.5      3     -40    -20.1    1.0
-   2       0.5      9     -20     -4.0    0.0
-   3       0.5      9     -40    -12.3    1.0
-   4       0.5     15     -20     -1.1    0.0
-   5       0.5     15     -40     -5.1    0.8
-   6       2.0      3     -20     -5.2    0.8
-   7       2.0      3     -40    -17.1    1.0
-   8       2.0      9     -20     -0.6    0.0
-   9       2.0      9     -40     -6.5    1.0
+   0       0.5      3     -20     -9.2    1.0
+   1       0.5      3     -40    -21.1    1.0
+   2       0.5      9     -20     -4.6    0.3
+   3       0.5      9     -40    -13.5    1.0
+   4       0.5     15     -20     -1.3    0.0
+   5       0.5     15     -40     -5.8    1.0
+   6       2.0      3     -20     -6.0    0.8
+   7       2.0      3     -40    -18.1    1.0
+   8       2.0      9     -20     -0.9    0.0
+   9       2.0      9     -40     -7.1    1.0
    10      2.0     15     -20     -0.0    0.0
-   11      2.0     15     -40     -0.5    0.0
+   11      2.0     15     -40     -1.0    0.0
 
 ``clear`` is the part of the zone where the change is more than the errors can give. Read the table with one rule, such as "seen when half of the zone is clear".
 

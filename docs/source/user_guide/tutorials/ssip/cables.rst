@@ -66,8 +66,8 @@ WATex fits the resistance, the phase of the rock and two terms of coupling on ea
 
    The same recordings, inverted with the coupling (top) and without it (bottom). The colors are the same.
 
-The section with the coupling has strong zones that pass 60 mrad near 1000, 1250, 1430 and 1780 m, and nothing at all below 400 m. They look like convincing targets. But they do not even explain
-the measurements: the misfit of the phase is 11.6 mrad, against 2.1 mrad after the correction. The resistivity section is the same in both cases, so it gives no warning.
+The section with the coupling has strong zones that pass 60 mrad near 1000, 1250, 1400 and 1750 m, and nothing at all below 400 m. They look like convincing targets. But they do not even explain
+the measurements: the misfit of the phase is 13.7 mrad, against 2.1 mrad after the correction. The resistivity section is the same in both cases, so it gives no warning.
 
 What the correction does not do
 -------------------------------

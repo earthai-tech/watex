@@ -150,7 +150,7 @@ drawdowns ask. ``law`` is the result without this change, and ``conductivity`` t
    ...     middle = zone[["law", "conductivity"]].median()
    ...     print(f"{name}: law {middle['law']:.0e}, section {middle['conductivity']:.0e} m/s")
    sand: law 4e-04, section 6e-04 m/s
-   clay: law 3e-05, section 3e-05 m/s
+   clay: law 4e-05, section 4e-05 m/s
    base: law 1e-05, section 8e-06 m/s
    >>> print(water.exponent_, water.fit_log_[-1])
    4.0 The exponent of the law is at its limit of 4: the electrical section shows less contrast than the ground, or not the same layers. The values are uncertain, and the section can even be upside down. Compare with the drill cuttings.
@@ -192,7 +192,7 @@ Take the middle one away and fit again:
    >>> ends = tests[tests["pump_x"].isin([17.5, 42.5]) & tests["x"].isin([17.5, 42.5])]
    >>> two = wx.HydraulicSection().fit(ends, guide=ert)
    >>> len(ends), two.exponent_
-   (25, 3.25)
+   (25, 3.0)
    >>> print(two.fit_log_[-1])
    The tests do not tell whether k rises or falls with the resistivity: both explain them nearly as well. Compare with the drill cuttings before using the section.
 

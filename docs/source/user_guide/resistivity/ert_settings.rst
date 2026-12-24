@@ -47,10 +47,10 @@ Compare what each one says about the zone and the rock, between 5 and 12 m:
    ...     zone, rock = median(ert, 70, 85), median(ert, 20, 50)
    ...     misfit = f"misfit {ert.misfit_:.1f} %"
    ...     print(f"{name:10} zone {zone:.0f}, rock {rock:.0f}, {misfit}")
-   smooth     zone 68, rock 487, misfit 2.9 %
-   blocky     zone 63, rock 586, misfit 2.9 %
-   vertical   zone 65, rock 434, misfit 3.0 %
-   horizontal zone 72, rock 574, misfit 3.0 %
+   smooth     zone 68, rock 490, misfit 3.0 %
+   blocky     zone 63, rock 588, misfit 3.0 %
+   vertical   zone 64, rock 451, misfit 3.0 %
+   horizontal zone 72, rock 576, misfit 2.9 %
 
 .. figure:: /images/user_guide/ert_four_settings.png
    :alt: Four sections of the same line with the same colors.
@@ -98,11 +98,11 @@ the same line has an error of 10 percent:
 
    >>> careful = wx.ERT(error=0.1).fit(line)
    >>> print(f"misfit {careful.misfit_:.0f} %")
-   misfit 10 %
+   misfit 9 %
    >>> print(f"rock {median(careful, 20, 50):.0f} ohm.m")
-   rock 336 ohm.m
+   rock 353 ohm.m
 
-The section stops at 10 percent, and the rock falls from almost 500 to about 340 ohm.m. A
+The section stops at 9 percent, and the rock falls from almost 500 to about 350 ohm.m. A
 part of the signal was taken for noise. In the other direction, a section that believes noisy
 data too much fills with small spots. When the file gives an error for each
 measurement, WATex uses it where it is larger than ``error``.

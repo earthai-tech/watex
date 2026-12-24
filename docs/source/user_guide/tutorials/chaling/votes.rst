@@ -50,7 +50,7 @@ Votes
    ...     return np.sum(votes, axis=0) >= 2
    >>> rows = {}
    >>> for file in ("1020", "2010", "3010"):
-   ...     ert = wx.ERT().fit(f"{file}_RES2D.dat")
+   ...     ert = wx.ERT(max_iter=20).fit(f"{file}_RES2D.dat")
    ...     unusual, doubtful = vote(ert), ert.weight_ < 0.5
    ...     rows[f"G{file}"] = {
    ...         "unusual (%)": round(100 * unusual.mean(), 1),
@@ -61,9 +61,9 @@ Votes
    ...     }
    >>> print(pd.DataFrame(rows).T.to_string())
           unusual (%)  doubtful (%)  unusual and doubtful (%)
-   G1020          8.3          14.2                      58.0
-   G2010          8.8          10.2                      58.0
-   G3010          8.8           1.1                       6.0
+   G1020          8.3          14.9                      60.0
+   G2010          8.8           6.0                      44.0
+   G3010          8.8           1.2                       6.0
 
 *Doubtful* are the measurements that the inversion could not explain, and gave less weight. The last column is the part of the unusual points that are
 doubtful too.
@@ -78,7 +78,7 @@ doubtful too.
 How to use it
 -------------
 
-- **On the noisy lines**, more than half of the unusual points are bad measurements. The vote is a good tool to clean a file, but these points are not leaks.
+- **On the noisy lines**, about half of the unusual points are bad measurements. The vote is a good tool to clean a file, but these points are not leaks.
 - **On the clean line**, almost none is bad. They mark real contrasts: the edge of the landfill, and shallow changes in the waste.
 
 A vote has no idea of depth or of geology. It says *look here*, and the section says what is there. Our version is simpler than that of the paper, which also tunes the three methods

@@ -29,9 +29,9 @@ is at 150 m. Below 8 m, salt water comes from the left, and advances by 20 m eac
    >>> lapse = wx.TimeLapse().fit(lines)
    >>> lapse.quality_.round(1)
          n_data  n_doubtful  data_change  misfit
-   2024     522          32         26.4     1.1
-   2025     522          11         42.3     1.0
-   2026     522           6         54.1     1.0
+   2024     522           3         26.4     1.0
+   2025     522           2         42.3     1.0
+   2026     522           2         54.1     1.0
 
 Position of the salt each year
 ------------------------------
@@ -83,7 +83,7 @@ water of the borehole has 25 ohm.m, which is 400 µS/cm:
    >>> salty = lapse.zone(x=(65, 90), depth=(9, 18))["change"]
    >>> water = 25 * (1 + salty["2026"] / 100)
    >>> print(f"{water:.1f} ohm.m, or {10_000 / water:.0f} µS/cm")
-   4.3 ohm.m, or 2350 µS/cm
+   4.2 ohm.m, or 2364 µS/cm
 
 The conductivity is about six times that of the fresh water. The laboratory must confirm it, with a sample
 and :ref:`its analysis <guide-water>`.

@@ -313,3 +313,21 @@ def test_stations_on_flat_ground(fitted):
     with pytest.raises(ValidationError, match="BH9"):
         fitted.plot(stations={"BH9": 1e4})
     matplotlib.pyplot.close("all")
+
+
+def test_robust_fit_keeps_a_strong_clay():
+    """Its measurements fit badly at first, but they are good."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=32)
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho = mesh.fill(200.0)
+    rho[mesh.box(x=(60, 95), depth=(3, 14))] = 20
+    line = wx.Ground2D(mesh, rho).simulate(
+        plan, noise=0.02, random_state=0
+    )
+    section = wx.ERT().fit(line).section_
+    x, depth = section["x"], section["depth"]
+    clay = x.between(60, 95) & depth.between(3, 14)
+    truth = np.where(clay, 20, 200)
+    gap = np.log(section["resistivity"] / truth)
+    assert np.sqrt(np.mean(gap[depth < 20] ** 2)) < 0.45
+    assert section["resistivity"][clay].median() < 30

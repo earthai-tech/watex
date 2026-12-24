@@ -14,6 +14,8 @@ Highlights
   lines of ERT, IP, SIP and SSIP step by step, and each step can be undone. SBC 0.11.0 has a window for it. See :ref:`guide-processing`.
 - |Feature| **Statistics of the data.** :class:`~watex.DataStatistics` gives a score from 0 to 100, its reasons and what
   to do, with 43 tables and figures. SBC shows them too. See :ref:`guide-statistics`.
+- |Enhancement| **A better default inversion.** A strong clay no longer spreads to the surface of a section, because its measurements keep
+  their weight. See below what this changes for you.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and
@@ -27,4 +29,11 @@ Highlights
   and one set of options for the title, colors, size and language, English or French. See :ref:`guide-river-look`.
 - |Docs| **A tutorial with real data.** The soil of the Mara River, in Kenya. See :ref:`tutorial-mara`.
 
-Nothing changes for the code written with 2.0. The complete list is in the :ref:`changelog <changelog-2-1-0>`.
+What changes for you
+--------------------
+
+The code written with 2.0 works without a change, but the sections of ERT, IP, SIP and SSIP are not exactly the same. On a clean line, most
+values move by a few percent. On a noisy line they can move much more. In a report that was started with 2.0, calculate all the lines
+again with one version, and do not mix the two.
+
+The complete list is in the :ref:`changelog <changelog-2-1-0>`.

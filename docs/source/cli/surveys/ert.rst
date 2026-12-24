@@ -16,10 +16,10 @@ First run
    Written: line.csv
    $ watex ert line.csv --view all --figure all.png
    Electrical resistivity tomography
-     misfit      3.071 %
-     abs_error   3.615 %
+     misfit      3.13 %
+     abs_error   2.75 %
      n_data      378
-     n_doubtful  20
+     n_doubtful  8
      n_iter      8
    Written: all.png
 
@@ -103,10 +103,10 @@ Sharp limits
 
    $ watex ert line.csv --style blocky --stations --view section,coverage --figure blocky.png --table blocks.csv
    Electrical resistivity tomography
-     misfit      3.069 %
-     abs_error   3.409 %
+     misfit      3.181 %
+     abs_error   2.737 %
      n_data      378
-     n_doubtful  18
+     n_doubtful  7
      n_iter      7
    Written: blocks.csv
    Written: blocky.png
@@ -130,10 +130,10 @@ Look at two views before you interpret a section:
 
    $ watex ert line.csv --view misfit,coverage --figure quality.png
    Electrical resistivity tomography
-     misfit      3.071 %
-     abs_error   3.615 %
+     misfit      3.13 %
+     abs_error   2.75 %
      n_data      378
-     n_doubtful  20
+     n_doubtful  8
      n_iter      8
    Written: quality.png
 
@@ -185,10 +185,10 @@ line with 3:
 
    $ watex ert line.csv --flatness 3 --figure flat.png
    Electrical resistivity tomography
-     misfit      3.061 %
-     abs_error   2.745 %
+     misfit      2.95 %
+     abs_error   2.389 %
      n_data      378
-     n_doubtful  11
+     n_doubtful  0
      n_iter      7
    Written: flat.png
 
@@ -216,16 +216,16 @@ Error of the measurements
      - Iterations
      - Result
    * - 0.01
-     - 2.2%
-     - 10
+     - 2.3%
+     - 9
      - It never reaches 1%, and starts to draw the noise.
    * - 0.03
      - 3.1%
      - 8
      - The default. The noise of this example is close to it.
    * - 0.08
-     - 7.7%
-     - 5
+     - 7.6%
+     - 6
      - It stops too early, and the contrasts are weak.
 
 When the misfit stays far above the error, do not lower the error. Look for bad measurements, or raise it to what the

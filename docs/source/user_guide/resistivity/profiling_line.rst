@@ -78,7 +78,7 @@ An :ref:`ERT section <guide-ert>` of the same line separates the depths. Read it
    >>> for name, place in {"clay": (60, 75), "fracture": (155, 170)}.items():
    ...     rho = deep.loc[deep["x"].between(*place), "resistivity"].median()
    ...     print(f"under the {name}: {rho:.0f} ohm.m")
-   under the clay: 874 ohm.m
+   under the clay: 922 ohm.m
    under the fracture: 60 ohm.m
 
 Rock is found under the clay, and the fractured zone goes on. This is a simple ground, and a real section is less clean, but the question

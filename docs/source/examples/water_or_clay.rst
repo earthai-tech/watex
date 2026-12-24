@@ -39,12 +39,12 @@ between 155 and 185 m. Both conduct the current about 15 times better than the r
    >>> ip = wx.IP().fit(line)
    >>> print(ip.summary())
    Induced polarization
-     misfit         2.902 %
-     abs_error      2.881 %
-     ip_misfit      0.5504
+     misfit         2.915 %
+     abs_error      2.371 %
+     ip_misfit      0.4085
      n_data         666
-     n_doubtful     22
-     n_ip_doubtful  31
+     n_doubtful     6
+     n_ip_doubtful  0
      n_iter         7
 
 The resistivity explains the data within 3 percent, which is close to the 2 percent of
@@ -75,7 +75,7 @@ as clay does. Compare the two places in numbers:
    >>> pd.DataFrame(table).T.round(0)
           resistivity  chargeability
    left          66.0            3.0
-   right         53.0           63.0
+   right         48.0           60.0
 
 The resistivities are of the same kind. The chargeabilities are not, and this is
 the decision: drill on the left, at the most conductive block that is not polarized.

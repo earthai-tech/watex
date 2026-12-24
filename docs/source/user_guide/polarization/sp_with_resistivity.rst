@@ -65,9 +65,9 @@ then with the section:
    rock, 400 misfit 2.0 mV
     leaves  66.8 36.8 -0.2
    arrives 168.8 37.4  0.2
-   section misfit 2.0 mV
-    leaves  57.8 20.2 -0.4
-   arrives 179.0 19.8  0.4
+   section misfit 1.9 mV
+    leaves  63.0 19.6 -0.4
+   arrives 174.0 20.0  0.4
 
 The misfit is the same three times, so the voltages do not choose. The results are very
 different. With one value, the zones are 37 m deep, twice the truth, and the current is

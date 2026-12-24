@@ -60,7 +60,7 @@ the one of the grains first:
    ...     rho = table[part][["resistivity", "clean"]].median()
    ...     raw, clean = law.porosity(rho, water_resistivity=40)
    ...     print(f"{name}: {raw:.2f} without the correction, {clean:.2f} with it")
-   zone: 0.36 without the correction, 0.23 with it
+   zone: 0.36 without the correction, 0.24 with it
    rock: 0.28 without the correction, 0.08 with it
 
 Without the correction, the rock seems to have 28 percent of porosity instead of 8, and the zone 36
@@ -92,11 +92,11 @@ meter: 250 µS/cm is 40 ohm.m. See what an error of 25 percent does to the zone:
    >>> for water in (30, 40, 50):
    ...     print(water, "ohm.m:", round(float(law.porosity(clean, water)), 2))
    30 ohm.m: 0.2
-   40 ohm.m: 0.23
-   50 ohm.m: 0.26
+   40 ohm.m: 0.24
+   50 ohm.m: 0.27
 
-The answer moves by 3 percent of porosity on each side. Write the range and not one number: here, 20 to
-26 percent.
+The answer moves by 3 to 4 percent of porosity on each side. Write the range and not one number: here, 20 to
+27 percent.
 
 .. important::
 

@@ -7,8 +7,8 @@
 <g class="wx-frame" style="animation-delay:1.40s"><image href="_static/home/gallery-frequency-1.webp" x="16" y="34" width="448" height="116" preserveAspectRatio="none"/><text class="wx-big" x="16" y="22" text-anchor="start" >Phase at 0.5 Hz</text><path class="wx-now" d="M186 166 V262"/></g>
 <g class="wx-frame" style="animation-delay:2.50s"><image href="_static/home/gallery-frequency-2.webp" x="16" y="34" width="448" height="116" preserveAspectRatio="none"/><text class="wx-big" x="16" y="22" text-anchor="start" >Phase at 5 Hz</text><path class="wx-now" d="M296 166 V262"/></g>
 <g class="wx-frame-last" style="animation-delay:3.60s"><image href="_static/home/gallery-frequency-3.webp" x="16" y="34" width="448" height="116" preserveAspectRatio="none"/><text class="wx-big" x="16" y="22" text-anchor="start" >Phase at 100 Hz</text><path class="wx-now" d="M439 166 V262"/></g>
-<path class="wx-bad wx-trace" pathLength="1" d="M76.4 190.2 L128.7 178.8 L186.1 181.6 L238.5 196.7 L295.9 216.4 L348.3 231.9 L405.7 243.9 L438.7 248.1" style="animation-delay:0.00s"/>
-<path class="wx-line wx-trace" pathLength="1" d="M76.4 242.1 L128.7 230.4 L186.1 211.9 L238.5 193.8 L295.9 178.9 L348.3 180.6 L405.7 196.1 L438.7 207.7" style="animation-delay:0.40s"/>
+<path class="wx-bad wx-trace" pathLength="1" d="M76.4 187.6 L128.7 175.8 L186.1 178.2 L238.5 194.5 L295.9 214.9 L348.3 231.4 L405.7 243.3 L438.7 248.0" style="animation-delay:0.00s"/>
+<path class="wx-line wx-trace" pathLength="1" d="M76.4 241.5 L128.7 229.4 L186.1 210.9 L238.5 192.2 L295.9 177.0 L348.3 178.2 L405.7 194.4 L438.7 206.0" style="animation-delay:0.40s"/>
 <text class="" x="109" y="288" text-anchor="middle" >0.1 Hz</text>
 <text class="" x="219" y="288" text-anchor="middle" >1 Hz</text>
 <text class="" x="329" y="288" text-anchor="middle" >10 Hz</text>

@@ -15,8 +15,11 @@ __all__ = ["SmoothInversion", "invert_smooth", "solve_smooth"]
 
 # Weights of the smoothing that are tried, in decades.
 _TRIED = np.logspace(-5, 5, 101)
-# A residual above this many errors counts less in a robust fit.
-_LIMIT = 2.0
+# In a robust fit, a residual above this many errors counts less, and
+# one above the second limit much less. The first models are far from
+# strong bodies: with a lower second limit, the measurements of a good
+# clay would lose their weight before the model can follow them.
+_LIMIT, _FAR = 2.0, 5.0
 # A blocky ground lets differences above this part change freely.
 _EDGE = 0.05
 # Residual that the first model leaves, as a part of the data, and how
@@ -272,7 +275,9 @@ def invert_smooth(
                 if len(history) > 1
                 else 1.0
             )
-            still = moved < 0.02 or gain < _GAIN
+            # A shortened step gains little, even far from the end.
+            slow = gain < _GAIN and part_of_step == 1.0
+            still = moved < 0.02 or slow
             if still and (count >= _WARM or history[-1] <= 1):
                 converged = True
                 break
@@ -295,6 +300,6 @@ def _trust(left: NDArray) -> NDArray:
     """Return a weight for each residual, given in errors."""
     # The errors of a file can be too small, so measure them too.
     usual = max(1.0, 1.4826 * float(np.median(np.abs(left))))
-    away = np.abs(left) / usual
-    # With the square, a value cannot pull more when it is worse.
-    return np.minimum(1, (_LIMIT / np.maximum(away, 1e-12)) ** 2)
+    away = np.maximum(np.abs(left) / usual, 1e-12)
+    # With both, a very wrong value cannot pull more when it is worse.
+    return np.minimum(1, _LIMIT / away) * np.minimum(1, _FAR / away)

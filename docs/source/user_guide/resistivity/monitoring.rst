@@ -56,12 +56,12 @@ the change is more than 5 percent, and more than twice what the errors can give:
    >>> lapse.zone(x=(60, 80), depth=(6, 12)).round(0)
           resistivity  change  clear
    date
-   March        247.0     0.0    0.0
-   May          193.0   -22.0    1.0
-   July         162.0   -34.0    1.0
+   March        268.0     0.0    0.0
+   May          215.0   -20.0    1.0
+   July         177.0   -34.0    1.0
 
 In July the change is -34 percent, close to the true -40. In May it should be 0 at this
-depth, and the table says -22: the section is blurred, so a change also spreads under
+depth, and the table says -20: the section is blurred, so a change also spreads under
 its true place. Trust where a change is and when it comes more than its lower limit.
 
 A zone that did not change stays at 0:
@@ -111,8 +111,8 @@ Give each measurement an error of 3 percent that comes back at each date, as an 
    ...     two = 100 * (alone[date]["resistivity"] / alone["March"]["resistivity"] - 1)
    ...     one = together.changes_[date]
    ...     print(f"{date}: false change of {two[dry_part].abs().max():.0f} % alone, {one[dry_part].abs().max():.0f} % together")
-   May: false change of 3 % alone, 2 % together
-   July: false change of 11 % alone, 2 % together
+   May: false change of 7 % alone, 2 % together
+   July: false change of 5 % alone, 2 % together
 
 .. figure:: /images/user_guide/timelapse_together.png
    :alt: The change in July from two separate sections, and from TimeLapse.
@@ -122,8 +122,8 @@ Give each measurement an error of 3 percent that comes back at each date, as an 
    The change between March and July. Above: two separate ERT sections. Below: ``TimeLapse``. Water entered
    only between 60 and 80 m.
 
-Outside of the wet zone nothing moved, so every change there is false. In July the separate sections have false
-changes of up to 11 percent, against 2 percent with ``TimeLapse``.
+Outside of the wet zone nothing moved, so every change there is false. The separate sections have false
+changes of up to 7 percent, against 2 percent with ``TimeLapse``.
 
 The equation is :eq:`eq-time-lapse`: the unknown is the change, and not the section.
 
@@ -136,8 +136,8 @@ Quality of each date
 
    >>> lapse.quality_.round(1)
          n_data  n_doubtful  data_change  misfit
-   May      378           6         16.3     1.0
-   July     378           7         19.1     1.0
+   May      378           0         16.3     1.0
+   July     378           0         19.1     1.0
 
 ``data_change`` is how much the measurements moved, and ``misfit`` how much of it the section leaves. A date whose misfit is as
 large as its change says nothing. ``n_doubtful`` counts the measurements that do not fit the others: when it jumps at one date, an electrode was
@@ -159,8 +159,8 @@ Graph of several zones
           0 to 5 m  6 to 12 m  14 to 20 m
    date
    March       0.0        0.0         0.0
-   May       -39.0      -22.0        -3.0
-   July      -41.0      -34.0       -14.0
+   May       -39.0      -20.0        -2.0
+   July      -41.0      -34.0       -13.0
    >>> ax = history.plot(marker="o")
 
 .. figure:: /images/user_guide/timelapse_history.png
@@ -170,7 +170,7 @@ Graph of several zones
 
    The change under 70 m at three depths. The dashed lines are the simulated ground.
 
-The upper zone changes first, and the deeper one follows. The zone at 14 to 20 m never got water. The -14 percent that it shows in July is only the blur of the
+The upper zone changes first, and the deeper one follows. The zone at 14 to 20 m never got water. The -13 percent that it shows in July is only the blur of the
 method. So write the depth of a front with care: the order of the arrival is safer than the depth.
 
 Choice of the error
@@ -185,9 +185,9 @@ Choice of the error
    ...     wet = other.zone(x=(60, 80), depth=(6, 12)).loc["July", "change"]
    ...     misfit = other.quality_.loc["July", "misfit"]
    ...     print(f"{error}: {wet:.0f} % in July, misfit {misfit:.1f} %")
-   0.003: -38 % in July, misfit 0.8 %
+   0.003: -36 % in July, misfit 0.8 %
    0.01: -34 % in July, misfit 1.0 %
-   0.03: -29 % in July, misfit 2.9 %
+   0.03: -29 % in July, misfit 2.8 %
 
 To know the error of your line, measure it twice on the same day, and take the usual difference between the two.
 

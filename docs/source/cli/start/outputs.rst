@@ -29,10 +29,10 @@ The end of the name chooses the kind of file:
    Written: line.csv
    $ watex ert line.csv --figure section.pdf --table section.csv
    Electrical resistivity tomography
-     misfit      3.071 %
-     abs_error   3.615 %
+     misfit      3.13 %
+     abs_error   2.75 %
      n_data      378
-     n_doubtful  20
+     n_doubtful  8
      n_iter      8
    Written: section.csv
    Written: section.pdf
@@ -48,10 +48,10 @@ One view or several
 
    $ watex ert line.csv --view section --stations --title "Line 1, dry season" --figure one.png
    Electrical resistivity tomography
-     misfit      3.071 %
-     abs_error   3.615 %
+     misfit      3.13 %
+     abs_error   2.75 %
      n_data      378
-     n_doubtful  20
+     n_doubtful  8
      n_iter      8
    Written: one.png
 

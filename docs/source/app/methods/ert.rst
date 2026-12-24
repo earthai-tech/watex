@@ -51,15 +51,15 @@ same example:
    :width: 100%
    :figclass: wx-window
 
-   Flatness 0.25, 1 and 4. The RMS is 3.0, 3.0 and 2.9%.
+   Flatness 0.25, 1 and 4. The RMS is 3.1, 3.0 and 3.0%.
 
 The true ground has a vertical fracture on the left and a flat pocket of clay on the right. A small
 flatness draws the first one better, a large one the second. The RMS does not choose for you, so
 use what you know of the geology, and trust what stays in all of them.
 
 The *Error of the data* acts in the same way as a filter. With 1% instead of 3%, this section follows
-the noise and the RMS goes down to 2.1%. With 10%, it is simpler, and the two zones become less
-conductive: 75 and 72 ohm.m instead of 57.
+the noise and the RMS goes down to 2.0%. With 10%, it is simpler, and the two zones become less
+conductive: 73 and 66 ohm.m instead of 58 and 57.
 
 Sections to show
 ----------------

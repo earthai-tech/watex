@@ -33,13 +33,13 @@ cross the shallow zone of WATex, and the edge of the deep one.
      - The same
    * - Zone M4, from 650 to 1280 m
      - Weaker zone, 3 to 7%
-     - The strongest deep zone, 35 to 48 mrad
+     - The strongest deep zone, 35 to 52 mrad
    * - Shallow zone, from 1100 to 1350 m
      - Weak
-     - 56 mrad
+     - 70 mrad
    * - Zone M3, west part, near 1450 m
      - More than 7%
-     - 25 mrad, as the rock around it
+     - 23 mrad, as the rock around it
    * - Zone M3, east part, from 1640 to 2060 m
      - 7 to 10%, the strongest
      - 22 mrad, as the rock around it
@@ -50,7 +50,7 @@ Test of zone M3
 ---------------
 
 A smooth section hides what it does not need, so the absence of M3 in it proves nothing. The good test is to impose it. The phase of the block from 1640 to 2060 m is fixed at a value, all the rest of the section is free to change, and the
-inversion runs again. Then only the 1048 measurements that see this block well are compared:
+inversion runs again. Then only the 1013 measurements that see this block well are compared:
 
 .. figure:: /images/tutorials/ssip/required.png
    :alt: Misfit against the phase imposed in the east part of M3.
@@ -60,7 +60,7 @@ inversion runs again. Then only the 1048 measurements that see this block well a
    Usual misfit of the measurements that see the east part of M3, for each phase imposed there. The value 1 means that they are explained within their errors.
 
 Around 20 mrad, the data are explained. At 40 mrad they are explained a little less well, and this could still be true if the errors are a bit too small. At 90 mrad, the strength in the paper, the misfit is
-2.7 times the error, three times the best value. So a moderate zone is possible there, and a strong one does not agree with these phases.
+2.9 times the error, more than three times the best value. So a moderate zone is possible there, and a strong one does not agree with these phases.
 
 This test depends on the phases of WATex, after its own correction of the cables, and on its errors. With the constant error of the paper, a strong M3 is allowed.
 
@@ -68,7 +68,7 @@ Reasons for the difference
 --------------------------
 
 - **Cables.** SipProc removes the part of the coupling that grows in proportion to the frequency. At long distances the rest is not small. On the :ref:`page of the cables <tutorial-ssip-cables>`, the section with the
-  coupling left in has false zones near 1430 and 1780 m, which is where M3 is. This does not prove that M3 comes from the cables, but it is a reason to doubt.
+  coupling left in has false zones near 1400 and 1750 m, which is where M3 is. This does not prove that M3 comes from the cables, but it is a reason to doubt.
 - **Errors.** The paper gives at least 10 mV/V, about 10 mrad, to every phase. With it, a near measurement known within 0.5 mrad and a far one known within 20 mrad count almost the same.
 - **Depth.** M3 is mostly between 200 and 900 m deep. The paper itself says that its bottom is not known, and that its own tests recover less than half of the strength of such a zone.
 

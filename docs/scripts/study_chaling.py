@@ -41,7 +41,7 @@ def study(name, file):
     """Invert one line, draw it, and do its tests."""
     survey = wx.read_ert(file)
     values = survey.to_frame()["resistivity"]
-    ert = wx.ERT().fit(survey)
+    ert = wx.ERT(max_iter=20).fit(survey)
     ert.plot("section", title=name).figure.savefig(
         f"{name}.png", dpi=150
     )

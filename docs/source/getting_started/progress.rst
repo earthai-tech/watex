@@ -91,7 +91,7 @@ The steps are kept in ``fit_history_``, with any level, even 0. So you can look 
    2     2     4.0
    3     3     2.0
    4     4     1.0
-   5     5     1.0
+   5     5     0.9
 
 The column ``seconds`` gives the time of each step, and shows which stage is slow.
 

@@ -29,7 +29,7 @@ The gravel has clear limits, so choose ``style="blocky"``. This takes one to thr
 
    >>> model = wx.ERT3D(style="blocky").fit(lines, topography=places)
    >>> round(model.misfit_, 1), model.n_data_, model.n_iter_
-   (2.7, 12246, 5)
+   (2.8, 12246, 5)
    >>> model.block_
    GroundBlock(26500 cells of 5 x 5 x 1.73 m, 13 lines, 0 soundings)
 
@@ -41,9 +41,9 @@ Look at each line before the figure. A line at a wrong place, or with bad contac
 
    >>> doubtful = model.lines_["doubtful"]
    >>> doubtful.idxmax(), round(doubtful.max())
-   ('L05', 11)
+   ('L05', 8)
    >>> round(doubtful.drop("L05").median())
-   2
+   0
 
 ``L05`` had an electrode with a bad contact. Its wrong values count less, and the lines beside it say what is there.
 

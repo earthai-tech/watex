@@ -86,15 +86,15 @@ is true. Then take the **median** of the resistivity, which one extreme block do
      - In the report
      - Chargeability
    * - 60 to 85 m, 4 to 12 m deep
-     - 27.0 ohm.m
+     - 26.3 ohm.m
      - About 30 ohm.m
-     - 57 mV/V
+     - 55 mV/V
    * - 150 to 165 m, below 14 m
-     - 171.9 ohm.m
+     - 167.0 ohm.m
      - About 170 ohm.m
      - 7 mV/V
    * - 100 to 135 m, below 18 m
-     - 1832 ohm.m
+     - 1837 ohm.m
      - About 1800 ohm.m
      - 6 mV/V
 
@@ -126,8 +126,8 @@ Sentences to write, and to avoid
    * - Drill to 60 m
      - The section sees 25 m, and the zone goes on below. Decide the depth from the cuttings
      - What is below the figure is not measured
-   * - The RMS is 2.8%, so the result is right
-     - The RMS is 2.8%: the section explains the measurements
+   * - The RMS is 2.9%, so the result is right
+     - The RMS is 2.9%: the section explains the measurements
      - Another ground can explain them as well
    * - The place was chosen by the software
      - We chose 160 m, because the profile and the line agree there

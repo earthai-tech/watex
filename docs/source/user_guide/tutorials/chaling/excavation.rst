@@ -27,10 +27,10 @@ Compare it with our section, for the ground between 11 and 27 m:
    >>> for name, (start, end) in parts.items():
    ...     rho = one.loc[one["x"].between(start, end), "resistivity"]
    ...     print(f"{name:7} {start} to {end} m: {np.exp(np.log(rho).mean()):.0f} ohm.m")
-   before  100 to 135 m: 20 ohm.m
-   tear    145 to 153 m: 191 ohm.m
+   before  100 to 135 m: 35 ohm.m
+   tear    145 to 153 m: 269 ohm.m
    rest    153 to 176 m: 4 ohm.m
-   after   200 to 240 m: 36 ohm.m
+   after   200 to 240 m: 39 ohm.m
 
 .. figure:: /images/tutorials/chaling/excavation_section.png
    :alt: Section of G2010 with the excavated part and the tear.
@@ -50,7 +50,7 @@ What was right
 --------------
 
 - **The place.** Zone 2 of the report and our trough are on the leak. The trough was a leak, and not only an old valley full of waste.
-- **The depth.** The tear is at 15 m. Our test showed that the data need the conductive body between 15 and 25 m.
+- **The depth.** The tear is at 15 m. Our test showed that the data need a conductive body down to 20 or 25 m.
 - **The first line.** G2010 was the line to open first.
 
 What was not exact

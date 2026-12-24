@@ -65,9 +65,9 @@ surface of the grains (:ref:`theory-polarization`), and clay has the largest one
    >>> for name, (x, depth) in places.items():
    ...     body = section["x"].between(*x) & section["depth"].between(*depth)
    ...     print(name, section[body][columns].median().round(2).tolist())
-   clay [17.65, 25.84, 1.45]
-   ground [149.01, 4.12, 0.03]
-   rock [1159.51, 48.1, 0.04]
+   clay [16.45, 26.42, 1.66]
+   ground [149.7, 4.14, 0.03]
+   rock [1175.05, 49.2, 0.04]
 
 The rock has almost twice the chargeability of the clay, but its normalized value is more than
 thirty times smaller, close to that of the ground. Read the three columns together:
@@ -119,8 +119,8 @@ borehole would look for water:
    >>> for name, place in zones.items():
    ...     m = ip.zone(**place, value="chargeability")
    ...     print(f"{name}: {m['low']:.0f} to {m['high']:.0f} mV/V")
-   clay: 29 to 36 mV/V
-   under the clay: 6 to 14 mV/V
+   clay: 28 to 34 mV/V
+   under the clay: 7 to 14 mV/V
    ground: 3 to 5 mV/V
 
 The clay and the ground do not overlap, so the clay is real. Its true value of 25 mV/V is a

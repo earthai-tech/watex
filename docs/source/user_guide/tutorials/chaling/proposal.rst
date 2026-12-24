@@ -30,13 +30,13 @@ Find the lowest resistivity between 16 and 27 m on each of the 2000 lines, and i
    >>> trough = pd.DataFrame(rows).T
    >>> print(trough.round(1).to_string())
           station (m)  resistivity
-   G2000        179.0          1.6
-   G2010        174.0          0.5
-   G2020        179.0          0.8
-   G2030        201.0         13.7
-   G2040        199.0          2.7
-   G2050        191.0          1.3
-   G2060        189.0          1.4
+   G2000        179.0          2.1
+   G2010        171.0          1.0
+   G2020        176.0          0.7
+   G2030        201.0         16.7
+   G2040        199.0          3.8
+   G2050        189.0          2.6
+   G2060        186.0          1.5
 
 The team can find these stations with a tape along the lines. For a GPS, take the place between the two ends of the line, then change it to CGCS2000 and to degrees, as in
 :doc:`survey_files`.
@@ -61,7 +61,7 @@ Ranking
      - What is not known
    * - 1
      - G2010, station 175 (and G2000 beside it)
-     - Very conductive down to about 25 m, needed by the data of two lines, and continued on the next ones
+     - Very conductive down to about 25 m, needed by the data, most clearly on G2000, and continued on the next lines
      - Leak, or an old valley full of waste
    * - 2
      - Zone 1 of the report, G3000 to G3030, 115 to 145 m
@@ -69,7 +69,7 @@ Ranking
      - If the rock is really conductive
    * - 3
      - G3000, 100 to 120 m
-     - The limit goes down to 35 m, on one line
+     - The limit goes down to 38 m, on one line
      - If it is only thicker waste
 
 What to do, in this order
@@ -100,7 +100,7 @@ What this study does not say
 Complete script
 ---------------
 
-:download:`study_chaling.py </../scripts/study_chaling.py>` does the whole study, in about 3 minutes on four processors. For your own lines, write a ``positions.csv`` with the same
+:download:`study_chaling.py </../scripts/study_chaling.py>` does the whole study, in about 5 minutes on four processors. For your own lines, write a ``positions.csv`` with the same
 columns, and change the tests at the top of the script.
 
 Next: :doc:`excavation`.

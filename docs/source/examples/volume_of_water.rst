@@ -73,7 +73,7 @@ of each block:
    >>> porosity = (20 / section["resistivity"][area.index]) ** (1 / 1.5)
    >>> stored = 800 * float((area * porosity).sum())
    >>> print(f"{stored:,.0f} m3 in the pores, true {800 * 80 * 12 * 0.25:,.0f}")
-   174,078 m3 in the pores, true 192,000
+   173,057 m3 in the pores, true 192,000
 
 A sand keeps a part of its water against its grains. Only the drainable part, or specific yield, flows to a borehole: for a fine to medium sand, often 10 to
 25 percent of the volume of the ground. Combine this with the limit that was chosen, 300 to 600 ohm.m:
@@ -87,7 +87,7 @@ A sand keeps a part of its water against its grains. Only the drainable part, or
    ...         volumes.append(800 * section["area"][inside].sum() * drainable)
    >>> low, middle, high = np.percentile(volumes, [0, 50, 100])
    >>> print(f"from {low:,.0f} to {high:,.0f} m3, middle {middle:,.0f}")
-   from 61,246 to 193,538 m3, middle 127,353
+   from 60,067 to 206,443 m3, middle 131,251
 
 Most of the range comes from the drainable part. The limit on the section changes less. A pumping test with an observation
 borehole is therefore a better investment than a second section.
@@ -101,7 +101,7 @@ water several hectares for one dry season:
 .. code-block:: pycon
 
    >>> [round(volume / 7500) for volume in (low, middle, high)]
-   [8, 17, 26]
+   [8, 18, 28]
 
 .. important::
 

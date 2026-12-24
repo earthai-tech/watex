@@ -62,12 +62,12 @@ Inversion
    (2.9, 210)
    >>> model.lines_.round(1)
          n_data  misfit  doubtful
-   line                          
-   L0        42     2.8       0.0
-   L1        42     2.9       4.8
-   L2        42     2.9       0.0
-   L3        42     2.9       2.4
-   L4        42     3.0       2.4
+   line
+   L0        42     2.7       0.0
+   L1        42     3.1       2.4
+   L2        42     2.8       0.0
+   L3        42     2.9       0.0
+   L4        42     3.1       0.0
 
 ``lines_`` has one row for each line. If one of them has a larger misfit or more doubtful measurements than the others, check its place, its direction and its contacts first.
 
@@ -79,7 +79,7 @@ Inversion
    ...     under = model.block_.at(east, 47)
    ...     return round(float(np.interp(7, under["depth"], under["resistivity"])))
    >>> read(0), read(40)
-   (304, 59)
+   (311, 60)
 
 Drawing and files
 -----------------

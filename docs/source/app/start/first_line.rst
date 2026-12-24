@@ -47,7 +47,7 @@ or F5.
    The fourth iteration. The tab ``Messages`` has the bar, the time, one line for each iteration
    and the curve of the misfit.
 
-The misfit is compared with the error of the data. Here it goes from 16 to 1.9 in four
+The misfit is compared with the error of the data. Here it goes from 16 to 2.1 in four
 iterations. When it is about 1, the section explains the measurements as well as their error
 allows. **Stop** ends a long calculation after its current step.
 
@@ -73,7 +73,7 @@ Before you believe a section, make three checks with ``Sections to show``:
   electrode.
 - **What the measurements see** must not be low at the place that you want to drill.
 
-The number at the bottom right sums it up: ``RMS 3.01%``. The data of this example have an error of 2%,
+The number at the bottom right sums it up: ``RMS 3.04%``. The data of this example have an error of 2%,
 and SBC was told 3%, so nothing is left to explain. :ref:`app-ert` says what to think of other
 values.
 
@@ -89,7 +89,7 @@ settings, change ``Limits of the zones`` from *Smooth* to *Sharp*, and press **I
    :width: 100%
    :figclass: wx-window
 
-   The same data twice. The RMS is 3.0% with smooth limits and 2.9% with sharp ones.
+   The same data twice. The RMS is 3.0% with both.
 
 This ground is simulated, so the truth is known, and you can compare:
 
@@ -103,16 +103,16 @@ This ground is simulated, so the truth is known, and you can compare:
      - Sharp
    * - Fracture, from 40 to 52 m
      - 45 ohm.m
-     - 57
-     - 53
+     - 58
+     - 54
    * - Clay, from 95 to 120 m
      - 40 ohm.m
      - 57
-     - 41
+     - 39
    * - Rock under the clay, at 18 to 26 m
      - 700 ohm.m
-     - 231
-     - 434
+     - 257
+     - 471
 
 What both sections show is solid: two conductive zones, their places and their tops near 4 m. What
 changes from one to the other is not: here, the rock under the clay. The data see it badly, and no
