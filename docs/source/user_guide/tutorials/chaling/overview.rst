@@ -83,5 +83,8 @@ Steps
    * - 8
      - :doc:`excavation`
      - The leak was in the trough, about 25 m from our point
+   * - 9
+     - :doc:`volume`
+     - One ground explains twelve lines in two directions
 
 Next: :doc:`survey_files`.

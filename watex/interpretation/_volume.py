@@ -525,6 +525,7 @@ class _Site:
         block.values["resistivity"] = np.where(
             known, values.reshape(block.shape), np.nan
         )
+        block.reach = _APART * self.unit
         log.extend(block.log)
         block.log = list(log)
         return block

@@ -1,5 +1,6 @@
 """One inversion for many lines."""
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -200,3 +201,46 @@ def test_many_lines_are_drawn(site, solver):
     ax = model.plot()
     assert len(ax.figure.axes) == 2
     assert any(t.get_text() == "N" for t in ax.texts)
+
+
+def test_noisy_field_lines_are_still_explained(site, solver):
+    """Stones and bad contacts must not stop the inversion early."""
+    mesh = site[-1]
+    rng = np.random.default_rng(1)
+
+    class Stony:
+        def measure(self, rho):
+            stones = np.exp(2.5 * rng.standard_normal(len(rho)))
+            top = mesh.centers[:, 2] < 3
+            return solver.measure(np.where(top, rho * stones / 8, rho))
+
+    lines = make_lines(site, Stony(), noise=0.25)
+    model = wx.ERT3D().fit(lines)
+    # The fast search alone stops at 55 %.
+    assert model.misfit_ < 40
+    assert at(model.block_, 32, 34) < 60
+    assert at(model.block_, 32, 5) > 130
+
+
+def test_ground_far_from_the_lines_is_pale(site, solver):
+    lines = make_lines(site, solver)
+    # Two lines on one side and one far away: a gap in the middle.
+    some = {name: lines[name] for name in ("L0", "L1", "L4")}
+    survey, path = some["L4"]
+    some["L4"] = survey, np.array(path) + np.array([-32, 24])
+    block = wx.ERT3D(max_iter=5).fit(some).block_
+    assert block.reach == 4 * UNIT
+
+    def pale(ax):
+        paint = ax.collections[0].get_facecolor()
+        plt.close(ax.figure)
+        return (paint[:, :3].min(axis=1) > 0.6).mean()
+
+    def seen():
+        scene = wx.View3D(block)._scene("slices", None, (5,))[0]
+        return (scene.panels[0].image[..., 3] > 0).mean()
+
+    drawn, shown = pale(block.plot()), seen()
+    block.reach = None
+    assert drawn > pale(block.plot()) + 0.1
+    assert shown < 0.9 * seen()

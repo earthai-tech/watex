@@ -38,6 +38,21 @@ def measure(start, end):
     return wx.ERT().fit(ground.simulate(plan, random_state=0))
 
 
+def hills():
+    """Return the elevation of points around the lines."""
+    east, north = np.arange(-20, 141, 10), np.arange(-30, 121, 10)
+    x, y = np.meshgrid(east, north)
+    x, y = x.ravel(), y.ravel()
+    valley = np.exp(-(((x - 35 - 0.45 * y) / 40) ** 2))
+    return pd.DataFrame(
+        {
+            "easting": x,
+            "northing": y,
+            "elevation": 130 - 14 * valley + 0.06 * y,
+        }
+    )
+
+
 def main():
     """Draw the fence, the maps and the page that turns."""
     holes = pd.DataFrame(
@@ -55,8 +70,9 @@ def main():
         f"L{y}": np.column_stack([x, rock_top(x, y)])
         for y in (0, 40, 80)
     }
+    lines = {n: (measure(*ends), ends) for n, ends in PLACES.items()}
     view = wx.View3D(
-        {n: (measure(*ends), ends) for n, ends in PLACES.items()},
+        lines,
         boreholes=holes,
         marks={"Top of the rock": limits},
         plan={"Road": [(100, -15), (75, 100)]},
@@ -69,6 +85,18 @@ def main():
         figure = view.plot(kind, **more).figure
         figure.savefig(IMAGES / f"{name}.png", dpi=130)
         plt.close(figure)
+    apart = wx.View3D(
+        lines, fractures={"F1": {"L0": 35, "L40": 53, "L80": 71}}
+    )
+    figure = apart.plot(
+        lines=["L0", "L40", "L80"], spacing="auto", frame="box"
+    ).figure
+    figure.savefig(IMAGES / "view3d_spaced.png", dpi=130)
+    plt.close(figure)
+    site = wx.View3D(lines, topography=hills())
+    figure = site.plot("site").figure
+    figure.savefig(IMAGES / "view3d_site.png", dpi=130)
+    plt.close(figure)
     PAGES.mkdir(parents=True, exist_ok=True)
     view.save(
         PAGES / "valley.html", depths=depths, title="Buried valley"

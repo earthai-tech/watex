@@ -721,6 +721,27 @@ def test_lines_in_3d(window, tmp_path):
     view.refresh()
     view.draw()
     assert view.figure.axes[0]._watex_view.view == [35, -20]
+    fence.shown, fence.turn = "fence", None
+    fence.hidden = ["South", "North"]
+    fence.apart, fence.spacing = "chosen", 300.0
+    fence.frame, fence.hills = "box", False
+    view.refresh()
+    view.draw()
+    scene = view.figure.axes[0]._watex_view.scene
+    assert scene.bar and "drawn 300 m apart" in scene.note
+    # Lines that cross can not be moved apart.
+    fence.hidden = []
+    view.refresh()
+    view.draw()
+    assert "parallel" in view.figure.texts[0].get_text()
+    fence.apart, fence.frame, fence.turn = "true", "ruler", [35, -20]
+    fence.shown = "site"
+    view.refresh()
+    view.draw()
+    scene = view.figure.axes[0]._watex_view.scene
+    assert {"Ground surface", "Volume"} <= {
+        p.group for p in scene.panels
+    }
     window.save_figure_to(tmp_path / "all.html")
     assert "Four lines in 3D" in (tmp_path / "all.html").read_text(
         encoding="utf-8"

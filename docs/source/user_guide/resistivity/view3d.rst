@@ -83,6 +83,48 @@ In a window or in a notebook with ``%matplotlib widget``, drag the figure to tur
    * - ``distances``
      - ``False`` takes the distances out of the lines
 
+Parallel sections, well spaced
+------------------------------
+
+Parallel lines can be too close to each other for a figure: the section in front hides the next one. ``spacing`` is the distance to draw between them. ``"auto"`` chooses it, with heights that leave room, and ``frame="box"``
+adds the coordinates and a scale bar:
+
+.. code-block:: pycon
+
+   >>> parallel = wx.View3D(
+   ...     lines, fractures={"F1": {"L0": 35, "L40": 53, "L80": 71}}
+   ... )
+   >>> ax = parallel.plot(
+   ...     lines=["L0", "L40", "L80"], spacing="auto", frame="box"
+   ... )
+
+.. figure:: /images/user_guide/view3d_spaced.png
+   :alt: Three parallel sections one behind the other, in a box with coordinates, a scale bar and a fracture that joins them.
+   :align: center
+   :width: 100%
+
+   The three parallel lines. The dashed line follows the axis of the valley from one section to the next.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Option of ``plot``
+     - What it does
+   * - ``spacing``
+     - The distance to draw, in metres: lines 20 m apart can be drawn 100 m apart. Without it, the true distance
+   * - ``align``
+     - ``"map"`` keeps the places. ``"start"``, ``"middle"`` and ``"end"`` put these points side by side, to compare the lines
+   * - ``frame``
+     - ``"ruler"`` for the heights only, ``"box"`` for coordinates and a scale bar, ``"none"`` for nothing
+   * - ``depth``
+     - Draws the sections down to this depth only
+   * - ``flat``
+     - ``True`` leaves out the topography, and all the lines start at 0
+
+When the drawn distance is not the true one, the figure says both, and the box has distances in place of coordinates. ``fractures`` takes the distance of each fracture on the lines that it cuts, or points with the distance and the depth if it is
+not vertical.
+
 Maps at some depths
 -------------------
 
@@ -105,6 +147,41 @@ The depths are under the ground, not under a level. Between the lines, the color
    1.6
 
 It is the usual error on a line that was hidden from the others. Over 2, do not use the maps between the lines.
+
+Ground surface, sections and volume
+-----------------------------------
+
+``"site"`` shows the whole site in one figure: the ground with its hills on top, the sections under it at their places, and the volume between the lines at the bottom. Give the elevations as a table with the columns
+``easting``, ``northing`` and ``elevation``, from a GPS, a level or an elevation model:
+
+.. code-block:: pycon
+
+   >>> x, y = np.meshgrid(np.arange(-20, 141, 10), np.arange(-30, 121, 10))
+   >>> x, y = x.ravel(), y.ravel()
+   >>> valley = np.exp(-(((x - 35 - 0.45 * y) / 40) ** 2))
+   >>> hills = pd.DataFrame(
+   ...     {
+   ...         "easting": x,
+   ...         "northing": y,
+   ...         "elevation": 130 - 14 * valley + 0.06 * y,
+   ...     }
+   ... )
+   >>> site = wx.View3D(lines, topography=hills)
+   >>> ax = site.plot("site")
+
+.. figure:: /images/user_guide/view3d_site.png
+   :alt: Ground surface with contours of elevation, four sections under it, and a volume with an open corner.
+   :align: center
+   :width: 90%
+
+   The same four lines, with the ground over them and the volume under them.
+
+- The front corner of the volume is open, to see inside. Another ``view`` opens another corner.
+- ``parts`` keeps only what you need, such as ``parts=["surface", "sections"]`` when the lines are far from each other.
+- Contours and colors of the surface are elevations, not resistivities.
+- The volume is estimated between the lines. When the lines are close, invert them together with :class:`~watex.ERT3D`, and give its block: ``wx.View3D(ert.block_, topography=hills)``. See :ref:`guide-volume`.
+
+Here ``topography`` only places the lines. If the ground is not flat, each line also needs its elevations in its inversion.
 
 Boreholes, limits and roads
 ---------------------------
@@ -161,7 +238,7 @@ Pictures and web pages
    >>> file = view.save("maps.pdf", "slices", depths=[2, 6, 10, 14])
    >>> file = view.save("lines.html", title="Buried valley")
 
-The web page is one file of less than 1 MB, with the sections and the maps. Anyone can turn it on a computer or a phone, without internet and without WATex. This is the one of this page:
+The web page is one file of about 1 MB, with the sections, the maps and the whole site. Anyone can turn it on a computer or a phone, without internet and without WATex. This is the one of this page:
 
 .. raw:: html
 

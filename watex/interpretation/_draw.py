@@ -27,6 +27,8 @@ _INK = "#222222"
 # Points of the drawings: along a line, down, and for the bodies.
 _ALONG, _DOWN, _FINE = 90, 36, 130
 _SITE = "#111111"
+# How white the colors become far from the lines.
+_PALE = 0.72
 # With more lines than this, only the first and last have a name.
 _NAMED = 7
 _BODIES = ("#e8590c", "#1971c2", "#2f9e44", "#9c36b5", "#c2255c")
@@ -72,14 +74,29 @@ def draw_block(
     levels = np.asarray(levels, dtype=float)
     tint, norm = section_colors(levels)
     faces, values, light = _solid(ax, block, name, cut, view[1])
+    if block.reach is not None:
+        parts = [faces, values, light, _away(block, faces)]
+        faces, values, light, _ = _split(parts, 3, block.reach, True)
     faces, values, light = _contour(faces, values, light, levels, name)
     paint = tint(norm(values))
     paint[:, :3] *= light[:, None]
+    if block.reach is not None:
+        # Far from the lines, nothing was measured.
+        far = _away(block, faces.mean(axis=1)) > block.reach
+        paint[far, :3] += _PALE * (1 - paint[far, :3])
     _add(ax, faces, paint)
     _draw_lines(ax, block, _corner(block, view[1]) if cut else None)
     _finish(ax, block, height)
     _add_scale(ax, levels, UNITS[name])
     return ax
+
+
+def _away(block: GroundBlock, place: NDArray) -> NDArray:
+    """Return the distance to the nearest measurement."""
+    axes = block.northing, block.easting
+    return _read(
+        _filled(block.distance), axes, (place[..., 1], place[..., 0])
+    )
 
 
 def _add(ax: Axes3D, faces: NDArray, paint: NDArray) -> None:

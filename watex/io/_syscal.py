@@ -43,7 +43,8 @@ _RECORD = np.dtype(
     ]
 )
 _HEADER = 1029
-_MARKS = (b"SYSCAL", b"Prosys")
+# "Created" is for the files that Prosys made from a text.
+_MARKS = (b"SYSCAL", b"Prosys", b"Created at")
 # Days are counted from here, as in Excel.
 _FIRST_DAY = "1899-12-30"
 _TEXT = {
@@ -68,6 +69,8 @@ _SPACES = [
     *("chargeability", "sp", "voltage", "current", "time"),
     *("ya", "yb", "ym", "yn"),
 ]
+# Some exports stop after the current: the line is then straight.
+_ALWAYS = 10
 _COLUMNS = [
     *("a", "b", "m", "n", "ya", "yb", "ym", "yn"),
     *("resistivity", "voltage", "current", "sp"),
@@ -176,6 +179,14 @@ def load(path: Path) -> pd.DataFrame | None:
             f"{empty.sum()} reading(s) without a positive resistivity "
             "were removed."
         )
+        if empty.mean() > 0.5:
+            warnings.warn(
+                f"{path.name!r} has {(~empty).sum()} reading(s) with "
+                f"a resistivity, out of {len(empty)}. It looks like "
+                "a sequence, not the measurements.",
+                WatexWarning,
+                stacklevel=3,
+            )
         frame = frame[~empty].reset_index(drop=True)
     if frame.empty:
         raise SurveyError(f"{path.name!r} has no reading.")
@@ -266,9 +277,12 @@ def _find_numbers(row: str) -> list[float]:
     )
     values = values[first : first + len(_SPACES)]
     if len(values) < len(_SPACES):
-        raise SurveyError(
-            f"This row of Prosys is not complete: {row.strip()[:60]}"
-        )
+        if len(values) < _ALWAYS:
+            raise SurveyError(
+                "This row of Prosys is not complete: "
+                f"{row.strip()[:60]}"
+            )
+        values = [*values[:_ALWAYS], np.nan, 0.0, 0.0, 0.0, 0.0]
     return values
 
 

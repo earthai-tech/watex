@@ -12,7 +12,7 @@ from matplotlib import colors as mcolors
 from matplotlib import patheffects
 from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import MaxNLocator
 from scipy.interpolate import RegularGridInterpolator
 from scipy.ndimage import (
@@ -45,11 +45,15 @@ from ._scene import (
     Panel,
     Scene,
     Stroke,
+    bar_length,
     best_view,
     limits,
     paint,
+    put,
     visible,
 )
+from ._site import PARTS, add_storeys, has_volume
+from ._spread import ALIGN, FRAMES, Spread, add_box, choose_height
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -90,6 +94,16 @@ class _Wall(NamedTuple):
     values: dict[str, NDArray]
 
 
+class _Layout(NamedTuple):
+    """How the sections of a fence are placed and framed."""
+
+    spacing: float | str | None = None
+    align: str = "map"
+    depth: float | None = None
+    flat: bool = False
+    frame: str = "ruler"
+
+
 class View3D:
     """Sections of several lines, in three dimensions.
 
@@ -114,6 +128,10 @@ class View3D:
         top of the rock: ``{"Fault": {"L1": [(60, 0), (72, 25)]}}``.
         Each point has the distance on the line and the depth (m).
         One point gives a vertical line down to its depth.
+    fractures : mapping of str to mapping, optional
+        For each fracture, its place on some lines: a distance (m),
+        or points with the distance and the depth. It is drawn on the
+        sections, and joined from one line to the next.
     plan : mapping, optional
         What is on the ground, such as a road or a house: for each
         name, its points (easting, northing). An area ends where it
@@ -183,6 +201,7 @@ class View3D:
         *,
         boreholes: pd.DataFrame | None = None,
         marks: Mapping[str, Mapping[str, ArrayLike]] | None = None,
+        fractures: Mapping[str, Mapping[str, Any]] | None = None,
         plan: Mapping[str, ArrayLike] | None = None,
         topography: pd.DataFrame | None = None,
         name: str = "resistivity",
@@ -197,7 +216,7 @@ class View3D:
         if self._block is None:
             self._read_lines(lines, topography)
         else:
-            self._read_block(self._block)
+            self._read_block(self._block, topography)
         lacking = [
             n for n, w in self._walls.items() if name not in w.values
         ]
@@ -219,6 +238,7 @@ class View3D:
         self._holes = _read_holes(boreholes)
         self._rocks = _choose_colors(self._holes, rock_colors)
         self._marks = self._read_marks(marks)
+        self._fractures = self._read_fractures(fractures)
         self._plan = {
             str(n): _read_places(str(n), p)
             for n, p in (plan or {}).items()
@@ -256,8 +276,13 @@ class View3D:
 
     @validate_params(
         {
-            "kind": [StrOptions(["fence", "slices"])],
+            "kind": [StrOptions(["fence", "slices", "site"])],
             "distances": YES_NO,
+            "spacing": [*POSITIVE, StrOptions(["auto"]), None],
+            "align": [StrOptions(ALIGN)],
+            "depth": [*POSITIVE, None],
+            "flat": YES_NO,
+            "frame": [StrOptions(FRAMES)],
         }
     )
     def plot(
@@ -267,15 +292,23 @@ class View3D:
         *,
         lines: Sequence[str] | None = None,
         depths: ArrayLike | None = None,
+        parts: Sequence[str] | None = None,
         view: tuple[float, float] | None = None,
         distances: bool = True,
+        spacing: float | str | None = None,
+        align: str = "map",
+        depth: float | None = None,
+        flat: bool = False,
+        frame: str = "ruler",
     ) -> Axes:
         """Draw the ground, and let the mouse turn it.
 
         Parameters
         ----------
-        kind : {"fence", "slices"}, default="fence"
-            The sections at their places, or maps at some depths.
+        kind : {"fence", "slices", "site"}, default="fence"
+            The sections at their places, maps at some depths, or the
+            whole site: the ground surface, the sections under it, and
+            the volume between the lines.
         ax : matplotlib Axes, optional
             Usual axes, not those in 3D. New ones by default.
         lines : sequence of str, optional
@@ -283,28 +316,51 @@ class View3D:
             front, when they hide the others.
         depths : array-like, optional
             Depths of the maps (m). By default, five.
+        parts : sequence of str, optional
+            What the site has: ``"surface"``, ``"sections"`` and
+            ``"volume"``. All by default, but the volume needs lines
+            that are not on one straight line.
         view : tuple of float, optional
             Angles of the eye (degrees): over the ground, and around
             it. -90 is from the south, and 0 from the east. By
             default, the view that shows the sections best.
         distances : bool, default=True
             Write the distances on the ground of each line.
+        spacing : float or "auto", optional
+            Distance to draw between parallel sections (m). By
+            default, the true one. ``"auto"`` moves them apart until
+            none hides the next one. The figure says it.
+        align : {"map", "start", "middle", "end"}, default="map"
+            Keep the lines at their places on the map, or put their
+            starts, middles or ends side by side.
+        depth : float, optional
+            Draw the sections down to this depth (m) only.
+        flat : bool, default=False
+            Leave out the topography: all the lines start at 0, and
+            the heights are depths.
+        frame : {"ruler", "box", "none"}, default="ruler"
+            A ruler with the elevations, a box with the coordinates
+            and a scale bar, or nothing. This option and the four
+            before are for the fence.
 
         Returns
         -------
         matplotlib Axes
         """
-        scene, key = self._scene(kind, lines, depths)
-        if view is None:
-            view = self._turn(key, scene)
-        elif np.shape(view) != (2,):
+        layout = _Layout(spacing, align, depth, flat, frame)
+        if kind != "fence" and layout != _Layout():
             raise ValidationError(
-                "`view` needs two angles, such as (28, -60)."
+                "`spacing`, `align`, `depth`, `flat` and `frame` are "
+                "for the fence."
             )
+        scene, view = self._scene(
+            kind, lines, depths, parts, view, layout
+        )
         if ax is None:
-            _, ax = plt.subplots(figsize=(10, 6.4))
+            tall = 10.5 if kind == "site" else 6.4
+            _, ax = plt.subplots(figsize=(10, tall))
             ax.figure.subplots_adjust(
-                left=0.03, right=0.97, top=0.97, bottom=0.17
+                left=0.03, right=0.97, top=0.97, bottom=1.09 / tall
             )
         drawing = _Drawing(self, scene, ax, distances)
         drawing.draw(view)
@@ -326,17 +382,17 @@ class View3D:
         ----------
         path : str or path-like
             ``.html`` gives one page that works without internet, on
-            a computer or a phone. It has the fence and, with two
-            lines or more, the maps. ``.png``, ``.pdf`` and ``.svg``
-            give a picture.
-        kind : {"fence", "slices"}, default="fence"
+            a computer or a phone. It has the fence, the whole site
+            and, with two lines or more, the maps. ``.png``,
+            ``.pdf`` and ``.svg`` give a picture.
+        kind : {"fence", "slices", "site"}, default="fence"
             What the picture has, or what the page shows first.
         title : str
             Title of the page.
         dpi : float, default=200
             Points per inch of the picture.
         **options
-            ``lines``, ``depths``, ``view`` and ``distances`` of
+            ``lines``, ``depths``, ``view`` and the other options of
             :meth:`plot`.
 
         Returns
@@ -352,23 +408,29 @@ class View3D:
             return path
         from ._page import write_page
 
-        known = {"lines", "depths", "view", "distances"}
+        known = {"lines", "depths", "parts", "view", "distances"}
+        known |= set(_Layout._fields)
         if set(options) - known:
             wrong = sorted(set(options) - known)[0]
             raise ValidationError(f"`save` has no option {wrong!r}.")
-        kinds = ["fence"]
+        kinds = ["fence", "site"]
         if len(self._walls) > 1 or self._block is not None:
-            kinds.append("slices")
+            kinds.insert(1, "slices")
         if kind not in kinds:
             raise ValidationError(
                 f"`kind` can be {' or '.join(kinds)}, got {kind!r}."
             )
-        lines, depths = options.get("lines"), options.get("depths")
-        scenes = []
-        for one in sorted(kinds, key=lambda k: k != kind):
-            scene, key = self._scene(one, lines, depths)
-            turn = options.get("view") or self._turn(key, scene)
-            scenes.append((scene, turn))
+        wanted = [
+            options.get(n)
+            for n in ("lines", "depths", "parts", "view")
+        ]
+        layout = _Layout(
+            **{n: options[n] for n in _Layout._fields if n in options}
+        )
+        scenes = [
+            self._scene(one, *wanted, layout)
+            for one in sorted(kinds, key=lambda k: k != kind)
+        ]
         write_page(
             path,
             scenes,
@@ -380,6 +442,8 @@ class View3D:
         return path
 
     def _turn(self, key: Any, scene: Scene) -> tuple[float, float]:
+        if scene.view is not None:
+            return scene.view
         if key not in self._turns:
             self._turns[key] = (
                 best_view(scene)
@@ -391,26 +455,83 @@ class View3D:
     def _scene(
         self,
         kind: str,
-        lines: Sequence[str] | None,
-        depths: ArrayLike | None,
-    ) -> tuple[Scene, Any]:
+        lines: Sequence[str] | None = None,
+        depths: ArrayLike | None = None,
+        parts: Sequence[str] | None = None,
+        view: tuple[float, float] | None = None,
+        layout: _Layout | None = None,
+    ) -> tuple[Scene, tuple[float, float]]:
+        """Return what to draw, and the angles of the eye."""
         lines = [lines] if isinstance(lines, str) else lines
         chosen = tuple(self._walls if lines is None else lines)
         for line in chosen:
             self._check(line)
         if not chosen:
             raise ValidationError("`lines` needs one line or more.")
+        if view is not None and np.shape(view) != (2,):
+            raise ValidationError(
+                "`view` needs two angles, such as (28, -60)."
+            )
         if depths is not None:
             depths = np.sort(np.atleast_1d(np.asarray(depths, float)))
             depths = tuple(depths.tolist())
-        key = (kind, chosen, depths)
+        if kind == "site":
+            return self._make_site(chosen, parts, view)
+        layout = layout or _Layout()
+        key = (kind, chosen, depths, layout)
         if key not in self._scenes:
             self._scenes[key] = (
-                self._make_fence(chosen)
+                self._make_fence(chosen, layout)
                 if kind == "fence"
                 else self._make_slices(chosen, depths)
             )
-        return self._scenes[key], key
+        scene = self._scenes[key]
+        return scene, view or self._turn(key, scene)
+
+    def _make_site(
+        self,
+        chosen: tuple[str, ...],
+        parts: Sequence[str] | None,
+        view: tuple[float, float] | None,
+    ) -> tuple[Scene, tuple[float, float]]:
+        fence, turn = self._scene("fence", chosen)
+        parts = [parts] if isinstance(parts, str) else parts
+        wrong = set(parts or ()) - set(PARTS)
+        if wrong or (parts is not None and not len(parts)):
+            raise ValidationError(
+                f"`parts` can have {', '.join(PARTS)}, got {parts!r}."
+            )
+        # The same angle around as the fence, but from higher.
+        view = view or (24.0, turn[1])
+        block = None
+        if "volume" in (parts or PARTS):
+            many = self._block is not None or len(self._walls) > 1
+            if many and has_volume(self.block):
+                block = self.block
+            elif parts is not None:
+                raise SurveyError(
+                    "The volume needs lines that are not on one "
+                    "straight line."
+                )
+        some = tuple(p for p in PARTS if p in (parts or PARTS))
+        # The open corner is the one in front.
+        angle = np.radians(view[1])
+        front = np.cos(angle) >= 0, np.sin(angle) >= 0
+        key = ("site", chosen, some, block is None, front)
+        if key not in self._scenes:
+            traces = {}
+            for name in chosen:
+                wall = self._walls[name]
+                points = np.column_stack([wall.place, wall.elevation])
+                traces[name] = points[:: _WIDE // 100]
+            self._scenes[key] = add_storeys(
+                fence,
+                traces,
+                self._ground,
+                block,
+                *(self.name, self._picture, view[1], some),
+            )
+        return self._scenes[key], view
 
     def _check(self, line: str) -> None:
         if line not in self._walls:
@@ -454,7 +575,9 @@ class View3D:
                 {n: track.read(n, x, down).T for n in track.grids},
             )
 
-    def _read_block(self, block: GroundBlock) -> None:
+    def _read_block(
+        self, block: GroundBlock, topography: pd.DataFrame | None
+    ) -> None:
         near = distance_transform_edt(
             ~np.isfinite(block.elevation),
             return_distances=False,
@@ -466,7 +589,11 @@ class View3D:
             bounds_error=False,
             fill_value=None,
         )
-        self._ground = lambda p: find(np.asarray(p)[:, ::-1])
+        low = block.northing[0], block.easting[0]
+        high = block.northing[-1], block.easting[-1]
+        self._ground = lambda p: find(
+            np.clip(np.asarray(p)[:, ::-1], low, high)
+        )
         bottom = float(block.depth[-1] + block.cell[1] / 2)
         self._walls = {}
         for name, sheet in block.sheets.items():
@@ -488,6 +615,13 @@ class View3D:
                     for n, v in sheet.values.items()
                 },
             )
+        if topography is not None:
+            # It can be known around the block too.
+            self._ground = _find_ground({}, topography)
+            self._walls = {
+                n: w._replace(elevation=self._ground(w.place))
+                for n, w in self._walls.items()
+            }
 
     def _read_marks(self, marks: Any) -> dict[str, dict[str, NDArray]]:
         out: dict[str, dict[str, NDArray]] = {}
@@ -511,6 +645,36 @@ class View3D:
                 out[str(name)][line] = points
         return out
 
+    def _read_fractures(self, fractures: Any) -> dict[str, Any]:
+        """Read a distance, or points, on each line."""
+        out: dict[str, dict[str, NDArray]] = {}
+        for name, places in (fractures or {}).items():
+            if not isinstance(places, Mapping):
+                raise ValidationError(
+                    f"Fracture {name!r} needs its lines, such as "
+                    "{'L1': 60, 'L2': 72}."
+                )
+            out[str(name)] = {}
+            for line, points in places.items():
+                self._check(line)
+                points = np.asarray(points, float)
+                if points.ndim == 0:
+                    points = np.array([[points, 0.0]])
+                points = np.atleast_2d(points)
+                wall, x = self._walls[line], points[:, 0]
+                if (
+                    points.shape[1] != 2
+                    or not ((x >= wall.x[0]) & (x <= wall.x[-1])).all()
+                ):
+                    raise ValidationError(
+                        f"Fracture {name!r} needs a distance on "
+                        f"{line!r}, from {wall.x[0]:g} to "
+                        f"{wall.x[-1]:g} m, or points with the "
+                        "distance and the depth."
+                    )
+                out[str(name)][line] = points
+        return out
+
     # What is drawn.
 
     def _picture(self, values: NDArray) -> NDArray:
@@ -530,9 +694,26 @@ class View3D:
         low = min((w.elevation - w.bottom).min() for w in walls)
         return float(np.clip(round(0.36 * wide / (high - low)), 1, 10))
 
-    def _make_fence(self, lines: tuple[str, ...]) -> Scene:
-        walls = {n: self._walls[n] for n in lines}
-        scale = self._scale(list(walls.values()))
+    def _make_fence(
+        self, lines: tuple[str, ...], layout: _Layout
+    ) -> Scene:
+        true = {
+            n: _cut(self._walls[n], layout.depth, layout.flat)
+            for n in lines
+        }
+        scale = self._scale(list(true.values()))
+        box = layout.frame == "box"
+        spaced = box or layout.spacing is not None
+        if self.height is None and spaced and len(true) > 1:
+            wanted = layout.spacing
+            wanted = None if wanted == "auto" else wanted
+            scale = min(scale, choose_height(true, wanted))
+        tall = scale * max(w.bottom for w in true.values())
+        spread = Spread(true, layout.spacing, layout.align, tall)
+        walls = {
+            n: w._replace(place=spread.move(n, w.place))
+            for n, w in true.items()
+        }
         every = np.vstack([w.place for w in walls.values()])
         size = float(np.ptp(every, axis=0).max())
         lift = 0.004 * size / scale
@@ -560,18 +741,37 @@ class View3D:
             labels.append(
                 Label(
                     name,
-                    above[[0]],
+                    above[[0, -1]] if box else above[[0]],
                     name,
-                    "name",
+                    "right" if box else "name",
                     10.0,
                     True,
                 )
             )
             self._write_distances(wall, name, lift, size, labels)
-        self._add_crossings(walls, lift, strokes, legend)
+        if not spread.moved:
+            self._add_crossings(walls, lift, strokes, legend)
         self._add_marks(walls, strokes, legend)
-        self._add_holes(size, scale, panels, strokes, labels, legend)
-        for name, points in self._plan.items():
+        self._add_fractures(
+            walls, spread.names, lift, strokes, labels, legend
+        )
+
+        def stand(place: NDArray) -> tuple[NDArray, float]:
+            """Return a place in the figure, and its ground."""
+            ground = 0.0
+            if not layout.flat:
+                ground = float(self._ground(place[None])[0])
+            if spread.moved:
+                name = spread.nearest(true, place)
+                place = spread.move(name, place)
+            return place, ground
+
+        self._add_holes(
+            size, scale, stand, panels, strokes, labels, legend
+        )
+        # A road has no place between lines that were moved.
+        plan = {} if spread.moved or layout.flat else self._plan
+        for name, points in plan.items():
             path = _densify(points, size / 60)
             z = self._ground(path) + lift
             strokes.append(
@@ -586,14 +786,24 @@ class View3D:
                     "middle",
                 )
             )
-        self._add_ruler(walls, scale, strokes, labels)
+        if layout.frame == "ruler":
+            self._add_ruler(walls, labels)
+        elif box:
+            heights = _reach(walls, self.name)
+            add_box(spread, walls, heights, scale, strokes, labels)
         times = (
             "Heights and distances have the same scale"
             if scale == 1
             else f"Heights are drawn {scale:g} times larger"
         )
+        spaced = box or spread.moved
         return Scene(
-            "fence", panels, strokes, labels, legend, scale, times
+            *("fence", panels, strokes, labels, legend, scale),
+            spread.note + times,
+            box,
+            spread.view
+            if spaced and spread.parallel and len(walls) > 1
+            else None,
         )
 
     def _write_distances(
@@ -673,8 +883,52 @@ class View3D:
             if some:
                 legend.append((name, color, "dashes"))
 
+    def _add_fractures(
+        self, walls, order, lift, strokes, labels, legend
+    ) -> None:
+        """Draw each fracture on its sections, and between them."""
+        found = False
+        for name, places in self._fractures.items():
+            tops = []
+            for line in order:
+                if line not in places:
+                    continue
+                wall, points = walls[line], places[line]
+                if len(points) == 1:
+                    x = points[0, 0]
+                    deep = _known_to(wall, x, self.name)
+                    points = np.array([points[0], [x, deep]])
+                every = (wall.x[-1] - wall.x[0]) / 150
+                path = _densify(points, every)
+                path = path[path[:, 1] <= wall.bottom]
+                across = np.column_stack(
+                    [
+                        np.interp(path[:, 0], wall.x, column)
+                        for column in (*wall.place.T, wall.elevation)
+                    ]
+                )
+                tops.append(across[0] + [0, 0, 2 * lift])
+                across[:, 2] -= path[:, 1]
+                strokes.append(
+                    Stroke("Fractures", across, _INK, 1.8, True)
+                )
+            if not tops:
+                continue
+            found = True
+            if len(tops) > 1:
+                path = np.array(tops)
+                strokes.append(
+                    Stroke("Fractures", path, _INK, 1.2, True)
+                )
+            place = tops[-1][None]
+            labels.append(
+                Label("Fractures", place, name, "above", 8.0, True)
+            )
+        if found:
+            legend.append(("Fractures", _INK, "dashes"))
+
     def _add_holes(
-        self, size, scale, panels, strokes, labels, legend
+        self, size, scale, stand, panels, strokes, labels, legend
     ) -> None:
         radius = 0.008 * size
         turn = np.linspace(0, 2 * np.pi, 13)
@@ -682,7 +936,7 @@ class View3D:
         light = 0.84 + 0.16 * np.cos(turn[:-1] - np.radians(-100))
         used = []
         for name, hole in self._holes.items():
-            top = float(self._ground(hole.place[None])[0])
+            place, top = stand(hole.place)
             top += 0.03 * size / scale
             head = 0.03 * size / scale
             bottom = hole.layers["bottom"].max()
@@ -700,7 +954,7 @@ class View3D:
                 image[max(edge - 1, 0) : edge + 2] = _bytes(_INK)
             image[-2:] = image[:2] = _bytes(_INK)
             corner = np.column_stack(
-                [hole.place + ring[:-1], np.full(12, top)]
+                [place + ring[:-1], np.full(12, top)]
             )
             panels.append(
                 Panel(
@@ -719,7 +973,7 @@ class View3D:
             labels.append(
                 Label(
                     "Boreholes",
-                    np.array([[*hole.place, top]]),
+                    np.array([[*place, top]]),
                     name,
                     "above",
                     8.5,
@@ -729,20 +983,14 @@ class View3D:
         for rock in dict.fromkeys(used):
             legend.append((rock, self._rocks[rock], "box"))
 
-    def _add_ruler(self, walls, scale, strokes, labels) -> None:
+    def _add_ruler(self, walls, labels) -> None:
         """Write the elevations at the end that is most to the left."""
-        ends, low, high = [], np.inf, -np.inf
-        for wall in walls.values():
-            for i in (0, -1):
-                ends.append([*wall.place[i], wall.elevation[i]])
-            known = np.isfinite(wall.values[self.name])
-            last = _TALL - known[::-1].argmax(axis=0)
-            deep = np.where(known.any(axis=0), last, 0) / _TALL
-            under = wall.elevation - wall.bottom * deep
-            low, high = (
-                min(low, under.min()),
-                max(high, wall.elevation.max()),
-            )
+        low, high = _reach(walls, self.name)
+        ends = [
+            [*wall.place[i], wall.elevation[i]]
+            for wall in walls.values()
+            for i in (0, -1)
+        ]
         ends = np.array(ends)
         ticks = MaxNLocator(6, steps=[1, 2, 5, 10]).tick_values(
             low, high
@@ -781,6 +1029,10 @@ class View3D:
         ny = min(ny, 900)
         column = (np.arange(nx) + 0.5) / nx * wide / side
         row = (np.arange(ny) + 0.5) / ny * tall / side
+        if block.reach is not None:
+            # Nothing was measured there.
+            far = _smooth(block.distance, row, column, "distance")
+            far = far > block.reach
         panels, strokes, labels, legend = [], [], [], []
         box = np.array(
             [
@@ -795,6 +1047,8 @@ class View3D:
             z = -i * gap
             layer = _at_depth(values, block.depth, depth, self.name)
             fine = _smooth(layer, row, column, self.name)[::-1]
+            if block.reach is not None:
+                fine = np.where(far[::-1], np.nan, fine)
             name = f"{depth:g} m"
             panels.append(
                 Panel(
@@ -970,6 +1224,8 @@ class _Drawing:
             self.drawn.append(ax.add_collection(some, autolim=False))
         self._write_labels(eye)
         self._compass(eye)
+        if scene.bar:
+            self._draw_bar()
 
     def _write_labels(self, eye: Eye) -> None:
         """Write the texts, the important ones first.
@@ -985,16 +1241,21 @@ class _Drawing:
         for label in order:
             if label.side == "tick" and not self.distances:
                 continue
-            seen = eye.place(label.places)
-            x, y = seen[np.argmin(seen[:, 0]), :2]
+            found = put(label, eye)
+            if found is None:
+                continue
+            (x, y), way = found
             shift, ha, va = _SIDES[label.side]
+            if way.any():
+                far = 13 if label.side == "axis" else 34
+                shift = tuple(far * way)
             if label.side == "ruler":
                 # Beside the line, or it would cover its name.
                 x -= 12 / points
                 ruler.append((x, y))
             wide = 0.6 * label.size * len(label.text) + 2
             left = x * points + shift[0]
-            left -= {"center": wide / 2, "right": wide}[ha]
+            left -= {"left": 0, "center": wide / 2, "right": wide}[ha]
             low = y * points + shift[1]
             low -= {"bottom": 0, "center": 0.5, "top": 1}[
                 va
@@ -1033,6 +1294,39 @@ class _Drawing:
                 marker="_",
                 markersize=6,
                 zorder=0,
+            )
+
+    def _draw_bar(self) -> None:
+        """Draw a length, which is true from left to right."""
+        left, right, bottom, _ = self.frame
+        wide = right - left
+        long = bar_length(wide)
+        x, y = right - 0.13 * wide - long, bottom + 0.035 * wide
+        for i, color in enumerate((_INK, "white")):
+            part = Rectangle(
+                (x + i * long / 2, y),
+                long / 2,
+                0.007 * wide,
+                facecolor=color,
+                edgecolor=_INK,
+                linewidth=0.8,
+                zorder=6,
+            )
+            self.drawn.append(self.ax.add_patch(part))
+        for part in (0, 0.5, 1):
+            unit = " m" if part == 1 else ""
+            self.drawn.append(
+                self.ax.annotate(
+                    f"{part * long:g}{unit}",
+                    (x + part * long, y),
+                    xytext=(0, -3),
+                    textcoords="offset points",
+                    ha="center",
+                    va="top",
+                    fontsize=7.5,
+                    color=_INK,
+                    zorder=6,
+                )
             )
 
     def _compass(self, eye: Eye) -> None:
@@ -1204,6 +1498,11 @@ _SIDES = {
     "ruler": ((-7, 0), "right", "center"),
     "level": ((-7, 0), "right", "center"),
     "middle": ((0, 0), "center", "center"),
+    # The sides of the names and numbers around a box.
+    "right": ((6, 4), "left", "bottom"),
+    "height": ((-7, 0), "right", "center"),
+    "axis": ((0, 0), "center", "center"),
+    "title": ((0, 0), "center", "center"),
 }
 
 
@@ -1212,6 +1511,34 @@ def _halo(color: str, width: float) -> list[Any]:
         patheffects.Stroke(linewidth=width, foreground=color),
         patheffects.Normal(),
     ]
+
+
+def _cut(wall: _Wall, depth: float | None, flat: bool) -> _Wall:
+    """Keep the top of a section, and leave out its topography."""
+    if flat:
+        wall = wall._replace(elevation=np.zeros_like(wall.elevation))
+    if depth is None or depth >= wall.bottom:
+        return wall
+    # The same number of rows, over a smaller depth.
+    row = (np.arange(_TALL) + 0.5) * depth / wall.bottom
+    row = row.astype(int)
+    values = {n: v[row] for n, v in wall.values.items()}
+    return wall._replace(bottom=float(depth), values=values)
+
+
+def _reach(
+    walls: Mapping[str, _Wall], name: str
+) -> tuple[float, float]:
+    """Return the lowest and the highest places of the sections."""
+    low, high = np.inf, -np.inf
+    for wall in walls.values():
+        known = np.isfinite(wall.values[name])
+        last = _TALL - known[::-1].argmax(axis=0)
+        deep = np.where(known.any(axis=0), last, 0) / _TALL
+        under = wall.elevation - wall.bottom * deep
+        low = min(low, float(under.min()))
+        high = max(high, float(wall.elevation.max()))
+    return low, high
 
 
 def _known_to(wall: _Wall, x: float, name: str) -> float:

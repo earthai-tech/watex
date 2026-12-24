@@ -33,6 +33,8 @@ class Panel(NamedTuple):
     # What the mouse reads: a coarse grid, and its limits.
     values: NDArray | None = None
     limits: tuple[float, float, float, float] = (0, 1, 0, 1)
+    # The part of the picture on each piece, from top to bottom.
+    fall: NDArray | None = None
 
 
 class Stroke(NamedTuple):
@@ -46,7 +48,12 @@ class Stroke(NamedTuple):
 
 
 class Label(NamedTuple):
-    """A text at the one of its places that is most to the left."""
+    """A text at the one of its places that is most to the left.
+
+    With the side ``"right"``, it is the one most to the right. With
+    ``"axis"`` and ``"title"``, the text is at the first place, and
+    is hidden when the second one is in front of it.
+    """
 
     group: str
     places: NDArray
@@ -66,6 +73,10 @@ class Scene(NamedTuple):
     legend: list[tuple[str, str, str]]
     height: float
     note: str
+    # A bar with a length, for the figures that have axes.
+    bar: bool = False
+    # The usual angles, if they are known without a search.
+    view: tuple[float, float] | None = None
 
     @property
     def points(self) -> NDArray:
@@ -147,6 +158,12 @@ def paint(
         rows, columns = panel.image.shape[:2]
         start = eye.place(panel.corner)
         across, down = eye.point(panel.across), eye.point(panel.down)
+        if panel.fall is not None:
+            sides = start, across, down
+            _paint_net(
+                number, panel, sides, frame, colors, near, which
+            )
+            continue
         for i in range(len(start)):
             (x, y, z), a, b = start[i], across[i], down[i]
             area = a[0] * b[1] - a[1] * b[0]
@@ -185,6 +202,106 @@ def paint(
             near[at] = depth[inside][solid]
             which[at] = number
     return Picture(colors, near, which)
+
+
+def _paint_net(
+    number: int,
+    panel: Panel,
+    sides: tuple[NDArray, NDArray, NDArray],
+    frame: tuple[float, float, float, float],
+    colors: NDArray,
+    near: NDArray,
+    which: NDArray,
+) -> None:
+    """Draw many small pieces, hundreds at a time."""
+    left, right, _, top = frame
+    height, width = near.shape
+    size = width / (right - left)
+    rows, columns = panel.image.shape[:2]
+    start, across, down = sides
+    area = across[:, 0] * down[:, 1] - across[:, 1] * down[:, 0]
+    ends = np.stack(
+        [start, start + across, start + down, start + across + down]
+    )
+    j0 = np.floor((ends[..., 0].min(axis=0) - left) * size)
+    j1 = np.ceil((ends[..., 0].max(axis=0) - left) * size)
+    i0 = np.floor((top - ends[..., 1].max(axis=0)) * size)
+    i1 = np.ceil((top - ends[..., 1].min(axis=0)) * size)
+    seen = (np.abs(area) * size**2 > 1e-3) & (j1 > 0) & (j0 < width)
+    seen = np.flatnonzero(seen & (i1 > 0) & (i0 < height))
+    if not seen.size:
+        return
+    wide = int((j1 - j0)[seen].max()) + 1
+    tall = int((i1 - i0)[seen].max()) + 1
+    many = max(int(4e5 / (wide * tall)), 1)
+    for k in range(0, len(seen), many):
+        some = seen[k : k + many]
+        i = (i0[some, None, None] + np.arange(tall)[:, None]).astype(
+            int
+        )
+        j = (j0[some, None, None] + np.arange(wide)).astype(int)
+        c, a, b = (v[some][:, None, None] for v in sides)
+        dx = left + (j + 0.5) / size - c[..., 0]
+        dy = top - (i + 0.5) / size - c[..., 1]
+        whole = area[some, None, None]
+        s = (dx * b[..., 1] - dy * b[..., 0]) / whole
+        t = (dy * a[..., 0] - dx * a[..., 1]) / whole
+        inside = (abs(s - 0.5) <= 0.501) & (abs(t - 0.5) <= 0.501)
+        inside &= (i >= 0) & (i < height) & (j >= 0) & (j < width)
+        piece, y, x = np.nonzero(inside)
+        s, t, c, a, b = (
+            s[inside],
+            t[inside],
+            c[piece],
+            a[piece],
+            b[piece],
+        )
+        depth = c[..., 2] + s[:, None, None] * a[..., 2]
+        depth = (depth + t[:, None, None] * b[..., 2]).ravel()
+        i, j = i[piece, y, 0], j[piece, 0, x]
+        piece = some[piece]
+        u0, u1 = panel.span[piece].T
+        v0, v1 = panel.fall[piece].T
+        found = panel.image[
+            np.clip(
+                (rows * (v0 + t * (v1 - v0))).astype(int), 0, rows - 1
+            ),
+            np.clip(
+                (columns * (u0 + s * (u1 - u0))).astype(int),
+                0,
+                columns - 1,
+            ),
+        ]
+        good = (depth > near[i, j]) & (found[:, 3] > 0)
+        # The nearest one is written last.
+        order = np.flatnonzero(good)
+        order = order[np.argsort(depth[order], kind="stable")]
+        i, j = i[order], j[order]
+        shown = found[order].astype(float)
+        shown[:, :3] *= panel.light[piece[order], None]
+        colors[i, j] = shown.astype(np.uint8)
+        near[i, j] = depth[order]
+        which[i, j] = number
+
+
+def put(label: Label, eye: Eye) -> tuple[NDArray, NDArray] | None:
+    """Return where a text goes, and the way out of the axes."""
+    seen = eye.place(label.places)[:, :2]
+    if label.side == "right":
+        return seen[seen[:, 0].argmax()], np.zeros(2)
+    if label.side not in ("axis", "title"):
+        return seen[seen[:, 0].argmin()], np.zeros(2)
+    way = seen[0] - seen[1]
+    if way[1] > 0:
+        return None
+    return seen[0], way / max(np.linalg.norm(way), 1e-9)
+
+
+def bar_length(wide: float) -> float:
+    """Return a round length, near one sixth of the figure."""
+    size = 10 ** np.floor(np.log10(wide / 6))
+    steps = size * np.array([1, 2, 4, 5, 10])
+    return float(steps[steps <= wide / 6 + 1e-9][-1])
 
 
 def visible(

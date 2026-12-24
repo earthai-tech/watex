@@ -259,6 +259,14 @@ def draw_fence():
     window.view.refresh()
     settle(900)
     keep(window, "maps_in_3d")
+    # Low hills around the channel.
+    x, y = fence.data["easting"], fence.data["northing"]
+    fence.data["elevation"] = 200 + 0.05 * y + 4 * np.cos(x / 25)
+    fence.shown = "site"
+    window._show_item(fence)
+    window.view.refresh()
+    settle(900)
+    keep(window, "site_in_3d")
     close(window)
 
 
@@ -271,6 +279,12 @@ def draw_volume():
     invert(window)
     settle(900)
     keep(window, "block_in_3d")
+    invert(window, window.invert_all)
+    fence.shown, fence.apart, fence.frame = "fence", "auto", "box"
+    window._show_item(fence)
+    window.view.refresh()
+    settle(900)
+    keep(window, "spaced_in_3d")
     close(window)
 
 
