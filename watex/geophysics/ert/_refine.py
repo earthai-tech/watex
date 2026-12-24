@@ -65,6 +65,12 @@ def add_rock(
     return settings.change(
         zones=[*settings.zones, *zones],
         borders=[*settings.borders, *borders],
+        boreholes=[
+            *settings.boreholes,
+            *known.loc[
+                known["source"] == "borehole", ["x", "rock_depth"]
+            ].itertuples(index=False, name=None),
+        ],
     )
 
 

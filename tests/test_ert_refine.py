@@ -72,6 +72,42 @@ def test_places_far_from_each_other(usual):
     assert len(near) == 1 and len(near[0]) == 4
 
 
+def test_boreholes_on_a_hill():
+    plan = wx.make_survey(
+        "schlumberger",
+        n_electrodes=30,
+        dipoles=(1, 2),
+        separations=range(1, 6),
+    )
+    x = plan.electrodes["x"]
+    hill = 200 + 10 * np.sin(x / 40)
+    plan = plan.with_topography(
+        pd.DataFrame({"x": x, "elevation": hill})
+    )
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho = mesh.fill(3000)
+    rho[mesh.box(depth=(0, TOP))] = 70
+    line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
+    better = wx.ERT().fit(line).refine({40: TOP, 95: TOP}, rock=2500)
+    known = better.guides_
+    # The depths are under the ground, and not under the highest place.
+    assert (known["after"] > 1.5 * known["before"]).all()
+    assert known["after"].between(1200, 5000).all()
+    assert better.settings_.boreholes == ((40, TOP), (95, TOP))
+
+    def drawn():
+        ax = better.plot()
+        return [n for n in ax.lines if n.get_gid() == "borehole"]
+
+    first = drawn()[0]
+    top = np.interp(40, x, hill)
+    assert first.get_ydata() == pytest.approx(
+        [top, top - TOP], abs=0.1
+    )
+    with wx.option_context(section_boreholes=False):
+        assert not drawn()
+
+
 def test_soundings(usual):
     spacing = np.geomspace(1.5, 100, 18)
     data = pd.DataFrame({"ab2": spacing, "resistivity": 100.0})

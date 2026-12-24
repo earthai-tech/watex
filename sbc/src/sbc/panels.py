@@ -370,6 +370,7 @@ class LinePanel(Panel):
             ("veil", "Pale where the data see little"),
             ("top_only", "Distances at the top only"),
             ("small_ticks", "Small ticks on the elevations"),
+            ("drilled", "Boreholes down to the rock"),
         ):
             self.row(form, self.tick(name, text), name)
 
@@ -389,7 +390,7 @@ class LinePanel(Panel):
             self._speeds.addItem(text, name)
         self._speeds.setCurrentIndex(self._speeds.findData(now))
         self._speeds.blockSignals(False)
-        other = set(self.item.settings.to_dict())
+        other = set(self.item.settings.to_dict()) - {"boreholes"}
         if now in speeds and now != "chosen":
             other -= {"block_width", "cells"}
         count = f" ({len(other)} changed)" if other else ""
@@ -606,6 +607,7 @@ class FencePanel(Panel):
                 "Small ticks on the elevations",
                 "small_ticks",
             ),
+            ("drilled", "Boreholes down to the rock", "drilled"),
         ):
             self.row(form, self.tick(name, text), topic)
         form = self.group("Sections side by side")

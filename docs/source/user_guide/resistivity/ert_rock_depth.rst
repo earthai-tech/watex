@@ -11,11 +11,11 @@ limit. A borehole knows the depth of the rock, but only at one place. :meth:`~wa
    :align: center
    :width: 100%
 
-   Simulated line, with granite of 4,000 ohm.m under the dashed line. Top: the measurements alone. Middle: with the depth of the
-   granite in three boreholes. Bottom: the same, with depths that are 15 m too large. ``reach=150`` joins the
-   boreholes, and the steps are the rows of blocks.
+   Simulated line over low hills, with granite of 4,000 ohm.m under the dashed line. Top: the measurements alone. Middle: with the depth of the
+   granite in three boreholes. Bottom: the same, with depths that are 15 m too large. The black lines
+   are the boreholes. ``reach=150`` joins them, and the steps are the rows of blocks.
 
-All three sections explain the measurements equally well, within 3 percent. In the first one, the granite has only 160 to 460 ohm.m
+All three sections explain the measurements equally well, within 3 percent. In the first one, the granite has only 160 to 470 ohm.m
 just under its true top. This is not an error of the calculation: the measurements can not decide.
 
 Give the depths
@@ -44,6 +44,14 @@ sections with the same colors:
 .. code-block:: pycon
 
    >>> figure = wx.plot_lines({"Before": ert, "After": better})
+
+With a topography
+-----------------
+
+Give the depths from the ground at the borehole, as the driller measures them. If the line has a topography, the refinement follows
+it: nothing else is needed. If you only know the elevation of the rock, subtract it from the elevation of the ground.
+
+The section shows the boreholes, from the ground to the rock. ``wx.option_context(section_boreholes=False)`` hides them.
 
 What you can give
 -----------------

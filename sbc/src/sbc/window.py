@@ -136,7 +136,7 @@ _DRAWN = (
     "height",
     "cut",
     *("fill", "dots", "whole", "veil", "step"),
-    *("top_only", "small_ticks", "order"),
+    *("top_only", "small_ticks", "drilled", "order"),
     *("own_colors", "same_scale", "columns", "legend"),
 )
 #: Space between the line of distances and a section, in points.
@@ -1230,6 +1230,7 @@ class MainWindow(QMainWindow):
                 line.settings = settings.change(
                     zones=line.settings.zones,
                     borders=line.settings.borders,
+                    boreholes=line.settings.boreholes,
                 )
                 others += 1
         self._panel.show_settings()

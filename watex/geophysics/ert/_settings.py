@@ -158,6 +158,10 @@ class SectionSettings:
         Lines where the ground can change suddenly, such as a fault or
         the top of the rock. Each one is a list of points ``(x,
         depth)`` (m). Nothing is smoothed across them.
+    boreholes : sequence of (float, float), optional
+        Distance and depth of the rock (m) of the boreholes to draw on
+        the section. They do not change the result:
+        :meth:`with_rock` also writes the borders and the zones.
 
     Examples
     --------
@@ -181,6 +185,7 @@ class SectionSettings:
     enough: float | None = None
     zones: Sequence[KnownZone] = ()
     borders: Sequence[Sequence[tuple[float, float]]] = ()
+    boreholes: Sequence[tuple[float, float]] = ()
 
     def __post_init__(self) -> None:
         check_params(
@@ -238,6 +243,8 @@ class SectionSettings:
             _points(line, "borders", 2) for line in self.borders
         )
         put(self, "borders", lines)
+        places = tuple(_pair_of(b) for b in self.boreholes)
+        put(self, "boreholes", places)
 
     @classmethod
     def make(cls, given: Any) -> SectionSettings:
@@ -346,6 +353,21 @@ class SectionSettings:
                 f"{str(path)!r} is not a file of settings."
             )
         return cls.make(given)
+
+
+def _pair_of(borehole: Any) -> tuple[float, float]:
+    """Return the place and the depth of a borehole."""
+    given = np.asarray(borehole, dtype=float).ravel()
+    if (
+        given.size != 2
+        or not np.isfinite(given).all()
+        or given[1] <= 0
+    ):
+        raise ValidationError(
+            "`boreholes` must be a list of (distance, depth), with "
+            "depths of more than 0 m."
+        )
+    return float(given[0]), float(given[1])
 
 
 def _pair(value: Any, name: str) -> tuple[float, float]:

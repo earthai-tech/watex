@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 import watex as wx
 
@@ -17,6 +18,12 @@ def rock_depth(x):
     return 42 + 9 * np.sin(x / 90 + 4) + 5 * np.sin(x / 45 + 1.7)
 
 
+def ground(x):
+    """Low hills."""
+    x = np.asarray(x, dtype=float)
+    return 290 + 12 * np.sin(x / 130 + 0.5) - x / 60
+
+
 def measure():
     """Crust, clayey alterite and granite, as in many villages."""
     plan = wx.make_survey(
@@ -25,6 +32,10 @@ def measure():
         spacing=10,
         dipoles=(1, 2, 3),
         separations=range(1, 6),
+    )
+    x = plan.electrodes["x"]
+    plan = plan.with_topography(
+        pd.DataFrame({"x": x, "elevation": ground(x)})
     )
     mesh = wx.Mesh2D.from_survey(plan)
     cells = mesh.centers
@@ -52,14 +63,13 @@ if __name__ == "__main__":
         print(name, round(model.misfit_, 2))
         if model is not usual:
             print(model.guides_.round(0))
+    # The dashed line is the true top of the granite.
     levels = [50, 70, 100, 140, 200, 300, 450, 700, 1000, 1500, 2200]
-    figure = wx.plot_lines(models, levels=levels)
+    with wx.option_context(section_distance="top", section_ticks=True):
+        figure = wx.plot_lines(models, levels=levels, legend="one")
     x = np.linspace(0, 710, 300)
-    for ax, known in zip(figure.axes, ({}, found, wrong), strict=True):
-        ax.plot(x, -rock_depth(x), "k--", lw=1.8)
-        for place, depth in known.items():
-            ax.plot([place, place], [0, -depth], color="white", lw=5)
-            ax.plot([place, place], [0, -depth], color="black", lw=2.5)
+    for ax in figure.axes:
+        ax.plot(x, ground(x) - rock_depth(x), "k--", lw=1.8)
     file = IMAGES / "user_guide" / "ert_rock_depth.png"
     figure.savefig(file, dpi=130, bbox_inches="tight")
     plt.close(figure)

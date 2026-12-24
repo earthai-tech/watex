@@ -219,6 +219,7 @@ class SettingsWindow(QDialog):
         self.item, self.folder = item, folder
         self.settings = item.settings
         self._corners: list[Any] = []
+        self._holes: tuple[Any, ...] = ()
         self.setWindowTitle(
             f"Settings of the inversion of {item.name}"
         )
@@ -379,6 +380,7 @@ class SettingsWindow(QDialog):
         )
         for table in (self.zones, self.borders):
             table.setRowCount(0)
+        self._holes = settings.boreholes
         # A table can not show the corners of any shape.
         self._corners = [z for z in settings.zones if z.corners]
         for zone in settings.zones:
@@ -435,6 +437,9 @@ class SettingsWindow(QDialog):
         for number, x, depth in self.borders.rows():
             lines.setdefault(number, []).append((x, depth))
         given["borders"] = list(lines.values())
+        # Without its point in a border, a borehole does nothing.
+        points = {point for line in lines.values() for point in line}
+        given["boreholes"] = [h for h in self._holes if h in points]
         return wx.SectionSettings(**given)
 
     # The figure

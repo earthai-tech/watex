@@ -23,6 +23,7 @@ _DEFAULTS: dict[str, Any] = {
     "section_veil": False,
     "section_distance": "both",
     "section_ticks": False,
+    "section_boreholes": True,
 }
 
 SECTION_FILLS = ("contours", "blocks")
@@ -70,6 +71,7 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
         "'both' or 'top'",
     ),
     "section_ticks": (_yes_no, "True or False"),
+    "section_boreholes": (_yes_no, "True or False"),
 }
 
 # Session values are seen by all threads, block values only by their
@@ -145,6 +147,9 @@ def set_options(**options: Any) -> None:
     section_ticks : bool
         Add small ticks without values between the elevations, or
         the depths, and make their axis a little thicker.
+    section_boreholes : bool
+        Draw the boreholes that refined a section, from the ground to
+        the rock.
 
     Examples
     --------

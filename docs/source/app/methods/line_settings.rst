@@ -80,7 +80,9 @@ on the line entered the rock, open the part *What is known* and press **Rock fou
 3. Choose how far each depth is used on its two sides, or leave the usual distance of 10 electrode spacings.
 4. Press **OK**. SBC writes a border at the top of the rock, and a known zone where you gave a resistivity. You can still change
    them in the tables.
-5. Invert the line again.
+5. Invert the line again. The section shows the boreholes down to the rock. *Look of the sections* can hide them.
+
+The depths are from the ground at each borehole. With a topography, SBC follows it.
 
 .. warning::
 

@@ -240,6 +240,11 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "Ticks without values between the elevations, or the depths. "
         "They help you to read the height of a limit.",
     ),
+    "drilled": (
+        "Boreholes down to the rock",
+        "Draw the boreholes that you wrote in <i>Rock found in "
+        "boreholes</i>, from the ground to the rock.",
+    ),
     "step": (
         "Iteration to show",
         "The resistivity after each step of the calculation. A zone "
@@ -463,7 +468,7 @@ PARTS = {
         *("phase_error", "flatness"),
         *("depth", "max_iter", "robust", "speed", "views"),
         *("frequency", "step", "stations", "fill", "dots", "whole"),
-        *("veil", "top_only", "small_ticks", "errors"),
+        *("veil", "top_only", "small_ticks", "drilled", "errors"),
     ),
     "Blocks, known zones and limits": (
         *("block_width", "first_row", "row_growth", "rows", "cells"),

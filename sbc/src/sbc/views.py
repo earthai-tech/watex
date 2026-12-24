@@ -578,6 +578,7 @@ class LineView(FigureView):
             section_veil=item.veil,
             section_distance="top" if item.top_only else "both",
             section_ticks=item.small_ticks,
+            section_boreholes=item.drilled,
         ):
             if found is None:
                 self._draw_measured()
@@ -938,6 +939,7 @@ class FenceView(FigureView):
             section_fill=item.fill,
             section_distance="top" if item.top_only else "both",
             section_ticks=item.small_ticks,
+            section_boreholes=item.drilled,
         ):
             plot_lines(
                 lines,

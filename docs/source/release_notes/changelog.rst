@@ -81,7 +81,7 @@ Added
 - |Feature| SBC 0.15.0: the button **Compare** :ref:`makes this page <app-compare>`, with the arrangement, the order
   of the lines and the legend.
 - |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
-  boreholes, or from soundings. See :ref:`guide-ert-rock-depth`.
+  boreholes, or from soundings. It follows the topography, and the section shows the boreholes. See :ref:`guide-ert-rock-depth`.
 - |Feature| SBC 0.16.0: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
 - |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and

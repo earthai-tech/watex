@@ -420,7 +420,7 @@ def numbered(window):
         window,
         [
             inside(window.menuBar(), 0.5, 0.5),
-            inside(tools, 0.65, 0.5),
+            inside(tools, 0.75, 0.5),
             inside(window.tree_dock, 0.5, 0.5),
             inside(window.area, 0.5, 0.42),
             inside(window.panel_dock, 0.93, 0.13),

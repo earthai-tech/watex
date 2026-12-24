@@ -141,7 +141,7 @@ def _draw(
         side, row = np.meshgrid(ert.blocks_.x, ert.blocks_.depth)
         options["grid"] = side, mesh.height(side, row)
         options["seen"] = _seen(ert)
-    return plot_section(
+    ax = plot_section(
         ax,
         x,
         depth,
@@ -163,6 +163,32 @@ def _draw(
         tight=tight,
         **options,
     )
+    if view.blocks and get_options()["section_boreholes"]:
+        ground = options.get("ground", (place, np.zeros(len(place))))
+        draw_boreholes(ax, *ground, ert.settings_.boreholes)
+    return ax
+
+
+def draw_boreholes(
+    ax: Axes,
+    x: NDArray,
+    elevation: NDArray,
+    boreholes: Sequence[tuple[float, float]],
+) -> None:
+    """Draw boreholes from the ground surface to the rock."""
+    for at, depth in boreholes:
+        top = float(np.interp(at, x, elevation))
+        # White on both sides, to be seen on any color.
+        for color, width in (("white", 4.5), ("#222222", 2)):
+            ax.plot(
+                [at, at],
+                [top, top - depth],
+                color=color,
+                lw=width,
+                solid_capstyle="butt",
+                zorder=4,
+                gid="borehole",
+            )
 
 
 def _seen(ert: ERT) -> np.ndarray:

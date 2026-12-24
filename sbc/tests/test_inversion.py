@@ -300,5 +300,22 @@ def test_rock_found_in_boreholes(window):
     assert known.borders == (
         ((30, 12), (60, 12), (100, 14), (130, 14)),
     )
+    assert known.boreholes == ((60, 12), (100, 14))
+    # A borehole goes with its point.
+    asked.borders.item(1, 2).setText("11")
+    assert asked.read().boreholes == ((100, 14),)
+    asked.borders.item(1, 2).setText("12")
     asked.accept()
     assert window.item.settings.borders == known.borders
+    window.item.views = ["section"]
+    window.invert()
+    sbc_app.wait(window)
+
+    def drawn():
+        lines = window.view.figure.axes[0].lines
+        return sum(line.get_gid() == "borehole" for line in lines)
+
+    assert drawn() == 4
+    window.item.drilled = False
+    window.view.refresh()
+    assert drawn() == 0

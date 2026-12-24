@@ -435,6 +435,7 @@ class Line(Processed):
     veil: bool = False
     top_only: bool = False
     small_ticks: bool = False
+    drilled: bool = True
     #: The iteration to show. None is the last one.
     step: int | None = None
     result: Any = field(default=None, repr=False)
@@ -713,7 +714,7 @@ _LINE = (
     *("flatness", "depth", "max_iter", "n_bands", "remove_coupling"),
     *("b", "along_ground", "stations", "views", "frequency"),
     *("fill", "dots", "whole", "veil", "step"),
-    *("top_only", "small_ticks"),
+    *("top_only", "small_ticks", "drilled"),
 )
 
 
@@ -846,6 +847,7 @@ class Fence:
     fill: str = "contours"
     top_only: bool = True
     small_ticks: bool = True
+    drilled: bool = True
     boreholes: pd.DataFrame | None = None
     # The places are only a guess until someone gives them.
     guessed: bool = False
@@ -956,7 +958,8 @@ _FENCE = (
     *("error", "flatness", "depth", "max_iter", "inverted"),
     *("apart", "spacing", "align", "bottom", "hills", "distances"),
     *("frame", "order", "own_colors", "same_scale", "fill"),
-    *("top_only", "small_ticks", "columns", "legend"),
+    *("top_only", "small_ticks", "drilled"),
+    *("columns", "legend"),
 )
 
 
