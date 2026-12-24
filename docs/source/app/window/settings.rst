@@ -15,8 +15,9 @@ application.
 
    The settings of a line.
 
-From top to bottom, a line has five parts: its topography, the settings of the inversion, the
-button **Invert**, the sections to show, and their look. A sounding has the :ref:`table of its layers
+From top to bottom, a line has its topography, the settings of the inversion, the button **Invert**, the
+sections to show, and their look. A line with a polarization also has the limits of its
+:ref:`kinds of ground <app-ip>`. A sounding has the :ref:`table of its layers
 <app-layers>` at the bottom, and a profile the numbers of its station.
 
 How it works
@@ -55,6 +56,12 @@ Do not try them all. Start from what you see:
      - A *Known zone*, in the same window
    * - You expect layers, or fractures
      - *Flatness* above 1, or below 1. :ref:`app-ert` shows the difference
+   * - A clay or an ore looks too weak on the section of the polarization
+     - *Smoothing of the IP*, in the same window. :ref:`app-ip` shows when
+   * - The kinds of ground do not agree with the boreholes
+     - *Polarized over* and *Conductive under*
+   * - The volume of a body seems too large or too small
+     - The limits of *Bodies to drill*, and *Limits of the zones*
    * - A message says that the section still changed
      - More *Iterations*
 
@@ -86,6 +93,13 @@ ERT, IP, SIP and SSIP lines
 
 .. sbc-settings:: Lines of electrodes
 
+Kinds of ground, for ore
+------------------------
+
+Only for a line with a polarization. See :ref:`app-ip`.
+
+.. sbc-settings:: Kinds of ground, for ore
+
 Blocks, known zones and limits
 ------------------------------
 
@@ -102,6 +116,13 @@ Lines in 3D
 -----------
 
 .. sbc-settings:: Lines in 3D
+
+Bodies to drill
+---------------
+
+After **Invert in 3D**. See :ref:`app-bodies`.
+
+.. sbc-settings:: Bodies to drill
 
 SSIP recordings
 ---------------

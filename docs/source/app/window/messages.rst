@@ -64,7 +64,8 @@ After the calculation
 ---------------------
 
 The log keeps the result, such as ``RMS 3.01%``, and the remarks. If one says that some values do
-not fit the others, it also names the section to look at. The log also says what SBC did when it
+not fit the others, it also names the section to look at. For an IP line, it also warns when the strongest polarization is
+under a conductor, where a :ref:`massive ore <app-ip>` can hide. The log also says what SBC did when it
 opened a file, and which measurements it had to leave out. It is not saved in the project.
 
 ``Line > RMS after each iteration`` draws the curve again when you want it, also in a project that you open another day.

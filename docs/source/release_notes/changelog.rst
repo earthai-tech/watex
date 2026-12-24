@@ -90,10 +90,20 @@ Added
 - |Feature| :meth:`IP.ore_indicators <watex.IP.ore_indicators>`, also for SIP and SSIP: the polarization over that of the
   background, the metal factor, the volume of metal grains, and the kind of ground. ``plot("ore")`` draws the kinds. See
   :ref:`guide-ip-ore-kinds`.
+- |New| ``plot("relaxation")`` of :class:`~watex.SIP` and :class:`~watex.SSIP`, and the column ``relaxation``: where the relaxation time
+  is short or long, also when a narrow band does not give the time itself. See :ref:`guide-sip-short-long`.
 - |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
 
 .. rubric:: Ground in 3D
 
+- |Feature| :class:`~watex.IP3D`: the resistivity and the chargeability, or the phase, of several lines in one inversion. See
+  :ref:`tutorial-ore`.
+- |Feature| :meth:`TargetBodies.plan_holes <watex.TargetBodies.plan_holes>`: an inclined borehole that crosses each body from the
+  side to which it goes down.
+- |Enhancement| :class:`~watex.TargetBodies` gives the part of each body that the measurements reach (``measured``), and warns when
+  a body is mostly a guess. The best place to drill leaves out such a body.
+- |Fix| The drawing of a wide block or of its bodies is no longer cut at the left and at the right.
+- |New| :meth:`GroundBlock.covered <watex.GroundBlock.covered>`: the cells that the measurements reach.
 - |Feature| ``View3D(...).plot("site")``: the ground surface with its hills, the sections under it at their places,
   and the volume between the lines, in one figure that turns. See :ref:`guide-view3d`.
 - |Feature| Parallel sections in :class:`~watex.View3D`: a true, automatic or chosen distance between them (``spacing``),
@@ -102,6 +112,10 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.24: :ref:`bodies to drill <app-bodies>` in the 3D block, with a borehole for each one, and limits to choose for
+  the kinds of ground.
+- |Feature| SBC 0.23: **Invert in 3D** gives the chargeability too, when all the :ref:`lines <app-fence>` have IP.
+- |New| SBC 0.22: the section *Short or long relaxation*, for SIP and SSIP, when the measurements can tell it.
 - |Feature| SBC 0.21: the tab *Interpretation* names the ground of a :ref:`sounding <app-sounding>` and ranks all the anomalies
   of a :ref:`profile <app-profile>`, in the figure and in the Excel file too.
 - |New| SBC 0.19: :ref:`grids of the soundings and colors of the axes <app-curve-look>`, and a smooth line with its color and
@@ -157,6 +171,8 @@ Changed
   them too little weight, and the clay could reach the surface. On 24 simulated cases, the usual error of the section falls by
   16 percent. **Sections differ from those of 2.0**: little on a clean line, sometimes much on a noisy one.
 - |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
+- |Enhancement| The inversion of large lines is faster, with the same result. A SSIP line of 3,044 measurements takes 6 minutes instead
+  of 15 on one core.
 - |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
 - |Enhancement| The blocks of :class:`~watex.ERT3D` are pale, and the maps of :class:`~watex.View3D` empty, more than
   4 electrode spacings from a line, where nothing was measured.
@@ -187,6 +203,15 @@ Documentation and tools
 - |Docs| :ref:`app-display`: which figure of SBC to choose, and how to make it clear.
 - |Docs| The page for the users of :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>` says where to find the options of
   RES2DINV.
+- |Docs| SBC: new pages on :ref:`IP lines <app-ip>`, on :ref:`mineral exploration <app-ore>` from the lines to the tonnage and the
+  borehole, and on the tab :ref:`Interpretation <app-interpretation>`. The other pages follow SBC 0.24.
+- |Docs| Theory: :ref:`decay curves <theory-decay>`, :ref:`metal grains and ore <theory-ore>`, :ref:`short or long relaxation time
+  <theory-short-long>`, :ref:`boreholes in the inversion <theory-known-ground>`, :ref:`inversion in 3D <theory-inversion-3d>`, and a new page
+  on the :ref:`volume and tonnage of a body <theory-bodies>`.
+- |Docs| The tutorial :ref:`tutorial-ore`: standard IP on nine lines with topography, from the cleaning of the data to the
+  borehole, with simulated files.
+- |Docs| The tutorial :ref:`tutorial-ip-water`: standard IP beside the resistivity, to leave out a clay before drilling for
+  water, with simulated files.
 - |Docs| The landfill of Chaling in 3D, from twelve field lines in two directions: :ref:`tutorial-chaling-volume`.
 - |Docs| :ref:`tutorial-gravel-plan` compares the inversion in 3D with joined sections, for four distances between lines.
 - |Docs| All the numbers and figures of the guide and of the tutorials were calculated again with the new inversion. In the

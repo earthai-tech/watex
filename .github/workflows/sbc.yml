@@ -12,6 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -26,7 +27,8 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
       - run: pip install -e . -e "./sbc[dev]"
-      - run: pytest sbc/tests -c sbc/pyproject.toml
+      # A test that hangs says where it is.
+      - run: pytest sbc/tests -c sbc/pyproject.toml -v -o faulthandler_timeout=150
   # A folder with SBC.exe, for computers without Python.
   windows:
     runs-on: windows-latest

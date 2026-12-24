@@ -288,6 +288,12 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/gravel/index`
      - You have, or plan, many parallel lines close to each other
      - One block of the ground in 3D, and the volume of the gravel in it; its files are simulated
+   * - :doc:`tutorials/ip_water/index`
+     - Your ERT line has a low resistivity, and you want to know if it is water or clay
+     - The two compared with the IP, and the place to drill; its files are simulated
+   * - :doc:`tutorials/ore/index`
+     - You look for an ore body with IP, on one line or on several
+     - The chargeability in 3D, the tonnage of the polarized rock, a false body, and an inclined borehole; its files are simulated
    * - :doc:`tutorials/mara/index`
      - You have the flow and the turbidity of a river, and want the tonnes that it carries
      - The load of two stations, the land that gives the soil, and a gap completed with its error

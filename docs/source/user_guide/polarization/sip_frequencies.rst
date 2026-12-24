@@ -80,6 +80,51 @@ Measure about one decade on each side of the peak that you expect. If you do not
 measure a few points of the line with many frequencies first, and then the line with the
 ones that count.
 
+.. _guide-sip-short-long:
+
+Short or long time, from a narrow band
+--------------------------------------
+
+A narrow band often misses the relaxation time, but it can show on which side of the band the peak is. The column ``relaxation`` says
+``"short"`` or ``"long"`` when all the times that explain a block are on one side of the middle of the band:
+
+.. code-block:: pycon
+
+   >>> narrow = results["narrow"]
+   >>> print(f"{narrow.relaxation_middle_:.2g} s")
+   0.5 s
+   >>> for x in (35, 80):
+   ...     print(x, "m:", narrow.section_["relaxation"][block(narrow, x)])
+   35 m: long
+   80 m: short
+   >>> ax = narrow.plot("relaxation")
+
+Coarse grains of sulfide have a longer time than fine ones, so this can separate two polarized zones. The table shows how often a band
+gives an answer, for 600 simulated spectra with an error of 1.5 mrad. The answer *short or long* was right each time:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Frequencies
+     - Time is known
+     - Short or long is known
+   * - 0.16 to 0.9 Hz, 4 values
+     - 6%
+     - 46%
+   * - 0.1 to 10 Hz, 7 values
+     - 49%
+     - 76%
+   * - 0.01 to 10 Hz, 7 values
+     - 71%
+     - 81%
+   * - 0.1 to 100 Hz, 10 values
+     - 75%
+     - 85%
+
+Each spectrum had one peak, as in the model of Cole and Cole. A real ground can have several, so check the answer on core samples. The table comes from
+``docs/scripts/study_sip_bands.py``.
+
 Results of a narrow band
 ------------------------
 
