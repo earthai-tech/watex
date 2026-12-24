@@ -118,6 +118,9 @@ def test_edits_by_hand_are_not_in_the_recipe(sounding):
     assert list(history["changed"]) == [1, 0, 0, 1]
     assert list(history["rejected"]) == [0, 2, -1, 1]
     assert work.recipe() == [("repeats", {})]
+    every = work.recipe(by_hand=True)
+    same = wx.DataProcessor(every).fit(sounding)
+    pd.testing.assert_frame_equal(same.table_, work.table_)
     again = wx.DataProcessor(work.recipe()).fit(sounding)
     assert again.n_data_ == 5
 
@@ -237,6 +240,47 @@ def test_every_step_is_described(name):
             assert option.empty, "say what an empty box means"
     if not one.hidden:
         one.check({})
+
+
+def test_the_words_of_the_instrument_stay(line):
+    """The current and the contact tell the quality of the data."""
+    count = len(line)
+    field = line.to_frame().assign(
+        current=100.0,
+        contact=np.arange(count) + 1.0,
+        date=pd.Timestamp("2026-12-24"),
+        stack="wrong",
+    )
+    hill = pd.DataFrame({"x": [0, 75], "elevation": [10, 20]})
+    work = wx.DataProcessor().fit(wx.read_ert(field, topography=hill))
+    work.apply("write", rows=2, value=90).apply("geometry", most=1000)
+    table = work.table_
+    assert table["contact"].tolist() == field["contact"].tolist()
+    assert work.data_.data["date"].notna().all()
+    assert "stack" not in table
+    profile = wx.read_erp(
+        pd.DataFrame(
+            {
+                "station": [10, 0, 20],
+                "resistivity": [5, 6, 7],
+                "deviation": [1, 2, 3],
+            }
+        )
+    )
+    found = wx.DataProcessor().fit(profile).table_
+    assert found["deviation"].tolist() == [2, 1, 3]
+
+
+def test_delete_and_same_values(sounding):
+    work = wx.DataProcessor().fit(sounding)
+    start = work.work_
+    work.apply("reject", rows=0)
+    assert work.work_.same_values(start)
+    work.apply("delete", rows=[0, 1])
+    assert list(work.table_["ab2"]) == [3, 3, 5, 8]
+    assert not work.work_.same_values(start)
+    assert work.preview("limits", high=100).note.startswith("1 ")
+    assert not work.can_redo and work.undo().can_redo
 
 
 def test_a_copy_can_change_alone(sounding):

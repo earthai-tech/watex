@@ -13,6 +13,7 @@ from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..survey import ElectricalSurvey
 from ..survey._names import leave_far
+from ..survey._operation import find_operation
 from ..utils.validation import find_columns
 from ._table import read_table
 
@@ -109,6 +110,8 @@ def read_ert(
         log += renamed
         table = frame[list(found.values())]
         table = table.set_axis(list(found), axis=1)
+        extra = find_operation(frame)
+        table[list(extra)] = extra
         if not {"resistance", "resistivity"} & set(table):
             raise SurveyError(
                 "The table has no resistance or resistivity. Name it "

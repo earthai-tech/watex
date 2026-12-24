@@ -69,6 +69,21 @@ def restore(work: Work, *, rows: Any) -> str:
 
 
 @step(
+    "delete",
+    "Delete by hand",
+    group="Edit",
+    kinds=("sounding", "profile"),
+    options=(_ROWS,),
+    hidden=True,
+)
+def delete(work: Work, *, rows: Any) -> str:
+    """Take some rows out of the table."""
+    rows = np.unique(check_rows(work, rows))
+    work.table = work.table.drop(index=rows)
+    return f"{len(rows)} row(s) deleted."
+
+
+@step(
     "write",
     "Write a value",
     group="Edit",

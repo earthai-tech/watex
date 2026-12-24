@@ -13,6 +13,7 @@ from ..api.typing import PathLike
 from ..compat.sklearn import POSITIVE, validate_params
 from ..exceptions import SurveyError, WatexWarning
 from ..survey._names import find_far, leave_far
+from ..survey._operation import OPERATION
 
 # One measurement of a Syscal Pro. The electrodes are A, B, M and N.
 _RECORD = np.dtype(
@@ -399,6 +400,7 @@ def arrange(
         out = frame[
             [*"abmn", "resistivity"]
             + ["chargeability"] * _has_ip(frame)
+            + [name for name in OPERATION if name in frame]
         ]
         return leave_far(out, log, far) if far.any() else out
     out = pd.DataFrame(index=frame.index)
@@ -430,6 +432,9 @@ def arrange(
         out["current"] = frame["current"] / 1000
     else:
         out["station"] = _find_stations(a, b, m, n, far)
+        for name in OPERATION:
+            if name in frame:
+                out[name] = frame[name]
     out["resistivity"] = frame["resistivity"]
     if wanted == "map" and _has_ip(frame):
         out["chargeability"] = frame["chargeability"]

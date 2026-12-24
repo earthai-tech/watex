@@ -73,6 +73,8 @@ class DataProcessor(BaseSurveyModel):
         ``changed`` and ``note``.
     work_ : Work
         The same as the steps read it, for a plug-in.
+    first_ : Work
+        The data before the first step.
     n_data_ : int
         Measurements that are used.
     n_rejected_ : int
@@ -171,7 +173,7 @@ class DataProcessor(BaseSurveyModel):
     def preview(self, step: str, **options: Any) -> Work:
         """Return what a step would give, without doing it.
 
-        The result has ``table`` and ``use``.
+        The result has ``table``, with ``use``, and ``note``.
         """
         self._check_fitted()
         return run_step(self._states[-1], step, options)[0]
@@ -201,17 +203,28 @@ class DataProcessor(BaseSurveyModel):
             self.undo()
         return self
 
-    def recipe(self) -> list[tuple[str, dict[str, Any]]]:
+    @property
+    def can_redo(self) -> bool:
+        """Whether :meth:`redo` has something to do."""
+        return bool(getattr(self, "_undone", None))
+
+    def recipe(
+        self, *, by_hand: bool = False
+    ) -> list[tuple[str, dict[str, Any]]]:
         """Return the steps, to give them to another processor.
 
-        Changes made by hand are left out: they have row numbers,
-        which mean something else on another line.
+        Parameters
+        ----------
+        by_hand : bool, default=False
+            Keep the changes made by hand too. They have row numbers,
+            which mean something else on another line, so this is only
+            to do the same work again on the same file.
         """
         self._check_fitted()
         return [
             (name, dict(options))
             for name, options, _ in self._done
-            if not STEPS[name].hidden
+            if by_hand or not STEPS[name].hidden
         ]
 
     def available(self) -> pd.DataFrame:
@@ -246,6 +259,12 @@ class DataProcessor(BaseSurveyModel):
         """All the parts of the data, as the steps see them."""
         self._check_fitted()
         return self._states[-1].copy()
+
+    @property
+    def first_(self) -> Work:
+        """The data before the first step."""
+        self._check_fitted()
+        return self._states[0].copy()
 
     @property
     def table_(self) -> pd.DataFrame:
@@ -343,7 +362,7 @@ def _start(data: Any, kind: str | None) -> Work:
                     f"`kind` is {kind!r}, but the data are "
                     f"{KINDS[name]!r}. Leave `kind` out."
                 )
-            return _from_survey(data, name)
+            return from_survey(data, name)
     from .. import io
 
     if kind is None:
@@ -356,7 +375,7 @@ def _start(data: Any, kind: str | None) -> Work:
     elif kind == "profile":
         table = io.read_erp(data)
     elif kind == "line":
-        return _from_survey(io.read_ert(data), kind)
+        return from_survey(io.read_ert(data), kind)
     else:
         read = "read_sip" if kind == "spectral" else "read_srs"
         raise SurveyError(
@@ -367,7 +386,10 @@ def _start(data: Any, kind: str | None) -> Work:
     return Work(kind, table.assign(use=True))
 
 
-def _from_survey(survey: Any, kind: str) -> Work:
+def from_survey(survey: Any, kind: str | None = None) -> Work:
+    """Return a line that was read, as the steps need it."""
+    if kind is None:
+        kind = _SURVEYS[type(survey)]
     options: dict[str, Any] = {"log": list(survey.log)}
     if kind == "line":
         table = survey.to_frame()

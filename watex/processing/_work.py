@@ -64,6 +64,8 @@ class Work:
     recordings : SpreadSpectrumSurvey or None
         For ``"recordings"``. The table is calculated from them. A
         step gives a new object here, it never changes this one.
+    note : str
+        What the last step did.
     """
 
     kind: str
@@ -73,6 +75,7 @@ class Work:
     recordings: SpreadSpectrumSurvey | None = None
     frequency: float | None = None
     log: list[str] = field(default_factory=list)
+    note: str = ""
 
     @property
     def use(self) -> NDArray[np.bool_]:
@@ -93,6 +96,23 @@ class Work:
             table=self.table.copy(),
             spectra=spectra,
             log=list(self.log),
+        )
+
+    def same_values(self, other: Work) -> bool:
+        """Say if only ``use`` can differ from another state."""
+        spectra = [w.spectra or {} for w in (self, other)]
+        return (
+            self.recordings is other.recordings
+            and _same(self.topography, other.topography)
+            and _same(
+                self.table.drop(columns="use"),
+                other.table.drop(columns="use"),
+            )
+            and spectra[0].keys() == spectra[1].keys()
+            and all(
+                np.array_equal(v, spectra[1][k], equal_nan=True)
+                for k, v in spectra[0].items()
+            )
         )
 
     def reject(self, rows: Any) -> int:
@@ -197,6 +217,12 @@ class Work:
         self.table["use"] = [
             key not in lost for key in _keys(self.table)
         ]
+
+
+def _same(one: Any, other: Any) -> bool:
+    if one is None or other is None:
+        return one is other
+    return one is other or one.equals(other)
 
 
 def _changed(after, before, name: str) -> bool:
@@ -416,4 +442,5 @@ def run_step(
     if len(after.table) == 0:
         raise SurveyError(f"{name!r} would leave no measurement.")
     after.settle(work)
+    after.note = note
     return after, chosen, note

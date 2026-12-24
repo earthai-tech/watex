@@ -11,6 +11,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.typing import SurveyLike
 from ..decorators import with_docs
 from ..exceptions import SurveyError, WatexWarning
+from ..survey._operation import find_operation
 from ..utils.geo import distance_along, to_utm
 from ..utils.validation import (
     check_option,
@@ -242,6 +243,8 @@ def _read(
         }
     )
     same = out.duplicated()
+    for name, column in find_operation(table).items():
+        out[name] = column.to_numpy()
     if same.any():
         out = out[~same].reset_index(drop=True)
         log.append(f"{same.sum()} row(s) written twice were removed.")

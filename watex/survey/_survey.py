@@ -18,6 +18,7 @@ from ..utils.validation import (
 )
 from ._ground import check_ground, flatten
 from ._names import name_arrays
+from ._operation import find_operation
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -59,7 +60,10 @@ class ElectricalSurvey:
         (apparent, ohm.m), ``phase`` of the resistivity (mrad,
         negative when the ground is polarized), ``chargeability``
         (mV/V) and ``error`` of the resistance (part of the value:
-        0.03 is 3%%) and ``phase_error`` (mrad).
+        0.03 is 3%%) and ``phase_error`` (mrad). What the instrument
+        says is kept too: ``current`` (mA), ``voltage`` and ``sp``
+        (mV), ``deviation`` of the repeats (%%), ``stack``,
+        ``contact`` (kohm) and ``date``.
     topography : DataFrame, optional
         ``x`` and ``elevation`` of points of the ground (m). It is
         flat by default.
@@ -111,6 +115,8 @@ class ElectricalSurvey:
                 self.data[name] = check_series(
                     table[name], name, positive=name.endswith("error")
                 )
+        for name, column in find_operation(_as_columns(table)).items():
+            self.data[name] = column.to_numpy()
         self.topography = self.electrodes
         if topography is not None:
             self._set_topography(topography)
