@@ -282,11 +282,16 @@ FRENCH = {
     "Values of AB/2": ("Valeurs de AB/2"),
     "Values of each group": ("Valeurs de chaque groupe"),
     "Values: fit {r:.3f}": ("Valeurs : accord {r:.3f}"),
+    "Time after the current stops (ms)": (
+        "Temps après la coupure du courant (ms)"
+    ),
+    "Chargeability / its mean": ("Chargeabilité / sa moyenne"),
     "Variogram": ("Variogramme"),
     "Voltage": ("Tension"),
     "Voltage (mV)": ("Tension (mV)"),
     "rank correlation {r:.2f}": ("corrélation de rang {r:.2f}"),
     "{a} ohm + {b:.1f} %": ("{a} ohm + {b:.1f} %"),
+    "{n} curves in use of {m}": ("{n} courbes utilisées sur {m}"),
     "{n} measurements": ("{n} mesures"),
     "{n} of {m} electrodes to check": (
         "{n} électrodes à vérifier sur {m}"

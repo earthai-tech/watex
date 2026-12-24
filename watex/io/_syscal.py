@@ -13,7 +13,7 @@ from ..api.typing import PathLike
 from ..compat.sklearn import POSITIVE, validate_params
 from ..exceptions import SurveyError, WatexWarning
 from ..survey._names import find_far, leave_far
-from ..survey._operation import OPERATION
+from ..survey._operation import OPERATION, find_windows, name_window
 
 # One measurement of a Syscal Pro. The electrodes are A, B, M and N.
 _RECORD = np.dtype(
@@ -32,7 +32,8 @@ _RECORD = np.dtype(
         ("resistivity", "<f4"),
         ("chargeability", "<f4"),
         ("deviation", "<f4"),
-        ("_2", "<f4", 40),
+        ("width", "<f4", 20),
+        ("window", "<f4", 20),
         ("_3", "V4"),
         ("name", "S12"),
         ("_4", "V8"),
@@ -77,6 +78,8 @@ _COLUMNS = [
     *("chargeability", "deviation", "stack", "contact", "date"),
 ]
 _NEAR = 1e-3
+#: No delay or window of the decay is longer (ms).
+_LONGEST = 1e5
 _READERS = {
     "sounding": "read_ves",
     "profile": "read_erp",
@@ -110,7 +113,9 @@ def read_syscal(
         ``ym``, ``yn`` (m), then ``resistivity`` (ohm.m), ``voltage``
         and ``sp`` (mV), ``current`` (mA), ``chargeability`` (mV/V)
         and ``deviation`` (%). A ``.bin`` file also has ``stack``,
-        ``contact`` (kohm) and ``date``. ``frame.attrs["kind"]`` is
+        ``contact`` (kohm) and ``date``. With IP, it has the whole
+        decay: ``decay_60_100`` is the chargeability (mV/V) from 60 to
+        100 ms after the current stops. ``frame.attrs["kind"]`` is
         ``"sounding"``, ``"profile"``, ``"map"`` or ``"line"``, and
         ``frame.attrs["log"]`` lists what WATex decided.
 
@@ -224,7 +229,31 @@ def _read_binary(raw: bytes, name: str) -> pd.DataFrame:
     frame["date"] = pd.to_datetime(
         data["date"].astype(float), unit="D", origin=_FIRST_DAY
     ).round("s")
-    return frame[_COLUMNS]
+    return pd.concat([frame[_COLUMNS], _read_decays(data)], axis=1)
+
+
+def _read_decays(data: np.ndarray) -> pd.DataFrame:
+    """Return the chargeability of each window, if it was measured."""
+    width = data["width"].astype(float)
+    value = data["window"].astype(float)
+    good = np.isfinite(width) & (width > 0) & (width < _LONGEST)
+    good &= np.isfinite(value)
+    # Without IP, the instrument writes widths and only zeros.
+    measured = (good & (value != 0)).any(axis=1)
+    start = data["delay"].astype(float)
+    measured &= np.isfinite(start) & (start >= 0) & (start < _LONGEST)
+    plans = np.column_stack([start, np.where(good, width, 0)])
+    out = {}
+    for plan in np.unique(plans[measured], axis=0):
+        rows = measured & (plans == plan).all(axis=1)
+        ends = plan[0] + np.cumsum(plan[1:])
+        for i in np.flatnonzero(plan[1:]):
+            name = name_window(ends[i] - plan[i + 1], ends[i])
+            column = out.setdefault(name, np.full(len(data), np.nan))
+            column[rows] = [
+                float(str(v)) for v in data["window"][rows, i]
+            ]
+    return pd.DataFrame(out, index=range(len(data)))
 
 
 def _read_export(raw: bytes) -> pd.DataFrame | None:
@@ -415,6 +444,7 @@ def arrange(
             [*"abmn", "resistivity"]
             + ["chargeability"] * _has_ip(frame)
             + [name for name in OPERATION if name in frame]
+            + list(find_windows(frame).index)
         ]
         return leave_far(out, log, far) if far.any() else out
     out = pd.DataFrame(index=frame.index)

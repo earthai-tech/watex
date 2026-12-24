@@ -11,7 +11,7 @@ from ..api.typing import NDArray
 from ..exceptions import ValidationError
 
 # These modules add their steps to the list too.
-from . import _lines_correct, _lines_ip  # noqa: F401
+from . import _lines_correct, _lines_decay, _lines_ip  # noqa: F401
 from ._lines_tools import (
     FEW_PAIRS,
     LINES,

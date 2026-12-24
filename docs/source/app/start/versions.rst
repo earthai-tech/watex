@@ -20,7 +20,8 @@ in :ref:`app-install`. Your projects stay.
      - What it brought
    * - 0.17
      - 24
-     - :ref:`Settings of the IP alone <app-known-zones>`: smoothing, sharp limits, lowest and highest value, and a known IP
+     - :ref:`Settings of the IP alone <app-known-zones>`: smoothing, sharp limits, lowest and highest value, and a known IP. The whole
+       :ref:`decay curves <guide-processing-decays>` of a Syscal, with their steps and figure
    * - 0.16
      - 24
      - :ref:`Rock found in boreholes <app-rock>`: the section follows the depths that you know

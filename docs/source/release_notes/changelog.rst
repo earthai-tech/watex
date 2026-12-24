@@ -38,6 +38,9 @@ Added
 - |Feature| ERT and IP lines: negative values, bad electrodes, spikes against the neighbours, reciprocals, repeats,
   errors, places of the electrodes, and the sign, shift and spikes of the polarization. See
   :ref:`guide-processing-lines`.
+- |Feature| IP decay curves: the ``.bin`` file of a Syscal gives the whole curve of each measurement, and a table can too. Reject
+  irregular curves (``decay_shape``), choose the windows of the chargeability (``decay_window``), and look at them
+  (``decays``, ``decay_windows``). See :ref:`guide-processing-decays`.
 - |Feature| SIP and SSIP: frequencies to remove, power lines, spikes, noise, the coupling between the cables, a wrong
   sign, a shift, smoothing, errors, bad repeats and weak shots.
 - |Feature| :class:`~watex.DataStatistics`: the quality of the data, with a score and advice, suspicious readings, bad

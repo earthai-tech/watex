@@ -71,6 +71,9 @@ def full_line(line):
     table["deviation"] = rng.exponential(1.0, count)
     table["contact"] = rng.lognormal(0.5, 0.6, count)
     table["stack"] = 4.0
+    for end in range(80, 280, 20):
+        value = 20 * (end - 10.0) ** -0.5 + rng.normal(0, 0.01, count)
+        table[f"decay_{end - 20}_{end}"] = value
     start = pd.Timestamp("2026-01-05 08:00")
     table["date"] = start + pd.to_timedelta(
         20.0 * np.arange(count), unit="s"

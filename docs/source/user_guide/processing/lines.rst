@@ -259,6 +259,8 @@ The voltage of the polarization is much smaller than the main one, so it has its
 - ``ip_limits`` rejects what is outside of a range. The limits are positive for a polarized ground, also for the
   phase.
 
+If the file has the whole decay of the voltage, use it first: see :ref:`guide-processing-decays`.
+
 .. code-block:: pycon
 
    >>> turned = exact.assign(chargeability=-exact["chargeability"])

@@ -63,7 +63,8 @@ class ElectricalSurvey:
         0.03 is 3%%) and ``phase_error`` (mrad). What the instrument
         says is kept too: ``current`` (mA), ``voltage`` and ``sp``
         (mV), ``deviation`` of the repeats (%%), ``stack``,
-        ``contact`` (kohm) and ``date``.
+        ``contact`` (kohm) and ``date``, and each window of the IP
+        decay, such as ``decay_60_100`` from 60 to 100 ms (mV/V).
     topography : DataFrame, optional
         ``x`` and ``elevation`` of points of the ground (m). It is
         flat by default.
