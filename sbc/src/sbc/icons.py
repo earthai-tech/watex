@@ -37,6 +37,8 @@ _SHAPES = {
     "equivalent": f'<path d="M7 3v7h5v6h4v5" stroke="{ORANGE}"/>'
     f'<path d="M4 3v5h5v6h4v7M10 3v9h5v6h4v3" stroke="{BLUE}" '
     'stroke-width="1" stroke-dasharray="2 1.5"/>',
+    "stack": f'<path d="M3 4h18v4H3zM3 10h18v4H3z" stroke="{INK}"/>'
+    f'<path d="M3 16h18v4H3z" stroke="{BLUE}"/>',
     "section": f'<path d="M3 5h18v14H3zM9 5v14M15 5v14" '
     f'stroke="{INK}"/><path d="M3 10h6M9 13h6M15 9h6" '
     f'stroke="{ORANGE}"/>',

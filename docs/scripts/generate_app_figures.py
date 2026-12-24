@@ -8,8 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, blocks, choices, study, noisy, sip, processing, recordings,
-files, license.
+line, compare, display, blocks, choices, study, noisy, sip, processing,
+recordings, files, license.
 """
 
 import os
@@ -271,6 +271,80 @@ def draw_fence():
     close(window)
 
 
+def hilly_lines():
+    """Six lines on low hills, where a clay moves."""
+    out = []
+    for number in range(6):
+        plan = wx.make_survey(
+            "wenner", n_electrodes=36, separations=range(1, 11)
+        )
+        x = plan.electrodes["x"]
+        ground = 240 + 5 * np.sin(x / 25 + number / 2) + x / 30
+        plan = plan.with_topography(
+            pd.DataFrame({"x": x, "elevation": ground})
+        )
+        mesh = wx.Mesh2D.from_survey(plan)
+        rho = mesh.fill(900)
+        rho[mesh.box(depth=(0, 5 + number))] = 250
+        left = 30 + 10 * number
+        rho[mesh.box(x=(left, left + 45), depth=(3, 14))] = 30
+        out.append(
+            Line(
+                f"L{100 * number}",
+                wx.Ground2D(mesh, rho).simulate(
+                    plan, random_state=number
+                ),
+            )
+        )
+    return out
+
+
+def draw_compare():
+    """Six lines on one page, in two arrangements."""
+    window = open_window(1360, 1040)
+    window.add(hilly_lines())
+    window.make_stack()
+    page = window.item
+    invert(window, window.invert_all)
+    page.columns, page.legend = 2, "one"
+    window._show_item(page)
+    window.view.refresh()
+    settle(900)
+    keep(window, "lines_on_one_page")
+    close(window)
+
+
+def draw_display():
+    """The same section, then the same lines, drawn in two ways."""
+    window = open_window(1000, 590)
+    window.add(hilly_lines())
+    window.open_item(window.project.items[0])
+    line = window.item
+    line.views = ["section"]
+    invert(window, window.invert_all)
+    window.show_whole()
+    out = []
+    for on in (False, True):
+        line.top_only = line.small_ticks = on
+        window.view.refresh()
+        settle(700)
+        out.append(picture(window.view))
+    keep(join(out, down=True, gap=0), "display_one_line")
+
+    window.resize(760, 960)
+    window.make_stack()
+    page = window.item
+    page.hidden, page.columns = ["L300", "L400", "L500"], 1
+    out = []
+    for page.legend in ("each", "one"):
+        window._show_item(page)
+        window.view.refresh()
+        settle(900)
+        out.append(picture(window.view))
+    keep(join(out), "display_legends")
+    close(window)
+
+
 def draw_volume():
     """One inversion of parallel lines."""
     window = open_window(1360, 860)
@@ -346,7 +420,7 @@ def numbered(window):
         window,
         [
             inside(window.menuBar(), 0.5, 0.5),
-            inside(tools, 0.65, 0.5),
+            inside(tools, 0.75, 0.5),
             inside(window.tree_dock, 0.5, 0.5),
             inside(window.area, 0.5, 0.42),
             inside(window.panel_dock, 0.93, 0.13),
@@ -490,6 +564,13 @@ def draw_blocks():
     asked.tabs.setCurrentIndex(2)
     settle(500)
     keep(asked, "settings_known")
+    rock = asked.ask_rock()
+    rock.places.setRowCount(0)
+    rock.places.add((60, 13, ""))
+    rock.places.add((105, 15, 700))
+    settle(500)
+    keep(rock, "rock_in_boreholes")
+    rock.reject()
     asked.reject()
 
     # A bad contact, to have something to find.
@@ -919,6 +1000,8 @@ DRAWINGS = {
     "map": draw_map,
     "fence": draw_fence,
     "volume": draw_volume,
+    "compare": draw_compare,
+    "display": draw_display,
     "profile": draw_profile,
     "line": draw_line,
     "blocks": draw_blocks,

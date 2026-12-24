@@ -345,6 +345,12 @@ def _settings(result: Any) -> list[tuple[str, Any]]:
                 text = f"{zone['resistivity']:g} ohm.m, {place}"
                 rows.append((SETTINGS[name][0], text))
             continue
+        if name == "boreholes":
+            text = "; ".join(
+                f"{x:g} m, {d:g} m deep" for x, d in value
+            )
+            rows.append((SETTINGS["rock"][0], text))
+            continue
         if name == "borders":
             value = "; ".join(
                 " ".join(f"({x:g}, {d:g})" for x, d in line)

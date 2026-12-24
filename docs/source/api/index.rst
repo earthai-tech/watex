@@ -224,8 +224,8 @@ Ground in 3D
    GroundBlock
    TargetBodies
 
-Draw a map
-----------
+Draw several lines, or a map
+----------------------------
 
 .. currentmodule:: watex
 
@@ -233,6 +233,7 @@ Draw a map
    :toctree: generated/
    :nosignatures:
 
+   plot_lines
    plot_map
 
 Options and references

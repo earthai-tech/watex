@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -17,8 +17,11 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QTableView,
     QToolButton,
@@ -126,7 +129,7 @@ class Panel(QScrollArea):
             setattr(self.item, name, value)
             self.changed.emit(name)
 
-    def choice(self, name: str, options: dict[str, str]) -> QComboBox:
+    def choice(self, name: str, options: dict[Any, str]) -> QComboBox:
         out = QComboBox()
         for value, text in options.items():
             out.addItem(text, value)
@@ -367,6 +370,7 @@ class LinePanel(Panel):
             ("veil", "Pale where the data see little"),
             ("top_only", "Distances at the top only"),
             ("small_ticks", "Small ticks on the elevations"),
+            ("drilled", "Boreholes down to the rock"),
         ):
             self.row(form, self.tick(name, text), name)
 
@@ -386,7 +390,7 @@ class LinePanel(Panel):
             self._speeds.addItem(text, name)
         self._speeds.setCurrentIndex(self._speeds.findData(now))
         self._speeds.blockSignals(False)
-        other = set(self.item.settings.to_dict())
+        other = set(self.item.settings.to_dict()) - {"boreholes"}
         if now in speeds and now != "chosen":
             other -= {"block_width", "cells"}
         count = f" ({len(other)} changed)" if other else ""
@@ -540,10 +544,12 @@ class FencePanel(Panel):
     def __init__(
         self, item: Fence, project: Project, parent=None
     ) -> None:
+        self._groups: dict[str, QFormLayout] = {}
         super().__init__(item, parent)
         form = self.group("Figure")
         kinds = {
-            "fence": "Sections",
+            "fence": "Sections at their places",
+            "stack": "Sections on one page",
             "slices": "Maps at some depths",
             "site": "Surface, sections and volume",
             "block": "Block of the ground",
@@ -573,6 +579,37 @@ class FencePanel(Panel):
         )
         cut = self.tick("cut", "Open the front corner of the block")
         self.row(form, cut, "fence_cut")
+        self._make_lines(project)
+        form = self.group("Sections on one page")
+        columns = {
+            0: "Automatic, fits the window",
+            1: "One under the other",
+            2: "Two in each row",
+            3: "Three in each row",
+            4: "Four in each row",
+        }
+        self.row(
+            form, self.choice("columns", columns), "fence_columns"
+        )
+        legends = {
+            "each": "Under each section",
+            "one": "Only one, at the bottom",
+        }
+        self.row(form, self.choice("legend", legends), "fence_legend")
+        fills = {"contours": "Smooth colors", "blocks": "Blocks"}
+        self.row(form, self.choice("fill", fills), "fill")
+        for name, text, topic in (
+            ("same_scale", "Same distances", "fence_same_scale"),
+            ("own_colors", "Colors of each line", "fence_own_colors"),
+            ("top_only", "Distances at the top only", "top_only"),
+            (
+                "small_ticks",
+                "Small ticks on the elevations",
+                "small_ticks",
+            ),
+            ("drilled", "Boreholes down to the rock", "drilled"),
+        ):
+            self.row(form, self.tick(name, text), topic)
         form = self.group("Sections side by side")
         apart = {
             "true": "True distance",
@@ -625,17 +662,6 @@ class FencePanel(Panel):
             button = QPushButton(text)
             button.clicked.connect(signal)
             form.addRow(with_help(button, topic))
-        form = self.group("Lines to show")
-        self._ticks = {}
-        for line in project.lines_of(item):
-            box = QCheckBox(line.name)
-            box.setChecked(line.name not in item.hidden)
-            box.toggled.connect(self._choose)
-            first = not self._ticks
-            self._ticks[line.name] = box
-            form.addRow(
-                with_help(box, "fence_lines") if first else box
-            )
         form = self.group("One inversion of all the lines")
         styles = {"smooth": "Smooth", "blocky": "Sharp (blocky)"}
         self.row(form, self.choice("style", styles), "style")
@@ -656,6 +682,36 @@ class FencePanel(Panel):
         run.clicked.connect(self.asked)
         form.addRow(with_help(run, "fence_volume"))
         self.box.addStretch()
+        self._show_used()
+
+    def group(self, title: str) -> QFormLayout:
+        form = super().group(title)
+        self._groups[title] = form
+        return form
+
+    def _set(self, name: str, value: Any) -> None:
+        super()._set(name, value)
+        if name == "shown":
+            self._show_used()
+
+    def _show_used(self) -> None:
+        """Hide the settings that the chosen figure does not use."""
+        shown = self.item.shown
+        page = shown == "stack"
+        for title, used in (
+            ("Sections on one page", page),
+            ("Sections side by side", shown in ("fence", "site")),
+            ("On the map", not page),
+            ("One inversion of all the lines", not page),
+        ):
+            self._groups[title].parentWidget().setVisible(used)
+        form = self._groups["Figure"]
+        for row, used in (
+            (2, shown == "slices"),
+            (3, not page),
+            (4, shown == "block"),
+        ):
+            form.setRowVisible(row, used)
 
     def _store_depths(self, box: QLineEdit) -> None:
         old, self.item.depths = self.item.depths, box.text().strip()
@@ -674,13 +730,71 @@ class FencePanel(Panel):
         elif self.item.depths != old:
             self.changed.emit("depths")
 
-    def _choose(self) -> None:
+    def _make_lines(self, project: Project) -> None:
+        """Offer the lines, to hide them or to change their order."""
+        form = self.group("Lines to show")
+        item = self.item
+        known = {line.name for line in project.lines_of(item)}
+        self.lines = QListWidget()
+        self.lines.setDragDropMode(
+            QListWidget.DragDropMode.InternalMove
+        )
+        for name in item.ordered():
+            if name not in known:
+                continue
+            row = QListWidgetItem(name, self.lines)
+            row.setFlags(
+                (row.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                & ~Qt.ItemFlag.ItemIsDropEnabled
+            )
+            shown = name not in item.hidden
+            row.setCheckState(
+                Qt.CheckState.Checked
+                if shown
+                else Qt.CheckState.Unchecked
+            )
+        size = self.lines.sizeHintForRow(0) if known else 0
+        self.lines.setFixedHeight(min(len(known), 8) * size + 8)
+        self.lines.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
+        self.lines.itemChanged.connect(self._choose)
+        self.lines.model().rowsMoved.connect(self._store_order)
+        form.addRow(with_help(self.lines, "fence_lines"))
+        both = QHBoxLayout()
+        for text, step in (("Up", -1), ("Down", 1)):
+            button = QPushButton(text)
+            button.clicked.connect(
+                lambda *_, step=step: self.move_line(step)
+            )
+            both.addWidget(button)
+        form.addRow(both)
+
+    def _rows(self) -> list[QListWidgetItem]:
+        return [self.lines.item(i) for i in range(self.lines.count())]
+
+    def move_line(self, step: int) -> None:
+        """Move the selected line up (-1) or down (1)."""
+        old = self.lines.currentRow()
+        new = old + step
+        if old < 0 or not 0 <= new < self.lines.count():
+            return
+        self.lines.blockSignals(True)
+        self.lines.insertItem(new, self.lines.takeItem(old))
+        self.lines.setCurrentRow(new)
+        self.lines.blockSignals(False)
+        self._store_order()
+
+    def _store_order(self, *_) -> None:
+        self._set("order", [row.text() for row in self._rows()])
+
+    def _choose(self, *_) -> None:
         self._set(
             "hidden",
             [
-                n
-                for n, box in self._ticks.items()
-                if not box.isChecked()
+                row.text()
+                for row in self._rows()
+                if row.checkState() == Qt.CheckState.Unchecked
             ],
         )
 

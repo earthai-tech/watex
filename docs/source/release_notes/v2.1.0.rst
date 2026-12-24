@@ -23,13 +23,17 @@ Highlights
   their weight. See below what this changes for you.
 - |Feature| **Known zones and blocks.** Write what a borehole found, choose the blocks and see them before the
   inversion. A border lets the ground change suddenly at a fault. See :ref:`guide-ert-blocks`.
+- |Feature| **Rock found in boreholes.** :meth:`~watex.ERT.refine` inverts a line again with the depths of the rock that you know. See
+  :ref:`guide-ert-rock-depth`.
+- |Feature| **Several lines on one page.** :func:`~watex.plot_lines` draws them with the same colors and distances. See :ref:`guide-ert-lines`.
 - |Feature| **Sections that you can check.** :meth:`~watex.ERT.plot_errors` shows which measurements the section does not
   explain, and :meth:`~watex.ERT.plot_progress` how it changed at each iteration.
 - |Enhancement| **A faster inversion.** A line of 100 electrodes takes about two thirds of the time, with the same result.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.14.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
-  :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>` and
+- |Feature| **SBC 0.16.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+  :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>`,
+  :ref:`several lines on one page <app-compare>` and
   :ref:`lines in 3D <app-fence>`. :ref:`app-noisy-line` shows them on one line, with its file.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.

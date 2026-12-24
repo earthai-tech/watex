@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 from collections.abc import Callable, Iterator
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -109,7 +110,7 @@ _GROUPS = {
     "section": "Sections between soundings",
     "profile": "Profiles",
     "line": "ERT, IP, SIP and SSIP lines",
-    "fence": "Lines in 3D",
+    "fence": "Several lines together",
     "map": "Maps",
 }
 _ICONS = {
@@ -135,7 +136,8 @@ _DRAWN = (
     "height",
     "cut",
     *("fill", "dots", "whole", "veil", "step"),
-    *("top_only", "small_ticks"),
+    *("top_only", "small_ticks", "drilled", "order"),
+    *("own_colors", "same_scale", "columns", "legend"),
 )
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
@@ -442,10 +444,17 @@ class MainWindow(QMainWindow):
         )
         self.do_fence = make(
             "Lines in &3D",
-            self.make_fence,
+            lambda: self.make_fence(),
             picture="fence",
             tip="See several ERT or IP lines at their places, and "
             "turn them with the mouse",
+        )
+        self.do_stack = make(
+            "&Compare the lines on one page",
+            self.make_stack,
+            picture="stack",
+            tip="Compare several ERT or IP lines, with the same "
+            "colors and the same distances",
         )
         self.do_ground = make(
             "&Topography...",
@@ -577,7 +586,9 @@ class MainWindow(QMainWindow):
         line.addActions([self.do_errors, self.do_rms])
 
         section = bar.addMenu("&Section")
-        section.addActions([self.do_section, self.do_fence])
+        section.addActions(
+            [self.do_section, self.do_stack, self.do_fence]
+        )
 
         window = bar.addMenu("&Window")
         modes = QActionGroup(self)
@@ -644,6 +655,7 @@ class MainWindow(QMainWindow):
             (self.do_equivalent, "Equivalent"),
             None,
             (self.do_section, "Section"),
+            (self.do_stack, "Compare"),
             (self.do_fence, "3D"),
             (self.do_ground, "Topography"),
         ):
@@ -876,7 +888,9 @@ class MainWindow(QMainWindow):
         if isinstance(item, FieldMap):
             return MapView(item)
         if isinstance(item, Fence):
-            return FenceView(item, self.project)
+            view = FenceView(item, self.project)
+            view.asked_line.connect(self.open_named)
+            return view
         return SectionView(item, self.project)
 
     def _activated(self, window: QMdiSubWindow | None) -> None:
@@ -1004,6 +1018,7 @@ class MainWindow(QMainWindow):
                 len(self.project.of_kind("sounding")) > 1,
             ),
             (self.do_fence, bool(self.project.of_kind("line"))),
+            (self.do_stack, bool(self.project.of_kind("line"))),
             (self.do_ground, isinstance(item, Line)),
             (self.do_settings, isinstance(item, Line)),
             (self.do_errors, checked),
@@ -1215,6 +1230,7 @@ class MainWindow(QMainWindow):
                 line.settings = settings.change(
                     zones=line.settings.zones,
                     borders=line.settings.borders,
+                    boreholes=line.settings.boreholes,
                 )
                 others += 1
         self._panel.show_settings()
@@ -1540,8 +1556,21 @@ class MainWindow(QMainWindow):
             chosen = [s.name for s in self.project.of_kind("sounding")]
         self.add([CrossSection("Section", chosen)])
 
-    def make_fence(self) -> None:
-        """Put the selected lines in 3D, or all of them."""
+    def open_named(self, name: str) -> None:
+        """Open the line that has a name."""
+        for line in self.project.of_kind("line"):
+            if line.name == name:
+                self._soon(partial(self.open_item, line))
+                return
+
+    def make_stack(self) -> None:
+        """Put the sections of the lines on one page."""
+        self.make_fence("Lines to compare", "stack")
+
+    def make_fence(
+        self, name: str = "Lines in 3D", shown: str = "fence"
+    ) -> None:
+        """Put the selected lines together, or all of them."""
         lines = [
             row.data(0, _FOUND)
             for row in self.tree.selectedItems()
@@ -1552,7 +1581,7 @@ class MainWindow(QMainWindow):
         points = pd.DataFrame(
             {"line": [], "easting": [], "northing": []}
         )
-        fence = Fence("Lines in 3D", points)
+        fence = Fence(name, points, shown=shown)
         for line in lines:
             fence.place(line)
         self.add([fence])

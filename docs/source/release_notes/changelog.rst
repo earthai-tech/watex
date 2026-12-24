@@ -60,6 +60,10 @@ Added
   :func:`~watex.set_options`: blocks, small white points, all the blocks, and pale colors where the data see little.
 - |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
   ``section_ticks``, for small ticks between the elevations.
+- |Feature| :func:`~watex.plot_lines`: the sections of several lines on one page, with the same colors and the same distances, and
+  one, two or more in each row. The legend is under each section, or only once. See :ref:`guide-ert-lines`.
+- |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
+  boreholes, or from soundings. It follows the topography, and the section shows the boreholes. See :ref:`guide-ert-rock-depth`.
 
 .. rubric:: Ground in 3D
 
@@ -71,6 +75,9 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.16: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
+- |Feature| SBC 0.15: the button **Compare** :ref:`makes a page of several lines <app-compare>`, with the arrangement, the order
+  of the lines and the legend.
 - |New| SBC 0.14: a section with hills :ref:`without the axis of distances below <app-line-look>`, and small ticks between the
   elevations.
 - |Feature| SBC 0.13: :ref:`a window that draws the blocks <app-line-settings>` before the inversion, with the known zones,
@@ -130,6 +137,7 @@ Fixed
   a difficult line can need more than the 10 iterations of the default: WATex says so, and ``max_iter=20`` gives them.
 - |Fix| :class:`~watex.ERT3D` could stop far from the data on noisy field lines. It now begins again from a smoother
   ground, and keeps the best result.
+- |Fix| A section over a valley is drawn down to its bottom. Its deepest part was cut.
 - |Fix| :func:`~watex.read_syscal` reads the texts of Prosys II that stop after the current, and the files that Prosys
   made. It warns when a file is a sequence without measurements.
 
@@ -143,6 +151,7 @@ Documentation and tools
 - |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
   :ref:`what each version brought <app-versions>`.
+- |Docs| :ref:`app-display`: which figure of SBC to choose, and how to make it clear.
 - |Docs| The page for the users of :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>` says where to find the options of
   RES2DINV.
 - |Docs| The landfill of Chaling in 3D, from twelve field lines in two directions: :ref:`tutorial-chaling-volume`.

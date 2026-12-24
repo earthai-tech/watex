@@ -194,6 +194,15 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "zone ends at its limits. A click with the right button on "
         "the section writes one at this place.",
     ),
+    "rock": (
+        "Rock found in boreholes",
+        "Write the distance of each borehole on the line, and the "
+        "depth where it entered the rock. SBC then lets the section "
+        "change suddenly at this depth, up to the chosen distance on "
+        "each side. Give the resistivity of the rock if you know it. "
+        "The deepest measurements often can not tell if a depth is "
+        "wrong: a good RMS is not a proof.",
+    ),
     "borders": (
         "Borders",
         "Lines where the ground can change suddenly, such as a fault "
@@ -230,6 +239,11 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "Small ticks on the elevations",
         "Ticks without values between the elevations, or the depths. "
         "They help you to read the height of a limit.",
+    ),
+    "drilled": (
+        "Boreholes down to the rock",
+        "Draw the boreholes that you wrote in <i>Rock found in "
+        "boreholes</i>, from the ground to the rock.",
     ),
     "step": (
         "Iteration to show",
@@ -310,7 +324,8 @@ SETTINGS: dict[str, tuple[str, str]] = {
     ),
     "fence_shown": (
         "Figure",
-        "<b>Sections</b> stand at their places, as a fence. "
+        "<b>Sections at their places</b> stand as a fence. "
+        "<b>Sections on one page</b> compares them. "
         "<b>Maps at some depths</b> cut all the lines at the same "
         "depth. The colors between two lines are calculated, not "
         "measured. <b>Surface, sections and volume</b> puts the "
@@ -348,7 +363,33 @@ SETTINGS: dict[str, tuple[str, str]] = {
     ),
     "fence_lines": (
         "Lines to show",
-        "Hide a line that stands in front of the others.",
+        "Untick a line to hide it. <b>Up</b> and <b>Down</b>, or the "
+        "mouse, change the order of the sections on one page.",
+    ),
+    "fence_columns": (
+        "Arrangement",
+        "Six lines give six rows, three rows of two or two rows of "
+        "three. <i>Automatic</i> shows all the lines without a scroll "
+        "bar if the window is large enough. Double-click a section to "
+        "open its line.",
+    ),
+    "fence_legend": (
+        "Legend",
+        "Under each section, or only one at the bottom. With one, the "
+        "sections are closer to each other and larger. <i>Colors of "
+        "each line</i> always needs a legend under each one.",
+    ),
+    "fence_own_colors": (
+        "Colors of each line",
+        "Usually a color has the same meaning on all the lines. With "
+        "the tick, the colors of each line come from its own values: "
+        "do not compare two lines then.",
+    ),
+    "fence_same_scale": (
+        "Same distances and heights",
+        "100 m, or 10 m of depth, look the same on all the lines, and "
+        "a short line stays short. Without the tick, each line takes "
+        "all the width.",
     ),
     "fence_depths": (
         "Depths of the maps",
@@ -427,12 +468,16 @@ PARTS = {
         *("phase_error", "flatness"),
         *("depth", "max_iter", "robust", "speed", "views"),
         *("frequency", "step", "stations", "fill", "dots", "whole"),
-        *("veil", "top_only", "small_ticks", "errors"),
+        *("veil", "top_only", "small_ticks", "drilled", "errors"),
     ),
     "Blocks, known zones and limits": (
         *("block_width", "first_row", "row_growth", "rows", "cells"),
         *("terrain", "smoothing", "deep_smoothing", "start"),
-        *("enough", "bounds", "zones", "borders"),
+        *("enough", "bounds", "rock", "zones", "borders"),
+    ),
+    "Sections on one page": (
+        *("fence_columns", "fence_lines", "fence_quantity"),
+        *("fence_legend", "fence_same_scale", "fence_own_colors"),
     ),
     "Lines in 3D": (
         *("fence_shown", "fence_quantity", "fence_places"),
@@ -563,6 +608,12 @@ check the coordinates and the measurements first.</li>
 <li>Each line is inverted alone, in two dimensions. A body beside a
 line can appear under it.</li>
 </ul>
+<h3>Sections on one page</h3>
+<p>Press <b>Compare</b>. The sections have the same colors and the same
+distances, so you can follow a layer from one line to the next. It does
+not need the places of the lines. In the settings, choose the lines,
+their order, and one, two or three sections in each row. Double-click a
+section to open its line.</p>
 <h3>Block of the ground, inverted in 3D</h3>
 <p>For lines close to each other, press <b>Invert in 3D</b> (F5). One
 calculation uses all the measurements, and the figure becomes a block

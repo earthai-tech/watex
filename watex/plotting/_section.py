@@ -90,16 +90,25 @@ def _named_colors(count: int) -> list[Any]:
 
 
 def draw_scale(
-    ax: Axes, levels: ArrayLike, label: str, *, up: float = 0.0
+    ax: Axes,
+    levels: ArrayLike,
+    label: str,
+    *,
+    up: float = 0.0,
+    row: float = 1.0,
 ) -> None:
     """Draw the colors as separate boxes under a section.
 
-    ``up`` moves them closer to the section, in inches.
+    ``up`` moves them closer to the section, in inches. ``row`` is the
+    width of all the sections that they are for, over that of ``ax``.
     """
     levels = np.asarray(levels, dtype=float)
     colors, _ = section_colors(levels)
     count = len(levels) + 1
-    place = [0, up - 0.72, 0.62, 0.15]
+    inches = _width(ax)
+    # A long row does not need boxes that are too large.
+    wide = max(0.62, min(0.62 * row, 6.0 / inches))
+    place = [0, up - 0.72, wide, 0.15]
     box = ax.inset_axes(place, transform=_under(ax))
     for i in range(count):
         box.add_patch(
@@ -114,12 +123,20 @@ def draw_scale(
         )
     box.set_xlim(0, count)
     box.set_ylim(0, 1)
-    shown = np.arange(0, len(levels), 2 if len(levels) > 9 else 1)
+    # Numbers that touch can not be read.
+    step = int(np.ceil(0.36 * count / (wide * inches)))
+    step = max(step, 2 if len(levels) > 9 else 1)
+    shown = np.arange(0, len(levels), step)
     box.set_xticks(shown + 1, [_short(levels[i]) for i in shown])
     box.set_yticks([])
     box.tick_params(length=0, pad=2, labelsize="small")
     box.spines[:].set_visible(False)
     box.set_xlabel(label, fontsize="small", labelpad=2)
+
+
+def _width(ax: Axes) -> float:
+    """Return the width of the axes, in inches."""
+    return ax.get_position().width * ax.figure.get_figwidth()
 
 
 def _under(ax: Axes) -> Transform:
@@ -175,6 +192,9 @@ def plot_section(
     stations: Stations = False,
     grid: tuple[NDArray, NDArray] | None = None,
     seen: NDArray | None = None,
+    window: tuple[float, float, float] | None = None,
+    row: float = 1.0,
+    tight: bool = False,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -208,6 +228,14 @@ def plot_section(
         with the option ``section_fill="blocks"``.
     seen : ndarray, optional
         Coverage of each point, for the option ``section_veil``.
+    window : tuple of float, optional
+        First and last distance to show, and the least height (m), so
+        that several sections have the same scale.
+    row : float, default=1
+        Width of all the sections that share the scale of colors, over
+        that of ``ax``.
+    tight : bool, default=False
+        Leave no room between the section and the colors.
     """
     options = get_options()
     ax = new_axes(ax, (10, 3.4))
@@ -264,8 +292,9 @@ def plot_section(
         )
         _clip(dots, _edge(outline, height), ax)
     left, right = electrodes.min(), electrodes.max()
-    side = 0.02 * (right - left)
-    ax.set_xlim(left - side, right + side)
+    first, last, least = window or (left, right, 0.0)
+    side = 0.02 * (last - first)
+    ax.set_xlim(first - side, last + side)
     line = np.linspace(left, right, 400)
     ax.plot(
         line,
@@ -296,7 +325,7 @@ def plot_section(
         and options["section_distance"] == "top"
     )
     if ground is None:
-        ax.set_ylim(-1.04 * bottom, 0)
+        ax.set_ylim(-1.04 * max(bottom, least), 0)
         ax.yaxis.set_major_formatter(lambda v, _: f"{abs(v):g}")
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_ylabel(depth_name)
@@ -309,8 +338,10 @@ def plot_section(
         else:
             pad += _write_on_ground(ax, names, height, inside=False)
     else:
-        lowest = (height(outline[:, 0]) - outline[:, 1]).min()
+        # Between two corners, a valley can be lower than both.
+        lowest = _edge(outline, height)[:, 1].min()
         highest = height(line).max()
+        lowest = min(lowest, highest - least)
         ax.set_ylim(lowest - 0.05 * (highest - lowest), highest)
         if not names:
             marks = _ON_GROUND.tick_values(left, right)
@@ -327,15 +358,17 @@ def plot_section(
     if alone:
         ax.xaxis.set_visible(False)
         ax.spines["bottom"].set_visible(False)
-        # Nothing else gives the unit of the distances on the ground.
-        note = f"{note}\nDistances in metres".strip()
+        if scale:
+            # Nothing else gives the unit of the distances.
+            note = f"{note}\nDistances in metres".strip()
     if options["section_ticks"]:
         _add_small_ticks(ax)
     ax.set_title(title, loc="left", fontsize="medium", pad=pad)
     under = -0.36 if over or alone else -0.72
-    if note:
+    # Beside the colors, there can be no room for the note.
+    if note and (not scale or 0.38 * row * _width(ax) > 1.3):
         ax.text(
-            1,
+            row,
             under,
             note,
             transform=_under(ax),
@@ -344,7 +377,13 @@ def plot_section(
             fontsize="small",
         )
     if scale:
-        draw_scale(ax, levels, label, up=0.36 if alone else 0.0)
+        draw_scale(
+            ax,
+            levels,
+            label,
+            up=0.36 if alone or (tight and over) else 0.0,
+            row=row,
+        )
     return ax
 
 
