@@ -9,7 +9,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
-from matplotlib.dates import AutoDateLocator, ConciseDateFormatter
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 from matplotlib.ticker import AutoMinorLocator, MaxNLocator
@@ -43,7 +42,6 @@ from .project import (
     Project,
     Sounding,
 )
-from .rivers import COLUMNS, Basin, River
 
 _MASKED, _OTHER = "#b5b5b5", "#2f8f83"
 _MAJOR, _MINOR = "#cfcfcf", "#e7e7e7"
@@ -1104,67 +1102,3 @@ class SectionView(FigureView):
         if name == "Depth":
             value = abs(value)
         return f"{name} {value:.4g} m"
-
-
-class RiverView(FigureView):
-    """The figures of a station, or of a budget between stations."""
-
-    def __init__(self, item: River | Basin, parent=None) -> None:
-        super().__init__(parent)
-        self.item = item
-
-    def draw(self) -> None:
-        item = self.item
-        style = {
-            "figure": self.figure,
-            "language": item.language,
-            "title": item.title or item.name,
-        }
-        if isinstance(item, Basin):
-            if item.result is None:
-                self.write(
-                    "Choose the stations on the right, then press "
-                    "Calculate"
-                )
-                return
-            item.result.plot(item.shown, **style)
-        elif item.view() == "data":
-            self._draw_data()
-        else:
-            part, _, kind = item.view().partition(".")
-            found = getattr(item.result, part)
-            found.plot(*([kind] if kind else []), **style)
-        self._make_room()
-
-    def _draw_data(self) -> None:
-        item = self.item
-        if not item.has_series:
-            self.write("Press Calculate to see the contaminants")
-            return
-        data = item.used()
-        names = [c for c in COLUMNS if c in data and c != "date"]
-        axes = self.figure.subplots(
-            len(names), 1, sharex=True, squeeze=False
-        )[:, 0]
-        # A line would join both sides of a period without values.
-        step = data["date"].diff()
-        gap = (step > 3 * step.median()).cumsum()
-        for ax, name in zip(axes, names, strict=True):
-            for _, rows in data.groupby(gap):
-                ax.plot(rows["date"], rows[name], color=DATA, lw=0.9)
-            ax.set_ylabel(COLUMNS[name])
-            _grid(ax)
-        axes[0].set_title(item.title or item.name, loc="left")
-        dates = AutoDateLocator()
-        axes[-1].xaxis.set_major_locator(dates)
-        axes[-1].xaxis.set_major_formatter(ConciseDateFormatter(dates))
-
-    def _make_room(self) -> None:
-        """Give each row of a figure enough height to be read."""
-        rows = {
-            round(ax.get_subplotspec().get_position(self.figure).y0, 2)
-            for ax in self.figure.axes
-            if ax.get_subplotspec() is not None
-        }
-        tall = 220 if self.item.shown != "data" else 150
-        self.canvas.setMinimumHeight(tall * max(len(rows), 2))

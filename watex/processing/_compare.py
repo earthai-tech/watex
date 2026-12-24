@@ -1,0 +1,118 @@
+"""Figures of the data before and after the processing."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+import numpy as np
+
+from ..exceptions import ValidationError
+from ..plotting import DATA, MARK, new_axes, tidy
+from ._work import Work
+
+_OLD = "#adb5bd"
+
+
+def plot_changes(
+    before: Work, after: Work, kind: str, axes: Any
+) -> list[Any]:
+    """Draw both, with what was rejected."""
+    if kind not in after.table or kind in ("use", "a", "b", "m", "n"):
+        raise ValidationError(f"These data have no {kind!r} to draw.")
+    if axes is not None and not isinstance(axes, Sequence):
+        axes = list(np.ravel(axes))
+    if not after.is_line:
+        return [_plot_points(before, after, axes and axes[0])]
+    if axes is None:
+        import matplotlib.pyplot as plt
+
+        _, axes = plt.subplots(
+            2, 1, figsize=(10, 6.4), layout="constrained"
+        )
+    if len(axes) < 2:
+        raise ValidationError("A line needs two axes: `axes`.")
+    return _plot_lines(before, after, kind, list(axes)[:2])
+
+
+def _plot_points(before: Work, after: Work, ax: Any) -> Any:
+    ax = new_axes(ax, (8, 4.8))
+    x = "ab2" if after.kind == "sounding" else "station"
+    old = before.table.sort_values(x)
+    new = after.table.sort_values(x)
+    use = new["use"].astype(bool)
+    ax.plot(
+        old[x],
+        old["resistivity"],
+        color=_OLD,
+        marker="o",
+        markersize=4,
+        linewidth=1.4,
+        label="Before",
+    )
+    ax.plot(
+        new[x][use],
+        new["resistivity"][use],
+        color=DATA,
+        marker="o",
+        markersize=5,
+        linewidth=2,
+        label="After",
+    )
+    if not use.all():
+        ax.plot(
+            new[x][~use],
+            new["resistivity"][~use],
+            linestyle="none",
+            marker="x",
+            markersize=8,
+            markeredgewidth=2,
+            color=MARK,
+            label="Rejected",
+        )
+    ax.set_yscale("log")
+    ax.set_xlabel("AB/2 (m)" if x == "ab2" else "Station (m)")
+    ax.set_ylabel("Apparent resistivity (ohm.m)")
+    name = "Sounding" if x == "ab2" else "Profile"
+    return tidy(ax, f"{name}: {int(use.sum())} measurements")
+
+
+def _plot_lines(
+    before: Work, after: Work, kind: str, axes: list[Any]
+) -> list[Any]:
+    from ..plotting import section_levels
+
+    values = after.table[kind].to_numpy()[after.use]
+    log = kind not in ("phase", "chargeability")
+    log = log and (values > 0).all()
+    levels = section_levels(
+        -values if kind == "phase" else values, log=log
+    )
+    for ax, work, title in zip(
+        axes, (before, after), ("Before", "After"), strict=True
+    ):
+        survey = work.survey()
+        shown = work.use
+        if kind != "phase" and log:
+            shown = shown & (work.table[kind] > 0).to_numpy()
+        survey.select(shown).plot(
+            kind, ax, style="points", levels=levels
+        )
+        ax.set_title(
+            f"{title}: {int(work.use.sum())} measurements", loc="left"
+        )
+        lost = ~work.use
+        if lost.any():
+            place = survey.pseudo_position()[lost]
+            ax.plot(
+                place["x"],
+                -place["depth"],
+                linestyle="none",
+                marker="x",
+                markersize=5,
+                color=MARK,
+                label="Rejected",
+            )
+    axes[1].set_xlim(axes[0].get_xlim())
+    axes[1].set_ylim(axes[0].get_ylim())
+    return axes

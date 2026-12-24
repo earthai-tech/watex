@@ -7,7 +7,7 @@ How much soil does a river carry in a year? The answer fills dams, moves deltas,
 that stay on the particles. A sensor in the water gives only a :term:`turbidity`, so three steps lead to the answer: turn
 the turbidity into a concentration, multiply it by the flow, and add the result over the year.
 
-For a complete study with real data, see :ref:`tutorial-mara`. To do the same without code, see :ref:`app-river`.
+For a complete study with real data, see :ref:`tutorial-mara`.
 
 The examples use two stations of the Mara River in Kenya, with one value each hour from 2011 to 2014. The New Mara
 Bridge is downstream, and Emarti is about a day of water before it. The data are public:

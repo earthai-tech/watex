@@ -50,8 +50,7 @@ What you will learn
 - change the turbidity of a sensor into suspended matter, with samples;
 - calculate the load of a river, and see how much of the time it covers;
 - compare two stations, to find where the matter enters;
-- complete a gap, and test the answer on values that you know;
-- do the same work in SBC, without code.
+- complete a gap, and test the answer on values that you know.
 
 Steps
 -----
@@ -70,5 +69,3 @@ Steps
      - A third of the matter comes from upstream, and two thirds from the grassland
    * - :doc:`gaps`
      - A flood that the sensor lost, estimated, then compared with the true load
-   * - :doc:`in_sbc`
-     - The same results in the window of SBC

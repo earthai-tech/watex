@@ -40,6 +40,7 @@ LAYERS = {
     "uncertainty": 7,
     "water": 7,
     "model_selection": 7,
+    "statistics": 7,
     "supply": 8,
     "pipeline": 8,
     "workflows": 9,
@@ -48,8 +49,12 @@ LAYERS = {
     "__main__": 11,
 }
 # ``utils`` uses the type names of ``api``, never the opposite. A mesh
-# is made for a survey.
-SAME_LAYER = {("utils", "api"), ("mesh", "survey")}
+# is made for a survey, and the processing reads the files.
+SAME_LAYER = {
+    ("utils", "api"),
+    ("mesh", "survey"),
+    ("processing", "io"),
+}
 # ``requires`` loads its helper only when the decorated function runs.
 # The names of 0.3 lead to the methods, also when they are used.
 ON_USE = {("decorators", "utils"), ("compat", "geophysics")}

@@ -3,7 +3,7 @@
 How to read the guide
 =====================
 
-The guide has eight parts. Seven of them teach the methods, from the field to the choice of a site, and the last one has
+The guide has nine parts. Eight of them teach the methods, from the field to the choice of a site, and the last one has
 :ref:`tutorials <guide-tutorials>` with real field data. In the list of the parts, the arrow of a chapter shows what it
 holds.
 
@@ -14,6 +14,35 @@ so you can run them as they are. They all follow the same pattern: create an obj
 Two other sections complete the guide. The :ref:`scientific background <theory>` gives the reasoning behind each
 method, and the :ref:`examples <guide-pictures>` show each method with a picture and join several of them in complete
 studies.
+
+Data processing and quality
+---------------------------
+
+The inversion is the last step. Before it, the data are checked, corrected and edited, and each change can be taken back.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Correct, edit and undo
+     - Any data
+     - :doc:`processing/steps`
+   * - Prepare a sounding or a profile
+     - VES or ERP
+     - :doc:`processing/soundings_profiles`
+   * - Prepare a section
+     - ERT or IP
+     - :doc:`processing/lines`
+   * - Prepare several frequencies
+     - SIP or SSIP
+     - :doc:`processing/spectra`
+   * - Know the quality of the data
+     - Any data
+     - :doc:`processing/statistics`
 
 Electrical resistivity methods
 ------------------------------

@@ -237,78 +237,6 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "and <i>rock</i>. They show if the colors agree with the "
         "rocks.",
     ),
-    "river_shown": (
-        "Figure",
-        "What to draw. The list grows after the calculation. Start "
-        "with the <i>Load of each year</i>, then look at the "
-        "<i>Missing data</i> to see what was estimated.",
-    ),
-    "river_language": (
-        "Language of the figure",
-        "The words of the figure, in English or in French.",
-    ),
-    "river_title": (
-        "Title",
-        "The title of the figure. Leave it empty for the name of the "
-        "station.",
-    ),
-    "river_fill": (
-        "Missing data",
-        "Estimate the suspended matter where it was not measured. "
-        "Without it, the load of these periods is not counted, so "
-        "the total is too low.",
-    ),
-    "river_method": (
-        "Way to estimate",
-        "<i>The best one</i> hides some of your measurements, tries "
-        "all the ways on them, and keeps the one with the smallest "
-        "error. The figure <i>Missing data: the test</i> compares "
-        "them.",
-    ),
-    "river_gap": (
-        "Longest gap",
-        "Gaps longer than this stay empty (days). Leave it empty to "
-        "fill all of them.",
-    ),
-    "river_helpers": (
-        "Stations that can help",
-        "Another station of the same river, or of a river nearby, "
-        "often saw the same flood. Tick it and SBC tries it too.",
-    ),
-    "river_year": (
-        "First month of the year",
-        "A hydrological year often starts at the end of the low "
-        "water, so that one rainy season is not cut in two. Use the "
-        "same month for all the stations of a budget.",
-    ),
-    "river_samples": (
-        "Samples of the turbidity",
-        "A table with the turbidity and the concentration of the "
-        "same bottles. SBC finds the relation between them, and "
-        "changes the turbidity of the sensor into suspended matter.",
-    ),
-    "river_contaminants": (
-        "Contaminants",
-        "The analyses of the laboratory, on the suspended matter: a "
-        "date, then one column for each metal, PAH or PCB, with its "
-        "unit. SBC compares them with the limits of toxicity, and "
-        "calculates what the river carries.",
-    ),
-    "basin_outlet": (
-        "Station downstream",
-        "The station that receives the water of all the others.",
-    ),
-    "basin_members": (
-        "Stations upstream",
-        "The tributaries, or the same river higher up. Do not tick "
-        "two stations that follow each other: the same matter would "
-        "count twice.",
-    ),
-    "basin_substance": (
-        "What to compare",
-        "The suspended matter, or one contaminant that all these "
-        "stations have.",
-    ),
     "layers": (
         "Table of the layers",
         "Click on a number to change it. The curve follows. The 95% "
@@ -335,13 +263,6 @@ PARTS = {
         *("fence_shown", "fence_quantity", "fence_places"),
         *("fence_boreholes", "fence_depths", "fence_height"),
         *("fence_cut", "fence_lines", "fence_volume"),
-    ),
-    "Rivers": (
-        *("river_shown", "river_language", "river_title"),
-        *("river_fill", "river_method", "river_gap"),
-        *("river_helpers", "river_year", "river_samples"),
-        *("river_contaminants", "basin_outlet", "basin_members"),
-        "basin_substance",
     ),
     "Recordings (SSIP)": ("b", "n_bands", "remove_coupling"),
     "Topography": ("topography", "along_ground"),
@@ -526,9 +447,6 @@ the positions A, B, M, N and a resistance or a resistivity</td></tr>
 <tr><td><b>SIP</b></td><td>several Res2dinv .dat with a phase, or a
 table with a column <i>frequency</i></td></tr>
 <tr><td><b>SSIP</b></td><td>.SRS recordings</td></tr>
-<tr><td><b>Rivers</b></td><td>CSV, text or Excel with the date, the
-flow, and the suspended matter or the turbidity. A column with the
-station makes one item for each</td></tr>
 <tr><td><b>Topography</b></td><td>CSV, text or Excel with a distance
 and an elevation, or the points of a Garmin GPS (.txt)</td></tr>
 </table>
@@ -549,32 +467,6 @@ changes a field file.</p>
 If it closes by accident, it offers this copy at the next start.</p>
 """
 
-_RIVER = """
-<h2>Rivers</h2>
-<p>A station needs a date, a <b>flow</b> (m3/s), and the
-<b>concentration</b> of suspended matter (mg/L) or the
-<b>turbidity</b>. The flow times the concentration is the flux.</p>
-<ol>
-<li><b>Open the file</b> of the station, and look at the
-measurements. Untick <i>Use</i> for a wrong value.</li>
-<li><b>With a turbidity</b>, read the samples that have both a
-turbidity and a concentration.</li>
-<li><b>Press Calculate</b> (F5). SBC estimates the missing values, and
-finds the load of each year.</li>
-<li><b>Look at the missing data.</b> A total that is mostly estimated
-is less sure than one that was measured.</li>
-<li><b>Read the contaminants</b>, if you have some, and calculate
-again.</li>
-<li><b>Compare the stations</b> with <i>Section &gt; Budget between
-stations</i>: the part of each tributary, and what stays between
-them.</li>
-</ol>
-<p><b>Errors.</b> The bars show the interval of 90%. In a budget, a
-difference that is smaller than the errors means nothing: SBC then
-says <i>balanced</i>.</p>
-<p><b>What is not counted:</b> the part of a contaminant that is
-dissolved in the water, and the sand that moves on the bed.</p>
-"""
 PAGES = {
     "start": "First steps",
     "sounding": "Soundings (VES)",
@@ -583,7 +475,6 @@ PAGES = {
     "line": "ERT and IP",
     "spectral": "SIP and SSIP",
     "fence": "Lines in 3D",
-    "river": "Rivers",
     "topography": "Topography",
     "settings": "All the settings",
     "files": "Files and projects",
@@ -598,7 +489,6 @@ _WRITTEN = {
     "line": _ERT,
     "spectral": _SIP,
     "fence": _FENCE,
-    "river": _RIVER,
     "topography": _TOPOGRAPHY,
     "files": _FILES,
 }
@@ -610,12 +500,6 @@ _USED = {
     "ip.inversion": "IP",
     "sip.inversion": "SIP",
     "ssip.inversion": "SSIP",
-    "river.turbidity": "Rivers: turbidity",
-    "river.gaps": "Rivers: missing data",
-    "river.flux": "Rivers: flux",
-    "river.sediment_quality": "Rivers: limits of the contaminants",
-    "river.contaminant_flux": "Rivers: flux of the contaminants",
-    "river.flux_budget": "Rivers: budget between stations",
 }
 
 
@@ -649,10 +533,7 @@ def _settings() -> str:
 
 def _methods() -> str:
     # A method is known once its class was asked for.
-    for name in (
-        *("VerticalSounding", "ResistivityProfiling", "SSIP"),
-        "FluxBudget",
-    ):
+    for name in ("VerticalSounding", "ResistivityProfiling", "SSIP"):
         getattr(wx, name)
     table = show_methods().set_index("name")
     parts = [
@@ -717,8 +598,7 @@ def _about() -> str:
         "<p><b>SBC, Geophysical Imaging</b></p>"
         "<p>A desktop application for resistivity and induced "
         "polarization surveys: soundings, profiles, ERT, IP, SIP and "
-        "SSIP, with topography, and for the fluxes of rivers. watex "
-        "does the calculations.</p>"
+        "SSIP, with topography. watex does the calculations.</p>"
         "<p>Author: Laurent Kouadio (earthai-tech)<br>"
         "License: 30 days free, then a key from the author (Help > "
         "License)<br>"

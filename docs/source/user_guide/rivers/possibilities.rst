@@ -149,4 +149,4 @@ Order of the pages
    - Only the contaminants on the particles are counted, not those dissolved in the water.
    - The turbidity, the missing data and the load were tested on a real river, the Mara. The contaminants and the budgets were tested on simulated rivers.
 
-The same calculations exist in a terminal, with :ref:`the commands for rivers <cli-rivers>`, and in a window, with :ref:`SBC <app-river>`. For a complete study with real data, see :ref:`tutorial-mara`.
+The same calculations exist in a terminal, with :ref:`the commands for rivers <cli-rivers>`. For a complete study with real data, see :ref:`tutorial-mara`.

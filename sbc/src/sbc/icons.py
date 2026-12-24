@@ -47,11 +47,6 @@ _SHAPES = {
     f'<path d="M6 8l4 1 3 7 3-6 4-1" stroke="{BLUE}"/>',
     "line": f'<path d="M3 6h18l-5 13H8z" stroke="{BLUE}"/>'
     f'<path d="M7 3v3M12 3v3M17 3v3" stroke="{INK}"/>',
-    "river": f'<path d="M4 4v16h16" stroke="{INK}"/>'
-    f'<path d="M6 17c3 0 3-10 5-10s2 7 4 7 2-3 5-3" '
-    f'stroke="{BLUE}"/>',
-    "basin": f'<path d="M4 4c0 6 8 5 8 11v6M20 4c0 6-8 5-8 11" '
-    f'stroke="{BLUE}"/><path d="M12 3v10" stroke="{ORANGE}"/>',
     "ground": f'<path d="M3 16l5-6 4 3 5-7 4 5" stroke="{ORANGE}"/>'
     f'<path d="M3 20h18" stroke="{INK}"/>',
     "help": f'<path d="M12 3a9 9 0 100 18 9 9 0 000-18z" '

@@ -50,10 +50,6 @@ Export the results
    * - Map of parallel lines
      - One row for each station. A map can also go to Geosoft (``.xyz`` table, ``.grd`` grid) and to
        ArcGIS (``.shp`` points, ``.asc`` grid). See :ref:`tutorial-quarry-export`
-   * - River
-     - One row for each year. The Excel file also has the months, each date, the contaminants and the trends
-   * - Budget between stations
-     - One row for each station: its load, the interval and its part
 
 In the table of a line, the column ``in_figure`` is false for the blocks that the figure leaves white: the
 calculation needs them, but no measurement sees them. Remove these rows before you use the

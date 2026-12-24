@@ -12,7 +12,7 @@ from scipy.spatial import Delaunay
 
 import watex as wx
 
-from . import __version__, calculations, rivers
+from . import __version__, calculations
 from .help import SETTINGS
 from .project import (
     Fence,
@@ -23,7 +23,6 @@ from .project import (
     Profile,
     Sounding,
 )
-from .rivers import Basin, River
 
 LAYER_TITLES = {
     "resistivity": "Resistivity",
@@ -88,25 +87,7 @@ def measurements(
             "northing": "Northing (m)",
         }
         return titles, ("use", "easting", "northing"), item.data
-    if isinstance(item, River):
-        return _of_river(item)
-    if isinstance(item, Basin) and item.result is not None:
-        data = rivers.tables(item)["Stations"]
-        return {c: _title(str(c)) for c in data}, (), data
     return {}, (), pd.DataFrame()
-
-
-def _of_river(item: River):
-    if not item.has_series:
-        data = item.contaminants
-        return {c: _title(str(c)) for c in data}, (), data
-    titles = {"use": "Use"}
-    titles |= {
-        c: rivers.COLUMNS.get(c, _title(str(c)))
-        for c in item.data
-        if c != "use"
-    }
-    return titles, ("use",), item.data
 
 
 def quantity_title(name: str) -> str:
@@ -193,8 +174,6 @@ def _layers(model: LayerModel) -> pd.DataFrame:
 
 def result_table(item: Item) -> pd.DataFrame:
     """Return the result of an item, to export it."""
-    if isinstance(item, (River, Basin)):
-        return next(iter(rivers.tables(item).values()))
     if isinstance(item, Sounding):
         table = _layers(item.model)
         table.insert(0, "layer", range(1, len(table) + 1))
@@ -249,9 +228,7 @@ def _in_figure(line: Line, table: pd.DataFrame) -> np.ndarray:
 def method_table(item: Item) -> pd.DataFrame:
     """Return how a result was found, for the report."""
     rows: list[tuple[str, Any]] = [("Name", item.name)]
-    if isinstance(item, (River, Basin)):
-        rows = rivers.method_rows(item)
-    elif isinstance(item, Line):
+    if isinstance(item, Line):
         rows += _line_method(item)
     else:
         used, every = len(item.used()), len(item.data)
@@ -356,6 +333,6 @@ def reading_notes(items: list[Item]) -> list[str]:
     return [
         note
         for item in items
-        if isinstance(item, (Line, FieldMap, River))
+        if isinstance(item, (Line, FieldMap))
         for note in item.notes
     ]

@@ -14,6 +14,7 @@ User guide
    :maxdepth: 4
    :class: wx-outline wx-outline-root
 
+   processing/index
    resistivity/index
    polarization/index
    planning/index

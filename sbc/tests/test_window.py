@@ -17,7 +17,7 @@ from sbc import app as sbc_app
 from sbc import reading
 from watex import get_options
 
-VES, ERP, ERT, SSIP, MAP, CROSS, FLAT, *RIVERS = reading.EXAMPLES
+VES, ERP, ERT, SSIP, MAP, CROSS, FLAT = reading.EXAMPLES
 BOX = Qt.ItemDataRole.CheckStateRole
 
 
@@ -555,13 +555,6 @@ def test_every_setting_has_its_help(window):
         b.topic
         for b in TopographyDialog(window.item).findChildren(HelpButton)
     }
-    for name in RIVERS:
-        window.example(name)
-        buttons = window.right.findChildren(HelpButton)
-        seen |= {b.topic for b in buttons}
-        window.open_item(window.project.of_kind("river")[-1])
-        buttons = window.right.findChildren(HelpButton)
-        seen |= {b.topic for b in buttons}
     # The frequency is offered after the inversion.
     assert seen == set(SETTINGS) - {"frequency", "west"}
 

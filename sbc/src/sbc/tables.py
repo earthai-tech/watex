@@ -18,10 +18,6 @@ def write_number(value: Any) -> str:
     """Write a number with four digits, and nothing for a NaN."""
     if value is None or (isinstance(value, float) and np.isnan(value)):
         return ""
-    if value is pd.NaT:
-        return ""
-    if isinstance(value, pd.Timestamp):
-        return str(value).removesuffix(" 00:00:00")
     if isinstance(value, (float, np.floating)):
         return f"{value:.4g}" if abs(value) < 1e4 else f"{value:.0f}"
     return str(value)

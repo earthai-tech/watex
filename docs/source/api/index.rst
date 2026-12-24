@@ -304,10 +304,18 @@ In :mod:`watex.petrophysics`.
    WaxmanSmitsModel
    archie
 
-Signal processing
------------------
+Data processing and statistics
+------------------------------
 
-In :mod:`watex.processing`.
+In :mod:`watex.processing` and :mod:`watex.statistics`.
+
+.. currentmodule:: watex.statistics
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   DataStatistics
 
 .. currentmodule:: watex.processing
 
@@ -315,6 +323,7 @@ In :mod:`watex.processing`.
    :toctree: generated/
    :nosignatures:
 
+   DataProcessor
    SpreadSpectrumProcessor
    pseudorandom_signal
    shot_from_signals

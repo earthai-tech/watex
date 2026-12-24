@@ -8,7 +8,7 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-rivers, line, choices, study, sip, recordings, files, license.
+line, choices, study, sip, recordings, files, license.
 """
 
 import os
@@ -42,7 +42,7 @@ from watex.survey import ElectricalSurvey
 SOURCE = Path(__file__).parents[1] / "source"
 FOLDER = SOURCE / "images" / "app"
 DATA = SOURCE / "app" / "data"
-SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP, CROSS, FLAT, *RIVERS = (
+SOUNDINGS, PROFILES, LINE, RECORDINGS, MAP, CROSS, FLAT = (
     reading.EXAMPLES
 )
 
@@ -271,40 +271,6 @@ def draw_volume():
     invert(window)
     settle(900)
     keep(window, "block_in_3d")
-    close(window)
-
-
-def draw_rivers():
-    """A station, its contaminants, and a budget."""
-    station, sensor, basin = RIVERS
-    window = open_window(1280, 860)
-    window.example(station)
-    invert(window)
-    window.bottom.setCurrentIndex(0)
-    pictures = {
-        "river_missing": "filler.series",
-        "river_limits": "quality.limits",
-    }
-    for name, shown in pictures.items():
-        window.item.shown = shown
-        window._show_item(window.item)
-        window.view.refresh()
-        settle(700)
-        keep(window, name)
-    close(window)
-    window = open_window(1280, 860)
-    window.example(basin)
-    invert(window)
-    settle(500)
-    keep(window, "river_budget")
-    close(window)
-    window = open_window(1280, 860)
-    window.example(sensor)
-    invert(window)
-    settle(500)
-    light = picture(window).quantize(256, dither=Image.Dither.NONE)
-    place = SOURCE / "images" / "tutorials" / "mara" / "sbc.png"
-    light.save(place, optimize=True)
     close(window)
 
 
@@ -714,7 +680,6 @@ DRAWINGS = {
     "map": draw_map,
     "fence": draw_fence,
     "volume": draw_volume,
-    "rivers": draw_rivers,
     "profile": draw_profile,
     "line": draw_line,
     "choices": draw_choices,
