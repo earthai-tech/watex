@@ -795,6 +795,8 @@ class FenceView(FigureView):
             "lines": shown,
             "depths": item.read_depths() if slices else None,
             "view": item.turn,
+            "distances": item.distances,
+            **(item.layout() if item.shown == "fence" else {}),
         }
 
     def _make(self) -> str:
@@ -805,7 +807,14 @@ class FenceView(FigureView):
             path = places[places["line"] == line.name]
             if line.result is not None and len(path) > 1:
                 lines[line.name] = (line.result, path)
-        if not lines:
+        volume = None
+        if item.shown == "site" and item.result is not None:
+            # One inversion of all the lines, if it is up to date.
+            block = item.result.block_
+            current = item.inverted == item.places()
+            if current and item.quantity in block.values:
+                volume = block
+        if not lines and volume is None:
             return (
                 "Invert the lines first (F6), and give at least two "
                 "points for each one."
@@ -819,11 +828,12 @@ class FenceView(FigureView):
             None
             if item.boreholes is None
             else item.boreholes.to_csv(),
+            id(volume),
         )
         if key != self._key:
             self._key = None
             self.made = View3D(
-                lines,
+                lines if volume is None else volume,
                 boreholes=item.boreholes,
                 topography=item.heights(),
                 name=item.quantity,
@@ -895,6 +905,9 @@ class FenceView(FigureView):
         drawing = self._drawing()
         if drawing is not None and drawing.turned:
             self.item.turn = [float(v) for v in drawing.view]
+            if self.item.shown == "site":
+                # The open corner comes in front again.
+                self.refresh()
 
     def describe(self, event) -> str:
         drawing = self._drawing()

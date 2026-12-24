@@ -484,6 +484,7 @@ class FencePanel(Panel):
         kinds = {
             "fence": "Sections",
             "slices": "Maps at some depths",
+            "site": "Surface, sections and volume",
             "block": "Block of the ground",
         }
         self.row(form, self.choice("shown", kinds), "fence_shown")
@@ -511,6 +512,42 @@ class FencePanel(Panel):
         )
         cut = self.tick("cut", "Open the front corner of the block")
         self.row(form, cut, "fence_cut")
+        form = self.group("Sections side by side")
+        apart = {
+            "true": "True distance",
+            "auto": "Automatic, well spaced",
+            "chosen": "Chosen below",
+        }
+        self.row(form, self.choice("apart", apart), "fence_apart")
+        self.row(
+            form,
+            self.number("spacing", "true", least=0.1),
+            "fence_spacing",
+            "Distance to draw (m)",
+        )
+        align = {
+            "map": "At their places",
+            "start": "Starts side by side",
+            "middle": "Middles side by side",
+            "end": "Ends side by side",
+        }
+        self.row(form, self.choice("align", align), "fence_align")
+        self.row(
+            form,
+            self.number("bottom", "all", least=0.1),
+            "fence_bottom",
+            "Down to (m)",
+        )
+        frames = {
+            "ruler": "Ruler of the heights",
+            "box": "Box with coordinates and scale",
+            "none": "Nothing",
+        }
+        self.row(form, self.choice("frame", frames), "fence_frame")
+        hills = self.tick("hills", "Follow the topography")
+        self.row(form, hills, "fence_hills")
+        ticks = self.tick("distances", "Distances on the lines")
+        self.row(form, ticks, "fence_distances")
         form = self.group("On the map")
         for text, topic, signal in (
             (

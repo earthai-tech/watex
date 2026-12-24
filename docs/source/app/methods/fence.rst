@@ -38,6 +38,40 @@ Write the coordinates in the table **Measurements**, in metres: one row for the 
 
 If a line is drawn the wrong way round, change the order of its points.
 
+Parallel sections, well spaced
+------------------------------
+
+When lines are close, the section in front hides the others. In the settings, **Sections side by side** places them for the figure:
+
+.. figure:: /images/app/spaced_in_3d.png
+   :alt: Five parallel sections one behind the other in a box with axes and a scale bar.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Five parallel lines with the automatic distance and the box.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Setting
+     - What you choose
+   * - **Distance between sections**
+     - The true one, an automatic one that hides no section, or your own in metres
+   * - **Alignment**
+     - The lines at their places, or their starts, middles or ends side by side
+   * - **Down to**
+     - The depth where the sections stop
+   * - **Ruler or box**
+     - A ruler of the heights, a box with coordinates and a scale bar, or nothing
+   * - **Topography**
+     - Follow the ground, or start all the lines at 0
+   * - **Distances on the lines**
+     - Show or hide the distances from the first electrode
+
+If the drawn distance is not the true one, SBC writes both under the figure.
+
 Maps at some depths
 -------------------
 
@@ -52,6 +86,23 @@ In the settings, change **Figure** to *Maps at some depths*, and write the depth
    The channel at three depths.
 
 The colors between the lines are calculated, not measured. With only two lines far from each other, do not use them.
+
+Surface, sections and volume
+----------------------------
+
+In the settings, change **Figure** to *Surface, sections and volume*. The ground is on top, the sections stand under it at their places, and the volume between the lines is at the bottom.
+
+.. figure:: /images/app/site_in_3d.png
+   :alt: Ground surface with contours, four sections under it, and the volume with an open corner.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Lines that cross, with the ground over them.
+
+- To see the hills, add the column ``elevation`` to the table of the places, for all the points.
+- The front corner of the volume is open. When you turn the figure, the corner in front opens.
+- After **Invert in 3D**, the sections and the volume come from that inversion.
 
 Block of the ground, inverted in 3D
 -----------------------------------

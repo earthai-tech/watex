@@ -765,6 +765,14 @@ class Fence:
     depths: str = ""
     height: float | None = None
     turn: list[float] | None = None
+    #: Between parallel sections: "true", "auto", or "chosen".
+    apart: str = "true"
+    spacing: float | None = None
+    align: str = "map"
+    bottom: float | None = None
+    hills: bool = True
+    distances: bool = True
+    frame: str = "ruler"
     boreholes: pd.DataFrame | None = None
     # The places are only a guess until someone gives them.
     guessed: bool = False
@@ -809,6 +817,17 @@ class Fence:
         """Return the depths of the maps, or None for the usual."""
         texts = self.depths.replace(";", " ").split()
         return [float(t.replace(",", ".")) for t in texts] or None
+
+    def layout(self) -> dict[str, Any]:
+        """Return how watex places and frames the sections."""
+        spacing = {"auto": "auto", "chosen": self.spacing}
+        return {
+            "spacing": spacing.get(self.apart),
+            "align": self.align,
+            "depth": self.bottom,
+            "flat": not self.hills,
+            "frame": self.frame,
+        }
 
     def place(self, line: Line) -> None:
         """Put a line beside the others, until its place is known."""
@@ -857,6 +876,8 @@ _FENCE = (
     *("name", "shown", "quantity", "hidden", "depths", "height"),
     *("turn", "guessed", "cut", "block_turn", "style", "robust"),
     *("error", "flatness", "depth", "max_iter", "inverted"),
+    *("apart", "spacing", "align", "bottom", "hills", "distances"),
+    "frame",
 )
 
 

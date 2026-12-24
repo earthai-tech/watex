@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 
 import numpy as np
 from scipy.sparse import csr_array
@@ -16,6 +17,13 @@ __all__ = ["invert_large"]
 # The first amount of smoothing, compared with the data, and how much
 # it can decrease at each iteration.
 _FIRST, _COOLER = 0.3, 6.0
+# Noisy data can stop these fast steps far from the answer. If so many
+# errors are left, begin again with smoother and slower ones.
+_LOST, _SLOWLY = 3.0, (10.0, 3.0)
+# With fewer errors than this, the data are nearly explained.
+_CLOSE = 1.5
+# The iterations after which a new search is decided.
+_SOON = 3
 # The misfit that is asked from one iteration, as a part of the last.
 _ASKED = 0.4
 # Steps of the linear problem, and when it is solved.
@@ -38,7 +46,8 @@ def invert_large(
 
     As :func:`invert_smooth`, but the linear problem is solved step by
     step, with conjugate gradients. The smoothing decreases until the
-    data are explained within their errors.
+    data are explained within their errors. If much is left, a second
+    search begins from a smoother ground, and the best one is kept.
 
     Parameters
     ----------
@@ -53,9 +62,64 @@ def invert_large(
     robust, blocky, max_iter
         As in :func:`invert_smooth`.
     """
+
+    def search(
+        first: float, cooler: float, lost: float = np.inf
+    ) -> SmoothInversion:
+        return _search(
+            derive,
+            observed,
+            error,
+            links,
+            start,
+            robust,
+            blocky,
+            max_iter,
+            first,
+            cooler,
+            lost,
+        )
+
+    found = search(_FIRST, _COOLER, _LOST)
+    if not found.history or found.history[-1] > _LOST:
+        current_tracker().info(
+            "much is left: again, from a smoother ground"
+        )
+        # The derivatives fill the memory.
+        found = replace(found, change=found.change[:0])
+        again = search(*_SLOWLY)
+        if _left(again, observed, error) < _left(
+            found, observed, error
+        ):
+            found = again
+    return found
+
+
+def _left(
+    found: SmoothInversion, observed: NDArray, error: NDArray
+) -> float:
+    """Return the middle residual, which no weight changes."""
+    left = (observed - found.predicted) / error
+    return float(np.median(np.abs(left)))
+
+
+def _search(
+    derive: Callable[[NDArray], tuple[NDArray, NDArray]],
+    observed: NDArray,
+    error: NDArray,
+    links: csr_array,
+    start: NDArray,
+    robust: bool,
+    blocky: bool,
+    max_iter: int,
+    first: float,
+    cooler: float,
+    lost: float,
+) -> SmoothInversion:
+    """Decrease the smoothing until the data are explained."""
     model, history = start, []
     response, change = derive(model)
-    amount, converged = np.inf, False
+    amount, converged, slow = np.inf, False, 0
     with current_tracker().stage("inversion", max_iter) as progress:
         for count in range(max_iter):
             left = (observed - response) / error
@@ -73,9 +137,9 @@ def invert_large(
                 observed - response + change @ (model - start)
             )
             if count == 0:
-                amount = _FIRST * problem.balance
+                amount = first * problem.balance
             else:
-                amount = amount / _COOLER
+                amount = amount / cooler
             target = max(1.0, _ASKED * size)
             step = model - start
             for _ in range(8):
@@ -108,9 +172,15 @@ def invert_large(
             progress.step(
                 misfit=history[-1], change=moved, smoothing=amount
             )
+            if len(history) == _SOON and history[-1] > lost:
+                break
             gain = 1 - history[-1] / size
+            # A shortened step says nothing about the next ones. Far
+            # from the data, a slow step can come before a fast one.
+            slow = slow + 1 if gain < _GAIN and reduced == 1 else 0
+            enough = 2 if history[-1] > _CLOSE else 1
             if history[-1] <= 1.05 or (
-                gain < _GAIN and count >= _WARM
+                slow >= enough and count >= _WARM
             ):
                 converged = True
                 break

@@ -160,6 +160,35 @@ def test_text_with_tabs(tmp_path):
     assert "1 reading(s) without a positive" in str(line.attrs["log"])
 
 
+def test_text_that_stops_after_the_current(tmp_path):
+    path = tmp_path / "L200.bin"
+    names = "Spa.1\tSpa.2\tSpa.3\tSpa.4\tRho \tDev.\t M  \tSp  "
+    rows = [(0, 30, 10, 20), (0, 50, 20, 30), (10, 40, 20, 30)]
+    path.write_text(
+        f"\tEl-array\t{names}\tVp  \tIn  \n"
+        + "".join(
+            "\tSchlum. VES\t"
+            + "\t".join(f"{x:.2f}" for x in row)
+            + "\t147.25\t0.10\t0.00\t-77.01\t52.183\t22.267\n"
+            for row in rows
+        )
+    )
+    line = wx.read_ert(path)
+    assert len(line) == 3
+    assert line.data["resistivity"].tolist() == [147.25] * 3
+
+
+def test_sequence_without_measurements(tmp_path):
+    """Prosys can write a file from a sequence."""
+    places = [[0, 5, 10, 15], [0, 5, 15, 20], [5, 10, 15, 20]]
+    path = write(tmp_path / "L0.bin", places, [50, 0, 0])
+    raw = path.read_bytes()
+    header = b"\x02\0\0\x80\tCreated at 21/09/2021 09:20:33"
+    path.write_bytes(header.ljust(1029, b"\0") + raw[1029:])
+    with pytest.warns(WatexWarning, match="1 reading.* out of 3"):
+        assert len(wx.read_syscal(path)) == 1
+
+
 def test_winsev(tmp_path):
     path = tmp_path / "SE1.ws3"
     path.write_text(

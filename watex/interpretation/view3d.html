@@ -82,7 +82,8 @@ const gl = at("ground").getContext("webgl", {
 const pen = at("texts").getContext("2d");
 if (!gl) at("help").textContent =
   "This browser can not draw in 3D. Try a recent Firefox or Chrome.";
-const names = { fence: "Sections", slices: "Depth maps" };
+const names = { fence: "Sections", slices: "Depth maps",
+  site: "Whole site" };
 const INK = "#222222";
 let scene, view, zoom, shift, height, hidden = {}, spin = null;
 
@@ -148,12 +149,14 @@ function prepare(some) {
     const list = [];
     p.corner.forEach((c, i) => {
       const d = p.down[i], [u0, u1] = p.span[i];
+      const [v0, v1] = p.fall ? p.fall[i] : [0, 1];
       // Pieces that touch have the same corner, or a gap is seen.
       const next = p.kind === "wall" && p.corner[i + 1];
       const a = next ? next.map((v, j) => v - c[j]) : p.across[i];
       const point = (s, t) => list.push(
         c[0] + s * a[0] + t * d[0], c[1] + s * a[1] + t * d[1],
-        c[2] + s * a[2] + t * d[2], u0 + s * (u1 - u0), t, p.light[i]);
+        c[2] + s * a[2] + t * d[2], u0 + s * (u1 - u0),
+        v0 + t * (v1 - v0), p.light[i]);
       for (const [s, t] of [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]])
         point(s, t);
     });
@@ -278,7 +281,9 @@ function draw(w = stage.clientWidth, h = stage.clientHeight,
 
 const SIDES = { above: [0, -5, .5, 0], name: [0, -9, .5, 0],
   tick: [0, -4, .5, 0], below: [-3, 5, .5, 1], ruler: [-9, 0, 1, .5],
-  level: [-9, 0, 1, .5], middle: [0, 0, .5, .5] };
+  level: [-9, 0, 1, .5], middle: [0, 0, .5, .5],
+  right: [8, -5, 0, 0], height: [-9, 0, 1, .5],
+  axis: [0, 0, .5, .5], title: [0, 0, .5, .5] };
 
 function write(m, k, move, w, h, ratio) {
   pen.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -291,10 +296,20 @@ function write(m, k, move, w, h, ratio) {
   for (const a of order) {
     if (!shown(a.group)) continue;
     if (a.side === "tick" && !data.distances) continue;
-    let best = null;
-    for (const p of a.places) {
+    let best = null, out = [0, 0];
+    const flip = a.side === "right" ? -1 : 1;
+    if (a.side === "axis" || a.side === "title") {
+      // The second place is on the edge behind, or this one is hidden.
+      const back = see(m, a.places[1]);
+      best = see(m, a.places[0]);
+      const way = [best[0] - back[0], best[1] - back[1]];
+      if (way[1] > 0) continue;
+      const long = Math.hypot(...way) || 1;
+      const far = a.side === "axis" ? 17 : 42;
+      out = [far * way[0] / long, -far * way[1] / long];
+    } else for (const p of a.places) {
       const q = see(m, p);
-      if (!best || q[0] < best[0]) best = q;
+      if (!best || flip * q[0] < flip * best[0]) best = q;
     }
     // The ruler is beside the line, or it would cover its name.
     const x = w / 2 + (best[0] + move[0]) * k -
@@ -306,7 +321,8 @@ function write(m, k, move, w, h, ratio) {
       "Arial, sans-serif";
     const wide = pen.measureText(a.text).width;
     const [dx, dy, side, down] = SIDES[a.side];
-    const left = x + dx - side * wide, base = y + dy + down * size * .75;
+    const left = x + dx + out[0] - side * wide;
+    const base = y + dy + out[1] + down * size * .75;
     const box = [left - 1, base - size * .8, left + wide + 1, base + 2];
     if (taken.some((b) => box[0] < b[2] && b[0] < box[2] &&
         box[1] < b[3] && b[1] < box[3])) continue;
@@ -321,6 +337,20 @@ function write(m, k, move, w, h, ratio) {
     pen.moveTo(...ruler[0]); pen.lineTo(...ruler[ruler.length - 1]);
     for (const [x, y] of ruler) { pen.moveTo(x - 5, y); pen.lineTo(x, y); }
     pen.stroke();
+  }
+  if (scene.bar) {
+    // A length is true from left to right.
+    const most = Math.min(w, 900) / 6 / k;
+    const one = 10 ** Math.floor(Math.log10(most));
+    const long = one * [10, 5, 4, 2, 1].find((t) => t * one <= most);
+    const wide = long * k, x = w - wide - 120, y = h - 82;
+    pen.strokeStyle = pen.fillStyle = INK; pen.lineWidth = 1;
+    pen.fillRect(x, y, wide / 2, 6); pen.strokeRect(x, y, wide, 6);
+    pen.font = "11px system-ui, Arial, sans-serif";
+    pen.textAlign = "center";
+    for (const t of [0, .5, 1])
+      pen.fillText(`${t * long}${t === 1 ? " m" : ""}`, x + t * wide, y + 18);
+    pen.textAlign = "left";
   }
   for (const [text, way] of [["E", [1, 0, 0]], ["N", [0, 1, 0]]]) {
     const q = see(m, way), x = w - 48, y = h - 100;
@@ -457,7 +487,7 @@ function fill() {
       `Depth ${g}` : g);
     box.append(label);
   }
-  if (scene.kind === "fence") {
+  if (scene.kind !== "slices") {
     const title = document.createElement("b"); title.textContent = "Heights";
     const bar = document.createElement("input");
     bar.type = "range"; bar.min = 1; bar.max = Math.max(10, scene.height);

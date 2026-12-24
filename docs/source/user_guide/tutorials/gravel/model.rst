@@ -90,7 +90,7 @@ The clay is under 200 ohm.m and the gravel over 850. The limit between them is n
    >>> body = gravel.bodies_.loc[1]
    >>> volumes = body[["volume_low", "volume", "volume_high"]]
 
-The volume is about 415,000 m³, between 280,000 and 430,000.
+The volume is about 390,000 m³, between 250,000 and 410,000.
 
 .. figure:: /images/tutorials/gravel/gravel.png
    :alt: The gravel as one body, thicker along an old river.
@@ -114,5 +114,5 @@ The top is right within half a metre. The base is another question, because the 
    >>> ratio = thick / (holes["found"] - holes["top"]).sum()
    >>> corrected = ratio * gravel.volume_
 
-The block puts the base 3 to 5 m too deep at every borehole, so ``ratio`` is about 0.65. The corrected volume is about 270,000 m³, 10 percent below the true one, which is about 300,000 m³.
-Without a borehole through the whole gravel, the reserve would be nearly 40 percent too large. **An inversion in 3D gives the shape. The boreholes give the scale.**
+The block puts the base 2 to 4 m too deep at every borehole, so ``ratio`` is about 0.75. The corrected volume is about 290,000 m³, 5 percent below the true one, which is about 300,000 m³.
+Without a borehole through the whole gravel, the reserve would be about 30 percent too large. **An inversion in 3D gives the shape. The boreholes give the scale.**

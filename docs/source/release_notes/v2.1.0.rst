@@ -11,9 +11,11 @@ Highlights
 ----------
 
 - |Feature| **Processing before the inversion.** :class:`~watex.DataProcessor` corrects soundings, profiles, and
-  lines of ERT, IP, SIP and SSIP step by step, and each step can be undone. SBC 0.11.0 has a window for it. See :ref:`guide-processing`.
+  lines of ERT, IP, SIP and SSIP step by step, and each step can be undone. SBC has a window for it since 0.11.0. See :ref:`guide-processing`.
 - |Feature| **Statistics of the data.** :class:`~watex.DataStatistics` gives a score from 0 to 100, its reasons and what
   to do, with 43 tables and figures. SBC shows them too. See :ref:`guide-statistics`.
+- |Feature| **The whole site in 3D.** One figure has the ground with its hills, the sections at their places and the
+  volume between the lines. It turns with the mouse, in WATex, in SBC and in a web page. See :ref:`guide-view3d`.
 - |Enhancement| **A better default inversion.** A strong clay no longer spreads to the surface of a section, because its measurements keep
   their weight. See below what this changes for you.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its

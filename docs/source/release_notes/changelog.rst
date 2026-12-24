@@ -84,6 +84,24 @@ Added
 - |New| ``figure=`` in these options, to draw in the window of another program.
 - |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real data, :ref:`tutorial-mara`.
 
+.. rubric:: Ground in 3D
+
+- |Feature| ``View3D(...).plot("site")``: the ground surface with its hills, the sections under it at their places,
+  and the volume between the lines, in one figure that turns. See :ref:`guide-view3d`.
+- |Feature| Parallel sections in :class:`~watex.View3D`: a true, automatic or chosen distance between them (``spacing``),
+  their alignment (``align``), a maximum depth, with or without topography, and a box with coordinates and a scale bar.
+- |New| ``fractures`` of :class:`~watex.View3D`: drawn on each section, and joined from one line to the next.
+- |Feature| SBC 0.12.0: the figure *Surface, sections and volume* of the :ref:`lines in 3D <app-fence>`, and the same
+  settings for parallel sections, with a ruler or a box to show or hide.
+- |Fix| :func:`~watex.read_syscal` reads the texts of Prosys II that stop after the current, and the files that Prosys
+  made. It warns when a file is a sequence without measurements.
+- |Fix| :class:`~watex.ERT3D` could stop far from the data on noisy field lines. It now begins again from a smoother
+  ground, and keeps the best result.
+- |Enhancement| The blocks of :class:`~watex.ERT3D` are pale, and the maps of :class:`~watex.View3D` empty, more than
+  4 electrode spacings from a line, where nothing was measured.
+- |Docs| :ref:`tutorial-gravel-plan` compares the inversion in 3D with joined sections, for four distances between lines.
+- |Docs| The landfill of Chaling in 3D, from twelve field lines in two directions: :ref:`tutorial-chaling-volume`.
+
 .. _changelog-2-0-0:
 
 2.0.0

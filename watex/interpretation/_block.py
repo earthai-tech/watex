@@ -68,9 +68,14 @@ class GroundBlock:
         Usual ratio between a hidden line and what the others tell of
         it. 1.5 means that the block is right within 50 percent
         between the lines.
+    reach : float or None
+        Distance from the lines (m) after which the ground is only a
+        guess. The figures are pale there, and the maps are empty.
     log : list of str
         What WATex decided, and what to check.
     """
+
+    reach: float | None = None
 
     def __init__(
         self,

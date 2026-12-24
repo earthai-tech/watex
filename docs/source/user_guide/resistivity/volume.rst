@@ -97,11 +97,15 @@ Time and memory
 
 The time grows with the number of measurements, and with the cube of the short side of the site. The 13 lines of the tutorial, with 12,246 measurements, take one to three minutes and less than 3 GB of memory.
 With more than 20,000 measurements, those that are sums of others are left out.
+A grid of lines in two directions takes much more: 12 field lines of 300 m took 20 minutes and 12 GB. See :ref:`tutorial-chaling-volume`.
+
+Noisy field lines can stop the calculation far from the data. WATex then begins again from a smoother ground, and says so with ``verbose=2``. Take out the bad measurements first, with :class:`~watex.DataProcessor`.
 
 What it does not do
 -------------------
 
 - Only the resistivity is found in 3D. For the polarization, invert each line with :class:`~watex.IP` and join them.
+- The ground more than 4 electrode spacings from a line is only a guess. It is pale in the block, and empty in the maps of :class:`~watex.View3D`.
 - The ground outside of the lines is not known. The ends of the lines and the corners are the weakest parts.
 - Limits become gradual with depth. The base of a layer is less certain than its top: check it with a borehole.
 

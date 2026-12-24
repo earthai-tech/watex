@@ -62,6 +62,7 @@ def _describe(scene: Scene, turn: tuple[float, float]) -> dict:
         "view": [float(v) for v in turn],
         "height": scene.height,
         "note": scene.note,
+        "bar": scene.bar,
         "reach": _round(high - low),
         "limits": _round(np.array(limits(scene, Eye(scene, turn)))),
         "panels": [_panel(p, middle) for p in scene.panels],
@@ -105,6 +106,8 @@ def _panel(panel: Panel, middle: NDArray) -> dict:
         "span": np.round(panel.span, 5).tolist(),
         "light": np.round(panel.light, 2).tolist(),
     }
+    if panel.fall is not None:
+        out["fall"] = np.round(panel.fall, 5).tolist()
     if panel.values is not None:
         out["limits"] = [float(v) for v in panel.limits]
         out["values"] = [

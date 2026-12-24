@@ -186,7 +186,11 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "<b>Sections</b> stand at their places, as a fence. "
         "<b>Maps at some depths</b> cut all the lines at the same "
         "depth. The colors between two lines are calculated, not "
-        "measured. <b>Block of the ground</b> shows one inversion of "
+        "measured. <b>Surface, sections and volume</b> puts the "
+        "ground with its hills over the sections, and the volume "
+        "under them. Give the elevation in the table of the places "
+        "to see the hills. After <i>Invert in 3D</i>, it shows that "
+        "inversion. <b>Block of the ground</b> shows one inversion of "
         "all the lines: press <i>Invert in 3D</i> first.",
     ),
     "fence_cut": (
@@ -230,6 +234,44 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "Leave it empty, and SBC chooses and writes it on the "
         "figure.",
     ),
+    "fence_apart": (
+        "Distance between sections",
+        "<b>True distance</b> keeps the lines where they are. "
+        "<b>Automatic</b> chooses the heights and the distance, so "
+        "that no section hides the next one. <b>Chosen below</b> uses "
+        "your distance. If the drawn distance is not the true one, "
+        "the figure says it. This is for parallel lines.",
+    ),
+    "fence_spacing": (
+        "Distance to draw",
+        "Distance between two sections in the figure (m), when you "
+        "choose it above. Lines 20 m apart can be drawn 100 m apart.",
+    ),
+    "fence_align": (
+        "Alignment",
+        "Keep the lines at their places, or put their starts, middles "
+        "or ends side by side to compare them.",
+    ),
+    "fence_bottom": (
+        "Down to",
+        "Draw the sections to this depth only (m). Leave it empty for "
+        "all the depth.",
+    ),
+    "fence_frame": (
+        "Ruler or box",
+        "A ruler of the heights, a box with the easting, the northing "
+        "and a scale bar, or nothing. If the lines are moved, the box "
+        "has distances in place of coordinates.",
+    ),
+    "fence_hills": (
+        "Topography",
+        "Without the tick, all the lines start at 0 and the heights "
+        "are depths.",
+    ),
+    "fence_distances": (
+        "Distances on the lines",
+        "Write the distance from the first electrode along each line.",
+    ),
     "fence_boreholes": (
         "Boreholes",
         "A table with one row for each layer: <i>name</i>, "
@@ -263,6 +305,9 @@ PARTS = {
         *("fence_shown", "fence_quantity", "fence_places"),
         *("fence_boreholes", "fence_depths", "fence_height"),
         *("fence_cut", "fence_lines", "fence_volume"),
+        *("fence_apart", "fence_spacing", "fence_align"),
+        *("fence_bottom", "fence_frame", "fence_hills"),
+        "fence_distances",
     ),
     "Recordings (SSIP)": ("b", "n_bands", "remove_coupling"),
     "Topography": ("topography", "along_ground"),
