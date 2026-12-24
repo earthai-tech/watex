@@ -180,7 +180,7 @@ def bad_electrodes(
     """
     x = work.table[list(POLES)].to_numpy()
     if places is None:
-        found = _find_electrodes(work, x, times)
+        found = find_electrodes(work, times)
     else:
         found = read_places(work, places)
     if not found:
@@ -190,10 +190,13 @@ def bad_electrodes(
     return f"Electrode(s) at {names} m: {count} value(s) rejected."
 
 
-def _find_electrodes(
-    work: Work, x: NDArray, times: float
-) -> list[float]:
-    """Return the worst electrode, then the next one without it."""
+def find_electrodes(work: Work, times: float = 3.0) -> list[float]:
+    """Return the places of the electrodes with a bad contact.
+
+    The worst electrode is found first, then the next one without
+    its values. The sides of a body in the ground do not count.
+    """
+    x = work.table[list(POLES)].to_numpy()
     values = work.table["resistivity"].to_numpy(dtype=float)
     good = work.use
     all_places = np.unique(x[good][np.isfinite(x[good])])

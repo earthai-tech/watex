@@ -76,6 +76,11 @@ Profiles
 
 .. sbc-settings:: Profiles
 
+Maps
+----
+
+.. sbc-settings:: Maps
+
 ERT, IP, SIP and SSIP lines
 ---------------------------
 

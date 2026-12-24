@@ -16,14 +16,15 @@ What a project holds
    * - Item
      - What is saved
    * - Soundings
-     - The data, the settings, the layers and their intervals
+     - The data, the steps of the processing, the settings, the layers and their intervals
    * - Sections between soundings
      - The names of the soundings
    * - Profiles
-     - The data and the settings. Press **Find the station** again after you open it: it takes less
+     - The data, the steps and the settings. Press **Find the station** again after you open it: it takes less
        than a second
    * - Lines
-     - The data, the settings, the topography and the inverted sections
+     - The data, the steps, the settings with the known zones, the topography, and the inverted sections with their
+       iterations
    * - Lines in 3D
      - The places of the lines, the boreholes, the settings and the angle
 
@@ -52,4 +53,8 @@ SBC closes by accident, the next start asks if you want this copy:
 A copy is deleted when you save, or when you close SBC in the usual way. It does not replace a
 saved project: at worst, you lose the last two minutes.
 
-An older version of SBC may not open a project of a newer one. Projects of version 0.1 open in 0.2.
+Versions
+--------
+
+SBC opens the projects of all the versions before it. An older SBC does not open a project of a newer one, and says so: give the
+same :ref:`version <app-versions>` to all the people who share a project.

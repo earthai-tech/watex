@@ -13,7 +13,7 @@ import pandas as pd
 from ..exceptions import ValidationError
 from ..plotting import DATA, fit_log_axis
 from ..plotting._look import read_look
-from ..processing._work import Work
+from ..processing._work import POLES, Work
 from ._common import (
     MAD,
     SPECTRAL,
@@ -300,15 +300,17 @@ def _electrodes(work: Work) -> Check | None:
     if not work.is_line or not enough(work):
         return None
     table = judge_electrodes(work)
-    bad = table.index[table["check"]]
-    share = 100 * len(bad) / len(table)
-    places = ", ".join(f"{x:g}" for x in table["x"][table["check"]])
+    places = table["x"][table["check"]].to_numpy()
+    rows = work.table[list(POLES)].round(6).isin(places.round(6))
+    # What matters is how many of the data they spoil.
+    share = 100 * rows.any(axis=1)[work.use].mean()
+    named = ", ".join(f"{x:g}" for x in places)
     return Check(
         "Electrodes",
-        f"{len(bad)} to check" + (f": {places} m" if len(bad) else ""),
+        f"{len(places)} to check" + (f": {named} m" if named else ""),
         share,
         0,
-        15,
+        25,
         "Reject the measurements of a bad electrode. If the ground "
         "really changes there, keep them.",
     )

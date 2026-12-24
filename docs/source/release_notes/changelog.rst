@@ -43,6 +43,8 @@ Added
 - |Feature| :class:`~watex.DataStatistics`: the quality of the data, with a score and advice, suspicious readings, bad
   electrodes, repeats and reciprocals, coverage, the instrument, the variogram, correlations and principal components.
   See :ref:`guide-statistics`.
+- |Fix| The score no longer takes the sides of a strong body for bad electrodes, so it does not fall after a good
+  correction. The table ``electrodes`` and the step ``bad_electrodes`` now always agree.
 - |Feature| SBC 0.11.0: a window to :ref:`process the data <app-processing>` with the same steps and statistics, points
   chosen with the mouse, and undo and redo that stay in the project.
 - |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
@@ -74,6 +76,9 @@ Added
 - |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
   ``section_ticks``, for small ticks between the elevations. SBC 0.14.0 has them in the :ref:`look of the sections
   <app-line-look>`.
+- |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
+  result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
+  :ref:`what each version brought <app-versions>`.
 - |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
 
 .. rubric:: Rivers

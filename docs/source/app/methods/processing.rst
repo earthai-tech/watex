@@ -22,7 +22,10 @@ Do a step
 - For SIP, choose above the figure which frequency it shows.
 - Press **Apply**. The step goes to the table under the figure, with what it did.
 
-The guide explains each step, for :ref:`soundings and profiles <guide-processing-points>`, for
+The steps are in five families: *Edit*, *Reject*, *Correct*, *Smooth* and *Errors*. :ref:`app-processing-steps` lists them all, and
+says which one fits what you see. :ref:`app-noisy-line` uses them on a file to download.
+
+The guide explains the calculations, for :ref:`soundings and profiles <guide-processing-points>`, for
 :ref:`lines <guide-processing-lines>`, and for :ref:`several frequencies <guide-processing-spectra>`.
 
 Choose points with the mouse
@@ -62,7 +65,7 @@ Choose a table or a figure on the left. At the top, choose the data after the st
 
    The quality of the same line, the worst check on top. A table can go to Excel.
 
-The page :ref:`guide-statistics` explains each table and figure.
+The page :ref:`app-statistics` says which views to begin with, and lists them all.
 
 .. warning::
 

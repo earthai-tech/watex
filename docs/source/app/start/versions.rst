@@ -1,0 +1,65 @@
+.. _app-versions:
+
+What is new in SBC
+==================
+
+``Help > About SBC`` gives your version. To change it, download the newest one and install it over the old one, as explained
+in :ref:`app-install`. Your projects stay.
+
+.. note::
+
+   Sections made before 0.13 can look a little different when you invert them again. SBC now keeps the good measurements of a strong
+   body, such as a clay, which it sometimes took for errors. The sections that a project holds do not change.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 14 76
+
+   * - Version
+     - December 2026
+     - What it brought
+   * - 0.14
+     - 24
+     - Sections with a topography :ref:`without the axis of distances below <app-line-look>`, and small ticks between the elevations
+   * - 0.13
+     - 24
+     - :ref:`Blocks, known zones and limits <app-line-settings>` (F9): see and choose the blocks, write what a borehole found, draw a
+       fault. Fast, usual and fine blocks. :ref:`Errors of the measurements and iterations <app-line-checks>`. White points, blocks and
+       pale colors on the :ref:`sections <app-line-look>`. Points for Surfer
+   * - 0.12
+     - 24
+     - :ref:`Lines in 3D <app-fence>`: the ground surface, the sections and the volume in one figure. Parallel sections
+       with a distance to choose, a ruler or a box
+   * - 0.11
+     - 24
+     - :ref:`Process the data <app-processing>` (F7) and :ref:`statistics <app-statistics>` (F8) before the inversion. Undo and
+       redo for all the changes of the data
+   * - 0.9
+     - 23
+     - Close lines inverted together in 3D, as a :ref:`block of the ground <app-fence>`
+   * - 0.8
+     - 23
+     - Several lines :ref:`in 3D <app-fence>`, and a web page that turns
+   * - 0.7
+     - 23
+     - Files of Geosoft and ArcGIS, in :ref:`both directions <app-results>`
+   * - 0.6
+     - 23
+     - Files of a Syscal, of Prosys, of WinSev and of a Garmin GPS: see :ref:`app-open`
+   * - 0.5
+     - 23
+     - :ref:`Maps <app-map>` of parallel lines, tables of boreholes, files with many profiles
+   * - 0.4
+     - 23
+     - The free month and the :ref:`license key <app-license>`
+   * - 0.3
+     - 22
+     - The logo and the installer for Windows
+   * - 0.2
+     - 22
+     - :ref:`SIP <app-sip>` and :ref:`SSIP <app-ssip>` lines, :ref:`topography <app-topography>`, the help window
+   * - 0.1
+     - 22
+     - Soundings, sections between soundings, profiles, ERT and IP lines
+
+The :doc:`changelog </release_notes/changelog>` has the details, with those of WATex.

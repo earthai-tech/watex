@@ -34,10 +34,12 @@ the list on the left, and in the menu ``Help``:
      - What it explains
    * - First steps
      - From the file to the result
-   * - Soundings, Profiles, ERT and IP, SIP and SSIP
+   * - Soundings, Profiles, Maps, ERT and IP, SIP and SSIP
      - One page for each method, with its limits
    * - Lines in 3D
      - How to put several lines at their places, and send the figure
+   * - Process the data
+     - How to correct the measurements, and read their quality
    * - Topography
      - How to give the elevations
    * - All the settings
