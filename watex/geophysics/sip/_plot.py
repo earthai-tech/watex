@@ -10,6 +10,7 @@ from ...forward import cole_cole
 from ...plotting import DATA, MARK, fit_log_axis, new_axes, tidy
 from ..ert._plot import VIEWS as ERT_VIEWS
 from ..ert._plot import View
+from ..ip._ore import ORE_VIEWS
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -91,6 +92,7 @@ def views(sip: SIP, frequency: float | None) -> dict[str, View]:
             )
             for name, (label, log) in _COLE.items()
         },
+        **ORE_VIEWS,
         **out,
     }
 

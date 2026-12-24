@@ -70,6 +70,9 @@ Added
 - |Feature| IP, SIP and SSIP: smoothing, style and limits of the polarization alone (``ip_smoothing``, ``ip_style`` and
   ``ip_bounds`` of :class:`~watex.SectionSettings`), and a known ``polarization`` in :class:`~watex.KnownZone`. See
   :ref:`guide-ip-ore`.
+- |Feature| :meth:`IP.ore_indicators <watex.IP.ore_indicators>`, also for SIP and SSIP: the polarization over that of the
+  background, the metal factor, the volume of metal grains, and the kind of ground. ``plot("ore")`` draws the kinds. See
+  :ref:`guide-ip-ore-kinds`.
 - |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
 
 .. rubric:: Ground in 3D
@@ -82,6 +85,7 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.18: the sections *Kinds of ground, for ore* and *Metal factor*, for IP, SIP and SSIP.
 - |Feature| SBC 0.17: the settings of the polarization alone in the window of the :ref:`known zones <app-known-zones>`.
 - |Feature| SBC 0.16: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
 - |Feature| SBC 0.15: the button **Compare** :ref:`makes a page of several lines <app-compare>`, with the arrangement, the order

@@ -418,6 +418,11 @@ def test_ssip_from_start_to_project(window, tmp_path):
     see()
     assert len(window.beside.view.figure.axes)
 
+    # The kinds of ground, for ore.
+    for name in ("ore", "metal_factor"):
+        window._panel._ticks[name].setChecked(True)
+        assert name in view._shown.values()
+
     window._panel._set("frequency", float(found.frequency_[0]))
     assert "0.156 Hz" in " ".join(words(view))
     window.export_to(tmp_path / "s.csv")

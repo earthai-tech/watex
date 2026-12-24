@@ -75,6 +75,8 @@ IP_VIEWS = {
     "calculated": "Calculated polarization",
     "ip": "Polarization of the ground",
     "normalized": "Normalized polarization",
+    "ore": "Kinds of ground, for ore",
+    "metal_factor": "Metal factor",
     "misfit": "Misfit of the resistivity",
     "ip_misfit": "Misfit of the polarization",
     "coverage": "What the measurements see",
@@ -87,6 +89,8 @@ SIP_VIEWS = {
     "calculated": "Calculated phase",
     "phase": "Phase of the ground",
     "normalized": "Normalized polarization",
+    "ore": "Kinds of ground, for ore",
+    "metal_factor": "Metal factor",
     "misfit": "Misfit of the resistivity",
     "coverage": "What the measurements see",
 }
@@ -110,6 +114,7 @@ USUAL = {
 # Views of the ground. The others are pseudosections.
 _GROUND = {
     *("section", "ip", "phase", "normalized", "coverage"),
+    *("ore", "metal_factor"),
     *_COLE,
 }
 #: Room of the axis of distances under a section, in inches.
@@ -779,7 +784,7 @@ def draw_ground(
 def _unit(method: str, name: str) -> str:
     if name in ("misfit", "ip_misfit", "coverage", "normalized"):
         return name
-    if name in _COLE:
+    if name in ("ore", "metal_factor") or name in _COLE:
         return name
     if method == "ERT" or name in _RHO:
         return "rho"

@@ -349,6 +349,61 @@ def draw_paper(work):
     work.save(figure, "paper")
 
 
+#: Depths where the paper gives copper in a borehole of L22 (m).
+COPPER = {"ZK222": [(171, 413)], "ZK221": [(69, 314), (346, 523)]}
+
+
+def draw_ore(work):
+    """The indicators of ore of L22, beside the boreholes."""
+    fit = work.fitted("L22")
+    # The usual limit first, then the one set with the boreholes.
+    usual = fit.ore_indicators()
+    limit = 1.5 * usual.attrs["limits"]["background"]
+    table = fit.ore_indicators(polarized=limit)
+    print(usual.attrs["limits"], limit)
+    with wx.option_context(section_distance="top"):
+        figure = fit.plot(
+            ["phase", "metal_factor", "ore"], title="L22"
+        )
+    ground = work.ground("L22")
+    near = np.zeros(len(table), dtype=bool)
+    for name, parts in COPPER.items():
+        x, bottom = BOREHOLES[name]
+        top = np.interp(x, ground["x"], ground["elevation"])
+        for ax in figure.axes[:3]:
+            for color, width in (("white", 4.5), (INK, 1.8)):
+                ax.plot([x, x], [top, bottom], color=color, lw=width)
+            for start, end in parts:
+                ax.plot(
+                    [x, x],
+                    [top - start, top - end],
+                    color="#39d353",
+                    lw=5,
+                    solid_capstyle="butt",
+                )
+        for start, end in parts:
+            near |= (
+                table["x"].between(x - 60, x + 60)
+                & table["depth"].between(start, end)
+            ).to_numpy()
+    # The blocks near the copper, against all the others.
+    drawn = table["x"].between(0, 2300) & table["depth"].between(
+        50, 550
+    )
+    print(usual["kind"][near].value_counts(normalize=True).round(2))
+    print(table["kind"][near].value_counts(normalize=True).round(2))
+    print(table["kind"][drawn].value_counts(normalize=True).round(2))
+    for name in ("times", "metal_factor", "resistivity"):
+        values, ore = table[name][drawn], near[drawn]
+        rank = values.rank().to_numpy()
+        count = ore.sum(), (~ore).sum()
+        score = rank[ore].sum() - count[0] * (count[0] + 1) / 2
+        score /= count[0] * count[1]
+        middle = np.median(values[ore]), np.median(values[~ore])
+        print(name, np.round(middle, 2), round(score, 2))
+    work.save(figure, "ore")
+
+
 def force_zone(fit, inside, sizes):
     """Return the misfits for each phase imposed in a zone.
 
