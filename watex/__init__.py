@@ -66,6 +66,7 @@ _PUBLIC = {
     "permeability_classes": "learning",
     "plot_lines": "geophysics.ert",
     "plot_map": "plotting",
+    "plot_soundings": "geophysics.ves",
     "read_boreholes": "io",
     "read_erp": "io",
     "read_ert": "io",

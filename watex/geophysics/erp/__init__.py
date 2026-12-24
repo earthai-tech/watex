@@ -2,5 +2,10 @@
 
 from ._map import ResistivityMap
 from ._profiling import ResistivityProfiling
+from ._reading import ProfileInterpretation
 
-__all__ = ["ResistivityMap", "ResistivityProfiling"]
+__all__ = [
+    "ProfileInterpretation",
+    "ResistivityMap",
+    "ResistivityProfiling",
+]

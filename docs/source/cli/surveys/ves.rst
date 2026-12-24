@@ -77,7 +77,7 @@ A file with one column for each sounding needs the name of the column: ``--sound
 Number of layers
 ----------------
 
-Three layers suit most places on basement: soil or clay, weathered rock, fresh rock. Try one
+``--n-layers auto`` chooses the number for you. Three layers suit most places on basement: soil or clay, weathered rock, fresh rock. Try one
 more, and keep it only if the misfit falls:
 
 .. code-block:: console
@@ -100,15 +100,14 @@ more, and keep it only if the misfit falls:
 The misfit is the same, and the two layers in the middle have almost the same resistivity. Three
 layers are enough.
 
-Axes of the figure
-------------------
+Interpretation
+--------------
 
-AB/2 is linear by default. ``--xscale log`` gives the usual paper of the soundings, where the line
-of the resistive basement is straight:
+``--interpret`` names the ground of each layer, and draws it beside the curve:
 
 .. code-block:: console
 
-   $ watex ves sounding.csv --xscale log --figure log.png
+   $ watex ves sounding.csv --interpret --figure ground.png
    Vertical electrical sounding
      resistivity  123.7, 34.83, 936.2 ohm.m
      thickness    0.8327, 29.25 m
@@ -119,14 +118,53 @@ of the resistive basement is straight:
      (layer 1: 95% interval 108 to 142 ohm.m, 0.746 to 0.929 m thick)
      (layer 2: 95% interval 32.4 to 37.5 ohm.m, 24.7 to 34.7 m thick)
      (layer 3: 95% interval 160 to 5490 ohm.m)
-   Written: log.png
 
-.. figure:: /images/cli/ves_log.png
-   :alt: The same sounding with two logarithmic axes.
+   Interpretation of a sounding, type H
+     1. 0 m to 0.833 m: Soil, 124 ohm.m
+     2. 0.833 m to 30.1 m: Clay, 34.8 ohm.m, poor prospect
+     3. 30.1 m and below: Slightly weathered rock, 936 ohm.m, moderate prospect
+     - The rock starts at 30.1 m, between 25.5 and 35.5 m.
+     - The cover has a conductance of 0.85 S: good protection from the surface.
+     - Layer 3 can also be: fractured rock, fresh rock.
+   Written: ground.png
+
+.. figure:: /images/cli/ves_ground.png
+   :alt: The curve, the equivalent models and the column of the ground.
    :align: center
    :width: 100%
 
-   The same sounding on two logarithmic axes.
+   The curve, the models that explain it as well, and the ground.
+
+The names come from usual resistivities in hard rock, so confirm them with a borehole.
+:ref:`guide-sounding-interpretation` gives the limits.
+
+Axes of the figure
+------------------
+
+Both axes are logarithmic by default, so the line of the resistive basement is straight. ``--xscale linear``
+gives more room to the large spacings, and ``--grid paper`` draws the brown paper of the soundings:
+
+.. code-block:: console
+
+   $ watex ves sounding.csv --xscale linear --grid paper --figure linear.png
+   Vertical electrical sounding
+     resistivity  123.7, 34.83, 936.2 ohm.m
+     thickness    0.8327, 29.25 m
+     depth        0.8327, 30.08 m
+     misfit       2.331 %
+     ohmic_area   571 ohm.m2
+     ohmic_ratio  0.09438
+     (layer 1: 95% interval 108 to 142 ohm.m, 0.746 to 0.929 m thick)
+     (layer 2: 95% interval 32.4 to 37.5 ohm.m, 24.7 to 34.7 m thick)
+     (layer 3: 95% interval 160 to 5490 ohm.m)
+   Written: linear.png
+
+.. figure:: /images/cli/ves_linear.png
+   :alt: The same sounding with a linear AB/2 axis.
+   :align: center
+   :width: 100%
+
+   The same sounding with a linear AB/2 axis, on brown paper.
 
 Too few layers
 --------------
@@ -247,7 +285,8 @@ The same in Python
    ves.fit("sounding.csv")
    print(ves.summary())
    ves.resistivity_, ves.thickness_, ves.ohmic_ratio_
-   ves.plot(xscale="log").figure.savefig("log.png")
+   ves.plot(xscale="linear", grid="paper").figure.savefig("linear.png")
+   print(ves.interpret())
 
 Messages
 --------

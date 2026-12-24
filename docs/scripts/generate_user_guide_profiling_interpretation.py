@@ -1,0 +1,40 @@
+"""Draw the figures of the page about the reading of a line."""
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+import watex as wx
+
+IMAGES = Path(__file__).parents[1] / "source" / "images"
+
+
+def save(figure, name):
+    """Save a figure where the page looks for it."""
+    file = IMAGES / "user_guide" / name
+    file.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(file, dpi=150, bbox_inches="tight")
+    plt.close(figure)
+
+
+def simulate_contact():
+    """Two rocks with a contact at 145 m, and 10 percent of noise."""
+    level = np.repeat([150.0, 450.0], [15, 20])
+    noise = np.random.default_rng(4).normal(0, 0.1, 35)
+    return pd.DataFrame(
+        {
+            "station": np.arange(35) * 10,
+            "resistivity": level * np.exp(noise),
+        }
+    )
+
+
+if __name__ == "__main__":
+    line = wx.datasets.load_gbalo(line=3)
+    erp = wx.ResistivityProfiling(constraints={360: "waste site"})
+    ax = erp.fit(line).interpret().plot()
+    save(ax.figure, "profiling_interpretation.png")
+    erp = wx.ResistivityProfiling().fit(simulate_contact())
+    save(erp.interpret().plot().figure, "profiling_zones.png")

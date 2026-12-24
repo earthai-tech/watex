@@ -285,8 +285,8 @@ def test_plot():
     plt.switch_backend("agg")
     ves = wx.VerticalSounding().fit(wx.datasets.load_semien())
     ax = ves.plot()
-    assert (ax.get_xscale(), ax.get_yscale()) == ("linear", "log")
-    assert ves.plot(xscale="log").get_xscale() == "log"
+    assert (ax.get_xscale(), ax.get_yscale()) == ("log", "log")
+    assert ves.plot(xscale="linear").get_xscale() == "linear"
     with pytest.raises(ValidationError, match="`xscale`"):
         ves.plot(xscale="logs")
     names = [t.get_text() for t in ax.get_legend().get_texts()]
@@ -314,4 +314,214 @@ def test_resistivity_axis_fits_the_values(values, limits):
     ax.figure.canvas.draw()
     names = {t.get_text() for t in ax.get_yticklabels(minor=True)}
     assert ("20" in names) == (limits[1] / limits[0] <= 1000)
+    plt.close("all")
+
+
+# --- other models ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("resistivity", "thickness"),
+    [
+        ([80], []),
+        ([200, 40], [6]),
+        ([100, 20, 500], [2, 15]),
+        # Two layers hardly help here, but three do.
+        ([100, 900, 100], [3, 12]),
+    ],
+)
+def test_auto_finds_the_number_of_layers(resistivity, thickness):
+    data = table(resistivity, thickness, noise=0.03, seed=2)
+    ves = wx.VerticalSounding(n_layers="auto", error=0.03).fit(data)
+    assert len(ves.resistivity_) == len(resistivity)
+    assert ves.choice_["chosen"].idxmax() == len(resistivity)
+    assert "explain the data" in " ".join(ves.fit_log_)
+    assert len(ves.predict([10, 20])) == 2
+
+
+def test_auto_follows_the_number_of_readings():
+    short = pd.DataFrame({"ab2": [1, 2, 3], "resistivity": [9, 8, 7]})
+    ves = wx.VerticalSounding(n_layers="auto").fit(short)
+    assert ves.choice_.index.max() <= 2
+    with pytest.raises(ValidationError, match="instead of 'auto'"):
+        ves.set_params(fixed={"thickness_1": 2}).fit(short)
+
+
+def test_robust_resists_spikes():
+    truth = [100, 20, 500], [2, 15]
+    data = table(*truth, noise=0.02, seed=1)
+    data.loc[12, "resistivity"] *= 3
+    usual = wx.VerticalSounding(error=0.03).fit(data)
+    ves = wx.VerticalSounding(error=0.03, robust=True).fit(data)
+    assert ves.thickness_ == pytest.approx(truth[1], rel=0.12)
+    assert usual.thickness_ != pytest.approx(truth[1], rel=0.12)
+    assert np.flatnonzero(ves.weights_ < 0.5).tolist() == [12]
+    assert ves.misfit_ < 4
+    assert "far from the model" in " ".join(ves.fit_log_)
+    # The spike is not in the curve of the ohmic area either.
+    assert len(ves._curve) == len(data) - 1
+
+
+def test_robust_changes_nothing_on_clean_data():
+    data = table([100, 20, 500], [2, 15], noise=0.02)
+    usual = wx.VerticalSounding().fit(data)
+    ves = wx.VerticalSounding(robust=True).fit(data)
+    assert ves.weights_.min() == 1
+    assert ves.thickness_ == pytest.approx(usual.thickness_, rel=1e-3)
+
+
+def test_fixed_layers_stay():
+    data = table([100, 20, 500], [2, 15], noise=0.02)
+    fixed = {"thickness_2": 12, "resistivity_1": 110}
+    ves = wx.VerticalSounding(fixed=fixed).fit(data)
+    assert ves.thickness_[1] == pytest.approx(12, rel=0.01)
+    assert ves.resistivity_[0] == pytest.approx(110, rel=0.01)
+    models = ves.equivalents()
+    assert models["thickness_2"].to_numpy() == pytest.approx(
+        12, rel=0.02
+    )
+    for wrong, message in (
+        ({"thickness_3": 5}, "no parameter 'thickness_3'"),
+        ({"thickness_1": -5}, "above 0"),
+        ({"thickness_1": "2 m"}, "above 0"),
+    ):
+        with pytest.raises(ValidationError, match=message):
+            ves.set_params(fixed=wrong).fit(data)
+
+
+def test_equivalent_models_fit_as_well():
+    # Only resistivity x thickness of the thin layer is known.
+    ves = wx.VerticalSounding(error=0.03).fit(
+        table([50, 1000, 50], [5, 4], noise=0.02)
+    )
+    models = ves.equivalents(20)
+    assert len(models) == 20
+    assert models["misfit"].max() <= max(
+        1.2 * ves.misfit_, ves.misfit_ + 0.5
+    )
+    product = models["resistivity_2"] * models["thickness_2"]
+
+    def spread(values):
+        return np.log(values).std()
+
+    assert spread(product) < 0.5 * spread(models["thickness_2"])
+    pd.testing.assert_frame_equal(models, ves.equivalents(20))
+
+
+@pytest.mark.parametrize("array", ["schlumberger", "wenner"])
+def test_smooth_model(array):
+    more = {"mn2": AB2 / 3} if array == "wenner" else {}
+    data = table([100, 20, 500], [2, 15], noise=0.02, **more)
+    ves = wx.VerticalSounding(error=0.03, array=array)
+    smooth = ves.fit(data[["ab2", "resistivity"]]).smooth()
+    assert len(smooth) == 25
+    assert smooth.attrs["misfit"] < 4
+    # Low in the middle, high at the bottom.
+    rho = smooth.set_index("top")["resistivity"]
+    assert rho.loc[5:10].max() < 35
+    assert rho.iloc[-1] > 100
+
+
+# --- interpretation --------------------------------------------------
+
+
+def test_interpretation_of_a_hard_rock():
+    ves = wx.VerticalSounding(error=0.03).fit(
+        table([300, 100, 3000], [2, 20], noise=0.01)
+    )
+    found = ves.interpret()
+    assert found.curve_type == "type H"
+    grounds = list(found.layers["ground"])
+    assert grounds[:2] == ["Soil", "Sand and clay"]
+    assert "rock" in grounds[2].lower()
+    low, high = found.rock_interval
+    assert low < 22 < high and low < found.rock_depth < high
+    assert found.conductance == pytest.approx(0.207, rel=0.1)
+    assert found.protection == "moderate"
+    assert "The rock starts at" in str(found)
+
+
+def test_interpretation_follows_the_limits_of_the_paper():
+    from watex.geophysics.ves._reading import ROCK, WEATHERED, _name
+
+    for classes, value, name in (
+        (WEATHERED, 49, "Clay"),
+        (WEATHERED, 100, "Sand and clay"),
+        (WEATHERED, 200, "Sand and gravel"),
+        (WEATHERED, 401, "Hardpan or dry ground"),
+        (ROCK, 599, "Fractured rock"),
+        (ROCK, 700, "Slightly weathered rock"),
+        (ROCK, 1900, "Fresh rock"),
+    ):
+        assert _name(classes, value, value, value)[0] == name
+    # The interval reaches the next one, so it is named too.
+    assert _name(ROCK, 550, 400, 900)[2] == "Slightly weathered rock"
+
+
+@pytest.mark.parametrize(
+    ("resistivity", "letters"),
+    [
+        ([1], "one layer"),
+        ([1, 2], "rising curve"),
+        ([1, 2, 1], "type K"),
+        ([1, 2, 3], "type A"),
+        ([3, 2, 1], "type Q"),
+        ([5, 2, 4, 1], "type HK"),
+    ],
+)
+def test_curve_types(resistivity, letters):
+    from watex.geophysics.ves._reading import curve_type
+
+    assert curve_type(np.array(resistivity)) == letters
+
+
+def test_interpretation_without_a_rock_and_with_own_ranges():
+    ves = wx.VerticalSounding(error=0.03).fit(
+        table([50, 400, 30], [3, 20])
+    )
+    found = ves.interpret()
+    assert np.isnan(found.rock_depth)
+    assert "did not reach" in str(found)
+    own = ves.interpret({"clay": (5, 60), "sand": (100, 1000)})
+    assert list(own.layers["ground"]) == ["clay", "sand", "clay"]
+    assert set(own.layers["prospect"]) == {""}
+    only = ves.interpret({"clay": (5, 60)})
+    assert only.layers["ground"][2] == "Not in your table"
+    for wrong in ("sand", {}, {"clay": (50, 5)}, {"clay": 5}):
+        with pytest.raises(ValidationError, match="`geology`"):
+            ves.interpret(wrong)
+    one = wx.VerticalSounding(n_layers=1).fit(table([80], []))
+    assert one.interpret().curve_type == "one layer"
+    assert "1 layer" in one.plot().get_title("left")
+
+
+def test_views():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    ves = wx.VerticalSounding().fit(wx.datasets.load_semien())
+    kinds = ["curve", "model", "smooth", "ground", "conductance"]
+    assert len(ves.plot(kind=kinds).axes) == 5
+    assert len(ves.plot(kind="all").axes) == 3
+    assert len(ves.interpret().plot().axes) == 3
+    assert ves.plot(kind="model").yaxis_inverted()
+    _, two = plt.subplots(1, 2)
+    ves.plot(two, kind=["curve", "ground"])
+    with pytest.raises(ValidationError, match="1 view"):
+        ves.plot(two)
+    with pytest.raises(ValidationError, match="Did you mean"):
+        ves.plot(kind="modl")
+    plt.close("all")
+
+
+def test_plot_several_soundings():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    data = wx.datasets.load_semien()
+    ves = wx.VerticalSounding().fit(data)
+    ax = wx.plot_soundings({"fitted": ves, "table": data})
+    assert len(ax.lines) == 3
+    texts = ax.get_legend().get_texts()
+    assert [t.get_text() for t in texts] == ["fitted", "table"]
+    with pytest.raises(ValidationError, match="empty"):
+        wx.plot_soundings({})
     plt.close("all")

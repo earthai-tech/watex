@@ -8,13 +8,16 @@ import pandas as pd
 
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
-from ...api.typing import ArrayLike, SurveyLike
+from ...api.typing import ArrayLike, NDArray, SurveyLike
 from ...base import BaseSurveyModel
 from ...compat.sklearn import (
+    COUNT,
+    FRACTION,
     NOT_NEGATIVE,
     NUMBER,
     POSITIVE,
     StrOptions,
+    validate_params,
 )
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
@@ -25,6 +28,8 @@ from . import _anomaly, _watex1
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+
+    from ._reading import ProfileInterpretation
 
 _METHODS = ("shoulders", "watex1")
 _DEFAULT_DIPOLE = 10.0
@@ -209,9 +214,97 @@ class ResistivityProfiling(BaseSurveyModel):
                 f"A profile needs at least 3 stations, got "
                 f"{len(line)}."
             )
-        dipole = self.dipole or float(np.median(np.diff(position)))
-        chosen = self._choose(position, line, dipole, log)
+        chosen = self._choose(position, line, log)
+        found, (first, last) = self._measure(position, line, chosen)
+        if self.method != "watex1" and chosen in (0, len(line) - 1):
+            log.append(
+                "The drilling station is at the end of the line, "
+                "so the anomaly may continue. Extend the line."
+            )
 
+        self.data_ = frame
+        self.zone_ = frame.iloc[first : last + 1].reset_index(
+            drop=True
+        )
+        self.coordinates_ = {
+            name: float(frame[name].iloc[chosen])
+            for name in frame
+            if name not in ("station", "resistivity", *OPERATION)
+        }
+        self.station_ = float(position[chosen])
+        self.resistivity_ = float(line[chosen])
+        for name, value in found.items():
+            setattr(self, f"{name}_", value)
+        return self._finish(log)
+
+    @validate_params({"n_anomalies": COUNT, "min_drop": FRACTION})
+    def interpret(
+        self, n_anomalies: int = 5, *, min_drop: float = 0.2
+    ) -> ProfileInterpretation:
+        """Rank all the anomalies of the line, and find its zones.
+
+        Parameters
+        ----------
+        n_anomalies : int, default=5
+            Largest number of anomalies to keep.
+        min_drop : float, default=0.2
+            How far the resistivity must fall from the ground beside
+            it to make an anomaly. 0.2 means 20 percent.
+
+        Returns
+        -------
+        ProfileInterpretation
+            Print it, or draw it with ``plot``.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> line = wx.datasets.load_gbalo(line=3)
+        >>> found = wx.ResistivityProfiling().fit(line).interpret()
+        >>> found.anomalies[["station", "shape", "type"]]
+              station shape type
+        rank
+        1       360.0     V   NC
+        2       320.0     V   NC
+        3       420.0     V   NC
+        """
+        from ._reading import interpret
+
+        self._check_fitted()
+        return interpret(self, n_anomalies, min_drop)
+
+    @with_docs(SHARED_DOCS)
+    @validate_params({"yscale": [StrOptions(["linear", "log"])]})
+    def plot(
+        self,
+        ax: Axes | None = None,
+        *,
+        yscale: str = "linear",
+        grid: str | Mapping[str, Any] | None = None,
+        axis_color: str | Mapping[str, str] | None = None,
+    ) -> Axes:
+        """Draw the profile, its anomaly and the drilling station.
+
+        Parameters
+        ----------
+        %(ax)s
+        yscale : {"linear", "log"}, default="linear"
+            Scale of the resistivity.
+        %(curve_look)s
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        from ._plot import plot_profile
+
+        self._check_fitted()
+        return plot_profile(self, ax, yscale, grid, axis_color)
+
+    def _measure(
+        self, position: NDArray, line: NDArray, chosen: int
+    ) -> tuple[dict[str, Any], tuple[int, int]]:
+        """Return the parameters of the anomaly and its limits."""
         if self.method == "watex1":
             first, last = _watex1.find_zone(line, chosen)
             values, x = (
@@ -231,49 +324,36 @@ class ResistivityProfiling(BaseSurveyModel):
             )
             shape = _anomaly.anomaly_shape(line, position, zone)
             kind = _anomaly.anomaly_type(
-                line, position, chosen, zone, dipole
+                line, position, chosen, zone, self._step(position)
             )
             sfi = _anomaly.pseudo_fracturing_index(values, x)
-            if chosen in (0, len(line) - 1):
-                log.append(
-                    "The drilling station is at the end of the line, "
-                    "so the anomaly may continue. Extend the line."
-                )
-
-        self.data_ = frame
-        self.zone_ = frame.iloc[first : last + 1].reset_index(
-            drop=True
-        )
-        self.coordinates_ = {
-            name: float(frame[name].iloc[chosen])
-            for name in frame
-            if name not in ("station", "resistivity", *OPERATION)
+        found = {
+            "power": float(np.ptp(x)),
+            "magnitude": float(np.ptp(values)),
+            "shape": shape,
+            "type": kind,
+            "sfi": sfi,
         }
-        self.station_ = float(position[chosen])
-        self.resistivity_ = float(line[chosen])
-        self.power_ = float(np.ptp(x))
-        self.magnitude_ = float(np.ptp(values))
-        self.shape_ = shape
-        self.type_ = kind
-        self.sfi_ = sfi
-        return self._finish(log)
+        return found, (first, last)
 
-    def plot(self, ax: Axes | None = None) -> Axes:
-        """Draw the profile, its anomaly and the drilling station.
+    def _step(self, position: NDArray) -> float:
+        return self.dipole or float(np.median(np.diff(position)))
 
-        Parameters
-        ----------
-        ax : matplotlib Axes, optional
-            Axes to draw on. New ones are created by default.
+    def _free(
+        self, position: NDArray
+    ) -> tuple[NDArray, NDArray, float]:
+        """Tell where drilling is possible.
 
-        Returns
-        -------
-        matplotlib Axes
+        Return also the distance to each constraint, and the buffer.
         """
-        from ._plot import plot_profile
-
-        self._check_fitted()
-        return plot_profile(self, ax)
+        forbidden, _ = _forbidden(self.constraints)
+        buffer = (
+            _BUFFER * self._step(position)
+            if self.buffer is None
+            else self.buffer
+        )
+        distance = np.abs(position[:, None] - forbidden[None, :])
+        return ~(distance <= buffer).any(axis=1), distance, buffer
 
     def _read(
         self,
@@ -301,16 +381,11 @@ class ResistivityProfiling(BaseSurveyModel):
         self,
         position: np.ndarray,
         line: np.ndarray,
-        dipole: float,
         log: list[str],
     ) -> int:
         """Return the index of the drilling station."""
         forbidden, reasons = _forbidden(self.constraints)
-        buffer = (
-            _BUFFER * dipole if self.buffer is None else self.buffer
-        )
-        distance = np.abs(position[:, None] - forbidden[None, :])
-        free = ~(distance <= buffer).any(axis=1)
+        free, distance, buffer = self._free(position)
 
         if self.station is not None:
             chosen = _find_station(self.station, position)

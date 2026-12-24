@@ -23,6 +23,7 @@ __all__ = [
     "find_columns",
     "match_columns",
     "normalize_name",
+    "short",
 ]
 
 # WATex name: other spellings found in field files, already normalized.
@@ -437,3 +438,8 @@ def find_columns(
             )
 
     return {n: found[n] for n in wanted if n in found}, log
+
+
+def short(value: float) -> str:
+    """Write a number with three digits, without an exponent."""
+    return f"{float(f'{value:.3g}'):g}"

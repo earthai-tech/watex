@@ -219,6 +219,14 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         if "style" in inspect.signature(method.plot).parameters:
             look = parser.add_argument_group("look of the figure")
             plot += add_look(look)
+    if name in ("erp", "ves"):
+        results.add_argument(
+            "--interpret",
+            action="store_true",
+            help="Say what the result can mean: the ground of each "
+            "layer, or all the anomalies of the line. The figure "
+            "shows it too.",
+        )
     if name == "pumping":
         results.add_argument(
             "--available-drawdown",
@@ -514,6 +522,11 @@ def _run_method(values: argparse.Namespace) -> None:
         table = getattr(model, name, None)
         if table is not None and len(table):
             print(table.round(2).to_string(index=False))
+    drawn = model
+    if getattr(values, "interpret", False):
+        drawn = model.interpret()
+        print()
+        print(drawn)
     if getattr(values, "available_drawdown", None) is not None:
         flow = model.long_term_yield(
             available_drawdown=values.available_drawdown,
@@ -534,7 +547,7 @@ def _run_method(values: argparse.Namespace) -> None:
         kind = drawing.get("kind")
         if kind and "," in kind:
             drawing["kind"] = [k.strip() for k in kind.split(",")]
-        _save_figure(lambda: model.plot(**drawing), values.figure)
+        _save_figure(lambda: drawn.plot(**drawing), values.figure)
 
 
 def _flux_from(month: int) -> Any:

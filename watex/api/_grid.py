@@ -1,0 +1,143 @@
+"""Rules of the grids and of the colors of the axes."""
+
+from __future__ import annotations
+
+import difflib
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from ..exceptions import ValidationError
+
+GRIDS = ("dotted", "paper", "gray", "light", "none")
+_INK = "#222222"
+_DOTS = (0, (1.6, 1.6))
+
+# For each grid: color, width and line of the major lines, then of the
+# minor ones, and the frame of the axes.
+_LOOKS: dict[str, dict[str, Any]] = {
+    "dotted": {
+        "major": "#4a4a4a",
+        "major_width": 1.0,
+        "major_line": "-",
+        "minor": "#7d7d7d",
+        "minor_width": 0.7,
+        "minor_line": _DOTS,
+        "frame": "box",
+    },
+    "paper": {
+        "major": "#4f646b",
+        "major_width": 1.2,
+        "major_line": "-",
+        "minor": "#c58a4a",
+        "minor_width": 1.0,
+        "minor_line": "-",
+        "frame": "box",
+    },
+    "gray": {
+        "major": "#bdbdbd",
+        "major_width": 1.5,
+        "major_line": "-",
+        "minor": "#cccccc",
+        "minor_width": 1.1,
+        "minor_line": "-",
+        "frame": "corner",
+    },
+    "light": {
+        "major": "#cfcfcf",
+        "major_width": 0.9,
+        "major_line": "-",
+        "minor": "#e7e7e7",
+        "minor_width": 0.5,
+        "minor_line": "-",
+        "frame": "open",
+    },
+    "none": {"frame": "box"},
+}
+_COLORS = ("major", "minor")
+_WIDTHS = ("major_width", "minor_width")
+_LINES = ("major_line", "minor_line")
+_FRAMES = ("box", "corner", "open")
+_KEYS = ("style", *_COLORS, *_WIDTHS, *_LINES, "frame")
+_PARTS = ("frame", "x", "y")
+
+
+def read_grid(grid: str | Mapping[str, Any]) -> dict[str, Any]:
+    """Return the complete look of a grid."""
+    if isinstance(grid, str):
+        grid = {"style": grid}
+    if not isinstance(grid, Mapping):
+        raise ValidationError(
+            f"`grid` must be one of {', '.join(GRIDS)}, or a dict "
+            f"such as {{'style': 'paper', 'minor': 'tan'}}, got "
+            f"{grid!r}."
+        )
+    for name in grid:
+        if name not in _KEYS:
+            raise ValidationError(
+                f"`grid` has no key {name!r}. Its keys are "
+                f"{', '.join(_KEYS)}.{_closest(name, _KEYS)}"
+            )
+    style = grid.get("style", "dotted")
+    if style not in GRIDS:
+        raise ValidationError(
+            f"`grid` must be one of {', '.join(GRIDS)}, got "
+            f"{style!r}.{_closest(style, GRIDS)}"
+        )
+    own = {k: v for k, v in grid.items() if k != "style"}
+    base = _LOOKS[style]
+    if style == "none" and set(own) - {"frame"}:
+        raise ValidationError(
+            "The grid 'none' has no lines to color. Choose another "
+            "`style`."
+        )
+    for name in _COLORS:
+        _check_color(own.get(name, "k"), f"`grid` key {name!r}")
+    for name in _WIDTHS:
+        width = own.get(name, 1)
+        if (
+            not isinstance(width, (int, float))
+            or isinstance(width, bool)
+            or not width > 0
+        ):
+            raise ValidationError(
+                f"`grid` key {name!r} must be a width above 0, in "
+                f"points, got {width!r}."
+            )
+    if own.get("frame", "box") not in _FRAMES:
+        raise ValidationError(
+            f"`grid` key 'frame' must be one of {', '.join(_FRAMES)}"
+            f", got {own['frame']!r}."
+        )
+    return {**base, **own}
+
+
+def read_axis_color(
+    color: str | Mapping[str, str],
+) -> dict[str, str]:
+    """Return the colors of the frame, of x and of y."""
+    if not isinstance(color, Mapping):
+        _check_color(color, "`axis_color`")
+        return dict.fromkeys(_PARTS, color)
+    for name, value in color.items():
+        if name not in _PARTS:
+            raise ValidationError(
+                f"`axis_color` has no key {name!r}. Its keys are "
+                f"{', '.join(_PARTS)}.{_closest(name, _PARTS)}"
+            )
+        _check_color(value, f"`axis_color` key {name!r}")
+    return {**dict.fromkeys(_PARTS, _INK), **color}
+
+
+def _closest(value: Any, options: Iterable[str]) -> str:
+    near = difflib.get_close_matches(str(value), options, 1)
+    return f" Did you mean {near[0]!r}?" if near else ""
+
+
+def _check_color(value: Any, name: str) -> None:
+    from matplotlib import colors as mcolors
+
+    if not mcolors.is_color_like(value):
+        raise ValidationError(
+            f"{name} must be a color, such as 'navy' or '#1f77b4', "
+            f"got {value!r}."
+        )
