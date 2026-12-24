@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 from matplotlib.ticker import AutoMinorLocator, MaxNLocator
@@ -16,7 +17,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
 
-from watex import View3D, get_options, option_context
+from watex import View3D, get_options, option_context, plot_lines
 from watex.exceptions import ValidationError, WatexError
 from watex.plotting import (
     DATA,
@@ -29,7 +30,13 @@ from watex.plotting import (
 )
 
 from . import calculations
-from .canvas import UNDER_AXIS, UNDER_SCALE, FigureView
+from .canvas import (
+    _LEAST,
+    _OVER,
+    UNDER_AXIS,
+    UNDER_SCALE,
+    FigureView,
+)
 from .contents import quantity_title
 from .help import SETTINGS
 from .project import (
@@ -107,6 +114,8 @@ _GROUND = {
 }
 #: Room of the axis of distances under a section, in inches.
 _NO_AXIS = 0.36
+#: Room of a title alone, and of colors close to a section.
+_TITLE, _NEAR = 0.3, 0.78
 
 
 def _shown_method(line: Line) -> str:
@@ -569,6 +578,7 @@ class LineView(FigureView):
             section_veil=item.veil,
             section_distance="top" if item.top_only else "both",
             section_ticks=item.small_ticks,
+            section_boreholes=item.drilled,
         ):
             if found is None:
                 self._draw_measured()
@@ -632,29 +642,10 @@ class LineView(FigureView):
             **options,
         )
         self._shown = dict(zip(axes, names, strict=True))
-        self._fit_titles()
-
-    def _fit_titles(self) -> None:
-        """Make the titles that are too long smaller."""
-        for ax in self.figure.axes:
-            words = ax.get_title(loc="left")
-            for text in ax.findobj(Text) if words else ():
-                if text.get_text() != words:
-                    continue
-                wide = text.get_window_extent().width
-                ratio = 1.03 * ax.bbox.width / wide
-                if ratio < 1:
-                    text.set_fontsize(
-                        max(text.get_fontsize() * ratio, 7)
-                    )
+        fit_titles(self.figure)
 
     def describe(self, event) -> str:
-        name = event.inaxes.get_ylabel() or "Depth (m)"
-        value = event.ydata
-        if not name.startswith("Elevation"):
-            value = abs(value)
-        name = name.removesuffix(" (m)")
-        return f"Distance {event.xdata:.4g} m, {name} {value:.4g} m"
+        return _read_place(event)
 
     def _press(self, event) -> None:
         if event.button != 3 or self.toolbar.mode:
@@ -717,6 +708,42 @@ class LineView(FigureView):
         return max(float(top - event.ydata), 0.0)
 
 
+def fit_titles(figure: Figure) -> None:
+    """Make the titles that are too long smaller."""
+    for ax in figure.axes:
+        words = ax.get_title(loc="left")
+        for text in ax.findobj(Text) if words else ():
+            if text.get_text() != words:
+                continue
+            wide = text.get_window_extent().width
+            ratio = 1.03 * ax.bbox.width / wide
+            if ratio < 1:
+                text.set_fontsize(max(text.get_fontsize() * ratio, 7))
+
+
+def _read_place(event) -> str:
+    """Return the distance and the height under the mouse."""
+    name = event.inaxes.get_ylabel() or "Depth (m)"
+    value = event.ydata
+    if not name.startswith("Elevation"):
+        value = abs(value)
+    name = name.removesuffix(" (m)")
+    return f"Distance {event.xdata:.4g} m, {name} {value:.4g} m"
+
+
+def _kind_of(line: Line, quantity: str) -> str | None:
+    """Return the view of a line with a quantity, if it has one."""
+    if line.result is None:
+        return None
+    if quantity == "resistivity":
+        return "section"
+    method = _shown_method(line)
+    if method == "IP":
+        return "ip" if line.result.ip_ == quantity else None
+    known = known_views(line)
+    return quantity if quantity in known else None
+
+
 def draw_ground(
     ax: Axes,
     ground: pd.DataFrame,
@@ -773,9 +800,13 @@ class DrawnView(FigureView):
 
 
 class FenceView(FigureView):
-    """Lines in three dimensions, which the mouse turns."""
+    """Several lines, in three dimensions or on one page.
+
+    ``asked_line`` has the name of a section that was double-clicked.
+    """
 
     follows_size = True
+    asked_line = Signal(str)
 
     def __init__(
         self, fence: Fence, project: Project, parent=None
@@ -784,6 +815,8 @@ class FenceView(FigureView):
         self.item, self.project = fence, project
         self.made: View3D | None = None
         self._key: Any = None
+        self._places: dict[Axes, str] = {}
+        self.canvas.mpl_connect("button_press_event", self._open_line)
         self.canvas.mpl_connect(
             "button_release_event", lambda event: self._keep_turn()
         )
@@ -818,6 +851,114 @@ class FenceView(FigureView):
                 "The places changed after this inversion",
                 ha="center",
                 va="top",
+                color="#c92a2a",
+                fontsize="small",
+            )
+
+    def _best_columns(
+        self, count: int, over: float, each: bool
+    ) -> int:
+        """Return the fewest columns that show all the lines.
+
+        A narrow section can not be read, so a window that is too
+        small gets a scroll bar instead of more columns.
+        """
+        wide = self.figure.get_figwidth()
+        tall = self.scroll.viewport().height() / self.figure.dpi
+        tall *= self.canvas.devicePixelRatioF()
+        # A little more than the least height, to read them well.
+        row = _LEAST + 0.2 + over + (_NEAR if each else 0.08)
+        last = 0.0 if each else _NEAR
+        for columns in (1, 2, 3):
+            rows = -(-count // columns)
+            if tall >= last + row * rows:
+                return columns
+            if wide / (columns + 1) < 4:
+                break
+        return columns
+
+    def _open_line(self, event) -> None:
+        name = self._places.get(event.inaxes)
+        if name and event.dblclick and not self.toolbar.mode:
+            self.asked_line.emit(name)
+
+    def _draw_stack(self) -> None:
+        """Draw the sections one under the other."""
+        item = self.item
+        known = {s.name: s for s in self.project.lines_of(item)}
+        chosen = [
+            known[n]
+            for n in item.ordered()
+            if n in known and n not in item.hidden
+        ]
+        if not chosen:
+            self.write("Choose at least one line to show.")
+            return
+        lines, kinds, missing = {}, set(), []
+        for line in chosen:
+            kind = _kind_of(line, item.quantity)
+            if kind is None:
+                missing.append(line.name)
+            else:
+                lines[line.name] = line.result
+                kinds.add(kind)
+        if not lines:
+            self.write(
+                "Invert the lines first (F6)."
+                if all(s.result is None for s in chosen)
+                else f"These lines do not have the {item.quantity}."
+            )
+            return
+        if len(kinds) > 1:
+            self.write(
+                "These lines have different methods. Show the "
+                "resistivity, or hide some of them."
+            )
+            return
+        hills = all(
+            np.ptp(r.mesh_.elevation) > 0 for r in lines.values()
+        )
+        gap = get_options()["ruler_gap"] / 72
+        over = _TITLE if hills else _OVER + gap
+        each = item.own_colors or item.legend == "each"
+        columns = min(
+            item.columns or self._best_columns(len(lines), over, each),
+            len(lines),
+        )
+        rows = -(-len(lines) // columns)
+        # Only the last row can have an axis under it.
+        axis = _NO_AXIS * (hills and not item.top_only)
+        under = [_NEAR if each else 0.08] * (rows - 1)
+        under.append(_NEAR + axis)
+        axes = self.stack(under, columns=columns, over=over)
+        for ax in axes[len(lines) :]:
+            ax.remove()
+        axes = axes[: len(lines)]
+        self._places = dict(zip(axes, lines, strict=True))
+        with option_context(
+            section_fill=item.fill,
+            section_distance="top" if item.top_only else "both",
+            section_ticks=item.small_ticks,
+            section_boreholes=item.drilled,
+        ):
+            plot_lines(
+                lines,
+                kinds.pop(),
+                axes,
+                columns=columns,
+                legend="each" if each else "one",
+                same_colors=not item.own_colors,
+                same_scale=item.same_scale,
+            )
+        fit_titles(self.figure)
+        if missing:
+            self.figure.text(
+                0.99,
+                0.005,
+                "Not inverted, or without this quantity: "
+                + ", ".join(missing),
+                ha="right",
+                va="bottom",
                 color="#c92a2a",
                 fontsize="small",
             )
@@ -881,6 +1022,12 @@ class FenceView(FigureView):
         return ""
 
     def draw(self) -> None:
+        self._places = {}
+        if self.item.shown == "stack":
+            self._draw_stack()
+            return
+        # The sections one under the other can need a scroll bar.
+        self.canvas.setMinimumHeight(0)
         if self.item.shown == "block":
             self._draw_block()
             return
@@ -915,10 +1062,11 @@ class FenceView(FigureView):
 
     def save_page(self, path: str) -> None:
         """Write a web page that anyone can turn."""
-        if self.item.shown == "block":
+        if self.item.shown in ("block", "stack"):
             raise ValidationError(
-                "The web page shows sections or maps. Choose one of "
-                "them in the settings, or save a picture of the block."
+                "The web page shows sections at their places, or "
+                "maps. Choose one of them in the settings, or save a "
+                "picture."
             )
         missing = self._make()
         if missing:
@@ -946,6 +1094,8 @@ class FenceView(FigureView):
                 self.refresh()
 
     def describe(self, event) -> str:
+        if self.item.shown == "stack":
+            return _read_place(event)
         drawing = self._drawing()
         if drawing is None:
             return ""

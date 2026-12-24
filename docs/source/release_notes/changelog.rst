@@ -76,9 +76,18 @@ Added
 - |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
   ``section_ticks``, for small ticks between the elevations. SBC 0.14.0 has them in the :ref:`look of the sections
   <app-line-look>`.
+- |Feature| :func:`~watex.plot_lines`: the sections of several lines on one page, with the same colors and the same distances, and
+  one, two or more in each row. The legend is under each section, or only once. See :ref:`guide-ert-lines`.
+- |Feature| SBC 0.15.0: the button **Compare** :ref:`makes this page <app-compare>`, with the arrangement, the order
+  of the lines and the legend.
+- |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
+  boreholes, or from soundings. It follows the topography, and the section shows the boreholes. See :ref:`guide-ert-rock-depth`.
+- |Feature| SBC 0.16.0: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
 - |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
   :ref:`what each version brought <app-versions>`.
+- |Fix| A section over a valley is drawn down to its bottom. Its deepest part was cut.
+- |Docs| :ref:`app-display`: which figure of SBC to choose, and how to make it clear.
 - |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
 
 .. rubric:: Rivers

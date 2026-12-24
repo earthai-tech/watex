@@ -307,6 +307,12 @@ class IP(ERT):
         known = super()._explored()
         return {**known, self.ip_: self.ip_sections_}
 
+    def _views(self, frequency: float | None = None) -> dict:
+        """Return what can be drawn, by name."""
+        from ._plot import views
+
+        return views(self)
+
     @with_docs(SHARED_DOCS)
     def plot(
         self,
@@ -351,7 +357,7 @@ class IP(ERT):
         self._check_fitted()
         return draw_views(
             self,
-            _plot.views(self),
+            self._views(),
             _plot.ALL,
             kind,
             ax,

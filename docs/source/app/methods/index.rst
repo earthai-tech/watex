@@ -18,6 +18,7 @@ Methods in SBC
    ert
    line_settings
    line_checks
+   compare
    fence
    sip
    ssip

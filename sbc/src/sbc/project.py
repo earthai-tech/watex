@@ -435,6 +435,7 @@ class Line(Processed):
     veil: bool = False
     top_only: bool = False
     small_ticks: bool = False
+    drilled: bool = True
     #: The iteration to show. None is the last one.
     step: int | None = None
     result: Any = field(default=None, repr=False)
@@ -713,7 +714,7 @@ _LINE = (
     *("flatness", "depth", "max_iter", "n_bands", "remove_coupling"),
     *("b", "along_ground", "stations", "views", "frequency"),
     *("fill", "dots", "whole", "veil", "step"),
-    *("top_only", "small_ticks"),
+    *("top_only", "small_ticks", "drilled"),
 )
 
 
@@ -835,6 +836,18 @@ class Fence:
     hills: bool = True
     distances: bool = True
     frame: str = "ruler"
+    #: One under the other: names from the top, and their look.
+    order: list[str] = field(default_factory=list)
+    own_colors: bool = False
+    #: Scale of colors under "each" section, or only "one".
+    legend: str = "each"
+    #: Sections in each row. 0 fits the window.
+    columns: int = 0
+    same_scale: bool = True
+    fill: str = "contours"
+    top_only: bool = True
+    small_ticks: bool = True
+    drilled: bool = True
     boreholes: pd.DataFrame | None = None
     # The places are only a guess until someone gives them.
     guessed: bool = False
@@ -858,6 +871,11 @@ class Fence:
     def names(self) -> list[str]:
         """The names of the lines, in the order of the table."""
         return list(dict.fromkeys(self.data["line"]))
+
+    def ordered(self) -> list[str]:
+        """Return the names from the top to the bottom."""
+        first = [n for n in self.order if n in self.names]
+        return [*first, *(n for n in self.names if n not in first)]
 
     def used(self) -> pd.DataFrame:
         rows = self.data[self.data["use"].astype(bool)]
@@ -939,7 +957,9 @@ _FENCE = (
     *("turn", "guessed", "cut", "block_turn", "style", "robust"),
     *("error", "flatness", "depth", "max_iter", "inverted"),
     *("apart", "spacing", "align", "bottom", "hills", "distances"),
-    "frame",
+    *("frame", "order", "own_colors", "same_scale", "fill"),
+    *("top_only", "small_ticks", "drilled"),
+    *("columns", "legend"),
 )
 
 
@@ -1027,6 +1047,9 @@ class Project:
                 )
                 fence.hidden = [
                     item.name if n == old else n for n in fence.hidden
+                ]
+                fence.order = [
+                    item.name if n == old else n for n in fence.order
                 ]
         self.changed = True
 

@@ -72,6 +72,8 @@ Read the colors
 - The section has no color where no measurement passes: below the last ones, and at both ends. *All the blocks* draws
   them too: see :ref:`app-line-look`.
 
+To choose another figure, or to change its look, see :ref:`app-display`.
+
 Several figures at the same time
 --------------------------------
 

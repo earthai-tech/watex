@@ -14,6 +14,7 @@ from ...mesh import Mesh2D
 from ...plotting import new_axes
 from ...survey import ElectricalSurvey
 from ._blocks import Blocks
+from ._plot import draw_boreholes
 from ._settings import KnownZone, SectionSettings
 
 if TYPE_CHECKING:
@@ -69,6 +70,7 @@ def draw_blocks(
             lw=2,
             label="Border" if i == 0 else None,
         )[: i == 0]
+    draw_boreholes(ax, mesh.x, mesh.elevation, settings.boreholes)
     place = survey.pseudo_position()
     x, depth = place["x"].to_numpy(), place["depth"].to_numpy()
     notes += ax.plot(

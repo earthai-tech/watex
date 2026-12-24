@@ -87,6 +87,8 @@ These settings change the figure at once, and not the result:
      - With a topography, removes the axis of distances under the section, and moves the colors up
    * - Small ticks on the elevations
      - Adds ticks without values between the elevations, to read the height of a limit
+   * - Boreholes down to the rock
+     - Draws the boreholes that you gave in :ref:`Rock found in boreholes <app-rock>`
 
 .. figure:: /images/app/line_looks.png
    :alt: The same section with smooth colors, with blocks and white points, and with all the blocks.

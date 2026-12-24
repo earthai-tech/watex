@@ -185,6 +185,8 @@ Six options of :func:`~watex.set_options` change all the sections:
      - With a topography, no axis of distances under the section, because they are already on the ground. The colors move up
    * - ``section_ticks=True``
      - Small ticks without values between the elevations, and a thicker axis
+   * - ``section_boreholes=False``
+     - Hides the boreholes of a section :ref:`refined with them <guide-ert-rock-depth>`
 
 .. figure:: /images/user_guide/ert_axes.png
    :alt: The same section twice. In the second one, the distances are only on the hills, and the elevations have small ticks.

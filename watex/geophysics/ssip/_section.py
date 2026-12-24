@@ -147,6 +147,12 @@ class SSIP(SIP):
         self.n_bands = n_bands
         self.remove_coupling = remove_coupling
 
+    def _source(self) -> Any:
+        raise ValidationError(
+            "SSIP does not keep the recordings. Give them again: "
+            "refine(..., data=recordings)."
+        )
+
     def fit(
         self,
         data: PathLike | Sequence[PathLike] | SpreadSpectrumSurvey,

@@ -25,8 +25,8 @@ What a project holds
    * - Lines
      - The data, the steps, the settings with the known zones, the topography, and the inverted sections with their
        iterations
-   * - Lines in 3D
-     - The places of the lines, the boreholes, the settings and the angle
+   * - Several lines together
+     - The places of the lines, the boreholes, the settings, the order and the angle
 
 The field files are not needed any more, so a project opens on another computer. A project of an SSIP
 line can be large, because it holds the recordings.
