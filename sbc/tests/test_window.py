@@ -880,13 +880,13 @@ def test_polarization_in_3d(window, tmp_path):
             places.append((name, x, x, 10 * i))
     names = ["line", "x", "easting", "northing"]
     table = pd.DataFrame(places, columns=names)
-    table.to_csv(tmp_path / "places.csv", index=False)
+    table.to_csv(tmp_path / "electrodes.csv", index=False)
     window.open_paths(
         [str(p) for p in sorted(tmp_path.glob("P*.csv"))]
     )
     window.tree.clearSelection()
     window.make_fence()
-    window.set_places(tmp_path / "places.csv")
+    window.set_places(tmp_path / "electrodes.csv")
     window.invert()
     sbc_app.wait(window)
     assert not window.errors
