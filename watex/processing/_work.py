@@ -379,11 +379,17 @@ class Step:
     run: Callable[..., str]
     needs: tuple[str, ...] = ()
     hidden: bool = False
+    when: Callable[[Work], bool] | None = None
 
     def fits(self, work: Work) -> bool:
         """Say if the data can take this step."""
-        return work.kind in self.kinds and (
-            not self.needs or any(c in work.table for c in self.needs)
+        return (
+            work.kind in self.kinds
+            and (
+                not self.needs
+                or any(c in work.table for c in self.needs)
+            )
+            and (self.when is None or bool(self.when(work)))
         )
 
     def check(self, given: Mapping[str, Any]) -> dict[str, Any]:
@@ -410,6 +416,7 @@ def step(
     options: tuple[Option, ...] = (),
     needs: tuple[str, ...] = (),
     hidden: bool = False,
+    when: Callable[[Work], bool] | None = None,
 ) -> Callable[[Callable[..., str]], Callable[..., str]]:
     """Add a step to the list.
 
@@ -431,6 +438,8 @@ def step(
         Columns of which at least one must be there.
     hidden : bool
         True for a change made with the mouse or in the table.
+    when : callable, optional
+        Gets the data, and says if they have what the step needs.
     """
     if group not in GROUPS or not set(kinds) <= set(KINDS):
         raise ValueError(f"Wrong group or kind in the step {name!r}")
@@ -441,7 +450,8 @@ def step(
         first = (run.__doc__ or "").strip().split("\n\n")[0]
         tip = " ".join(first.split())
         STEPS[name] = Step(
-            name, title, group, kinds, options, tip, run, needs, hidden
+            *(name, title, group, kinds, options),
+            *(tip, run, needs, hidden, when),
         )
         return run
 

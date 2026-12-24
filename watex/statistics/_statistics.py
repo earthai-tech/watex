@@ -18,6 +18,7 @@ from ..utils.validation import check_option
 
 # Each module adds its tables and figures to the list.
 from . import (  # noqa: F401
+    _decay,
     _errors,
     _operation,
     _outliers,

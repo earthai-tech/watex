@@ -148,3 +148,91 @@ def test_reads_a_table(plan, kind):
     np.testing.assert_allclose(survey.data[kind], line.data[kind])
     with pytest.raises(SurveyError, match="name the column"):
         wx.IP().fit(table)
+
+
+def ore_line(rho, strength):
+    """A body of ore under a thin cover, in a resistant ground."""
+    plan = wx.make_survey(
+        "dipole_dipole",
+        n_electrodes=30,
+        spacing=20,
+        separations=range(1, 8),
+        dipoles=(1, 2),
+    )
+    mesh = wx.Mesh2D.from_survey(plan)
+    ore = mesh.box(x=(260, 340), depth=(30, 80))
+    values, part = mesh.fill(1000), mesh.fill(5)
+    values[ore], part[ore] = rho, strength
+    ground = wx.Ground2D(mesh, values, chargeability=part)
+    return ground.simulate(plan, random_state=0)
+
+
+def in_ore(ip, name="chargeability"):
+    table = ip.section_
+    inside = table["x"].between(260, 340)
+    inside &= table["depth"].between(30, 80)
+    return table[name][inside].median()
+
+
+LIMITS = {"x": (260, 340), "depth": (30, 80), "sharp": True}
+
+
+def test_limits_of_a_massive_ore_give_its_strength():
+    line = ore_line(20, 60)
+    alone = wx.IP().fit(line)
+    assert in_ore(alone) < 30
+    assert "under a conductor" in " ".join(alone.fit_log_)
+    zone = wx.KnownZone(20, **LIMITS)
+    known = wx.IP(settings={"zones": [zone]}).fit(line)
+    assert in_ore(known) == pytest.approx(60, rel=0.15)
+    assert known.ip_misfit_ < 1.3 * alone.ip_misfit_
+
+
+def test_limits_of_a_barren_conductor_give_no_ore():
+    alone = wx.IP().fit(ore_line(20, 5))
+    assert "under a conductor" not in " ".join(alone.fit_log_)
+    zone = wx.KnownZone(20, **LIMITS)
+    found = wx.IP(settings={"zones": [zone]}).fit(ore_line(20, 5))
+    assert in_ore(found) < 10
+    assert "under a conductor" not in " ".join(found.fit_log_)
+
+
+def test_known_polarization_and_its_limits(plan):
+    line = ground_with(plan, "chargeability")
+    line = line.simulate(plan, random_state=0)
+    zone = wx.KnownZone(
+        40, x=(30, 45), depth=(2, 12), error=0.01, polarization=60
+    )
+    settings = {"zones": [zone], "ip_bounds": (0, 65)}
+    ip = wx.IP(settings=settings).fit(line)
+    assert value(ip, "chargeability", 37) == pytest.approx(60, rel=0.1)
+    assert ip.section_["chargeability"].max() <= 65.001
+    assert len(ip.ip_predicted_) == len(line)
+    assert "polarization of" in " ".join(ip.fit_log_)
+    ip = ip.explore(20, random_state=0)
+    assert value(ip, "ip_median", 37) == pytest.approx(60, rel=0.1)
+
+
+def test_style_and_smoothing_of_the_polarization_alone(plan):
+    line = ground_with(plan, "phase").simulate(plan, random_state=0)
+    usual = wx.IP().fit(line)
+    for change in ({"ip_style": "blocky"}, {"ip_smoothing": 0.3}):
+        other = wx.IP(settings=change).fit(line)
+        rho = other.section_["resistivity"]
+        assert np.allclose(rho, usual.section_["resistivity"])
+        assert not np.allclose(
+            other.section_["phase"], usual.section_["phase"]
+        )
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"ip_bounds": (-5, 10)},
+        {"ip_bounds": (9, 3)},
+        {"ip_style": "x"},
+    ],
+)
+def test_wrong_settings_of_the_polarization(wrong):
+    with pytest.raises(ValidationError):
+        wx.SectionSettings(**wrong)

@@ -8,6 +8,7 @@ from sbc.forms import OptionForm, WrongValueError
 from sbc.project import Project, ProjectError
 from test_window import ERP, ERT, SSIP, VES, Mouse
 
+import watex as wx
 from sbc import app as sbc_app
 from watex.processing._work import STEPS, Option
 from watex.statistics._registry import VIEWS
@@ -248,3 +249,39 @@ def test_boxes_for_all_the_options(app):
     form.boxes["n"].setText("2.5")
     with pytest.raises(WrongValueError, match="whole number"):
         form.values()
+
+
+def test_decay_curves_of_a_file(window, tmp_path):
+    """They are read, cleaned, and stay in the project."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=16)
+    mesh = wx.Mesh2D.from_survey(plan)
+    ground = wx.Ground2D(
+        mesh, mesh.fill(300), chargeability=mesh.fill(9)
+    )
+    table = ground.simulate(plan, random_state=0).to_frame()
+    ends = range(60, 460, 40)
+    for end in ends:
+        decay = table["chargeability"] * (end / 200) ** -0.4
+        table[f"decay_{end - 40}_{end}"] = decay
+    table.loc[7, "decay_140_180"] = -90
+    table.to_csv(tmp_path / "ip.csv", index=False)
+    window.open_path(str(tmp_path / "ip.csv"), "line")
+    assert not window.errors
+    window.process("processing")
+    page, item = window.processing, window.item
+    for name, options in (
+        ("decay_shape", {}),
+        ("decay_window", {"start": 100}),
+    ):
+        page.steps.choose(name)
+        page.form.fill(options)
+        page.do_apply.click()
+    assert np.flatnonzero(~item.use).tolist() == [7]
+    late = item.survey.data["chargeability"]
+    assert (late[item.use] < table["chargeability"][item.use]).all()
+    page.accept()
+    path = tmp_path / "ip.sbc"
+    window.project.save(path)
+    again = Project.load(path).items[0]
+    names = [f"decay_{end - 40}_{end}" for end in ends]
+    assert np.allclose(again.survey.data[names], table[names])

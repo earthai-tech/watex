@@ -48,11 +48,14 @@ class KnownZone:
         For any other shape, ``x`` and depth of its corners (m), in
         order. Three or more.
     error : float, default=0.1
-        How well the value is known, as a part of it. With 0.01, the
-        zone hardly changes. With 0.5, it is only a hint.
+        How well the values are known, as a part of them. With
+        0.01, the zone hardly changes. With 0.5, it is only a hint.
     sharp : bool, default=False
         The zone ends at its limits: what is around is not made
         similar to it.
+    polarization : float, optional
+        Its chargeability (mV/V) or the size of its phase (mrad), for
+        instance from core samples. Only for IP, SIP and SSIP.
 
     Examples
     --------
@@ -68,6 +71,7 @@ class KnownZone:
     corners: Sequence[tuple[float, float]] | None = None
     error: float = 0.1
     sharp: bool = False
+    polarization: float | None = None
 
     def __post_init__(self) -> None:
         check_params(
@@ -75,6 +79,7 @@ class KnownZone:
                 "resistivity": POSITIVE,
                 "error": POSITIVE,
                 "sharp": YES_NO,
+                "polarization": [*POSITIVE, None],
             },
             vars(self),
         )
@@ -158,6 +163,15 @@ class SectionSettings:
         Lines where the ground can change suddenly, such as a fault or
         the top of the rock. Each one is a list of points ``(x,
         depth)`` (m). Nothing is smoothed across them.
+    ip_smoothing : float, default=1.0
+        As ``smoothing``, for the polarization alone. Less than 1
+        for a small strong body, such as an ore.
+    ip_style : {"smooth", "blocky"}, optional
+        Style of the polarization, if it is not that of the
+        resistivity. An ore with sharp limits is ``"blocky"``.
+    ip_bounds : (float, float), optional
+        Lowest and highest chargeability (mV/V) or size of the phase
+        (mrad) of the section. The lowest can be 0.
     boreholes : sequence of (float, float), optional
         Distance and depth of the rock (m) of the boreholes to draw on
         the section. They do not change the result:
@@ -185,6 +199,9 @@ class SectionSettings:
     enough: float | None = None
     zones: Sequence[KnownZone] = ()
     borders: Sequence[Sequence[tuple[float, float]]] = ()
+    ip_smoothing: float = 1.0
+    ip_style: str | None = None
+    ip_bounds: tuple[float, float] | None = None
     boreholes: Sequence[tuple[float, float]] = ()
 
     def __post_init__(self) -> None:
@@ -199,6 +216,8 @@ class SectionSettings:
                 "deep_smoothing": POSITIVE,
                 "start": [*POSITIVE, None],
                 "enough": [*POSITIVE, None],
+                "ip_smoothing": POSITIVE,
+                "ip_style": [StrOptions({"smooth", "blocky"}), None],
             },
             vars(self),
         )
@@ -230,6 +249,11 @@ class SectionSettings:
                     "`bounds` must be more than 0 ohm.m."
                 )
             put(self, "bounds", bounds)
+        if self.ip_bounds is not None:
+            limits = _pair(self.ip_bounds, "ip_bounds")
+            if limits[0] < 0:
+                raise ValidationError("`ip_bounds` must be 0 or more.")
+            put(self, "ip_bounds", limits)
         zones = tuple(
             KnownZone(**zone) if isinstance(zone, Mapping) else zone
             for zone in self.zones

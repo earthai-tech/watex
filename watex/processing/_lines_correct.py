@@ -8,6 +8,7 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..exceptions import ValidationError
+from ..survey._operation import find_windows
 from ._lines_tools import (
     FEW_PAIRS,
     IP_COLUMNS,
@@ -106,6 +107,7 @@ def average_repeats(
             *IP_COLUMNS,
             "error",
             "phase_error",
+            *find_windows(table).index,
         )
         if name in table
     ]

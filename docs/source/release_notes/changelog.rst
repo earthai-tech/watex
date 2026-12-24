@@ -38,6 +38,9 @@ Added
 - |Feature| ERT and IP lines: negative values, bad electrodes, spikes against the neighbours, reciprocals, repeats,
   errors, places of the electrodes, and the sign, shift and spikes of the polarization. See
   :ref:`guide-processing-lines`.
+- |Feature| IP decay curves: the ``.bin`` file of a Syscal gives the whole curve of each measurement, and a table can too. Reject
+  irregular curves (``decay_shape``), choose the windows of the chargeability (``decay_window``), and look at them
+  (``decays``, ``decay_windows``). See :ref:`guide-processing-decays`.
 - |Feature| SIP and SSIP: frequencies to remove, power lines, spikes, noise, the coupling between the cables, a wrong
   sign, a shift, smoothing, errors, bad repeats and weak shots.
 - |Feature| :class:`~watex.DataStatistics`: the quality of the data, with a score and advice, suspicious readings, bad
@@ -64,6 +67,10 @@ Added
   one, two or more in each row. The legend is under each section, or only once. See :ref:`guide-ert-lines`.
 - |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
   boreholes, or from soundings. It follows the topography, and the section shows the boreholes. See :ref:`guide-ert-rock-depth`.
+- |Feature| IP, SIP and SSIP: smoothing, style and limits of the polarization alone (``ip_smoothing``, ``ip_style`` and
+  ``ip_bounds`` of :class:`~watex.SectionSettings`), and a known ``polarization`` in :class:`~watex.KnownZone`. See
+  :ref:`guide-ip-ore`.
+- |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
 
 .. rubric:: Ground in 3D
 
@@ -75,6 +82,7 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.17: the settings of the polarization alone in the window of the :ref:`known zones <app-known-zones>`.
 - |Feature| SBC 0.16: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
 - |Feature| SBC 0.15: the button **Compare** :ref:`makes a page of several lines <app-compare>`, with the arrangement, the order
   of the lines and the legend.

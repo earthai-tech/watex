@@ -317,8 +317,8 @@ All the views
        ``by_frequency``
      - ``score``, ``suspects``, ``repeat_plot``, ``error_plot``, ``share_kept``, ``frequency_plot``
    * - Operation
-     - ``electrodes``, ``coverage``, ``instrument``, ``progress``, ``recordings``
-     - ``electrode_plot``, ``coverage_map``, ``instrument_plot``, ``progress_plot``, ``recording_plot``
+     - ``electrodes``, ``coverage``, ``instrument``, ``progress``, ``recordings``, ``decay_windows``
+     - ``electrode_plot``, ``coverage_map``, ``instrument_plot``, ``progress_plot``, ``recording_plot``, ``decays``
    * - Space
      - ``variogram``, ``trend``
      - ``variogram_plot``, ``trend_plot``, ``quality_map``

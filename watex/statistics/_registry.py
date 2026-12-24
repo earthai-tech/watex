@@ -29,7 +29,6 @@ class View(Step):
     makes: str = "table"
     panels: int = 1
     compares: bool = False
-    when: Callable[[Work], bool] | None = None
 
     def fits(self, work: Work, before: Work | None = None) -> bool:
         """Say if the data have what this view shows.
@@ -38,9 +37,7 @@ class View(Step):
         """
         if self.compares and before is None:
             return False
-        return super().fits(work) and (
-            self.when is None or bool(self.when(work))
-        )
+        return super().fits(work)
 
 
 VIEWS: dict[str, View] = {}

@@ -186,13 +186,30 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "Lowest and highest resistivity of the section (ohm.m), such "
         "as <i>10 5000</i>. Use what you know of the rocks.",
     ),
+    "ip_smoothing": (
+        "Smoothing of the IP",
+        "As the smoothing, for the polarization alone. Try 0.3 if "
+        "an ore body looks too weak. Small spots are only noise.",
+    ),
+    "ip_bounds": (
+        "Limits of the IP",
+        "Lowest and highest polarization of the section (mV/V, or "
+        "mrad without the minus sign), such as <i>0 100</i>.",
+    ),
+    "ip_style": (
+        "Style of the IP",
+        "<i>Sharp limits</i> suits an ore body or a lens of clay, "
+        "also when the resistivity changes slowly.",
+    ),
     "zones": (
         "Known zones",
         "Parts of the ground whose resistivity you know, for instance "
         "from a borehole. The section stays near this value, within "
         "the error, and the rest follows it. Tick <i>Sharp</i> if the "
-        "zone ends at its limits. A click with the right button on "
-        "the section writes one at this place.",
+        "zone ends at its limits. <i>IP</i> can stay empty. It is the "
+        "chargeability (mV/V) or the phase (mrad, without the minus "
+        "sign), for instance from core samples. A click with the "
+        "right button on the section writes one at this place.",
     ),
     "rock": (
         "Rock found in boreholes",
@@ -473,7 +490,16 @@ PARTS = {
     "Blocks, known zones and limits": (
         *("block_width", "first_row", "row_growth", "rows", "cells"),
         *("terrain", "smoothing", "deep_smoothing", "start"),
-        *("enough", "bounds", "rock", "zones", "borders"),
+        *(
+            "enough",
+            "bounds",
+            "ip_smoothing",
+            "ip_bounds",
+            "ip_style",
+            "rock",
+            "zones",
+            "borders",
+        ),
     ),
     "Sections on one page": (
         *("fence_columns", "fence_lines", "fence_quantity"),

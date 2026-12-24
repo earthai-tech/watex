@@ -56,10 +56,17 @@ _SOLVE = {
     "start": "middle of the measurements",
     "enough": "automatic",
 }
+_IP_STYLES = {
+    None: "As the resistivity",
+    "smooth": "Smooth",
+    "blocky": "Sharp limits",
+}
 _ZONE = (
     *("ohm.m", "From", "To", "Top"),
-    *("Bottom", "Error %", "Sharp"),
+    *("Bottom", "Error %", "IP", "Sharp"),
 )
+#: The settings that hold several numbers.
+_SEVERAL = ("rows", "bounds", "ip_bounds")
 _ROCK = ("Distance (m)", "Depth of the rock (m)", "ohm.m, if known")
 _BORDER = ("Border", "Distance (m)", "Depth (m)")
 _FILTER = "Settings of an inversion (*.json)"
@@ -306,6 +313,25 @@ class SettingsWindow(QDialog):
         for name, empty in _SOLVE.items():
             self._box(form, name, empty)
         self._box(form, "bounds", "none, or 10 5000")
+        self._box(form, "ip_smoothing", f"{_USUAL.ip_smoothing:g}")
+        self._box(form, "ip_bounds", "none, or 0 100")
+        self.ip_style = QComboBox()
+        for value, text in _IP_STYLES.items():
+            self.ip_style.addItem(text, value)
+        self.ip_style.currentIndexChanged.connect(
+            lambda _: self._wait.start()
+        )
+        form.addRow(
+            SETTINGS["ip_style"][0],
+            with_help(self.ip_style, "ip_style"),
+        )
+        polarized = len(self.item.methods) > 1
+        for box in (
+            self.boxes["ip_smoothing"],
+            self.boxes["ip_bounds"],
+            self.ip_style,
+        ):
+            box.setEnabled(polarized)
         return page
 
     def _make_known(self) -> QWidget:
@@ -315,13 +341,13 @@ class SettingsWindow(QDialog):
         rock.setAutoDefault(False)
         rock.clicked.connect(self.ask_rock)
         box.addWidget(with_help(rock, "rock"))
-        self.zones = _Rows(_ZONE, ticks=1)
+        self.zones = _Rows(_ZONE, ticks=1, optional=1)
         self.borders = _Rows(_BORDER)
         for topic, table, row, text in (
             (
                 "zones",
                 self.zones,
-                lambda: ("", "", "", "", "", 10.0, False),
+                lambda: ("", "", "", "", "", 10.0, "", False),
                 "Add a zone",
             ),
             ("borders", self.borders, self._next_point, "Add a point"),
@@ -378,6 +404,9 @@ class SettingsWindow(QDialog):
         self.terrain.setCurrentIndex(
             self.terrain.findData(settings.terrain)
         )
+        self.ip_style.setCurrentIndex(
+            list(_IP_STYLES).index(settings.ip_style)
+        )
         for table in (self.zones, self.borders):
             table.setRowCount(0)
         self._holes = settings.boreholes
@@ -396,26 +425,29 @@ class SettingsWindow(QDialog):
         self.zones.add(
             (
                 *(zone.resistivity, *zone.x, *zone.depth),
-                *(100 * zone.error, zone.sharp),
+                *(100 * zone.error, zone.polarization, zone.sharp),
             )
         )
 
     def read(self) -> wx.SectionSettings:
         """Return what is written. A wrong value is an error."""
-        given: dict[str, Any] = {"terrain": self.terrain.currentData()}
+        given: dict[str, Any] = {
+            "terrain": self.terrain.currentData(),
+            "ip_style": self.ip_style.currentData(),
+        }
         for name, box in self.boxes.items():
             text = box.text().strip()
             if not text:
                 continue
             parts = [text]
-            if name in ("rows", "bounds"):
+            if name in _SEVERAL:
                 parts = text.replace(";", " ").split()
             values = [read_number(part) for part in parts]
             if any(v is None or v != v for v in values):
                 raise ValueError(
                     f"{SETTINGS[name][0]}: {text!r} is not a number."
                 )
-            if name in ("rows", "bounds"):
+            if name in _SEVERAL:
                 given[name] = values
             else:
                 value = values[0]
@@ -428,8 +460,9 @@ class SettingsWindow(QDialog):
                 depth=(top, bottom),
                 error=error / 100,
                 sharp=sharp,
+                polarization=None if ip != ip else ip,
             )
-            for rho, left, right, top, bottom, error, sharp in (
+            for rho, left, right, top, bottom, error, ip, sharp in (
                 self.zones.rows()
             )
         ] + self._corners

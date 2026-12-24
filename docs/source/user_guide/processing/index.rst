@@ -10,5 +10,6 @@ Data processing and quality
    steps
    soundings_profiles
    lines
+   decays
    spectra
    statistics

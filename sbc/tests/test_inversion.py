@@ -59,7 +59,12 @@ def test_window_of_the_settings(window, line, tmp_path):
     boxes["rows"].setText("1 2,5 6 12")
     boxes["bounds"].setText("10; 3000")
     boxes["smoothing"].setText("1.5")
-    asked.add_zone(wx.KnownZone(50, x=(20, 30), depth=(1, 4)))
+    asked.add_zone(
+        wx.KnownZone(50, x=(20, 30), depth=(1, 4), polarization=30)
+    )
+    asked.zones.add((9, 1, 2, 3, 4, 10, "", True))
+    boxes["ip_bounds"].setText("0 100")
+    asked.ip_style.setCurrentIndex(2)
     asked.borders.add((1, 40, 0))
     asked.borders.add((1, 45, 10))
     asked.show_blocks()
@@ -70,6 +75,10 @@ def test_window_of_the_settings(window, line, tmp_path):
     assert chosen.rows == (1, 2.5, 6, 12)
     assert chosen.bounds == (10, 3000)
     assert chosen.zones[0].resistivity == 50
+    assert chosen.zones[0].polarization == 30
+    assert chosen.zones[1].polarization is None
+    assert chosen.ip_bounds == (0, 100)
+    assert chosen.ip_style == "blocky"
     assert chosen.borders == (((40, 0), (45, 10)),)
     assert wx.SectionSettings.read(tmp_path / "all.json") == chosen
 
@@ -105,7 +114,7 @@ def test_wrong_settings(window, line, name, text, said):
 
 def test_wrong_tables_and_files(window, line, tmp_path):
     asked = window.edit_settings()
-    asked.zones.add((100, 10, "", 1, 2, 10, False))
+    asked.zones.add((100, 10, "", 1, 2, 10, "", False))
     asked.show_blocks()
     assert "Row 1 of the table is not complete" in asked.note.text()
     asked.zones.selectRow(0)

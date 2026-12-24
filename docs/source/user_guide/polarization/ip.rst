@@ -267,6 +267,9 @@ Options
    * - ``style``
      - ``"smooth"``
      - ``"blocky"`` for a lens of clay with sharp limits
+   * - ``settings``
+     - none
+     - Smoothing, style and limits of the polarization alone, or a known body: see :ref:`guide-ip-ore`
    * - ``error``, ``robust``, ``flatness``, ``depth``, ``max_iter``
      - as in ERT
      - See :ref:`the options of ERT <guide-ert-settings>`
@@ -289,6 +292,7 @@ Detailed guides
 
    ip_field_data
    ip_clay_or_rock
+   ip_ore
 
 .. code-dropdown:: /../scripts/generate_user_guide_ip.py
    :language: python

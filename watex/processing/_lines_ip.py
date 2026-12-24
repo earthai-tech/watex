@@ -6,6 +6,7 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..exceptions import ValidationError
+from ..survey._operation import find_windows
 from ._lines_tools import IP_COLUMNS, LINES, gaps
 from ._work import Option, Work, step
 
@@ -149,6 +150,8 @@ def ip_sign(work: Work, *, column: str, when: str) -> str:
     if when == "needed" and wrong < 0.75:
         return f"{note} Nothing changed."
     work.table[column] *= -1
+    if column == "chargeability":
+        work.table[find_windows(work.table).index] *= -1
     return f"{note} All the signs were exchanged."
 
 
