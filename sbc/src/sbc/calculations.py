@@ -181,7 +181,39 @@ def invert_volume(fence: Fence, lines: list[Line]) -> wx.ERT3D:
     names = ["style", "robust", "error", "flatness", "depth"]
     names.append("max_iter")
     options = {name: getattr(fence, name) for name in names}
-    return wx.ERT3D(**options).fit(surveys, topography=fence.heights())
+    # When every line is an IP one, the volume has its polarization.
+    used = [line for line in lines if line.name in surveys]
+    polarized = all(line.method == "IP" for line in used)
+    method = wx.IP3D if used and polarized else wx.ERT3D
+    return method(**options).fit(surveys, topography=fence.heights())
+
+
+def find_bodies(fence: Fence) -> wx.TargetBodies:
+    """Find the bodies to drill in the block of the ground."""
+    if fence.result is None:
+        raise ValidationError(
+            "Press Invert in 3D first. The bodies are looked for in "
+            "its block."
+        )
+    block = fence.result.block_
+    rho = fence.least_resistivity, fence.most_resistivity
+    size = fence.least_ip, fence.most_ip
+    limits = {}
+    if rho != (None, None):
+        limits["resistivity"] = rho
+    if size != (None, None):
+        if "chargeability" not in block.values:
+            raise ValidationError(
+                "This block has no chargeability. Leave its limits "
+                "empty, or invert lines with IP."
+            )
+        limits["chargeability"] = size
+    if not limits:
+        raise ValidationError(
+            "Say what a body is: write at least one limit of the "
+            "resistivity or of the chargeability."
+        )
+    return wx.TargetBodies(density=fence.density, **limits).fit(block)
 
 
 def _measured(sounding: Sounding) -> pd.DataFrame:

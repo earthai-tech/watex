@@ -150,6 +150,78 @@ was already found (Oldenburg and Li, 1994), solved with the same smoothing. SIP 
 the frequencies as smooth changes around one reference section, so a difference
 between two frequencies has to come from the data (:ref:`theory-polarization`).
 
+The size that adds up along the current is not the chargeability itself but the change of the logarithm of the resistivity between a steady current and its
+first instant (Seigel, 1959):
+
+.. math::
+   :label: eq-ip-sum
+
+   \ln \frac{1}{1 - M_a} = \sum_j
+   \frac{\partial \ln \rho_a}{\partial \ln \rho_j} \,
+   \ln \frac{1}{1 - M_j}
+
+:math:`M_a` is the measured chargeability, as a fraction, and :math:`M_j` that of the block :math:`j`. For a small :math:`M` the logarithm is :math:`M` itself, and for a
+phase it is minus the phase in radians. The weights are the sensitivities of the resistivity, already known from the last iteration. So the IP costs little time
+more, and it has its own smoothing, style and limits, which do not touch the resistivity.
+
+.. _theory-massive-ore:
+
+Massive ore looks too weak
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The weights of :eq:`eq-ip-sum` come from the resistivity section, so an error there passes into the polarization. This matters most in a very conductive body. The
+smooth inversion makes it larger and less conductive than it is, and the current of the section does not follow the paths of the true one.
+
+In a simulated ore of 20 ohm.m and 60 mV/V, the section has 135 ohm.m and 11 mV/V in the body, with the strongest polarization below it. It still explains the data within
+their error. The measurements do feel the ore: from 5 to 60 mV/V in the body, they change by up to 20 mV/V, more than for a disseminated ore of the same size. But with the wrong
+resistivity, the inversion puts this effect at another place. A sharper style or a weaker smoothing of the IP does not help.
+
+What a borehole says does help. With the limits and the resistivity of the body in a sharp zone, the section finds 60 mV/V, and 2.5 for the same conductor without
+ore. With 60 ohm.m instead of 20, it finds only 28, so the resistivity counts more than the exact limits. WATex warns when the strongest polarization is under a
+conductor (:ref:`guide-ip-ore`).
+
+.. _theory-known-ground:
+
+What a borehole adds
+--------------------
+
+A known zone adds a third term to :eq:`eq-ert-objective`, for its blocks only:
+
+.. math::
+   :label: eq-known-zone
+
+   \sum_{j \in \text{zone}} \left(
+   \frac{m_j - \ln \rho_{\text{known}}}{\varepsilon} \right)^2
+
+:math:`\varepsilon` is the error that you give, 10 percent by default. A sharp zone, or a line such as a fault, also takes away the
+differences of :math:`\mathbf{C}` across its limit. A jump there costs nothing, but the data decide if there is one.
+
+:meth:`~watex.ERT.refine` uses this second idea for the depth of the rock. It draws a line through the depths known from boreholes or soundings, and lets the
+section jump there. If you do not know the resistivity of the rock, it stays free. If the RMS grows by more than 15 percent, the depths and the measurements do not agree,
+and the log says so.
+
+.. _theory-inversion-3d:
+
+Lines inverted together
+-----------------------
+
+A section supposes that nothing changes across the line. A body beside the line breaks this rule, and appears under it. Several close lines can be inverted without the
+rule: the ground changes in the three directions, and :eq:`eq-section-potential` becomes
+
+.. math::
+   :label: eq-volume-potential
+
+   - \nabla \cdot \left( \sigma \, \nabla \phi \right)
+   = I \, \delta(\mathbf{r} - \mathbf{r}_A)
+
+:class:`~watex.ERT3D` solves it with finite elements in the form of small boxes, which follow the hills. The section to find becomes a volume, with the same sum as in
+:eq:`eq-ert-objective`, and :math:`\mathbf{C}` also joins the blocks from one line to the next. :class:`~watex.IP3D` then adds the polarization with
+:eq:`eq-ip-sum`.
+
+Between two lines, no electrode was in the ground. Only the smoothing speaks there. On a simulated gravel, with electrodes every 5 m, the error of its top was 0.6 m
+with lines 10 m apart, 1.6 m with 20 m, and 2.7 m with 40 m. So WATex warns when the lines are more than 4 times the distance between the electrodes
+apart. With lines farther than that, :func:`~watex.make_block` joins the sections made one by one, and says how sure each cell is (:ref:`theory-bodies`).
+
 .. _theory-time-lapse:
 
 Surveys at several dates

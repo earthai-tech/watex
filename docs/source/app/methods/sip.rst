@@ -51,10 +51,15 @@ Settings and views of SIP
   less noise, or one frequency.
 - **Relaxation time**, **Chargeability (Cole-Cole)** and **Frequency exponent**: these sections are
   offered only if the data give them, and only in the blocks where they are known.
+- **Short or long relaxation**: this section is offered when the band is too narrow for a time, but shows on which side of it the
+  time is. Coarse grains of sulfide have a longer time than fine ones. See :ref:`guide-sip-short-long`.
+- **Kinds of ground, for ore** and **Metal factor**: as for an :ref:`IP line <app-ip>`, with the phase in place of the
+  chargeability. Write *Polarized over* in mrad, without the minus sign.
 
 .. note::
 
-   A relaxation time needs a wide band, usually more than two decades of frequency.
+   A relaxation time needs a wide band, usually more than two decades of frequency. With 0.16 to 0.9 Hz, it was known in only 6%
+   of 600 simulated spectra, and *short or long* in 46%.
 
 In SBC a polarized ground has a negative phase, and the sections draw *minus phase*, so that a strong
 polarization has a warm color. The files of Res2dinv have the opposite sign, and SBC changes it. The

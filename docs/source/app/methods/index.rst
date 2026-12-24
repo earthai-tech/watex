@@ -16,10 +16,12 @@ Methods in SBC
    profile
    map
    ert
+   ip
    line_settings
    line_checks
    compare
    fence
+   ore
    sip
    ssip
    topography

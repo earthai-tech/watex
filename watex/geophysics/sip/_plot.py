@@ -23,6 +23,24 @@ _COLE = {
     "relaxation_time": ("Relaxation time (s)", True),
     "frequency_exponent": ("Frequency exponent", False),
 }
+#: Kinds of relaxation, and their colors on the section.
+KINDS = (
+    ("unknown", "Not known", "#dfe5ea"),
+    ("short", "Short time", "#4c9ed9"),
+    ("middle", "Middle", "#8d7bb8"),
+    ("long", "Long time", "#f2a33a"),
+)
+
+
+def _kinds(sip: SIP) -> NDArray:
+    table = sip.section_
+    if "relaxation" not in table:
+        raise ValidationError(
+            "There are not enough frequencies for a relaxation time. "
+            "See fit_log_."
+        )
+    names = [kind[0] for kind in KINDS]
+    return table["relaxation"].map(names.index).to_numpy(float)
 
 
 def _known(sip: SIP, name: str) -> NDArray:
@@ -77,6 +95,18 @@ def views(sip: SIP, frequency: float | None) -> dict[str, View]:
             lambda sip: sip.section_["normalized"],
             lambda sip: "Polarization divided by the resistivity",
             blocks=True,
+        ),
+        "relaxation": View(
+            "Kinds of relaxation",
+            _kinds,
+            lambda sip: (
+                "Relaxation time, short or long compared with "
+                f"{sip.relaxation_middle_:.2g} s"
+            ),
+            blocks=True,
+            log=False,
+            levels=lambda sip: np.array([0.5, 1.5, 2.5]),
+            classes=tuple(kind[1:] for kind in KINDS),
         ),
         **{
             name: View(

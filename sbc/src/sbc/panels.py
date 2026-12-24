@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -31,7 +32,11 @@ from PySide6.QtWidgets import (
 )
 
 from watex.survey import SpreadSpectrumSurvey
-from watex.utils.validation import COLUMN_ALIASES, normalize_name
+from watex.utils.validation import (
+    COLUMN_ALIASES,
+    normalize_name,
+    short,
+)
 
 from .contents import describe_arrays, quantity_title
 from .help import SETTINGS, setting
@@ -398,10 +403,26 @@ class LinePanel(Panel):
         self._views = QGroupBox("Sections to show")
         self._boxes = QVBoxLayout(self._views)
         self.box.addWidget(self._views)
+        self._make_kinds()
         self._make_look()
         self.box.addStretch()
         self.show_method()
         self.show_views()
+
+    def _make_kinds(self) -> None:
+        form = self.group("Kinds of ground, for ore")
+        unit = (
+            "mV/V"
+            if "chargeability" in self.item.survey.data
+            else "mrad"
+        )
+        for name, text in (
+            ("polarized_over", f"Polarized over ({unit})"),
+            ("conductive_under", "Conductive under (ohm.m)"),
+        ):
+            box = self.number(name, "automatic", least=0.001)
+            self.row(form, box, name, text)
+        self._kinds = form.parentWidget()
 
     def _make_look(self) -> None:
         form = self.group("Look of the sections")
@@ -476,6 +497,7 @@ class LinePanel(Panel):
             self._phase_error.setEnabled(method in ("SIP", "SSIP"))
         for widget in getattr(self, "_recorded", ()):
             widget.setEnabled(method == "SSIP")
+        self._kinds.setVisible(method != "ERT")
 
     def show_views(self) -> None:
         """Offer the views of the result, or of the method."""
@@ -578,10 +600,12 @@ class MapPanel(Panel):
 class FencePanel(Panel):
     """Settings of the lines in 3D.
 
-    ``asked_places`` and ``asked_boreholes`` open a file.
+    ``asked_places`` and ``asked_boreholes`` open a file, and
+    ``asked_bodies`` looks for the bodies to drill.
     """
 
     asked_places = Signal()
+    asked_bodies = Signal()
     asked_boreholes = Signal()
 
     def __init__(
@@ -596,6 +620,7 @@ class FencePanel(Panel):
             "slices": "Maps at some depths",
             "site": "Surface, sections and volume",
             "block": "Block of the ground",
+            "bodies": "Bodies and boreholes",
         }
         self.row(form, self.choice("shown", kinds), "fence_shown")
         names = {
@@ -724,8 +749,44 @@ class FencePanel(Panel):
         run.setObjectName("run")
         run.clicked.connect(self.asked)
         form.addRow(with_help(run, "fence_volume"))
+        self._make_bodies()
         self.box.addStretch()
         self._show_used()
+
+    def _make_bodies(self) -> None:
+        form = self.group("Bodies to drill")
+        block = getattr(self.item.result, "block_", None)
+        if block is not None:
+            units = {"resistivity": "ohm.m", "chargeability": "mV/V"}
+            middle = ", ".join(
+                f"{short(np.nanmedian(block.values[name]))} {unit}"
+                for name, unit in units.items()
+                if name in block.values
+            )
+            form.addRow(QLabel(f"Middle of the block: {middle}"))
+        for name, empty, text in (
+            ("least_ip", "no limit", "Chargeability over (mV/V)"),
+            ("most_ip", "no limit", "Chargeability under (mV/V)"),
+            (
+                "least_resistivity",
+                "no limit",
+                "Resistivity over (ohm.m)",
+            ),
+            (
+                "most_resistivity",
+                "no limit",
+                "Resistivity under (ohm.m)",
+            ),
+            ("density", "no tonnage", "Density (t/m³)"),
+        ):
+            box = self.number(name, empty, least=0.001)
+            self.row(form, box, name, text)
+        dip = self.decimal("dip", 30, 90, decimals=0, suffix="°")
+        self.row(form, dip, "dip")
+        run = QPushButton("Find the bodies")
+        run.setObjectName("run")
+        run.clicked.connect(self.asked_bodies)
+        form.addRow(with_help(run, "fence_bodies"))
 
     def group(self, title: str) -> QFormLayout:
         form = super().group(title)
@@ -746,11 +807,13 @@ class FencePanel(Panel):
             ("Sections side by side", shown in ("fence", "site")),
             ("On the map", not page),
             ("One inversion of all the lines", not page),
+            ("Bodies to drill", shown in ("block", "bodies")),
         ):
             self._groups[title].parentWidget().setVisible(used)
         form = self._groups["Figure"]
         for row, used in (
             (2, shown == "slices"),
+            (1, shown != "bodies"),
             (3, not page),
             (4, shown == "block"),
         ):

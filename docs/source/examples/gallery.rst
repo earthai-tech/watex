@@ -154,6 +154,14 @@ Electrical resistivity methods
 
       One inversion of many parallel lines, and a block with an open corner.
 
+   .. grid-item-card:: Ore body with IP
+      :img-top: /images/tutorials/ore/block.png
+      :img-alt: Block of the chargeability with an ore body in red
+      :link: /user_guide/tutorials/ore/index
+      :link-type: doc
+
+      The chargeability in 3D, the tonnage, and an inclined borehole.
+
    .. grid-item-card:: Time-lapse ERT
       :img-top: /images/user_guide/ert_changes.png
       :img-alt: Time-lapse ERT

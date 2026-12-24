@@ -37,6 +37,9 @@ Choose the figure
    * - See the inside of the ground, from close lines
      - Block of the ground
      - **3D**, then **Invert in 3D**
+   * - See an ore, a clay or an aquifer, and where to drill it
+     - Bodies and boreholes
+     - **Find the bodies**, after **Invert in 3D**
 
 After **Compare** or **3D**, the setting **Figure** changes from one of these figures to another, with the same lines.
 

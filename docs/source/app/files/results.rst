@@ -21,6 +21,8 @@ Save the figure
      - Word, PowerPoint and the web. SBC writes 300 dots per inch
    * - PDF
      - A document to print
+   * - Web page (``.html``)
+     - Lines in 3D: a figure that turns in a browser. The block and the bodies are saved as pictures only
    * - SVG
      - A drawing program such as Inkscape, to add geology or names
 
@@ -47,6 +49,9 @@ Export the results
      - One row for each block of the ground: its place, its depth and its values
    * - SIP and SSIP line
      - The same, with one column of phase for each frequency
+   * - Lines in 3D
+     - The block of the ground, with one row for each cell, or for `ParaView <https://www.paraview.org/>`__ (``.vtk``). After **Find
+       the bodies**, the boreholes in CSV, or the bodies, the boreholes and the notes in Excel
    * - Map of parallel lines
      - One row for each station. A map can also go to Geosoft (``.xyz`` table, ``.grd`` grid) and to
        ArcGIS (``.shp`` points, ``.asc`` grid). See :ref:`tutorial-quarry-export`
@@ -56,6 +61,7 @@ calculation needs them, but no measurement sees them. Remove these rows before y
 numbers.
 
 For a sounding or a profile, the Excel file also has the interpretation: *Ground*, or *Anomalies* and *Zones*, and the *Notes*.
+The tab :ref:`Interpretation <app-interpretation>` shows the same tables.
 
 The last sheet of the Excel file is *Method*. It holds what a report must say about the calculation:
 the number of measurements in use, the settings, the RMS, and the versions of SBC and WATex.

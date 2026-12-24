@@ -14,19 +14,26 @@ from watex.geophysics.ves._reading import (
     SoundingInterpretation,
     interpret,
 )
+from watex.interpretation import TargetBodies
 from watex.utils.validation import short
 
 from . import calculations
-from .project import Item, LayerModel, Profile, Sounding
+from .project import Fence, Item, LayerModel, Profile, Sounding
 
 _LIMITS = (
     "The names come from the resistivity, for hard rock under a "
     "weathered ground, with limits from south-western Nigeria. A "
     "borehole nearby must confirm them."
 )
+_BODIES = (
+    "The calculation makes the sides of a body gradual, so its volume "
+    "and its tonnage can be far from the true ones. Graphite, pyrite "
+    "and clay are polarized too. Only a borehole gives the depth and "
+    "the grade."
+)
 _MARGINS = "cellpadding='3' cellspacing='0'"
 
-Reading = SoundingInterpretation | ProfileInterpretation
+Reading = SoundingInterpretation | ProfileInterpretation | TargetBodies
 
 
 def read_item(item: Item | None) -> Reading | None:
@@ -42,7 +49,18 @@ def read_item(item: Item | None) -> Reading | None:
             found = item.result.interpret(min_drop=item.min_drop)
             item._read = (item.result, item.min_drop, found)
         return found
+    if isinstance(item, Fence) and item.bodies is not None:
+        # The bodies of another block say nothing about this one.
+        if item.bodies_of == item.body_key():
+            return item.bodies
     return None
+
+
+def plan_boreholes(item: Fence) -> pd.DataFrame:
+    """Return a borehole for each body that was measured."""
+    found = item.bodies
+    holes = found.plan_holes(item.dip)
+    return holes[found.bodies_["measured"].reindex(holes.index) >= 0.5]
 
 
 def as_fitted(item: Sounding) -> Any:
@@ -71,13 +89,16 @@ def as_fitted(item: Sounding) -> Any:
     )
 
 
-def describe(found: Reading | None) -> str:
+def describe(found: Reading | None, item: Item | None = None) -> str:
     """Return the page of the window, in HTML."""
     if found is None:
         return (
-            "<p>Invert a sounding, or find the station of a profile, "
-            "to read here what the result can mean.</p>"
+            "<p>Invert a sounding, find the station of a profile, or "
+            "find the bodies of lines in 3D, to read here what the "
+            "result can mean.</p>"
         )
+    if isinstance(found, TargetBodies):
+        return _describe_bodies(found, item)
     sounding = isinstance(found, SoundingInterpretation)
     if sounding:
         parts = [f"<h3>Ground, {escape(found.curve_type)}</h3>"]
@@ -102,6 +123,14 @@ def sheets(item: Item) -> dict[str, pd.DataFrame]:
     found = read_item(item)
     if found is None:
         return {}
+    if isinstance(found, TargetBodies):
+        return {
+            "Bodies": _bodies(found),
+            "Boreholes": _boreholes(plan_boreholes(item)),
+            "Notes": pd.DataFrame(
+                {"Note": [*body_notes(found), _BODIES]}
+            ),
+        }
     notes = list(found.notes)
     if isinstance(found, SoundingInterpretation):
         out = {"Ground": _grounds(found)}
@@ -109,6 +138,70 @@ def sheets(item: Item) -> dict[str, pd.DataFrame]:
     else:
         out = {"Anomalies": _lows(found), "Zones": _zones(found)}
     return out | {"Notes": pd.DataFrame({"Note": notes})}
+
+
+def _describe_bodies(found: TargetBodies, item: Fence) -> str:
+    title = _count(found.n_bodies_, "body", "bodies")
+    parts = [f"<h3>{title}</h3>"]
+    if found.n_bodies_:
+        parts.append(_table(_bodies(found)))
+        holes = plan_boreholes(item)
+        parts.append("<h3>Boreholes to begin with</h3>")
+        parts.append(
+            _table(_boreholes(holes))
+            if len(holes)
+            else "<p>None: no body was really measured.</p>"
+        )
+    notes = "".join(f"<li>{escape(n)}</li>" for n in body_notes(found))
+    parts.append(f"<ul>{notes}</ul><p><i>{_BODIES}</i></p>")
+    return "".join(parts)
+
+
+def body_notes(found: TargetBodies) -> list[str]:
+    """Return the notes without the names of the Python functions."""
+    hint = " Correct it with `boreholes` in `fit`."
+    return [note.replace(hint, "") for note in found.fit_log_]
+
+
+def _bodies(found: TargetBodies) -> pd.DataFrame:
+    rows = found.bodies_
+    out = pd.DataFrame(
+        {
+            "Body": rows.index,
+            "Volume (m³)": [_large(v) for v in rows["volume"]],
+            "Top (m deep)": rows["top"].round(1),
+            "Bottom (m deep)": rows["bottom"].round(1),
+            "Measured": [f"{v:.0%}" for v in rows["measured"]],
+        }
+    )
+    if "tonnage" in rows:
+        out.insert(
+            2, "Tonnes of rock", [_large(v) for v in rows["tonnage"]]
+        )
+    return out
+
+
+def _boreholes(rows: pd.DataFrame) -> pd.DataFrame:
+    names = ["azimuth", "dip", "length", "enter", "leave"]
+    whole = rows[names].round().astype(int)
+    return pd.DataFrame(
+        {
+            "Body": rows.index,
+            "Easting (m)": rows["easting"].round(1),
+            "Northing (m)": rows["northing"].round(1),
+            "Elevation (m)": rows["elevation"].round(1),
+            "Azimuth (degrees)": whole["azimuth"],
+            "Dip (degrees)": whole["dip"],
+            "Length (m)": whole["length"],
+            "Enters the body (m)": whole["enter"],
+            "Leaves the body (m)": whole["leave"],
+        }
+    )
+
+
+def _large(value: float) -> str:
+    """Write a volume with two digits: it is not better known."""
+    return f"{float(f'{value:.2g}'):,.0f}"
 
 
 def _grounds(found: SoundingInterpretation) -> pd.DataFrame:

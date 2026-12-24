@@ -1,11 +1,10 @@
 .. _app-ert:
 
-ERT and IP lines
-================
+ERT lines
+==========
 
 A profile gives a place, and a sounding a depth. A line of many electrodes gives both, as a section
-of the ground. If the instrument also measured the chargeability, IP helps to separate clay from
-water.
+of the ground. If the instrument also measured the chargeability, read :ref:`app-ip` after this page.
 
 The :ref:`first inversion <app-first-line>` shows the work from the file to the result. This page
 explains the choices.

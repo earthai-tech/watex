@@ -32,7 +32,7 @@ from ..exceptions import (
     ValidationError,
 )
 from ..forward import VolumeSolver
-from ..inversion import invert_large
+from ..inversion import from_size, invert_large, to_size
 from ..io import read_ert
 from ..mesh import Mesh3D
 from ..survey import ElectricalSurvey
@@ -49,6 +49,8 @@ _MANY = 20000
 # Electrodes between two lines: more leave the ground unknown there.
 _APART = 4
 _DOUBT = 0.5
+# Usual error of the polarization, as a part of the middle value.
+_IP_ERROR = 0.1
 # No electrode is between the lines, so a layer must go on from one
 # line to the next. Without this, thin layers stop there.
 _FLAT = 4.0
@@ -248,6 +250,7 @@ class ERT3D(BaseSurveyModel):
                 f"{total} usable measurements are not enough for a "
                 f"volume. At least {_FEW} are needed."
             )
+        self._check_tracks(tracks)
         site = _Site(tracks, self.depth)
         site.check(log)
         tracker = current_tracker()
@@ -305,11 +308,24 @@ class ERT3D(BaseSurveyModel):
         self.n_iter_ = len(found.history)
         self.data_ = _table(tracks, measured, found)
         self.lines_ = _judge(self.data_)
-        self.block_ = site.join(
-            blocks.read(found.model), topography, cell, log
-        )
+        reads = {"resistivity": blocks.read(found.model)}
+        reads |= self._polarize(found.change, tracks, blocks, log)
+        self.block_ = site.join(reads, topography, cell, log)
         self._explain(log)
         return self._finish(log)
+
+    def _check_tracks(self, tracks: list[_Line]) -> None:
+        """Check what the lines measured."""
+
+    def _polarize(
+        self,
+        change: NDArray,
+        tracks: list[_Line],
+        blocks: _Blocks,
+        log: list[str],
+    ) -> dict[str, Any]:
+        """Return functions that read other properties."""
+        return {}
 
     def _explain(self, log: list[str]) -> None:
         bad = self.lines_[self.lines_["doubtful"] > 25]
@@ -330,6 +346,204 @@ class ERT3D(BaseSurveyModel):
         """Draw the volume, as :meth:`watex.GroundBlock.plot` does."""
         self._check_fitted()
         return self.block_.plot(*args, **options)
+
+
+@register(
+    "ip.volume",
+    summary="Resistivity and polarization in 3D from many lines",
+    status="experimental",
+    assumptions=(
+        "Lines are not more than about four electrode spacings "
+        "apart. The polarization is weak enough to add up along the "
+        "current. A strong conductor can hide it."
+    ),
+    reference=Reference(
+        authors=("Oldenburg, D. W.", "Li, Y."),
+        year=1994,
+        title="Inversion of induced polarization data",
+        journal="Geophysics",
+        volume="59",
+        pages="1327-1341",
+        doi="10.1190/1.1443692",
+    ),
+)
+@with_docs(SHARED_DOCS)
+class IP3D(ERT3D):
+    """Find the resistivity and the polarization of a volume.
+
+    As :class:`~watex.ERT3D`, for lines that also measured a
+    chargeability or a phase. The volume of the resistivity comes
+    first, then that of the polarization. Give the ``block_`` to
+    :class:`~watex.TargetBodies` to find an ore body or clay.
+
+    Parameters
+    ----------
+    style, robust, error, flatness, depth, max_iter
+        As in :class:`~watex.ERT3D`.
+    ip_error : float, optional
+        Usual error of the chargeability (mV/V) or of the phase
+        (mrad). By default, a tenth of the middle value.
+    %(verbose)s
+
+    Attributes
+    ----------
+    block_ : GroundBlock
+        The volume, with ``resistivity`` and ``chargeability``, or
+        minus the ``phase``.
+    ip_ : str
+        ``"chargeability"`` or ``"phase"``.
+    ip_misfit_ : float
+        Usual difference between the measured polarization and that
+        of the volume, in mV/V or mrad. Doubtful values count less.
+    n_ip_doubtful_ : int
+        Polarizations that do not fit the others and count less.
+    data_ : DataFrame
+        As in :class:`~watex.ERT3D`, with ``ip_measured``,
+        ``ip_calculated`` and ``ip_weight``.
+    misfit_, abs_error_, n_data_, n_lines_, n_doubtful_, n_iter_
+        For the resistivity, as in :class:`~watex.ERT3D`.
+    lines_, fit_log_
+        As in :class:`~watex.ERT3D`.
+
+    See Also
+    --------
+    IP : One line.
+    TargetBodies : Find ore in the volume.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> plan = wx.make_survey(
+    ...     "dipole_dipole", n_electrodes=12, spacing=5
+    ... )
+    >>> mesh = wx.Mesh2D.from_survey(plan)
+    >>> ore = mesh.box(depth=(5, 100))
+    >>> m = mesh.fill(5)
+    >>> m[ore] = 60
+    >>> ground = wx.Ground2D(mesh, 300, chargeability=m)
+    >>> line = ground.simulate(plan, random_state=0)
+    >>> lines = {
+    ...     f"L{i}": (line, [(10 * i, 0), (10 * i, 55)])
+    ...     for i in range(4)
+    ... }
+    >>> model = wx.IP3D().fit(lines)
+    >>> under = model.block_.at(15, 25)["chargeability"]
+    >>> bool(under.iloc[0] < 20 and under.iloc[-1] > 40)
+    True
+    """
+
+    _kind = "Induced polarization in 3D"
+    _results: ClassVar[dict[str, str]] = {
+        **ERT3D._results,
+        "ip_misfit": "",
+        "n_ip_doubtful": "",
+    }
+    _parameter_constraints: ClassVar[dict[str, Any]] = {
+        **ERT3D._parameter_constraints,
+        "ip_error": [*POSITIVE, None],
+    }
+
+    def __init__(
+        self,
+        *,
+        style: str = "smooth",
+        robust: bool = True,
+        error: float = 0.03,
+        ip_error: float | None = None,
+        flatness: float = 1.0,
+        depth: float | None = None,
+        max_iter: int = 10,
+        verbose: int | bool | None = None,
+    ) -> None:
+        super().__init__(
+            style=style,
+            robust=robust,
+            error=error,
+            flatness=flatness,
+            depth=depth,
+            max_iter=max_iter,
+            verbose=verbose,
+        )
+        self.ip_error = ip_error
+
+    def _check_tracks(self, tracks: list[_Line]) -> None:
+        for name in ("chargeability", "phase"):
+            without = [
+                t.name for t in tracks if name not in t.survey.data
+            ]
+            if not without:
+                self.ip_ = name
+                return
+            if len(without) < len(tracks):
+                raise SurveyError(
+                    f"Line {without[0]!r} has no {name}, and others "
+                    "do. Leave it out, or use ERT3D for the "
+                    "resistivity only."
+                )
+        raise SurveyError(
+            "These lines have no chargeability and no phase. Use "
+            "ERT3D for the resistivity only."
+        )
+
+    def _polarize(
+        self,
+        change: NDArray,
+        tracks: list[_Line],
+        blocks: _Blocks,
+        log: list[str],
+    ) -> dict[str, Any]:
+        measured = np.concatenate(
+            [t.survey.data[self.ip_].to_numpy(float) for t in tracks]
+        )
+        observed = to_size(measured, self.ip_)
+        good = np.isfinite(observed)
+        if not good.all():
+            log.append(
+                f"{(~good).sum()} measurement(s) have no {self.ip_}."
+            )
+        middle = float(np.median(observed[good]))
+        if middle <= 0:
+            raise SurveyError(
+                f"Most {self.ip_} values have the wrong sign for a "
+                "polarized ground. Check the sign in the files."
+            )
+        size = (
+            _IP_ERROR * middle
+            if self.ip_error is None
+            else self.ip_error / 1000
+        )
+
+        def derive(model: NDArray) -> tuple[NDArray, NDArray]:
+            part = change * np.exp(model).astype(change.dtype)
+            return part.sum(axis=1, dtype=float), part
+
+        found = invert_large(
+            derive,
+            np.where(good, observed, middle),
+            error=np.where(good, size, 1e3 * middle),
+            links=blocks.links,
+            start=np.full(blocks.count, np.log(middle)),
+            robust=self.robust,
+            blocky=self.style == "blocky",
+            max_iter=2 * self.max_iter,
+        )
+        weight = np.where(good, found.weight, 0)
+        calculated = from_size(found.predicted, self.ip_)
+        left = np.where(good, calculated - measured, 0)
+        self.ip_misfit_ = float(
+            np.sqrt(np.average(left**2, weights=weight))
+        )
+        self.n_ip_doubtful_ = int((weight[good] < _DOUBT).sum())
+        self.data_["ip_measured"] = measured
+        self.data_["ip_calculated"] = calculated
+        self.data_["ip_weight"] = weight
+        inside = blocks.read(found.model)
+        sign = -1 if self.ip_ == "phase" else 1
+
+        def read(place: NDArray, depth: NDArray) -> NDArray:
+            return sign * from_size(inside(place, depth), self.ip_)
+
+        return {self.ip_: read}
 
 
 class _Line:
@@ -485,7 +699,7 @@ class _Site:
 
     def join(
         self,
-        read: Any,
+        reads: dict[str, Any],
         topography: pd.DataFrame | None,
         cell: float | None,
         log: list[str],
@@ -500,13 +714,17 @@ class _Site:
         for line in self.lines:
             x = line.survey.electrodes["x"].to_numpy()
             at = self.move(line.place)
-            values = read(at, depth)
             down, along = np.meshgrid(depth, x, indexing="ij")
             table = pd.DataFrame(
                 {
                     "x": along.ravel(),
                     "depth": down.ravel(),
-                    "resistivity": values.ravel(),
+                }
+                | {
+                    # A section holds the phase itself, negative.
+                    name: (-1 if name == "phase" else 1)
+                    * read(at, depth).ravel()
+                    for name, read in reads.items()
                 }
             )
             cut[line.name] = (
@@ -520,11 +738,12 @@ class _Site:
         place = np.stack(
             np.meshgrid(block.easting, block.northing), axis=-1
         ).reshape(-1, 2)
-        values = read(self.move(place), block.depth)
         known = np.isfinite(block.values["resistivity"])
-        block.values["resistivity"] = np.where(
-            known, values.reshape(block.shape), np.nan
-        )
+        for name, read in reads.items():
+            values = read(self.move(place), block.depth)
+            block.values[name] = np.where(
+                known, values.reshape(block.shape), np.nan
+            )
         block.reach = _APART * self.unit
         log.extend(block.log)
         block.log = list(log)

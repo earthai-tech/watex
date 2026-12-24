@@ -27,6 +27,19 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - .. _app-0-21:
 
        0.21
+   * - 0.24
+     - 24
+     - :ref:`Bodies to drill <app-bodies>` in the 3D block, with their volume, their tonnage and an inclined borehole. Your own limits
+       for the :ref:`kinds of ground <guide-ip-ore-kinds>` of a line
+   * - 0.23
+     - 24
+     - Lines with IP are :ref:`inverted together in 3D <app-fence>`, for the resistivity and the chargeability. See the tutorial
+       :ref:`tutorial-ore`
+   * - 0.22
+     - 24
+     - SIP and SSIP lines are inverted faster, 6 minutes instead of 15 on a line of 3,000 measurements. A new section says where the
+       relaxation time is :ref:`short or long <guide-sip-short-long>`
+   * - 0.21
      - 24
      - The tab **Interpretation**: the ground of each layer and the depth of the rock for a :ref:`sounding <app-sounding>`, all the
        anomalies and the zones for a :ref:`profile <app-profile>`

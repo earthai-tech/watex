@@ -47,7 +47,7 @@ from .canvas import (
 )
 from .contents import quantity_title
 from .help import SETTINGS
-from .interpretation import as_fitted, read_item
+from .interpretation import as_fitted, plan_boreholes, read_item
 from .project import (
     CrossSection,
     Fence,
@@ -124,6 +124,7 @@ USUAL = {
 _GROUND = {
     *("section", "ip", "phase", "normalized", "coverage"),
     *("ore", "metal_factor"),
+    "relaxation",
     *_COLE,
 }
 #: Room of the axis of distances under a section, in inches.
@@ -141,7 +142,14 @@ def _shown_method(line: Line) -> str:
 def known_views(line: Line) -> dict[str, str]:
     """Return the views that a line can show, with their names."""
     known = _VIEWS[_shown_method(line)]
-    if getattr(line.result, "known_", 0) > 0:
+    result = line.result
+    table = getattr(result, "section_", ())
+    if (
+        "relaxation" in table
+        and (table["relaxation"] != "unknown").any()
+    ):
+        known = known | {"relaxation": "Short or long relaxation"}
+    if getattr(result, "known_", 0) > 0:
         return known | _COLE
     return known
 
@@ -652,6 +660,12 @@ class LineView(FigureView):
             ]
         axes = self.stack(under)
         options = {}
+        if "ore" in names:
+            # The figure uses the limits of the last call.
+            item.result.ore_indicators(
+                polarized=item.polarized_over,
+                conductive=item.conductive_under,
+            )
         if method in ("SIP", "SSIP"):
             options["frequency"] = item.frequency
         last = len(getattr(item.result, "steps_", ()))
@@ -880,6 +894,39 @@ class FenceView(FigureView):
                 fontsize="small",
             )
 
+    def _draw_bodies(self) -> None:
+        item = self.item
+        found = item.bodies
+        if found is None or item.bodies_of[0] != id(item.result):
+            self.write(
+                "Press Invert in 3D (F5) first. It uses all the lines "
+                "together."
+                if item.result is None
+                else "Write the limits of a body in the settings, "
+                "then press Find the bodies."
+            )
+            return
+        if not found.n_bodies_:
+            self.write("No body was found. Change the limits.")
+            return
+        ax = self.figure.add_subplot(projection="3d")
+        found.plot(
+            ax=ax,
+            holes=plan_boreholes(item),
+            height=item.height,
+            view=tuple(item.block_turn or (28, -60)),
+        )
+        if item.bodies_of != item.body_key():
+            self.figure.text(
+                0.5,
+                0.97,
+                "The limits changed: press Find the bodies again",
+                ha="center",
+                va="top",
+                color="#c92a2a",
+                fontsize="small",
+            )
+
     def _best_columns(
         self, count: int, over: float, each: bool
     ) -> int:
@@ -1056,6 +1103,9 @@ class FenceView(FigureView):
         if self.item.shown == "block":
             self._draw_block()
             return
+        if self.item.shown == "bodies":
+            self._draw_bodies()
+            return
         try:
             missing = self._make()
         except WatexError as error:
@@ -1087,7 +1137,7 @@ class FenceView(FigureView):
 
     def save_page(self, path: str) -> None:
         """Write a web page that anyone can turn."""
-        if self.item.shown in ("block", "stack"):
+        if self.item.shown in ("block", "stack", "bodies"):
             raise ValidationError(
                 "The web page shows sections at their places, or "
                 "maps. Choose one of them in the settings, or save a "
@@ -1103,7 +1153,8 @@ class FenceView(FigureView):
         return getattr(axes[0], "_watex_view", None) if axes else None
 
     def _keep_turn(self) -> None:
-        if self.item.shown == "block" and self.figure.axes:
+        turns = self.item.shown in ("block", "bodies")
+        if turns and self.figure.axes:
             ax = self.figure.axes[0]
             turn = [float(ax.elev), float(ax.azim)]
             if turn != list(self.item.block_turn or (28, -60)):

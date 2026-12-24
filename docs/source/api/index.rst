@@ -220,6 +220,7 @@ Ground in 3D
    :nosignatures:
 
    ERT3D
+   IP3D
    make_block
    View3D
    GroundBlock
