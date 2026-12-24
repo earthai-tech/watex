@@ -123,6 +123,8 @@ parallel`` has five lines to try.
 3. Drag the block to turn it. When you release the mouse, the corner in front of you opens. Untick **Open the front corner of the block** to close it.
 4. ``File > Export results`` writes the block for ParaView (``.vtk``), or as a table.
 
+When all the lines have IP, the inversion gives the resistivity and the chargeability. Choose one of them in **Quantity to show**. :ref:`tutorial-ore` does it on nine lines.
+
 The lines must be at most 4 times the electrode spacing apart. With more, SBC says it, and the ground between them is not known. If the table of the places has an ``elevation``, it gives the hills.
 
 :ref:`tutorial-gravel` shows the whole work, from the plan of the lines to the volume.

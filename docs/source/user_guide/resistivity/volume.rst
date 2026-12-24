@@ -81,6 +81,12 @@ Inversion
    >>> read(0), read(40)
    (311, 60)
 
+Chargeability in 3D
+-------------------
+
+When the lines have IP, use :class:`~watex.IP3D` in the same way. The block then has the chargeability, or the phase, beside the resistivity. The
+tutorial :ref:`tutorial-ore` does it on nine lines, up to the borehole.
+
 Drawing and files
 -----------------
 
@@ -104,7 +110,7 @@ Noisy field lines can stop the calculation far from the data. WATex then begins 
 What it does not do
 -------------------
 
-- Only the resistivity is found in 3D. For the polarization, invert each line with :class:`~watex.IP` and join them.
+- The resistivity and the IP are found in 3D, with this class and :class:`~watex.IP3D`. For SIP and SSIP, invert each line and join them.
 - The ground more than 4 electrode spacings from a line is only a guess. It is pale in the block, and empty in the maps of :class:`~watex.View3D`.
 - The ground outside of the lines is not known. The ends of the lines and the corners are the weakest parts.
 - Limits become gradual with depth. The base of a layer is less certain than its top: check it with a borehole.

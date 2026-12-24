@@ -395,7 +395,9 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "it for lines close to each other: not more than about 4 "
         "times the distance between the electrodes. It needs the true "
         "places of the lines. 13 lines of 53 electrodes take about 5 "
-        "minutes. Lines that you hide are left out.",
+        "minutes. Lines that you hide are left out. If all are "
+        "IP lines, the volume has the polarization too: choose it in "
+        "<b>Property</b>.",
     ),
     "fence_places": (
         "Places of the lines",

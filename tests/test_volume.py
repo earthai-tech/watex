@@ -244,3 +244,67 @@ def test_ground_far_from_the_lines_is_pale(site, solver):
     block.reach = None
     assert drawn > pale(block.plot()) + 0.1
     assert shown < 0.9 * seen()
+
+
+def make_ip_lines(site, solver, body=60.0, kind="chargeability"):
+    """Add a polarized body, at the place of the conductive one."""
+    along, across, depth = solver.mesh.centers.T
+    ore = (
+        (np.abs(along - 32) < 13)
+        & (across > 22)
+        & (depth > 3)
+        & (depth < 12)
+    )
+    rho, m = np.where(ore, 100.0, 200.0), np.where(ore, body, 5.0)
+    steady = solver.measure(rho)
+    first = solver.measure(rho * (1 - m / 1000))
+    apparent = 1000 * (1 - first / steady)
+    rng = np.random.default_rng(1)
+    apparent += 0.5 * rng.standard_normal(len(apparent))
+    if kind == "phase":
+        apparent = -apparent
+    lines = make_lines(site, solver)
+    parts = np.split(apparent, len(lines))
+    steady = np.split(steady, len(lines))
+    out = {}
+    for (name, (survey, path)), ip, v in zip(
+        lines.items(), parts, steady, strict=True
+    ):
+        table = survey.to_frame().drop(columns="resistivity")
+        table["resistance"], table[kind] = v, ip
+        out[name] = ElectricalSurvey(table), path
+    return out
+
+
+@pytest.mark.parametrize("kind", ["chargeability", "phase"])
+def test_polarized_body_is_found_in_3d(site, solver, kind):
+    model = wx.IP3D().fit(make_ip_lines(site, solver, kind=kind))
+    assert model.ip_ == kind
+    assert model.ip_misfit_ < 1.5
+    place = np.array([1000.0, 5000.0])
+    place = place + 32 * np.array([0.6, 0.8])
+    found = [
+        model.block_.at(*(place + gap * np.array([-0.8, 0.6])))
+        .set_index("depth")[kind]
+        .pipe(lambda v: float(np.interp(7, v.index, v)))
+        for gap in (34, 5)
+    ]
+    assert 30 < found[0] < 90
+    assert found[1] < 15
+    assert {"ip_measured", "ip_calculated"} <= {*model.data_}
+    if kind == "chargeability":
+        ore = wx.TargetBodies(chargeability=(25, None)).fit(
+            model.block_
+        )
+        assert ore.n_bodies_ == 1
+        assert ore.bodies_["measured"][1] > 0.5
+
+
+def test_ip_in_3d_needs_a_polarization(site, solver):
+    lines = make_lines(site, solver)
+    with pytest.raises(SurveyError, match="no phase"):
+        wx.IP3D().fit(lines)
+    polarized = make_ip_lines(site, solver)
+    mixed = {**polarized, "L0": lines["L0"]}
+    with pytest.raises(SurveyError, match="'L0' has no charge"):
+        wx.IP3D().fit(mixed)

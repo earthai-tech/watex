@@ -11,7 +11,13 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import register
 from ..api.typing import NDArray
 from ..base import BaseSurveyModel
-from ..compat.sklearn import POSITIVE, SEED, Interval, whole_from
+from ..compat.sklearn import (
+    POSITIVE,
+    SEED,
+    Interval,
+    check_params,
+    whole_from,
+)
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 from ..utils.validation import find_columns
@@ -22,10 +28,12 @@ if TYPE_CHECKING:
 
 # A cell with less than this chance can not belong to a body.
 _LEAST = 0.1
+# Under this part of measured cells, a body is mostly a guess.
+_GUESS = 0.5
 _COLUMNS = [
     *("volume", "volume_low", "volume_high", "tonnage"),
     *("top", "bottom", "thickness", "area", "cover", "chance"),
-    *("easting", "northing"),
+    *("easting", "northing", "measured"),
 ]
 
 
@@ -101,7 +109,9 @@ class TargetBodies(BaseSurveyModel):
         interval (m3), ``tonnage`` (t), depths of the ``top`` and the
         ``bottom`` (m), largest ``thickness`` (m), ``area`` on the map
         (m2), ``cover``: the ground to take away over it (m3), its
-        mean ``chance``, and its center.
+        mean ``chance``, its center, and ``measured``: the part of it
+        that the measurements reach. A body can be false when most of
+        it is under the ends of the lines.
     sites_ : DataFrame
         The best place to drill in each body: ``easting``,
         ``northing``, ``top`` and ``bottom`` (m), ``metres``: the
@@ -263,11 +273,11 @@ class TargetBodies(BaseSurveyModel):
         self.volume_ = float(self.bodies_["volume"].sum())
         self.volume_low_ = min(float(low), self.volume_)
         self.volume_high_ = max(float(high), self.volume_)
-        first = (
-            self.sites_.iloc[0]
-            if self.n_bodies_
-            else {"easting": np.nan, "northing": np.nan}
-        )
+        first = {"easting": np.nan, "northing": np.nan}
+        if self.n_bodies_:
+            # A body that is mostly a guess is not the first to drill.
+            sure = self.bodies_["measured"] >= _GUESS
+            first = self.sites_.loc[sure.idxmax() if sure.any() else 1]
         self.easting_ = float(first["easting"])
         self.northing_ = float(first["northing"])
         self.block_ = block
@@ -435,6 +445,7 @@ class TargetBodies(BaseSurveyModel):
         self, block: GroundBlock, volumes: NDArray
     ) -> pd.DataFrame:
         side, height = block.cell
+        covered = block.covered()
         rows = []
         for i in range(1, self.n_bodies_ + 1):
             inside = self.label_ == i
@@ -457,6 +468,7 @@ class TargetBodies(BaseSurveyModel):
                     self.chance_[inside].mean(),
                     block.easting[east].mean(),
                     block.northing[north].mean(),
+                    covered[inside].mean(),
                 )
             )
         out = pd.DataFrame(rows, columns=_COLUMNS, dtype=float)
@@ -499,6 +511,13 @@ class TargetBodies(BaseSurveyModel):
                 f"{best:.2f}. Check the limits of the target."
             )
             return
+        part = self.bodies_["measured"]
+        for i, some in part[part < _GUESS].items():
+            log.append(
+                f"Body {i}: the measurements reach only {some:.0%} of "
+                "it. The rest is a guess, and the body can be false. "
+                "Measure there before you drill."
+            )
         last = self.label_[-1]
         numbers = np.unique(last[last > 0])
         if len(numbers):
@@ -519,11 +538,48 @@ class TargetBodies(BaseSurveyModel):
                 "outside."
             )
 
+    def plan_holes(self, dip: float = 60.0) -> pd.DataFrame:
+        """Propose an inclined borehole through each body.
+
+        A long body, such as a mineral vein, is crossed at a right
+        angle to its length, from the side where it goes down. A body
+        that is round on the map gets a vertical borehole. The slope
+        in a volume is less sure than its place: check it with the
+        first borehole, then plan the others.
+
+        Parameters
+        ----------
+        dip : float, default=60
+            Angle between the borehole and the horizontal, from 30 to
+            90 degrees.
+
+        Returns
+        -------
+        DataFrame
+            One row for each body: ``easting``, ``northing`` and
+            ``elevation`` of the start (m); ``azimuth``, clockwise
+            from the north, and ``dip`` (degrees); ``length`` (m);
+            ``enter`` and ``leave``, where the body is along the
+            borehole (m); the ``metres`` of target to expect, and
+            their ``chance``; ``slope``: metres to the side for each
+            metre down, small when the side of the slope is not
+            sure.
+        """
+        from ._holes import plan_holes
+
+        self._check_fitted()
+        check_params(
+            {"dip": [Interval(Real, 30, 90, closed="both")]},
+            {"dip": dip},
+        )
+        return plan_holes(self, float(dip))
+
     def plot(
         self,
         ax: Axes3D | None = None,
         *,
         fence: bool = True,
+        holes: pd.DataFrame | None = None,
         height: float | None = None,
         view: tuple[float, float] = (28, -60),
     ) -> Axes3D:
@@ -535,6 +591,9 @@ class TargetBodies(BaseSurveyModel):
             Axes to draw on. New ones are created by default.
         fence : bool, default=True
             Draw the lines on the ground, with their sections.
+        holes : DataFrame, optional
+            Boreholes from :meth:`plan_holes`, to draw instead of the
+            vertical ones.
         height : float, optional
             How many times the heights are larger than the distances.
         view : tuple of float, default=(28, -60)
@@ -547,7 +606,7 @@ class TargetBodies(BaseSurveyModel):
         from ._draw import draw_bodies
 
         self._check_fitted()
-        return draw_bodies(self, ax, fence, height, view)
+        return draw_bodies(self, ax, fence, height, view, holes)
 
 
 def _move(values: NDArray, layers: NDArray) -> NDArray:

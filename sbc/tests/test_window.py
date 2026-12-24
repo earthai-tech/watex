@@ -14,6 +14,7 @@ from sbc.project import SUFFIX, Project
 from sbc.topography import TopographyDialog, read_points
 from sbc.views import SectionView
 
+import watex as wx
 from sbc import app as sbc_app
 from sbc import reading
 from watex import get_options
@@ -861,6 +862,44 @@ def test_lines_in_3d(window, tmp_path):
     window.project.remove(west)
     assert len(fence.names) == 3
     assert not window.errors
+
+
+def test_polarization_in_3d(window, tmp_path):
+    plan = wx.make_survey("dipole_dipole", n_electrodes=14, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    ore = mesh.box(x=(25, 40), depth=(3, 9))
+    polarized = mesh.fill(4)
+    polarized[ore] = 60
+    ground = wx.Ground2D(mesh, mesh.fill(300), chargeability=polarized)
+    places = []
+    for i in range(3):
+        name = f"P{i + 1}"
+        line = ground.simulate(plan, random_state=i)
+        line.to_frame().to_csv(tmp_path / f"{name}.csv")
+        for x in (0, 65):
+            places.append((name, x, x, 10 * i))
+    names = ["line", "x", "easting", "northing"]
+    table = pd.DataFrame(places, columns=names)
+    table.to_csv(tmp_path / "places.csv", index=False)
+    window.open_paths(
+        [str(p) for p in sorted(tmp_path.glob("P*.csv"))]
+    )
+    window.tree.clearSelection()
+    window.make_fence()
+    window.set_places(tmp_path / "places.csv")
+    window.invert()
+    sbc_app.wait(window)
+    assert not window.errors
+    fence = window.item
+    assert type(fence.result).__name__ == "IP3D"
+    block = fence.result.block_
+    inside = block.at(32, 10).set_index("depth")["chargeability"]
+    beside = block.at(10, 10).set_index("depth")["chargeability"]
+    assert inside[4:8].max() > 3 * beside[4:8].max()
+    path = tmp_path / f"ip{SUFFIX}"
+    window.project.save(path)
+    again = Project.load(path).of_kind("fence")[0]
+    assert "chargeability" in again.result.block_.values
 
 
 def test_inversion_in_3d(window, tmp_path):

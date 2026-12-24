@@ -13,7 +13,13 @@ from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
 from ...compat.sklearn import POSITIVE
 from ...decorators import with_docs
 from ...exceptions import SurveyError
-from ...inversion import SmoothInversion, Tuning, invert_smooth
+from ...inversion import (
+    SmoothInversion,
+    Tuning,
+    from_size,
+    invert_smooth,
+    to_size,
+)
 from ...survey import ElectricalSurvey
 from ..ert import ERT
 from ..ert._blocks import true_places
@@ -223,7 +229,7 @@ class IP(OreIndicators, ERT):
     def _polarize(self, change: NDArray, log: list[str]) -> None:
         """Find the polarization of each block."""
         measured = self.survey_.data[self.ip_].to_numpy()
-        observed = _to_size(measured, self.ip_)
+        observed = to_size(measured, self.ip_)
         wrong = (observed < 0).mean()
         if wrong > 0.05:
             log.append(
@@ -244,12 +250,12 @@ class IP(OreIndicators, ERT):
             size = self.ip_error / 1000
 
         self._change, self._ip_error = change, size
-        to_size = (
+        convert = (
             _chargeability_size
             if self.ip_ == "chargeability"
             else _phase_size
         )
-        rules = find_rules(self, to_size, log)
+        rules = find_rules(self, convert, log)
         self._known_ip = rules.get("known")
         found = invert_polarization(
             change,
@@ -261,7 +267,7 @@ class IP(OreIndicators, ERT):
             max_iter=2 * self.max_iter,
             **rules,
         )
-        value = _from_size(np.exp(found.model), self.ip_)
+        value = from_size(np.exp(found.model), self.ip_)
         self.section_[self.ip_] = value
         strength = (
             value
@@ -275,7 +281,7 @@ class IP(OreIndicators, ERT):
         if not any(z.sharp for z in self.settings_.zones):
             columns = len(self.blocks_.x) - 1
             _warn_under_conductor(self.section_, value, columns, log)
-        self.ip_predicted_ = _from_size(found.predicted, self.ip_)
+        self.ip_predicted_ = from_size(found.predicted, self.ip_)
         self.ip_weight_ = found.weight
         self.ip_misfit_ = float(
             np.sqrt(
@@ -298,10 +304,10 @@ class IP(OreIndicators, ERT):
     ) -> None:
         super()._explore(count, random)
         change = self._change
-        observed = _to_size(
+        observed = to_size(
             self.survey_.data[self.ip_].to_numpy(), self.ip_
         )
-        best = _to_size(self.section_[self.ip_].to_numpy(), self.ip_)
+        best = to_size(self.section_[self.ip_].to_numpy(), self.ip_)
         nothing = (np.array([], dtype=int), np.array([]), np.array([]))
         held, value, doubt = self._known_ip or nothing
         rows = np.eye(change.shape[1])[held]
@@ -331,9 +337,9 @@ class IP(OreIndicators, ERT):
         )
         # From the least to the most polarized.
         size = np.exp(found.models)
-        self.ip_sections_ = _from_size(size, self.ip_)
+        self.ip_sections_ = from_size(size, self.ip_)
         for name, level in _ENDS.items():
-            self.section_[name] = _from_size(
+            self.section_[name] = from_size(
                 np.percentile(size, level, axis=0), self.ip_
             )
 
@@ -505,18 +511,6 @@ def _along(change: NDArray, model: NDArray) -> tuple[NDArray, NDArray]:
     return part.sum(axis=1), part
 
 
-def _to_size(values: NDArray | float, kind: str) -> NDArray:
-    """Return a positive size that adds up along the current.
-
-    It is the change of the logarithm of the resistivity: its
-    imaginary part for a phase, and that between a steady current and
-    its first instant for a chargeability.
-    """
-    if kind == "phase":
-        return -np.asarray(values) / 1000
-    return -np.log1p(-np.minimum(values, 999) / 1000)
-
-
 def _warn_under_conductor(
     section: pd.DataFrame,
     value: NDArray,
@@ -554,14 +548,8 @@ def _warn_under_conductor(
 
 
 def _chargeability_size(value: NDArray) -> NDArray:
-    return _to_size(value, "chargeability")
+    return to_size(value, "chargeability")
 
 
 def _phase_size(value: NDArray) -> NDArray:
     return np.asarray(value) / 1000
-
-
-def _from_size(size: NDArray, kind: str) -> NDArray:
-    if kind == "phase":
-        return -1000 * size
-    return -1000 * np.expm1(-size)

@@ -181,7 +181,11 @@ def invert_volume(fence: Fence, lines: list[Line]) -> wx.ERT3D:
     names = ["style", "robust", "error", "flatness", "depth"]
     names.append("max_iter")
     options = {name: getattr(fence, name) for name in names}
-    return wx.ERT3D(**options).fit(surveys, topography=fence.heights())
+    # When every line is an IP one, the volume has its polarization.
+    used = [line for line in lines if line.name in surveys]
+    polarized = all(line.method == "IP" for line in used)
+    method = wx.IP3D if used and polarized else wx.ERT3D
+    return method(**options).fit(surveys, topography=fence.heights())
 
 
 def _measured(sounding: Sounding) -> pd.DataFrame:

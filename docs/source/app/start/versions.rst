@@ -18,6 +18,10 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.23
+     - 24
+     - Lines with IP are :ref:`inverted together in 3D <app-fence>`, for the resistivity and the chargeability. See the tutorial
+       :ref:`tutorial-ore`
    * - 0.22
      - 24
      - SIP and SSIP lines are inverted faster, 6 minutes instead of 15 on a line of 3,000 measurements. A new section says where the

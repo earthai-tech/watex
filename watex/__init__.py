@@ -14,6 +14,7 @@ __version__ = "2.1.0.dev0"
 _PUBLIC = {
     "ERT": "geophysics.ert",
     "ERT3D": "interpretation",
+    "IP3D": "interpretation",
     "IP": "geophysics.ip",
     "ElectricalSurvey": "survey",
     "Ground2D": "forward",

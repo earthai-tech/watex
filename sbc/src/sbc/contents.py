@@ -257,7 +257,7 @@ def method_table(item: Item) -> pd.DataFrame:
             ("Name", item.name),
             ("Lines", item.result.n_lines_),
             ("Measurements", item.result.n_data_),
-            ("Calculation", "ERT3D"),
+            ("Calculation", type(item.result).__name__),
             *_options(item.result),
             ("Iterations done", item.result.n_iter_),
             ("RMS (%)", round(item.result.misfit_, 2)),

@@ -96,6 +96,14 @@ Added
 
 .. rubric:: Ground in 3D
 
+- |Feature| :class:`~watex.IP3D`: the resistivity and the chargeability, or the phase, of several lines in one inversion. See
+  :ref:`tutorial-ore`.
+- |Feature| :meth:`TargetBodies.plan_holes <watex.TargetBodies.plan_holes>`: an inclined borehole that crosses each body from the
+  side to which it goes down.
+- |Enhancement| :class:`~watex.TargetBodies` gives the part of each body that the measurements reach (``measured``), and warns when
+  a body is mostly a guess. The best place to drill leaves out such a body.
+- |Fix| The drawing of a wide block or of its bodies is no longer cut at the left and at the right.
+- |New| :meth:`GroundBlock.covered <watex.GroundBlock.covered>`: the cells that the measurements reach.
 - |Feature| ``View3D(...).plot("site")``: the ground surface with its hills, the sections under it at their places,
   and the volume between the lines, in one figure that turns. See :ref:`guide-view3d`.
 - |Feature| Parallel sections in :class:`~watex.View3D`: a true, automatic or chosen distance between them (``spacing``),
@@ -104,6 +112,7 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.23: **Invert in 3D** gives the chargeability too, when all the :ref:`lines <app-fence>` have IP.
 - |New| SBC 0.22: the section *Short or long relaxation*, for SIP and SSIP, when the measurements can tell it.
 - |Feature| SBC 0.21: the tab *Interpretation* names the ground of a :ref:`sounding <app-sounding>` and ranks all the anomalies
   of a :ref:`profile <app-profile>`, in the figure and in the Excel file too.
@@ -192,6 +201,10 @@ Documentation and tools
 - |Docs| :ref:`app-display`: which figure of SBC to choose, and how to make it clear.
 - |Docs| The page for the users of :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>` says where to find the options of
   RES2DINV.
+- |Docs| The tutorial :ref:`tutorial-ore`: standard IP on nine lines with topography, from the cleaning of the data to the
+  borehole, with simulated files.
+- |Docs| The tutorial :ref:`tutorial-ip-water`: standard IP beside the resistivity, to leave out a clay before drilling for
+  water, with simulated files.
 - |Docs| The landfill of Chaling in 3D, from twelve field lines in two directions: :ref:`tutorial-chaling-volume`.
 - |Docs| :ref:`tutorial-gravel-plan` compares the inversion in 3D with joined sections, for four distances between lines.
 - |Docs| All the numbers and figures of the guide and of the tutorials were calculated again with the new inversion. In the
