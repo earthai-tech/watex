@@ -83,6 +83,10 @@ These settings change the figure at once, and not the result:
      - Also draws the sides and the bottom, where nothing was measured
    * - Pale where the data see little
      - Makes the least known zones pale
+   * - Distances at the top only
+     - With a topography, removes the axis of distances under the section, and moves the colors up
+   * - Small ticks on the elevations
+     - Adds ticks without values between the elevations, to read the height of a limit
 
 .. figure:: /images/app/line_looks.png
    :alt: The same section with smooth colors, with blocks and white points, and with all the blocks.

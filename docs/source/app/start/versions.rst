@@ -18,6 +18,9 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.14
+     - 24
+     - Sections with a topography :ref:`without the axis of distances below <app-line-look>`, and small ticks between the elevations
    * - 0.13
      - 24
      - :ref:`Blocks, known zones and limits <app-line-settings>` (F9): see and choose the blocks, write what a borehole found, draw a

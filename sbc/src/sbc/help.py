@@ -220,6 +220,17 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "The colors become pale where the measurements hardly see "
         "the ground. Do not interpret these zones.",
     ),
+    "top_only": (
+        "Distances at the top only",
+        "With a topography, the distances are on the ground and also "
+        "under the section. This removes the axis under it, and the "
+        "colors move up. It stays if the electrodes have names.",
+    ),
+    "small_ticks": (
+        "Small ticks on the elevations",
+        "Ticks without values between the elevations, or the depths. "
+        "They help you to read the height of a limit.",
+    ),
     "step": (
         "Iteration to show",
         "The resistivity after each step of the calculation. A zone "
@@ -416,7 +427,7 @@ PARTS = {
         *("phase_error", "flatness"),
         *("depth", "max_iter", "robust", "speed", "views"),
         *("frequency", "step", "stations", "fill", "dots", "whole"),
-        *("veil", "errors"),
+        *("veil", "top_only", "small_ticks", "errors"),
     ),
     "Blocks, known zones and limits": (
         *("block_width", "first_row", "row_growth", "rows", "cells"),
