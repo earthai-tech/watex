@@ -79,6 +79,9 @@ Added
 - |Feature| :func:`~watex.plot_lines`: the sections of several lines on one page, with the same colors and the same distances, and
   one, two or more in each row. See :ref:`guide-ert-lines`.
 - |Feature| SBC 0.15.0: the button **Compare** :ref:`makes this page <app-compare>`, with the arrangement and the order of the lines.
+- |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
+  boreholes, or from soundings. See :ref:`guide-ert-rock-depth`.
+- |Feature| SBC 0.16.0: the button :ref:`Rock found in boreholes <app-rock>` in the window of the known zones.
 - |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
   :ref:`what each version brought <app-versions>`.

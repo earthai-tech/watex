@@ -59,6 +59,34 @@ data do not see more with them. *Fast* takes about half of the time or less.
    On a noisy line with strong contrasts, *Fast* gives other values. On two lines of the landfill of Chaling, its
    RMS was 9 and 21%, instead of 6 and 15%. Look for the zones with it, then calculate the final section with *Usual*.
 
+.. _app-rock:
+
+Rock found in boreholes
+-----------------------
+
+The deepest measurements see little of the rock, so a section often shows it too weak and without a clear limit. If boreholes
+on the line entered the rock, open the part *What is known* and press **Rock found in boreholes...**:
+
+.. figure:: /images/app/rock_in_boreholes.png
+   :alt: Small window with one row for each borehole: distance, depth of the rock, resistivity.
+   :align: center
+   :width: 60%
+   :figclass: wx-window
+
+   Two boreholes. The resistivity of the rock can stay empty.
+
+1. Write the distance of each borehole along the line, and the depth where it entered the rock.
+2. Give the resistivity of the rock if you know it, for instance from an outcrop or a sounding.
+3. Choose how far each depth is used on its two sides, or leave the usual distance of 10 electrode spacings.
+4. Press **OK**. SBC writes a border at the top of the rock, and a known zone where you gave a resistivity. You can still change
+   them in the tables.
+5. Invert the line again.
+
+.. warning::
+
+   The RMS often stays the same with a wrong depth, because the measurements do not decide there. :ref:`guide-ert-rock-depth`
+   shows it on a simulated line, and says how to test a depth.
+
 .. _app-known-zones:
 
 Known zones

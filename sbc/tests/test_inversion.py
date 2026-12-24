@@ -272,3 +272,33 @@ def test_project_of_an_older_version(line, window):
     window.add([again])
     assert not window.do_errors.isEnabled()
     assert not window.errors
+
+
+def test_rock_found_in_boreholes(window):
+    window.example(ERT)
+    asked = window.edit_settings()
+    rock = asked.ask_rock()
+    rock.places.setRowCount(0)
+    rock.places.add((100, "", ""))
+    rock.accept()
+    assert "not complete" in rock.note.text()
+    rock.places.setRowCount(0)
+    rock.places.add((9999, 12, ""))
+    rock.accept()
+    assert "along the line" in rock.note.text()
+    rock.places.setRowCount(0)
+    rock.places.add((60, 12, ""))
+    rock.places.add((100, 14, 900))
+    rock.reach.setText("far")
+    rock.accept()
+    assert "not a distance" in rock.note.text()
+    rock.reach.setText("30")
+    rock.accept()
+    # Both are written in the tables, where they can change.
+    known = asked.read()
+    assert [z.resistivity for z in known.zones] == [900]
+    assert known.borders == (
+        ((30, 12), (60, 12), (100, 14), (130, 14)),
+    )
+    asked.accept()
+    assert window.item.settings.borders == known.borders

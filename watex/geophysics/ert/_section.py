@@ -19,6 +19,7 @@ from ...compat.sklearn import (
     POSITIVE,
     YES_NO,
     StrOptions,
+    check_params,
 )
 from ...decorators import with_docs
 from ...exceptions import (
@@ -426,6 +427,94 @@ class ERT(SectionExplorer, BaseSurveyModel):
                 "the array, the contacts of the electrodes, and if "
                 "there are cables or pipes."
             )
+
+    def _source(self) -> Any:
+        """Return the data that ``fit`` can take again."""
+        return self.survey_
+
+    def refine(
+        self,
+        boreholes: Mapping[float, float] | pd.DataFrame | None = None,
+        *,
+        soundings: Mapping[float, Any] | None = None,
+        rock: float | None = None,
+        reach: float | None = None,
+        data: Any = None,
+    ) -> ERT:
+        """Invert the line again, with the known depths of the rock.
+
+        The deepest measurements see little of the rock, so the usual
+        section shows it too weak, too deep, or not at all. A borehole
+        gives the limit that the measurements can not find. The
+        section can then change suddenly at this depth.
+
+        Parameters
+        ----------
+        boreholes : mapping or DataFrame, optional
+            Depth of the rock (m) at some distances along the line,
+            such as ``{120: 38.5, 430: 44}``. A table needs the
+            columns ``x``, and ``rock_depth`` or ``weathered``; it can
+            also have the ``resistivity`` of the rock.
+        soundings : mapping, optional
+            Fitted :class:`~watex.VerticalSounding` at some distances,
+            such as ``{250: sounding}``. The last layer is the rock.
+            Its depth is less sure than that of a borehole.
+        rock : float, optional
+            Usual resistivity of the rock (ohm.m), if you know it. The
+            section stays near it at the boreholes, within a factor of
+            about 1.5. By default, only the depth is given.
+        reach : float, optional
+            Distance (m) on each side of a place where its depth is
+            still used. By default, 10 electrode spacings. Two places
+            that are closer than twice this distance are joined.
+        data : optional
+            The data of ``fit``. Only :class:`~watex.SSIP` needs them
+            again.
+
+        Returns
+        -------
+        ERT
+            A new model of the same class. This one does not change.
+            ``guides_`` has the depths used, and the resistivity of
+            the rock ``before`` and ``after`` (ohm.m).
+
+        Notes
+        -----
+        A wrong depth often leaves the RMS as it is, because the
+        measurements do not decide there. A good RMS is therefore not
+        a proof that the depth is right.
+
+        See Also
+        --------
+        plot_lines : Compare the two sections with the same colors.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> plan = wx.make_survey("wenner", n_electrodes=24)
+        >>> mesh = wx.Mesh2D.from_survey(plan)
+        >>> rho = mesh.fill(2000)
+        >>> rho[mesh.box(depth=(0, 8))] = 60
+        >>> ground = wx.Ground2D(mesh, rho)
+        >>> ert = wx.ERT().fit(ground.simulate(plan, random_state=0))
+        >>> better = ert.refine({40: 8, 75: 8})
+        >>> rock = better.guides_
+        >>> bool((rock["after"] > rock["before"]).all())
+        True
+        """
+        from ._refine import read_known, refine_section
+
+        self._check_fitted()
+        check_params(
+            {"rock": [*POSITIVE, None], "reach": [*POSITIVE, None]},
+            {"rock": rock, "reach": reach},
+        )
+        return refine_section(
+            self,
+            self._source() if data is None else data,
+            read_known(boreholes, soundings, rock),
+            reach,
+        )
 
     def _views(self, frequency: float | None = None) -> dict:
         """Return what can be drawn, by name."""

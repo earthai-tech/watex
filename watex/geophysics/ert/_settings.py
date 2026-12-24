@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path as FilePath
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from matplotlib.path import Path
@@ -21,6 +21,11 @@ from ...compat.sklearn import (
 )
 from ...exceptions import ValidationError
 from ...mesh import TERRAINS
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from ...survey import ElectricalSurvey
 
 __all__ = ["KnownZone", "SectionSettings"]
 
@@ -274,6 +279,39 @@ class SectionSettings:
     def change(self, **values: Any) -> SectionSettings:
         """Return the same settings with some other values."""
         return replace(self, **values)
+
+    def with_rock(
+        self,
+        survey: ElectricalSurvey,
+        boreholes: Mapping[float, float] | pd.DataFrame | None = None,
+        *,
+        soundings: Mapping[float, Any] | None = None,
+        rock: float | None = None,
+        reach: float | None = None,
+    ) -> SectionSettings:
+        """Return settings with the rock at the depths that you know.
+
+        They have a border at the top of the rock, and a known zone
+        under it where the resistivity is given. :meth:`ERT.refine
+        <watex.ERT.refine>` does the same and inverts the line.
+
+        Parameters
+        ----------
+        survey : ElectricalSurvey
+            The line, for its electrodes.
+        boreholes, soundings, rock, reach
+            As in :meth:`ERT.refine <watex.ERT.refine>`.
+
+        Returns
+        -------
+        SectionSettings
+        """
+        from ._refine import add_rock, read_known
+
+        # As deep as the usual section.
+        deepest = 1.5 * float(survey.pseudo_position()["depth"].max())
+        known = read_known(boreholes, soundings, rock)
+        return add_rock(self, survey, known, reach, deepest)
 
     def to_dict(self) -> dict[str, Any]:
         """Return what is not the usual value."""

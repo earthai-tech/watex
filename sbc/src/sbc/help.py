@@ -194,6 +194,15 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "zone ends at its limits. A click with the right button on "
         "the section writes one at this place.",
     ),
+    "rock": (
+        "Rock found in boreholes",
+        "Write the distance of each borehole on the line, and the "
+        "depth where it entered the rock. SBC then lets the section "
+        "change suddenly at this depth, up to the chosen distance on "
+        "each side. Give the resistivity of the rock if you know it. "
+        "The deepest measurements often can not tell if a depth is "
+        "wrong: a good RMS is not a proof.",
+    ),
     "borders": (
         "Borders",
         "Lines where the ground can change suddenly, such as a fault "
@@ -453,7 +462,7 @@ PARTS = {
     "Blocks, known zones and limits": (
         *("block_width", "first_row", "row_growth", "rows", "cells"),
         *("terrain", "smoothing", "deep_smoothing", "start"),
-        *("enough", "bounds", "zones", "borders"),
+        *("enough", "bounds", "rock", "zones", "borders"),
     ),
     "Sections on one page": (
         *("fence_columns", "fence_lines", "fence_quantity"),

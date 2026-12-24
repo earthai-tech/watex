@@ -359,6 +359,9 @@ class SIP(ERT):
                 "phase, and not the Cole-Cole parameters."
             )
 
+    def _source(self) -> Any:
+        return self.spectral_survey_
+
     def _views(self, frequency: float | None = None) -> dict:
         """Return what can be drawn, by name."""
         from ._plot import views

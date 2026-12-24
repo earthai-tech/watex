@@ -533,6 +533,13 @@ def draw_blocks():
     asked.tabs.setCurrentIndex(2)
     settle(500)
     keep(asked, "settings_known")
+    rock = asked.ask_rock()
+    rock.places.setRowCount(0)
+    rock.places.add((60, 13, ""))
+    rock.places.add((105, 15, 700))
+    settle(500)
+    keep(rock, "rock_in_boreholes")
+    rock.reject()
     asked.reject()
 
     # A bad contact, to have something to find.

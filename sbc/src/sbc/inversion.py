@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -59,6 +60,7 @@ _ZONE = (
     *("ohm.m", "From", "To", "Top"),
     *("Bottom", "Error %", "Sharp"),
 )
+_ROCK = ("Distance (m)", "Depth of the rock (m)", "ohm.m, if known")
 _BORDER = ("Border", "Distance (m)", "Depth (m)")
 _FILTER = "Settings of an inversion (*.json)"
 
@@ -69,7 +71,10 @@ class _Rows(QTableWidget):
     edited = Signal()
 
     def __init__(
-        self, titles: tuple[str, ...], ticks: int = 0
+        self,
+        titles: tuple[str, ...],
+        ticks: int = 0,
+        optional: int = 0,
     ) -> None:
         super().__init__(0, len(titles))
         self.setHorizontalHeaderLabels(titles)
@@ -77,6 +82,8 @@ class _Rows(QTableWidget):
         head.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.verticalHeader().setDefaultSectionSize(24)
         self._numbers = len(titles) - ticks
+        #: The last numbers that can stay empty.
+        self._optional = optional
         self.itemChanged.connect(lambda _: self.edited.emit())
 
     def add(self, values: tuple[Any, ...]) -> None:
@@ -115,7 +122,8 @@ class _Rows(QTableWidget):
             if not any(texts):
                 continue
             values = [read_number(text) for text in texts]
-            if any(v is None or v != v for v in values):
+            needed = values[: self._numbers - self._optional]
+            if None in values or any(v != v for v in needed):
                 raise ValueError(
                     f"Row {row + 1} of the table is not complete."
                 )
@@ -125,6 +133,68 @@ class _Rows(QTableWidget):
             ]
             out.append(values + ticks)
         return out
+
+
+class RockWindow(QDialog):
+    """Depths of the rock that boreholes found along the line."""
+
+    def __init__(self, given: Any, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Rock found in boreholes")
+        self.resize(460, 380)
+        self._use = given
+        box = QVBoxLayout(self)
+        head = QHBoxLayout()
+        head.addWidget(QLabel("One row for each borehole"))
+        head.addStretch()
+        head.addWidget(HelpButton("rock"))
+        box.addLayout(head)
+        self.places = _Rows(_ROCK, optional=1)
+        self.places.add(("", "", ""))
+        box.addWidget(self.places)
+        line = QHBoxLayout()
+        add, drop = (
+            QPushButton("Add a borehole"),
+            QPushButton("Delete"),
+        )
+        add.clicked.connect(lambda: self.places.add(("", "", "")))
+        drop.clicked.connect(lambda: self.places.drop())
+        for button in (add, drop):
+            button.setAutoDefault(False)
+            line.addWidget(button)
+        line.addStretch()
+        box.addLayout(line)
+        form = QFormLayout()
+        self.reach = QLineEdit()
+        self.reach.setPlaceholderText("10 electrode spacings")
+        form.addRow("Used on each side, up to (m)", self.reach)
+        box.addLayout(form)
+        self.note = QLabel()
+        self.note.setWordWrap(True)
+        self.note.setStyleSheet("color: #b3400a;")
+        box.addWidget(self.note)
+        kinds = QDialogButtonBox.StandardButton
+        buttons = QDialogButtonBox(kinds.Ok | kinds.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        box.addWidget(buttons)
+
+    def accept(self) -> None:
+        """Give the depths, or say what is wrong."""
+        try:
+            table = pd.DataFrame(
+                self.places.rows(),
+                columns=["x", "rock_depth", "resistivity"],
+            )
+            text = self.reach.text().strip()
+            reach = read_number(text) if text else None
+            if text and (reach is None or not reach > 0):
+                raise ValueError(f"{text!r} is not a distance.")
+            self._use(table, reach)
+        except (WatexError, ValueError) as error:
+            self.note.setText(in_words(str(error)))
+            return
+        super().accept()
 
 
 class SettingsWindow(QDialog):
@@ -240,6 +310,10 @@ class SettingsWindow(QDialog):
     def _make_known(self) -> QWidget:
         page = QWidget()
         box = QVBoxLayout(page)
+        rock = QPushButton("Rock found in boreholes...")
+        rock.setAutoDefault(False)
+        rock.clicked.connect(self.ask_rock)
+        box.addWidget(with_help(rock, "rock"))
         self.zones = _Rows(_ZONE, ticks=1)
         self.borders = _Rows(_BORDER)
         for topic, table, row, text in (
@@ -270,6 +344,19 @@ class SettingsWindow(QDialog):
             line.addStretch()
             box.addLayout(line)
         return page
+
+    def ask_rock(self) -> RockWindow:
+        """Ask the depths of the rock, and write what follows."""
+        self.rock = RockWindow(self.add_rock, self)
+        self.rock.open()
+        return self.rock
+
+    def add_rock(
+        self, places: pd.DataFrame, reach: float | None = None
+    ) -> None:
+        """Write a border at the top of the rock, and its zones."""
+        survey = self.item.survey.select(self.item.use)
+        self.fill(self.read().with_rock(survey, places, reach=reach))
 
     def _next_point(self) -> tuple[Any, ...]:
         last = self.borders.rowCount() - 1
