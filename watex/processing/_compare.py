@@ -71,7 +71,7 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     if not use.all():
         ax.plot(
             new[x][~use],
-            new["resistivity"][~use],
+            _as_measured(old, new[~use], x),
             linestyle="none",
             marker="x",
             markersize=8,
@@ -89,6 +89,21 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     return tidy(
         ax, f"{name}: {int(use.sum())} measurements", full=True
     )
+
+
+def _as_measured(old: Any, lost: Any, x: str) -> np.ndarray:
+    """Return the first value of rejected rows, on the first curve.
+
+    A later step, such as a scale, also changes the rejected rows.
+    """
+    keys = [x, "mn2"] if x == "ab2" else [x]
+    first = old.drop_duplicates(keys, keep=False)
+    found = lost[keys].merge(
+        first[[*keys, "resistivity"]], on=keys, how="left"
+    )
+    value = found["resistivity"].to_numpy()
+    own = lost["resistivity"].to_numpy()
+    return np.where(np.isnan(value), own, value)
 
 
 def _plot_lines(

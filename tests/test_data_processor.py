@@ -213,6 +213,18 @@ def test_figures(line, sounding):
         work.plot("phase")
 
 
+def test_rejected_values_are_drawn_as_measured():
+    table = pd.DataFrame(
+        {"station": [0, 10, 20], "resistivity": [90.0, 900.0, 80.0]}
+    )
+    steps = [("limits", {"high": 500}), ("factor", {"factor": 2})]
+    ax = wx.DataProcessor(steps).fit(table).plot()[0]
+    cross = next(
+        line for line in ax.lines if line.get_label() == "Rejected"
+    )
+    np.testing.assert_allclose(cross.get_ydata(), [900])
+
+
 def test_figure_of_one_frequency(spectral, line):
     work = wx.DataProcessor().fit(spectral)
     one = work.work_.at_frequency(9.0)
