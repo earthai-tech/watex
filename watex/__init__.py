@@ -64,6 +64,7 @@ _PUBLIC = {
     "make_survey": "survey",
     "option_context": "api.options",
     "permeability_classes": "learning",
+    "plot_lines": "geophysics.ert",
     "plot_map": "plotting",
     "read_boreholes": "io",
     "read_erp": "io",

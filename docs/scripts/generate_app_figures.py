@@ -8,8 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, blocks, choices, study, noisy, sip, processing, recordings,
-files, license.
+line, compare, blocks, choices, study, noisy, sip, processing,
+recordings, files, license.
 """
 
 import os
@@ -268,6 +268,49 @@ def draw_fence():
     window.view.refresh()
     settle(900)
     keep(window, "site_in_3d")
+    close(window)
+
+
+def hilly_lines():
+    """Six lines on low hills, where a clay moves."""
+    out = []
+    for number in range(6):
+        plan = wx.make_survey(
+            "wenner", n_electrodes=36, separations=range(1, 11)
+        )
+        x = plan.electrodes["x"]
+        ground = 240 + 5 * np.sin(x / 25 + number / 2) + x / 30
+        plan = plan.with_topography(
+            pd.DataFrame({"x": x, "elevation": ground})
+        )
+        mesh = wx.Mesh2D.from_survey(plan)
+        rho = mesh.fill(900)
+        rho[mesh.box(depth=(0, 5 + number))] = 250
+        left = 30 + 10 * number
+        rho[mesh.box(x=(left, left + 45), depth=(3, 14))] = 30
+        out.append(
+            Line(
+                f"L{100 * number}",
+                wx.Ground2D(mesh, rho).simulate(
+                    plan, random_state=number
+                ),
+            )
+        )
+    return out
+
+
+def draw_compare():
+    """Six lines on one page, in two arrangements."""
+    window = open_window(1360, 1040)
+    window.add(hilly_lines())
+    window.make_stack()
+    page = window.item
+    invert(window, window.invert_all)
+    page.columns = 2
+    window._show_item(page)
+    window.view.refresh()
+    settle(900)
+    keep(window, "lines_on_one_page")
     close(window)
 
 
@@ -919,6 +962,7 @@ DRAWINGS = {
     "map": draw_map,
     "fence": draw_fence,
     "volume": draw_volume,
+    "compare": draw_compare,
     "profile": draw_profile,
     "line": draw_line,
     "blocks": draw_blocks,

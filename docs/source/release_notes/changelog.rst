@@ -76,6 +76,9 @@ Added
 - |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
   ``section_ticks``, for small ticks between the elevations. SBC 0.14.0 has them in the :ref:`look of the sections
   <app-line-look>`.
+- |Feature| :func:`~watex.plot_lines`: the sections of several lines on one page, with the same colors and the same distances, and
+  one, two or more in each row. See :ref:`guide-ert-lines`.
+- |Feature| SBC 0.15.0: the button **Compare** :ref:`makes this page <app-compare>`, with the arrangement and the order of the lines.
 - |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
   :ref:`what each version brought <app-versions>`.

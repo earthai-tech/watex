@@ -310,7 +310,8 @@ SETTINGS: dict[str, tuple[str, str]] = {
     ),
     "fence_shown": (
         "Figure",
-        "<b>Sections</b> stand at their places, as a fence. "
+        "<b>Sections at their places</b> stand as a fence. "
+        "<b>Sections on one page</b> compares them. "
         "<b>Maps at some depths</b> cut all the lines at the same "
         "depth. The colors between two lines are calculated, not "
         "measured. <b>Surface, sections and volume</b> puts the "
@@ -348,7 +349,27 @@ SETTINGS: dict[str, tuple[str, str]] = {
     ),
     "fence_lines": (
         "Lines to show",
-        "Hide a line that stands in front of the others.",
+        "Untick a line to hide it. <b>Up</b> and <b>Down</b>, or the "
+        "mouse, change the order of the sections on one page.",
+    ),
+    "fence_columns": (
+        "Arrangement",
+        "Six lines give six rows, three rows of two or two rows of "
+        "three. <i>Automatic</i> shows all the lines without a scroll "
+        "bar if the window is large enough. Double-click a section to "
+        "open its line.",
+    ),
+    "fence_own_colors": (
+        "Colors of each line",
+        "Usually a color has the same meaning on all the lines, with "
+        "one legend at the bottom. With the tick, each line has its "
+        "own colors and its own legend: do not compare them then.",
+    ),
+    "fence_same_scale": (
+        "Same distances and heights",
+        "100 m, or 10 m of depth, look the same on all the lines, and "
+        "a short line stays short. Without the tick, each line takes "
+        "all the width.",
     ),
     "fence_depths": (
         "Depths of the maps",
@@ -433,6 +454,10 @@ PARTS = {
         *("block_width", "first_row", "row_growth", "rows", "cells"),
         *("terrain", "smoothing", "deep_smoothing", "start"),
         *("enough", "bounds", "zones", "borders"),
+    ),
+    "Sections on one page": (
+        *("fence_columns", "fence_lines", "fence_quantity"),
+        *("fence_same_scale", "fence_own_colors"),
     ),
     "Lines in 3D": (
         *("fence_shown", "fence_quantity", "fence_places"),
@@ -563,6 +588,12 @@ check the coordinates and the measurements first.</li>
 <li>Each line is inverted alone, in two dimensions. A body beside a
 line can appear under it.</li>
 </ul>
+<h3>Sections on one page</h3>
+<p>Press <b>Compare</b>. The sections have the same colors and the same
+distances, so you can follow a layer from one line to the next. It does
+not need the places of the lines. In the settings, choose the lines,
+their order, and one, two or three sections in each row. Double-click a
+section to open its line.</p>
 <h3>Block of the ground, inverted in 3D</h3>
 <p>For lines close to each other, press <b>Invert in 3D</b> (F5). One
 calculation uses all the measurements, and the figure becomes a block

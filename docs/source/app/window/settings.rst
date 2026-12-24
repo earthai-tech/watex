@@ -93,6 +93,11 @@ These are in a window of their own: see :ref:`app-line-settings`.
 
 .. sbc-settings:: Blocks, known zones and limits
 
+Sections on one page
+--------------------
+
+.. sbc-settings:: Sections on one page
+
 Lines in 3D
 -----------
 

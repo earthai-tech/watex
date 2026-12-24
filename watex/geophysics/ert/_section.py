@@ -427,6 +427,12 @@ class ERT(SectionExplorer, BaseSurveyModel):
                 "there are cables or pipes."
             )
 
+    def _views(self, frequency: float | None = None) -> dict:
+        """Return what can be drawn, by name."""
+        from ._plot import VIEWS
+
+        return VIEWS
+
     @with_docs(SHARED_DOCS)
     def plot(
         self,
@@ -468,7 +474,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self._check_fitted()
         return _plot.draw_views(
             self,
-            _plot.VIEWS,
+            self._views(),
             _plot.ALL,
             kind,
             ax,

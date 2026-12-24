@@ -39,7 +39,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
      - Topography, :ref:`blocks, known zones and limits <app-line-settings>`, :ref:`errors of the measurements and RMS after
        each iteration <app-line-checks>`
    * - Section
-     - Section between soundings, and lines in 3D
+     - Section between soundings, :ref:`several lines on one page <app-compare>`, and lines in 3D
    * - Window
      - Tabs or separate windows, tile, cascade, previous and next item
    * - Help

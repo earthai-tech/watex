@@ -101,13 +101,20 @@ class FigureView(QWidget):
             0.5, 0.5, text, ha="center", va="center", color="#666666"
         )
 
-    def stack(self, under: list[float], least: float = _LEAST) -> list:
-        """Return axes one over the other, with room under each.
+    def stack(
+        self,
+        under: list[float],
+        least: float = _LEAST,
+        columns: int = 1,
+        over: float = _OVER,
+    ) -> list:
+        """Return axes in rows, with room under each row.
 
         ``under`` and ``least``, the height of each, are in inches.
+        ``over`` is the room of a title and of the axis under it.
         When the window is too small, it gets a scroll bar.
         """
-        over = _OVER + get_options()["ruler_gap"] / 72
+        over += get_options()["ruler_gap"] / 72
         fixed = sum(under) + over * len(under)
         dpi = self.figure.dpi
         least = int((fixed + least * len(under)) * dpi)
@@ -119,15 +126,19 @@ class FigureView(QWidget):
         axes, top = [], height
         for room in under:
             top -= over + tall
-            axes.append(
+            axes += [
                 self.figure.add_axes(
                     (
-                        _LEFT / width,
+                        i / columns + _LEFT / width,
                         top / height,
-                        max(1 - (_LEFT + _RIGHT) / width, 0.1),
+                        max(
+                            1 / columns - (_LEFT + _RIGHT) / width,
+                            0.05,
+                        ),
                         tall / height,
                     )
                 )
-            )
+                for i in range(columns)
+            ]
             top -= room
         return axes

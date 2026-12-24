@@ -391,6 +391,7 @@ Detailed guides
    ert_field_line
    ert_settings
    ert_blocks
+   ert_lines
 
 .. code-dropdown:: /../scripts/generate_user_guide_ert.py
    :language: python

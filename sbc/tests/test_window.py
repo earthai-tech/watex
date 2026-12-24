@@ -840,7 +840,7 @@ def test_inversion_in_3d(window, tmp_path):
     )
     assert not window.errors
     window.save_figure_to(tmp_path / "block.html")
-    assert "sections or maps" in window.errors[-1]
+    assert "sections at their places" in window.errors[-1]
 
 
 def test_lines_without_a_place(window):
@@ -853,3 +853,48 @@ def test_lines_without_a_place(window):
     window._add_row()
     assert fence.data["line"].tolist().count("West") == 3
     assert len(fence.used()) == 8
+
+
+def test_sections_on_one_page(window, tmp_path):
+    window.example(CROSS)
+    window.tree.clearSelection()
+    window.make_stack()
+    page, view = window.item, window.view
+    view.refresh()
+    assert "Invert the lines first" in words(view)[0]
+    window.invert_all()
+    sbc_app.wait(window)
+    page.columns = 2
+    view.refresh()
+
+    first = page.names
+    assert list(view._places.values()) == first
+    tops = {round(ax.get_position().y1, 6) for ax in view._places}
+    assert len(tops) == 2
+    # Another order, and one line less.
+    panel = window._panel
+    assert panel._groups["Sections side by side"].parentWidget()
+    panel.lines.setCurrentRow(3)
+    panel.move_line(-1)
+    panel.move_line(5)
+    assert page.order == [first[0], first[1], first[3], first[2]]
+    panel.lines.item(0).setCheckState(Qt.CheckState.Unchecked)
+    assert page.hidden == [first[0]]
+    assert list(view._places.values()) == page.order[1:]
+    page.quantity = "phase"
+    view.refresh()
+    assert "do not have the phase" in words(view)[0]
+    page.quantity, page.own_colors, page.columns = "resistivity", 1, 0
+    view.refresh()
+    assert len(view._places) == 3
+    # A double click opens the line.
+    view.asked_line.emit(first[1])
+    QApplication.processEvents()
+    assert window.item.name == first[1]
+    window.open_item(page)
+    window.save_figure_to(tmp_path / "page.png")
+    path = tmp_path / "page.sbc"
+    window.project.save(path)
+    again = Project.load(path).of_kind("fence")[-1]
+    assert again.ordered() == page.ordered()
+    assert again.shown == "stack" and not window.errors

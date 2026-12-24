@@ -359,6 +359,12 @@ class SIP(ERT):
                 "phase, and not the Cole-Cole parameters."
             )
 
+    def _views(self, frequency: float | None = None) -> dict:
+        """Return what can be drawn, by name."""
+        from ._plot import views
+
+        return views(self, frequency)
+
     @with_docs(SHARED_DOCS)
     def plot(
         self,
@@ -406,7 +412,7 @@ class SIP(ERT):
         self._check_fitted()
         return draw_views(
             self,
-            _plot.views(self, frequency),
+            self._views(frequency),
             _plot.ALL,
             kind,
             ax,
