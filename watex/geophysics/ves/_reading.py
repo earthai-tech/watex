@@ -337,10 +337,14 @@ def _explain(
     last = float(model.data_["ab2"].max())
     bottom = "last layer" if own else "rock"
     if np.isfinite(rock):
-        notes.append(
-            f"The {bottom} starts at {short(rock)} m, between "
-            f"{short(interval[0])} and {short(interval[1])} m."
-        )
+        text = f"The {bottom} starts at {short(rock)} m"
+        # Layers drawn by hand have no interval.
+        if np.isfinite(interval).all():
+            text += (
+                f", between {short(interval[0])} and "
+                f"{short(interval[1])} m"
+            )
+        notes.append(f"{text}.")
         if rock > _DEEP * last:
             notes.append(
                 f"It is deep for AB/2 up to {last:g} m. A longer AB "

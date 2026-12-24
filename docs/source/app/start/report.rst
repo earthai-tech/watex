@@ -69,9 +69,10 @@ chosen.
 Take the numbers
 ----------------
 
-Choose ``File > Export results`` and **Excel**. The file has two sheets:
+Choose ``File > Export results`` and **Excel**. The file has these sheets:
 
 - *Results*, the layers of a sounding, the station of a profile, or the blocks of a line;
+- for a sounding or a profile, the interpretation: *Ground*, or *Anomalies* and *Zones*, and the *Notes*;
 - *Method*, the settings, the RMS, the measurements in use, and the versions.
 
 For a zone of a line, keep the rows between its two distances and its two depths, where ``in_figure``

@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QTableView,
     QTabWidget,
+    QTextBrowser,
     QToolBar,
     QToolButton,
     QTreeWidget,
@@ -63,6 +64,7 @@ from .contents import (
 from .dialogs import FigureWindow, HelpWindow, tell_problem
 from .help import PAGES
 from .icons import icon
+from .interpretation import describe, read_item, sheets
 from .inversion import ErrorsWindow, SettingsWindow
 from .license import Keeper
 from .licensing import LicenseWindow
@@ -132,6 +134,7 @@ _DRAWN = (
     "west",
     "shown",
     *("smooth", "line_color", "line_style"),
+    *("show_ground", "show_all", "min_drop"),
     "hidden",
     "depths",
     "height",
@@ -335,6 +338,9 @@ class MainWindow(QMainWindow):
         self.messages = self.progress.log
         self.bottom = QTabWidget()
         self.bottom.addTab(page, "Measurements")
+        self.meaning = QTextBrowser()
+        self._meant = ""
+        self.bottom.addTab(self.meaning, "Interpretation")
         self.bottom.addTab(self.progress, "Messages")
         self.bottom_dock = self._dock(
             "Data and messages",
@@ -1022,6 +1028,7 @@ class MainWindow(QMainWindow):
             label.setText(text)
             label.setVisible(bool(text))
 
+        self._explain()
         free = not busy
         steps = isinstance(item, Processed) and item.can_process
         # Results of an older SBC do not have their errors.
@@ -1091,6 +1098,14 @@ class MainWindow(QMainWindow):
         name = name.stem if name else "New project"
         star = "*" if self.project.changed else ""
         self.setWindowTitle(f"{name}{star} - SBC")
+
+    def _explain(self) -> None:
+        """Write what the result of the open item can mean."""
+        text = describe(read_item(self.item))
+        # The place of the reader stays when nothing changed.
+        if text != self._meant:
+            self._meant = text
+            self.meaning.setHtml(text)
 
     def _can_undo(self, item: Item | None) -> bool:
         if isinstance(item, Sounding):
@@ -2172,6 +2187,10 @@ class MainWindow(QMainWindow):
                     table.to_excel(
                         book, sheet_name="Results", index=False
                     )
+                    for name, rows in sheets(self.item).items():
+                        rows.to_excel(
+                            book, sheet_name=name, index=False
+                        )
                     method_table(self.item).to_excel(
                         book, sheet_name="Method", index=False
                     )

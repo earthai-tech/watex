@@ -8,8 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile, looks,
-line, compare, display, blocks, choices, study, noisy, sip, processing,
-recordings, files, license.
+interpretation, line, compare, display, blocks, choices, study, noisy,
+sip, processing, recordings, files, license.
 """
 
 import os
@@ -269,6 +269,26 @@ def draw_looks():
     close(window)
 
 
+def draw_interpretation():
+    """What the layers and the lows can mean."""
+    for example, tick, name in (
+        (SOUNDINGS, "show_ground", "sounding_interpretation"),
+        (PROFILES, "show_all", "profile_interpretation"),
+    ):
+        window = open_window(1360, 860)
+        window.example(example)
+        if example == PROFILES:
+            window.open_item(window.project.items[-1])
+        invert(window)
+        setattr(window.item, tick, True)
+        window._show_item(window.item)
+        window.view.refresh()
+        window.bottom.setCurrentWidget(window.meaning)
+        settle(700)
+        keep(window, name)
+        close(window)
+
+
 def draw_map():
     window = open_window()
     window.example(MAP)
@@ -490,7 +510,7 @@ def keep_parts(window):
     keep(window.bottom_dock, "measurements_table")
     window.item.use[:] = True
     window._fill_tables()
-    window.bottom.setCurrentIndex(1)
+    window.bottom.setCurrentWidget(window.progress)
     keep(
         cut(0, window.height() - 27, window.width(), window.height()),
         "status_bar",
@@ -1029,6 +1049,7 @@ DRAWINGS = {
     "start": draw_start,
     "soundings": draw_soundings,
     "looks": draw_looks,
+    "interpretation": draw_interpretation,
     "map": draw_map,
     "fence": draw_fence,
     "volume": draw_volume,

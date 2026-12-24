@@ -27,7 +27,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - Edit
      - Undo and redo, rename, remove from the project
    * - View
-     - Logarithmic AB/2 and depth for the soundings, *Space under the distances* of the
+     - Logarithmic AB/2 and grid of the soundings, color of the axes, *Space under the distances* of the
        sections, fold each panel, *Figure alone*
    * - Data
      - :ref:`Process the data <app-processing>` before the inversion, and the statistics of their quality

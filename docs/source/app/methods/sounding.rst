@@ -93,6 +93,27 @@ but they do not give the same depth: 46 m or 32 m. The simplest one is the best 
 not a proof. If this depth decides the budget, ask a borehole nearby, or a :ref:`line of electrodes
 <app-ert>`, whether a more conductive layer lies above the rock.
 
+What the layers can be
+----------------------
+
+The tab **Interpretation**, under the figure, gives a name to each layer from its resistivity. It also says how deep the rock is, with its
+95% interval, and how well the ground above it protects the water. Tick **Column of the ground** in the settings to draw the names beside the layers.
+
+.. figure:: /images/app/sounding_interpretation.png
+   :alt: A sounding with its layers, the column of its ground and the tab Interpretation.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Boundiali SE1: 45 m of clay, then the rock, between 38 and 56 m.
+
+The names change as soon as you move a layer. Layers changed by hand have no interval, so invert again before you write one in a report.
+
+.. warning::
+
+   One resistivity can be several grounds, which the column *Can also be* lists. The limits are for hard rock, and come from south-western
+   Nigeria: a borehole nearby must confirm them. :ref:`guide-sounding-interpretation` gives the limits, and your own ones in Python.
+
 4. Check before you drill
 -------------------------
 
@@ -100,7 +121,7 @@ not a proof. If this depth decides the budget, ask a borehole nearby, or a :ref:
 - The 95% intervals in the :ref:`table of the layers <app-layers>` say how well each number is known, for
   this number of layers.
 - **Equivalent** shows other layers that explain the same curve.
-- ``View > Logarithmic AB/2 and depth`` shows the thin layers near the surface better.
+- The tab **Interpretation** says how deep the rock can be, at least and at most.
 
 A sounding supposes flat layers under the whole length of AB. Near a fault or a slope, prefer a
 :ref:`line of electrodes <app-ert>`. The chapter :ref:`guide-sounding` explains the method and does the
