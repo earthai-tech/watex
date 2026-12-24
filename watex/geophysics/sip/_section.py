@@ -16,6 +16,7 @@ from ...io import read_sip
 from ...survey import SpectralSurvey
 from ..ert import ERT
 from ..ert._plot import _visible
+from ..ip._ore import OreIndicators
 from ..ip._section import find_rules, invert_polarization
 from ._cells import fit_cells
 
@@ -55,7 +56,7 @@ _PART = 0.05
     ),
 )
 @with_docs(SHARED_DOCS)
-class SIP(ERT):
+class SIP(OreIndicators, ERT):
     """Find the polarization spectrum of each block of a section.
 
     It finds the resistivity as :class:`~watex.ERT` does, then the
@@ -387,7 +388,9 @@ class SIP(ERT):
         kind : str or list of str, default="phase"
             ``"phase"`` for the ground; ``"measured"`` or
             ``"calculated"`` for the apparent phase; ``"normalized"``
-            for the quadrature conductivity; ``"relaxation_time"``,
+            for the quadrature conductivity; ``"ore"`` and
+            ``"metal_factor"``, see :meth:`ore_indicators`;
+            ``"relaxation_time"``,
             ``"chargeability"`` or ``"frequency_exponent"``, only
             where the relaxation time is known. For the resistivity:
             ``"section"``, ``"measured_resistivity"``,

@@ -49,6 +49,9 @@ class View:
     points : bool
         Draw one point for each measurement, or for each block when
         some values are missing.
+    classes : tuple of (str, str)
+        Name and color of each kind, when the values are numbers of
+        kinds.
     """
 
     unit: str
@@ -58,6 +61,7 @@ class View:
     log: bool = True
     levels: Callable[[Any], NDArray] | None = None
     points: bool = False
+    classes: tuple[tuple[str, str], ...] = ()
 
 
 def _covered(ert: ERT) -> tuple[NDArray, NDArray]:
@@ -161,6 +165,7 @@ def _draw(
         window=window,
         row=span,
         tight=tight,
+        classes=view.classes,
         **options,
     )
     if view.blocks and get_options()["section_boreholes"]:

@@ -7,6 +7,7 @@ import numpy as np
 from ...api.typing import ArrayLike, NDArray
 from ..ert._plot import VIEWS as ERT_VIEWS
 from ..ert._plot import View
+from ._ore import ORE_VIEWS
 
 if TYPE_CHECKING:
     from ._section import IP
@@ -98,6 +99,7 @@ def views(ip: IP) -> dict[str, View]:
             levels=_misfit_levels,
             points=True,
         ),
+        **ORE_VIEWS,
         **out,
     }
 

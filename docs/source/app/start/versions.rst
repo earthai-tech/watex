@@ -18,6 +18,9 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.18
+     - 24
+     - :ref:`Kinds of ground for ore <guide-ip-ore-kinds>` and the metal factor, as sections of a line with IP, SIP or SSIP
    * - 0.17
      - 24
      - :ref:`Settings of the IP alone <app-known-zones>`: smoothing, sharp limits, lowest and highest value, and a known IP. The whole
