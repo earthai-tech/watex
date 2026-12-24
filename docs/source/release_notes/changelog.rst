@@ -43,22 +43,10 @@ Added
 - |Feature| :class:`~watex.DataStatistics`: the quality of the data, with a score and advice, suspicious readings, bad
   electrodes, repeats and reciprocals, coverage, the instrument, the variogram, correlations and principal components.
   See :ref:`guide-statistics`.
-- |Fix| The score no longer takes the sides of a strong body for bad electrodes, so it does not fall after a good
-  correction. The table ``electrodes`` and the step ``bad_electrodes`` now always agree.
-- |Feature| SBC 0.11.0: a window to :ref:`process the data <app-processing>` with the same steps and statistics, points
-  chosen with the mouse, and undo and redo that stay in the project.
-- |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
+- |New| ``keep_repeats=True`` of :func:`~watex.read_erp`: several readings at one station, to join them with
+  :class:`~watex.DataProcessor`.
 
 .. rubric:: Inversion
-
-- |Enhancement| ``robust=True``, the default of :class:`~watex.ERT`, :class:`~watex.IP`, :class:`~watex.SIP`, :class:`~watex.SSIP`
-  and :class:`~watex.ERT3D`, now keeps the measurements of a strong body, such as a clay. Before, it gave them too little weight, and the clay
-  could reach the surface. On 24 simulated cases, the usual error of the section falls by 16 percent. **Sections
-  differ a little from those of 2.0.**
-- |Fix| The inversion of a line could stop too early, after a step that it had to shorten. It now continues, so
-  a difficult line can need more than the 10 iterations of the default: WATex says so, and ``max_iter=20`` gives them.
-- |Docs| All the numbers and figures of the guide and of the tutorials were calculated again. In the landfill of :ref:`Chaling <tutorial-chaling>`,
-  the first point to check stays at the same place.
 
 - |Feature| :class:`~watex.SectionSettings`, for the ``settings`` of :class:`~watex.ERT`, :class:`~watex.IP`,
   :class:`~watex.SIP` and :class:`~watex.SSIP`: width and rows of the blocks, rows under a hill, limits of the
@@ -70,13 +58,27 @@ Added
   ``plot("step_2")`` for the section after an iteration.
 - |New| The options ``section_fill``, ``section_dots``, ``section_whole`` and ``section_veil`` of
   :func:`~watex.set_options`: blocks, small white points, all the blocks, and pale colors where the data see little.
-- |Feature| SBC 0.13.0: these settings in :ref:`a window that draws the blocks <app-line-settings>`, the
-  :ref:`errors of the measurements <app-line-checks>` with a limit, the iterations, the :ref:`look of the sections
-  <app-line-look>`, and points for Surfer.
-- |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
-  result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
-  :ref:`what each version brought <app-versions>`.
-- |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
+
+.. rubric:: Ground in 3D
+
+- |Feature| ``View3D(...).plot("site")``: the ground surface with its hills, the sections under it at their places,
+  and the volume between the lines, in one figure that turns. See :ref:`guide-view3d`.
+- |Feature| Parallel sections in :class:`~watex.View3D`: a true, automatic or chosen distance between them (``spacing``),
+  their alignment (``align``), a maximum depth, with or without topography, and a box with coordinates and a scale bar.
+- |New| ``fractures`` of :class:`~watex.View3D`: drawn on each section, and joined from one line to the next.
+
+.. rubric:: SBC, the desktop application
+
+- |Feature| SBC 0.13: :ref:`a window that draws the blocks <app-line-settings>` before the inversion, with the known zones,
+  the borders and the limits. The blocks can be fast, usual or fine.
+- |Feature| SBC 0.13: the :ref:`errors of the measurements <app-line-checks>` with a limit to choose, the RMS and the section
+  after each iteration.
+- |New| SBC 0.13: the :ref:`look of the sections <app-line-look>`, with blocks, white points and pale zones, and points
+  for Surfer (``.dat``).
+- |Feature| SBC 0.12: the figure *Surface, sections and volume* of the :ref:`lines in 3D <app-fence>`, and parallel sections at
+  a chosen distance, with a ruler or a box.
+- |Feature| SBC 0.11: a window to :ref:`process the data <app-processing>` with the steps and the
+  :ref:`statistics <app-statistics>` of WATex, points chosen with the mouse, and undo and redo that stay in the project.
 
 .. rubric:: Rivers
 
@@ -102,25 +104,47 @@ Added
 - |Feature| :func:`~watex.set_plot_style`, and the same options in ``plot`` for the figures of the rivers: title, French
   texts, size, colors, words, legend, grid, frame, scale. See :ref:`guide-river-look`.
 - |New| ``figure=`` in these options, to draw in the window of another program.
-- |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real data, :ref:`tutorial-mara`.
 
-.. rubric:: Ground in 3D
+Changed
+~~~~~~~
 
-- |Feature| ``View3D(...).plot("site")``: the ground surface with its hills, the sections under it at their places,
-  and the volume between the lines, in one figure that turns. See :ref:`guide-view3d`.
-- |Feature| Parallel sections in :class:`~watex.View3D`: a true, automatic or chosen distance between them (``spacing``),
-  their alignment (``align``), a maximum depth, with or without topography, and a box with coordinates and a scale bar.
-- |New| ``fractures`` of :class:`~watex.View3D`: drawn on each section, and joined from one line to the next.
-- |Feature| SBC 0.12.0: the figure *Surface, sections and volume* of the :ref:`lines in 3D <app-fence>`, and the same
-  settings for parallel sections, with a ruler or a box to show or hide.
-- |Fix| :func:`~watex.read_syscal` reads the texts of Prosys II that stop after the current, and the files that Prosys
-  made. It warns when a file is a sequence without measurements.
-- |Fix| :class:`~watex.ERT3D` could stop far from the data on noisy field lines. It now begins again from a smoother
-  ground, and keeps the best result.
+- |Enhancement| ``robust=True``, the default of :class:`~watex.ERT`, :class:`~watex.IP`, :class:`~watex.SIP`,
+  :class:`~watex.SSIP` and :class:`~watex.ERT3D`, now keeps the measurements of a strong body, such as a clay. Before, it gave
+  them too little weight, and the clay could reach the surface. On 24 simulated cases, the usual error of the section falls by
+  16 percent. **Sections differ from those of 2.0**: little on a clean line, sometimes much on a noisy one.
+- |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
+- |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
 - |Enhancement| The blocks of :class:`~watex.ERT3D` are pale, and the maps of :class:`~watex.View3D` empty, more than
   4 electrode spacings from a line, where nothing was measured.
-- |Docs| :ref:`tutorial-gravel-plan` compares the inversion in 3D with joined sections, for four distances between lines.
+- |API Change| SBC 0.13 opens the projects of all the versions before it. An older SBC does not open a project of 0.13: give the
+  same :ref:`version <app-versions>` to all the people who share a project.
+
+Fixed
+~~~~~
+
+- |Fix| The inversion of a line could stop too early, after a step that it had to shorten. It now continues, so
+  a difficult line can need more than the 10 iterations of the default: WATex says so, and ``max_iter=20`` gives them.
+- |Fix| :class:`~watex.ERT3D` could stop far from the data on noisy field lines. It now begins again from a smoother
+  ground, and keeps the best result.
+- |Fix| :func:`~watex.read_syscal` reads the texts of Prosys II that stop after the current, and the files that Prosys
+  made. It warns when a file is a sequence without measurements.
+
+Documentation and tools
+~~~~~~~~~~~~~~~~~~~~~~~
+
+- |Docs| A chapter on the :ref:`processing of the data <guide-processing>`, from the first look to the statistics, and a page on the
+  :ref:`blocks and known zones <guide-ert-blocks>`.
+- |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real
+  data, :ref:`tutorial-mara`.
+- |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
+  result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
+  :ref:`what each version brought <app-versions>`.
+- |Docs| The page for the users of :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>` says where to find the options of
+  RES2DINV.
 - |Docs| The landfill of Chaling in 3D, from twelve field lines in two directions: :ref:`tutorial-chaling-volume`.
+- |Docs| :ref:`tutorial-gravel-plan` compares the inversion in 3D with joined sections, for four distances between lines.
+- |Docs| All the numbers and figures of the guide and of the tutorials were calculated again with the new inversion. In the
+  landfill of :ref:`Chaling <tutorial-chaling>`, the first point to check stays at the same place.
 
 .. _changelog-2-0-0:
 
