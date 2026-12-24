@@ -73,6 +73,21 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "<i>Shoulders</i> goes from one side of the low to the other. "
         "<i>WATex 0.3</i> gives the numbers of the old version.",
     ),
+    "smooth": (
+        "Line",
+        "<i>Smooth curve</i> goes through all the stations. An "
+        "average shows the trend of a noisy line, and can hide a "
+        "narrow low. The points are always the measurements, and "
+        "the station does not change.",
+    ),
+    "line_color": (
+        "Color of the line",
+        "The color of the line and its points.",
+    ),
+    "line_style": (
+        "Style of the line",
+        "<i>Points only</i> removes the line.",
+    ),
     "method": (
         "Method",
         "What to find in the ground. <b>ERT</b>: the resistivity. "
@@ -478,7 +493,10 @@ PARTS = {
         *("array", "position", "elevation", "n_layers", "error"),
         "layers",
     ),
-    "Profiles": ("station", "constraints", "buffer", "anomaly"),
+    "Profiles": (
+        *("station", "constraints", "buffer", "anomaly"),
+        *("smooth", "line_color", "line_style"),
+    ),
     "Maps": ("quantity", "west"),
     "Lines of electrodes": (
         *("line_array", "method", "style", "error"),
@@ -556,6 +574,9 @@ almost as well. If they are very different, the sounding alone can
 not choose: use a borehole.</li>
 <li><b>Section</b> puts several soundings side by side. Give them a
 position, and an elevation if the ground is not flat.</li>
+<li><b>View > Grid of the soundings</b> changes the paper of the curve,
+and <b>View > Axes of soundings and profiles</b> the
+color of its axes.</li>
 </ul>
 """
 
@@ -565,6 +586,8 @@ _ERP = """
 between the electrodes. SBC finds the lows of the resistivity, and
 proposes a station to drill. A low can be a fracture with water, and
 also clay. Check it with a sounding or a line.</p>
+<p><b>Look of the line</b> draws a smooth curve, with your own color
+and style. The station is always found from the measurements.</p>
 """
 
 _MAP = """

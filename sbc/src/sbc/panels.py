@@ -216,6 +216,28 @@ class SoundingPanel(Panel):
         self.box.addStretch()
 
 
+_SMOOTH = {
+    0: "Straight between the stations",
+    1: "Smooth curve",
+    **{n: f"Average of {n} stations" for n in (3, 5, 7, 9)},
+}
+_LINE_COLORS = {
+    "": "Blue",
+    "navy": "Navy",
+    "darkgreen": "Green",
+    "crimson": "Red",
+    "purple": "Purple",
+    "black": "Black",
+}
+_LINE_STYLES = {
+    "solid": "Solid",
+    "dashed": "Dashed",
+    "dashdot": "Dashes and dots",
+    "dotted": "Dotted",
+    "none": "Points only",
+}
+
+
 class ProfilePanel(Panel):
     def __init__(self, item: Profile, parent=None) -> None:
         super().__init__(item, parent)
@@ -244,6 +266,14 @@ class ProfilePanel(Panel):
         self.results = QLabel()
         self.results.setWordWrap(True)
         self.group("Result").addRow(self.results)
+        form = self.group("Look of the line")
+        self.row(form, self.choice("smooth", _SMOOTH), "smooth")
+        self.row(
+            form, self.choice("line_color", _LINE_COLORS), "line_color"
+        )
+        self.row(
+            form, self.choice("line_style", _LINE_STYLES), "line_style"
+        )
         self.box.addStretch()
         self.show_result()
 

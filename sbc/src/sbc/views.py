@@ -18,7 +18,9 @@ from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
 
 from watex import View3D, get_options, option_context, plot_lines
+from watex.api._grid import read_grid
 from watex.exceptions import ValidationError, WatexError
+from watex.geophysics.erp._plot import draw_line
 from watex.plotting import (
     DATA,
     MARK,
@@ -27,6 +29,7 @@ from watex.plotting import (
     plot_map,
     section_colors,
     section_levels,
+    style_axes,
 )
 
 from . import calculations
@@ -185,7 +188,7 @@ class SoundingView(FigureView):
     def __init__(self, sounding: Sounding, parent=None) -> None:
         super().__init__(parent)
         self.item = sounding
-        self.log_spacing = False
+        self.log_spacing = True
         self.equivalents: list[LayerModel] = []
         self.locked = False
         self._drag: tuple[str, int] | None = None
@@ -199,6 +202,9 @@ class SoundingView(FigureView):
         left, right = self.figure.subplots(
             1, 2, width_ratios=(1.75, 1)
         )
+        # Orange layers are hard to see on the brown paper.
+        look = read_grid(get_options()["curve_grid"])
+        mark = look.get("layers", MARK)
         self._curve_ax, self._layer_ax = left, right
         self._curves = []
         self._layers = None
@@ -262,7 +268,7 @@ class SoundingView(FigureView):
                 (one,) = left.plot(
                     x,
                     y,
-                    color=MARK,
+                    color=mark,
                     linewidth=2,
                     label=None if self._curves else "Calculated",
                 )
@@ -270,7 +276,7 @@ class SoundingView(FigureView):
                 values.append(y)
             (self._layers,) = right.plot(
                 *self._step_line(model),
-                color=MARK,
+                color=mark,
                 linewidth=2.2,
                 label="Layers",
                 zorder=3,
@@ -290,12 +296,12 @@ class SoundingView(FigureView):
                 color="#666666",
             )
         fit_log_axis(left.yaxis, np.concatenate(values))
-        top, bottom = self._depths()
-        if scale == "log":
-            fit_log_axis(right.yaxis, np.array([top, bottom]))
-        right.set_ylim(bottom, top)
+        right.set_ylim(self._bottom(), 0)
+        style_axes(left)
+        # Only the curve is read on a logarithmic grid.
+        style_axes(right, "light")
+        right.grid(False, which="minor")
         for ax in (left, right):
-            _grid(ax)
             if ax.get_legend_handles_labels()[0]:
                 ax.legend(fontsize="small", framealpha=0.85)
 
@@ -312,26 +318,18 @@ class SoundingView(FigureView):
         layers = item.model.n_layers
         return f"{item.name}: {layers} layers, RMS {misfit:.1f}%"
 
-    def _depths(self) -> tuple[float, float]:
-        """Return the depths of both ends of the axis."""
-        ab2 = self.item.data["ab2"]
-        first, last = ab2[ab2 > 0].min(), ab2.max()
+    def _bottom(self) -> float:
+        """Return the depth at the end of the axis."""
         model = self.item.model
-        deep = 0.4 * last
+        deep = 0.4 * self.item.data["ab2"].max()
         if model is not None and len(model.thickness):
             deep = max(deep, 1.3 * model.depth[-1])
-        if not self.log_spacing:
-            return 0.0, float(deep)
-        shallow = 0.4 * first
-        if model is not None and len(model.thickness):
-            shallow = min(shallow, 0.5 * model.depth[0])
-        return float(shallow), float(deep)
+        return float(deep)
 
     def _step_line(self, model: LayerModel) -> tuple:
-        top, bottom = self._depths()
+        edges = np.concatenate([[0.0], model.depth])
         # Far below the axis, so that a zoom does not find its end.
-        edges = np.concatenate([[min(top, 1e-3)], model.depth])
-        last = max(edges[-1], bottom) * 10
+        last = max(edges[-1], self._bottom()) * 10
         y = np.repeat(np.append(edges, last), 2)[1:-1]
         return np.repeat(model.resistivity, 2), y
 
@@ -374,8 +372,7 @@ class SoundingView(FigureView):
         ):
             return None
         place = self._layer_ax.transData.transform
-        top, bottom = self._depths()
-        edges = [top, *model.depth, max(bottom, top) * 10]
+        edges = [0.0, *model.depth, self._bottom() * 10]
         rho = model.resistivity
         for i, depth in enumerate(model.depth):
             ends = sorted((rho[i], rho[i + 1]))
@@ -386,7 +383,7 @@ class SoundingView(FigureView):
             if inside and abs(event.y - y) <= _REACH:
                 return "depth", i
         for i, value in enumerate(rho):
-            x, _ = place((value, max(edges[i], 1e-9)))
+            x, _ = place((value, edges[i]))
             inside = edges[i] <= event.ydata <= edges[i + 1]
             if inside and abs(event.x - x) <= _REACH:
                 return "resistivity", i
@@ -472,26 +469,27 @@ class ProfileView(FigureView):
 
     def draw(self) -> None:
         ax = self.figure.subplots()
-        if self.item.result is not None:
-            self.item.result.plot(ax)
+        item = self.item
+        smooth = {0: False, 1: True}.get(item.smooth, item.smooth)
+        color = item.line_color or None
+        if item.result is not None:
+            item.result.plot(
+                ax,
+                smooth=smooth,
+                line_color=color,
+                line_style=item.line_style,
+            )
             # Room for the legend that watex puts under the axes.
             title = ax.get_title(loc="left")
             ax.set_title(f"{self.item.name}: {title}", loc="left")
             ax.legend(fontsize="small", framealpha=0.85)
         else:
-            rows = self.item.used()
-            ax.plot(
-                rows["station"],
-                rows["resistivity"],
-                color=DATA,
-                marker="o",
-                markersize=4,
-                linewidth=2,
-            )
+            line = (smooth, color, item.line_style)
+            draw_line(item.used(), ax, line)
             ax.set_title(self.item.name, loc="left")
             ax.set_xlabel("Station (m)")
             ax.set_ylabel("Apparent resistivity (ohm.m)")
-        _grid(ax)
+            style_axes(ax, "light")
 
     def describe(self, event) -> str:
         return f"Station {event.xdata:.4g} m, {event.ydata:.4g} ohm.m"

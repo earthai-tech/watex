@@ -18,6 +18,10 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.19
+     - 24
+     - :ref:`Grids of the soundings <app-curve-look>`: dotted, brown paper, gray, light or none, with the color of the axes. A
+       :ref:`smooth line <app-profile>` for the profiles, with its color and style
    * - 0.18
      - 24
      - :ref:`Kinds of ground for ore <guide-ip-ore-kinds>` and the metal factor, as sections of a line with IP, SIP or SSIP
