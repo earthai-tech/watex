@@ -24,6 +24,24 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
      - 24
      - :ref:`Updates <app-update>`: SBC tells you when a new version is out, shows what changed, and installs it now or at the next
        start. ``Help > What is new``
+   * - .. _app-0-24:
+
+       0.24
+     - 24
+     - :ref:`Bodies to drill <app-bodies>` in the 3D block, with their volume, their tonnage and an inclined borehole. Your own limits
+       for the :ref:`kinds of ground <guide-ip-ore-kinds>` of a line
+   * - .. _app-0-23:
+
+       0.23
+     - 24
+     - Lines with IP are :ref:`inverted together in 3D <app-fence>`, for the resistivity and the chargeability. See the tutorial
+       :ref:`tutorial-ore`
+   * - .. _app-0-22:
+
+       0.22
+     - 24
+     - SIP and SSIP lines are inverted faster, 6 minutes instead of 15 on a line of 3,000 measurements. A new section says where the
+       relaxation time is :ref:`short or long <guide-sip-short-long>`
    * - .. _app-0-21:
 
        0.21

@@ -4,6 +4,20 @@
 - After an update, this page opens once. It stays in `Help > What is new`.
 - `Help > Check for updates` looks at once. You can turn off the daily check there.
 
+## 0.24.0
+
+- Bodies to drill in the 3D block, with their volume, their tonnage and an inclined borehole.
+- Your own limits for the kinds of ground of a line.
+
+## 0.23.0
+
+- Lines with IP are inverted together in 3D, for the resistivity and the chargeability.
+
+## 0.22.0
+
+- SIP and SSIP lines are inverted faster: 6 minutes instead of 15 on a line of 3,000 measurements.
+- A new section says where the relaxation time is short or long.
+
 ## 0.21.0
 
 - The tab **Interpretation**: the ground of each layer and the depth of the rock for a sounding, all the anomalies and the zones for a profile.

@@ -41,6 +41,34 @@ For small phases it is the phase divided by the resistivity. This is the column
 :term:`normalized chargeability`, in the time domain, is the chargeability divided
 by the resistivity, with the same meaning.
 
+.. _theory-decay:
+
+Decay and its windows
+---------------------
+
+After the current stops, the instrument reads the voltage in windows of time, one after the other. The chargeability of the file is the mean
+of these windows, divided by the voltage :math:`V_0` during the current:
+
+.. math::
+   :label: eq-decay-window
+
+   M = \frac{1}{V_0 \, (t_2 - t_1)} \int_{t_1}^{t_2} V(t) \, dt
+
+.. figure:: /images/theory/decay_and_kinds.png
+   :alt: A decay with its windows, and the plane of the resistivity and the chargeability cut in four kinds.
+   :align: center
+   :width: 95%
+
+   Left: a decay in eight windows. The coupling of the cables is only in the first ones. Right: the four kinds of ground. The dotted
+   lines have the same metal factor.
+
+So :math:`M` is no property of the ground alone: later windows give a smaller number on the same rock. Compare only lines with the same windows.
+
+The curve also shows what the mean hides. The voltage of a ground falls smoothly with the logarithm of the time. WATex fits each curve with a
+parabola on this axis, plus a steep start for the coupling. A curve that is usually more than 10 percent away from this fit is noise or a poor
+contact, and the step ``decay_shape`` rejects it. The coupling dies in some tens of milliseconds, so ``decay_window`` takes it out with a later
+start (:ref:`guide-processing-decays`).
+
 .. _theory-cole-cole:
 
 A spectrum and its time
@@ -75,6 +103,56 @@ only slopes, and several models fit any of them. This is why :class:`~watex.SIP`
 marks a relaxation time as ``known`` only if all the models that fit agree within a
 factor of 10. Outside this case use the phase, which is always measured.
 
+.. _theory-short-long:
+
+A narrow band can still say on which side of it the peak is. The time whose peak is in the middle of the band, from :math:`f_1` to
+:math:`f_2`, is about:
+
+.. math::
+   :label: eq-middle-time
+
+   \tau_0 = \frac{1}{2 \pi \sqrt{f_1 f_2}}
+
+If the phase grows toward the low frequencies, all the times that fit can be longer than :math:`\tau_0`, even when none of them is known. The
+column ``relaxation`` then says ``"long"``, or ``"short"`` in the opposite case. With 0.16 to 0.9 Hz, a study of 600 simulated spectra gave the time
+in 6 percent of the cases and its side in 46 percent, and the side was right each time (:ref:`guide-sip-short-long`).
+
+.. _theory-ore:
+
+Metal grains and ore
+--------------------
+
+A grain of sulfide conducts with electrons, and the water around it with ions. The charges stop at its surface, so a small volume of grains
+makes a strong polarization, much stronger than that of clay. For scattered grains that do not touch each other, the chargeability grows with their volume
+:math:`\phi_m` and not much with the mineral (Revil and others, 2022):
+
+.. math::
+   :label: eq-sulfide-volume
+
+   M \approx \frac{9}{2} \, \phi_m + M_b
+
+:math:`M_b` is the chargeability of the rock without grains, and :math:`M` is a fraction: 0.05 for 50 mV/V. A rock with 50 mV/V in a background of 5
+has about 1 percent of grains in volume. The column ``sulfide_percent`` of :meth:`~watex.IP.ore_indicators` gives this number. It has three limits:
+
+- the inversion spreads a small body, so its :math:`M`, and then the volume of grains, comes out too small;
+- the relation is for the whole decay, from the moment when the current stops. Later windows give less;
+- pyrite, graphite and magnetite count as much as a copper mineral. It is never a grade.
+
+The size of the grains changes the time and not the strength: large grains need longer to charge. This is why the relaxation time can separate two bodies
+with the same chargeability.
+
+Two numbers sort the ground better than one. A block is polarized over twice the middle polarization of the section, and conductive under a quarter of its
+middle resistivity, unless you give your own limits. This makes the four kinds of the figure above. The metal factor puts both numbers in one:
+
+.. math::
+   :label: eq-metal-factor
+
+   MF = 1000 \, \frac{M}{\rho}
+
+with :math:`M` in mV/V, or the phase in mrad. It is the normalized chargeability with another unit, so salt water and clay raise it too, and a resistive ore
+lowers it. On a real line with copper in a resistive rock, it was the same beside the copper and elsewhere (38 and 41), while the phase separated them. Use it
+beside the two others, never alone.
+
 .. _theory-coupling:
 
 Coupling of the cables
@@ -102,8 +180,9 @@ measurement it fits the phase of the ground and two coupling terms, in :math:`f`
 :math:`f^{3/2}`, the first terms for a cable on a uniform ground.
 
 This supposes that the phase of the ground changes slowly over the band. It is
-usual for the narrow band of a field survey, and it is also why ``SSIP`` gives a
-phase and not a relaxation time.
+usual for the narrow band of a field survey. It is also why ``SSIP`` gives a phase, and
+rarely a relaxation time: a band that is narrow enough for this rule says little about the
+peak.
 
 Rocks and their water
 ---------------------

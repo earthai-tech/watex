@@ -252,7 +252,7 @@ What SBC does not have
    * - Two dates of the same line
      - In Python: :ref:`guide-monitoring`
    * - Many parallel lines (RES3DINV)
-     - **Lines in 3D**, then **Invert in 3D**: see :ref:`app-fence`
+     - **Lines in 3D**, then **Invert in 3D**, with the IP too: see :ref:`app-fence`
    * - A square grid of electrodes that are measured together
      - Not in WATex
    * - Many files without the mouse

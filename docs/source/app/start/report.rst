@@ -73,6 +73,7 @@ Choose ``File > Export results`` and **Excel**. The file has these sheets:
 
 - *Results*, the layers of a sounding, the station of a profile, or the blocks of a line;
 - for a sounding or a profile, the interpretation: *Ground*, or *Anomalies* and *Zones*, and the *Notes*;
+- for lines in 3D, the *Bodies* and the *Boreholes*, and the *Notes*;
 - *Method*, the settings, the RMS, the measurements in use, and the versions.
 
 For a zone of a line, keep the rows between its two distances and its two depths, where ``in_figure``
@@ -101,6 +102,9 @@ is true. Then take the **median** of the resistivity, which one extreme block do
 
 Two digits are enough. "171.9 ohm.m" promises a precision that no survey has. For a sounding,
 give the interval of 95% with the value: "the second layer has 117 ohm.m, between 94 and 145".
+
+For an ore body, give an interval of volume from several limits, and say *tonnes of rock*. The grade comes only from the cores:
+see :ref:`app-ore`.
 
 Give the place so that a driller finds it without you: the distance on the line, the coordinates
 that your GPS gave there, and a mark on the ground. SBC knows only the distance.

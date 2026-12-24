@@ -469,6 +469,9 @@ class Line(Processed):
     top_only: bool = False
     small_ticks: bool = False
     drilled: bool = True
+    #: Limits of the kinds of ground: mV/V or mrad, and ohm.m.
+    polarized_over: float | None = None
+    conductive_under: float | None = None
     #: The iteration to show. None is the last one.
     step: int | None = None
     result: Any = field(default=None, repr=False)
@@ -748,6 +751,7 @@ _LINE = (
     *("b", "along_ground", "stations", "views", "frequency"),
     *("fill", "dots", "whole", "veil", "step"),
     *("top_only", "small_ticks", "drilled"),
+    *("polarized_over", "conductive_under"),
 )
 
 
@@ -895,6 +899,16 @@ class Fence:
     #: One inversion of all the lines, and the places that it used.
     result: Any = field(default=None, repr=False)
     inverted: str = ""
+    #: What a body to drill is. None is no limit.
+    least_resistivity: float | None = None
+    most_resistivity: float | None = None
+    least_ip: float | None = None
+    most_ip: float | None = None
+    density: float | None = None
+    dip: float = 60.0
+    #: The bodies found, and the result and limits that they are of.
+    bodies: Any = field(default=None, init=False, repr=False)
+    bodies_of: Any = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.data = _with_use(self.data, ("easting", "northing"))
@@ -921,6 +935,14 @@ class Fence:
         if "elevation" not in rows or rows["elevation"].isna().any():
             return None
         return rows
+
+    def body_key(self) -> tuple[Any, ...]:
+        """Return what the bodies depend on."""
+        return (
+            id(self.result),
+            *(self.least_resistivity, self.most_resistivity),
+            *(self.least_ip, self.most_ip, self.density),
+        )
 
     def places(self) -> str:
         """Return a text that changes when a place does."""
@@ -992,7 +1014,8 @@ _FENCE = (
     *("apart", "spacing", "align", "bottom", "hills", "distances"),
     *("frame", "order", "own_colors", "same_scale", "fill"),
     *("top_only", "small_ticks", "drilled"),
-    *("columns", "legend"),
+    *("columns", "legend", "least_resistivity", "most_resistivity"),
+    *("least_ip", "most_ip", "density", "dip"),
 )
 
 

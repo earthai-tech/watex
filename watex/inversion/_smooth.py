@@ -6,10 +6,17 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
-from scipy.linalg import cho_factor, eigh, solve_triangular
+from scipy.linalg import (
+    eigvalsh_tridiagonal,
+    lapack,
+    solve_triangular,
+    solveh_banded,
+)
+from scipy.sparse import csr_array, diags_array, eye_array
 
 from ..api.progress import current_tracker
 from ..api.typing import NDArray
+from ._band import BandFactor
 
 __all__ = [
     "SmoothInversion",
@@ -101,10 +108,55 @@ class SmoothInversion:
     sizes: list[float] = field(default_factory=list)
 
 
+class _ThreeDiagonals:
+    """A symmetric matrix turned so that it has three diagonals.
+
+    One turn is enough for all the amounts of smoothing.
+    """
+
+    def __init__(self, matrix: NDArray, data: NDArray) -> None:
+        size = len(matrix)
+        work = int(lapack.dsytrd_lwork(size, lower=1)[0])
+        turned, main, next_to, scale, info = lapack.dsytrd(
+            matrix, lower=1, lwork=work
+        )
+        if info:  # pragma: no cover
+            raise np.linalg.LinAlgError("The matrix is not valid.")
+        self._turn = turned[1:, :-1], scale
+        self._bands = np.vstack([main, np.append(next_to, 0)])
+        self.power = np.maximum(
+            eigvalsh_tridiagonal(main, next_to)[::-1], 0
+        )
+        self._data = self._apply(data, "T")
+
+    def _apply(self, values: NDArray, side: str) -> NDArray:
+        out = np.array(values, dtype=float)
+        if len(out) > 1:
+            rest = out[1:, None]
+            out[1:] = lapack.dormqr("L", side, *self._turn, rest, 64)[
+                0
+            ][:, 0]
+        return out
+
+    def solve(self, amount: float) -> NDArray:
+        """Solve with ``amount`` added to the diagonal."""
+        bands = self._bands.copy()
+        bands[0] += amount
+        if len(self._data) == 1:
+            return self._data / bands[0]
+        return solveh_banded(
+            bands, self._data, lower=True, check_finite=False
+        )
+
+    def turn_back(self, values: NDArray) -> NDArray:
+        """Return a solution in the order of the data."""
+        return self._apply(values, "N")
+
+
 def solve_smooth(
     change: NDArray,
     data: NDArray,
-    lower: NDArray,
+    lower: NDArray | BandFactor,
     *,
     least: float | None = None,
     most: float | None = None,
@@ -121,7 +173,7 @@ def solve_smooth(
     ----------
     change, data : ndarray
         Derivatives and data, both divided by the errors.
-    lower : ndarray of shape (n_blocks, n_blocks)
+    lower : ndarray of shape (n_blocks, n_blocks) or BandFactor
         Cholesky factor of the matrix of the smoothing.
     least : float, optional
         Smallest amount of smoothing. By default, that of a first
@@ -138,19 +190,25 @@ def solve_smooth(
     amount : float
         The amount of smoothing, before ``scale``.
     """
-    plain = solve_triangular(lower, change.T, lower=True).T
+    band = isinstance(lower, BandFactor)
+    plain = (
+        lower.solve_lower(change.T)
+        if band
+        else solve_triangular(lower, change.T, lower=True)
+    ).T
     # There are often more blocks than data, so this square matrix is
-    # small and its eigenvectors are faster than an SVD.
-    power, left = eigh(plain @ plain.T)
-    power, left = np.maximum(power[::-1], 0), left[:, ::-1]
-    seen = left.T @ data
+    # small. It is faster with three diagonals than with eigenvectors.
+    small = _ThreeDiagonals(plain @ plain.T, data)
+    power = small.power
     tried = _TRIED * power[0] * 1e-3
     first = least is None
     if first:
         least = 0.0
     tried = tried[tried >= min(least, tried[-1])]
     keep = power / (power + tried[:, None])
-    misfit = (((1 - keep) * seen) ** 2).sum(axis=1)
+    misfit = np.array(
+        [np.sum((a * small.solve(a)) ** 2) for a in tried]
+    )
     free = len(data) - keep.sum(axis=1)
     # Below 1, close to the end of the data, the score has no sense.
     score = misfit / np.maximum(free, 1) ** 2
@@ -167,11 +225,13 @@ def solve_smooth(
     enough = np.flatnonzero(misfit <= len(data))
     if enough.size:
         best = max(best, int(enough[tried[enough].argmax()]))
-    model = plain.T @ (left @ (seen / (power + scale * tried[best])))
-    return (
-        solve_triangular(lower, model, lower=True, trans="T"),
-        float(tried[best]),
+    model = plain.T @ small.turn_back(small.solve(scale * tried[best]))
+    model = (
+        lower.solve_upper(model)
+        if band
+        else solve_triangular(lower, model, lower=True, trans="T")
     )
+    return model, float(tried[best])
 
 
 def invert_smooth(
@@ -220,6 +280,7 @@ def invert_smooth(
     """
     tuning = tuning or Tuning()
     real = slice(len(observed) - tuning.n_known)
+    links = csr_array(links)
 
     def trust(left: NDArray) -> NDArray:
         weight = np.ones(len(left))
@@ -242,13 +303,13 @@ def invert_smooth(
                 else np.ones(len(steep))
             )
             if blocky or not count:
-                rough = links.T @ (links * tie[:, None])
-                rough /= np.trace(rough) / len(rough)
+                rough = links.T @ diags_array(tie) @ links
+                rough /= rough.diagonal().mean()
                 # It keeps blocks that no data see near the start.
-                rough[np.diag_indices_from(rough)] += (
+                rough = rough + (
                     _NEAR if refine else _TIE
-                )
-                lower = cho_factor(rough, lower=True)[0]
+                ) * eye_array(len(model))
+                lower = BandFactor(rough)
             part = np.sqrt(weight) / error
             aim, amount = solve_smooth(
                 change * part[:, None],
@@ -281,7 +342,7 @@ def invert_smooth(
                 tried: NDArray,
                 found: NDArray,
                 weight: NDArray = weight,
-                rough: NDArray = rough,
+                rough: csr_array = rough,
                 amount: float = tuning.scale * amount,
             ) -> float:
                 gap = (observed - found) / error

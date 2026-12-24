@@ -28,7 +28,7 @@ _CLASSES = {
     for c in (
         *(ElectricalSurvey, SpectralSurvey, SpreadSpectrumSurvey),
         *(Shot, wx.Mesh2D, wx.ERT, wx.IP, wx.SIP, wx.SSIP),
-        *(wx.ERT3D, wx.GroundBlock),
+        *(wx.ERT3D, wx.IP3D, wx.GroundBlock),
     )
 }
 # Tuples whose values have names.

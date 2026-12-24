@@ -18,4 +18,6 @@ Tutorials
    crossing/index
    landslide/index
    gravel/index
+   ip_water/index
+   ore/index
    mara/index

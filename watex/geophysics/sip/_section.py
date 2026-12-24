@@ -100,7 +100,11 @@ class SIP(OreIndicators, ERT):
         all the frequencies (mrad); ``normalized``, its quadrature
         conductivity (mS/m); and with 4 frequencies or more, the
         Cole-Cole ``chargeability`` (0 to 1), ``relaxation_time``
-        (s), ``frequency_exponent`` and ``known``.
+        (s), ``frequency_exponent``, ``known`` and ``relaxation``.
+        The last one is ``"short"`` or ``"long"`` when all the good
+        times are on one side of ``relaxation_middle_``,
+        ``"middle"`` when the time is known and close to it, and
+        ``"unknown"`` otherwise.
     phases_ : DataFrame
         Phase of each block (rows) at each frequency (columns), in
         mrad.
@@ -117,6 +121,9 @@ class SIP(OreIndicators, ERT):
         One row for each block: the Cole-Cole parameters, and
         ``low`` and ``high``, the shortest and the longest relaxation
         time that explain its phases (s).
+    relaxation_middle_ : float
+        Relaxation time whose peak is in the middle of the
+        frequencies (s).
     known_ : float
         Part of the blocks that are drawn whose relaxation time is
         known.
@@ -351,6 +358,20 @@ class SIP(OreIndicators, ERT):
         ):
             self.section_[name] = found[name].to_numpy()
         self.relaxation_ = found
+        # A band too narrow for the time itself can still show on
+        # which side of it the peak is.
+        ends = self.frequency_[[0, -1]]
+        middle = float(1 / (2 * np.pi * np.sqrt(ends.prod())))
+        self.relaxation_middle_ = middle
+        self.section_["relaxation"] = np.select(
+            [
+                shown & (found["high"] < middle),
+                shown & (found["low"] > middle),
+                found["known"],
+            ],
+            ["short", "long", "middle"],
+            "unknown",
+        )
         self.known_ = float(found["known"][shown].mean())
         if self.known_ < 0.05:
             band = np.log10(self.frequency_[-1] / self.frequency_[0])
@@ -390,7 +411,8 @@ class SIP(OreIndicators, ERT):
             ``"calculated"`` for the apparent phase; ``"normalized"``
             for the quadrature conductivity; ``"ore"`` and
             ``"metal_factor"``, see :meth:`ore_indicators`;
-            ``"relaxation_time"``,
+            ``"relaxation"``, where the time is short or long for
+            the frequencies; ``"relaxation_time"``,
             ``"chargeability"`` or ``"frequency_exponent"``, only
             where the relaxation time is known. For the resistivity:
             ``"section"``, ``"measured_resistivity"``,

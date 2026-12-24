@@ -8,7 +8,8 @@ Version 2.1.0
 *In development, not released yet*
 
 WATex 2.1 prepares the data before the inversion, measures their quality, and lets you write in a section what you already know
-of the ground. It also follows the rivers, from a station to the budget of a basin.
+of the ground. It goes further with the induced polarization, up to the borehole for an ore body. It also follows the rivers, from a
+station to the budget of a basin.
 
 Highlights
 ----------
@@ -28,13 +29,25 @@ Highlights
 - |Feature| **Several lines on one page.** :func:`~watex.plot_lines` draws them with the same colors and distances. See :ref:`guide-ert-lines`.
 - |Feature| **Sections that you can check.** :meth:`~watex.ERT.plot_errors` shows which measurements the section does not
   explain, and :meth:`~watex.ERT.plot_progress` how it changed at each iteration.
-- |Enhancement| **A faster inversion.** A line of 100 electrodes takes about two thirds of the time, with the same result.
+- |Enhancement| **A faster inversion.** A line of 100 electrodes takes about two thirds of the time, with the same result. A long SSIP
+  line, with 3,044 measurements, takes 6 minutes instead of 15.
+- |Feature| **Polarization for ore.** IP, SIP and SSIP have their own smoothing and limits for the polarization, and say which kind of
+  ground each part of a section can be. See :ref:`guide-ip-ore` and :ref:`guide-ip-ore-kinds`. SIP and SSIP also show where the relaxation
+  time is short or long: :ref:`guide-sip-short-long`.
+- |Feature| **IP in 3D, up to the borehole.** :class:`~watex.IP3D` inverts several lines together. :class:`~watex.TargetBodies` measures the
+  bodies, says which part of them the measurements reach, and proposes an inclined borehole for each one. See :ref:`tutorial-ore`.
+- |Feature| **Decay curves of the IP.** Read the whole curve of each measurement from a Syscal, reject the irregular ones and choose the
+  windows. See :ref:`guide-processing-decays`.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.16.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+- |Feature| **SBC 0.25.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
   :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>`,
   :ref:`several lines on one page <app-compare>` and
-  :ref:`lines in 3D <app-fence>`. :ref:`app-noisy-line` shows them on one line, with its file.
+  :ref:`lines in 3D <app-fence>`. It also has the :ref:`interpretation <app-interpretation>` of soundings and profiles, and the
+  :ref:`bodies to drill <app-bodies>`. :ref:`app-noisy-line` shows a line from the file to the result. See
+  :ref:`what each version brought <app-versions>`.
+- |Feature| **SBC tells you about new versions.** It shows what changed, and installs the new version now or at the next start. See
+  :ref:`app-update`.
 - |Feature| **Interpretation of soundings and profiles.** ``interpret`` names the ground under a sounding and ranks all the anomalies of
   a line. Soundings also choose their number of layers, resist spikes and show their equivalent models. See :ref:`guide-sounding-interpretation`
   and :ref:`guide-profiling-interpretation`.
@@ -50,7 +63,8 @@ Highlights
   added in between. See :ref:`guide-river-budget`.
 - |Feature| **Figures of the rivers.** Boxes beside the limits, floods with their dates, tributaries drawn as branches,
   and one set of options for the title, colors, size and language, English or French. See :ref:`guide-river-look`.
-- |Docs| **A tutorial with real data.** The soil of the Mara River, in Kenya. See :ref:`tutorial-mara`.
+- |Docs| **New tutorials.** The soil of the Mara River, in Kenya, with real data: :ref:`tutorial-mara`. Standard IP with simulated files, for
+  ore, :ref:`tutorial-ore`, and to leave out a clay before drilling for water, :ref:`tutorial-ip-water`.
 
 What changes for you
 --------------------
@@ -62,8 +76,10 @@ What changes for you
 - |Fix| **More iterations on a difficult line.** An inversion could stop too early, and now continues. If WATex says that the section still
   changed, use ``max_iter=20``.
 - |API Change| **Soundings look different.** AB/2 is now logarithmic too. ``ves.plot(xscale="linear", grid="light")`` gives the figure of 2.0.
-- |API Change| **Projects of SBC.** SBC 0.13 opens your older projects, and keeps their sections as they are. An older SBC does not open a
-  project of 0.13.
+- |API Change| **Projects of SBC.** SBC opens your older projects, and keeps their sections as they are. A version before 0.13 does not open
+  a project of a version after it.
+- |New| **SBC looks for new versions.** From 0.25, it reads the public list of its versions once a day. It sends nothing about you or your
+  data, and you can turn it off in ``Help > Check for updates``.
 
 Known limits
 ------------
@@ -75,6 +91,8 @@ Known limits
 - The score of the data uses limits that WATex chose. It compares your own lines, and it is not a standard.
 - The contaminants and the budget of a river were checked on simulated rivers only. The suspended matter was compared with a published
   study of the Mara River.
+- The inversion of IP in 3D and the proposed boreholes were tested on simulated grounds only. The kinds of ground for ore are a first
+  sorting: the polarization alone does not prove an ore.
 - Electrodes under water are not possible yet.
 
 What you need

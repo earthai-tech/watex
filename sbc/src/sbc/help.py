@@ -396,7 +396,9 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "it for lines close to each other: not more than about 4 "
         "times the distance between the electrodes. It needs the true "
         "places of the lines. 13 lines of 53 electrodes take about 5 "
-        "minutes. Lines that you hide are left out.",
+        "minutes. Lines that you hide are left out. If all are "
+        "IP lines, the volume has the polarization too: choose it in "
+        "<b>Property</b>.",
     ),
     "fence_places": (
         "Places of the lines",
@@ -497,6 +499,57 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "and <i>rock</i>. They show if the colors agree with the "
         "rocks.",
     ),
+    "polarized_over": (
+        "Polarized over",
+        "Least polarization of a target, for the section <i>Kinds of "
+        "ground, for ore</i>. Leave it empty for twice the middle "
+        "value of the section. When boreholes met the ore, change it "
+        "until the kinds agree with them.",
+    ),
+    "conductive_under": (
+        "Conductive under",
+        "Highest resistivity of a conductor (ohm.m), for the same "
+        "section. Leave it empty for a quarter of the middle value.",
+    ),
+    "least_ip": (
+        "Chargeability over",
+        "Least chargeability of a body (mV/V). Begin with about three "
+        "times the middle of the block. A lower limit gives a larger "
+        "volume, so try several.",
+    ),
+    "most_ip": (
+        "Chargeability under",
+        "Highest chargeability of a body (mV/V), for example to find "
+        "an aquifer without clay.",
+    ),
+    "least_resistivity": (
+        "Resistivity over",
+        "Least resistivity of a body (ohm.m). It leaves out graphite "
+        "and clay when the ore is not conductive.",
+    ),
+    "most_resistivity": (
+        "Resistivity under",
+        "Highest resistivity of a body (ohm.m), for a massive ore, a "
+        "clay or an aquifer.",
+    ),
+    "density": (
+        "Density",
+        "Tonnes in one cubic metre of the rock, 2.6 to 2.8 for most "
+        "rocks and 3 to 4.5 with many sulfides. Leave it empty for "
+        "volumes only.",
+    ),
+    "dip": (
+        "Dip of the boreholes",
+        "Angle between a borehole and the horizontal. 90 degrees is "
+        "vertical. An inclined borehole crosses a steep vein better.",
+    ),
+    "fence_bodies": (
+        "Find the bodies",
+        "Joins the cells of the block that are inside of the limits. "
+        "The tab <i>Interpretation</i> has the volume, the tonnage "
+        "and one borehole for each body. A body that the measurements "
+        "do not reach can be false, so it gets no borehole.",
+    ),
     "layers": (
         "Table of the layers",
         "Click on a number to change it. The curve follows. The 95% "
@@ -523,6 +576,13 @@ PARTS = {
         *("depth", "max_iter", "robust", "speed", "views"),
         *("frequency", "step", "stations", "fill", "dots", "whole"),
         *("veil", "top_only", "small_ticks", "drilled", "errors"),
+    ),
+    "Kinds of ground, for ore": (
+        *("polarized_over", "conductive_under"),
+    ),
+    "Bodies to drill": (
+        *("least_ip", "most_ip", "least_resistivity"),
+        *("most_resistivity", "density", "dip", "fence_bodies"),
     ),
     "Blocks, known zones and limits": (
         *("block_width", "first_row", "row_growth", "rows", "cells"),
@@ -694,6 +754,12 @@ calculation uses all the measurements, and the figure becomes a block
 with an open corner. The lines must not be more than about 4 times the
 distance between the electrodes apart. File &gt; Export writes the
 block for ParaView (.vtk) or as a table.</p>
+<h3>Bodies and boreholes</h3>
+<p>After <b>Invert in 3D</b>, write in <b>Bodies to drill</b> what you
+look for: a chargeability over 25 mV/V, for example. Press <b>Find the
+bodies</b>. The figure shows them with a borehole through each one, and
+the tab <b>Interpretation</b> has their volume and the places to drill.
+File &gt; Export writes the boreholes as a table.</p>
 """
 
 _SIP = """

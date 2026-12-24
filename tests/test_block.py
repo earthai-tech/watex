@@ -1,5 +1,7 @@
 """Blocks of the ground in 3D, and the bodies inside."""
 
+import copy
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -215,3 +217,82 @@ def test_wrong_inputs(lines, block, holes):
     one = wx.TargetBodies(resistivity=(300, None))
     with pytest.raises(ValidationError, match="'top'"):
         one.fit(block, boreholes=holes.drop(columns="top"))
+
+
+def lean(found, slope, wide=9.0):
+    """Put one leaning body in the block, long to the north."""
+    block = found.block_
+    # The ground is flat here: the slope is that of the body alone.
+    block.elevation = np.full(block.shape[1:], 40.0)
+    depth, north, east = np.meshgrid(
+        block.depth, block.northing, block.easting, indexing="ij"
+    )
+    middle = block.easting.mean() + slope * (depth - 6)
+    long = np.abs(north - block.northing.mean()) < 22
+    body = (np.abs(east - middle) < wide / 2) & long
+    body &= (depth > 2) & (depth < 14)
+    found.label_ = body.astype(int)
+    found.chance_ = np.where(body, 0.9, 0.0)
+    found.n_bodies_ = 1
+    return found
+
+
+@pytest.mark.parametrize("slope, azimuth", [(0.8, 270), (-0.8, 90)])
+def test_borehole_comes_from_the_side_where_a_body_goes_down(
+    block, slope, azimuth
+):
+    block = copy.copy(block)
+    found = wx.TargetBodies(resistivity=(300, None)).fit(block)
+    lean(found, slope)
+    hole = found.plan_holes().loc[1]
+    assert abs(hole["azimuth"] - azimuth) < 5
+    assert hole["dip"] == 60
+    assert hole["slope"] == pytest.approx(0.8, abs=0.2)
+    assert 0 < hole["enter"] < hole["leave"] < hole["length"]
+    assert hole["metres"] > 4
+    # It starts on the ground, over the lower side of the body.
+    away = hole["easting"] - block.easting.mean()
+    assert away * slope > 0
+    ax = found.plot(holes=found.plan_holes())
+    names = [t.get_text() for t in ax.get_legend().get_texts()]
+    assert "Proposed borehole" in names
+
+
+def test_hill_does_not_turn_the_borehole(block):
+    block = copy.copy(block)
+    found = wx.TargetBodies(resistivity=(300, None)).fit(block)
+    lean(found, 0.4)
+    # The ground goes up as fast to the east.
+    block.elevation = (
+        40 + 0.4 * np.meshgrid(block.easting, block.northing)[0]
+    )
+    hole = found.plan_holes().loc[1]
+    assert abs(hole["azimuth"] - 270) < 5
+
+
+def test_round_body_gets_a_vertical_borehole(block):
+    block = copy.copy(block)
+    found = wx.TargetBodies(resistivity=(300, None)).fit(block)
+    lean(found, 0, wide=44)
+    assert found.plan_holes().loc[1, "dip"] == 90
+    with pytest.raises(ValidationError, match="dip"):
+        found.plan_holes(dip=10)
+
+
+def test_body_without_measurements_is_named(block):
+    seen = block.covered()
+    assert seen.shape == block.shape
+    # A line sees less at depth.
+    assert seen[-1].sum() < seen[0].sum()
+    found = wx.TargetBodies(resistivity=(300, None)).fit(block)
+    assert found.bodies_["measured"].between(0, 1).all()
+
+
+def test_wide_block_is_not_cut(block):
+    ax = block.plot(cut=False)
+    ax.figure.canvas.draw()
+    image = np.asarray(ax.figure.canvas.buffer_rgba())[..., :3]
+    drawn = np.flatnonzero((image < 250).any(axis=2).any(axis=0))
+    square = ax.get_window_extent()
+    assert square.width >= ax.figure.bbox.width - 1
+    assert drawn[0] > 0 and drawn[-1] < image.shape[1] - 1

@@ -122,6 +122,41 @@ class GroundBlock:
         """Cells in depth, to the north and to the east."""
         return self.values["resistivity"].shape
 
+    def covered(self) -> NDArray:
+        """Return the cells that the measurements reach.
+
+        A line sees less at depth near its ends. The values there are
+        only a guess, made from the nearest ones.
+
+        Returns
+        -------
+        ndarray of bool
+            Same shape as the values.
+        """
+        from ._build import _find_inside
+
+        grid = np.stack(
+            np.meshgrid(self.easting, self.northing), axis=-1
+        ).reshape(-1, 2)
+        near = 0.75 * self.cell[0]
+        out = np.zeros(self.shape, dtype=bool)
+        for i in range(len(self.depth)):
+            places = [
+                s.place[np.isfinite(s.values["resistivity"][:, i])]
+                for s in self.sheets.values()
+            ]
+            places += [
+                np.reshape(place, (1, 2))
+                for place, values in self.soundings.values()
+                if np.isfinite(values[i])
+            ]
+            places = np.vstack(places)
+            if len(places):
+                out[i] = _find_inside(places, grid, near).reshape(
+                    self.shape[1:]
+                )
+        return out & np.isfinite(self.values["resistivity"])
+
     @property
     def cell(self) -> tuple[float, float]:
         """Side and height of the cells (m)."""

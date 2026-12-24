@@ -8,8 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile, looks,
-interpretation, line, compare, display, blocks, choices, study, noisy,
-sip, processing, recordings, files, license.
+interpretation, line, ip, compare, display, blocks, choices, study,
+noisy, sip, processing, recordings, files, license.
 """
 
 import os
@@ -60,7 +60,10 @@ def keep(source, name):
     """Save a window or a picture, with few colors to be light."""
     if not isinstance(source, Image.Image):
         source = picture(source)
-    light = source.quantize(256, dither=Image.Dither.NONE)
+    # A few passes keep the colors of small places, as the scales.
+    light = source.convert("RGB").quantize(
+        256, kmeans=4, dither=Image.Dither.NONE
+    )
     light.save(FOLDER / f"{name}.png", optimize=True)
 
 
@@ -481,6 +484,30 @@ def draw_line():
         window.view.refresh()
         settle()
         keep(window.view, name)
+    close(window)
+
+
+def draw_ip():
+    """The ore line of the tutorial, cleaned, with its three views."""
+    folder = SOURCE / "user_guide" / "tutorials" / "ore" / "data"
+    places = pd.read_csv(folder / "electrodes.csv")
+    path = places[places["line"] == "L7"]
+    survey = wx.read_ert(folder / "L7.csv", topography=path)
+    work = wx.DataProcessor().fit(survey)
+    work.apply("bad_electrodes")
+    work.apply("ip_spikes")
+    window = open_window(1280, 1000)
+    window.add([Line("L7", work.data_, method="IP")])
+    invert(window)
+    window.item.views = ["section", "ip", "ore"]
+    window.item.top_only = True
+    window._show_item(window.item)
+    window.bottom_dock.hide()
+    settle(300)
+    window.view.refresh()
+    window._panel.verticalScrollBar().setValue(10000)
+    settle(700)
+    keep(window, "ip_line")
     close(window)
 
 
@@ -1090,6 +1117,7 @@ DRAWINGS = {
     "display": draw_display,
     "profile": draw_profile,
     "line": draw_line,
+    "ip": draw_ip,
     "blocks": draw_blocks,
     "choices": draw_choices,
     "study": draw_study,

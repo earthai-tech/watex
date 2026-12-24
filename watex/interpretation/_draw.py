@@ -19,6 +19,7 @@ from ..plotting import draw_scale, section_colors, section_levels
 from ._block import UNITS, GroundBlock, edges
 
 if TYPE_CHECKING:
+    import pandas as pd
     from mpl_toolkits.mplot3d import Axes3D
 
     from ._bodies import TargetBodies
@@ -129,6 +130,7 @@ def draw_bodies(
     fence: bool,
     height: float | None,
     view: tuple[float, float],
+    holes: pd.DataFrame | None = None,
 ) -> Axes3D:
     """Draw each body as a smooth volume, under the ground."""
     ax = _new(ax, view)
@@ -156,7 +158,23 @@ def draw_bodies(
     _draw_box(ax, block)
     if fence:
         _draw_lines(ax, block)
+    if holes is not None:
+        for i, hole in enumerate(holes.itertuples()):
+            turn, side = np.radians([hole.dip, hole.azimuth])
+            away = hole.length * np.cos(turn)
+            ax.plot(
+                hole.easting + np.array([0, away * np.sin(side)]),
+                hole.northing + np.array([0, away * np.cos(side)]),
+                hole.elevation
+                - np.array([0, hole.length * np.sin(turn)]),
+                color=_SITE,
+                linewidth=2.2,
+                zorder=20,
+                label=None if i else "Proposed borehole",
+            )
     for i, site in found.sites_.iterrows():
+        if holes is not None:
+            break
         row = np.argmin(np.abs(block.northing - site["northing"]))
         column = np.argmin(np.abs(block.easting - site["easting"]))
         top = block.elevation[row, column]
@@ -235,8 +253,12 @@ def _fill(
     """Make the view as large as the figure allows."""
     corners = np.array(list(itertools.product(*limits))).T
     # The scale of colors stays under the ground.
-    tall = ax.figure.get_figheight()
-    ax.set_position((0, 0.55 / tall - 0.03, 1, 1.08))
+    wide, tall = ax.figure.get_size_inches()
+    # Matplotlib draws in a square, and cuts what goes out of it. So
+    # the square is as large as the longer side of the figure.
+    middle = 0.55 / tall + 0.51
+    high = max(1.08, wide / tall)
+    ax.set_position((0, middle - high / 2, 1, high))
     ax.apply_aspect()
     ax.M = ax.get_proj()
     x, y, _ = proj3d.proj_transform(*corners, ax.M)
