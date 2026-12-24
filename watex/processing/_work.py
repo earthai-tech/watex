@@ -115,6 +115,29 @@ class Work:
             )
         )
 
+    def at_frequency(self, frequency: float) -> Work:
+        """Return the line at the nearest frequency, to look at it."""
+        if self.spectra is None:
+            raise ValidationError(
+                "`frequency` is for data at several frequencies."
+            )
+        band = self.spectra["frequency"]
+        place = int(np.abs(np.log(band / frequency)).argmin())
+        values = {
+            name: array[:, place]
+            for name, array in self.spectra.items()
+            if name != "frequency"
+        }
+        table = self.table[list(POLES)].assign(**values)
+        table = ElectricalSurvey(table, self.topography).to_frame()
+        return replace(
+            self,
+            kind="line",
+            table=table.assign(use=self.use),
+            spectra=None,
+            frequency=float(band[place]),
+        )
+
     def reject(self, rows: Any) -> int:
         """Stop using some rows, and return how many were used.
 

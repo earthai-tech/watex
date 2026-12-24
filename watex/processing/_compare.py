@@ -15,9 +15,17 @@ _OLD = "#adb5bd"
 
 
 def plot_changes(
-    before: Work, after: Work, kind: str, axes: Any
+    before: Work,
+    after: Work,
+    kind: str,
+    axes: Any,
+    frequency: float | None = None,
 ) -> list[Any]:
     """Draw both, with what was rejected."""
+    if frequency is not None:
+        before, after = (
+            work.at_frequency(frequency) for work in (before, after)
+        )
     if kind not in after.table or kind in ("use", "a", "b", "m", "n"):
         raise ValidationError(f"These data have no {kind!r} to draw.")
     if axes is not None and not isinstance(axes, Sequence):

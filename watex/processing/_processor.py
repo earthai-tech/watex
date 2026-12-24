@@ -296,6 +296,8 @@ class DataProcessor(BaseSurveyModel):
         self,
         kind: str = "resistivity",
         axes: Axes | Sequence[Axes] | None = None,
+        *,
+        frequency: float | None = None,
     ) -> list[Axes]:
         """Draw the data before and after the steps.
 
@@ -306,6 +308,10 @@ class DataProcessor(BaseSurveyModel):
             ``"chargeability"``.
         axes : matplotlib Axes or sequence of them, optional
             One for a sounding or a profile, two for a line.
+        frequency : float, optional
+            For SIP, draw the nearest frequency (Hz). By default, the
+            resistivity is the one at the middle frequency, and the
+            phase is the median of all.
 
         Returns
         -------
@@ -315,7 +321,7 @@ class DataProcessor(BaseSurveyModel):
 
         self._check_fitted()
         return plot_changes(
-            self._states[0], self._states[-1], kind, axes
+            self._states[0], self._states[-1], kind, axes, frequency
         )
 
 

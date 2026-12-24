@@ -73,6 +73,7 @@ class CompareView(FigureView):
         self.before: Work | None = None
         self.after: Work | None = None
         self.column = "resistivity"
+        self.frequency: float | None = None
         self.picking = False
         self._axes: list[Any] = []
         self._start: Any = None
@@ -95,7 +96,8 @@ class CompareView(FigureView):
         else:
             axes = self.stack([UNDER_SCALE])
         self._axes = plot_changes(
-            self.before, self.after, self.column, axes
+            *(self.before, self.after, self.column, axes),
+            self.frequency,
         )
         if self.after.is_line:
             # One scale of colors is enough for both.
@@ -288,6 +290,10 @@ class ProcessingWindow(QDialog):
         self.by_hand.setExclusive(False)
         top = QHBoxLayout()
         top.addWidget(self.column)
+        self.band = QComboBox()
+        self.band.setToolTip("The frequency that the figure shows")
+        self.band.currentIndexChanged.connect(self._turn_column)
+        top.addWidget(self.band)
         top.addStretch()
         for name, text, tip in (
             (
@@ -430,6 +436,7 @@ class ProcessingWindow(QDialog):
             [v for v in _registry.VIEWS.values() if v.fits(now)],
         )
         self._show_columns(now)
+        self._show_band(work.first_)
         history = work.history_
         history["title"] = [STEPS[s].title for s in history["step"]]
         history["note"] = [in_words(n) for n in history["note"]]
@@ -470,8 +477,20 @@ class ProcessingWindow(QDialog):
         self.column.setVisible(work.is_line)
         self.view.column = self.column.currentData()
 
+    def _show_band(self, first: Work) -> None:
+        """Offer the frequencies of the file, once."""
+        self.band.setVisible(first.spectra is not None)
+        if first.spectra is None or self.band.count():
+            return
+        self.band.blockSignals(True)
+        self.band.addItem("All the frequencies", None)
+        for one in first.spectra["frequency"]:
+            self.band.addItem(f"{one:.4g} Hz", float(one))
+        self.band.blockSignals(False)
+
     def _turn_column(self) -> None:
         self.view.column = self.column.currentData()
+        self.view.frequency = self.band.currentData()
         self.view.refresh()
 
     def _hidden(self) -> dict[str, set[str]]:

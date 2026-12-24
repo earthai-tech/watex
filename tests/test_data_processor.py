@@ -213,6 +213,18 @@ def test_figures(line, sounding):
         work.plot("phase")
 
 
+def test_figure_of_one_frequency(spectral, line):
+    work = wx.DataProcessor().fit(spectral)
+    one = work.work_.at_frequency(9.0)
+    assert one.frequency == 10
+    phase = one.table["phase"].to_numpy()
+    np.testing.assert_allclose(phase, spectral.phase[:, 2])
+    work.apply("frequencies", high=5)
+    assert len(work.plot("phase", frequency=9.0)) == 2
+    with pytest.raises(ValidationError, match="several frequencies"):
+        wx.DataProcessor().fit(line).plot(frequency=1.0)
+
+
 def test_available_and_not_fitted(line):
     steps = wx.DataProcessor().fit(line).available()
     assert "geometry" in steps.index
