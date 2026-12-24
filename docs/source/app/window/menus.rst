@@ -36,7 +36,8 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - Model
      - Layers to edit by hand, split, delete, equivalent models
    * - Line
-     - Topography
+     - Topography, :ref:`blocks, known zones and limits <app-line-settings>`, :ref:`errors of the measurements and RMS after
+       each iteration <app-line-checks>`
    * - Section
      - Section between soundings, and lines in 3D
    * - Window
@@ -91,7 +92,7 @@ File
      - PNG, PDF or SVG; a web page for lines in 3D
    * - Export results
      -
-     - CSV or Excel
+     - CSV or Excel; points for Surfer for a line
    * - Quit
      - Ctrl+Q
      - Closes SBC, after a question if something is not saved
@@ -137,6 +138,8 @@ All the other keys
      - Process the data
    * - F8
      - Statistics of the data
+   * - F9
+     - Blocks, known zones and limits of a line
    * - F11
      - Figure alone, or all the panels again
    * - Ctrl+Z

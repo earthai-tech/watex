@@ -8,7 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, choices, study, sip, processing, recordings, files, license.
+line, blocks, choices, study, sip, processing, recordings, files,
+license.
 """
 
 import os
@@ -470,6 +471,98 @@ def draw_choices():
     close(window)
 
 
+#: The rock under the clay of the example, as a borehole finds it.
+ROCK = wx.KnownZone(700, x=(100, 115), depth=(15, 25))
+
+
+def draw_blocks():
+    """The finer settings of a line, the look, and the errors."""
+    window = open_window(1200, 520)
+    window.example(LINE)
+    item = window.item
+    asked = window.edit_settings()
+    settle(500)
+    keep(asked, "settings_blocks")
+    asked.add_zone(ROCK)
+    asked.borders.add((1, 90, 4))
+    asked.borders.add((1, 125, 4))
+    asked.show_blocks()
+    asked.tabs.setCurrentIndex(2)
+    settle(500)
+    keep(asked, "settings_known")
+    asked.reject()
+
+    # A bad contact, to have something to find.
+    good = item.survey.to_frame()["resistivity"]
+    for row, factor in ((40, 1.9), (41, 0.5), (112, 1.7)):
+        window._write_line(row, "resistivity", factor * good[row])
+    window._data_changed()
+    item.views = ["section"]
+    invert(window)
+    window.show_errors()
+    settle(500)
+    keep(window.beside, "errors_window")
+    window.beside.close()
+    window.show_rms()
+    settle(500)
+    keep(window.beside, "rms_window")
+    window.beside.close()
+    for _ in range(3):
+        window.undo()
+    invert(window)
+
+    window.show_whole()
+    out = []
+    usual = {"fill": "contours", "dots": False, "whole": False}
+    usual["veil"] = False
+    for changes in (
+        {},
+        {"fill": "blocks", "dots": True},
+        {"whole": True, "veil": True},
+    ):
+        for name, value in (usual | changes).items():
+            setattr(item, name, value)
+        window.view.refresh()
+        settle(700)
+        out.append(picture(window.view))
+    keep(join(out, down=True, gap=0), "line_looks")
+    for name, value in usual.items():
+        setattr(item, name, value)
+    out = []
+    for step in (1, 3, None):
+        item.step = step
+        window.view.refresh()
+        settle(500)
+        out.append(picture(window.view))
+    keep(join(out, down=True, gap=0), "line_iterations")
+    window.show_whole()
+
+    line = reading.EXAMPLES[LINE]
+    settings = wx.SectionSettings
+    compare(
+        window,
+        line,
+        {
+            "Fast": {"speed": "fast", "fill": "blocks"},
+            "Usual": {"fill": "blocks"},
+            "Fine": {"speed": "fine", "fill": "blocks"},
+        },
+        ["section"],
+        "line_speeds",
+    )
+    compare(
+        window,
+        line,
+        {
+            "Without the borehole": {},
+            "With the borehole": {"settings": settings(zones=[ROCK])},
+        },
+        ["section"],
+        "line_known_zone",
+    )
+    close(window)
+
+
 def village():
     """Write the files of the study, from a simulated ground.
 
@@ -721,6 +814,7 @@ DRAWINGS = {
     "volume": draw_volume,
     "profile": draw_profile,
     "line": draw_line,
+    "blocks": draw_blocks,
     "choices": draw_choices,
     "study": draw_study,
     "sip": draw_sip,

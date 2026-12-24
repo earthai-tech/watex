@@ -39,7 +39,7 @@ _INK = "#222222"
 _ON_GROUND = MaxNLocator(18, steps=[1, 2, 5, 10])
 # Coverage (decades) under which a section is as pale as possible, and
 # above which it is not pale.
-_PALE = -3.5, -2.0
+_PALE = -2.6, -1.5
 
 
 def section_levels(values: ArrayLike, *, log: bool = True) -> NDArray:
@@ -500,6 +500,8 @@ def _veil(ax, x, depth, seen, outline, height) -> None:
         origin="lower",
         aspect="auto",
         interpolation="bilinear",
+        # Images are under the other colors if nothing is said.
+        zorder=1.5,
     )
     ax.axis(limits)
     _clip(drawn, edge, ax)

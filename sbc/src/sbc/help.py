@@ -118,6 +118,122 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "less. Keep it on for field data. The column "
         "<i>Weight</i> of the table shows which ones.",
     ),
+    "speed": (
+        "Detail of the blocks",
+        "The section is made of blocks. <i>Fast</i> has one block "
+        "between two electrodes: use it to look at a line for the "
+        "first time, or for a very long line. <i>Fine</i> has four: "
+        "a small shallow body has a better shape, but the "
+        "calculation is longer. The data do not see more with it.",
+    ),
+    "block_width": (
+        "Width of the blocks",
+        "As a part of the distance between two electrodes. 0.5 is "
+        "usual, 1 is faster and 0.25 is finer.",
+    ),
+    "first_row": (
+        "First row",
+        "Thickness of the first row of blocks, as a part of the "
+        "distance between two electrodes.",
+    ),
+    "row_growth": (
+        "Growth of the rows",
+        "Each row is this many times thicker than the one above, "
+        "because the data see less detail with depth.",
+    ),
+    "rows": (
+        "Depths of the rows",
+        "Depths of the limits between the rows (m), such as "
+        "<i>1 2.5 5 9 15</i>. Leave it empty for the usual ones. "
+        "Write them to compare with an old section.",
+    ),
+    "cells": (
+        "Cells between electrodes",
+        "How finely the current is calculated. 4 is usual. 2 is about "
+        "two times faster, and less exact.",
+    ),
+    "terrain": (
+        "Rows under a hill",
+        "The calculation always uses the true ground surface. This "
+        "tells how the deep rows go: parallel to the surface, "
+        "horizontal as the top of the rock often is, or parallel to "
+        "the general slope. The difference is usually small.",
+    ),
+    "smoothing": (
+        "Smoothing",
+        "SBC finds the smoothing from the data. More than 1 gives a "
+        "simpler section, less than 1 more details, but also more "
+        "false zones.",
+    ),
+    "deep_smoothing": (
+        "Smoothing with depth",
+        "Each row is smoothed this many times more than the one "
+        "above. Try 1.05 to 1.1 if false zones appear at the bottom.",
+    ),
+    "start": (
+        "First resistivity",
+        "The calculation starts from this uniform ground (ohm.m). Try "
+        "two different values: the zones that change are not known.",
+    ),
+    "enough": (
+        "Stop at this RMS",
+        "Stop when the difference is below this value (%). Leave it "
+        "empty, and SBC stops when the section does not change any "
+        "more.",
+    ),
+    "bounds": (
+        "Limits of the resistivity",
+        "Lowest and highest resistivity of the section (ohm.m), such "
+        "as <i>10 5000</i>. Use what you know of the rocks.",
+    ),
+    "zones": (
+        "Known zones",
+        "Parts of the ground whose resistivity you know, for instance "
+        "from a borehole. The section stays near this value, within "
+        "the error, and the rest follows it. Tick <i>Sharp</i> if the "
+        "zone ends at its limits. A click with the right button on "
+        "the section writes one at this place.",
+    ),
+    "borders": (
+        "Borders",
+        "Lines where the ground can change suddenly, such as a fault "
+        "or the top of the rock. Write two points or more for each "
+        "one, with the same number. Nothing is smoothed across them.",
+    ),
+    "fill": (
+        "Colors",
+        "<i>Smooth colors</i> is easier to read. <i>Blocks</i> shows "
+        "the exact result of the calculation, and its true detail.",
+    ),
+    "dots": (
+        "Small white points",
+        "Mark the center of each block, and the place of each "
+        "measurement in the measured and calculated sections.",
+    ),
+    "whole": (
+        "All the blocks",
+        "Also draw the sides and the bottom, that have no "
+        "measurement. What they show is mostly guessed.",
+    ),
+    "veil": (
+        "Pale where the data see little",
+        "The colors become pale where the measurements hardly see "
+        "the ground. Do not interpret these zones.",
+    ),
+    "step": (
+        "Iteration to show",
+        "The resistivity after each step of the calculation. A zone "
+        "that only appears in the last steps can come from the noise.",
+    ),
+    "errors": (
+        "Errors of the measurements",
+        "The difference between each measurement and what the section "
+        "gives. Measurements far from all the others are often bad "
+        "contacts. Leave them out, then invert again, but not more "
+        "than a few percent. <i>Keep neighbors that agree</i> does "
+        "not touch several neighbors that are all too high, or all "
+        "too low: a true body of the ground often makes them.",
+    ),
     "b": (
         "Electrode B",
         "Position of the second current electrode on the line (m). "
@@ -298,8 +414,14 @@ PARTS = {
     "Lines of electrodes": (
         *("line_array", "method", "style", "error"),
         *("phase_error", "flatness"),
-        *("depth", "max_iter", "robust", "views", "frequency"),
-        "stations",
+        *("depth", "max_iter", "robust", "speed", "views"),
+        *("frequency", "step", "stations", "fill", "dots", "whole"),
+        *("veil", "errors"),
+    ),
+    "Blocks, known zones and limits": (
+        *("block_width", "first_row", "row_growth", "rows", "cells"),
+        *("terrain", "smoothing", "deep_smoothing", "start"),
+        *("enough", "bounds", "zones", "borders"),
     ),
     "Lines in 3D": (
         *("fence_shown", "fence_quantity", "fence_places"),
@@ -394,6 +516,18 @@ misfit: a bad electrode makes a diagonal of bad points.</li>
 section are the least known.</li>
 <li>The calculation supposes that the ground does not change across
 the line.</li>
+</ul>
+<h3>To go further</h3>
+<ul>
+<li><b>Line &gt; Blocks, known zones and limits</b> (F9) shows the
+blocks before the calculation. Write there what a borehole found, or
+the line of a fault. Save these settings to use them again.</li>
+<li><b>Line &gt; Errors of the measurements</b> shows how far each one
+is from the section, and leaves out the worst ones.</li>
+<li><b>Line &gt; RMS after each iteration</b> tells if the calculation
+had finished.</li>
+<li>Under <i>Look of the sections</i>, show the blocks, small white
+points, or make pale what the data hardly see.</li>
 </ul>
 """
 

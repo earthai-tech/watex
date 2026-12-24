@@ -15,8 +15,8 @@ application.
 
    The settings of a line.
 
-From top to bottom, a line has four parts: its topography, the settings of the inversion, the
-button **Invert**, and the sections to show. A sounding has the :ref:`table of its layers
+From top to bottom, a line has five parts: its topography, the settings of the inversion, the
+button **Invert**, the sections to show, and their look. A sounding has the :ref:`table of its layers
 <app-layers>` at the bottom, and a profile the numbers of its station.
 
 How it works
@@ -24,7 +24,7 @@ How it works
 
 - The usual values are good for a first inversion. Change one setting at a time, and compare.
 - A setting of the inversion does nothing before you press **Invert** again. The array and
-  *Sections to show* change the figure at once.
+  *Sections to show* and *Look of the sections* change the figure at once.
 - An empty box means the automatic value, which is written in gray.
 - Write a decimal with a point or a comma. If a value is not possible, SBC says so and puts the last
   one back.
@@ -49,6 +49,10 @@ Do not try them all. Start from what you see:
      - A larger *Error of the data*, or the topography
    * - The section is too simple, and the RMS is far above the error of the data
      - Look at the misfit first. Then a smaller *Error of the data*
+   * - The section goes to values that no rock of the place has
+     - *Limits of the resistivity*, in :ref:`app-line-settings`
+   * - A borehole gives the depth of the rock
+     - A *Known zone*, in the same window
    * - You expect layers, or fractures
      - *Flatness* above 1, or below 1. :ref:`app-ert` shows the difference
    * - A message says that the section still changed
@@ -76,6 +80,13 @@ ERT, IP, SIP and SSIP lines
 ---------------------------
 
 .. sbc-settings:: Lines of electrodes
+
+Blocks, known zones and limits
+------------------------------
+
+These are in a window of their own: see :ref:`app-line-settings`.
+
+.. sbc-settings:: Blocks, known zones and limits
 
 Lines in 3D
 -----------

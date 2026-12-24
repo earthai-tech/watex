@@ -59,4 +59,4 @@ class FlowSolver(SectionSolver):
 
     def _combine(self, table: NDArray) -> NDArray:
         """Return the drawdown of each measurement."""
-        return table[self._observed, self._pumped]
+        return table[..., self._observed, self._pumped]

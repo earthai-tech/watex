@@ -137,7 +137,7 @@ def _draw(
     if whole:
         side, row = np.meshgrid(ert.blocks_.x, ert.blocks_.depth)
         options["grid"] = side, mesh.height(side, row)
-        options["seen"] = table["coverage"].to_numpy()
+        options["seen"] = _seen(ert)
     return plot_section(
         ax,
         x,
@@ -157,6 +157,21 @@ def _draw(
         stations=stations,
         **options,
     )
+
+
+def _seen(ert: ERT) -> np.ndarray:
+    """Return the coverage as the option ``section_veil`` needs it.
+
+    The blocks of the sides and of the bottom go on far away, so
+    their coverage is too large: they take that of their neighbors.
+    """
+    out = ert.section_["coverage"].to_numpy().copy()
+    out = out.reshape(-1, len(ert.blocks_.x) - 1)
+    if min(out.shape) > 2:
+        out[-1] = np.minimum(out[-1], out[-2])
+        for side, near in ((0, 1), (-1, -2)):
+            out[:, side] = np.minimum(out[:, side], out[:, near])
+    return out.ravel()
 
 
 def _step_view(ert: ERT, name: str) -> View | None:

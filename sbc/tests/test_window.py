@@ -7,6 +7,7 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QToolButton
 from sbc.help import SETTINGS
+from sbc.inversion import SettingsWindow
 from sbc.panels import HelpButton, ImportDialog
 from sbc.progress import describe_step, write_time
 from sbc.project import SUFFIX, Project
@@ -408,7 +409,7 @@ def test_ssip_from_start_to_project(window, tmp_path):
         for name in ("phase", "measured")
     )
     top = np.interp(230, found.mesh_.x, found.mesh_.elevation)
-    ((text, see),) = view.offers(Mouse(ground, 230, top - 30))
+    _, (text, see) = view.offers(Mouse(ground, 230, top - 30))
     assert text == "Spectrum at 230 m, 30 m deep"
     see()
     assert "Spectrum" in " ".join(words(window.beside.view))
@@ -553,10 +554,15 @@ def test_every_setting_has_its_help(window):
     window.open_item(line)
     seen |= {
         b.topic
-        for b in TopographyDialog(window.item).findChildren(HelpButton)
+        for dialog in (
+            TopographyDialog(window.item),
+            SettingsWindow(window.item),
+        )
+        for b in dialog.findChildren(HelpButton)
     }
-    # The frequency is offered after the inversion.
-    assert seen == set(SETTINGS) - {"frequency", "west"}
+    # These are offered after the inversion.
+    later = {"frequency", "step", "errors"}
+    assert seen == set(SETTINGS) - later - {"west"}
 
 
 def test_help_is_at_the_right_end(window):

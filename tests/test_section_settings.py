@@ -225,3 +225,15 @@ def test_figures(ground, usual):
     ):
         usual.plot("all")
     plt.close("all")
+
+
+def test_veil_is_over_the_colors(usual):
+    def picture(**options):
+        with wx.option_context(section_whole=True, **options):
+            figure = usual.plot("section").figure
+        figure.canvas.draw()
+        out = np.asarray(figure.canvas.buffer_rgba())[..., :3]
+        plt.close(figure)
+        return out.astype(float).mean()
+
+    assert picture(section_veil=True) > picture() + 0.1

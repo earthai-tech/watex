@@ -16,7 +16,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCursor
 from PySide6.QtWidgets import QMenu
 
-from watex import View3D, get_options
+from watex import View3D, get_options, option_context
 from watex.exceptions import ValidationError, WatexError
 from watex.plotting import (
     DATA,
@@ -541,12 +541,14 @@ class LineView(FigureView):
 
     ``asked_spectrum`` has the distance and the depth of a place of
     the ground, and ``asked_signal`` the electrodes A and M of a
-    measurement.
+    measurement. ``asked_zone`` has a place too, to write there what
+    is known.
     """
 
     follows_size = True
     asked_spectrum = Signal(float, float)
     asked_signal = Signal(float, float)
+    asked_zone = Signal(float, float)
 
     def __init__(self, line: Line, parent=None) -> None:
         super().__init__(parent)
@@ -556,10 +558,18 @@ class LineView(FigureView):
 
     def draw(self) -> None:
         self._shown = {}
-        if self.item.result is None:
-            self._draw_measured()
-        else:
-            self._draw_found()
+        item = self.item
+        found = item.result
+        with option_context(
+            section_fill=item.fill,
+            section_dots=item.dots,
+            section_whole=item.whole,
+            section_veil=item.veil,
+        ):
+            if found is None:
+                self._draw_measured()
+            else:
+                self._draw_found()
 
     def _draw_measured(self) -> None:
         survey = self.item.survey.select(self.item.use)
@@ -600,8 +610,13 @@ class LineView(FigureView):
         options = {}
         if method in ("SIP", "SSIP"):
             options["frequency"] = item.frequency
+        last = len(getattr(item.result, "steps_", ()))
+        early = item.step is not None and item.step < last
         item.result.plot(
-            names,
+            [
+                f"step_{item.step}" if early and n == "section" else n
+                for n in names
+            ],
             axes,
             title=item.name,
             stations=item.stations,
@@ -645,15 +660,27 @@ class LineView(FigureView):
         """Return what can be seen at a place: texts and actions."""
         name = self._shown.get(event.inaxes)
         method = _shown_method(self.item)
-        if name is None or method not in ("SIP", "SSIP"):
+        if name is None:
             return []
         x, depth = event.xdata, self._depth(event)
+        known = []
+        if name in _GROUND:
+            known.append(
+                (
+                    f"The ground is known at {x:.4g} m, {depth:.3g} m "
+                    "deep...",
+                    lambda *_: self.asked_zone.emit(x, depth),
+                )
+            )
+        if method not in ("SIP", "SSIP"):
+            return known
         if name in _GROUND:
             return [
+                *known,
                 (
                     f"Spectrum at {x:.4g} m, {depth:.3g} m deep",
                     lambda *_: self.asked_spectrum.emit(x, depth),
-                )
+                ),
             ]
         if method != "SSIP":
             return []

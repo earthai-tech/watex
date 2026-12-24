@@ -162,15 +162,7 @@ def read_places(text: str) -> dict[float, str] | None:
 
 def invert_line(line: Line) -> wx.ERT:
     """Find the section under a line of electrodes."""
-    names = ["style", "robust", "error", "flatness", "depth"]
-    names.append("max_iter")
-    if line.method in ("SIP", "SSIP"):
-        names.append("phase_error")
-    if line.method == "SSIP":
-        names += ["n_bands", "remove_coupling"]
-    method = getattr(wx, line.method)
-    options = {name: getattr(line, name) for name in names}
-    return method(**options).fit(line.used())
+    return line.make_inversion().fit(line.used())
 
 
 def invert_volume(fence: Fence, lines: list[Line]) -> wx.ERT3D:

@@ -32,7 +32,8 @@ SBC looks at the file and offers only what it allows.
 Settings to try first
 ---------------------
 
-Most lines need only these three. :ref:`app-settings` explains all of them.
+Most lines need only these three. :ref:`app-settings` explains all of them, and :ref:`app-line-settings` shows how to choose
+the blocks and to write what a borehole found.
 
 - **Limits of the zones**: *Smooth* for weathering, *Sharp* for a dyke or the top of the rock.
 - **Error of the data**: 3% on good ground, 5% or more where the contacts are poor. If the section
@@ -60,6 +61,39 @@ use what you know of the geology, and trust what stays in all of them.
 The *Error of the data* acts in the same way as a filter. With 1% instead of 3%, this section follows
 the noise and the RMS goes down to 2.0%. With 10%, it is simpler, and the two zones become less
 conductive: 73 and 66 ohm.m instead of 58 and 57.
+
+.. _app-line-look:
+
+Look of the sections
+--------------------
+
+These settings change the figure at once, and not the result:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 64
+
+   * - Setting
+     - What it does
+   * - Colors: *Smooth colors* or *Blocks*
+     - *Blocks* shows the exact values of the calculation, and its true detail
+   * - Small white points
+     - One in the middle of each block, and one at each measurement
+   * - All the blocks
+     - Also draws the sides and the bottom, where nothing was measured
+   * - Pale where the data see little
+     - Makes the least known zones pale
+
+.. figure:: /images/app/line_looks.png
+   :alt: The same section with smooth colors, with blocks and white points, and with all the blocks.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Smooth colors, then blocks with small white points, then all the blocks with the least known ones pale.
+
+In the third figure, the yellow zones at both ends have no measurement. A reader can take them for a real change
+of the ground, so do not put this figure in a report.
 
 Sections to show
 ----------------
@@ -126,6 +160,8 @@ two conductive zones are above, where the data are good.
      - Usual on difficult ground. Look at the misfit
    * - Above 15%
      - Look for a bad electrode, which makes a diagonal of bad points
+
+:ref:`app-line-checks` shows the difference of each measurement, and leaves out the worst ones.
 
 SBC supposes that the ground does not change across the line. A structure beside the line can
 appear under it. The chapters :ref:`guide-ert` and :ref:`guide-ip` explain the methods, and

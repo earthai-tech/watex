@@ -117,6 +117,9 @@ careful choice for ``error``.
    is the same on both sides of the line. Cross the line with a second one at the place where
    you want to drill, or compare it with a :ref:`sounding <guide-sounding>`.
 
+:ref:`guide-ert-blocks` has the finer settings: the size of the blocks, the known zones, the borders and the limits of
+the resistivity.
+
 :meth:`~watex.ERT.explore` goes further and gives an interval to each zone
 (:ref:`guide-ert-explore`). :ref:`theory-inversion` explains what each option does in the
 equations.

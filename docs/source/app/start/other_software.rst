@@ -137,7 +137,7 @@ sections are the same.
    * - ``Edit data > Exterminate bad datum points``
      - Untick **Use**. The point stays in the project, and you can take it back
    * - ``Edit data > RMS error statistics``
-     - The section *Misfit of the resistivity*, and the column **Weight**
+     - ``Line > Errors of the measurements``, with a limit and a button to leave out the worst ones: :ref:`app-line-checks`
    * - ``Inversion > Least-squares inversion``
      - **Invert** (F5)
    * - *Select robust inversion*, for the data
@@ -148,8 +148,34 @@ sections are the same.
      - *Flatness*, **in the other direction**: see below
    * - *Number of iterations*
      - *Iterations*, 10 at most. SBC stops before if nothing changes
+   * - Model blocks: arrangement, width, thickness of the layers
+     - ``Line > Blocks, known zones and limits`` (F9), which draws them before the inversion: :ref:`app-line-settings`
+   * - *Model refinement*, half the width of the blocks
+     - Always on. *Fine* goes to a quarter of the spacing
+   * - *Limit range of model resistivity*
+     - *Limits of the resistivity*, in ohm.m and not as a factor
+   * - *Fix resistivity of model*, with rectangles
+     - *Known zones*
+   * - *Sharp boundary* between two parts
+     - *Borders*
+   * - *Damping factors*, first and smallest
+     - Nothing to choose: SBC finds the smoothing from the data. *Smoothing* makes it larger or smaller
+   * - *Increase of damping factor with depth*
+     - *Smoothing with depth*
+   * - Type of the topography: uniform or damped grid
+     - *Rows under a hill*
+   * - Trend of the topography to remove
+     - Not needed: the calculation follows the true ground surface
+   * - Save the inversion parameters (``.ivp``)
+     - ``Save settings...``, for other lines and projects
    * - ``Display > Display data and model sections``
      - *Sections to show*
+   * - Number of the iteration to display
+     - The list of iterations, under *Sections to show*
+   * - Display as blocks, and data points as white dots
+     - *Look of the sections*: *Blocks*, *Small white points*
+   * - Save in XYZ or Surfer format
+     - ``File > Export results``, *Points for Surfer*
    * - *Model sensitivity*
      - *What the measurements see*
    * - *Topography options*
@@ -214,10 +240,13 @@ What SBC does not have
 
    * - You are used to
      - Today
-   * - Fix a layer before the inversion
+   * - Fix a layer of a sounding before the inversion
      - Not in SBC. Change it by hand after the inversion, and look at the RMS
    * - Smooth model with many layers for a sounding (Occam)
      - Not in SBC
+   * - Electrodes under water, or a water layer over the line
+     - Not in SBC. A *Known zone* with the resistivity of the water helps, if all the electrodes are at the bottom
+       of shallow water
    * - IP, MT or TEM soundings
      - Not in SBC. For MT, see `pyCSAMT <https://github.com/earthai-tech/pycsamt>`__
    * - Two dates of the same line

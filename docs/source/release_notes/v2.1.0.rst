@@ -18,6 +18,8 @@ Highlights
   volume between the lines. It turns with the mouse, in WATex, in SBC and in a web page. See :ref:`guide-view3d`.
 - |Enhancement| **A better default inversion.** A strong clay no longer spreads to the surface of a section, because its measurements keep
   their weight. See below what this changes for you.
+- |Feature| **Known zones and blocks.** Write what a borehole found, choose the blocks and see them before the
+  inversion, in WATex and in SBC. See :ref:`guide-ert-blocks` and :ref:`app-line-settings`.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and

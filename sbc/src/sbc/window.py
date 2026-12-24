@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+import watex as wx
 from watex import set_options
 from watex.exceptions import WatexError
 from watex.io._table import read_table
@@ -48,8 +49,10 @@ from . import calculations, reading
 from .canvas import FigureView
 from .contents import (
     LAYER_TITLES,
+    LINE_FORMATS,
     MAP_FORMATS,
     export_map,
+    export_points,
     layer_table,
     measurements,
     method_table,
@@ -59,6 +62,7 @@ from .contents import (
 from .dialogs import FigureWindow, HelpWindow, tell_problem
 from .help import PAGES
 from .icons import icon
+from .inversion import ErrorsWindow, SettingsWindow
 from .license import Keeper
 from .licensing import LicenseWindow
 from .panels import (
@@ -130,6 +134,7 @@ _DRAWN = (
     "depths",
     "height",
     "cut",
+    *("fill", "dots", "whole", "veil", "step"),
 )
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
@@ -447,6 +452,22 @@ class MainWindow(QMainWindow):
             picture="ground",
             tip="Read or write the elevations of the line",
         )
+        self.do_settings = make(
+            "&Blocks, known zones and limits...",
+            self.edit_settings,
+            key="F9",
+            tip="See the blocks, and write what you know",
+        )
+        self.do_errors = make(
+            "&Errors of the measurements...",
+            self.show_errors,
+            tip="Find the measurements that are far from the section",
+        )
+        self.do_rms = make(
+            "&RMS after each iteration",
+            self.show_rms,
+            tip="See if the calculation had finished",
+        )
         self.do_help = make(
             "&Help",
             self.show_help,
@@ -550,7 +571,9 @@ class MainWindow(QMainWindow):
         )
 
         line = bar.addMenu("&Line")
-        line.addAction(self.do_ground)
+        line.addActions([self.do_ground, self.do_settings])
+        line.addSeparator()
+        line.addActions([self.do_errors, self.do_rms])
 
         section = bar.addMenu("&Section")
         section.addActions([self.do_section, self.do_fence])
@@ -847,6 +870,7 @@ class MainWindow(QMainWindow):
             view = LineView(item)
             view.asked_spectrum.connect(self.show_spectrum)
             view.asked_signal.connect(self.show_signal)
+            view.asked_zone.connect(self.add_zone)
             return view
         if isinstance(item, FieldMap):
             return MapView(item)
@@ -870,6 +894,7 @@ class MainWindow(QMainWindow):
         elif isinstance(item, Line):
             panel = LinePanel(item)
             panel.asked_ground.connect(self.edit_ground)
+            panel.asked_settings.connect(self.edit_settings)
             panel.asked_b.connect(lambda b: self._move_line(b=b))
         elif isinstance(item, CrossSection):
             panel = SectionPanel(item, self.project)
@@ -949,6 +974,10 @@ class MainWindow(QMainWindow):
 
         free = not busy
         steps = isinstance(item, Processed) and item.can_process
+        # Results of an older SBC do not have their errors.
+        checked = isinstance(item, Line) and hasattr(
+            item.result, "differences_"
+        )
         for action, possible in (
             (
                 self.do_invert,
@@ -975,6 +1004,9 @@ class MainWindow(QMainWindow):
             ),
             (self.do_fence, bool(self.project.of_kind("line"))),
             (self.do_ground, isinstance(item, Line)),
+            (self.do_settings, isinstance(item, Line)),
+            (self.do_errors, checked),
+            (self.do_rms, checked),
             (self.do_rename, item is not None),
             (self.do_remove, item is not None),
             (self.do_open, True),
@@ -1120,6 +1152,93 @@ class MainWindow(QMainWindow):
         self.say(
             f"{self.item.name}: the ground was changed."
             + (" Press Invert again." if had_result else "")
+        )
+
+    def edit_settings(self) -> SettingsWindow:
+        """Open the finer settings of the inversion of a line."""
+        window = SettingsWindow(
+            self.item,
+            self._folder(),
+            others=len(self.project.of_kind("line")) > 1,
+            parent=self,
+        )
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        window.refused.connect(self.complain)
+        window.accepted.connect(
+            lambda: self.set_settings(
+                window.settings, window.everywhere.isChecked()
+            )
+        )
+        self.finer = window
+        window.open()
+        return window
+
+    def add_zone(self, x: float, depth: float) -> None:
+        """Open the settings with a known zone around a place."""
+        item = self.item
+        block = item.result.blocks_
+        row = int(np.searchsorted(block.depth, depth)) - 1
+        row = min(max(row, 0), len(block.depth) - 2)
+        step = float(np.median(np.diff(item.places)))
+        near = np.argmin(
+            np.hypot(
+                item.result.section_["x"] - x,
+                item.result.section_["depth"] - depth,
+            )
+        )
+        rho = item.result.section_["resistivity"].iloc[int(near)]
+        window = self.edit_settings()
+        window.add_zone(
+            wx.KnownZone(
+                float(f"{rho:.2g}"),
+                x=(round(x - step, 1), round(x + step, 1)),
+                depth=(
+                    round(float(block.depth[row]), 1),
+                    round(float(block.depth[row + 1]), 1),
+                ),
+            )
+        )
+        window.tabs.setCurrentIndex(2)
+        window.show_blocks()
+
+    def set_settings(
+        self, settings: wx.SectionSettings, everywhere: bool = False
+    ) -> None:
+        """Keep the finer settings for the open line, or for all."""
+        item = self.item
+        had_result = item.result is not None
+        item.settings = settings
+        others = 0
+        for line in self.project.of_kind("line") if everywhere else ():
+            if line is not item:
+                line.settings = settings.change(
+                    zones=line.settings.zones,
+                    borders=line.settings.borders,
+                )
+                others += 1
+        self._panel.show_settings()
+        self._changed()
+        self.say(
+            f"{item.name}: the settings of the inversion are kept"
+            + (f", for {others} other lines too" if others else "")
+            + (". Press Invert again." if had_result else ".")
+        )
+
+    def show_errors(self) -> None:
+        """Show how far each measurement is from the section."""
+        item = self.item
+        window = ErrorsWindow(item, self)
+        window.asked_reject.connect(
+            lambda rows: self._step(rows, "use", False)
+        )
+        self.beside = window
+        window.open()
+
+    def show_rms(self) -> None:
+        found = self.item.result
+        self._beside(
+            f"RMS after each iteration - {self.item.name}",
+            lambda ax: found.plot_progress(ax),
         )
 
     def show_spectrum(self, x: float, depth: float) -> None:
@@ -1648,6 +1767,8 @@ class MainWindow(QMainWindow):
                 text = f"RMS {error:.2f}%"
             else:
                 item.result, notes = result, result.fit_log_
+                if isinstance(item, Line):
+                    item.step = None
                 if isinstance(item, Fence):
                     item.shown, item.inverted = "block", item.places()
                 text = (
@@ -1957,6 +2078,8 @@ class MainWindow(QMainWindow):
         formats = ["Table (*.csv)", "Excel (*.xlsx)"]
         if isinstance(self.item, FieldMap):
             formats += MAP_FORMATS.values()
+        elif isinstance(self.item, Line):
+            formats += LINE_FORMATS.values()
         elif isinstance(self.item, Fence):
             formats.insert(0, "ParaView (*.vtk)")
         path, _ = QFileDialog.getSaveFileName(
@@ -1975,6 +2098,8 @@ class MainWindow(QMainWindow):
                 and suffix in MAP_FORMATS
             ):
                 export_map(self.item, Path(path))
+            elif isinstance(self.item, Line) and suffix == ".dat":
+                export_points(self.item, Path(path))
             elif isinstance(self.item, Fence) and suffix == ".vtk":
                 self.item.result.block_.save(path)
             elif Path(path).suffix.lower() == ".xlsx":
