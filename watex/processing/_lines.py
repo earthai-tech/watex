@@ -28,6 +28,8 @@ _LOW = Option("low", "From", None, unit="m", empty="start")
 _HIGH = Option("high", "To", None, unit="m", empty="end")
 #: Least number of values to look for bad electrodes.
 _FEW = 20
+#: Times its neighbours where a value can not be good.
+_ALWAYS = 20.0
 _NO_PAIR = "These data have no reciprocal. Nothing changed."
 
 
@@ -99,7 +101,8 @@ def negative(work: Work) -> str:
             low=1,
             unit="times the usual gap",
             tip="Lower rejects more. The usual gap is measured on the "
-            "line itself, and near each value.",
+            "line itself, and near each value. A value more than 20 "
+            "times its neighbours is always rejected.",
         ),
         Option(
             "least",
@@ -134,7 +137,9 @@ def line_spikes(
     rows = np.flatnonzero(good)
     values = np.log(work.table["resistivity"].to_numpy()[rows])
     gap, usual = gaps(work, rows, values, neighbours)
-    limit = np.maximum(times * usual, np.log1p(least / 100))
+    # Large errors side by side make the usual gap too large.
+    limit = np.minimum(times * usual, np.log(_ALWAYS))
+    limit = np.maximum(limit, np.log1p(least / 100))
     count = work.reject(rows[np.abs(gap) > limit])
     return f"{count} spike(s) of {len(rows)} values rejected."
 

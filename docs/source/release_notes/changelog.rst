@@ -35,6 +35,9 @@ Added
 - |Feature| Soundings: spikes, rises over 45 degrees, jumps of MN, range of AB/2, smoothing and regular AB/2.
 - |Feature| Profiles: spikes, missing stations, trend, smoothing, regular stations, and a line that is moved, scaled
   or reversed.
+- |Feature| ERT and IP lines: negative values, bad electrodes, spikes against the neighbours, reciprocals, repeats,
+  errors, places of the electrodes, and the sign, shift and spikes of the polarization. See
+  :ref:`guide-processing-lines`.
 - |Feature| SIP and SSIP: frequencies to remove, power lines, spikes, noise, the coupling between the cables, a wrong
   sign, a shift, smoothing, errors, bad repeats and weak shots.
 - |Feature| :class:`~watex.DataStatistics`: tables and figures of the quality of the data.

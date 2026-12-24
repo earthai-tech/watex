@@ -131,7 +131,8 @@ with the median of its eight neighbours, with a plane through them, and with the
 Only the smallest of the three gaps counts, so that a limit between two rocks is not a spike.
 
 - ``times`` is the limit, 5 usual gaps. The usual gap is measured on the line and around the value, so a noisy zone
-  accepts more. Lower values reject more.
+  accepts more. Lower values reject more. A value more than 20 times larger or smaller than its neighbours is always
+  rejected, because large errors side by side make their zone look noisy.
 - ``least`` keeps every value that is closer than 20 percent to its neighbours.
 
 On simulated lines of five arrays over five grounds, the default rejected less than 2 percent of good values, except

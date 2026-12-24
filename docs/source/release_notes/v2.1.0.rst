@@ -10,8 +10,8 @@ Version 2.1.0
 Highlights
 ----------
 
-- |Feature| **Processing before the inversion.** :class:`~watex.DataProcessor` corrects soundings, profiles, SIP and
-  SSIP step by step, and each step can be undone. SBC 0.11.0 has a window for it. See :ref:`guide-processing`.
+- |Feature| **Processing before the inversion.** :class:`~watex.DataProcessor` corrects soundings, profiles, and
+  lines of ERT, IP, SIP and SSIP step by step, and each step can be undone. SBC 0.11.0 has a window for it. See :ref:`guide-processing`.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and

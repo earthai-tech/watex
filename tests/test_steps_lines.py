@@ -124,6 +124,22 @@ def test_very_large_errors_side_by_side(field, share):
     assert np.delete(lost, bad).mean() <= 0.02
 
 
+def test_huge_errors_at_the_end_of_the_line(field):
+    """Seen on a real line: a noisy end hid them."""
+    line = wx.DataProcessor().fit(field).work_.survey()
+    place = line.pseudo_position().to_numpy()
+    order = np.argsort(place @ [1, 1])
+    wrong = order[4:6]
+    table = field.copy()
+    resistance = table["resistance"].to_numpy(copy=True)
+    random = np.random.default_rng(0)
+    resistance[order[:20]] *= np.exp(random.normal(0, 1, 20))
+    resistance[wrong] *= [60, 80]
+    table["resistance"] = resistance
+    use = run(table, "line_spikes").table_["use"].to_numpy()
+    assert not use[wrong].any()
+
+
 def test_the_usual_factor_follows_the_line(field):
     assert run(field, "geometry").n_rejected_ == 0
     large = field.assign(**{name: 200 * field[name] for name in POLES})
