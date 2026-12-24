@@ -1,15 +1,22 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from ...api.typing import NDArray
-from ...mesh import Mesh2D
+from ...mesh import Mesh2D, through
+
+if TYPE_CHECKING:
+    from ._settings import SectionSettings
 
 # The first row is this part of a block width, and each row is
 # thicker than the one above, because the detail is lost with depth.
 _FIRST, _THICKER = 0.5, 1.18
+# What is left of a link that a border cuts.
+_CUT = 1e-3
 
 
 @dataclass(frozen=True)
@@ -40,7 +47,12 @@ class Blocks:
         return columns.ravel(), rows.ravel()
 
 
-def make_blocks(mesh: Mesh2D, width: float, flatness: float) -> Blocks:
+def make_blocks(
+    mesh: Mesh2D,
+    width: float,
+    flatness: float,
+    settings: SectionSettings | None = None,
+) -> Blocks:
     """Group the cells under the survey in blocks.
 
     The cells around the survey belong to the nearest block.
@@ -49,17 +61,95 @@ def make_blocks(mesh: Mesh2D, width: float, flatness: float) -> Blocks:
     columns = np.flatnonzero(inside.any(axis=0))
     rows = np.flatnonzero(inside.any(axis=1))
     x = _group(mesh.x[columns[0] : columns[-1] + 2], width, 1.0)
-    depth = _group(
-        mesh.depth[rows[0] : rows[-1] + 2], _FIRST * width, _THICKER
+    levels = mesh.depth[rows[0] : rows[-1] + 2]
+    if settings is None:
+        depth = _group(levels, _FIRST * width, _THICKER)
+    elif settings.rows is None:
+        unit = width / settings.block_width
+        depth = _group(
+            levels, settings.first_row * unit, settings.row_growth
+        )
+    else:
+        depth = _chosen(levels, settings.rows)
+    if settings is not None:
+        # The mesh already has these limits.
+        near = levels[np.isin(levels, settings.known_depths)]
+        depth = through(depth, near[near < depth[-1]])
+    # The rows of the mesh, and not the true depths under a hill.
+    across = np.searchsorted(x[1:-1], (mesh.x[1:] + mesh.x[:-1]) / 2)
+    down = np.searchsorted(
+        depth[1:-1], (mesh.depth[1:] + mesh.depth[:-1]) / 2
     )
-    place = mesh.centers
-    across = np.searchsorted(x[1:-1], place["x"])
-    down = np.searchsorted(depth[1:-1], place["depth"])
-    return Blocks(
+    links = _links(np.diff(x), np.diff(depth), flatness)
+    blocks = Blocks(
         x=x,
         depth=depth,
-        cell=down * (len(x) - 1) + across,
-        links=_links(np.diff(x), np.diff(depth), flatness),
+        cell=np.add.outer(down * (len(x) - 1), across).ravel(),
+        links=links,
+    )
+    if settings is not None:
+        blocks = replace(blocks, links=_loosen(blocks, mesh, settings))
+    return blocks
+
+
+def _chosen(levels: NDArray, wanted: Sequence[float]) -> NDArray:
+    """Return the limits of the mesh nearest to those wanted."""
+    near = np.abs(levels[:, None] - np.array(wanted)).argmin(axis=0)
+    return levels[np.unique([0, *near, len(levels) - 1])]
+
+
+def true_places(
+    blocks: Blocks, mesh: Mesh2D
+) -> tuple[NDArray, NDArray]:
+    """Return ``x`` and the depth under the ground of each block."""
+    x, row = blocks.centers
+    ground = np.interp(x, mesh.x, mesh.elevation)
+    return x, row if mesh.deep is None else ground - mesh.height(
+        x, row
+    )
+
+
+def _loosen(
+    blocks: Blocks, mesh: Mesh2D, settings: SectionSettings
+) -> NDArray:
+    """Change the links as the settings ask."""
+    links = blocks.links
+    size = np.ones(len(links))
+    first = links.argmin(axis=1)
+    second = links.argmax(axis=1)
+    if settings.deep_smoothing != 1:
+        row = first // (len(blocks.x) - 1)
+        size *= settings.deep_smoothing ** (row / 2)
+    place = np.column_stack(true_places(blocks, mesh))
+    cut = np.zeros(len(links), dtype=bool)
+    for zone in settings.zones:
+        if zone.sharp:
+            inside = zone.contains(*place.T)
+            cut |= inside[first] != inside[second]
+    for line in settings.borders:
+        for start, end in zip(line[:-1], line[1:], strict=True):
+            cut |= _cross(place[first], place[second], start, end)
+    size[cut] *= _CUT
+    return links if (size == 1).all() else links * size[:, None]
+
+
+def _cross(
+    a: NDArray,
+    b: NDArray,
+    start: tuple[float, float],
+    end: tuple[float, float],
+) -> NDArray:
+    """Tell which segments from a to b meet another segment."""
+
+    def side(p: NDArray, q: NDArray, r: NDArray) -> NDArray:
+        one, two = q - p, r - p
+        return (
+            one[..., 0] * two[..., 1] - one[..., 1] * two[..., 0] > 0
+        )
+
+    start, end = np.array(start), np.array(end)
+    return (side(start, end, a) != side(start, end, b)) & (
+        side(a, b, start) != side(a, b, end)
     )
 
 

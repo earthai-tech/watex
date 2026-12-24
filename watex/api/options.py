@@ -17,7 +17,18 @@ _DEFAULTS: dict[str, Any] = {
     "verbose": 0,
     "section_colors": "res2dinv",
     "ruler_gap": 5.0,
+    "section_fill": "contours",
+    "section_dots": False,
+    "section_whole": False,
+    "section_veil": False,
 }
+
+SECTION_FILLS = ("contours", "blocks")
+
+
+def _yes_no(value: Any) -> bool:
+    return isinstance(value, bool)
+
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "precision": (
@@ -44,6 +55,13 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
         ),
         "a number of points from 0 to 72",
     ),
+    "section_fill": (
+        lambda v: v in SECTION_FILLS,
+        "'contours' or 'blocks'",
+    ),
+    "section_dots": (_yes_no, "True or False"),
+    "section_whole": (_yes_no, "True or False"),
+    "section_veil": (_yes_no, "True or False"),
 }
 
 # Session values are seen by all threads, block values only by their
@@ -101,6 +119,17 @@ def set_options(**options: Any) -> None:
         Space between the line of distances and the section under it,
         in points (72 points are one inch). The line follows the hills.
         With 0, it lies on the ground surface.
+    section_fill : {"contours", "blocks"}
+        Draw a section as smooth zones, or as the blocks of the
+        inversion with their exact values.
+    section_dots : bool
+        Mark the center of each block with a small white point, and
+        each measurement in the sections of the data.
+    section_whole : bool
+        Draw all the blocks, and not only the zone under the
+        measurements. The sides are then mostly guessed.
+    section_veil : bool
+        Make pale what the measurements hardly see.
 
     Examples
     --------

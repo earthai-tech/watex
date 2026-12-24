@@ -17,6 +17,8 @@ from ..sip import SIP
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
+    from ..ert._settings import SettingsLike
+
 
 @register(
     "ssip.inversion",
@@ -77,6 +79,9 @@ class SSIP(SIP):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    settings : SectionSettings, dict or path-like, optional
+        Finer settings: the blocks, the hills, known zones, a fast
+        inversion. See :class:`~watex.SectionSettings`.
     %(solver)s
     n_bands : int, default=4
         The frequencies are averaged in this many groups.
@@ -121,6 +126,7 @@ class SSIP(SIP):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        settings: SettingsLike = None,
         solver: str = "watex",
         n_bands: int = 4,
         remove_coupling: bool = True,
@@ -134,6 +140,7 @@ class SSIP(SIP):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            settings=settings,
             solver=solver,
             verbose=verbose,
         )

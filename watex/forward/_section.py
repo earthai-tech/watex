@@ -35,6 +35,8 @@ _TRIANGLES = ((0, 1, 2), (1, 3, 2), (0, 1, 3), (0, 3, 2))
 
 # Bytes for the potentials that are kept at the same time.
 _MEMORY = 2e8
+# Cells, times waves, whose derivatives are found together.
+_CELLS = 4000
 
 
 class SectionSolver:
@@ -120,37 +122,59 @@ class SectionSolver:
         order = np.argsort(blocks, kind="stable")
         ends = np.cumsum(np.bincount(blocks))
         size = len(self._sources)
+        corners, element_of = self._corners[order], current[order]
         # Change of the potential between each pair of electrodes. It
         # does not depend on the number of measurements.
         pairs = np.zeros((len(ends), size, size), current.dtype)
         table = 0.0
-        for weight, element, field in self._solve(current):
-            table = table + weight * field[self._nodes]
-            near = field[self._corners[order]]
-            push = (element * current[:, None, None])[order] @ near
-            near, push = near.reshape(-1, size), push.reshape(-1, size)
-            start = 0
-            for block, end in enumerate(4 * ends):
-                pairs[block] += weight * (
-                    near[start:end].T @ push[start:end]
+        for weights, element, fields in self._solve(current):
+            table = table + np.tensordot(
+                weights, fields[:, self._nodes], 1
+            )
+            element = element * weights[:, None, None, None]
+            # Some blocks at a time, with all their waves together:
+            # a few large products are faster than many small ones.
+            cells = _CELLS // len(weights) + 1
+            first = 0
+            while first < len(ends):
+                start = ends[first - 1] if first else 0
+                last = max(
+                    np.searchsorted(ends, start + cells, "right"),
+                    first + 1,
                 )
-                start = end
+                part = slice(start, ends[last - 1])
+                near = fields[:, corners[part]]
+                push = (
+                    element[:, order[part]]
+                    * element_of[part, None, None]
+                ) @ near
+                near = near.swapaxes(0, 1)
+                push = push.swapaxes(0, 1)
+                for block in range(first, last):
+                    one = slice(
+                        (ends[block - 1] if block else 0) - start,
+                        ends[block] - start,
+                    )
+                    pairs[block] += near[one].reshape(
+                        -1, size
+                    ).T @ push[one].reshape(-1, size)
+                first = last
         voltage = self._combine(table)
-        change = np.stack([self._combine(p) for p in pairs], axis=1)
+        change = self._combine(pairs).T
         change *= 2 / voltage[:, None]
         return voltage / self._uniform, change
 
     def _potentials(self, conductivity: NDArray) -> NDArray:
         """Return the potential at each electrode for each source."""
         return sum(
-            weight * field[self._nodes]
-            for weight, _, field in self._solve(conductivity)
+            np.tensordot(weights, fields[:, self._nodes], 1)
+            for weights, _, fields in self._solve(conductivity)
         )
 
     def _solve(
         self, conductivity: NDArray
     ) -> Iterator[tuple[float, NDArray, NDArray]]:
-        """Yield weight, element matrices and field of each wave."""
+        """Yield weights, element matrices and fields of some waves."""
         nodes = len(self.mesh.x) * len(self.mesh.depth)
         size = nodes * len(self._sources) * conductivity.itemsize
         together = max(1, int(_MEMORY / size))
@@ -171,11 +195,10 @@ class SectionSolver:
                             1 + (i == j)
                         )
             fields = self._sweep(element * conductivity[:, None, None])
-            yield from zip(
+            yield (
                 self._weights[start : start + together],
                 element,
                 fields,
-                strict=True,
             )
 
     def _sweep(self, element: NDArray) -> NDArray:
@@ -250,12 +273,18 @@ def combine(survey: ElectricalSurvey, table: NDArray) -> NDArray:
     """Return the voltage of each measurement.
 
     ``table`` has the potential at each electrode (rows) for each
-    source (columns).
+    source (columns). It can also be a series of such tables.
     """
     # A last row and column of zeros for the far electrodes.
-    table = np.pad(table, (0, 1))
+    more = [(0, 0)] * (table.ndim - 2) + [(0, 1), (0, 1)]
+    table = np.pad(table, more)
     a, b, m, n = survey.data[list("abmn")].to_numpy().T
-    return table[m, a] - table[n, a] - table[m, b] + table[n, b]
+    return (
+        table[..., m, a]
+        - table[..., n, a]
+        - table[..., m, b]
+        + table[..., n, b]
+    )
 
 
 @register(

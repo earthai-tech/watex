@@ -19,6 +19,8 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
+    from ..ert._settings import SettingsLike
+
 _UNITS = {"chargeability": "mV/V", "phase": "mrad"}
 # Usual error when none is given, as a part of the middle value.
 _ERROR = 0.1
@@ -78,6 +80,9 @@ class IP(ERT):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    settings : SectionSettings, dict or path-like, optional
+        Finer settings: the blocks, the hills, known zones, a fast
+        inversion. See :class:`~watex.SectionSettings`.
     %(solver)s
     %(verbose)s
 
@@ -147,6 +152,7 @@ class IP(ERT):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        settings: SettingsLike = None,
         solver: str = "watex",
         verbose: int | bool | None = None,
     ) -> None:
@@ -157,6 +163,7 @@ class IP(ERT):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            settings=settings,
             solver=solver,
             verbose=verbose,
         )
