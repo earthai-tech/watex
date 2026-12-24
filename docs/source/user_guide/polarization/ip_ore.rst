@@ -116,6 +116,75 @@ These settings of :class:`~watex.SectionSettings` do not change the resistivity:
 
 They work in the same way for :class:`~watex.SIP` and :class:`~watex.SSIP`, with the size of the phase in mrad.
 
+.. _guide-ip-ore-kinds:
+
+See the kinds of ground
+-----------------------
+
+``plot("ore")`` sorts the blocks with their two properties: polarized, conductive, or both. Disseminated ore is only polarized. Massive ore
+is polarized and conductive.
+
+.. figure:: /images/tutorials/ssip/ore.png
+   :alt: Phase, metal factor and kinds of ground of line L22, with two boreholes. Copper is green.
+   :align: center
+   :width: 95%
+
+   Line L22 of the copper deposit of Baohuashan, measured with SSIP. The green parts of the boreholes contain copper. The limit of
+   the polarized ground is 1.5 times the background here, chosen with these boreholes.
+
+:meth:`~watex.IP.ore_indicators` gives the same kinds in a table, with the metal factor. The metal factor is the polarization divided by the
+resistivity, times 1000:
+
+.. code-block:: pycon
+
+   >>> ip = wx.IP(settings={"zones": [body]}).fit(line)
+   >>> table = ip.ore_indicators()
+   >>> inside = table["x"].between(260, 340)
+   >>> inside &= table["depth"].between(30, 80)
+   >>> table["kind"][inside].mode()[0]
+   'both'
+
+By default, a polarized block has twice the background, and a conductive one a quarter of the middle resistivity. The background is the
+middle value of the section. When boreholes are available, set the limits with them:
+
+.. code-block:: pycon
+
+   >>> table = ip.ore_indicators(polarized=20, conductive=100)
+   >>> figure = ip.plot("ore")  # with the same limits
+
+On L22, the blocks beside the copper of the two boreholes compare like this with the others, between 50 and 550 m deep:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 52 24 24
+
+   * -
+     - Beside the copper
+     - Elsewhere
+   * - Polarized, with the usual limit
+     - 25%
+     - 11%
+   * - Polarized, with 1.5 times the background
+     - 63%
+     - 27%
+   * - Middle value of the metal factor
+     - 38
+     - 41
+   * - Middle value of the resistivity
+     - 800 ohm.m
+     - 540 ohm.m
+
+The copper there is polarized and resistive. The metal factor does not separate it from the rest, so do not use it alone. It is useful for
+massive ore. Two boreholes are few, and the ground elsewhere was not drilled: it can hold copper too.
+
+For a chargeability, the table also has ``sulfide_percent``, an estimate of the volume of metal grains from the relation of Revil et al. It
+counts pyrite and graphite too, so it is not a grade.
+
+.. paper:: Revil et al. (2022)
+   :doi: 10.3390/min12050571
+
+   Revil, A., et al. (2022). Induced polarization as a tool to assess mineral deposits: a review. *Minerals*, **12** (5), 571.
+
 .. warning::
 
    Graphite, barren pyrite, clay and buried metal polarize too. IP shows where to drill, and not the grade of the ore.

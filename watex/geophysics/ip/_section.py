@@ -17,6 +17,7 @@ from ...inversion import SmoothInversion, Tuning, invert_smooth
 from ...survey import ElectricalSurvey
 from ..ert import ERT
 from ..ert._blocks import true_places
+from ._ore import OreIndicators
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -55,7 +56,7 @@ _ENDS = {"ip_low": 5, "ip_median": 50, "ip_high": 95}
     ),
 )
 @with_docs(SHARED_DOCS)
-class IP(ERT):
+class IP(OreIndicators, ERT):
     """Find the resistivity and the polarization of a section.
 
     It first finds the resistivity as :class:`~watex.ERT` does, then
@@ -363,7 +364,8 @@ class IP(ERT):
         kind : str or list of str, default="ip"
             ``"ip"`` for the chargeability or the phase of the ground;
             ``"measured"`` or ``"calculated"`` for its apparent
-            value; ``"normalized"``; or ``"ip_misfit"``. For the
+            value; ``"normalized"``; or ``"ip_misfit"``. ``"ore"``
+            and ``"metal_factor"``: see :meth:`ore_indicators`. For the
             resistivity: ``"section"``, ``"measured_resistivity"``,
             ``"calculated_resistivity"``, ``"misfit"`` and
             ``"coverage"``. After :meth:`~watex.ERT.explore`:

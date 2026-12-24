@@ -122,6 +122,10 @@ Sections to show
      - Find clay and minerals
    * - Normalized polarization
      - Remove from the polarization the effect of the resistivity
+   * - Kinds of ground, for ore
+     - See where the ground is polarized, conductive, or both: :ref:`guide-ip-ore-kinds`
+   * - Metal factor
+     - Look for conductive ore. It is high on every conductor, and low on resistive ore
    * - Misfit of the resistivity, or of the polarization
      - Find the bad measurements
    * - What the measurements see

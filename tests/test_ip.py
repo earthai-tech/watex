@@ -236,3 +236,47 @@ def test_style_and_smoothing_of_the_polarization_alone(plan):
 def test_wrong_settings_of_the_polarization(wrong):
     with pytest.raises(ValidationError):
         wx.SectionSettings(**wrong)
+
+
+def test_ore_indicators_keep_the_two_properties_apart(fitted):
+    table = fitted.ore_indicators()
+    limits = table.attrs["limits"]
+    x = table["x"]
+    deep = table["depth"].between(4, 10)
+    kinds = table["kind"]
+    assert (kinds[x.between(33, 42) & deep] == "both").mean() > 0.6
+    assert (
+        kinds[x.between(78, 87) & deep] == "conductive"
+    ).mean() > 0.6
+    assert (kinds[x.between(55, 65) & deep] == "background").all()
+    # The metal factor does not see the difference so well.
+    clay = table["metal_factor"][x.between(33, 42) & deep].median()
+    assert clay == pytest.approx(
+        1000
+        * abs(value(fitted, fitted.ip_, 37.5))
+        / value(fitted, "resistivity", 37.5),
+        rel=0.8,
+    )
+    assert ("sulfide_percent" in table) == (
+        fitted.ip_ == "chargeability"
+    )
+    chosen = fitted.ore_indicators(polarized=1e4)
+    assert set(chosen["kind"]) == {"background", "conductive"}
+    ax = fitted.plot("ore")
+    assert "Polarized over 1e+04" in ax.get_title("left")
+    fitted.ore_indicators()
+    assert fitted.ore_indicators().attrs["limits"] == limits
+    names = [t.get_text() for t in fitted.plot("ore").artists[0].texts]
+    assert names[-1] == "Conductive and polarized"
+    fitted.plot(["metal_factor", "ore"])
+    with pytest.raises(ValidationError):
+        fitted.ore_indicators(background=-1)
+
+
+def test_sulfide_percent_is_that_of_the_paper(fitted):
+    if fitted.ip_ == "phase":
+        pytest.skip("A phase gives no volume.")
+    table = fitted.ore_indicators(background=5)
+    extra = fitted.section_["chargeability"] - 5
+    expected = (extra / 45).clip(lower=0)
+    assert np.allclose(table["sulfide_percent"], expected)

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from matplotlib import colormaps, patches
 from matplotlib.colors import BoundaryNorm, ListedColormap
+from matplotlib.legend import Legend
 from matplotlib.path import Path
 from matplotlib.ticker import AutoMinorLocator, MaxNLocator
 from matplotlib.transforms import (
@@ -134,6 +135,31 @@ def draw_scale(
     box.set_xlabel(label, fontsize="small", labelpad=2)
 
 
+def _draw_classes(
+    ax: Axes, classes: Sequence[tuple[str, str]], up: float
+) -> None:
+    """Draw the color and the name of each kind under a section."""
+    boxes = [
+        patches.Patch(facecolor=color, edgecolor=_INK, lw=0.5)
+        for _, color in classes
+    ]
+    ax.add_artist(
+        Legend(
+            ax,
+            boxes,
+            [name for name, _ in classes],
+            loc="upper left",
+            bbox_to_anchor=(0, up - 0.5),
+            bbox_transform=_under(ax),
+            ncols=len(boxes),
+            frameon=False,
+            fontsize="small",
+            borderaxespad=0,
+            borderpad=0,
+        )
+    )
+
+
 def _width(ax: Axes) -> float:
     """Return the width of the axes, in inches."""
     return ax.get_position().width * ax.figure.get_figwidth()
@@ -195,6 +221,7 @@ def plot_section(
     window: tuple[float, float, float] | None = None,
     row: float = 1.0,
     tight: bool = False,
+    classes: Sequence[tuple[str, str]] = (),
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -236,6 +263,10 @@ def plot_section(
         that of ``ax``.
     tight : bool, default=False
         Leave no room between the section and the colors.
+    classes : sequence of (str, str), optional
+        Name and color of each kind of ground, when the values are
+        their numbers. The blocks are then drawn as they are: between
+        two kinds, there is no middle.
     """
     options = get_options()
     ax = new_axes(ax, (10, 3.4))
@@ -245,6 +276,8 @@ def plot_section(
     names = station_names(stations, electrodes)
     levels = np.asarray(levels, dtype=float)
     colors, norm = section_colors(levels)
+    if classes:
+        colors = ListedColormap([color for _, color in classes])
     if ground is None:
         height = np.zeros_like
     else:
@@ -266,7 +299,8 @@ def plot_section(
     else:
         outline = _outline(*(zone or (x, depth)))
         bottom = outline[:, 1].max()
-        if grid is None or options["section_fill"] == "contours":
+        smooth = options["section_fill"] == "contours"
+        if grid is None or (smooth and not classes):
             _contours(ax, x, depth, values, levels, outline, height)
         else:
             shape = grid[0].shape[0] - 1, grid[0].shape[1] - 1
@@ -377,13 +411,11 @@ def plot_section(
             fontsize="small",
         )
     if scale:
-        draw_scale(
-            ax,
-            levels,
-            label,
-            up=0.36 if alone or (tight and over) else 0.0,
-            row=row,
-        )
+        up = 0.36 if alone or (tight and over) else 0.0
+        if classes:
+            _draw_classes(ax, classes, up)
+        else:
+            draw_scale(ax, levels, label, up=up, row=row)
     return ax
 
 
