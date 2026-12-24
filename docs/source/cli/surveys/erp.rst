@@ -235,6 +235,40 @@ The table of results
 ``magnitude``, ``shape``, ``type`` and ``sfi``. For many profiles, :ref:`watex collect <cli-collect>` puts them in one
 table.
 
+All the anomalies
+-----------------
+
+``--interpret`` ranks all the anomalies of the line, and numbers them on the figure:
+
+.. code-block:: console
+
+   $ watex erp line.csv --interpret --figure all.png
+   Electrical resistivity profiling
+     station      360 m
+     resistivity  50 ohm.m
+     power        40 m
+     magnitude    113 ohm.m
+     shape        V
+     type         NC
+     sfi          1.205
+
+   Interpretation of a profile, 3 anomalies
+     1. 360 m: 50 ohm.m, 2.8 times under the background, 40 m wide, shape V, type NC
+     2. 320 m: 93 ohm.m, 1.5 times under the background, 30 m wide, shape V, type NC
+     3. 420 m: 93 ohm.m, 1.5 times under the background, 40 m wide, shape V, type NC
+     - Start with a sounding at 360 m: it can be a narrow conductive zone, such as a fracture.
+     - A low can be a wet fracture or only clay. The profile cannot tell them apart.
+   Written: all.png
+
+.. figure:: /images/cli/erp_all.png
+   :alt: The line with three numbered anomalies.
+   :align: center
+   :width: 100%
+
+   The three anomalies of the line. The first one is the most conductive.
+
+:ref:`guide-profiling-interpretation` explains the columns and the zones.
+
 Options
 -------
 

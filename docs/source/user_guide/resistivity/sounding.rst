@@ -227,19 +227,19 @@ the values from 37 to 42 m, so the data cannot rank them. ``layers_`` holds all 
 Calculation of the ohmic area
 -----------------------------
 
-The straight line of an insulating basement has a slope of 45 degrees on two logarithmic axes. On the linear axis of the
-default figure it is a curve. Draw both with ``xscale``:
+The straight line of an insulating basement has a slope of 45 degrees on two logarithmic axes. These are the axes of the
+default figure. On a linear AB/2 axis it is a curve. ``xscale`` changes the axis:
 
 .. code-block:: pycon
 
-   >>> ax = ves.plot(xscale="log")
+   >>> ax = ves.plot(xscale="linear")
 
 .. figure:: /images/user_guide/sounding_ohmic_area.png
-   :alt: The ohmic area of SE4 on a linear and on a logarithmic axis.
+   :alt: The ohmic area of SE4 on a logarithmic and on a linear axis.
    :align: center
    :width: 95%
 
-   The same sounding on a linear axis (left) and on a logarithmic one (right). The ohmic area lies between
+   The same sounding on a logarithmic axis (left) and on a linear one (right). The ohmic area lies between
    the dashed line of the insulating basement and the curve.
 
 The area starts at ``search_depth``. This choice matters more than any other:
@@ -295,7 +295,7 @@ Options
      - When to change it
    * - ``n_layers``
      - 3
-     - The residuals make a wave, or an interval is very wide
+     - The residuals make a wave, or an interval is very wide. ``"auto"`` chooses
    * - ``array``
      - ``"schlumberger"``
      - ``"wenner"`` when MN is one third of AB
@@ -305,6 +305,12 @@ Options
    * - ``initial_model``
      - none
      - A borehole gives resistivities and thicknesses
+   * - ``fixed``
+     - none
+     - A borehole gives a value that must not change
+   * - ``robust``
+     - no
+     - The curve has spikes
    * - ``search_depth``
      - 45 m
      - The fractured rock starts at another depth in your region
@@ -314,6 +320,31 @@ Options
    * - ``max_iter``
      - 100
      - WATex says that the solver did not finish
+
+Views and grids of the figure
+-----------------------------
+
+``kind`` chooses what to draw: the ``"curve"``, the ``"model"`` against the depth, the ``"smooth"`` model, the ``"ground"`` or the
+``"conductance"``. A list puts several of them side by side, and ``"all"`` draws the curve, the model and the ground:
+
+.. code-block:: pycon
+
+   >>> figure = ves.plot(kind="all")
+
+``grid`` and ``axis_color`` change the look, as :ref:`figures-grids` shows. :class:`~watex.plot_soundings` puts several soundings in one figure:
+
+.. code-block:: pycon
+
+   >>> ax = wx.plot_soundings({name: soundings[name] for name in ("SE1", "SE4")})
+
+.. figure:: /images/user_guide/sounding_two.png
+   :alt: Two soundings of Boundiali with their models in one figure.
+   :align: center
+   :width: 85%
+
+   SE4 (blue) falls first and rises first: its soil is thinner and its rock is less deep. Both meet near 35 ohm.m, because the middle layer is the same.
+
+:ref:`guide-sounding-interpretation` explains the equivalent models, the smooth model and the names of the ground.
 
 Complete script for your data
 -----------------------------
@@ -333,6 +364,7 @@ Detailed guides
 
    sounding_curves
    sounding_layers
+   sounding_interpretation
 
 .. code-dropdown:: /../scripts/generate_user_guide_sounding.py
    :language: python

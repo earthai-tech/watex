@@ -234,3 +234,69 @@ def test_values_of_the_instrument_are_not_a_place():
     line["date"] = pd.Timestamp("2026-12-24")
     model = wx.ResistivityProfiling().fit(line)
     assert set(model.coordinates_) == {"easting", "northing"}
+
+
+# --- interpretation --------------------------------------------------
+
+
+def test_interpretation_ranks_all_the_anomalies(line):
+    model = wx.ResistivityProfiling().fit(line)
+    found = model.interpret()
+    table = found.anomalies
+    # The first one is that of `fit`.
+    first = table.loc[1]
+    assert first["station"] == model.station_
+    for name in ("power", "magnitude", "shape", "type", "sfi"):
+        assert first[name] == getattr(model, f"{name}_")
+    assert table["resistivity"].is_monotonic_increasing
+    assert (table["contrast"] > 1).all()
+    assert len(model.interpret(1).anomalies) == 1
+    assert "Start with a sounding at 360 m" in str(found)
+
+
+def test_interpretation_avoids_the_constraints(line):
+    model = wx.ResistivityProfiling(constraints=[360]).fit(line)
+    found = model.interpret()
+    assert not found.anomalies.loc[1, "free"]
+    assert "no drilling" in str(found)
+    assert "Start with a sounding at 320 m" in str(found)
+    everywhere = wx.ResistivityProfiling(
+        station=360, constraints=[360], buffer=1000
+    ).fit(line)
+    assert "not possible on any" in str(everywhere.interpret())
+
+
+def test_interpretation_finds_a_contact():
+    random = np.random.default_rng(0)
+    level = np.repeat([100.0, 400.0], [12, 18])
+    values = level * np.exp(random.normal(0, 0.05, 30))
+    zones = fit(values).interpret().zones
+    assert list(zones["stations"]) == [12, 18]
+    assert zones["end"].iloc[0] == 115
+    assert zones["resistivity"].to_numpy() == pytest.approx(
+        [100, 400], rel=0.05
+    )
+
+
+def test_interpretation_of_a_uniform_line():
+    random = np.random.default_rng(3)
+    found = fit(100 * np.exp(random.normal(0, 0.03, 30))).interpret()
+    assert found.anomalies.empty
+    assert len(found.zones) == 1
+    assert "No conductive anomaly" in str(found)
+    assert fit([100.0] * 5).interpret().anomalies.empty
+    found.plot()
+
+
+def test_plot_interpretation(line):
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    model = wx.ResistivityProfiling(constraints=[360]).fit(line)
+    ax = model.interpret().plot(grid="gray", axis_color="navy")
+    numbers = [t.get_text() for t in ax.texts]
+    assert numbers == ["1", "2", "3"]
+    assert model.interpret().plot(yscale="log").get_yscale() == "log"
+    assert model.plot(yscale="log").get_yscale() == "log"
+    with pytest.raises(ValidationError, match="`yscale`"):
+        model.interpret().plot(yscale="logs")
+    plt.close("all")

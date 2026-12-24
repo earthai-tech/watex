@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
@@ -16,8 +16,11 @@ from ...compat.sklearn import (
     COUNT,
     FRACTION,
     POSITIVE,
+    SEED,
+    YES_NO,
     StrOptions,
     validate_params,
+    whole_from,
 )
 from ...decorators import with_docs
 from ...exceptions import (
@@ -26,12 +29,15 @@ from ...exceptions import (
     ValidationError,
 )
 from ...forward import LayeredEarth
-from ...inversion import invert
+from ...inversion import Inversion, invert
 from ...io import read_ves
-from . import _ohmic, _watex1
+from . import _models, _ohmic, _watex1
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+
+    from ._reading import SoundingInterpretation
 
 _ARRAYS = ("schlumberger", "wenner")
 _AREAS = ("basement", "watex1")
@@ -43,6 +49,8 @@ _SPREAD = np.log(10)
 _JUMP = 0.3
 # Depth reached, as a part of AB/2, tried for the starting models.
 _REACH = (0.15, 0.4, 1.0)
+# Largest number of layers that ``"auto"`` tries.
+_MOST = 6
 # Half width of a 95 percent interval, in standard deviations.
 _Z95 = 1.96
 
@@ -63,8 +71,9 @@ class VerticalSounding(BaseSurveyModel):
 
     Parameters
     ----------
-    n_layers : int, default=3
-        Number of layers, with the basement.
+    n_layers : int or "auto", default=3
+        Number of layers, with the basement. ``"auto"`` takes the
+        smallest number that explains the data within ``error``.
     array : {"schlumberger", "wenner"}, default="schlumberger"
         Electrode array. With ``"wenner"``, MN is one third of AB.
         A table where every MN is one third of AB is a Wenner array
@@ -75,6 +84,12 @@ class VerticalSounding(BaseSurveyModel):
         Resistivities and thicknesses expected, for example from a
         borehole. The solution stays close to them when the data
         allow it.
+    fixed : dict, optional
+        Layers that a borehole gives and that must not change, such
+        as ``{"thickness_1": 2, "resistivity_3": 800}``.
+    robust : bool, default=False
+        Give less weight to the measurements that no layer explains,
+        such as a spike.
     max_iter : int, default=100
         Limit of the solver.
     search_depth : float, default=45
@@ -95,6 +110,7 @@ class VerticalSounding(BaseSurveyModel):
         Depth of the bottom of each layer except the last (m).
     misfit_ : float
         Usual difference between the data and the model (percent).
+        With ``robust``, without the measurements that count less.
     ohmic_area_ : float
         Area between the basement line and the curve (ohm.m2).
     ohmic_ratio_ : float
@@ -104,6 +120,11 @@ class VerticalSounding(BaseSurveyModel):
         One row for each layer, with 95 percent intervals.
     predicted_ : ndarray
         Apparent resistivity of the model at each measurement.
+    weights_ : ndarray
+        Weight of each measurement, 1 without ``robust``.
+    choice_ : DataFrame
+        With ``"auto"``, the misfit and the score of each number of
+        layers. The lowest score wins. Without it, ``None``.
     segments_ : dict
         Factor of the curve measured with each MN/2.
     covariance_ : ndarray
@@ -139,10 +160,12 @@ class VerticalSounding(BaseSurveyModel):
     }
 
     _parameter_constraints: ClassVar[dict[str, Any]] = {
-        "n_layers": COUNT,
+        "n_layers": [*COUNT, StrOptions(["auto"])],
         "array": [StrOptions(_ARRAYS)],
         "error": FRACTION,
         "initial_model": ["array-like", None],
+        "fixed": [Mapping, None],
+        "robust": YES_NO,
         "max_iter": COUNT,
         "search_depth": POSITIVE,
         "area_method": [StrOptions(_AREAS)],
@@ -151,10 +174,12 @@ class VerticalSounding(BaseSurveyModel):
     def __init__(
         self,
         *,
-        n_layers: int = 3,
+        n_layers: int | str = 3,
         array: str = "schlumberger",
         error: float = 0.05,
         initial_model: tuple[ArrayLike, ArrayLike] | None = None,
+        fixed: Mapping[str, float] | None = None,
+        robust: bool = False,
         max_iter: int = 100,
         search_depth: float = 45.0,
         area_method: str = "basement",
@@ -164,6 +189,8 @@ class VerticalSounding(BaseSurveyModel):
         self.array = array
         self.error = error
         self.initial_model = initial_model
+        self.fixed = fixed
+        self.robust = robust
         self.max_iter = max_iter
         self.search_depth = search_depth
         self.area_method = area_method
@@ -200,13 +227,8 @@ class VerticalSounding(BaseSurveyModel):
         ab2 = frame["ab2"].to_numpy()
         mn2 = frame["mn2"].to_numpy() if "mn2" in frame else None
         observed = np.log(frame["resistivity"].to_numpy())
-        needed = 2 * self.n_layers - 1
-        if len(np.unique(ab2)) < needed:
-            raise SurveyError(
-                f"{self.n_layers} layers need at least {needed} "
-                f"different AB/2 spacings, got {len(np.unique(ab2))}. "
-                "Use fewer layers."
-            )
+        spacings = len(np.unique(ab2))
+        counts = self._counts(spacings)
 
         # MN moves the whole curve where the ground near it is uneven.
         names, segment = np.unique(
@@ -222,25 +244,62 @@ class VerticalSounding(BaseSurveyModel):
             names = names[:0]
         jumps = len(names)
 
-        def predict(model: NDArray) -> NDArray:
-            layers, factors = np.split(model, [needed])
-            curve = np.log(self._response(layers, ab2, mn2))
-            return curve + factors[segment] if joined else curve
-
         jump = _join(np.log(ab2), observed, segment, jumps)
         unshifted = observed - jump[segment] if joined else observed
-        prior, starts = self._starts(ab2, np.exp(unshifted))
-        solution = invert(
-            predict,
-            observed,
-            error=self.error,
-            prior=np.append(prior, jump),
-            spread=np.repeat([_SPREAD, self.error], [needed, jumps]),
-            starts=[np.append(s, jump) for s in starts],
-            max_iter=self.max_iter,
-        )
+
+        def solve(
+            n: int,
+            weights: NDArray | float = 1.0,
+            start: NDArray | None = None,
+        ) -> Inversion:
+            needed = 2 * n - 1
+
+            def predict(model: NDArray) -> NDArray:
+                layers, factors = np.split(model, [needed])
+                curve = np.log(self._response(layers, ab2, mn2))
+                return curve + factors[segment] if joined else curve
+
+            prior, starts = self._starts(ab2, np.exp(unshifted), n)
+            spread = np.full(needed, _SPREAD)
+            for i, value in _models.read_fixed(self.fixed, n).items():
+                prior[i], spread[i] = value, _models.FIXED
+                for first in starts:
+                    first[i] = value
+            return invert(
+                predict,
+                observed,
+                error=self.error / np.sqrt(weights),
+                prior=np.append(prior, jump),
+                spread=np.append(spread, np.full(jumps, self.error)),
+                starts=[np.append(x, jump) for x in starts]
+                if start is None
+                else [start],
+                max_iter=self.max_iter,
+            )
+
+        def fit_layers(n: int) -> tuple[Inversion, NDArray]:
+            if not self.robust:
+                return solve(n), np.ones(len(observed))
+            return _models.weigh(
+                lambda *more: solve(n, *more), self.error
+            )
+
+        self.choice_ = None
+        if len(counts) == 1:
+            n = counts[0]
+            solution, weights = fit_layers(n)
+        else:
+            n, (solution, weights), self.choice_ = (
+                _models.choose_count(
+                    fit_layers, self.error, counts[-1]
+                )
+            )
+            log.append(
+                f"{n} layer(s) explain the data. `choice_` compares "
+                "the numbers that were tried."
+            )
+        needed = 2 * n - 1
         layers, factors = np.split(solution.model, [needed])
-        n = self.n_layers
 
         self.data_ = frame
         self.resistivity_ = np.exp(layers[:n])
@@ -248,8 +307,10 @@ class VerticalSounding(BaseSurveyModel):
         self.depth_ = np.cumsum(self.thickness_)
         self.covariance_ = solution.covariance[:needed, :needed]
         self.predicted_ = np.exp(observed - solution.residual)
+        self.weights_ = weights
+        kept = weights >= _models.REJECTED
         self.misfit_ = float(
-            100 * np.sqrt(np.mean(solution.residual**2))
+            100 * np.sqrt(np.mean(solution.residual[kept] ** 2))
         )
         self.converged_ = solution.converged
         self.n_iter_ = solution.n_iter
@@ -259,11 +320,21 @@ class VerticalSounding(BaseSurveyModel):
         }
         self.layers_ = self._table()
         shift = factors[segment] if joined else 0.0
+        self._used = observed, ab2, mn2, shift, kept
+        # The ohmic area must not follow a spike.
         self._curve = (
-            pd.Series(observed - shift).groupby(ab2).mean().map(np.exp)
+            pd.Series((observed - shift)[kept])
+            .groupby(ab2[kept])
+            .mean()
+            .map(np.exp)
         )
         self._measure_area(frame, log)
         self._explain(log)
+        for spacing in np.unique(ab2[weights < _models.REJECTED]):
+            log.append(
+                f"The measurement at AB/2 = {spacing:g} m is far from "
+                "the model and counts less. Check it."
+            )
         if not solution.converged:
             warnings.warn(
                 f"The inversion stopped after {self.max_iter} "
@@ -306,45 +377,181 @@ class VerticalSounding(BaseSurveyModel):
 
     @validate_params(
         {
+            "n_models": COUNT,
+            "worse": POSITIVE,
+            "random_state": SEED,
+        }
+    )
+    def equivalents(
+        self,
+        n_models: int = 30,
+        *,
+        worse: float = 0.2,
+        random_state: int | None = 0,
+    ) -> pd.DataFrame:
+        """Return other layers that explain the data almost as well.
+
+        Parameters
+        ----------
+        n_models : int, default=30
+            Number of models to look for. Fewer can be found.
+        worse : float, default=0.2
+            How much larger the misfit may be. 0.2 means 20 percent,
+            as in IX1D. Half a percent of misfit is always accepted.
+        random_state : int, optional
+            Fix it to get the same models at each run.
+
+        Returns
+        -------
+        DataFrame
+            One row for each model, with its misfit (percent).
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> data = wx.datasets.load_boundiali(sounding="SE4")
+        >>> ves = wx.VerticalSounding().fit(data)
+        >>> models = ves.equivalents()
+        >>> depth = models["thickness_1"] + models["thickness_2"]
+        >>> bool(depth.min() < ves.depth_[-1] < depth.max())
+        True
+        """
+        self._check_fitted()
+        return _models.find_equivalents(
+            self, n_models, worse, random_state
+        )
+
+    @validate_params({"n_layers": [whole_from(5, 100)]})
+    def smooth(self, n_layers: int = 25) -> pd.DataFrame:
+        """Return the smoothest ground that explains the data.
+
+        It has many thin layers and no sharp limit (Occam's
+        inversion). A layer that also shows here is really in the
+        data, and does not come from the number of layers that you
+        chose.
+
+        Parameters
+        ----------
+        n_layers : int, default=25
+            Number of thin layers.
+
+        Returns
+        -------
+        DataFrame
+            Depths and resistivity of each layer. Its ``attrs`` hold
+            the ``misfit`` (percent).
+        """
+        self._check_fitted()
+        return _models.find_smooth(self, n_layers)
+
+    def interpret(
+        self,
+        geology: str | Mapping[str, tuple[float, float]] = "basement",
+    ) -> SoundingInterpretation:
+        """Say what each layer can be, and what it means for water.
+
+        Parameters
+        ----------
+        geology : "basement" or dict, default="basement"
+            ``"basement"`` is a weathered ground over a hard rock, as
+            in West Africa. Or give your own ranges in ohm.m, such as
+            ``{"clay": (5, 50), "sand": (50, 400)}``.
+
+        Returns
+        -------
+        SoundingInterpretation
+            Print it, or draw it with ``plot``.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> data = wx.datasets.load_boundiali(sounding="SE4")
+        >>> found = wx.VerticalSounding().fit(data).interpret()
+        >>> found.curve_type, found.protection
+        ('type H', 'good')
+        """
+        from ._reading import interpret
+
+        self._check_fitted()
+        return interpret(self, geology)
+
+    @with_docs(SHARED_DOCS)
+    @validate_params(
+        {
             "xscale": [StrOptions(["linear", "log"])],
         }
     )
     def plot(
-        self, ax: Axes | None = None, *, xscale: str = "linear"
-    ) -> Axes:
-        """Draw the sounding, the layers and the ohmic area.
+        self,
+        ax: Axes | Sequence[Axes] | None = None,
+        *,
+        kind: str | Sequence[str] = "curve",
+        xscale: str = "log",
+        grid: str | Mapping[str, Any] | None = None,
+        axis_color: str | Mapping[str, str] | None = None,
+    ) -> Axes | Figure:
+        """Draw the sounding, its layers and its ground.
 
         Parameters
         ----------
-        ax : matplotlib Axes, optional
-            Axes to draw on. New ones are created by default.
-        xscale : {"linear", "log"}, default="linear"
+        ax : matplotlib Axes or sequence of them, optional
+            Axes to draw on, one for each view. New ones are created
+            by default.
+        kind : str or list of str, default="curve"
+            ``"curve"`` for the measurements, the model and the ohmic
+            area; ``"model"`` for the layers against the depth, with
+            the equivalent models; ``"smooth"`` for the same with the
+            smooth model; ``"ground"`` for the column of the ground;
+            or ``"conductance"`` for the sum of thickness /
+            resistivity. Give a list to draw several of them in one
+            figure, or ``"all"`` for the curve, the model and the
+            ground.
+        xscale : {"log", "linear"}, default="log"
             Scale of AB/2. The resistivity is always logarithmic. On
             ``"log"``, the basement line is straight, at 45 degrees.
+        %(curve_look)s
 
         Returns
         -------
-        matplotlib Axes
+        matplotlib Axes for one view, Figure for several
         """
-        from ._plot import plot_sounding
+        from ._plot import draw_views
 
         self._check_fitted()
-        return plot_sounding(self, ax, xscale)
+        return draw_views(self, kind, ax, xscale, grid, axis_color)
+
+    def _counts(self, spacings: int) -> list[int]:
+        """Return the numbers of layers to try."""
+        if self.n_layers != "auto":
+            needed = 2 * self.n_layers - 1
+            if spacings < needed:
+                raise SurveyError(
+                    f"{self.n_layers} layers need at least {needed} "
+                    f"different AB/2 spacings, got {spacings}. "
+                    "Use fewer layers."
+                )
+            return [self.n_layers]
+        for name in ("initial_model", "fixed"):
+            if getattr(self, name) is not None:
+                raise ValidationError(
+                    f"`{name}` needs a number of layers. Give "
+                    "`n_layers` a number instead of 'auto'."
+                )
+        return list(range(1, min(_MOST, (spacings + 1) // 2) + 1))
 
     def _response(
         self, layers: NDArray, ab2: NDArray, mn2: ArrayLike | None
     ) -> NDArray:
         if self.array == "wenner" and mn2 is None:
             mn2 = ab2 / 3
-        n = self.n_layers
+        n = (len(layers) + 1) // 2
         ground = LayeredEarth(np.exp(layers[:n]), np.exp(layers[n:]))
         return ground.response(ab2, mn2)
 
     def _starts(
-        self, ab2: NDArray, observed: NDArray
+        self, ab2: NDArray, observed: NDArray, n: int
     ) -> tuple[NDArray, list[NDArray]]:
         """Return the expected model and the models to start from."""
-        n = self.n_layers
         if self.initial_model is not None:
             try:
                 resistivity, thickness = self.initial_model
@@ -362,7 +569,7 @@ class VerticalSounding(BaseSurveyModel):
             given = np.log(
                 np.append(ground.resistivity, ground.thickness)
             )
-            return given, [given]
+            return given, [given.copy()]
 
         order = np.argsort(ab2, kind="stable")
         log_x, log_y = np.log(ab2[order]), np.log(observed[order])
@@ -391,7 +598,7 @@ class VerticalSounding(BaseSurveyModel):
     def _table(self) -> pd.DataFrame:
         values = np.append(self.resistivity_, self.thickness_)
         spread = np.exp(_Z95 * np.sqrt(np.diag(self.covariance_)))
-        n = self.n_layers
+        n = len(self.resistivity_)
         columns = {}
         for name, part in (
             ("resistivity", slice(None, n)),
@@ -439,7 +646,7 @@ class VerticalSounding(BaseSurveyModel):
             log.append(
                 f"The model misses the data by {self.misfit_:.0f} "
                 f"percent, more than the {100 * self.error:g} percent "
-                f"expected. Try n_layers={self.n_layers + 1}."
+                f"expected. Try n_layers={len(self.thickness_) + 2}."
             )
         for factor in self.segments_.values():
             if abs(np.log(factor)) > _JUMP:
@@ -448,7 +655,7 @@ class VerticalSounding(BaseSurveyModel):
                     "measurements."
                 )
                 break
-        n, cov = self.n_layers, self.covariance_
+        n, cov = len(self.resistivity_), self.covariance_
         for i in range(n - 1):
             j = n + i
             if np.sqrt(cov[j, j]) * _Z95 < np.log(2):

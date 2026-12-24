@@ -8,7 +8,14 @@ from typing import Any
 import numpy as np
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK, fit_log_axis, new_axes, tidy
+from ..plotting import (
+    DATA,
+    MARK,
+    fit_log_axis,
+    new_axes,
+    style_axes,
+    tidy,
+)
 from ._work import Work
 
 _OLD = "#adb5bd"
@@ -86,9 +93,10 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     ax.set_xlabel("AB/2 (m)" if x == "ab2" else "Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
     name = "Sounding" if x == "ab2" else "Profile"
-    return tidy(
-        ax, f"{name}: {int(use.sum())} measurements", full=True
-    )
+    if x == "ab2" and (old[x] > 0).any():
+        fit_log_axis(ax.xaxis, old[x][old[x] > 0])
+    tidy(ax, f"{name}: {int(use.sum())} measurements", full=True)
+    return style_axes(ax)
 
 
 def _as_measured(old: Any, lost: Any, x: str) -> np.ndarray:

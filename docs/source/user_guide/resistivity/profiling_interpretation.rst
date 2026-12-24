@@ -1,0 +1,83 @@
+.. _guide-profiling-interpretation:
+
+ERP: Interpretation of a whole line
+===================================
+
+``fit`` describes one anomaly, the best one. A line often has several, and the second one can be the right choice when the owner of the first field says no.
+This page ranks all the anomalies of a line, and finds where its ground changes.
+
+All the anomalies
+-----------------
+
+.. code-block:: pycon
+
+   >>> import watex as wx
+   >>> line = wx.datasets.load_gbalo(line=3)
+   >>> erp = wx.ResistivityProfiling(constraints={360: "waste site"}).fit(line)
+   >>> found = erp.interpret()
+   >>> print(found)
+   Interpretation of a profile, 3 anomalies
+     1. 360 m: 50 ohm.m, 2.8 times under the background, 40 m wide, shape V, type NC, no drilling
+     2. 320 m: 93 ohm.m, 1.5 times under the background, 30 m wide, shape V, type NC
+     3. 420 m: 93 ohm.m, 1.5 times under the background, 40 m wide, shape V, type NC
+     - Start with a sounding at 320 m: it can be a narrow conductive zone, such as a fracture.
+     - The resistivity is nearly as low at 420 m. Compare these places with soundings.
+     - A low can be a wet fracture or only clay. The profile cannot tell them apart.
+
+.. figure:: /images/user_guide/profiling_interpretation.png
+   :alt: Line 3 of Gbalo with three numbered anomalies, the first one in gray.
+   :align: center
+   :width: 90%
+
+   ``found.plot()``. The numbers are the ranks. The first anomaly is gray, because drilling is not possible there.
+
+The most conductive anomaly comes first. ``anomalies`` is a table with the same five numbers as ``fit`` for each one, and three more: the ``contrast``
+is the median of the line divided by the lowest value, ``free`` says if drilling is possible, and ``complete`` if the line rises again on both sides.
+
+An anomaly must fall by 20 percent from the ground on both sides. On a noisy line, ask for more with ``min_drop``:
+
+.. code-block:: pycon
+
+   >>> len(erp.interpret(min_drop=0.5).anomalies)
+   1
+
+Zones of the line
+-----------------
+
+A step in the level of a line can be a contact between two rocks. ``zones`` cuts the line where its level changes. Here the ground is simulated, with a contact
+at 145 m and 10 percent of noise:
+
+.. code-block:: pycon
+
+   >>> import numpy as np
+   >>> import pandas as pd
+   >>> level = np.repeat([150.0, 450.0], [15, 20])
+   >>> noise = np.random.default_rng(4).normal(0, 0.1, 35)
+   >>> contact = pd.DataFrame(
+   ...     {"station": np.arange(35) * 10, "resistivity": level * np.exp(noise)}
+   ... )
+   >>> study = wx.ResistivityProfiling().fit(contact).interpret()
+   >>> study.zones.round(0)
+         start    end  stations  resistivity
+   zone
+   1       0.0  145.0        15        149.0
+   2     145.0  340.0        20        441.0
+
+.. figure:: /images/user_guide/profiling_zones.png
+   :alt: A simulated line with a low part, a high part and the level of each one.
+   :align: center
+   :width: 90%
+
+   The orange line is the level of each zone. It changes at 145 m, where the contact was put.
+
+All the ways to cut the line are compared, on the logarithm of the resistivity. A new zone is kept only if it explains much more than the noise, and it has at
+least three stations. The line of Gbalo has one zone: its lows are narrow, and the level is the same everywhere.
+
+.. warning::
+
+   A profile sees one depth. Near a contact, the best place to drill is often on the side that is more weathered, not on the lowest station. Cross it with a
+   :ref:`section <guide-ert>`, or measure a :ref:`sounding <guide-sounding-interpretation>` on each side.
+
+.. code-dropdown:: /../scripts/generate_user_guide_profiling_interpretation.py
+   :language: python
+   :title: View the script of the figures on this page

@@ -106,7 +106,7 @@ Show the figure near its example, with a text for readers who cannot see it:
 
 Follow the plot styles of WATex:
 
-- soundings: AB/2 on a linear axis, resistivity on a logarithmic one, with the minor grid;
+- soundings: AB/2 and resistivity on logarithmic axes, with the grid `"dotted"`; profiles: the same grid on linear axes;
 - ERT, IP and SIP sections: the style of Res2dinv, with the measured, calculated and model views;
 - colors that color-blind readers can separate, except for the usual Res2dinv scale.
 

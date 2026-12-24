@@ -144,8 +144,17 @@ def draw_area():
         1, 2, figsize=(13, 5.2), layout="constrained"
     )
     ves.plot(axes[0])
-    ves.plot(axes[1], xscale="log")
+    ves.plot(axes[1], xscale="linear")
     save(figure, "sounding_ohmic_area.png")
+
+
+def draw_two():
+    """Two soundings in one figure."""
+    models = {}
+    for name in ("SE1", "SE4"):
+        data = wx.datasets.load_boundiali(sounding=name)
+        models[name] = wx.VerticalSounding(n_layers=3).fit(data)
+    save(wx.plot_soundings(models).figure, "sounding_two.png")
 
 
 if __name__ == "__main__":
@@ -154,3 +163,4 @@ if __name__ == "__main__":
     draw_residuals()
     draw_all()
     draw_area()
+    draw_two()
