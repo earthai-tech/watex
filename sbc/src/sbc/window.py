@@ -135,6 +135,7 @@ _DRAWN = (
     "height",
     "cut",
     *("fill", "dots", "whole", "veil", "step"),
+    *("top_only", "small_ticks"),
 )
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}

@@ -71,6 +71,9 @@ Added
 - |Feature| SBC 0.13.0: these settings in :ref:`a window that draws the blocks <app-line-settings>`, the
   :ref:`errors of the measurements <app-line-checks>` with a limit, the iterations, the :ref:`look of the sections
   <app-line-look>`, and points for Surfer.
+- |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
+  ``section_ticks``, for small ticks between the elevations. SBC 0.14.0 has them in the :ref:`look of the sections
+  <app-line-look>`.
 - |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
 
 .. rubric:: Rivers

@@ -237,3 +237,48 @@ def test_veil_is_over_the_colors(usual):
         return out.astype(float).mean()
 
     assert picture(section_veil=True) > picture() + 0.1
+
+
+@pytest.fixture(scope="module")
+def hilly(usual):
+    x = usual.survey_.electrodes["x"]
+    ground = {"x": x, "elevation": 100 + 4 * np.sin(x / 20)}
+    line = wx.ElectricalSurvey(
+        usual.survey_.to_frame(), topography=pd.DataFrame(ground)
+    )
+    return wx.ERT().fit(line)
+
+
+def test_distances_at_the_top_only(hilly, usual):
+    def draw(model, **options):
+        with wx.option_context(**options):
+            return model.plot("section")
+
+    ax = draw(hilly)
+    low = ax.child_axes[0].get_window_extent().y1
+    assert ax.xaxis.get_visible()
+    ax = draw(hilly, section_distance="top")
+    assert not ax.xaxis.get_visible()
+    words = [text.get_text() for text in ax.texts]
+    assert any("Distances in metres" in text for text in words)
+    # The colors take the place of the axis.
+    assert ax.child_axes[0].get_window_extent().y1 > low + 10
+    # Names are at the top: the distances stay below.
+    with wx.option_context(section_distance="top"):
+        assert hilly.plot("section", stations=True).xaxis.get_visible()
+    # A flat ground has only one axis, already at the top.
+    assert draw(usual, section_distance="top").xaxis.get_visible()
+    plt.close("all")
+
+
+def test_small_ticks(hilly):
+    ax = hilly.plot("section")
+    assert len(ax.yaxis.get_minorticklocs()) == 0
+    with wx.option_context(section_ticks=True):
+        ax = hilly.plot("section")
+    apart = np.diff(ax.yaxis.get_majorticklocs())[0]
+    small = np.diff(ax.yaxis.get_minorticklocs()).min()
+    assert round(apart / small) in (4, 5)
+    with pytest.raises(ValidationError, match="'both' or 'top'"):
+        wx.set_options(section_distance="bottom")
+    plt.close("all")

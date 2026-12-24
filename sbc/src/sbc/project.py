@@ -433,6 +433,8 @@ class Line(Processed):
     dots: bool = False
     whole: bool = False
     veil: bool = False
+    top_only: bool = False
+    small_ticks: bool = False
     #: The iteration to show. None is the last one.
     step: int | None = None
     result: Any = field(default=None, repr=False)
@@ -711,6 +713,7 @@ _LINE = (
     *("flatness", "depth", "max_iter", "n_bands", "remove_coupling"),
     *("b", "along_ground", "stations", "views", "frequency"),
     *("fill", "dots", "whole", "veil", "step"),
+    *("top_only", "small_ticks"),
 )
 
 

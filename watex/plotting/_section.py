@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib import colormaps, patches
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.path import Path
-from matplotlib.ticker import MaxNLocator
+from matplotlib.ticker import AutoMinorLocator, MaxNLocator
 from matplotlib.transforms import (
     ScaledTranslation,
     blended_transform_factory,
@@ -89,12 +89,18 @@ def _named_colors(count: int) -> list[Any]:
     return [tuple(color) for color in colormaps[name](place)]
 
 
-def draw_scale(ax: Axes, levels: ArrayLike, label: str) -> None:
-    """Draw the colors as separate boxes under a section."""
+def draw_scale(
+    ax: Axes, levels: ArrayLike, label: str, *, up: float = 0.0
+) -> None:
+    """Draw the colors as separate boxes under a section.
+
+    ``up`` moves them closer to the section, in inches.
+    """
     levels = np.asarray(levels, dtype=float)
     colors, _ = section_colors(levels)
     count = len(levels) + 1
-    box = ax.inset_axes([0, -0.72, 0.62, 0.15], transform=_under(ax))
+    place = [0, up - 0.72, 0.62, 0.15]
+    box = ax.inset_axes(place, transform=_under(ax))
     for i in range(count):
         box.add_patch(
             patches.Rectangle(
@@ -284,6 +290,11 @@ def plot_section(
     # The distances are under the section if something else, hills or
     # names, is over it.
     over = ground is None and not names
+    alone = (
+        ground is not None
+        and not names
+        and options["section_distance"] == "top"
+    )
     if ground is None:
         ax.set_ylim(-1.04 * bottom, 0)
         ax.yaxis.set_major_formatter(lambda v, _: f"{abs(v):g}")
@@ -313,8 +324,15 @@ def plot_section(
         ax.set_ylabel("Elevation (m)")
     ax.set_xlabel("Distance (m)", fontsize="small", labelpad=3)
     ax.tick_params(labelsize="small")
+    if alone:
+        ax.xaxis.set_visible(False)
+        ax.spines["bottom"].set_visible(False)
+        # Nothing else gives the unit of the distances on the ground.
+        note = f"{note}\nDistances in metres".strip()
+    if options["section_ticks"]:
+        _add_small_ticks(ax)
     ax.set_title(title, loc="left", fontsize="medium", pad=pad)
-    under = -0.36 if over else -0.72
+    under = -0.36 if over or alone else -0.72
     if note:
         ax.text(
             1,
@@ -326,8 +344,18 @@ def plot_section(
             fontsize="small",
         )
     if scale:
-        draw_scale(ax, levels, label)
+        draw_scale(ax, levels, label, up=0.36 if alone else 0.0)
     return ax
+
+
+def _add_small_ticks(ax: Axes) -> None:
+    """Add ticks without values to the elevations or the depths."""
+    # Four or five parts, so that each has a round size: 5 m between
+    # 260 and 280 m.
+    ax.yaxis.set_minor_locator(AutoMinorLocator())
+    ax.tick_params(axis="y", which="major", length=6, width=1.2)
+    ax.tick_params(axis="y", which="minor", length=3, width=0.8)
+    ax.spines["left"].set_linewidth(1.2)
 
 
 def station_names(

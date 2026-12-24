@@ -175,6 +175,8 @@ def test_look_of_the_sections(window, line, tmp_path):
         ("dots", True),
         ("whole", True),
         ("veil", True),
+        ("top_only", True),
+        ("small_ticks", True),
         ("step", 1),
     ):
         panel._set(name, value)
@@ -189,6 +191,7 @@ def test_look_of_the_sections(window, line, tmp_path):
     window._save_to(path)
     again = Project.load(path).items[0]
     assert (again.fill, again.dots, again.step) == ("blocks", True, 1)
+    assert again.top_only and again.small_ticks
     assert again.settings == line.settings
     assert again.result.settings_ == line.settings
     assert len(again.result.steps_) == n
@@ -253,7 +256,8 @@ def test_known_zone_from_the_section(window, line):
 def test_project_of_an_older_version(line, window):
     invert(window)
     saved = line.to_dict()
-    for name in ("settings", "fill", "dots", "whole", "veil", "step"):
+    names = "settings fill dots whole veil step top_only small_ticks"
+    for name in names.split():
         del saved[name]
     old = saved["result"]["is"]
     for name in (

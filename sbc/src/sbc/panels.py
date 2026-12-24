@@ -365,6 +365,8 @@ class LinePanel(Panel):
             ("dots", "Small white points"),
             ("whole", "All the blocks"),
             ("veil", "Pale where the data see little"),
+            ("top_only", "Distances at the top only"),
+            ("small_ticks", "Small ticks on the elevations"),
         ):
             self.row(form, self.tick(name, text), name)
 
