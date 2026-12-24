@@ -66,8 +66,20 @@ def _covered(ert: ERT) -> tuple[NDArray, NDArray]:
     return place["x"].to_numpy(), place["depth"].to_numpy()
 
 
+def _zone(ert: ERT) -> tuple[NDArray, NDArray]:
+    """Return corners of the zone that is drawn."""
+    if not get_options()["section_whole"]:
+        return _covered(ert)
+    x = ert.blocks_.x
+    # Under a hill, the last row can be deeper than elsewhere.
+    last = ert.section_["depth"].to_numpy()[1 - len(x) :].min()
+    return np.array([x[0], x[-1]] * 2), np.array([0, 0, last, last])
+
+
 def _visible(ert: ERT) -> NDArray:
     """Tell which blocks are in the zone that is drawn."""
+    if get_options()["section_whole"]:
+        return np.ones(len(ert.section_), dtype=bool)
     x, depth = _covered(ert)
     table = ert.section_
     inside = table["x"].between(x.min(), x.max())
@@ -103,20 +115,29 @@ def _draw(
     options: dict[str, Any] = {"depth_name": "Pseudo-depth (m)"}
     if view.blocks:
         mesh, table = ert.mesh_, ert.section_
-        options = {"zone": (x, depth)}
+        options = {"zone": _zone(ert)}
         if _has_hills(ert):
             options["ground"] = mesh.x, mesh.elevation
         x, depth = table["x"].to_numpy(), table["depth"].to_numpy()
     place = ert.survey_.electrodes["x"].to_numpy()
     values = np.asarray(view.values(ert), dtype=float)
     points = view.points
+    whole = view.blocks
     if view.blocks and points:
         # Only what is known is drawn, as zones if it is everything.
         shown = _visible(ert).copy()
         points = bool(np.isnan(values[shown]).any())
         if points:
             shown &= np.isfinite(values)
-        x, depth, values = x[shown], depth[shown], values[shown]
+        whole = (
+            not points and get_options()["section_fill"] == "blocks"
+        )
+        if not whole:
+            x, depth, values = x[shown], depth[shown], values[shown]
+    if whole:
+        side, row = np.meshgrid(ert.blocks_.x, ert.blocks_.depth)
+        options["grid"] = side, mesh.height(side, row)
+        options["seen"] = _seen(ert)
     return plot_section(
         ax,
         x,
@@ -138,6 +159,40 @@ def _draw(
     )
 
 
+def _seen(ert: ERT) -> np.ndarray:
+    """Return the coverage as the option ``section_veil`` needs it.
+
+    The blocks of the sides and of the bottom go on far away, so
+    their coverage is too large: they take that of their neighbors.
+    """
+    out = ert.section_["coverage"].to_numpy().copy()
+    out = out.reshape(-1, len(ert.blocks_.x) - 1)
+    if min(out.shape) > 2:
+        out[-1] = np.minimum(out[-1], out[-2])
+        for side, near in ((0, 1), (-1, -2)):
+            out[:, side] = np.minimum(out[:, side], out[:, near])
+    return out.ravel()
+
+
+def _step_view(ert: ERT, name: str) -> View | None:
+    """Return the view of one iteration, such as ``step_3``."""
+    text = name.removeprefix("step_")
+    if text == name or not text.isdigit():
+        return None
+    number = int(text)
+    if not 1 <= number <= len(ert.steps_):
+        raise ValidationError(
+            f"There is no iteration {number}: the inversion did "
+            f"{len(ert.steps_)}."
+        )
+    return View(
+        RHO,
+        lambda ert: ert.steps_[number - 1],
+        lambda ert: f"Resistivity after iteration {number}",
+        blocks=True,
+    )
+
+
 def draw_views(
     ert: ERT,
     known: dict[str, View],
@@ -152,6 +207,9 @@ def draw_views(
 
     ``usual`` has the names of the views of ``"all"``.
     """
+    asked = [kind] if isinstance(kind, str) else kind
+    steps = {name: _step_view(ert, str(name)) for name in asked}
+    known = known | {k: v for k, v in steps.items() if v is not None}
     if isinstance(kind, str) and kind != "all":
         check_option(kind, ("all", *known), "kind")
         view = known[kind]

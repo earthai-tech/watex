@@ -64,6 +64,8 @@ def pack(value: Any) -> Any:
             "columns": [_pack_column(value[c]) for c in value],
             "rows": len(value),
         }
+    if isinstance(value, wx.SectionSettings):
+        return {"!": "settings", "is": pack(value.to_dict())}
     name = type(value).__name__
     if _NAMED.get(name) is type(value):
         return {"!": name, "is": [pack(one) for one in value]}
@@ -109,6 +111,8 @@ def unpack(saved: Any) -> Any:
         )
     if kind == "dict":
         return {unpack(k): unpack(v) for k, v in saved["is"]}
+    if kind == "settings":
+        return wx.SectionSettings.make(unpack(saved["is"]))
     if kind in _NAMED:
         return _NAMED[kind](*(unpack(one) for one in saved["is"]))
     if kind not in _CLASSES:

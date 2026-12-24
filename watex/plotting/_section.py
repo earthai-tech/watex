@@ -37,6 +37,9 @@ __all__ = [
 _INK = "#222222"
 # Distances on the ground surface: more than on a usual axis.
 _ON_GROUND = MaxNLocator(18, steps=[1, 2, 5, 10])
+# Coverage (decades) under which a section is as pale as possible, and
+# above which it is not pale.
+_PALE = -2.6, -1.5
 
 
 def section_levels(values: ArrayLike, *, log: bool = True) -> NDArray:
@@ -164,6 +167,8 @@ def plot_section(
     points: bool = False,
     scale: bool = True,
     stations: Stations = False,
+    grid: tuple[NDArray, NDArray] | None = None,
+    seen: NDArray | None = None,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -192,10 +197,16 @@ def plot_section(
         Names to write on the ground surface, as in
         :func:`station_names`. Without them, a surface with hills
         gets the distances.
+    grid : tuple of ndarray, optional
+        ``x`` and elevation of the corners of the blocks, to draw them
+        with the option ``section_fill="blocks"``.
+    seen : ndarray, optional
+        Coverage of each point, for the option ``section_veil``.
     """
+    options = get_options()
     ax = new_axes(ax, (10, 3.4))
     pad = 6.0
-    gap = get_options()["ruler_gap"]
+    gap = options["ruler_gap"]
     ruler = above_ground(ax)
     names = station_names(stations, electrodes)
     levels = np.asarray(levels, dtype=float)
@@ -221,7 +232,31 @@ def plot_section(
     else:
         outline = _outline(*(zone or (x, depth)))
         bottom = outline[:, 1].max()
-        _contours(ax, x, depth, values, levels, outline, height)
+        if grid is None or options["section_fill"] == "contours":
+            _contours(ax, x, depth, values, levels, outline, height)
+        else:
+            shape = grid[0].shape[0] - 1, grid[0].shape[1] - 1
+            drawn = ax.pcolormesh(
+                *grid,
+                np.reshape(values, shape),
+                cmap=colors,
+                norm=norm,
+                edgecolor="face",
+                linewidth=0.2,
+            )
+            _clip(drawn, _edge(outline, height), ax)
+        if seen is not None and options["section_veil"]:
+            _veil(ax, x, depth, seen, outline, height)
+    if options["section_dots"] and not points:
+        dots = ax.scatter(
+            x,
+            height(x) - depth,
+            s=1.6,
+            c="white",
+            linewidths=0,
+            zorder=3,
+        )
+        _clip(dots, _edge(outline, height), ax)
     left, right = electrodes.min(), electrodes.max()
     side = 0.02 * (right - left)
     ax.set_xlim(left - side, right + side)
@@ -402,15 +437,34 @@ def _interpolate(x, y, values):
         return LinearNDInterpolator(np.column_stack([x, y]), values)
 
 
-def _contours(ax, x, depth, values, levels, outline, height) -> None:
-    """Draw smooth zones of one color, cut to the outline."""
-    log = np.all(levels > 0) and np.all(values > 0)
-    shown = np.log(values) if log else values
-    limits = np.log(levels) if log else levels
+def _edge(outline: NDArray, height: Callable) -> NDArray:
+    """Return the outline as it goes under the hills."""
+    # Follow the surface between the corners of the outline.
+    closed = np.vstack([outline, outline[:1]])
+    part = np.linspace(0, 1, 60, endpoint=False)[:, None]
+    dense = np.concatenate(
+        [
+            a + part * (b - a)
+            for a, b in zip(closed[:-1], closed[1:], strict=True)
+        ]
+    )
+    return np.column_stack(
+        [dense[:, 0], height(dense[:, 0]) - dense[:, 1]]
+    )
+
+
+def _clip(drawn: Any, edge: NDArray, ax: Axes) -> None:
+    drawn.set_clip_path(Path(edge, closed=False), ax.transData)
+
+
+def _fine_grid(
+    x: NDArray, depth: NDArray, values: NDArray, outline: NDArray
+) -> tuple[NDArray, NDArray, NDArray]:
+    """Return values between the points, on a fine regular grid."""
     # Rows are far closer than columns, so stretch them for the
     # triangles to be regular.
     stretch = np.ptp(x) / max(np.ptp(depth), 1e-9) / 3
-    find = _interpolate(x, depth * stretch, shown)
+    find = _interpolate(x, depth * stretch, values)
     across = np.linspace(outline[:, 0].min(), outline[:, 0].max(), 500)
     down = np.linspace(0, outline[:, 1].max(), 160)
     grid_x, grid_depth = np.meshgrid(across, down)
@@ -418,8 +472,47 @@ def _contours(ax, x, depth, values, levels, outline, height) -> None:
         np.clip(grid_x, x.min(), x.max()),
         np.clip(grid_depth, depth.min(), depth.max()) * stretch,
     )
-    grid = np.ma.filled(grid, np.nan)
-    grid = _extend(grid)
+    return grid_x, grid_depth, _extend(np.ma.filled(grid, np.nan))
+
+
+def _veil(ax, x, depth, seen, outline, height) -> None:
+    """Make pale the zones with a small coverage."""
+    stretch = np.ptp(x) / max(np.ptp(depth), 1e-9) / 3
+    find = _interpolate(
+        x, depth * stretch, np.log10(np.maximum(seen, 1e-12))
+    )
+    # An image, because the edges of pale cells would be visible.
+    edge = _edge(outline, height)
+    (left, bottom), (right, top) = edge.min(axis=0), edge.max(axis=0)
+    across, level = np.meshgrid(
+        np.linspace(left, right, 500), np.linspace(bottom, top, 200)
+    )
+    under = np.clip(height(across) - level, depth.min(), depth.max())
+    grid = find(np.clip(across, x.min(), x.max()), under * stretch)
+    grid = _extend(np.ma.filled(grid, np.nan))
+    low, high = _PALE
+    color = np.ones((*grid.shape, 4))
+    color[..., 3] = 0.8 * np.clip((high - grid) / (high - low), 0, 1)
+    limits = ax.axis()
+    drawn = ax.imshow(
+        color,
+        extent=(left, right, bottom, top),
+        origin="lower",
+        aspect="auto",
+        interpolation="bilinear",
+        # Images are under the other colors if nothing is said.
+        zorder=1.5,
+    )
+    ax.axis(limits)
+    _clip(drawn, edge, ax)
+
+
+def _contours(ax, x, depth, values, levels, outline, height) -> None:
+    """Draw smooth zones of one color, cut to the outline."""
+    log = np.all(levels > 0) and np.all(values > 0)
+    shown = np.log(values) if log else values
+    limits = np.log(levels) if log else levels
+    grid_x, grid_depth, grid = _fine_grid(x, depth, shown, outline)
     colors, _ = section_colors(levels)
     ends = np.concatenate(
         [
@@ -435,23 +528,18 @@ def _contours(ax, x, depth, values, levels, outline, height) -> None:
         levels=ends,
         colors=[colors(i) for i in range(len(levels) + 1)],
     )
-    # Follow the surface between the corners of the outline.
-    closed = np.vstack([outline, outline[:1]])
-    part = np.linspace(0, 1, 60, endpoint=False)[:, None]
-    dense = np.concatenate(
-        [
-            a + part * (b - a)
-            for a, b in zip(closed[:-1], closed[1:], strict=True)
-        ]
-    )
-    edge = np.column_stack(
-        [dense[:, 0], height(dense[:, 0]) - dense[:, 1]]
-    )
-    drawn.set_clip_path(Path(edge, closed=False), ax.transData)
+    _clip(drawn, _edge(outline, height), ax)
 
 
 def _extend(grid: NDArray) -> NDArray:
     """Fill the sides with the nearest value of the same depth."""
+    # Under a hill, the first points can be deeper than elsewhere: up
+    # to the surface, the value is that of the first one.
+    known = np.isfinite(grid)
+    first = known.argmax(axis=0)
+    few = known.any(axis=0) & (first <= len(grid) // 10)
+    for column in np.flatnonzero(few & (first > 0)):
+        grid[: first[column], column] = grid[first[column], column]
     columns = np.arange(grid.shape[1])
     for row in grid:
         known = np.isfinite(row)

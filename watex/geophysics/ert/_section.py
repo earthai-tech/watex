@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -27,12 +27,14 @@ from ...exceptions import (
     ValidationError,
 )
 from ...forward import SOLVERS, make_solver
-from ...inversion import invert_smooth
+from ...inversion import Tuning, invert_smooth
 from ...io import read_ert
 from ...mesh import Mesh2D
 from ...survey import ElectricalSurvey
-from ._blocks import make_blocks
+from ._blocks import Blocks, make_blocks, true_places
+from ._checks import draw_blocks, draw_errors, draw_progress
 from ._explore import SectionExplorer
+from ._settings import SectionSettings, SettingsLike
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -92,6 +94,9 @@ class ERT(SectionExplorer, BaseSurveyModel):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    settings : SectionSettings, dict or path-like, optional
+        Finer settings: the blocks, the hills, known zones, a fast
+        inversion. See :class:`~watex.SectionSettings`.
     %(solver)s
     %(verbose)s
 
@@ -112,6 +117,14 @@ class ERT(SectionExplorer, BaseSurveyModel):
         Measurements that do not fit the others and count less.
     n_iter_ : int
         Iterations done.
+    steps_ : ndarray of shape (n_iter, n_blocks)
+        Resistivity of the blocks after each iteration (ohm.m).
+    history_ : ndarray
+        RMS after each iteration (%%), as ``misfit_``.
+    differences_ : ndarray
+        Difference between each measurement and the section (%%).
+    settings_ : SectionSettings
+        The finer settings used.
     survey_ : ElectricalSurvey
         The measurements used.
     predicted_ : ndarray
@@ -157,6 +170,8 @@ class ERT(SectionExplorer, BaseSurveyModel):
         "flatness": POSITIVE,
         "depth": [*POSITIVE, None],
         "max_iter": COUNT,
+        # SectionSettings checks them.
+        "settings": "no_validation",
         "solver": [StrOptions(SOLVERS)],
     }
 
@@ -169,6 +184,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        settings: SettingsLike = None,
         solver: str = "watex",
         verbose: int | bool | None = None,
     ) -> None:
@@ -178,6 +194,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self.flatness = flatness
         self.depth = depth
         self.max_iter = max_iter
+        self.settings = settings
         self.solver = solver
         self.verbose = verbose
 
@@ -241,12 +258,11 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self._check_survey(survey)
         survey = _usable(survey, log)
 
+        settings = SectionSettings.make(self.settings)
         tracker = current_tracker()
         with tracker.stage("mesh and solver"):
-            mesh = Mesh2D.from_survey(survey, depth=self.depth)
+            mesh, blocks = self._cut(survey, settings)
             solver = make_solver(self.solver, mesh, survey)
-        unit = float(np.median(np.diff(survey.electrodes["x"])))
-        blocks = make_blocks(mesh, unit / 2, self.flatness)
         # With topography, only the mesh knows the geometric factor.
         measured = (
             survey.data["resistance"].to_numpy()
@@ -259,56 +275,110 @@ class ERT(SectionExplorer, BaseSurveyModel):
         else:
             error = np.full(len(survey), float(self.error))
 
+        # An extreme step can give a wrong sign. It is not a number
+        # then, and the inversion tries a shorter step.
         def derive(model: NDArray) -> tuple[NDArray, NDArray]:
             response, change = solver.sensitivity(
                 np.exp(model)[blocks.cell], blocks.cell
             )
-            return np.log(response), change
+            with np.errstate(invalid="ignore"):
+                return np.log(response), change
 
         def predict(model: NDArray) -> NDArray:
             response = solver.response(np.exp(model)[blocks.cell])
-            # An extreme step can give a wrong sign. It is not a
-            # number then, and the inversion tries a shorter step.
             with np.errstate(invalid="ignore"):
                 return np.log(response)
 
+        held, value, doubt = _known_blocks(blocks, mesh, settings, log)
         size = blocks.links.shape[1]
+        middle = np.median(observed)
+        if settings.start is not None:
+            middle = np.log(settings.start)
+        bounds = None
+        if settings.bounds is not None:
+            bounds = tuple(np.log(settings.bounds))
+            middle = np.clip(middle, *bounds)
         tracker.info(f"{len(survey)} measurements, {size} blocks")
         tracker.debug(f"{len(blocks.cell)} cells in the mesh")
+        self._held = held
         found = invert_smooth(
-            predict,
-            derive,
-            observed,
-            error=error,
+            *self._hold(predict, derive),
+            np.append(observed, value),
+            error=np.append(error, doubt),
             links=blocks.links,
-            start=np.full(size, np.median(observed)),
+            start=np.full(size, middle),
             robust=self.robust,
             blocky=self.style == "blocky",
             max_iter=self.max_iter,
+            tuning=Tuning(
+                n_known=len(held),
+                scale=settings.smoothing,
+                bounds=bounds,
+                enough=settings.enough and settings.enough / 100,
+            ),
         )
-        left = found.predicted - observed
+        # The known values are not measurements.
+        real = slice(len(observed))
+        change, weight = found.change[real], found.weight[real]
+        found_data = found.predicted[real]
+        left = found_data - observed
         self.survey_, self.mesh_ = survey, mesh
         self.measured_, self.predicted_ = (
             measured,
-            np.exp(found.predicted),
+            np.exp(found_data),
         )
-        self.weight_ = found.weight
+        self.weight_ = weight
         self.misfit_ = float(
-            100 * np.sqrt(np.average(left**2, weights=found.weight))
+            100 * np.sqrt(np.average(left**2, weights=weight))
         )
         self.abs_error_ = float(100 * np.expm1(np.mean(np.abs(left))))
         self.n_data_ = len(survey)
-        self.n_doubtful_ = int((found.weight < _DOUBT).sum())
+        self.n_doubtful_ = int((weight < _DOUBT).sum())
         self.n_iter_ = len(found.history)
-        self.blocks_ = blocks
+        self.steps_ = np.exp(np.array(found.models))
+        self.blocks_, self.settings_ = blocks, settings
         self._solver, self._error = solver, error
+        self._known = value, doubt
+        # The weight changes at each iteration, so does this RMS.
+        self.history_ = 100 * np.array(found.sizes)
+        self.differences_ = 100 * np.abs(np.expm1(-left))
         # Those of an earlier fit are not for this line.
         vars(self).pop("sections_", None)
         self.section_ = self._table(
-            found.model, found.change / error[:, None]
+            found.model, change / error[:, None]
         )
         self._explain(log)
-        return log, found.converged, found.change
+        return log, found.converged, change
+
+    def _cut(
+        self, survey: ElectricalSurvey, settings: SectionSettings
+    ) -> tuple[Mesh2D, Blocks]:
+        """Cut the ground in cells and in blocks."""
+        mesh = _make_mesh(survey, self.depth, settings)
+        unit = float(np.median(np.diff(survey.electrodes["x"])))
+        width = settings.block_width * unit
+        return mesh, make_blocks(mesh, width, self.flatness, settings)
+
+    def _hold(
+        self, predict: Callable, derive: Callable
+    ) -> tuple[Callable, Callable]:
+        """Add the blocks that are known to the data."""
+        held = self._held
+        if not len(held):
+            return predict, derive
+
+        def more(model: NDArray) -> NDArray:
+            return np.append(predict(model), model[held])
+
+        def derive_more(model: NDArray) -> tuple[NDArray, NDArray]:
+            response, change = derive(model)
+            rows = np.eye(len(model))[held]
+            return (
+                np.append(response, model[held]),
+                np.vstack([change, rows]),
+            )
+
+        return more, derive_more
 
     def _check_survey(self, survey: ElectricalSurvey) -> None:
         if "resistivity" not in survey.data:
@@ -327,7 +397,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
             )
 
     def _table(self, model: NDArray, change: NDArray) -> pd.DataFrame:
-        x, depth = self.blocks_.centers
+        x, depth = true_places(self.blocks_, self.mesh_)
         ground = np.interp(x, self.mesh_.x, self.mesh_.elevation)
         area = np.outer(
             np.diff(self.blocks_.depth), np.diff(self.blocks_.x)
@@ -378,7 +448,8 @@ class ERT(SectionExplorer, BaseSurveyModel):
             ``"coverage"``. After :meth:`explore`: ``"low"``,
             ``"median"``, ``"high"`` and ``"uncertainty"``. Give
             a list to draw several of them in one figure, such as
-            ``["measured", "section"]``. ``"all"`` draws the measured,
+            ``["measured", "section"]``. ``"step_2"`` is the section
+            after the second iteration. ``"all"`` draws the measured,
             the calculated and the section, as Res2dinv does.
         ax : matplotlib Axes or sequence of them, optional
             Axes to draw on, one for each view. New ones are created
@@ -455,6 +526,73 @@ class ERT(SectionExplorer, BaseSurveyModel):
             stations,
         )
 
+    @with_docs(SHARED_DOCS)
+    def plot_blocks(
+        self,
+        data: ElectricalSurvey | None = None,
+        ax: Axes | None = None,
+    ) -> Axes:
+        """Draw the blocks, with the known zones and the borders.
+
+        Parameters
+        ----------
+        data : ElectricalSurvey, optional
+            A survey, to see the blocks before the inversion. By
+            default, those of the inversion that was done.
+        %(ax)s
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        if data is None:
+            self._check_fitted()
+            return draw_blocks(
+                ax,
+                self.survey_,
+                self.mesh_,
+                self.blocks_,
+                self.settings_,
+            )
+        settings = SectionSettings.make(self.settings)
+        return draw_blocks(
+            ax, data, *self._cut(data, settings), settings
+        )
+
+    @with_docs(SHARED_DOCS)
+    def plot_errors(
+        self, limit: float | None = None, ax: Axes | None = None
+    ) -> Axes:
+        """Draw how many measurements have a large difference.
+
+        Parameters
+        ----------
+        limit : float, optional
+            Show in red the measurements above this difference (%%).
+        %(ax)s
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        self._check_fitted()
+        return draw_errors(self, ax, limit)
+
+    @with_docs(SHARED_DOCS)
+    def plot_progress(self, ax: Axes | None = None) -> Axes:
+        """Draw the RMS after each iteration.
+
+        Parameters
+        ----------
+        %(ax)s
+
+        Returns
+        -------
+        matplotlib Axes
+        """
+        self._check_fitted()
+        return draw_progress(self, ax)
+
 
 def _usable(
     survey: ElectricalSurvey, log: list[str]
@@ -481,3 +619,53 @@ def _usable(
             f"section. At least {_FEW} are needed."
         )
     return survey
+
+
+def _make_mesh(
+    survey: ElectricalSurvey,
+    depth: float | None,
+    settings: SectionSettings,
+) -> Mesh2D:
+    """Return a mesh with the limits that the settings ask."""
+    rows = settings.rows or ()
+    if rows and depth is None:
+        depth = rows[-1]
+    # A block has one cell or more.
+    cells = max(
+        settings.cells, int(np.ceil(1 / settings.block_width - 1e-9))
+    )
+    return Mesh2D.from_survey(
+        survey,
+        cells=cells,
+        depth=depth,
+        terrain=settings.terrain,
+        rows=[*rows, *settings.known_depths],
+    )
+
+
+def _known_blocks(
+    blocks: Blocks,
+    mesh: Mesh2D,
+    settings: SectionSettings,
+    log: list[str],
+) -> tuple[NDArray, NDArray, NDArray]:
+    """Return the blocks that are known, their values and errors."""
+    place = true_places(blocks, mesh)
+    value = np.full(len(place[0]), np.nan)
+    error = value.copy()
+    for number, zone in enumerate(settings.zones, 1):
+        inside = zone.contains(*place)
+        if not inside.any():
+            raise ValidationError(
+                f"The known zone {number} has no block of the "
+                "section. It is outside, or smaller than a block."
+            )
+        value[inside] = np.log(zone.resistivity)
+        error[inside] = np.log1p(zone.error)
+    held = np.flatnonzero(np.isfinite(value))
+    if held.size:
+        log.append(
+            f"{held.size} blocks are in known zones and stay near "
+            "their values. The other blocks follow them."
+        )
+    return held, value[held], error[held]

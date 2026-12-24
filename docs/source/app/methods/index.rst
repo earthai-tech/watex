@@ -14,6 +14,8 @@ Methods in SBC
    profile
    map
    ert
+   line_settings
+   line_checks
    fence
    sip
    ssip

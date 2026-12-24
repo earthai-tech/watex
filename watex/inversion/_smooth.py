@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from scipy.linalg import cho_factor, eigh, solve_triangular
@@ -11,7 +11,12 @@ from scipy.linalg import cho_factor, eigh, solve_triangular
 from ..api.progress import current_tracker
 from ..api.typing import NDArray
 
-__all__ = ["SmoothInversion", "invert_smooth", "solve_smooth"]
+__all__ = [
+    "SmoothInversion",
+    "Tuning",
+    "invert_smooth",
+    "solve_smooth",
+]
 
 # Weights of the smoothing that are tried, in decades.
 _TRIED = np.logspace(-5, 5, 101)
@@ -36,6 +41,30 @@ _WARM, _GAIN = 4, 0.05
 
 
 @dataclass(frozen=True)
+class Tuning:
+    """Finer settings of :func:`invert_smooth`.
+
+    Attributes
+    ----------
+    n_known : int
+        The last ``n_known`` data are not measurements but values that
+        are known. They always count, and the misfit leaves them out.
+    scale : float
+        Smoothing, compared with the amount that the data choose.
+    bounds : tuple of float, optional
+        Lowest and highest value of the model.
+    enough : float, optional
+        Stop when the RMS difference to the data is below this value,
+        in the unit of the data.
+    """
+
+    n_known: int = 0
+    scale: float = 1.0
+    bounds: tuple[float, float] | None = None
+    enough: float | None = None
+
+
+@dataclass(frozen=True)
 class SmoothInversion:
     """Result of :func:`invert_smooth`.
 
@@ -55,6 +84,10 @@ class SmoothInversion:
         Whether the model stopped changing.
     amount : float
         Amount of smoothing of the last iteration.
+    models : list of ndarray
+        Model after each iteration.
+    sizes : list of float
+        RMS difference after each iteration, in the unit of the data.
     """
 
     model: NDArray
@@ -64,6 +97,8 @@ class SmoothInversion:
     history: list[float]
     converged: bool
     amount: float
+    models: list[NDArray] = field(default_factory=list)
+    sizes: list[float] = field(default_factory=list)
 
 
 def solve_smooth(
@@ -73,6 +108,7 @@ def solve_smooth(
     *,
     least: float | None = None,
     most: float | None = None,
+    scale: float = 1.0,
 ) -> tuple[NDArray, float]:
     """Solve a linear problem with the best amount of smoothing.
 
@@ -93,12 +129,14 @@ def solve_smooth(
     most : float, optional
         Largest amount that cross-validation can choose. Only data
         that are already well fitted get more.
+    scale : float, default=1.0
+        Smooth this many times more than the best amount.
 
     Returns
     -------
     model : ndarray
     amount : float
-        The amount of smoothing.
+        The amount of smoothing, before ``scale``.
     """
     plain = solve_triangular(lower, change.T, lower=True).T
     # There are often more blocks than data, so this square matrix is
@@ -129,7 +167,7 @@ def solve_smooth(
     enough = np.flatnonzero(misfit <= len(data))
     if enough.size:
         best = max(best, int(enough[tried[enough].argmax()]))
-    model = plain.T @ (left @ (seen / (power + tried[best])))
+    model = plain.T @ (left @ (seen / (power + scale * tried[best])))
     return (
         solve_triangular(lower, model, lower=True, trans="T"),
         float(tried[best]),
@@ -149,6 +187,7 @@ def invert_smooth(
     max_iter: int = 10,
     amount: float | None = None,
     stage: str = "inversion",
+    tuning: Tuning | None = None,
 ) -> SmoothInversion:
     """Find the smoothest section that explains the data.
 
@@ -176,15 +215,26 @@ def invert_smooth(
         as smooth. By default, ``start`` is only a first guess.
     stage : str, default="inversion"
         Name of this part of the work, for ``verbose``.
+    tuning : Tuning, optional
+        Finer settings.
     """
-    model, history = start, []
+    tuning = tuning or Tuning()
+    real = slice(len(observed) - tuning.n_known)
+
+    def trust(left: NDArray) -> NDArray:
+        weight = np.ones(len(left))
+        if robust:
+            weight[real] = _trust(left[real])
+        return weight
+
+    model, history, models, sizes = start, [], [], []
     response, change = derive(model)
     converged = False
     least, refine = amount, amount is not None
     with current_tracker().stage(stage, max_iter) as progress:
         for count in range(max_iter):
             left = (observed - response) / error
-            weight = _trust(left) if robust else np.ones(len(left))
+            weight = trust(left)
             steep = links @ model
             tie = (
                 1 / np.sqrt(steep**2 + _EDGE**2)
@@ -214,6 +264,7 @@ def invert_smooth(
                 else least
                 if count < _WARM
                 else least and 25 * least,
+                scale=tuning.scale,
             )
             # The derivatives are those of the previous model, so
             # detail comes little by little.
@@ -231,7 +282,7 @@ def invert_smooth(
                 found: NDArray,
                 weight: NDArray = weight,
                 rough: NDArray = rough,
-                amount: float = amount,
+                amount: float = tuning.scale * amount,
             ) -> float:
                 gap = (observed - found) / error
                 away = tried - start
@@ -240,15 +291,23 @@ def invert_smooth(
             before = cost(model, response)
             for part_of_step in (1.0, 0.5, 0.25, 0.1):
                 tried = model + part_of_step * step
-                found = predict(tried)
+                if tuning.bounds is not None:
+                    tried = np.clip(tried, *tuning.bounds)
+                # Most often the full step is good, and one solution
+                # gives the response and the next derivatives.
+                slope = None
+                if part_of_step == 1:
+                    found, slope = derive(tried)
+                else:
+                    found = predict(tried)
                 after = cost(tried, found)
                 if after < before:
                     break
             else:
                 gap = (observed - response) / error
-                size = np.sqrt(np.average(gap**2, weights=weight))
+                size = _rms(gap[real], weight[real])
                 progress.step(
-                    misfit=float(size), change=0.0, smoothing=amount
+                    misfit=size, change=0.0, smoothing=amount
                 )
                 if count < _WARM:
                     continue
@@ -259,12 +318,17 @@ def invert_smooth(
                 f"{part_of_step:.0%} of the step was kept, cost "
                 f"{before:.4g} to {after:.4g}"
             )
+            response, change = (
+                derive(tried) if slope is None else (found, slope)
+            )
             model = tried
-            response, change = derive(model)
             left = (observed - response) / error
-            weight = _trust(left) if robust else np.ones(len(left))
-            size = np.sqrt(np.average(left**2, weights=weight))
-            history.append(float(size))
+            weight = trust(left)
+            history.append(_rms(left[real], weight[real]))
+            models.append(model)
+            sizes.append(
+                _rms((observed - response)[real], weight[real])
+            )
             progress.step(
                 misfit=history[-1],
                 change=float(moved),
@@ -278,6 +342,12 @@ def invert_smooth(
             # A shortened step gains little, even far from the end.
             slow = gain < _GAIN and part_of_step == 1.0
             still = moved < 0.02 or slow
+            if (
+                tuning.enough is not None
+                and sizes[-1] <= tuning.enough
+            ):
+                converged = True
+                break
             if still and (count >= _WARM or history[-1] <= 1):
                 converged = True
                 break
@@ -288,12 +358,18 @@ def invert_smooth(
     return SmoothInversion(
         model=model,
         predicted=response,
-        weight=_trust(left) if robust else np.ones(len(left)),
+        weight=trust(left),
         change=change,
         history=history,
         converged=converged,
         amount=float(amount),
+        models=models,
+        sizes=sizes,
     )
+
+
+def _rms(left: NDArray, weight: NDArray) -> float:
+    return float(np.sqrt(np.average(left**2, weights=weight)))
 
 
 def _trust(left: NDArray) -> NDArray:

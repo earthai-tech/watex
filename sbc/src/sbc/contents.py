@@ -296,6 +296,7 @@ def _line_method(line: Line) -> list[tuple[str, Any]]:
         ),
         ("Calculation", type(result).__name__),
         *_options(result),
+        *_settings(result),
         ("Iterations done", result.n_iter_),
         ("RMS (%)", round(result.misfit_, 2)),
     ]
@@ -326,6 +327,58 @@ def _options(result: Any) -> list[tuple[str, Any]]:
             value = "; ".join(f"{k:g} {v}" for k, v in value.items())
         rows.append((SETTINGS[name][0], value))
     return rows
+
+
+def _settings(result: Any) -> list[tuple[str, Any]]:
+    """Return the finer settings that are not the usual ones."""
+    chosen = getattr(result, "settings_", None)
+    rows = []
+    for name, value in chosen.to_dict().items() if chosen else ():
+        if name == "zones":
+            for zone in value:
+                place = (
+                    f"corners {zone['corners']}"
+                    if zone["corners"]
+                    else "{:g} to {:g} m, ".format(*zone["x"])
+                    + "{:g} to {:g} m deep".format(*zone["depth"])
+                )
+                text = f"{zone['resistivity']:g} ohm.m, {place}"
+                rows.append((SETTINGS[name][0], text))
+            continue
+        if name == "borders":
+            value = "; ".join(
+                " ".join(f"({x:g}, {d:g})" for x, d in line)
+                for line in value
+            )
+        elif isinstance(value, tuple):
+            value = " ".join(f"{v:g}" for v in value)
+        rows.append((SETTINGS[name][0], value))
+    return rows
+
+
+#: Formats of a section, beside the usual tables.
+LINE_FORMATS = {".dat": "Points for Surfer (*.dat)"}
+
+
+def export_points(item: Line, path: Path) -> None:
+    """Write x, the height and the values, separated by spaces.
+
+    Only the blocks of the figure are written. Without hills, the
+    height is minus the depth, as in the files of RES2DINV.
+    """
+    table = result_table(item)
+    table = table[table["in_figure"]]
+    height = table["elevation"]
+    if not item.has_hills:
+        height = -table["depth"]
+    out = pd.DataFrame({"x": table["x"], "z": height})
+    out["resistivity"] = table["resistivity"]
+    # In mS/m, the usual unit.
+    out["conductivity"] = 1000 / table["resistivity"]
+    for name in ("chargeability", "phase"):
+        if name in table:
+            out[name] = table[name]
+    out.to_csv(path, sep=" ", index=False, float_format="%.5g")
 
 
 def _title(name: str) -> str:

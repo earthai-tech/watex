@@ -175,8 +175,8 @@ def test_steps_are_in_the_project(window, tmp_path, name):
     assert again.work.n_rejected_ == 2
     again.reset_steps()
     assert again.work.n_data_ == count + 2
-    old = path.read_text().replace('"format": 3', '"format": 9')
-    path.write_text(old)
+    newer = json.loads(path.read_text()) | {"format": 99}
+    path.write_text(json.dumps(newer))
     with pytest.raises(ProjectError, match="newer"):
         Project.load(path)
 

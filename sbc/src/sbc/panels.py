@@ -279,12 +279,14 @@ _METHODS = {
 class LinePanel(Panel):
     """Settings of a line.
 
-    ``asked_ground`` opens the topography, and ``asked_b`` has
-    another place of the far electrode.
+    ``asked_ground`` opens the topography, ``asked_settings`` the
+    finer settings, and ``asked_b`` has another place of the far
+    electrode.
     """
 
     asked_ground = Signal()
     asked_b = Signal(object)
+    asked_settings = Signal()
 
     def __init__(self, item: Line, parent=None) -> None:
         super().__init__(item, parent)
@@ -338,13 +340,59 @@ class LinePanel(Panel):
             self.tick("robust", "Less weight to doubtful data"),
             "robust",
         )
+        self._speeds = QComboBox()
+        self.row(form, self._speeds, "speed")
+        self._speeds.currentIndexChanged.connect(self._choose_speed)
+        more = QPushButton()
+        more.clicked.connect(self.asked_settings)
+        self._more = more
+        form.addRow(more)
+        self.show_settings()
         self.button("Invert")
         self._views = QGroupBox("Sections to show")
         self._boxes = QVBoxLayout(self._views)
         self.box.addWidget(self._views)
+        self._make_look()
         self.box.addStretch()
         self.show_method()
         self.show_views()
+
+    def _make_look(self) -> None:
+        form = self.group("Look of the sections")
+        fills = {"contours": "Smooth colors", "blocks": "Blocks"}
+        self.row(form, self.choice("fill", fills), "fill")
+        for name, text in (
+            ("dots", "Small white points"),
+            ("whole", "All the blocks"),
+            ("veil", "Pale where the data see little"),
+        ):
+            self.row(form, self.tick(name, text), name)
+
+    def show_settings(self) -> None:
+        """Show the speed, and how many other settings are chosen."""
+        speeds = {
+            "fast": "Fast, wide blocks",
+            "usual": "Usual",
+            "fine": "Fine, narrow blocks",
+        }
+        now = self.item.speed
+        if now not in speeds:
+            speeds[now] = "Chosen by you"
+        self._speeds.blockSignals(True)
+        self._speeds.clear()
+        for name, text in speeds.items():
+            self._speeds.addItem(text, name)
+        self._speeds.setCurrentIndex(self._speeds.findData(now))
+        self._speeds.blockSignals(False)
+        other = set(self.item.settings.to_dict())
+        if now in speeds and now != "chosen":
+            other -= {"block_width", "cells"}
+        count = f" ({len(other)} changed)" if other else ""
+        self._more.setText(f"Blocks, known zones, limits...{count}")
+
+    def _choose_speed(self) -> None:
+        self._set("speed", self._speeds.currentData())
+        self.show_settings()
 
     def _set(self, name: str, value: Any) -> None:
         if name != "b":
@@ -409,6 +457,17 @@ class LinePanel(Panel):
                 list(every).index(self.item.frequency)
             )
             self._boxes.addWidget(with_help(choice, "frequency"))
+        steps = len(getattr(found, "steps_", ()))
+        if steps > 1:
+            every = {None: "Resistivity: last iteration"} | {
+                n: f"Resistivity: iteration {n}"
+                for n in range(1, steps)
+            }
+            if self.item.step not in every:
+                self.item.step = None
+            choice = self.choice("step", every)
+            choice.setCurrentIndex([*every].index(self.item.step))
+            self._boxes.addWidget(with_help(choice, "step"))
         self._boxes.addWidget(
             with_help(
                 self.tick("stations", "Names of the electrodes"),

@@ -26,8 +26,15 @@ from watex.survey import (
 
 from .storage import StorageError, pack, unpack
 
+#: Ready settings of the blocks: their values, and their names.
+SPEEDS: dict[str, dict[str, Any]] = {
+    "fast": {"block_width": 1.0, "cells": 2},
+    "usual": {},
+    "fine": {"block_width": 0.25},
+}
+
 SUFFIX = ".sbc"
-_FORMAT = 3
+_FORMAT = 4
 
 
 class ProjectError(Exception):
@@ -419,6 +426,15 @@ class Line(Processed):
     stations: bool = False
     views: list[str] | None = None
     frequency: float | None = None
+    settings: wx.SectionSettings = field(
+        default_factory=wx.SectionSettings
+    )
+    fill: str = "contours"
+    dots: bool = False
+    whole: bool = False
+    veil: bool = False
+    #: The iteration to show. None is the last one.
+    step: int | None = None
     result: Any = field(default=None, repr=False)
     survey: ElectricalSurvey = field(init=False, repr=False)
     _taken: Work | None = field(default=None, init=False, repr=False)
@@ -440,6 +456,36 @@ class Line(Processed):
         if isinstance(self.data, SpreadSpectrumSurvey):
             out.append("SSIP")
         return out
+
+    @property
+    def speed(self) -> str:
+        """The ready settings that the blocks have, or "chosen"."""
+        now = (self.settings.block_width, self.settings.cells)
+        usual = wx.SectionSettings()
+        for name, values in SPEEDS.items():
+            ready = usual.change(**values)
+            if now == (ready.block_width, ready.cells):
+                return name
+        return "chosen"
+
+    @speed.setter
+    def speed(self, name: str) -> None:
+        if name in SPEEDS:
+            usual = {"block_width": 0.5, "cells": 4}
+            self.settings = self.settings.change(
+                **(usual | SPEEDS[name])
+            )
+
+    def make_inversion(self, **changed: Any) -> wx.ERT:
+        """Return the inversion of watex with the settings here."""
+        names = ["style", "robust", "error", "flatness", "depth"]
+        names += ["max_iter", "settings"]
+        if self.method in ("SIP", "SSIP"):
+            names.append("phase_error")
+        if self.method == "SSIP":
+            names += ["n_bands", "remove_coupling"]
+        options = {name: getattr(self, name) for name in names}
+        return getattr(wx, self.method)(**(options | changed))
 
     @property
     def own_ground(self) -> pd.DataFrame:
@@ -595,6 +641,7 @@ class Line(Processed):
             result = None
         return {
             **{name: getattr(self, name) for name in _LINE},
+            "settings": self.settings.to_dict(),
             "data": pack(self.data),
             "ground": pack(self.ground),
             "use": self.use.tolist(),
@@ -618,6 +665,9 @@ class Line(Processed):
             steps=_unpack_steps(saved.pop("steps", None)),
             ground=unpack(saved.pop("ground")),
             use=np.array(saved.pop("use"), dtype=bool),
+            settings=wx.SectionSettings.make(
+                saved.pop("settings", None)
+            ),
             **saved,
         )
         # A result of another watex can be different: the data stay.
@@ -629,6 +679,14 @@ class Line(Processed):
 
     def restore(self) -> None:
         """Give back what a saved result does not hold."""
+        found = self.result
+        if not hasattr(found, "settings_"):
+            # From before SBC 0.13.
+            found.settings = None
+            found.settings_ = wx.SectionSettings()
+        blocks = found._cut(found.survey_, found.settings_)[1]
+        if blocks.links.shape[1] == len(found.section_):
+            found.blocks_ = blocks
         if isinstance(self.result, wx.SSIP):
             with contextlib.suppress(WatexError):
                 self.result.processor_ = SpreadSpectrumProcessor(
@@ -652,6 +710,7 @@ _LINE = (
     *("name", "method", "style", "robust", "error", "phase_error"),
     *("flatness", "depth", "max_iter", "n_bands", "remove_coupling"),
     *("b", "along_ground", "stations", "views", "frequency"),
+    *("fill", "dots", "whole", "veil", "step"),
 )
 
 

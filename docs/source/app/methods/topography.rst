@@ -66,6 +66,12 @@ With the box ticked, SBC changes the distances into horizontal ones, for the poi
 electrodes. On steep ground the difference is large: 100 m on a slope of 20 degrees are only 94 m
 on the map.
 
+Blocks under the hill
+---------------------
+
+The rows of blocks follow the ground surface. For horizontal layers under a hill, they can become horizontal with
+depth: see *Rows under a hill* in :ref:`app-line-settings`.
+
 Then invert again
 -----------------
 

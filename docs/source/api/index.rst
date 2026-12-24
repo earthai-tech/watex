@@ -31,6 +31,8 @@ Sections of the ground
    SIP
    SSIP
    SPSection
+   SectionSettings
+   KnownZone
    TimeLapse
 
 Plan and simulate a survey

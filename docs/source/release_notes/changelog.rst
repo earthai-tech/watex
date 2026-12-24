@@ -58,6 +58,21 @@ Added
 - |Docs| All the numbers and figures of the guide and of the tutorials were calculated again. In the landfill of :ref:`Chaling <tutorial-chaling>`,
   the first point to check stays at the same place.
 
+- |Feature| :class:`~watex.SectionSettings`, for the ``settings`` of :class:`~watex.ERT`, :class:`~watex.IP`,
+  :class:`~watex.SIP` and :class:`~watex.SSIP`: width and rows of the blocks, rows under a hill, limits of the
+  resistivity, smoothing, and an RMS to stop at. A file keeps them for other lines. See :ref:`guide-ert-blocks`.
+- |Feature| :class:`~watex.KnownZone`: a part of the ground whose resistivity is known, from a borehole for instance.
+  ``borders`` are lines where the ground can change suddenly.
+- |New| :meth:`ERT.plot_blocks <watex.ERT.plot_blocks>`, before or after the inversion,
+  :meth:`ERT.plot_errors <watex.ERT.plot_errors>`, :meth:`ERT.plot_progress <watex.ERT.plot_progress>`, and
+  ``plot("step_2")`` for the section after an iteration.
+- |New| The options ``section_fill``, ``section_dots``, ``section_whole`` and ``section_veil`` of
+  :func:`~watex.set_options`: blocks, small white points, all the blocks, and pale colors where the data see little.
+- |Feature| SBC 0.13.0: these settings in :ref:`a window that draws the blocks <app-line-settings>`, the
+  :ref:`errors of the measurements <app-line-checks>` with a limit, the iterations, the :ref:`look of the sections
+  <app-line-look>`, and points for Surfer.
+- |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
+
 .. rubric:: Rivers
 
 - |Feature| :class:`~watex.SedimentFlux`: the suspended matter that a river carries, flow times concentration, with

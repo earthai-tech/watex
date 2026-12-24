@@ -53,6 +53,8 @@ The right button opens a menu where the figure offers more:
      - Menu
    * - Layers of a sounding
      - Split or delete the layer under the mouse
+   * - Section of the ground, any line
+     - Write a :ref:`known zone <app-known-zones>` at this place
    * - Section of the ground, SIP or SSIP
      - Spectrum at this place
    * - Measured section, SSIP
@@ -67,7 +69,8 @@ Read the colors
 - The scale follows the values of each section. The same color can be another number in the next
   figure, so read the numbers under it before you compare two lines.
 - The measured and the calculated sections of a line have the same scale, to be compared by eye.
-- The section has no color where no measurement passes: below the last ones, and at both ends.
+- The section has no color where no measurement passes: below the last ones, and at both ends. *All the blocks* draws
+  them too: see :ref:`app-line-look`.
 
 Several figures at the same time
 --------------------------------

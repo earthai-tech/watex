@@ -7,7 +7,12 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import ArrayLike, NDArray
-from ..compat.sklearn import COUNT, POSITIVE, validate_params
+from ..compat.sklearn import (
+    COUNT,
+    POSITIVE,
+    StrOptions,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 from ..utils.validation import check_series
@@ -22,6 +27,8 @@ _DEEPER = 1.12
 _OUTSIDE = 1.5
 # The grid goes this many times the length of the line around it.
 _MARGIN = 5.0
+# How the rows go under the hills.
+TERRAINS = ("follow", "flatten", "slope")
 
 
 class Mesh2D:
@@ -38,6 +45,12 @@ class Mesh2D:
         Limits of the rows under the ground surface (m), from 0.
     elevation : array-like, optional
         Elevation of the ground at each ``x`` (m). Flat by default.
+    deep : array-like, optional
+        The surface that the rows follow far below, at each ``x`` (m).
+        By default, all the rows are parallel to the ground.
+    fade : float, optional
+        Depth over which the rows leave the shape of the ground for
+        that of ``deep`` (m).
 
     Attributes
     ----------
@@ -66,6 +79,8 @@ class Mesh2D:
         depth: ArrayLike,
         *,
         elevation: ArrayLike | None = None,
+        deep: ArrayLike | None = None,
+        fade: float | None = None,
     ) -> None:
         self.x = check_series(x, "x", min_size=2, increasing=True)
         self.depth = check_series(
@@ -85,6 +100,15 @@ class Mesh2D:
                 f"`elevation` needs {len(self.x)} values, one for "
                 f"each `x`. Got {len(self.elevation)}."
             )
+        self.deep, self.fade = None, fade
+        if deep is not None:
+            self.deep = check_series(deep, "deep")
+            relief = self.elevation - self.deep
+            if not fade or fade <= -relief.min():
+                raise ValidationError(
+                    "`fade` must be more than the depth of the "
+                    "valleys, or the rows would cross each other."
+                )
         self.shape = len(self.depth) - 1, len(self.x) - 1
         self.n_cells = self.shape[0] * self.shape[1]
         self.inside = np.ones(self.n_cells, dtype=bool)
@@ -94,6 +118,7 @@ class Mesh2D:
         {
             "cells": COUNT,
             "depth": [*POSITIVE, None],
+            "terrain": [StrOptions(TERRAINS)],
         }
     )
     def from_survey(
@@ -102,6 +127,8 @@ class Mesh2D:
         *,
         cells: int = 4,
         depth: float | None = None,
+        terrain: str = "follow",
+        rows: ArrayLike = (),
     ) -> Mesh2D:
         """Make a mesh that suits a survey.
 
@@ -115,6 +142,8 @@ class Mesh2D:
         depth : float, optional
             Depth of the part to study (m). By default, 1.5 times the
             deepest measurement.
+        terrain, rows
+            As in :meth:`from_stations`.
 
         Returns
         -------
@@ -128,6 +157,8 @@ class Mesh2D:
             depth=depth,
             topography=(ground["x"], ground["elevation"]),
             cells=cells,
+            terrain=terrain,
+            rows=rows,
         )
 
     @classmethod
@@ -135,6 +166,7 @@ class Mesh2D:
         {
             "depth": POSITIVE,
             "cells": COUNT,
+            "terrain": [StrOptions(TERRAINS)],
         }
     )
     def from_stations(
@@ -144,6 +176,8 @@ class Mesh2D:
         depth: float,
         topography: tuple[ArrayLike, ArrayLike] | None = None,
         cells: int = 4,
+        terrain: str = "follow",
+        rows: ArrayLike = (),
     ) -> Mesh2D:
         """Make a mesh with a node at each station of a line.
 
@@ -158,6 +192,12 @@ class Mesh2D:
             default.
         cells : int, default=4
             Cells between two stations.
+        terrain : {"follow", "flatten", "slope"}, default="follow"
+            Under a hill, the rows are parallel to the ground; or they
+            become horizontal with depth; or parallel to the general
+            slope of the line.
+        rows : array-like, optional
+            Depths where the mesh must have a limit (m).
 
         Returns
         -------
@@ -192,14 +232,24 @@ class Mesh2D:
         # The potential changes fast under the electrodes.
         down = _growing(step / 2, _DEEPER, depth)
         under = _growing(down[-1] - down[-2], _OUTSIDE, far)[1:]
-        rows = np.concatenate([down, down[-1] + under])
-        height = None
+        levels = np.concatenate([down, down[-1] + under])
+        levels = through(levels, rows)
+        # A last row that was asked is the end of the part to study.
+        end = depth if np.isin(depth, rows) else down[-1]
+        bottom = levels[np.abs(levels - end).argmin()]
+        height, deep, fade = None, None, None
         if topography is not None:
             height = np.interp(x, *topography)
-        mesh = cls(x, rows, elevation=height)
-        mesh.inside = mesh.box(
-            x=(place[0], place[-1]), depth=(0, down[-1])
-        )
+            if terrain != "follow":
+                deep = _deep_shape(x, height, place, terrain)
+                relief = np.abs(height - deep).max()
+                fade = max(bottom / 3, 1.3 * relief)
+        mesh = cls(x, levels, elevation=height, deep=deep, fade=fade)
+        # By rows, whose true depth changes when they do not follow
+        # the ground.
+        middle = (x[1:] + x[:-1]) / 2
+        across = (middle > place[0]) & (middle < place[-1])
+        mesh.inside = np.outer(levels[1:] <= bottom, across).ravel()
         return mesh
 
     def __repr__(self) -> str:
@@ -213,20 +263,38 @@ class Mesh2D:
         depth = (self.depth[1:] + self.depth[:-1]) / 2
         ground = (self.elevation[1:] + self.elevation[:-1]) / 2
         columns, rows = np.meshgrid(x, depth)
+        if self.deep is not None:
+            # A row is not everywhere at the same depth.
+            rows = np.interp(x, self.x, self.elevation) - self.height(
+                columns, rows
+            )
         return pd.DataFrame(
             {
                 "x": columns.ravel(),
                 "depth": rows.ravel(),
-                "elevation": (ground - depth[:, None]).ravel(),
+                "elevation": (ground - rows).ravel(),
             }
         )
 
     @property
     def nodes(self) -> NDArray[np.float64]:
         """Position ``x`` and elevation of the corners of the cells."""
-        height = self.elevation - self.depth[:, None]
-        x = np.broadcast_to(self.x, height.shape)
+        x = np.broadcast_to(self.x, (len(self.depth), len(self.x)))
+        height = self.height(x, self.depth[:, None])
         return np.column_stack([x.ravel(), height.ravel()])
+
+    def height(self, x: ArrayLike, row: ArrayLike) -> NDArray:
+        """Return the elevation of points of the rows.
+
+        ``row`` is the depth of the row where the rows are parallel to
+        the ground.
+        """
+        ground = np.interp(x, self.x, self.elevation)
+        if self.deep is None:
+            return ground - row
+        deep = np.interp(x, self.x, self.deep)
+        near = np.exp(-np.asarray(row) / self.fade)
+        return deep + (ground - deep) * near - row
 
     def fill(self, value: complex) -> NDArray:
         """Return an array with the same value in each cell."""
@@ -323,3 +391,32 @@ def _growing(step: float, factor: float, end: float) -> NDArray:
         out.append(out[-1] + step)
         step *= factor
     return np.array(out)
+
+
+def through(levels: NDArray, wanted: ArrayLike) -> NDArray:
+    """Move the nearest limits to the depths that are wanted."""
+    out = levels.copy()
+    fixed = [0]
+    for depth in np.unique(np.asarray(wanted, dtype=float)):
+        if not 0 < depth < levels[-1]:
+            continue
+        near = int(np.abs(out - depth).argmin())
+        if near in fixed:
+            near = int(np.searchsorted(out, depth))
+            out = np.insert(out, near, depth)
+        out[near] = depth
+        fixed.append(near)
+    return out
+
+
+def _deep_shape(
+    x: NDArray, height: NDArray, place: NDArray, terrain: str
+) -> NDArray:
+    """Return the surface that the deep rows follow."""
+    inside = (x >= place[0]) & (x <= place[-1])
+    line = np.linspace(place[0], place[-1], 200)
+    ground = np.interp(line, x[inside], height[inside])
+    if terrain == "flatten":
+        return np.full(len(x), ground.mean())
+    slope = np.polyfit(line, ground, 1)
+    return np.polyval(slope, np.clip(x, place[0], place[-1]))

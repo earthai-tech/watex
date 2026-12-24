@@ -1,6 +1,6 @@
 """Grids on which the ground is described."""
 
-from ._grid import Mesh2D
+from ._grid import TERRAINS, Mesh2D, through
 from ._volume import Mesh3D
 
-__all__ = ["Mesh2D", "Mesh3D"]
+__all__ = ["TERRAINS", "Mesh2D", "Mesh3D", "through"]

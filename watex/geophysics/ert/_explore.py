@@ -132,14 +132,14 @@ class SectionExplorer:
             return np.log(response), change
 
         observed = np.log(self.measured_)
+        value, doubt = self._known
         found = self._sample(
-            predict,
-            derive,
-            observed,
+            *self._hold(predict, derive),
+            np.append(observed, value),
             model=np.log(self.section_["resistivity"].to_numpy()),
             usual=float(np.median(observed)),
-            error=self._error,
-            weight=self.weight_,
+            error=np.append(self._error, doubt),
+            weight=np.append(self.weight_, np.ones(len(value))),
             count=count,
             random=random,
         )

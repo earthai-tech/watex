@@ -23,6 +23,8 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
+    from ..ert._settings import SettingsLike
+
 # More measurements than this repeat each other, and are slow.
 _MANY = 5000
 # A Cole-Cole model has three unknowns in the phase.
@@ -84,6 +86,9 @@ class SIP(ERT):
         measurement.
     max_iter : int, default=10
         Largest number of iterations.
+    settings : SectionSettings, dict or path-like, optional
+        Finer settings: the blocks, the hills, known zones, a fast
+        inversion. See :class:`~watex.SectionSettings`.
     %(solver)s
     %(verbose)s
 
@@ -161,6 +166,7 @@ class SIP(ERT):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        settings: SettingsLike = None,
         solver: str = "watex",
         verbose: int | bool | None = None,
     ) -> None:
@@ -171,6 +177,7 @@ class SIP(ERT):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            settings=settings,
             solver=solver,
             verbose=verbose,
         )
