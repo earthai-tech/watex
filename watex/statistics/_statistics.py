@@ -11,12 +11,22 @@ from ..base import BaseSurveyModel
 from ..compat.sklearn import StrOptions
 from ..decorators import with_docs
 from ..exceptions import ValidationError
+from ..plotting._look import read_look
 from ..processing import DataProcessor
 from ..processing._work import KINDS, Work
 from ..utils.validation import check_option
 
 # Each module adds its tables and figures to the list.
-from . import _values  # noqa: F401
+from . import (  # noqa: F401
+    _errors,
+    _operation,
+    _outliers,
+    _quality,
+    _relations,
+    _space,
+    _values,
+)
+from ._quality import judge
 from ._registry import GROUPS, VIEWS, View
 
 if TYPE_CHECKING:
@@ -42,6 +52,11 @@ class DataStatistics(BaseSurveyModel):
         Measurements that are not.
     summary_ : DataFrame
         Median, spread and limits of each value.
+    score_ : float
+        Quality of the data, from 0 to 100, or NaN if there are too
+        few data to say. ``table("quality")`` gives its reasons.
+    advice_ : list of str
+        What to do before the inversion, the most important first.
 
     Examples
     --------
@@ -58,6 +73,7 @@ class DataStatistics(BaseSurveyModel):
     _results: ClassVar[dict[str, str]] = {
         "n_data": "",
         "n_rejected": "",
+        "score": "of 100",
     }
 
     _parameter_constraints: ClassVar[dict[str, Any]] = {
@@ -84,7 +100,11 @@ class DataStatistics(BaseSurveyModel):
         y : None
             Not used.
         """
-        if not isinstance(data, DataProcessor | Work):
+        self._before = None
+        if isinstance(data, DataProcessor):
+            data._check_fitted()
+            self._before = data._states[0]
+        elif not isinstance(data, Work):
             data = DataProcessor(kind=self.kind).fit(data)
         if isinstance(data, DataProcessor):
             data = data.work_
@@ -92,7 +112,11 @@ class DataStatistics(BaseSurveyModel):
         self.n_data_ = int(data.use.sum())
         self.n_rejected_ = int((~data.use).sum())
         self.summary_ = self._run("summary", "table", {})
+        self.score_, self.advice_ = judge(data)
         return self._finish([])
+
+    def _fits(self, one: View) -> bool:
+        return one.fits(self._work, self._before)
 
     def _find(
         self, name: str, makes: str, options: Mapping[str, Any]
@@ -100,16 +124,39 @@ class DataStatistics(BaseSurveyModel):
         fitting = [
             one.name
             for one in VIEWS.values()
-            if one.makes == makes and one.fits(self._work)
+            if one.makes == makes and self._fits(one)
         ]
+        if name in VIEWS and name not in fitting:
+            self._explain(VIEWS[name], makes)
         check_option(name, fitting, makes)
         return VIEWS[name], VIEWS[name].check(options)
+
+    def _explain(self, one: View, makes: str) -> None:
+        """Say why a view that exists is not for these data."""
+        if one.makes != makes:
+            how = "table" if one.makes == "table" else "plot"
+            raise ValidationError(
+                f"{one.name!r} is a {one.makes}: use "
+                f"{how}({one.name!r})."
+            )
+        if one.compares and self._before is None:
+            raise ValidationError(
+                f"{one.name!r} compares the data before and after the "
+                "steps. Give a DataProcessor to `fit`."
+            )
+        raise ValidationError(
+            f"These data do not have what {one.name!r} needs: "
+            f"{one.tip} See `available()`."
+        )
+
+    def _more(self, one: View) -> dict[str, Any]:
+        return {"before": self._before} if one.compares else {}
 
     def _run(
         self, name: str, makes: str, options: Mapping[str, Any]
     ) -> Any:
         one, chosen = self._find(name, makes, options)
-        return one.run(self._work, **chosen)
+        return one.run(self._work, **self._more(one), **chosen)
 
     def table(
         self, name: str = "summary", **options: Any
@@ -154,13 +201,14 @@ class DataStatistics(BaseSurveyModel):
                 f"{name!r} needs {one.panels} axes, got {len(panels)}."
             )
         given = panels if one.panels > 1 else panels[0]
-        one.run(self._work, given, **chosen)
+        with read_look({}).drawing():
+            one.run(self._work, given, **self._more(one), **chosen)
         return panels
 
     def available(self) -> pd.DataFrame:
         """Return the tables and figures for these data."""
         self._check_fitted()
-        found = [v for v in VIEWS.values() if v.fits(self._work)]
+        found = [v for v in VIEWS.values() if self._fits(v)]
         found.sort(key=lambda one: GROUPS.index(one.group))
         return pd.DataFrame(
             {

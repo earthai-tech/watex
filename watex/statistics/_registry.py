@@ -28,6 +28,19 @@ class View(Step):
 
     makes: str = "table"
     panels: int = 1
+    compares: bool = False
+    when: Callable[[Work], bool] | None = None
+
+    def fits(self, work: Work, before: Work | None = None) -> bool:
+        """Say if the data have what this view shows.
+
+        ``before`` is the data without any step, if they are known.
+        """
+        if self.compares and before is None:
+            return False
+        return super().fits(work) and (
+            self.when is None or bool(self.when(work))
+        )
 
 
 VIEWS: dict[str, View] = {}
@@ -43,6 +56,8 @@ def view(
     options: tuple[Option, ...] = (),
     needs: tuple[str, ...] = (),
     panels: int = 1,
+    compares: bool = False,
+    when: Callable[[Work], bool] | None = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Add a table or a figure to the list.
 
@@ -65,6 +80,12 @@ def view(
     panels : int, default=1
         For a figure, how many axes it needs, from left to right.
         The function gets a list if there are several.
+    compares : bool, default=False
+        The function also gets ``before``, the data without any step.
+        Such a view is only there for a ``DataProcessor``.
+    when : callable, optional
+        Gets the data, and says if they have what the view needs, such
+        as repeated measurements. Otherwise the menu leaves it out.
     """
     if group not in GROUPS or makes not in ("table", "figure"):
         raise ValueError(f"Wrong group or `makes` in {name!r}")
@@ -85,6 +106,8 @@ def view(
             needs,
             makes=makes,
             panels=panels,
+            compares=compares,
+            when=when,
         )
         return run
 
