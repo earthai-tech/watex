@@ -21,9 +21,12 @@ _DEFAULTS: dict[str, Any] = {
     "section_dots": False,
     "section_whole": False,
     "section_veil": False,
+    "section_distance": "both",
+    "section_ticks": False,
 }
 
 SECTION_FILLS = ("contours", "blocks")
+SECTION_DISTANCES = ("both", "top")
 
 
 def _yes_no(value: Any) -> bool:
@@ -62,6 +65,11 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "section_dots": (_yes_no, "True or False"),
     "section_whole": (_yes_no, "True or False"),
     "section_veil": (_yes_no, "True or False"),
+    "section_distance": (
+        lambda v: v in SECTION_DISTANCES,
+        "'both' or 'top'",
+    ),
+    "section_ticks": (_yes_no, "True or False"),
 }
 
 # Session values are seen by all threads, block values only by their
@@ -130,6 +138,13 @@ def set_options(**options: Any) -> None:
         measurements. The sides are then mostly guessed.
     section_veil : bool
         Make pale what the measurements hardly see.
+    section_distance : {"both", "top"}
+        Under hills, the distances are on the ground surface and on
+        an axis below. With ``"top"``, the axis below goes away. It
+        stays if names of stations take the place on the surface.
+    section_ticks : bool
+        Add small ticks without values between the elevations, or
+        the depths, and make their axis a little thicker.
 
     Examples
     --------

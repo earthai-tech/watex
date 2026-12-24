@@ -28,7 +28,7 @@ Highlights
 - |Enhancement| **A faster inversion.** A line of 100 electrodes takes about two thirds of the time, with the same result.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.13.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+- |Feature| **SBC 0.14.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
   :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>` and
   :ref:`lines in 3D <app-fence>`. :ref:`app-noisy-line` shows them on one line, with its file.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its

@@ -105,6 +105,8 @@ _GROUND = {
     *("section", "ip", "phase", "normalized", "coverage"),
     *_COLE,
 }
+#: Room of the axis of distances under a section, in inches.
+_NO_AXIS = 0.36
 
 
 def _shown_method(line: Line) -> str:
@@ -565,6 +567,8 @@ class LineView(FigureView):
             section_dots=item.dots,
             section_whole=item.whole,
             section_veil=item.veil,
+            section_distance="top" if item.top_only else "both",
+            section_ticks=item.small_ticks,
         ):
             if found is None:
                 self._draw_measured()
@@ -606,6 +610,11 @@ class LineView(FigureView):
                 units, [*units[1:], None], strict=True
             )
         ]
+        if item.top_only and item.has_hills and not item.stations:
+            under = [
+                room - _NO_AXIS if name in _GROUND else room
+                for name, room in zip(names, under, strict=True)
+            ]
         axes = self.stack(under)
         options = {}
         if method in ("SIP", "SSIP"):

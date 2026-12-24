@@ -1,8 +1,10 @@
-"""Draw the figure of the page about blocks and known zones."""
+"""Draw the figures of the page about blocks and known zones."""
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
 import watex as wx
 
@@ -51,5 +53,32 @@ def draw_known_zone():
     save(figure, "ert_known_zone.png")
 
 
+def draw_axes():
+    """The same section with the usual axes, and with fewer lines."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=32)
+    x = plan.electrodes["x"]
+    hills = 240 + 7 * np.sin(x / 26) + x / 20
+    plan = plan.with_topography(
+        pd.DataFrame({"x": x, "elevation": hills})
+    )
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho = mesh.fill(700)
+    rho[mesh.box(depth=(0, 5))] = 150
+    rho[mesh.box(**CLAY)] = 40
+    line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
+    ert = wx.ERT().fit(line)
+    figure = plt.figure(figsize=(10, 7.4))
+    ert.plot(
+        ax=figure.add_axes((0.07, 0.66, 0.9, 0.29)), title="Usual"
+    )
+    with wx.option_context(section_distance="top", section_ticks=True):
+        ert.plot(
+            ax=figure.add_axes((0.07, 0.14, 0.9, 0.29)),
+            title='section_distance="top", section_ticks=True',
+        )
+    save(figure, "ert_axes.png")
+
+
 if __name__ == "__main__":
     draw_known_zone()
+    draw_axes()

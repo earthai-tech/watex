@@ -58,6 +58,8 @@ Added
   ``plot("step_2")`` for the section after an iteration.
 - |New| The options ``section_fill``, ``section_dots``, ``section_whole`` and ``section_veil`` of
   :func:`~watex.set_options`: blocks, small white points, all the blocks, and pale colors where the data see little.
+- |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
+  ``section_ticks``, for small ticks between the elevations.
 
 .. rubric:: Ground in 3D
 
@@ -69,6 +71,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |New| SBC 0.14: a section with hills :ref:`without the axis of distances below <app-line-look>`, and small ticks between the
+  elevations.
 - |Feature| SBC 0.13: :ref:`a window that draws the blocks <app-line-settings>` before the inversion, with the known zones,
   the borders and the limits. The blocks can be fast, usual or fine.
 - |Feature| SBC 0.13: the :ref:`errors of the measurements <app-line-checks>` with a limit to choose, the RMS and the section
