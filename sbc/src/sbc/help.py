@@ -411,6 +411,35 @@ Phases measured far from the current have the most coupling, so the
 deepest polarized zones are the least sure.</p>
 """
 
+_PROCESSING = """
+<h2>Process the data</h2>
+<p>The inversion is the last step. A bad reading becomes a false body
+in the ground, so correct the data first.</p>
+<ol>
+<li>Open a sounding, a profile or a line, and press <b>Process</b>
+(F7).</li>
+<li>Choose a step on the left. The figure shows what it would do,
+before you apply it. A cross is a rejected measurement.</li>
+<li>Press <b>Apply</b>. The table under the figure has all the
+steps.</li>
+<li>Press <b>Statistics</b> to see the quality, before and after.</li>
+<li>Close the window, and invert.</li>
+</ol>
+<p><b>With the mouse.</b> Press <i>Reject with the mouse</i>, then
+click a point or draw a rectangle.</p>
+<p><b>In the table</b> of the main window, change a value, or take the
+tick away. For many rows, select them and press <i>Do not use the
+selected rows</i>.</p>
+<p><b>Nothing is lost.</b> Every change is a step that Undo takes
+back, also after you save the project and open it another day. The
+file of the field never changes.</p>
+<p><b>Other lines.</b> <i>Do the same on the others</i> repeats the
+steps on all the items of the same kind. <i>Save the steps</i> keeps
+them for another project.</p>
+<p><b>Take care.</b> Do not reject a measurement only because it looks
+strange: two or three neighbours that agree are often a real body.</p>
+"""
+
 _TOPOGRAPHY = """
 <h2>Topography</h2>
 <p>Open a line, then press <b>Topography</b> in the toolbar or in the
@@ -475,6 +504,7 @@ PAGES = {
     "line": "ERT and IP",
     "spectral": "SIP and SSIP",
     "fence": "Lines in 3D",
+    "processing": "Process the data",
     "topography": "Topography",
     "settings": "All the settings",
     "files": "Files and projects",
@@ -489,6 +519,7 @@ _WRITTEN = {
     "line": _ERT,
     "spectral": _SIP,
     "fence": _FENCE,
+    "processing": _PROCESSING,
     "topography": _TOPOGRAPHY,
     "files": _FILES,
 }

@@ -28,6 +28,12 @@ ignore it. On a sounding, the point becomes gray.
 
    The point at AB/2 = 100 m is left out. It is gray on the curve, and the layers no longer depend on it after a new inversion.
 
+For many rows, select them and press ``Do not use the selected rows``. ``Use them`` takes them back.
+To choose points on the figure with the mouse, open :ref:`app-processing`.
+
+Every change here can be taken back with **Undo**, also after you save the project and open it another
+day.
+
 Which ones should you leave out?
 
 - A resistivity far from its neighbors, above and below on a line, or before and after on a
@@ -58,12 +64,12 @@ Change the values
      - Station, resistivity
      -
    * - Line
-     - Nothing, only *Use*
+     - ERT and IP: resistance, resistivity, chargeability, phase, error. SIP and SSIP: only *Use*
      - Calculated value, weight, calculated phase
 
 ``Add a row`` and ``Delete the selected rows`` are there for soundings and profiles. The columns in
-gray cannot be changed. For a line, correct the file itself and open it again, so that the
-correction is written where others can see it.
+gray cannot be changed. When the resistivity of a line changes, its resistance follows. The file of
+the field never changes: the project keeps the first values and your corrections.
 
 After a change, the result of a profile or of a line disappears, because it was for other data. Press
 **Invert** again. The layers of a sounding stay, and you see at once how they agree with the new

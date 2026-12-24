@@ -53,6 +53,8 @@ def pack(value: Any) -> Any:
         return {"!": "float", "is": repr(value)}
     if isinstance(value, _PLAIN):
         return value
+    if isinstance(value, pd.Timestamp):
+        return {"!": "date", "is": value.isoformat()}
     if isinstance(value, np.ndarray):
         return _pack_array(value)
     if isinstance(value, pd.DataFrame):
@@ -93,6 +95,8 @@ def unpack(saved: Any) -> Any:
     kind = saved["!"]
     if kind == "float":
         return float(saved["is"])
+    if kind == "date":
+        return pd.Timestamp(saved["is"])
     if kind == "array":
         return _unpack_array(saved)
     if kind == "table":

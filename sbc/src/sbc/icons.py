@@ -20,6 +20,11 @@ _SHAPES = {
     f'<path d="M8 4v5h7V4M7 20v-7h10v7" stroke="{BLUE}"/>',
     "undo": f'<path d="M8 5L4 9l4 4" stroke="{BLUE}"/>'
     f'<path d="M4 9h10a5 5 0 010 10H9" stroke="{BLUE}"/>',
+    "process": f'<path d="M3 5h18l-7 8v7l-4-2v-5z" stroke="{INK}"/>'
+    f'<path d="M7 8h10" stroke="{ORANGE}"/>',
+    "statistics": f'<path d="M4 4v16h16" stroke="{INK}"/>'
+    f'<path d="M8 20v-6M12 20V9M16 20v-8" stroke="{BLUE}" '
+    'stroke-width="3" stroke-linecap="butt"/>',
     "run": f'<path d="M7 4l13 8-13 8z" stroke="{GREEN}" '
     f'fill="{GREEN}" fill-opacity=".25"/>',
     "stop": f'<path d="M6 6h12v12H6z" stroke="{RED}" '

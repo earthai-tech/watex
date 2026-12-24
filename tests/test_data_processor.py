@@ -242,6 +242,15 @@ def test_every_step_is_described(name):
         one.check({})
 
 
+def test_a_profile_measured_twice():
+    twice = pd.DataFrame(
+        {"station": [0, 10, 10, 20], "resistivity": [50, 40, 90, 60]}
+    )
+    work = wx.DataProcessor(["repeats"]).fit(twice)
+    assert work.data_["resistivity"][1] == pytest.approx(60)
+    assert wx.read_erp(work.data_)["station"].tolist() == [0, 10, 20]
+
+
 def test_the_words_of_the_instrument_stay(line):
     """The current and the contact tell the quality of the data."""
     count = len(line)

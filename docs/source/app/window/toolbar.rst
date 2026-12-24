@@ -3,8 +3,8 @@
 Toolbar
 =======
 
-The toolbar has the actions of every day, in the order of the work: open, calculate, change the
-layers, then complete the line.
+The toolbar has the actions of every day, in the order of the work: open, process the data, calculate,
+change the layers, then complete the line.
 
 .. figure:: /images/app/menus_and_toolbar.png
    :alt: The toolbar of SBC under its menus.
@@ -31,8 +31,14 @@ layers, then complete the line.
      - Saves the project
      - Always
    * - Undo
-     - Goes back to the layers before the last change, up to 50 times
-     - After a change of layers
+     - Takes back the last change of the data or of the layers
+     - After a change
+   * - Process
+     - Corrects the data :ref:`step by step <app-processing>`
+     - Sounding, profile or line
+   * - Statistics
+     - Measures the quality of the data
+     - Sounding, profile or line
    * - Invert
      - Finds the layers, the station or the section
      - Sounding, profile or line

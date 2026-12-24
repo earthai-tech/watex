@@ -373,7 +373,7 @@ def _start(data: Any, kind: str | None) -> Work:
             table["mn2"] = np.nan
         table = table[["ab2", "mn2", "resistivity"]]
     elif kind == "profile":
-        table = io.read_erp(data)
+        table = io.read_erp(data, keep_repeats=True)
     elif kind == "line":
         return from_survey(io.read_ert(data), kind)
     else:

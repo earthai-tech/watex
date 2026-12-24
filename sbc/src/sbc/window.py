@@ -71,6 +71,7 @@ from .panels import (
     SectionPanel,
     SoundingPanel,
 )
+from .processing import ProcessingWindow
 from .progress import ProgressPage
 from .project import (
     SUFFIX,
@@ -79,6 +80,7 @@ from .project import (
     FieldMap,
     Item,
     Line,
+    Processed,
     Profile,
     Project,
     ProjectError,
@@ -276,6 +278,12 @@ class MainWindow(QMainWindow):
         box.setContentsMargins(4, 4, 4, 4)
         box.addWidget(self.data_view)
         buttons = QHBoxLayout()
+        self.reject_rows = QPushButton("Do not use the selected rows")
+        self.reject_rows.clicked.connect(lambda: self._use_rows(False))
+        self.use_rows = QPushButton("Use them")
+        self.use_rows.clicked.connect(lambda: self._use_rows(True))
+        buttons.addWidget(self.reject_rows)
+        buttons.addWidget(self.use_rows)
         buttons.addWidget(self.add_row)
         buttons.addWidget(self.remove_rows)
         buttons.addStretch()
@@ -358,10 +366,28 @@ class MainWindow(QMainWindow):
         self.do_export = make("&Export results...", self.export)
         self.do_quit = make("&Quit", self.close, key="Ctrl+Q")
         self.do_undo = make(
-            "&Undo the change of layers",
+            "&Undo",
             self.undo,
             key=key.Undo,
             picture="undo",
+            tip="Take back the last change of the data or layers",
+        )
+        self.do_redo = make(
+            "Re&do the change of the data", self.redo, key="Ctrl+Y"
+        )
+        self.do_process = make(
+            "&Process the data...",
+            self.process,
+            key="F7",
+            picture="process",
+            tip="Correct the data before the inversion, step by step",
+        )
+        self.do_statistics = make(
+            "&Statistics and quality...",
+            lambda: self.process("statistics"),
+            key="F8",
+            picture="statistics",
+            tip="Measure the quality of the data",
         )
         self.do_rename = make("&Rename...", self.rename, key="F2")
         self.do_remove = make("Re&move from the project", self.remove)
@@ -439,10 +465,10 @@ class MainWindow(QMainWindow):
         self.do_log = make("&Logarithmic AB/2 and depth", self._log)
         self.do_log.setCheckable(True)
         self.do_next = make(
-            "&Next item", lambda: self._step(1), key="Ctrl+Down"
+            "&Next item", lambda: self._go(1), key="Ctrl+Down"
         )
         self.do_previous = make(
-            "&Previous item", lambda: self._step(-1), key="Ctrl+Up"
+            "&Previous item", lambda: self._go(-1), key="Ctrl+Up"
         )
 
     def _make_menus(self) -> None:
@@ -492,11 +518,21 @@ class MainWindow(QMainWindow):
         file.addAction(self.do_quit)
 
         edit = bar.addMenu("&Edit")
-        edit.addActions([self.do_undo, self.do_rename, self.do_remove])
+        edit.addActions(
+            [
+                self.do_undo,
+                self.do_redo,
+                self.do_rename,
+                self.do_remove,
+            ]
+        )
 
         view = self.view_menu = bar.addMenu("&View")
         view.addAction(self.do_log)
         self._make_gaps(view)
+
+        data = bar.addMenu("&Data")
+        data.addActions([self.do_process, self.do_statistics])
 
         run = bar.addMenu("&Calculate")
         run.addActions(
@@ -574,6 +610,8 @@ class MainWindow(QMainWindow):
             (self.do_save, "Save"),
             None,
             (self.do_undo, "Undo"),
+            (self.do_process, "Process"),
+            (self.do_statistics, "Statistics"),
             (self.do_invert, "Invert"),
             (self.do_stop, "Stop"),
             None,
@@ -910,6 +948,7 @@ class MainWindow(QMainWindow):
             label.setVisible(bool(text))
 
         free = not busy
+        steps = isinstance(item, Processed) and item.can_process
         for action, possible in (
             (
                 self.do_invert,
@@ -919,7 +958,10 @@ class MainWindow(QMainWindow):
                 self.do_invert_all,
                 bool(self._to_invert()),
             ),
-            (self.do_undo, sounding and bool(item.undo)),
+            (self.do_undo, self._can_undo(item)),
+            (self.do_redo, steps and item.work.can_redo),
+            (self.do_process, steps),
+            (self.do_statistics, steps),
             (self.do_start, sounding),
             (self.do_split, model is not None),
             (self.do_join, model is not None and model.n_layers > 1),
@@ -954,7 +996,10 @@ class MainWindow(QMainWindow):
         self.bottom.widget(0).setEnabled(free)
         self.model_page.setEnabled(free and model is not None)
         rows = sounding or isinstance(item, (Profile, Fence))
+        section = isinstance(item, CrossSection)
         self.add_row.setVisible(rows)
+        self.reject_rows.setVisible(item is not None and not section)
+        self.use_rows.setVisible(item is not None and not section)
         self.remove_rows.setVisible(rows)
         for view in self.views():
             if isinstance(view, SoundingView):
@@ -963,6 +1008,11 @@ class MainWindow(QMainWindow):
         name = name.stem if name else "New project"
         star = "*" if self.project.changed else ""
         self.setWindowTitle(f"{name}{star} - SBC")
+
+    def _can_undo(self, item: Item | None) -> bool:
+        if isinstance(item, Sounding):
+            return bool(item.undo)
+        return isinstance(item, Processed) and bool(item.steps)
 
     # The tree
 
@@ -1015,7 +1065,7 @@ class MainWindow(QMainWindow):
         )
         menu.popup(self.tree.viewport().mapToGlobal(place))
 
-    def _step(self, by: int) -> None:
+    def _go(self, by: int) -> None:
         items = [row.data(0, _FOUND) for row in self._rows()]
         if items:
             now = next(
@@ -1109,14 +1159,79 @@ class MainWindow(QMainWindow):
         elif name != "use" and value <= 0 and name != "station":
             self.complain("This value must be more than zero.")
             return False
+        elif item.can_process and value == value:
+            return self._step(row, name, value)
+        else:
+            # A row that is not complete can not be a step.
+            item.forget_steps()
         item.data.loc[row, name] = value
         self._soon(self._data_changed)
         return True
 
     def _write_line(self, row: int, name: str, value: Any) -> bool:
-        self.item.use[row] = value
+        if name == "resistivity" and self.item.ground is not None:
+            # The steps do not know the ground that was chosen here.
+            factor = self.item.survey.geometric_factor[row]
+            name, value = "resistance", value / factor
+        return self._step(row, name, value)
+
+    def _step(self, rows: Any, name: str, value: Any) -> bool:
+        """Change some rows with a step, that can be undone."""
+        rows = [int(row) for row in np.atleast_1d(rows)]
+        try:
+            if name == "use":
+                how = "restore" if value else "reject"
+                note = self.item.process(how, rows=rows)
+            else:
+                note = self.item.process(
+                    "write", rows=rows, column=name, value=value
+                )
+        except WatexError as error:
+            self.complain(str(error))
+            return False
+        self.say(f"{self.item.name}: {note}")
         self._soon(self._data_changed)
         return True
+
+    def process(self, tab: str = "processing") -> None:
+        """Open the window that corrects the data of the item."""
+        item = self.item
+        alike = [
+            other
+            for other in self.project.of_kind(item.kind)
+            if other is not item and other.can_process
+        ]
+        try:
+            with _patience():
+                window = ProcessingWindow(
+                    item, alike, self._folder(), self
+                )
+        except WatexError as error:
+            self.complain(str(error))
+            return
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        window.stepped.connect(self._stepped)
+        window.said.connect(self.say)
+        window.refused.connect(self.complain)
+        window.asked_help.connect(
+            lambda: HelpWindow(window).open_page("processing")
+        )
+        window.open_tab(tab)
+        self.processing = window
+        window.open()
+
+    def _stepped(self, item: Item) -> None:
+        """Show data that the other window changed."""
+        if item is self.item:
+            self._data_changed()
+            return
+        if not isinstance(item, Sounding):
+            item.result = None
+        window = self._window_of(item)
+        if window is not None:
+            window.widget().refresh()
+        self._refresh_sections()
+        self._changed()
 
     def _data_changed(self) -> None:
         item = self.item
@@ -1143,6 +1258,7 @@ class MainWindow(QMainWindow):
         if isinstance(item, Fence):
             self._add_point()
             return
+        item.forget_steps()
         item.data.loc[len(item.data)] = [
             True if c == "use" else np.nan for c in item.data
         ]
@@ -1166,16 +1282,38 @@ class MainWindow(QMainWindow):
         )
         self._data_changed()
 
+    def _selected(self) -> list[int]:
+        chosen = self.data_view.selectionModel().selection()
+        return sorted({index.row() for index in chosen.indexes()})
+
     def _remove_rows(self) -> None:
-        rows = {
-            i.row()
-            for i in self.data_view.selectionModel()
-            .selection()
-            .indexes()
-        }
-        if rows:
-            data = self.item.data.drop(index=list(rows))
-            self.item.data = data.reset_index(drop=True)
+        rows, item = self._selected(), self.item
+        if not rows:
+            return
+        if (
+            isinstance(item, Processed)
+            and item.can_process
+            and len(rows) < len(item.data)
+        ):
+            self.say(
+                f"{item.name}: {item.process('delete', rows=rows)}"
+            )
+        else:
+            if isinstance(item, Processed):
+                item.forget_steps()
+            data = item.data.drop(index=rows)
+            item.data = data.reset_index(drop=True)
+        self._data_changed()
+
+    def _use_rows(self, use: bool) -> None:
+        """Use the selected rows, or stop using them."""
+        rows, item = self._selected(), self.item
+        if not rows:
+            self.say("Select some rows of the table first.")
+        elif isinstance(item, Processed) and item.can_process:
+            self._step(rows, "use", use)
+        else:
+            item.data.loc[rows, "use"] = use
             self._data_changed()
 
     def _write_model(self, row: int, name: str, value: Any) -> bool:
@@ -1243,8 +1381,21 @@ class MainWindow(QMainWindow):
         self._model_changed()
 
     def undo(self) -> None:
-        self.item.step_back()
-        self._model_changed()
+        """Take back the last change of the open item."""
+        item = self.item
+        if not isinstance(item, Sounding):
+            item.undo_step()
+        elif item.undo[-1] == "data":
+            item.step_back()
+        else:
+            item.step_back()
+            self._model_changed()
+            return
+        self._data_changed()
+
+    def redo(self) -> None:
+        self.item.redo_step()
+        self._data_changed()
 
     def find_equivalents(self) -> None:
         item = self.item

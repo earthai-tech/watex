@@ -103,11 +103,15 @@ class DataTable(QAbstractTableModel):
             return None
         if role in (Role.DisplayRole, Role.EditRole):
             return write_number(value)
+        if role == Role.TextAlignmentRole and isinstance(value, str):
+            return Qt.AlignmentFlag.AlignLeft.value | (
+                Qt.AlignmentFlag.AlignVCenter.value
+            )
         if role == Role.TextAlignmentRole:
             return Qt.AlignmentFlag.AlignRight.value | (
                 Qt.AlignmentFlag.AlignVCenter.value
             )
-        if role == Role.ForegroundRole:
+        if role == Role.ForegroundRole and self._editable:
             masked = (
                 "use" in self._data
                 and not self._data["use"].iloc[index.row()]

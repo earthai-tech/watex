@@ -11,6 +11,9 @@ import pandas as pd
 from scipy.spatial import Delaunay
 
 import watex as wx
+from watex.processing._common import EDITABLE
+from watex.survey import ElectricalSurvey
+from watex.survey._operation import OPERATION
 
 from . import __version__, calculations
 from .help import SETTINGS
@@ -37,6 +40,7 @@ _UNITS = {
     "chargeability": "mV/V",
     "phase": "mrad",
     "phase_error": "mrad",
+    **{name: unit for name, unit in OPERATION.items() if unit},
 }
 
 
@@ -138,7 +142,10 @@ def _of_line(item: Line):
             titles[name] = title
             data[name] = np.nan
             data.loc[item.use, name] = values
-    return titles, ("use",), data
+    editable = ("use",)
+    if isinstance(item.data, ElectricalSurvey):
+        editable += tuple(c for c in EDITABLE if c in data)
+    return titles, editable, data
 
 
 def layer_table(model: LayerModel | None) -> pd.DataFrame:

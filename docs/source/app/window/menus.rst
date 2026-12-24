@@ -25,10 +25,12 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - File
      - Projects, data, examples, the figure and the results
    * - Edit
-     - Undo a change of layers, rename, remove from the project
+     - Undo and redo, rename, remove from the project
    * - View
      - Logarithmic AB/2 and depth for the soundings, *Space under the distances* of the
        sections, fold each panel, *Figure alone*
+   * - Data
+     - :ref:`Process the data <app-processing>` before the inversion, and the statistics of their quality
    * - Calculate
      - Invert, invert all the soundings or all the lines, stop
    * - Model
@@ -131,10 +133,16 @@ All the other keys
      - Invert
    * - F6
      - Invert all the soundings, or all the lines if one is open
+   * - F7
+     - Process the data
+   * - F8
+     - Statistics of the data
    * - F11
      - Figure alone, or all the panels again
    * - Ctrl+Z
-     - Undo the last change of layers
+     - Undo the last change of the data or of the layers
+   * - Ctrl+Y
+     - Do the last change of the data again
    * - Ctrl+1, Ctrl+2, Ctrl+3
      - Fold or open the project, the settings, the data
    * - Ctrl+Up, Ctrl+Down

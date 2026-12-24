@@ -101,16 +101,16 @@ class FigureView(QWidget):
             0.5, 0.5, text, ha="center", va="center", color="#666666"
         )
 
-    def stack(self, under: list[float]) -> list:
+    def stack(self, under: list[float], least: float = _LEAST) -> list:
         """Return axes one over the other, with room under each.
 
-        ``under`` is in inches. When the window is too small, it gets
-        a scroll bar.
+        ``under`` and ``least``, the height of each, are in inches.
+        When the window is too small, it gets a scroll bar.
         """
         over = _OVER + get_options()["ruler_gap"] / 72
         fixed = sum(under) + over * len(under)
         dpi = self.figure.dpi
-        least = int((fixed + _LEAST * len(under)) * dpi)
+        least = int((fixed + least * len(under)) * dpi)
         ratio = self.canvas.devicePixelRatioF()
         self.canvas.setMinimumHeight(int(least / ratio))
         width, height = self.figure.get_size_inches()

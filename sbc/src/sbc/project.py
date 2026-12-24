@@ -15,7 +15,9 @@ import pandas as pd
 
 import watex as wx
 from watex.exceptions import ValidationError, WatexError
-from watex.processing import SpreadSpectrumProcessor
+from watex.processing import DataProcessor, SpreadSpectrumProcessor
+from watex.processing._processor import from_survey
+from watex.processing._work import Work, drop_channels
 from watex.survey import (
     ElectricalSurvey,
     SpectralSurvey,
@@ -25,7 +27,7 @@ from watex.survey import (
 from .storage import StorageError, pack, unpack
 
 SUFFIX = ".sbc"
-_FORMAT = 2
+_FORMAT = 3
 
 
 class ProjectError(Exception):
@@ -131,7 +133,125 @@ class LayerModel:
 
 
 @dataclass
-class Sounding:
+class Processed:
+    """Base of what can be corrected before the inversion.
+
+    ``steps`` has what was done to the data, by hand too, and ``raw``
+    the data before the first step. Without a step, ``raw`` is None.
+    """
+
+    raw: Any = field(default=None, kw_only=True, repr=False)
+    steps: list[Any] = field(
+        default_factory=list, kw_only=True, repr=False
+    )
+    _work: DataProcessor | None = field(
+        default=None, init=False, repr=False
+    )
+
+    def _start_work(self) -> Work:
+        """Return the data before the steps."""
+        raise NotImplementedError
+
+    def _take(self, work: Work) -> None:
+        """Use the data that the steps gave."""
+        raise NotImplementedError
+
+    @property
+    def can_process(self) -> bool:
+        """Whether the table is complete enough for the steps."""
+        return True
+
+    @property
+    def work(self) -> DataProcessor:
+        """The steps, to look at. Change them with ``process``."""
+        if self._work is None:
+            work = DataProcessor(self.steps)
+            self._work = work.fit(self._start_work())
+        return self._work
+
+    def process(self, name: str, **options: Any) -> str:
+        """Do one step, and return what it did."""
+        self.work.apply(name, **options)
+        self._store()
+        return self.work.fit_log_[-1]
+
+    def undo_step(self) -> None:
+        self.work.undo()
+        self._store()
+
+    def redo_step(self) -> None:
+        self.work.redo()
+        self._store()
+
+    def reset_steps(self) -> None:
+        """Return to the data of the file."""
+        self.work.reset()
+        self._store()
+
+    def _store(self) -> None:
+        if self.raw is None:
+            self.raw = self._keep_raw()
+        self.steps = self.work.recipe(by_hand=True)
+        self._take(self.work.work_)
+
+    def _keep_raw(self) -> Any:
+        return self.data
+
+    def forget_steps(self) -> None:
+        """Make the data of now the first ones."""
+        self.raw, self.steps, self._work = None, [], None
+
+    def _pack_steps(self) -> dict[str, Any]:
+        steps = [[name, pack(_plain(o))] for name, o in self.steps]
+        raw = self.raw if self.steps else None
+        return {"steps": steps, "raw": self._pack_raw(raw)}
+
+    def _pack_raw(self, raw: Any) -> Any:
+        return _pack(raw)
+
+
+def _plain(options: dict[str, Any]) -> dict[str, Any]:
+    """Return options that a project file can hold."""
+    out = {}
+    for name, value in options.items():
+        if isinstance(value, (np.ndarray, list, tuple)):
+            value = [int(row) for row in value]
+        out[name] = value
+    return out
+
+
+def _unpack_steps(saved: list[Any] | None) -> list[Any]:
+    return [(name, unpack(options)) for name, options in saved or ()]
+
+
+@dataclass
+class _Points(Processed):
+    """A table of points: a sounding or a profile."""
+
+    _needed: ClassVar[tuple[str, ...]] = ()
+
+    def used(self) -> pd.DataFrame:
+        """Return the measurements that are complete and in use."""
+        rows = self.data[self.data["use"].astype(bool)]
+        rows = rows.dropna(subset=list(self._needed))
+        return rows.drop(columns="use").reset_index(drop=True)
+
+    @property
+    def can_process(self) -> bool:
+        rows = self.data[list(self._needed)]
+        return len(rows) > 0 and not rows.isna().any(axis=None)
+
+    def _start_work(self) -> Work:
+        table = self.data if self.raw is None else self.raw
+        return Work(self.kind, table.reset_index(drop=True).copy())
+
+    def _take(self, work: Work) -> None:
+        self.data = work.table.copy()
+        self.__post_init__()
+
+
+@dataclass
+class Sounding(_Points):
     """One vertical electrical sounding.
 
     ``data`` has ``ab2``, ``mn2`` (it can be empty), ``resistivity``
@@ -139,6 +259,7 @@ class Sounding:
     """
 
     kind: ClassVar[str] = "sounding"
+    _needed: ClassVar[tuple[str, ...]] = ("ab2", "resistivity")
 
     name: str
     data: pd.DataFrame
@@ -148,7 +269,8 @@ class Sounding:
     n_layers: int = 3
     error: float = 0.05
     model: LayerModel | None = None
-    undo: list[LayerModel | None] = field(
+    #: What to return to: layers, or "data" for a step of the data.
+    undo: list[LayerModel | str | None] = field(
         default_factory=list, repr=False
     )
 
@@ -164,19 +286,34 @@ class Sounding:
             self.n_layers = model.n_layers
 
     def step_back(self) -> None:
-        if self.undo:
-            self.model = self.undo.pop()
-            if self.model is not None:
-                self.n_layers = self.model.n_layers
+        """Take back the last change, of the layers or the data."""
+        if not self.undo:
+            return
+        if self.undo[-1] == "data":
+            self.undo_step()
+            return
+        self.model = self.undo.pop()
+        if self.model is not None:
+            self.n_layers = self.model.n_layers
+
+    def _store(self) -> None:
+        super()._store()
+        marks = [i for i, x in enumerate(self.undo) if x == "data"]
+        extra = len(marks) - len(self.steps)
+        for place in reversed(marks[len(self.steps) :]):
+            del self.undo[place]
+        self.undo += ["data"] * max(0, -extra)
+
+    def forget_steps(self) -> None:
+        super().forget_steps()
+        self.undo = [x for x in self.undo if x != "data"]
 
     def used(self) -> pd.DataFrame:
-        """Return the measurements that are complete and not masked."""
-        rows = self.data[self.data["use"].astype(bool)]
-        rows = rows.dropna(subset=["ab2", "resistivity"])
-        rows = rows[["ab2", "mn2", "resistivity"]]
+        """Return the measurements that are complete and in use."""
+        rows = super().used()[["ab2", "mn2", "resistivity"]]
         if rows["mn2"].isna().any():
             rows = rows.drop(columns="mn2")
-        return rows.reset_index(drop=True)
+        return rows
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -188,6 +325,7 @@ class Sounding:
             "n_layers": self.n_layers,
             "error": self.error,
             "model": self.model and self.model.to_dict(),
+            **self._pack_steps(),
         }
 
     @classmethod
@@ -198,15 +336,18 @@ class Sounding:
                 **saved,
                 "data": _unpack(saved["data"]),
                 "model": model and LayerModel.from_dict(model),
+                "raw": _unpack(saved.get("raw")),
+                "steps": _unpack_steps(saved.get("steps")),
             }
         )
 
 
 @dataclass
-class Profile:
+class Profile(_Points):
     """One resistivity profile, to choose where to drill."""
 
     kind: ClassVar[str] = "profile"
+    _needed: ClassVar[tuple[str, ...]] = ("station", "resistivity")
 
     name: str
     data: pd.DataFrame
@@ -219,11 +360,6 @@ class Profile:
     def __post_init__(self) -> None:
         self.data = _with_use(self.data, ("station", "resistivity"))
 
-    def used(self) -> pd.DataFrame:
-        rows = self.data[self.data["use"].astype(bool)]
-        rows = rows.dropna(subset=["station", "resistivity"])
-        return rows.drop(columns="use").reset_index(drop=True)
-
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
@@ -232,15 +368,23 @@ class Profile:
             "constraints": self.constraints,
             "buffer": self.buffer,
             "method": self.method,
+            **self._pack_steps(),
         }
 
     @classmethod
     def from_dict(cls, saved: dict[str, Any]) -> Profile:
-        return cls(**{**saved, "data": _unpack(saved["data"])})
+        return cls(
+            **{
+                **saved,
+                "data": _unpack(saved["data"]),
+                "raw": _unpack(saved.get("raw")),
+                "steps": _unpack_steps(saved.get("steps")),
+            }
+        )
 
 
 @dataclass
-class Line:
+class Line(Processed):
     """One line of many electrodes, for ERT, IP, SIP and SSIP.
 
     ``data`` is what the file holds: one survey, the same one at
@@ -277,6 +421,7 @@ class Line:
     frequency: float | None = None
     result: Any = field(default=None, repr=False)
     survey: ElectricalSurvey = field(init=False, repr=False)
+    _taken: Work | None = field(default=None, init=False, repr=False)
     notes: list[str] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -349,24 +494,57 @@ class Line:
         if self.use is None or len(self.use) != len(survey):
             self.use = np.ones(len(survey), dtype=bool)
 
+    def _with_b(self, data: Any) -> Any:
+        """Return the data with the far electrode at its place."""
+        if self.b is None:
+            return data
+        if not isinstance(data, SpreadSpectrumSurvey):
+            raise ValidationError(
+                "Only recordings can have another electrode B."
+            )
+        moved = SpreadSpectrumSurvey(
+            [replace(shot, b=float(self.b)) for shot in data.shots],
+            data.topography,
+        )
+        moved.log.append(
+            f"The second current electrode is at {self.b:g} m."
+        )
+        return moved
+
+    def _start_work(self) -> Work:
+        data, use = self.raw or self._keep_raw()
+        work = from_survey(self._with_b(data))
+        work.table["use"] = use
+        return work
+
+    def _keep_raw(self) -> tuple[Any, np.ndarray]:
+        return self.data, self.use
+
+    def _take(self, work: Work) -> None:
+        first = self.work.first_
+        if self._taken is None or not work.same_values(self._taken):
+            self.data = (
+                self.raw[0]
+                if work.same_values(first)
+                else work.build(all_rows=True)
+            )
+            self.prepare()
+        self.use, self.result = work.use, None
+        self._taken = work
+
+    def _pack_raw(self, raw: Any) -> Any:
+        if raw is None:
+            return None
+        data, use = raw
+        # The recordings are large: write them once if they can be.
+        same = data is self.data
+        return {
+            "data": None if same else pack(data),
+            "use": np.asarray(use).tolist(),
+        }
+
     def _placed(self):
-        data = self.data
-        if self.b is not None:
-            if not isinstance(data, SpreadSpectrumSurvey):
-                raise ValidationError(
-                    "Only recordings can have another electrode B."
-                )
-            moved = SpreadSpectrumSurvey(
-                [
-                    replace(shot, b=float(self.b))
-                    for shot in data.shots
-                ],
-                data.topography,
-            )
-            moved.log.append(
-                f"The second current electrode is at {self.b:g} m."
-            )
-            data = moved
+        data = self._with_b(self.data)
         if self.ground is None:
             return data
         return data.with_topography(
@@ -375,14 +553,22 @@ class Line:
 
     def change(self, **values: Any) -> None:
         """Change ``b`` or the ground, or nothing if it is wrong."""
-        before = {name: getattr(self, name) for name in values}
+        before = {
+            name: getattr(self, name) for name in (*values, "data")
+        }
         for name, value in values.items():
             setattr(self, name, value)
         try:
-            self.prepare()
+            if "b" in values:
+                self._work = self._taken = None
+            if "b" in values and self.steps:
+                self._take(self.work.work_)
+            else:
+                self.prepare()
         except Exception:
             for name, value in before.items():
                 setattr(self, name, value)
+            self._work = self._taken = None
             raise
 
     def used(self):
@@ -399,33 +585,8 @@ class Line:
 
     def _recordings(self) -> SpreadSpectrumSurvey:
         """Return the recordings without the masked channels."""
-        every = self._ready
-        if self.use.all():
-            return every
-        table = self.survey.to_frame()[~self.use]
-        masked = {
-            tuple(row)
-            for row in table[["a", "m", "n"]].round(3).to_numpy()
-        }
-        shots = []
-        for shot in every.shots:
-            a = round(shot.a, 3)
-            places = np.round(np.column_stack([shot.m, shot.n]), 3)
-            keep = np.array(
-                [(a, m, n) not in masked for m, n in places]
-            )
-            if keep.any():
-                shots.append(
-                    replace(
-                        shot,
-                        m=shot.m[keep],
-                        n=shot.n[keep],
-                        voltage=shot.voltage[keep],
-                    )
-                )
-        out = SpreadSpectrumSurvey(shots, every.topography)
-        out.log = list(every.log)
-        return out
+        lost = self.survey.to_frame()[~self.use]
+        return drop_channels(self._ready, lost)
 
     def to_dict(self) -> dict[str, Any]:
         try:
@@ -438,6 +599,7 @@ class Line:
             "ground": pack(self.ground),
             "use": self.use.tolist(),
             "result": result,
+            **self._pack_steps(),
         }
 
     @classmethod
@@ -446,8 +608,14 @@ class Line:
         if "table" in saved:
             return cls._from_first_format(saved)
         result = saved.pop("result")
+        data, raw = unpack(saved.pop("data")), saved.pop("raw", None)
+        if raw is not None:
+            first = raw["data"] and unpack(raw["data"])
+            raw = first or data, np.array(raw["use"], dtype=bool)
         line = cls(
-            data=unpack(saved.pop("data")),
+            data=data,
+            raw=raw,
+            steps=_unpack_steps(saved.pop("steps", None)),
             ground=unpack(saved.pop("ground")),
             use=np.array(saved.pop("use"), dtype=bool),
             **saved,
@@ -874,6 +1042,8 @@ def _with_use(
 def _pack(table: pd.DataFrame | None) -> dict[str, list] | None:
     if table is None:
         return None
+    if "date" in table:
+        table = table.assign(date=table["date"].astype(str))
     return {
         str(name): [
             None if pd.isna(v) else v for v in table[name].tolist()
@@ -891,6 +1061,8 @@ def _unpack(saved: dict[str, list] | None) -> pd.DataFrame | None:
     if saved is None:
         return None
     table = pd.DataFrame(saved)
+    if "date" in table:
+        table["date"] = pd.to_datetime(table["date"], errors="coerce")
     # A column with only None would hold objects.
     return table.astype(
         {c: float for c in table if table[c].dtype == object}

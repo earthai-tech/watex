@@ -7,6 +7,7 @@ Methods in SBC
    :maxdepth: 3
    :class: wx-outline
 
+   processing
    sounding
    layers
    section

@@ -33,6 +33,9 @@ Added
 - |Feature| :class:`~watex.DataProcessor`: correct and edit the data before the inversion, step by step, with undo,
   redo, a history and a recipe for the next line.
 - |Feature| :class:`~watex.DataStatistics`: tables and figures of the quality of the data.
+- |Feature| SBC 0.11.0: a window to :ref:`process the data <app-processing>` with the same steps and statistics, points
+  chosen with the mouse, and undo and redo that stay in the project.
+- |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
 
 .. rubric:: Rivers
 

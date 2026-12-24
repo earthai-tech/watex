@@ -33,6 +33,7 @@ def read_erp(
     line: str | float | None = None,
     columns: Mapping[str, str] | None = None,
     sheet: str | int | None = None,
+    keep_repeats: bool = False,
 ) -> pd.DataFrame:
     """Read an electrical resistivity profile.
 
@@ -44,6 +45,10 @@ def read_erp(
         ``line`` names it. See :func:`read_profiles` to read all.
     %(columns)s
     %(sheet)s
+    keep_repeats : bool, default=False
+        Accept several readings at one station. A method needs one,
+        so this is only to join them with
+        :class:`~watex.DataProcessor`.
 
     Returns
     -------
@@ -97,7 +102,7 @@ def read_erp(
                 f"Choose one with line={names.iloc[0]!r}, or read "
                 "them all with read_profiles."
             )
-    return _read(table, log, columns)
+    return _read(table, log, columns, keep_repeats)
 
 
 @with_docs(SHARED_DOCS)
@@ -204,6 +209,7 @@ def _read(
     table: pd.DataFrame,
     log: list[str],
     columns: Mapping[str, str] | None,
+    keep_repeats: bool = False,
 ) -> pd.DataFrame:
     columns = {
         c: name
@@ -249,11 +255,12 @@ def _read(
         out = out[~same].reset_index(drop=True)
         log.append(f"{same.sum()} row(s) written twice were removed.")
     repeated = out["station"].duplicated()
-    if repeated.any():
+    if repeated.any() and not keep_repeats:
         raise SurveyError(
             f"Station {out['station'][repeated].iloc[0]:g} appears "
             "more than once. Keep one line per file, and one reading "
-            "per station."
+            "per station, or join them with "
+            "wx.DataProcessor(['repeats'])."
         )
     if not out["station"].is_monotonic_increasing:
         out = out.sort_values("station", ignore_index=True)

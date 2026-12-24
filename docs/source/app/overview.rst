@@ -90,6 +90,8 @@ Methods
 
    * - Component
      - What it is for
+   * - :ref:`app-processing`
+     - Correct the data before the inversion, and measure their quality
    * - :ref:`app-sounding`
      - The layers under one point
    * - :ref:`app-layers`
@@ -173,6 +175,6 @@ dedicated to him, with respect and gratitude.
 .. admonition:: A young application
    :class: note
 
-   SBC is at version 0.4. Compare its results with the program that you know before an
+   SBC is a young program. Compare its results with the program that you know before an
    important decision, and `tell us
    <https://github.com/earthai-tech/watex/issues>`__ what differs.

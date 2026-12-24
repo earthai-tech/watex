@@ -8,7 +8,7 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, choices, study, sip, recordings, files, license.
+line, choices, study, sip, processing, recordings, files, license.
 """
 
 import os
@@ -674,7 +674,32 @@ def draw_files():
     dialog.close()
 
 
+def draw_processing():
+    """One step before it is applied, then the statistics."""
+    window = open_window()
+    window.example(LINE)
+    window.process()
+    page = window.processing
+    page.resize(1180, 760)
+    page.steps.choose("limits")
+    page.form.fill({"low": 100})
+    page.apply()
+    page.pick(np.array([], dtype=int))
+    page.steps.choose("geometry")
+    page.form.fill({"most": 3000})
+    page.preview()
+    settle(500)
+    keep(page, "processing_step")
+    page.apply()
+    page.open_tab("statistics")
+    settle(500)
+    keep(page, "processing_statistics")
+    page.accept()
+    close(window)
+
+
 DRAWINGS = {
+    "processing": draw_processing,
     "start": draw_start,
     "soundings": draw_soundings,
     "map": draw_map,

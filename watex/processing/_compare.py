@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK, new_axes, tidy
+from ..plotting import DATA, MARK, fit_log_axis, new_axes, tidy
 from ._work import Work
 
 _OLD = "#adb5bd"
@@ -41,24 +41,25 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     old = before.table.sort_values(x)
     new = after.table.sort_values(x)
     use = new["use"].astype(bool)
-    ax.plot(
-        old[x],
-        old["resistivity"],
-        color=_OLD,
-        marker="o",
-        markersize=4,
-        linewidth=1.4,
-        label="Before",
-    )
-    ax.plot(
-        new[x][use],
-        new["resistivity"][use],
-        color=DATA,
-        marker="o",
-        markersize=5,
-        linewidth=2,
-        label="After",
-    )
+    for rows, color, width, label in (
+        (old, _OLD, 1.4, "Before"),
+        (new[use], DATA, 2, "After"),
+    ):
+        # Each MN of a sounding has its own curve.
+        groups = [rows]
+        if x == "ab2":
+            parts = rows.groupby("mn2", dropna=False)
+            groups = [part for _, part in parts]
+        for i, part in enumerate(groups):
+            ax.plot(
+                part[x],
+                part["resistivity"],
+                color=color,
+                marker="o",
+                markersize=4.5,
+                linewidth=width,
+                label="_" if i else label,
+            )
     if not use.all():
         ax.plot(
             new[x][~use],
@@ -70,11 +71,16 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
             color=MARK,
             label="Rejected",
         )
-    ax.set_yscale("log")
+    values = np.append(old["resistivity"], new["resistivity"])
+    values = values[values > 0]
+    if values.size:
+        fit_log_axis(ax.yaxis, values)
     ax.set_xlabel("AB/2 (m)" if x == "ab2" else "Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
     name = "Sounding" if x == "ab2" else "Profile"
-    return tidy(ax, f"{name}: {int(use.sum())} measurements")
+    return tidy(
+        ax, f"{name}: {int(use.sum())} measurements", full=True
+    )
 
 
 def _plot_lines(
