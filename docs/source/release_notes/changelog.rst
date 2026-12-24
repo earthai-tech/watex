@@ -32,6 +32,11 @@ Added
 
 - |Feature| :class:`~watex.DataProcessor`: correct and edit the data before the inversion, step by step, with undo,
   redo, a history and a recipe for the next line.
+- |Feature| Soundings: spikes, rises over 45 degrees, jumps of MN, range of AB/2, smoothing and regular AB/2.
+- |Feature| Profiles: spikes, missing stations, trend, smoothing, regular stations, and a line that is moved, scaled
+  or reversed.
+- |Feature| SIP and SSIP: frequencies to remove, power lines, spikes, noise, the coupling between the cables, a wrong
+  sign, a shift, smoothing, errors, bad repeats and weak shots.
 - |Feature| :class:`~watex.DataStatistics`: tables and figures of the quality of the data.
 - |Feature| SBC 0.11.0: a window to :ref:`process the data <app-processing>` with the same steps and statistics, points
   chosen with the mouse, and undo and redo that stay in the project.
