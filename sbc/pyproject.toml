@@ -33,7 +33,7 @@ version = { attr = "sbc.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-sbc = ["pictures/*"]
+sbc = ["pictures/*", "news.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

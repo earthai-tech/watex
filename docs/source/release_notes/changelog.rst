@@ -102,6 +102,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.25: SBC :ref:`tells when a new version is out <app-update>`, shows what changed, and installs it now or at the
+  next start. ``Help > What is new`` has the list of the changes.
 - |Feature| SBC 0.21: the tab *Interpretation* names the ground of a :ref:`sounding <app-sounding>` and ranks all the anomalies
   of a :ref:`profile <app-profile>`, in the figure and in the Excel file too.
 - |New| SBC 0.19: :ref:`grids of the soundings and colors of the axes <app-curve-look>`, and a smooth line with its color and
@@ -177,6 +179,7 @@ Fixed
 Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
+- |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
 - |Docs| A chapter on the :ref:`processing of the data <guide-processing>`, from the first look to the statistics, and a page on the
   :ref:`blocks and known zones <guide-ert-blocks>`.
 - |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEventLoop, QSettings, QTimer
+from PySide6.QtNetwork import QSslSocket
 from PySide6.QtWidgets import QApplication
 
 from . import __version__
@@ -16,6 +17,7 @@ from .license import Keeper
 from .licensing import LicenseWindow, may_open
 from .loading import Splash, load, open_window
 from .safety import home
+from .updates import Updater, mark_running, start_installer
 
 if TYPE_CHECKING:
     from .window import MainWindow
@@ -41,6 +43,8 @@ QToolButton#logo {
     border: none; padding: 1px; margin: 1px 2px 1px 6px;
 }
 QToolBar { spacing: 2px; padding: 3px; }
+QFrame#update { background: #d6e6fb; border-radius: 4px; }
+QFrame#update QLabel { color: #10303f; font-weight: bold; }
 """
 
 
@@ -107,6 +111,8 @@ def self_test(folder: Path) -> None:
         folder,
     )
     LicenseWindow(keeper).grab().save(str(folder / "license.png"))
+    if not QSslSocket.supportsSsl():
+        raise RuntimeError("SBC can not look for a new version")
     window.project.changed = False
     window.close()
 
@@ -152,7 +158,15 @@ def main(arguments: list[str] | None = None) -> int:
             (options.self_test / "error.txt").write_text(text)
             return 1
         return 0
-    keeper = Keeper(QSettings("earthai-tech", "SBC"), home())
+    settings = QSettings("earthai-tech", "SBC")
+    first_start = not settings.allKeys()
+    updater = Updater(settings, home() / "updates")
+    # An open file or another window means that work goes on.
+    if mark_running() and not options.files:
+        installer = updater.take_waiting()
+        if installer is not None and start_installer(installer):
+            return 0
+    keeper = Keeper(settings, home())
     if not may_open(keeper):
         return 0
     window = open_window(picture=not options.no_splash)
@@ -160,6 +174,7 @@ def main(arguments: list[str] | None = None) -> int:
     window.show_license(keeper)
     if options.files:
         window.open_paths(options.files)
+    window.watch_updates(updater, first_start=first_start)
     return app.exec()
 
 

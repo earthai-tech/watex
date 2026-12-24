@@ -31,7 +31,7 @@ Choose your way
      - People who also write scripts with WATex
 
 Both have the same window and give the same numbers. After the download, SBC works without
-internet, and it sends nothing: your data stay on your computer.
+internet, and your data stay on your computer. It only :ref:`looks for a new version <app-update>` once a day, if you let it.
 
 .. _app-install-windows:
 
@@ -186,7 +186,56 @@ Which version you have
 
    ``Help > About SBC``, here on Linux.
 
-SBC does not look for new versions by itself. The :ref:`changelog <changelog>` says what is new.
+.. _app-update:
+
+Update SBC
+----------
+
+Once a day, when it opens, SBC looks for a new version. If there is one, a line above your work says so, and you can close it or
+press **See what is new**. The window shows all that changed since your version, with three choices:
+
+.. figure:: /images/app/update_bar.png
+   :alt: The window of SBC with a blue line above the work: SBC 0.26.0 is available, See what is new.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The line of a new version. It stops nothing: go on working, and look at it when you want.
+
+.. figure:: /images/app/update_window.png
+   :alt: The window of the updates, with what is new and the buttons Skip this version, At the next start and Update now.
+   :align: center
+   :width: 75%
+   :figclass: wx-window
+
+   The window of the updates, with an example of text.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Choice
+     - What happens
+   * - **Update now**
+     - SBC downloads the new version, asks to save your project, closes, and opens again with the new version
+   * - **At the next start**
+     - SBC downloads it while you work, and installs it the next time that you open SBC. If you open a project with a double
+       click, it waits for the time after
+   * - **Skip this version**
+     - SBC says nothing more until the version after this one
+
+After an update, ``Help > What is new`` opens once. ``Help > Check for updates`` looks at once, and has the box that turns off the
+daily check.
+
+SBC works without internet: it then says nothing, and looks again the next time. It reads the public list of the versions on
+GitHub and sends nothing about you or your data. As for any website, GitHub sees the address of your connection. SBC compares the
+installer with the sum that GitHub publishes beside it, and deletes a file that is different.
+
+.. note::
+
+   These buttons need SBC 0.25 or later, installed with the Windows installer. The versions before it do not look for new ones.
+
+In the other cases, do it yourself:
 
 .. list-table::
    :header-rows: 1
@@ -194,9 +243,11 @@ SBC does not look for new versions by itself. The :ref:`changelog <changelog>` s
 
    * - You use
      - To update
-   * - The Windows program
+   * - The Windows program before 0.25
      - Close SBC, then open the new installer. It replaces the old version, and it does not touch
        your projects
+   * - SBC without installation
+     - Take the new folder, and delete the old one
    * - The Python package
      - Repeat the ``pip install`` above with ``--force-reinstall --no-deps`` after ``install``.
        Without these words, ``pip`` can keep the old code when the version has the same number
@@ -216,6 +267,8 @@ What SBC writes on your computer
      - Where you save them, and nowhere else
    * - The log and the :ref:`safety copies <app-projects>`
      - ``%LOCALAPPDATA%\SBC`` on Windows, ``~/.local/share/SBC`` on Linux
+   * - An update that waits for the next start
+     - The folder ``updates`` beside the log
    * - The place of the panels, the last folder, the first day and your license key
      - The settings of your Windows or Linux account
 

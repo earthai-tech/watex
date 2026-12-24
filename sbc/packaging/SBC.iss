@@ -73,9 +73,15 @@ Root: HKA; Subkey: "Software\Classes\SBC.Project\DefaultIcon"; ValueType: string
 Root: HKA; Subkey: "Software\Classes\SBC.Project\shell\open\command"; ValueType: string; ValueData: """{app}\SBC.exe"" ""%1"""; Tasks: projects
 
 [Run]
+; After an update that SBC started, SBC opens again.
+Filename: "{app}\SBC.exe"; Flags: nowait; Check: MustReopen
 Filename: "{app}\SBC.exe"; Description: "Open SBC now"; Flags: nowait postinstall skipifsilent
 
 [Code]
+const
+  { The name in sbc/updates.py. }
+  Running = 'SBC-earthai-tech-running';
+
 var
   Journal: TNewMemo;
   LastLine: String;
@@ -119,9 +125,38 @@ begin
   end;
 end;
 
+function MustReopen: Boolean;
+begin
+  Result := ExpandConstant('{param:REOPEN|0}') = '1';
+end;
+
+{ An open program keeps its files. SBC closes by itself before an
+  update, but another window of SBC can still be there. }
+function SBCIsClosed: Boolean;
+var
+  Waited: Integer;
+begin
+  Waited := 0;
+  while MustReopen and CheckForMutexes(Running) and (Waited < 20000) do
+  begin
+    Sleep(250);
+    Waited := Waited + 250;
+  end;
+  Result := True;
+  while Result and CheckForMutexes(Running) do
+    Result := SuppressibleMsgBox('SBC is still open. Save your work ' +
+      'and close all its windows, then press OK.',
+      mbInformation, MB_OKCANCEL, IDCANCEL) = IDOK;
+  if Waited > 0 then
+    { Windows frees the files a moment after the program. }
+    Sleep(1000);
+end;
+
 function InitializeSetup: Boolean;
 begin
-  Result := True;
+  Result := SBCIsClosed;
+  if not Result then
+    Exit;
   if not WizardSilent then
     try
       ShowSplash;

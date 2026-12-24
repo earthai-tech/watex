@@ -3,8 +3,8 @@
 What is new in SBC
 ==================
 
-``Help > About SBC`` gives your version. To change it, download the newest one and install it over the old one, as explained
-in :ref:`app-install`. Your projects stay.
+``Help > About SBC`` gives your version, and ``Help > What is new`` has this list without internet. From 0.25, SBC tells you
+when a new version is out: see :ref:`app-update`. Your projects stay.
 
 .. note::
 
@@ -18,68 +18,112 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
-   * - 0.21
+   * - .. _app-0-25:
+
+       0.25
+     - 24
+     - :ref:`Updates <app-update>`: SBC tells you when a new version is out, shows what changed, and installs it now or at the next
+       start. ``Help > What is new``
+   * - .. _app-0-21:
+
+       0.21
      - 24
      - The tab **Interpretation**: the ground of each layer and the depth of the rock for a :ref:`sounding <app-sounding>`, all the
        anomalies and the zones for a :ref:`profile <app-profile>`
-   * - 0.19
+   * - .. _app-0-19:
+
+       0.19
      - 24
      - :ref:`Grids of the soundings <app-curve-look>`: dotted, brown paper, gray, light or none, with the color of the axes. A
        :ref:`smooth line <app-profile>` for the profiles, with its color and style
-   * - 0.18
+   * - .. _app-0-18:
+
+       0.18
      - 24
      - :ref:`Kinds of ground for ore <guide-ip-ore-kinds>` and the metal factor, as sections of a line with IP, SIP or SSIP
-   * - 0.17
+   * - .. _app-0-17:
+
+       0.17
      - 24
      - :ref:`Settings of the IP alone <app-known-zones>`: smoothing, sharp limits, lowest and highest value, and a known IP. The whole
        :ref:`decay curves <guide-processing-decays>` of a Syscal, with their steps and figure
-   * - 0.16
+   * - .. _app-0-16:
+
+       0.16
      - 24
      - :ref:`Rock found in boreholes <app-rock>`: the section follows the depths that you know
-   * - 0.15
+   * - .. _app-0-15:
+
+       0.15
      - 24
      - Several lines :ref:`on one page <app-compare>`, one under the other or two, three or four in each row, with the same colors and one legend or several
-   * - 0.14
+   * - .. _app-0-14:
+
+       0.14
      - 24
      - Sections with a topography :ref:`without the axis of distances below <app-line-look>`, and small ticks between the elevations
-   * - 0.13
+   * - .. _app-0-13:
+
+       0.13
      - 24
      - :ref:`Blocks, known zones and limits <app-line-settings>` (F9): see and choose the blocks, write what a borehole found, draw a
        fault. Fast, usual and fine blocks. :ref:`Errors of the measurements and iterations <app-line-checks>`. White points, blocks and
        pale colors on the :ref:`sections <app-line-look>`. Points for Surfer
-   * - 0.12
+   * - .. _app-0-12:
+
+       0.12
      - 24
      - :ref:`Lines in 3D <app-fence>`: the ground surface, the sections and the volume in one figure. Parallel sections
        with a distance to choose, a ruler or a box
-   * - 0.11
+   * - .. _app-0-11:
+
+       0.11
      - 24
      - :ref:`Process the data <app-processing>` (F7) and :ref:`statistics <app-statistics>` (F8) before the inversion. Undo and
        redo for all the changes of the data
-   * - 0.9
+   * - .. _app-0-9:
+
+       0.9
      - 23
      - Close lines inverted together in 3D, as a :ref:`block of the ground <app-fence>`
-   * - 0.8
+   * - .. _app-0-8:
+
+       0.8
      - 23
      - Several lines :ref:`in 3D <app-fence>`, and a web page that turns
-   * - 0.7
+   * - .. _app-0-7:
+
+       0.7
      - 23
      - Files of Geosoft and ArcGIS, in :ref:`both directions <app-results>`
-   * - 0.6
+   * - .. _app-0-6:
+
+       0.6
      - 23
      - Files of a Syscal, of Prosys, of WinSev and of a Garmin GPS: see :ref:`app-open`
-   * - 0.5
+   * - .. _app-0-5:
+
+       0.5
      - 23
      - :ref:`Maps <app-map>` of parallel lines, tables of boreholes, files with many profiles
-   * - 0.4
+   * - .. _app-0-4:
+
+       0.4
      - 23
      - The free month and the :ref:`license key <app-license>`
-   * - 0.3
+   * - .. _app-0-3:
+
+       0.3
      - 22
      - The logo and the installer for Windows
-   * - 0.2
+   * - .. _app-0-2:
+
+       0.2
      - 22
      - :ref:`SIP <app-sip>` and :ref:`SSIP <app-ssip>` lines, :ref:`topography <app-topography>`, the help window
-   * - 0.1
+   * - .. _app-0-1:
+
+       0.1
      - 22
      - Soundings, sections between soundings, profiles, ERT and IP lines
 

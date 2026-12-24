@@ -47,7 +47,7 @@ from watex import set_options
 from watex.exceptions import WatexError
 from watex.io._table import read_table
 
-from . import calculations, reading
+from . import __version__, calculations, reading
 from .canvas import FigureView
 from .contents import (
     LAYER_TITLES,
@@ -96,6 +96,8 @@ from .project import (
 from .safety import LOG, Backup, catch_errors, home, start_log
 from .tables import DataTable
 from .topography import TopographyDialog, ask_sheet
+from .updates import Release, Updater
+from .updating import UpdateBar, UpdateWindow
 from .views import (
     FenceView,
     LineView,
@@ -211,6 +213,7 @@ class MainWindow(QMainWindow):
         self.worker: Worker | None = None
         self.help: HelpWindow | None = None
         self.keeper: Keeper | None = None
+        self.updates: UpdateWindow | None = None
         self.backup: Backup | None = None
         self.folds: list[QAction] = []
         self._folded: list[QDockWidget] = []
@@ -232,7 +235,15 @@ class MainWindow(QMainWindow):
         self.area.setTabsMovable(True)
         self.area.setDocumentMode(True)
         self.area.subWindowActivated.connect(self._activated)
-        self.setCentralWidget(self.area)
+        self.update_bar = UpdateBar()
+        self.update_bar.opened.connect(self.show_updates)
+        middle = QWidget()
+        box = QVBoxLayout(middle)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(2)
+        box.addWidget(self.update_bar)
+        box.addWidget(self.area, 1)
+        self.setCentralWidget(middle)
 
         self._make_tree()
         self._make_right()
@@ -648,11 +659,16 @@ class MainWindow(QMainWindow):
         window.addActions([self.do_previous, self.do_next])
 
         help_menu = bar.addMenu("&Help")
+        self.do_update = self._action(
+            "Check for &updates...", self.look_for_updates
+        )
+        self.do_update.setVisible(False)
         help_menu.addAction(self.do_help)
         help_menu.addSeparator()
         for name, title in PAGES.items():
-            if name == "about":
+            if name == "news":
                 help_menu.addSeparator()
+                help_menu.addAction(self.do_update)
             help_menu.addAction(
                 self._action(title, lambda n=name: self.show_help(n))
             )
@@ -2231,6 +2247,62 @@ class MainWindow(QMainWindow):
         """Open the window of the license."""
         LicenseWindow(self.keeper, self).exec()
         self.show_license(self.keeper)
+
+    # New versions
+
+    def watch_updates(
+        self, updater: Updater, *, first_start: bool = False
+    ) -> None:
+        """Tell what an update brought, and look for the next one."""
+        updater.setParent(self)
+        self.updates = UpdateWindow(updater, self)
+        self.updates.told.connect(self.say)
+        self.updates.chosen.connect(self.update_now)
+        self.do_update.setVisible(True)
+        before = updater.updated_from(first_start=first_start)
+        if before is not None:
+            old = f" from {before}" if before else ""
+            self.say(
+                f"SBC was updated{old} to {__version__}. What changed "
+                "is in Help > What is new."
+            )
+            self.show_help("news")
+        updater.answered.connect(self._announce)
+        if updater.due():
+            # The person first sees the window.
+            QTimer.singleShot(3000, self, updater.look)
+
+    def _announce(self, found: list[Release]) -> None:
+        """Show the bar, unless the person knows this version."""
+        if (
+            found
+            and not self.updates.isVisible()
+            and self.updates.updater.wanted(found[0])
+        ):
+            self.update_bar.tell(found[0])
+            self.say(f"SBC {found[0].version} is available.")
+
+    def look_for_updates(self) -> None:
+        """Ask now if there is a new version."""
+        self.show_updates()
+        self.updates.look()
+
+    def show_updates(self) -> None:
+        self.update_bar.hide()
+        self.updates.show()
+        self.updates.raise_()
+        self.updates.activateWindow()
+
+    def update_now(self, release: Release) -> None:
+        """Close SBC and let the installer open the new one."""
+        if not self.close():
+            return
+        if not self.updates.updater.install(release.version):
+            self.complain(
+                "The installer did not start. Choose Help > Check "
+                "for updates at the next start of SBC."
+            )
+        QApplication.quit()
 
     # Accidents
 

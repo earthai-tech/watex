@@ -1,0 +1,39 @@
+{# The banner of the last release, at the top of the pages. See LATEST
+   in conf.py. The script is here, so that a closed banner is never
+   drawn, not even for a moment. #}
+{%- set version = wx_latest.release -%}
+<p class="wx-release" data-version="{{ version }}" data-date="{{ wx_latest.date }}">
+  <b class="wx-release-tag">New</b>
+  <span>WATex {{ version }} is out.</span>
+  <a href="{{ pathto('release_notes/changelog') }}#changelog-{{ version|replace('.', '-') }}">See what changed</a>
+  <button type="button" aria-label="Close this message" hidden>
+    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+  </button>
+</p>
+<script>
+  (() => {
+    const news = document.currentScript.previousElementSibling;
+    const banner = news.closest("aside");
+    const { version, date } = news.dataset;
+    const key = "wx-version-seen";
+    let seen = null;
+    // A browser can refuse to keep anything.
+    try {
+      seen = localStorage.getItem(key);
+    } catch {}
+    const days = (Date.now() - Date.parse(date)) / 864e5;
+    if (seen === version || days > 60) return banner.remove();
+    const remember = () => {
+      try {
+        localStorage.setItem(key, version);
+      } catch {}
+    };
+    const button = news.querySelector("button");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      remember();
+      banner.remove();
+    });
+    news.querySelector("a").addEventListener("click", remember);
+  })();
+</script>

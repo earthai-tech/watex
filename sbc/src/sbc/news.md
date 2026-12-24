@@ -1,0 +1,51 @@
+## 0.25.0
+
+- SBC tells you when a new version is out, and what changed. Choose to update now or at the next start, or skip this version.
+- After an update, this page opens once. It stays in `Help > What is new`.
+- `Help > Check for updates` looks at once. You can turn off the daily check there.
+
+## 0.21.0
+
+- The tab **Interpretation**: the ground of each layer and the depth of the rock for a sounding, all the anomalies and the zones for a profile.
+
+## 0.19.0
+
+- Grids of the soundings: dotted, brown paper, gray, light or none, with the color of the axes.
+- A smooth line for the profiles, with its color and style.
+
+## 0.18.0
+
+- Kinds of ground for ore and the metal factor, as sections of a line with IP, SIP or SSIP.
+
+## 0.17.0
+
+- Settings of the IP alone: smoothing, sharp limits, lowest and highest value, and a known IP.
+- The whole decay curves of a Syscal, with their steps and figure.
+
+## 0.16.0
+
+- Rock found in boreholes: the section follows the depths that you know.
+
+## 0.15.0
+
+- Several lines on one page, with the same colors and one legend or several.
+
+## 0.14.0
+
+- Sections with a topography without the axis of distances below, and small ticks between the elevations.
+
+## 0.13.0
+
+- Blocks, known zones and limits (F9): see and choose the blocks, write what a borehole found, draw a fault.
+- Errors of the measurements, and the section after each iteration.
+- White points, blocks and pale colors on the sections. Points for Surfer.
+- An older SBC does not open a project of this version.
+
+## 0.12.0
+
+- Lines in 3D: the ground surface, the sections and the volume in one figure.
+
+## 0.11.0
+
+- Process the data (F7) and statistics (F8) before the inversion.
+- Undo and redo for all the changes of the data.
