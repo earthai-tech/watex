@@ -205,7 +205,7 @@ def test_every_step_and_figure_opens(window):
                 step.check(page.form.values())
         page.open_tab("statistics")
         for view in VIEWS.values():
-            if view.fits(work):
+            if view.fits(work, page.item.work.first_):
                 page.figures.choose(view.name)
                 assert page.figures.current() is view
                 shown = page.shown.currentIndex()
@@ -221,6 +221,10 @@ def test_statistics_before_and_after(window, tmp_path):
     page.item.process("limits", high=300)
     page.figures.choose("summary")
     after = page.table["count"].max()
+    assert "of 100" in page.score.text()
+    page.figures.choose("before_after")
+    assert len(page.stat_view.figure.axes) == 2
+    page.figures.choose("summary")
     page.which.setCurrentIndex(1)
     assert page.table["count"].max() > after
     path = tmp_path / "summary.csv"

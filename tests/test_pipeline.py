@@ -555,6 +555,9 @@ def test_every_method_has_a_name():
         # They read several surveys.
         wx.ERT3D,
         wx.TimeLapse,
+        # They prepare the data of all the methods.
+        wx.DataProcessor,
+        wx.DataStatistics,
         # They compare villages.
         wx.PriorityIndex,
         wx.SupplyForecast,

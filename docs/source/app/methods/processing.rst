@@ -19,6 +19,7 @@ Do a step
 
 - Choose a step on the left. SBC only shows those that fit the data.
 - Write its options. The figure shows at once what the step would do.
+- For SIP, choose above the figure which frequency it shows.
 - Press **Apply**. The step goes to the table under the figure, with what it did.
 
 The guide explains each step, for :ref:`soundings and profiles <guide-processing-points>`, for
@@ -47,16 +48,19 @@ row 12 is something else on another line.
 Quality of the data
 -------------------
 
-Press **Statistics** (F8), or the second tab of the window. Choose a table or a figure on the left. At the top, choose the
-data after the steps or the data of the file, and compare.
+Press **Statistics** (F8), or the second tab of the window. The quality of the data comes first, from 0 to 100, with the
+most important advice. Hold the mouse on it to read them all.
+
+Choose a table or a figure on the left. At the top, choose the data after the steps or the data of the file, and compare.
+**Before and after** shows both.
 
 .. figure:: /images/app/processing_statistics.png
-   :alt: A figure of the statistics of a line.
+   :alt: The quality of a line with a bar for each check, and the list of the tables and figures.
    :align: center
    :width: 100%
    :figclass: wx-window
 
-   The statistics of the same line. A table can go to Excel.
+   The quality of the same line, the worst check on top. A table can go to Excel.
 
 The page :ref:`guide-statistics` explains each table and figure.
 

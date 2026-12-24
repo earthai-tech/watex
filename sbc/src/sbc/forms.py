@@ -135,6 +135,7 @@ class Choices(QTreeWidget):
         self.clear()
         for group in groups:
             inside = [e for e in entries if e.group == group]
+            titles = [e.title for e in inside]
             if not inside:
                 continue
             head = QTreeWidgetItem(self, [group])
@@ -143,7 +144,11 @@ class Choices(QTreeWidget):
             font.setBold(True)
             head.setFont(0, font)
             for entry in inside:
-                row = QTreeWidgetItem(head, [entry.title])
+                title = entry.title
+                if titles.count(title) > 1:
+                    # A table and its figure can have the same title.
+                    title += f" ({entry.makes})"
+                row = QTreeWidgetItem(head, [title])
                 row.setData(0, _FOUND, entry)
                 row.setToolTip(0, entry.tip)
             head.setExpanded(True)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from typing import Any
@@ -377,7 +378,10 @@ class ProcessingWindow(QDialog):
         self.which.addItem("Data after the steps", "after")
         self.which.addItem("Data of the file", "before")
         self.which.currentIndexChanged.connect(self.show_figure)
+        self.score = QLabel(wordWrap=True)
+        self._found: tuple[str, DataStatistics] | None = None
         box.addWidget(self.which)
+        box.addWidget(self.score)
         box.addWidget(self.figures, 1)
         box.addWidget(self.figure_tip)
         box.addLayout(self.figure_box)
@@ -433,7 +437,11 @@ class ProcessingWindow(QDialog):
         )
         self.figures.show_entries(
             _registry.GROUPS,
-            [v for v in _registry.VIEWS.values() if v.fits(now)],
+            [
+                v
+                for v in _registry.VIEWS.values()
+                if v.fits(now, work.first_)
+            ],
         )
         self._show_columns(now)
         self._show_band(work.first_)
@@ -456,7 +464,7 @@ class ProcessingWindow(QDialog):
             self.preview()
         else:
             if self.figures.current() is None:
-                self.figures.choose("histogram")
+                self.figures.choose("score")
             self.show_figure()
 
     def _show_columns(self, work: Work) -> None:
@@ -698,13 +706,13 @@ class ProcessingWindow(QDialog):
         entry = self.figures.current()
         if entry is None or self.tabs.currentIndex() != 1:
             return
-        work = self.item.work
+        # Some views need both states.
         first = self.which.currentData() == "before"
+        first = first and not entry.compares
         try:
+            found = self._measure(first)
+            self._show_score(found)
             options = self.figure_form.values()
-            found = DataStatistics().fit(
-                work.first_ if first else work.work_
-            )
             if entry.makes == "table":
                 self._fill(found.table(entry.name, **options))
                 self.shown.setCurrentIndex(1)
@@ -719,6 +727,28 @@ class ProcessingWindow(QDialog):
         self.shown.setCurrentIndex(0)
         view.refresh()
 
+    def _measure(self, first: bool) -> DataStatistics:
+        """Return the statistics, made once for each state."""
+        work = self.item.work
+        key = "" if first else repr(work.recipe(by_hand=True))
+        if self._found is None or self._found[0] != key:
+            data = work.first_ if first else work
+            self._found = key, DataStatistics().fit(data)
+        return self._found[1]
+
+    def _show_score(self, found: DataStatistics) -> None:
+        """Write the quality, and what to do first."""
+        if np.isnan(found.score_):
+            self.score.setText("Too few data for a quality score.")
+            return
+        lines = [f"<b>Quality: {found.score_:.0f} of 100</b>"]
+        advice = [html.escape(in_words(a)) for a in found.advice_]
+        lines += advice[:1]
+        if len(advice) > 1:
+            lines.append(f"<i>And {len(advice) - 1} more.</i>")
+        self.score.setText("<br>".join(lines))
+        self.score.setToolTip("<br><br>".join(advice))
+
     def _fill(self, table: pd.DataFrame) -> None:
         if table.index.name or table.index.dtype == object:
             table = table.reset_index()
@@ -726,7 +756,10 @@ class ProcessingWindow(QDialog):
         titles = {
             c: str(c).replace("_", " ").capitalize() for c in table
         }
-        self.stat_table.show(table, titles)
+        shown = table.copy()
+        for name in shown.select_dtypes("bool"):
+            shown[name] = np.where(shown[name], "Yes", "No")
+        self.stat_table.show(shown, titles)
 
     def save_table(self, path: str | None = None) -> None:
         if path is None:
