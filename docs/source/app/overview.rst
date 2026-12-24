@@ -30,8 +30,8 @@ calculations are those of WATex.
 
 The components of SBC are listed below, and each one has its own page. New to SBC? Do the
 :ref:`first inversion <app-first-line>` before you read them. Then the :ref:`complete study <app-study>`
-takes several surveys to one drilling place, with files to download, and :ref:`app-report` writes the
-result for a client. If you know IPI2Win, IX1D or
+takes several surveys to one drilling place, with files to download, :ref:`app-noisy-line` cleans difficult
+data, and :ref:`app-report` writes the result for a client. :ref:`app-versions` lists what each version brought. If you know IPI2Win, IX1D or
 RES2DINV, :ref:`app-other-software` says where to find the same things.
 
 Parts of the window
@@ -91,7 +91,9 @@ Methods
    * - Component
      - What it is for
    * - :ref:`app-processing`
-     - Correct the data before the inversion, and measure their quality
+     - Correct the data before the inversion, and undo each step
+   * - :ref:`app-statistics`
+     - The quality of the data, with a score and advice
    * - :ref:`app-sounding`
      - The layers under one point
    * - :ref:`app-layers`
@@ -100,10 +102,16 @@ Methods
      - Several soundings side by side
    * - :ref:`app-profile`
      - The best station to drill on a line
+   * - :ref:`app-map`
+     - Resistivity and chargeability of a whole zone, or a table of boreholes
    * - :ref:`app-ert`
      - Sections of the resistivity and of the polarization
+   * - :ref:`app-line-settings`
+     - The blocks of the section, and what a borehole or the geology says
+   * - :ref:`app-line-checks`
+     - Which measurements the section does not explain, and how it changed at each iteration
    * - :ref:`app-fence`
-     - Several lines at their places, in one figure that turns
+     - Several lines at their places, or inverted together, in one figure that turns
    * - :ref:`app-sip`
      - The polarization at several frequencies
    * - :ref:`app-ssip`
@@ -150,6 +158,12 @@ continue in the other: SBC exports its results as tables.
    * - Change the layers with the mouse
      - Yes
      - No
+   * - Correct the data, and take a step back
+     - Yes
+     - :ref:`Yes <guide-processing>`
+   * - Do the same steps on all the lines of a project
+     - Yes
+     - Yes
    * - Treat many sites in the same way
      - No
      - :ref:`Pipelines <guide-automation>`

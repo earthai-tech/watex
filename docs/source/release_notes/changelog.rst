@@ -71,6 +71,9 @@ Added
 - |Feature| SBC 0.13.0: these settings in :ref:`a window that draws the blocks <app-line-settings>`, the
   :ref:`errors of the measurements <app-line-checks>` with a limit, the iterations, the :ref:`look of the sections
   <app-line-look>`, and points for Surfer.
+- |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
+  result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
+  :ref:`what each version brought <app-versions>`.
 - |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
 
 .. rubric:: Rivers

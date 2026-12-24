@@ -10,5 +10,7 @@ First steps with SBC
    install
    first_line
    study
+   noisy_line
    report
    other_software
+   versions

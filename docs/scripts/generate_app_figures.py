@@ -8,8 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, blocks, choices, study, sip, processing, recordings, files,
-license.
+line, blocks, choices, study, noisy, sip, processing, recordings,
+files, license.
 """
 
 import os
@@ -668,6 +668,113 @@ def draw_study():
     close(window)
 
 
+def noisy():
+    """Write a line with an electrode and readings that are wrong.
+
+    The electrode at 120 m has a bad contact. 14 other readings of
+    the resistance are wrong, three of them negative, and 8 of the
+    chargeability.
+    """
+    plan = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan, cells=4, depth=60)
+    rho, charge = mesh.fill(900), mesh.fill(5)
+    for place, depth, value, part in (
+        ((-np.inf, np.inf), (0, 2), 300, 5),
+        ((-np.inf, np.inf), (2, 8), 130, 8),
+        ((165, 190), (2, 18), 25, 50),
+        ((80, 95), (8, 60), 120, 6),
+    ):
+        zone = mesh.box(x=place, depth=depth)
+        rho[zone], charge[zone] = value, part
+    ground = wx.Ground2D(mesh, rho, chargeability=charge)
+    table = ground.simulate(
+        plan, noise=0.02, random_state=4
+    ).to_frame()
+
+    random = np.random.default_rng(8)
+    poles = ["a", "b", "m", "n"]
+    bad = (table[poles] == 120).any(axis=1).to_numpy()
+    factor = np.ones(len(table))
+    factor[bad] *= np.exp(0.5 * random.normal(size=bad.sum()))
+    good = np.flatnonzero(~bad)
+    wrong = random.choice(good, 14, replace=False)
+    signs = random.choice([-1, 1], 14)
+    factor[wrong] *= np.exp(signs * random.uniform(0.7, 1.3, 14))
+    factor[wrong[:3]] *= -1
+    shift = np.zeros(len(table))
+    shift[bad] = random.normal(0, 25, bad.sum())
+    wrong = random.choice(good, 8, replace=False)
+    signs = random.choice([-1, 1], 8)
+    shift[wrong] = signs * random.uniform(40, 90, 8)
+
+    table["resistance"] *= factor
+    table["resistance"] = table["resistance"].map("{:.5g}".format)
+    table["chargeability"] = (table["chargeability"] + shift).round(2)
+    names = [*poles, "resistance", "chargeability"]
+    table[names].to_csv(DATA / "noisy_line.csv", index=False)
+
+
+def draw_noisy():
+    """A line with bad measurements, from the file to the result."""
+    noisy()
+    path = str(DATA / "noisy_line.csv")
+    window = open_window(1360, 900)
+    window.open_paths([path])
+    window.item.views = ["measured_resistivity", "measured_ip"]
+    window._show_item(window.item)
+    window.bottom_dock.hide()
+    settle(700)
+    keep(window, "noisy_measured")
+
+    window.item.name = "Before the corrections"
+    window.item.robust = False
+    window.item.views = ["section", "ip"]
+    invert(window)
+    window.show_whole()
+    settle(700)
+    before = picture(window.view)
+    window.show_whole()
+
+    window.open_paths([path])
+    window.process("statistics")
+    page = window.processing
+    page.resize(1180, 640)
+    settle(500)
+    keep(page, "noisy_quality")
+    page.figures.choose("electrode_plot")
+    settle(500)
+    keep(page.stat_view, "noisy_electrodes")
+    page.open_tab("processing")
+    page.resize(1180, 820)
+    for name in (
+        "negative",
+        "bad_electrodes",
+        "line_spikes",
+        "ip_spikes",
+    ):
+        page.steps.choose(name)
+        page.apply()
+    page.look.setChecked(False)
+    settle(500)
+    keep(page, "noisy_steps")
+    page.accept()
+
+    window.item.views = ["section", "ip"]
+    invert(window)
+    window.show_errors()
+    settle(500)
+    keep(window.beside, "noisy_errors")
+    window.beside._ask()
+    window.item.name = "After the corrections"
+    invert(window)
+    window.show_whole()
+    settle(700)
+    after = picture(window.view)
+    keep(join([before, after], down=True), "noisy_before_after")
+    window.show_whole()
+    close(window)
+
+
 def draw_sip():
     """The ground of the user guide: slow on the left, then fast."""
     plan = wx.make_survey("dipole_dipole", n_electrodes=24, spacing=5)
@@ -817,6 +924,7 @@ DRAWINGS = {
     "blocks": draw_blocks,
     "choices": draw_choices,
     "study": draw_study,
+    "noisy": draw_noisy,
     "sip": draw_sip,
     "recordings": draw_recordings,
     "files": draw_files,

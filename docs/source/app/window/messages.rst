@@ -54,7 +54,7 @@ The curve begins again with the second part.
    * - The misfit goes down, then stays near 1
      - Nothing: this is a good inversion
    * - It stays at 3 or more
-     - Look for bad measurements, or increase the error of the data
+     - Look for :ref:`bad measurements <app-line-checks>`, or increase the error of the data
    * - It is far below 1
      - The error of the data is too large: reduce it to see more detail
    * - The last iteration still changes a lot
@@ -65,4 +65,6 @@ After the calculation
 
 The log keeps the result, such as ``RMS 3.01%``, and the remarks. If one says that some values do
 not fit the others, it also names the section to look at. The log also says what SBC did when it
-opened a file. It is not saved in the project.
+opened a file, and which measurements it had to leave out. It is not saved in the project.
+
+``Line > RMS after each iteration`` draws the curve again when you want it, also in a project that you open another day.

@@ -36,7 +36,7 @@ Calculations
    * - What you see
      - What to do
    * - The RMS stays above 15%
-     - Show *Misfit of the resistivity*, untick the measurements of a bad electrode, and invert again
+     - Look for a bad electrode with **Statistics**, reject it, and invert again: see :ref:`app-noisy-line`
    * - The section still changed
      - Increase *Iterations*
    * - Many small spots near the surface
@@ -45,9 +45,33 @@ Calculations
      - The data do not decide there. Look at *What the measurements see*, and keep only what all the
        sections show
    * - The calculation is too long
-     - Press **Stop**. For SSIP, use fewer groups of frequencies
+     - Press **Stop**, and choose *Fast* in *Detail of the blocks*. For SSIP, use fewer groups of frequencies
    * - *There is not enough memory*
-     - Close other programs, or leave out some measurements
+     - Choose *Fast* in *Detail of the blocks*, or close other programs
+   * - **OK** is gray in the window of the blocks
+     - Read the line of text under its figure: it names the value that is not possible
+   * - A known zone does not appear in the section
+     - Reduce its *Error*, and look if the zone is inside the blocks of the figure
+   * - The lines in 3D are side by side, with a text in red
+     - Give their :ref:`places <app-fence>`
+
+Processing
+----------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 42 58
+
+   * - What you see
+     - What to do
+   * - A step is not in the list
+     - The data do not have what it needs, such as a phase or reciprocals
+   * - A good zone was rejected as a spike
+     - **Undo**, then a larger *Limit*. Or take the points back with the mouse
+   * - The score falls after a good step
+     - Read its advice. The sides of a strong body can look like bad electrodes: see :ref:`app-noisy-line`
+   * - *Do the same on the others* leaves out a line
+     - The text says why. This line stays as it was
 
 The program
 -----------
@@ -60,6 +84,8 @@ The program
      - What to do
    * - Windows does not want to open ``SBC.exe``
      - See :ref:`app-install`
+   * - *Was saved by a newer SBC*
+     - Install the :ref:`newest version <app-versions>`
    * - A panel is missing
      - Press F11, or the double arrow at the edge: see :ref:`app-panels`
    * - *SBC met a problem that it did not expect*

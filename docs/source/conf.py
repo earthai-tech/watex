@@ -39,6 +39,7 @@ extensions = [
     "method_table",
     "paper",
     "sbc_settings",
+    "sbc_tools",
 ]
 exclude_patterns = ["images/README.md"]
 templates_path = ["_templates"]

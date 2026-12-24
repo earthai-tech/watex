@@ -30,7 +30,7 @@ electrodes, so one zone looks like two legs that go down on each side. The inver
 this effect.
 
 Look for points that do not agree with their neighbors. Untick **Use** in the table to leave one
-out.
+out. For many bad points, **Statistics** (F8) and **Process** (F7) find them: see :ref:`app-noisy-line`.
 
 2. Press Invert
 ---------------
@@ -116,7 +116,7 @@ This ground is simulated, so the truth is known, and you can compare:
 
 What both sections show is solid: two conductive zones, their places and their tops near 4 m. What
 changes from one to the other is not: here, the rock under the clay. The data see it badly, and no
-setting can replace them. Do this second inversion on your own lines before you choose a place.
+setting can replace them. A borehole can: write what it found as a :ref:`known zone <app-known-zones>`. Do this second inversion on your own lines before you choose a place.
 
 5. Keep the result
 ------------------
@@ -140,10 +140,10 @@ Now your own line
 -----------------
 
 1. Drop the file on the window. If SBC asks for the columns, see :ref:`app-open`.
-2. Look at the measured section, and leave out what is clearly wrong.
+2. Look at the measured section and at the quality (F8), and :ref:`correct <app-processing>` what is clearly wrong.
 3. Give the :ref:`topography <app-topography>` if the ground is not flat.
 4. Invert with the usual settings, then with sharp limits.
-5. Make the three checks, and save the project.
+5. Make the three checks, look at the :ref:`errors of the measurements <app-line-checks>`, and save the project.
 
 :ref:`app-study` puts a profile, a line and a sounding together to choose one place.
 :ref:`app-ert` explains each choice for your own lines, and the study

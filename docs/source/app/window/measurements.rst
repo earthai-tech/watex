@@ -28,6 +28,8 @@ ignore it. On a sounding, the point becomes gray.
 
    The point at AB/2 = 100 m is left out. It is gray on the curve, and the layers no longer depend on it after a new inversion.
 
+``Line > Errors of the measurements`` finds the rows that the section does not explain: see :ref:`app-line-checks`.
+
 For many rows, select them and press ``Do not use the selected rows``. ``Use them`` takes them back.
 To choose points on the figure with the mouse, open :ref:`app-processing`.
 
@@ -40,7 +42,7 @@ Which ones should you leave out?
   sounding.
 - After an inversion, a row with a low **Weight**: the inversion found that it does not agree with
   the others, and already gives it less importance.
-- All the rows of an electrode with a bad contact.
+- All the rows of an electrode with a bad contact. The step *Bad electrodes* finds it: see :ref:`app-noisy-line`.
 
 .. warning::
 

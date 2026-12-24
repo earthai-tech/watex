@@ -8,6 +8,8 @@ Methods in SBC
    :class: wx-outline
 
    processing
+   processing_steps
+   statistics
    sounding
    layers
    section
