@@ -106,15 +106,20 @@ class FigureView(QWidget):
         under: list[float],
         least: float = _LEAST,
         columns: int = 1,
-        over: float = _OVER,
+        over: float | None = None,
     ) -> list:
         """Return axes in rows, with room under each row.
 
         ``under`` and ``least``, the height of each, are in inches.
-        ``over`` is the room of a title and of the axis under it.
+        ``over`` is the room of a title and of the axis under it. When
+        it is given, the sides are as narrow as possible too.
         When the window is too small, it gets a scroll bar.
         """
-        over += get_options()["ruler_gap"] / 72
+        first, left, right = _LEFT, _LEFT, _RIGHT
+        if over is None:
+            over = _OVER + get_options()["ruler_gap"] / 72
+        else:
+            first, left, right = 0.75, 0.5, 0.15
         fixed = sum(under) + over * len(under)
         dpi = self.figure.dpi
         least = int((fixed + least * len(under)) * dpi)
@@ -123,18 +128,16 @@ class FigureView(QWidget):
         width, height = self.figure.get_size_inches()
         height = max(height, least / dpi)
         tall = (height - fixed) / len(under)
+        wide = (width - first + left) / columns - left - right
         axes, top = [], height
         for room in under:
             top -= over + tall
             axes += [
                 self.figure.add_axes(
                     (
-                        i / columns + _LEFT / width,
+                        (first + i * (left + wide + right)) / width,
                         top / height,
-                        max(
-                            1 / columns - (_LEFT + _RIGHT) / width,
-                            0.05,
-                        ),
+                        max(wide / width, 0.05),
                         tall / height,
                     )
                 )

@@ -194,6 +194,7 @@ def plot_section(
     seen: NDArray | None = None,
     window: tuple[float, float, float] | None = None,
     row: float = 1.0,
+    tight: bool = False,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -233,6 +234,8 @@ def plot_section(
     row : float, default=1
         Width of all the sections that share the scale of colors, over
         that of ``ax``.
+    tight : bool, default=False
+        Leave no room between the section and the colors.
     """
     options = get_options()
     ax = new_axes(ax, (10, 3.4))
@@ -335,7 +338,8 @@ def plot_section(
         else:
             pad += _write_on_ground(ax, names, height, inside=False)
     else:
-        lowest = (height(outline[:, 0]) - outline[:, 1]).min()
+        # Between two corners, a valley can be lower than both.
+        lowest = _edge(outline, height)[:, 1].min()
         highest = height(line).max()
         lowest = min(lowest, highest - least)
         ax.set_ylim(lowest - 0.05 * (highest - lowest), highest)
@@ -374,7 +378,11 @@ def plot_section(
         )
     if scale:
         draw_scale(
-            ax, levels, label, up=0.36 if alone else 0.0, row=row
+            ax,
+            levels,
+            label,
+            up=0.36 if alone or (tight and over) else 0.0,
+            row=row,
         )
     return ax
 

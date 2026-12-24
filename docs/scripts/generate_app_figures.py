@@ -8,7 +8,7 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile,
-line, compare, blocks, choices, study, noisy, sip, processing,
+line, compare, display, blocks, choices, study, noisy, sip, processing,
 recordings, files, license.
 """
 
@@ -306,11 +306,42 @@ def draw_compare():
     window.make_stack()
     page = window.item
     invert(window, window.invert_all)
-    page.columns = 2
+    page.columns, page.legend = 2, "one"
     window._show_item(page)
     window.view.refresh()
     settle(900)
     keep(window, "lines_on_one_page")
+    close(window)
+
+
+def draw_display():
+    """The same section, then the same lines, drawn in two ways."""
+    window = open_window(1000, 590)
+    window.add(hilly_lines())
+    window.open_item(window.project.items[0])
+    line = window.item
+    line.views = ["section"]
+    invert(window, window.invert_all)
+    window.show_whole()
+    out = []
+    for on in (False, True):
+        line.top_only = line.small_ticks = on
+        window.view.refresh()
+        settle(700)
+        out.append(picture(window.view))
+    keep(join(out, down=True, gap=0), "display_one_line")
+
+    window.resize(760, 960)
+    window.make_stack()
+    page = window.item
+    page.hidden, page.columns = ["L300", "L400", "L500"], 1
+    out = []
+    for page.legend in ("each", "one"):
+        window._show_item(page)
+        window.view.refresh()
+        settle(900)
+        out.append(picture(window.view))
+    keep(join(out), "display_legends")
     close(window)
 
 
@@ -970,6 +1001,7 @@ DRAWINGS = {
     "fence": draw_fence,
     "volume": draw_volume,
     "compare": draw_compare,
+    "display": draw_display,
     "profile": draw_profile,
     "line": draw_line,
     "blocks": draw_blocks,

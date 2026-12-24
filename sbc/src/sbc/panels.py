@@ -590,6 +590,11 @@ class FencePanel(Panel):
         self.row(
             form, self.choice("columns", columns), "fence_columns"
         )
+        legends = {
+            "each": "Under each section",
+            "one": "Only one, at the bottom",
+        }
+        self.row(form, self.choice("legend", legends), "fence_legend")
         fills = {"contours": "Smooth colors", "blocks": "Blocks"}
         self.row(form, self.choice("fill", fills), "fill")
         for name, text, topic in (

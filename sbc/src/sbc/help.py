@@ -368,11 +368,17 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "bar if the window is large enough. Double-click a section to "
         "open its line.",
     ),
+    "fence_legend": (
+        "Legend",
+        "Under each section, or only one at the bottom. With one, the "
+        "sections are closer to each other and larger. <i>Colors of "
+        "each line</i> always needs a legend under each one.",
+    ),
     "fence_own_colors": (
         "Colors of each line",
-        "Usually a color has the same meaning on all the lines, with "
-        "one legend at the bottom. With the tick, each line has its "
-        "own colors and its own legend: do not compare them then.",
+        "Usually a color has the same meaning on all the lines. With "
+        "the tick, the colors of each line come from its own values: "
+        "do not compare two lines then.",
     ),
     "fence_same_scale": (
         "Same distances and heights",
@@ -466,7 +472,7 @@ PARTS = {
     ),
     "Sections on one page": (
         *("fence_columns", "fence_lines", "fence_quantity"),
-        *("fence_same_scale", "fence_own_colors"),
+        *("fence_legend", "fence_same_scale", "fence_own_colors"),
     ),
     "Lines in 3D": (
         *("fence_shown", "fence_quantity", "fence_places"),

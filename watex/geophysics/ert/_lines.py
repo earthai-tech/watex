@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from ...api.options import get_options, option_context
@@ -23,8 +24,12 @@ if TYPE_CHECKING:
 
 __all__ = ["plot_lines"]
 
-# Room of a title alone, in inches.
-_TITLE = 0.35
+# Sizes of the figure, in inches: a title, a title over the axis of
+# distances, colors close to the section, and colors under an axis.
+_TITLE, _RULER, _COLORS, _LOW_COLORS = 0.3, 0.68, 0.78, 1.14
+_NOTHING, _NAMES = 0.08, 0.5
+_TALL, _WIDE, _WIDEST = 2.2, 6.0, 9.0
+_FIRST, _LEFT, _RIGHT = 0.75, 0.5, 0.15
 
 
 def plot_lines(
@@ -34,6 +39,7 @@ def plot_lines(
     *,
     columns: int | str = 1,
     levels: ArrayLike | None = None,
+    legend: str = "each",
     same_colors: bool = True,
     same_scale: bool = True,
     frequency: float | None = None,
@@ -66,8 +72,12 @@ def plot_lines(
     levels : array-like, optional
         Limits between the colors. By default, they come from the
         values of all the lines.
+    legend : {"each", "one"}, default="each"
+        ``"each"`` writes the scale of colors under each section.
+        ``"one"`` writes it once, at the bottom, so the sections are
+        closer to each other.
     same_colors : bool, default=True
-        With False, each line has its own colors and its own legend.
+        With False, the colors of each line come from its own values.
     same_scale : bool, default=True
         Give all the lines the same distances and the same height, so
         that 100 m, or 10 m of depth, look the same on each of them.
@@ -90,7 +100,7 @@ def plot_lines(
     --------
     View3D : The same lines at their places, in three dimensions.
     """
-    from ._plot import _OVER, _draw, _has_hills, make_panels
+    from ._plot import _draw, _has_hills
 
     named = _name_lines(lines)
     views = _find_views(named, kind, frequency)
@@ -98,6 +108,12 @@ def plot_lines(
         raise ValidationError(
             f"The lines do not have the same unit for {kind!r}. Draw "
             "them in two figures, or give `same_colors=False`."
+        )
+    check_option(legend, ("each", "one"), "legend")
+    if legend == "one" and not same_colors and levels is None:
+        raise ValidationError(
+            "One legend needs the same colors on all the lines. Give "
+            "`same_colors=True` or `legend='each'`."
         )
     found = list(named.values())
     columns = _count_columns(columns, len(found))
@@ -116,18 +132,17 @@ def plot_lines(
     count = len(found)
     # The rows are full, but the last one can have empty places.
     last = columns * ((count - 1) // columns)
-    if levels is not None or same_colors:
-        scales = [i == last for i in range(count)]
-    else:
-        scales = [True] * count
+    scales = [legend == "each" or i == last for i in range(count)]
+    hills = all(map(_has_hills, found)) and views[0].blocks
+    usual = get_options()["section_distance"]
     if ax is None:
+        # Only the last row can have an axis under it.
+        axis = hills and usual == "both"
         rooms = [
-            _room_under(scales[i], bool(stations))
+            _room_under(scales[i], bool(stations), axis and i == last)
             for i in range(0, count, columns)
         ]
-        # Flat lines have an axis over them.
-        hills = all(map(_has_hills, found)) and views[0].blocks
-        axes = make_panels(rooms, columns, _TITLE if hills else _OVER)
+        axes = _make_axes(rooms, columns, hills)
         for empty in axes[count:]:
             empty.remove()
     else:
@@ -137,14 +152,13 @@ def plot_lines(
                 f"{count} lines need {count} axes, got {len(axes)}."
             )
     row = 1.0
-    if columns > 1 and scales.count(True) == 1:
+    if columns > 1 and legend == "one":
         # One scale of colors for all the width of the figure.
         left, right = (
             axes[i].get_position() for i in (0, columns - 1)
         )
         row = (right.x1 - left.x0) / left.width
     window = _common_window(found, views) if same_scale else None
-    usual = get_options()["section_distance"]
     for i, (name, line) in enumerate(named.items()):
         # The distances are on each ground surface already, so only
         # the last row keeps the axis below.
@@ -160,6 +174,7 @@ def plot_lines(
                 scales[i],
                 window,
                 row,
+                tight=True,
             )
         if i % columns:
             axes[i].set_ylabel("")
@@ -232,6 +247,7 @@ def _common_window(
     lines: list[ERT], views: list[View]
 ) -> tuple[float, float, float]:
     """Return the first and last distances, and the most height."""
+    from ...plotting._section import _edge
     from ._plot import _covered, _has_hills, _zone
 
     first, last, most = np.inf, -np.inf, 0.0
@@ -243,22 +259,51 @@ def _common_window(
         height = float(np.max(depth))
         if view.blocks and _has_hills(line):
             mesh = line.mesh_
-            ground = np.interp(x, mesh.x, mesh.elevation)
+            outline = np.column_stack([x, depth])
+            edge = _edge(
+                outline,
+                lambda x, mesh=mesh: np.interp(
+                    x, mesh.x, mesh.elevation
+                ),
+            )
             top = np.interp(
                 np.linspace(place.min(), place.max(), 400),
                 mesh.x,
                 mesh.elevation,
             ).max()
-            height = float(top - (ground - depth).min())
+            height = float(top - edge[:, 1].min())
         most = max(most, height)
     return float(first), float(last), most
 
 
-def _room_under(scale: bool, named: bool) -> float:
+def _room_under(scale: bool, named: bool, axis: bool) -> float:
     """Return the room under one row, in inches."""
-    from ._plot import _AXIS, _SCALE, _UNDER
+    if scale:
+        return _LOW_COLORS if named or axis else _COLORS
+    return _NAMES if named or axis else _NOTHING
 
-    return _SCALE if scale else _UNDER + _AXIS * named
+
+def _make_axes(
+    rooms: list[float], columns: int, hills: bool
+) -> list[Axes]:
+    """Return axes in rows, as close as their texts allow."""
+    # With hills, the distances are inside of the axes.
+    gap = get_options()["ruler_gap"] / 72
+    over = _TITLE if hills else _RULER + gap
+    wide = _WIDEST if columns == 1 else _WIDE
+    width = _FIRST - _LEFT + columns * (_LEFT + wide + _RIGHT)
+    height = sum(rooms) + len(rooms) * (over + _TALL)
+    fig = plt.figure(figsize=(width, height))
+    out, top = [], height
+    for room in rooms:
+        top -= over + _TALL
+        for i in range(columns):
+            left = _FIRST + i * (_LEFT + wide + _RIGHT)
+            place = left / width, top / height
+            size = wide / width, _TALL / height
+            out.append(fig.add_axes((*place, *size)))
+        top -= room
+    return out
 
 
 def _count_columns(columns: int | str, count: int) -> int:

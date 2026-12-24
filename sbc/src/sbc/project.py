@@ -838,6 +838,8 @@ class Fence:
     #: One under the other: names from the top, and their look.
     order: list[str] = field(default_factory=list)
     own_colors: bool = False
+    #: Scale of colors under "each" section, or only "one".
+    legend: str = "each"
     #: Sections in each row. 0 fits the window.
     columns: int = 0
     same_scale: bool = True
@@ -954,7 +956,7 @@ _FENCE = (
     *("error", "flatness", "depth", "max_iter", "inverted"),
     *("apart", "spacing", "align", "bottom", "hills", "distances"),
     *("frame", "order", "own_colors", "same_scale", "fill"),
-    *("top_only", "small_ticks", "columns"),
+    *("top_only", "small_ticks", "columns", "legend"),
 )
 
 

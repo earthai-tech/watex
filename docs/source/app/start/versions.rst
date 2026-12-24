@@ -23,7 +23,7 @@ in :ref:`app-install`. Your projects stay.
      - :ref:`Rock found in boreholes <app-rock>`: the section follows the depths that you know
    * - 0.15
      - 24
-     - Several lines :ref:`on one page <app-compare>`, one under the other or two, three or four in each row, with the same colors
+     - Several lines :ref:`on one page <app-compare>`, one under the other or two, three or four in each row, with the same colors and one legend or several
    * - 0.14
      - 24
      - Sections with a topography :ref:`without the axis of distances below <app-line-look>`, and small ticks between the elevations

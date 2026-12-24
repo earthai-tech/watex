@@ -114,8 +114,8 @@ _GROUND = {
 }
 #: Room of the axis of distances under a section, in inches.
 _NO_AXIS = 0.36
-#: Room of a title without an axis under it, in inches.
-_TITLE = 0.35
+#: Room of a title alone, and of colors close to a section.
+_TITLE, _NEAR = 0.3, 0.78
 
 
 def _shown_method(line: Line) -> str:
@@ -854,7 +854,9 @@ class FenceView(FigureView):
                 fontsize="small",
             )
 
-    def _best_columns(self, count: int, hills: bool) -> int:
+    def _best_columns(
+        self, count: int, over: float, each: bool
+    ) -> int:
         """Return the fewest columns that show all the lines.
 
         A narrow section can not be read, so a window that is too
@@ -863,10 +865,12 @@ class FenceView(FigureView):
         wide = self.figure.get_figwidth()
         tall = self.scroll.viewport().height() / self.figure.dpi
         tall *= self.canvas.devicePixelRatioF()
-        each = _LEAST + 0.25 + (_TITLE if hills else _OVER)
+        # A little more than the least height, to read them well.
+        row = _LEAST + 0.2 + over + (_NEAR if each else 0.08)
+        last = 0.0 if each else _NEAR
         for columns in (1, 2, 3):
             rows = -(-count // columns)
-            if tall >= UNDER_SCALE + each * rows:
+            if tall >= last + row * rows:
                 return columns
             if wide / (columns + 1) < 4:
                 break
@@ -913,16 +917,19 @@ class FenceView(FigureView):
         hills = all(
             np.ptp(r.mesh_.elevation) > 0 for r in lines.values()
         )
+        gap = get_options()["ruler_gap"] / 72
+        over = _TITLE if hills else _OVER + gap
+        each = item.own_colors or item.legend == "each"
         columns = min(
-            item.columns or self._best_columns(len(lines), hills),
+            item.columns or self._best_columns(len(lines), over, each),
             len(lines),
         )
         rows = -(-len(lines) // columns)
-        # Flat lines always have their distances at the top.
-        full = UNDER_SCALE - _NO_AXIS * (hills and item.top_only)
-        under = [full if item.own_colors else 0.1] * (rows - 1)
-        over = _TITLE if hills else _OVER
-        axes = self.stack([*under, full], columns=columns, over=over)
+        # Only the last row can have an axis under it.
+        axis = _NO_AXIS * (hills and not item.top_only)
+        under = [_NEAR if each else 0.08] * (rows - 1)
+        under.append(_NEAR + axis)
+        axes = self.stack(under, columns=columns, over=over)
         for ax in axes[len(lines) :]:
             ax.remove()
         axes = axes[: len(lines)]
@@ -937,6 +944,7 @@ class FenceView(FigureView):
                 kinds.pop(),
                 axes,
                 columns=columns,
+                legend="each" if each else "one",
                 same_colors=not item.own_colors,
                 same_scale=item.same_scale,
             )

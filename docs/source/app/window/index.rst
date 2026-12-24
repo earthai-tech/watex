@@ -11,6 +11,7 @@ Parts of the window
    toolbar
    project_panel
    figures
+   display
    settings
    measurements
    messages

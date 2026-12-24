@@ -111,6 +111,7 @@ def _draw(
     scale: bool = True,
     window: tuple[float, float, float] | None = None,
     span: float = 1.0,
+    tight: bool = False,
 ) -> Axes:
     name, text = title or ert._name, view.title(ert)
     x, depth = _covered(ert)
@@ -159,6 +160,7 @@ def _draw(
         stations=stations,
         window=window,
         row=span,
+        tight=tight,
         **options,
     )
 
@@ -270,32 +272,22 @@ def _panels(
         else _UNDER + _AXIS * (named or (view.blocks and hills))
         for view, scale in zip(views, scales, strict=True)
     ]
-    return make_panels(under)
-
-
-def make_panels(
-    under: list[float], columns: int = 1, over: float = _OVER
-) -> list[Axes]:
-    """Return axes in rows, with room under each row."""
-    wide = _WIDTH if columns == 1 else 7.0
-    width = wide * columns
-    over += get_options()["ruler_gap"] / 72
-    height = sum(under) + len(under) * (over + _TALL)
-    fig = plt.figure(figsize=(width, height))
+    over = _OVER + get_options()["ruler_gap"] / 72
+    height = sum(under) + len(views) * (over + _TALL)
+    fig = plt.figure(figsize=(_WIDTH, height))
     out, top = [], height
     for room in under:
         top -= over + _TALL
-        out += [
+        out.append(
             fig.add_axes(
                 (
-                    (i * wide + _LEFT) / width,
+                    _LEFT / _WIDTH,
                     top / height,
-                    (wide - _LEFT - _RIGHT) / width,
+                    1 - (_LEFT + _RIGHT) / _WIDTH,
                     _TALL / height,
                 )
             )
-            for i in range(columns)
-        ]
+        )
         top -= room
     return out
 

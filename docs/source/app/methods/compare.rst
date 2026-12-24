@@ -43,6 +43,12 @@ Arrangement
 
 **Figure alone** folds the panels, and gives all the window to the sections.
 
+Legend
+------
+
+**Under each section** is the usual choice: each section can be read alone. **Only one, at the bottom** brings the sections closer
+to each other, so they are larger and more of them fit in the window.
+
 Settings
 --------
 
@@ -58,4 +64,4 @@ Before you compare
 - To see where the lines are and where they cross, change **Figure** to *Sections at their places*: this is the figure of
   :ref:`app-fence`, with the same lines.
 
-With Python, :ref:`guide-ert-lines` draws the same page.
+All the ways to change a figure are on :ref:`app-display`. With Python, :ref:`guide-ert-lines` draws the same page.

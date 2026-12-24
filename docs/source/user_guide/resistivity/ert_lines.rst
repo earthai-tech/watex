@@ -8,7 +8,7 @@ mislead you: each one has its own colors, so the same red can be 500 ohm.m on on
 :func:`~watex.plot_lines` draws all the sections with the same colors and the same distances.
 
 .. figure:: /images/user_guide/ert_lines.png
-   :alt: Six sections with hills, in three rows of two, over one scale of colors.
+   :alt: Six sections with hills, in three rows of two, with one scale of colors at the bottom.
    :align: center
    :width: 100%
 
@@ -58,12 +58,19 @@ Choose the arrangement
      - 3 rows of 2
      - One column up to 4 lines, two up to 10, three for more
 
+Choose the legend
+-----------------
+
+- ``legend="each"``, the usual choice, writes the scale of colors under each section. A section can then be cut out and used alone.
+- ``legend="one"`` writes it once, at the bottom. The sections are closer to each other, as in the figure above, and the page is
+  shorter: 13.6 inches instead of 16.4 for five lines with hills.
+
 Other choices
 -------------
 
 - ``kind`` draws another view, such as ``"ip"``, ``"phase"``, ``"coverage"`` or ``"misfit"``. All the lines must have it.
 - ``levels`` are the limits between the colors. Give the same ones to compare with another site or another year.
-- ``same_colors=False`` gives each line its own colors and its own scale. Details of a weak line appear, but you can no longer
+- ``same_colors=False`` takes the colors of each line from its own values. Details of a weak line appear, but you can no longer
   compare the colors of two lines.
 - ``same_scale=False`` stretches a short line to all the width.
 

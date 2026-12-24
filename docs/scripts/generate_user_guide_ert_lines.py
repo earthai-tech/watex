@@ -35,7 +35,7 @@ if __name__ == "__main__":
         for number in range(6)
     }
     with wx.option_context(section_distance="top", section_ticks=True):
-        figure = wx.plot_lines(lines, columns=2)
+        figure = wx.plot_lines(lines, columns=2, legend="one")
     file = IMAGES / "user_guide" / "ert_lines.png"
     figure.savefig(file, dpi=130, bbox_inches="tight")
     plt.close(figure)

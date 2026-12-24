@@ -871,6 +871,14 @@ def test_sections_on_one_page(window, tmp_path):
     assert list(view._places.values()) == first
     tops = {round(ax.get_position().y1, 6) for ax in view._places}
     assert len(tops) == 2
+
+    def legends():
+        return sum(len(ax.child_axes) for ax in view._places)
+
+    assert legends() == len(first)
+    page.legend = "one"
+    view.refresh()
+    assert legends() == 1
     # Another order, and one line less.
     panel = window._panel
     assert panel._groups["Sections side by side"].parentWidget()
@@ -897,4 +905,5 @@ def test_sections_on_one_page(window, tmp_path):
     window.project.save(path)
     again = Project.load(path).of_kind("fence")[-1]
     assert again.ordered() == page.ordered()
+    assert again.legend == "one"
     assert again.shown == "stack" and not window.errors
