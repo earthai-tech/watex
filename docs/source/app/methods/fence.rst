@@ -129,6 +129,34 @@ The lines must be at most 4 times the electrode spacing apart. With more, SBC sa
 
 :ref:`tutorial-gravel` shows the whole work, from the plan of the lines to the volume.
 
+.. _app-bodies:
+
+Bodies to drill
+---------------
+
+After the inversion in 3D, SBC finds the bodies inside your limits, such as an ore, a clay or an aquifer:
+
+1. Read **Middle of the block** in **Bodies to drill**. It is the usual value of the ground.
+2. Write at least one limit. For a disseminated ore, begin with a chargeability about three times the middle one. For an aquifer, use a low resistivity and a low chargeability.
+3. Press **Find the bodies**. It takes some seconds.
+
+.. figure:: /images/tutorials/ore/sbc_bodies.png
+   :alt: SBC with two bodies in the ground, a borehole in the first one, and their table below.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Two bodies of the tutorial :ref:`tutorial-ore`. The black line is the proposed borehole.
+
+The tab **Interpretation** has the volume of each body, its tonnage if you write a density, and the place, the direction and the length of a borehole. ``Measured`` is the part of a body that the
+measurements reach. Under 50%, the body can be false, and SBC proposes no borehole.
+
+.. warning::
+
+   The volume changes a lot with the limits and with the style of the inversion. Try several before you give a number, and correct them with the first boreholes.
+
+.. sbc-settings:: Bodies to drill
+
 Settings of the figure
 ----------------------
 

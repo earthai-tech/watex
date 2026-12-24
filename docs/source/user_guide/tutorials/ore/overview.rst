@@ -65,4 +65,4 @@ Steps
    * - :doc:`model`
      - The nine lines in one block, then the body, its tonnage, one false body, and an inclined borehole
    * - :doc:`in_sbc`
-     - The same block without Python
+     - The same block, bodies and boreholes without Python

@@ -896,10 +896,50 @@ def test_polarization_in_3d(window, tmp_path):
     inside = block.at(32, 10).set_index("depth")["chargeability"]
     beside = block.at(10, 10).set_index("depth")["chargeability"]
     assert inside[4:8].max() > 3 * beside[4:8].max()
+    # A body needs a limit.
+    window.find_bodies()
+    sbc_app.wait(window)
+    assert "at least one limit" in window.errors.pop()
+    fence.least_ip, fence.density = 20.0, 2.7
+    window.find_bodies()
+    sbc_app.wait(window)
+    assert not window.errors
+    assert fence.shown == "bodies" and fence.bodies.n_bodies_
+    page = window.meaning.toPlainText()
+    assert "Tonnes of rock" in page and "Azimuth" in page
+    window.view.draw()
+    assert window.view.figure.axes
+    for name in ("holes.csv", "bodies.xlsx"):
+        window.export_to(tmp_path / name)
+    holes = pd.read_csv(tmp_path / "holes.csv")
+    assert 20 < holes.loc[0, "Easting (m)"] < 45
+    book = pd.read_excel(tmp_path / "bodies.xlsx", sheet_name=None)
+    assert {"Bodies", "Boreholes", "Notes", "Method"} <= set(book)
+    # Another limit asks for another search.
+    fence.least_ip = 30.0
+    window.view.refresh()
+    window.view.draw()
+    texts = [t.get_text() for t in window.view.figure.texts]
+    assert any("limits changed" in t for t in texts)
     path = tmp_path / f"ip{SUFFIX}"
     window.project.save(path)
     again = Project.load(path).of_kind("fence")[0]
     assert "chargeability" in again.result.block_.values
+    assert again.least_ip == 30 and again.bodies is None
+
+
+def test_limits_of_the_kinds_of_ground(window):
+    window.example(SSIP)
+    line = window.item
+    window.invert()
+    sbc_app.wait(window)
+    assert not window.errors
+    line.views = ["ore"]
+    line.polarized_over, line.conductive_under = 7.0, 33.0
+    window.view.refresh()
+    window.view.draw()
+    title = window.view.figure.axes[0].get_title(loc="left")
+    assert "over 7" in title and "under 33" in title
 
 
 def test_inversion_in_3d(window, tmp_path):

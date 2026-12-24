@@ -185,6 +185,8 @@ counts pyrite and graphite too, so it is not a grade.
 
    Revil, A., et al. (2022). Induced polarization as a tool to assess mineral deposits: a review. *Minerals*, **12** (5), 571.
 
+In SBC, write the limits in the settings of the line, under **Kinds of ground, for ore**.
+
 With several parallel lines, find the ore in 3D and place a borehole: see the tutorial :ref:`tutorial-ore`.
 
 .. warning::

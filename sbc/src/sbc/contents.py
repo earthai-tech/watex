@@ -17,6 +17,7 @@ from watex.survey._operation import OPERATION
 
 from . import __version__, calculations
 from .help import SETTINGS
+from .interpretation import read_item, sheets
 from .project import (
     Fence,
     FieldMap,
@@ -194,6 +195,8 @@ def result_table(item: Item) -> pd.DataFrame:
     if isinstance(item, FieldMap):
         return item.used()
     if isinstance(item, Fence):
+        if item.shown == "bodies" and read_item(item) is not None:
+            return sheets(item)["Boreholes"]
         return item.result.block_.to_frame()
     table = item.result.section_
     if hasattr(item.result, "phases_"):
@@ -262,12 +265,29 @@ def method_table(item: Item) -> pd.DataFrame:
             ("Iterations done", item.result.n_iter_),
             ("RMS (%)", round(item.result.misfit_, 2)),
         ]
+        if read_item(item) is not None:
+            rows += _body_limits(item)
     rows += [
         ("SBC", __version__),
         ("watex", wx.__version__),
         ("Date of the export", date.today().isoformat()),
     ]
     return pd.DataFrame(rows, columns=["what", "value"])
+
+
+def _body_limits(item: Fence) -> list[tuple[str, Any]]:
+    return [
+        (SETTINGS[topic][0], value)
+        for topic, value in (
+            ("least_resistivity", item.least_resistivity),
+            ("most_resistivity", item.most_resistivity),
+            ("least_ip", item.least_ip),
+            ("most_ip", item.most_ip),
+            ("density", item.density),
+            ("dip", item.dip),
+        )
+        if value is not None
+    ]
 
 
 def describe_arrays(survey) -> str:

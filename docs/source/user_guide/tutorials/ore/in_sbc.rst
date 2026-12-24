@@ -25,4 +25,22 @@ All the lines in 3D
 
    The nine lines and their chargeability. SBC uses sharp limits here, so the body has stronger colors than in :doc:`model`.
 
-The bodies, the tonnage and the boreholes need Python: see :doc:`model`. More about this window is in :ref:`app-fence`.
+Bodies and boreholes
+--------------------
+
+1. In **Bodies to drill**, write 25 in **Chargeability over**, 150 in **Resistivity over** and 2.8 in **Density**.
+2. Press **Find the bodies**. The figure shows them, and the tab **Interpretation** has their volume, their tonnage and the boreholes.
+3. ``File > Export results`` writes the boreholes as a table (``.csv``), or everything in one Excel file.
+
+.. figure:: /images/tutorials/ore/sbc_bodies.png
+   :alt: SBC with an orange body and its inclined borehole, a blue body, their table, and the limits on the right.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Body 1 is the ore, with its borehole. Body 2 is measured for 1% only, so it can be false and has no borehole.
+
+The borehole should enter the ore after 38 m and leave it after 126 m. The true ore is from 50 to 102 m. The volume, 1,300,000 m³, is almost three times that of :doc:`model`, with the same limits: only the sharp limits of the inversion are different.
+**Try both styles before you give a tonnage.**
+
+More about this window is in :ref:`app-fence`.

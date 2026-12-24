@@ -18,6 +18,10 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.24
+     - 24
+     - :ref:`Bodies to drill <app-bodies>` in the 3D block, with their volume, their tonnage and an inclined borehole. Your own limits
+       for the :ref:`kinds of ground <guide-ip-ore-kinds>` of a line
    * - 0.23
      - 24
      - Lines with IP are :ref:`inverted together in 3D <app-fence>`, for the resistivity and the chargeability. See the tutorial

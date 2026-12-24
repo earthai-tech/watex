@@ -59,10 +59,9 @@ def keep(source, name):
     """Save a window or a picture, with few colors to be light."""
     if not isinstance(source, Image.Image):
         source = picture(source)
+    # A few passes keep the colors of small places, as the scales.
     light = source.convert("RGB").quantize(
-        256,
-        method=Image.Quantize.MAXCOVERAGE,
-        dither=Image.Dither.NONE,
+        256, kmeans=4, dither=Image.Dither.NONE
     )
     light.save(FOLDER / f"{name}.png", optimize=True)
 

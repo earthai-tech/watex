@@ -238,6 +238,15 @@ def draw_sbc():
     app.invert(window)
     app.settle(900)
     app.keep(window, "sbc")
+    fence = window.item
+    fence.least_ip, fence.least_resistivity = 25.0, 150.0
+    fence.density = 2.8
+    window.find_bodies()
+    app.wait(window)
+    panel = window._panel
+    panel.verticalScrollBar().setValue(10000)
+    app.settle(900)
+    app.keep(window, "sbc_bodies")
     app.close(window)
 
 

@@ -64,7 +64,12 @@ from .contents import (
 from .dialogs import FigureWindow, HelpWindow, tell_problem
 from .help import PAGES
 from .icons import icon
-from .interpretation import describe, read_item, sheets
+from .interpretation import (
+    body_notes,
+    describe,
+    read_item,
+    sheets,
+)
 from .inversion import ErrorsWindow, SettingsWindow
 from .license import Keeper
 from .licensing import LicenseWindow
@@ -142,6 +147,9 @@ _DRAWN = (
     *("fill", "dots", "whole", "veil", "step"),
     *("top_only", "small_ticks", "drilled", "order"),
     *("own_colors", "same_scale", "columns", "legend"),
+    *("polarized_over", "conductive_under", "dip"),
+    *("least_resistivity", "most_resistivity", "density"),
+    *("least_ip", "most_ip"),
 )
 #: Space between the line of distances and a section, in points.
 # Options of watex in the menu View: title, choices and usual value.
@@ -960,6 +968,7 @@ class MainWindow(QMainWindow):
             panel = FencePanel(item, self.project)
             panel.asked_places.connect(self.read_places)
             panel.asked_boreholes.connect(self.read_boreholes)
+            panel.asked_bodies.connect(self.find_bodies)
         else:
             panel = QLabel("Open an item of the project")
             panel.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1101,7 +1110,7 @@ class MainWindow(QMainWindow):
 
     def _explain(self) -> None:
         """Write what the result of the open item can mean."""
-        text = describe(read_item(self.item))
+        text = describe(read_item(self.item), self.item)
         # The place of the reader stays when nothing changed.
         if text != self._meant:
             self._meant = text
@@ -1768,6 +1777,14 @@ class MainWindow(QMainWindow):
                 ],
             )
 
+    def find_bodies(self) -> None:
+        """Look for the bodies to drill in the block."""
+        item = self.item
+        self._start(
+            f"{item.name}, bodies",
+            lambda: [(item, calculations.find_bodies(item))],
+        )
+
     def _to_invert(self) -> list[Item]:
         """Return what `Invert all` calculates.
 
@@ -1845,6 +1862,13 @@ class MainWindow(QMainWindow):
                 notes = result.notes
                 error = calculations.misfit(item, result)
                 text = f"RMS {error:.2f}%"
+            elif isinstance(result, wx.TargetBodies):
+                item.bodies, notes = result, body_notes(result)
+                item.bodies_of = item.body_key()
+                item.shown = "bodies"
+                count = result.n_bodies_
+                text = f"{count} {'body' if count == 1 else 'bodies'}"
+                self.bottom.setCurrentWidget(self.meaning)
             else:
                 item.result, notes = result, result.fit_log_
                 if isinstance(item, Line):

@@ -112,6 +112,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.24: :ref:`bodies to drill <app-bodies>` in the 3D block, with a borehole for each one, and limits to choose for
+  the kinds of ground.
 - |Feature| SBC 0.23: **Invert in 3D** gives the chargeability too, when all the :ref:`lines <app-fence>` have IP.
 - |New| SBC 0.22: the section *Short or long relaxation*, for SIP and SSIP, when the measurements can tell it.
 - |Feature| SBC 0.21: the tab *Interpretation* names the ground of a :ref:`sounding <app-sounding>` and ranks all the anomalies
