@@ -124,6 +124,7 @@ USUAL = {
 _GROUND = {
     *("section", "ip", "phase", "normalized", "coverage"),
     *("ore", "metal_factor"),
+    "relaxation",
     *_COLE,
 }
 #: Room of the axis of distances under a section, in inches.
@@ -141,7 +142,14 @@ def _shown_method(line: Line) -> str:
 def known_views(line: Line) -> dict[str, str]:
     """Return the views that a line can show, with their names."""
     known = _VIEWS[_shown_method(line)]
-    if getattr(line.result, "known_", 0) > 0:
+    result = line.result
+    table = getattr(result, "section_", ())
+    if (
+        "relaxation" in table
+        and (table["relaxation"] != "unknown").any()
+    ):
+        known = known | {"relaxation": "Short or long relaxation"}
+    if getattr(result, "known_", 0) > 0:
         return known | _COLE
     return known
 

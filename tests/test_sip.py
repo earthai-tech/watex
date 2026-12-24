@@ -174,6 +174,19 @@ def test_finds_the_relaxation_times(fitted):
         assert 0.15 < row["chargeability"] < 0.4
 
 
+def test_narrow_band_says_if_the_time_is_short_or_long(plan, ground):
+    # Both peaks are out of these frequencies, or at their end.
+    line = ground.simulate(plan, [0.3, 0.6, 1.2, 2.4], random_state=0)
+    sip = wx.SIP().fit(line)
+    assert 0.1 < sip.relaxation_middle_ < 0.3
+    for x, kind in ((42, "long"), (102, "short")):
+        row = sip.section_.loc[block(sip, x)]
+        assert not row["known"]
+        assert row["relaxation"] == kind
+    ax = sip.plot("relaxation")
+    assert "short or long" in ax.get_title(loc="left")
+
+
 def test_phases_follow_the_true_spectra(fitted):
     for x, time in ((42, 1.0), (102, 0.03)):
         true = 1000 * np.angle(cole_cole(BAND, 60, 0.25, time, 0.5))

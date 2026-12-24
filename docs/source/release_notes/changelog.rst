@@ -90,6 +90,8 @@ Added
 - |Feature| :meth:`IP.ore_indicators <watex.IP.ore_indicators>`, also for SIP and SSIP: the polarization over that of the
   background, the metal factor, the volume of metal grains, and the kind of ground. ``plot("ore")`` draws the kinds. See
   :ref:`guide-ip-ore-kinds`.
+- |New| ``plot("relaxation")`` of :class:`~watex.SIP` and :class:`~watex.SSIP`, and the column ``relaxation``: where the relaxation time
+  is short or long, also when a narrow band does not give the time itself. See :ref:`guide-sip-short-long`.
 - |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
 
 .. rubric:: Ground in 3D
@@ -102,6 +104,7 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |New| SBC 0.22: the section *Short or long relaxation*, for SIP and SSIP, when the measurements can tell it.
 - |Feature| SBC 0.21: the tab *Interpretation* names the ground of a :ref:`sounding <app-sounding>` and ranks all the anomalies
   of a :ref:`profile <app-profile>`, in the figure and in the Excel file too.
 - |New| SBC 0.19: :ref:`grids of the soundings and colors of the axes <app-curve-look>`, and a smooth line with its color and
@@ -157,6 +160,8 @@ Changed
   them too little weight, and the clay could reach the surface. On 24 simulated cases, the usual error of the section falls by
   16 percent. **Sections differ from those of 2.0**: little on a clean line, sometimes much on a noisy one.
 - |Enhancement| The inversion of a line of 100 electrodes is about 1.5 times faster, with the same result.
+- |Enhancement| The inversion of large lines is faster, with the same result. A SSIP line of 3,044 measurements takes 6 minutes instead
+  of 15 on one core.
 - |Enhancement| Lines and profiles keep the current, the voltage, the contact and the repeats that the instrument gives.
 - |Enhancement| The blocks of :class:`~watex.ERT3D` are pale, and the maps of :class:`~watex.View3D` empty, more than
   4 electrode spacings from a line, where nothing was measured.

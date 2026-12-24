@@ -18,6 +18,10 @@ in :ref:`app-install`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - 0.22
+     - 24
+     - SIP and SSIP lines are inverted faster, 6 minutes instead of 15 on a line of 3,000 measurements. A new section says where the
+       relaxation time is :ref:`short or long <guide-sip-short-long>`
    * - 0.21
      - 24
      - The tab **Interpretation**: the ground of each layer and the depth of the rock for a :ref:`sounding <app-sounding>`, all the

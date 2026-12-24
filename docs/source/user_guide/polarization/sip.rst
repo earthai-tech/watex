@@ -255,6 +255,8 @@ Views of a line
      - The apparent phase
    * - ``"normalized"``
      - The quadrature conductivity, which follows the surface of the grains
+   * - ``"relaxation"``
+     - Where the relaxation time is :ref:`short or long <guide-sip-short-long>`, also with a narrow band
    * - ``"relaxation_time"``, ``"chargeability"``, ``"frequency_exponent"``
      - The numbers of Cole and Cole, only where the time is known
    * - ``"section"``, ``"measured_resistivity"``, ``"calculated_resistivity"``, ``"misfit"``, ``"coverage"``
