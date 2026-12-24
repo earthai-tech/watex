@@ -511,8 +511,10 @@ def plot_gaps(
     for axis in (*above, ax):
         _shade(axis, spans, look, "estimated")
     if look.notes and len(spans) <= 6:
+        step = table["date"].diff().median()
         for first, last in spans:
-            days = (last - first).total_seconds() / 86400
+            # A span goes from the last value to the next one.
+            days = (last - first - step).total_seconds() / 86400
             ax.annotate(
                 look.say("{n:.0f} days", n=days)
                 if days >= 2

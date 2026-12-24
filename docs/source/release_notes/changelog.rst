@@ -51,7 +51,13 @@ Added
   :ref:`watex contaminants <cli-contaminants>` and :ref:`watex budget <cli-budget>`.
 - |Feature| :func:`~watex.set_plot_style`, and the same options in ``plot`` for the figures of the rivers: title, French
   texts, size, colors, words, legend, grid, frame, scale. See :ref:`guide-river-look`.
-- |Docs| A new part of the user guide, :ref:`guide-rivers`.
+- |New| ``figure=`` in these options, to draw in the window of another program.
+- |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real data, :ref:`tutorial-mara`.
+
+.. rubric:: SBC 0.10.0
+
+- |Feature| Rivers in the window: missing data, load of each year, contaminants and their limits, and budget between
+  stations, with 25 figures in English or French. See :ref:`app-river`.
 
 .. _changelog-2-0-0:
 

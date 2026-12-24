@@ -44,7 +44,7 @@ from watex import set_options
 from watex.exceptions import WatexError
 from watex.io._table import read_table
 
-from . import calculations, reading
+from . import calculations, reading, rivers
 from .canvas import FigureView
 from .contents import (
     LAYER_TITLES,
@@ -62,12 +62,14 @@ from .icons import icon
 from .license import Keeper
 from .licensing import LicenseWindow
 from .panels import (
+    BasinPanel,
     FencePanel,
     HelpButton,
     ImportDialog,
     LinePanel,
     MapPanel,
     ProfilePanel,
+    RiverPanel,
     SectionPanel,
     SoundingPanel,
 )
@@ -84,6 +86,7 @@ from .project import (
     ProjectError,
     Sounding,
 )
+from .rivers import Basin, River
 from .safety import LOG, Backup, catch_errors, home, start_log
 from .tables import DataTable
 from .topography import TopographyDialog, ask_sheet
@@ -92,6 +95,7 @@ from .views import (
     LineView,
     MapView,
     ProfileView,
+    RiverView,
     SectionView,
     SoundingView,
     in_words,
@@ -105,6 +109,8 @@ _GROUPS = {
     "line": "ERT, IP, SIP and SSIP lines",
     "fence": "Lines in 3D",
     "map": "Maps",
+    "river": "Rivers",
+    "basin": "Budgets between stations",
 }
 _ICONS = {
     "sounding": "sounding",
@@ -113,6 +119,8 @@ _ICONS = {
     "line": "line",
     "fence": "fence",
     "map": "map",
+    "river": "river",
+    "basin": "basin",
 }
 # Settings that change the figure, and not the calculation.
 _DRAWN = (
@@ -128,6 +136,8 @@ _DRAWN = (
     "depths",
     "height",
     "cut",
+    "language",
+    "title",
 )
 #: Space between the line of distances and a section, in points.
 _GAPS = {"None": 0.0, "Small": 5.0, "Medium": 10.0, "Large": 20.0}
@@ -415,6 +425,13 @@ class MainWindow(QMainWindow):
             tip="See several ERT or IP lines at their places, and "
             "turn them with the mouse",
         )
+        self.do_basin = make(
+            "&Budget between stations",
+            self.make_basin,
+            picture="basin",
+            tip="Compare the loads of several rivers with the one "
+            "downstream",
+        )
         self.do_ground = make(
             "&Topography...",
             self.edit_ground,
@@ -473,6 +490,8 @@ class MainWindow(QMainWindow):
             ("line", "ERT, IP or SIP line..."),
             ("map", "Map of parallel lines..."),
             ("boreholes", "Table of boreholes..."),
+            ("river", "River station..."),
+            ("contaminants", "Contaminants of a river..."),
         ):
             as_kind.addAction(
                 self._action(text, lambda k=kind: self.open_data(k))
@@ -517,7 +536,9 @@ class MainWindow(QMainWindow):
         line.addAction(self.do_ground)
 
         section = bar.addMenu("&Section")
-        section.addActions([self.do_section, self.do_fence])
+        section.addActions(
+            [self.do_section, self.do_fence, self.do_basin]
+        )
 
         window = bar.addMenu("&Window")
         modes = QActionGroup(self)
@@ -814,6 +835,8 @@ class MainWindow(QMainWindow):
             return MapView(item)
         if isinstance(item, Fence):
             return FenceView(item, self.project)
+        if isinstance(item, (River, Basin)):
+            return RiverView(item)
         return SectionView(item, self.project)
 
     def _activated(self, window: QMdiSubWindow | None) -> None:
@@ -841,6 +864,13 @@ class MainWindow(QMainWindow):
             panel = FencePanel(item, self.project)
             panel.asked_places.connect(self.read_places)
             panel.asked_boreholes.connect(self.read_boreholes)
+        elif isinstance(item, River):
+            panel = RiverPanel(item, self.project)
+            panel.asked_samples.connect(self.read_samples)
+            panel.asked_contaminants.connect(self.read_contaminants)
+            panel.asked_basin.connect(self.make_basin)
+        elif isinstance(item, Basin):
+            panel = BasinPanel(item, self.project)
         else:
             panel = QLabel("Open an item of the project")
             panel.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -897,6 +927,14 @@ class MainWindow(QMainWindow):
             points = f"{len(self.project.lines_of(item))} lines"
             if item.result is not None and item.shown == "block":
                 rms = _quality(item.result)
+        elif isinstance(item, (River, Basin)):
+            points = (
+                f"{len(item.members)} stations upstream"
+                if isinstance(item, Basin)
+                else f"{len(item.data)} dates"
+            )
+            if item.result is not None:
+                rms = rivers.summary(item)
         elif isinstance(item, Line):
             points = f"{int(item.use.sum())} measurements"
             if item.result is not None:
@@ -909,11 +947,19 @@ class MainWindow(QMainWindow):
             label.setText(text)
             label.setVisible(bool(text))
 
+        # Nothing is inverted for a river.
+        verb = "Invert"
+        if isinstance(item, (River, Basin)):
+            verb = "Calculate"
+        self.do_invert.setText(f"&{verb}")
+        self.do_invert.setIconText(verb)
+        self.do_invert_all.setText(f"{verb} &all")
         free = not busy
         for action, possible in (
             (
                 self.do_invert,
-                isinstance(item, (Sounding, Profile, Line, Fence)),
+                isinstance(item, (Sounding, Profile, Line, Fence))
+                or isinstance(item, (River, Basin)),
             ),
             (
                 self.do_invert_all,
@@ -932,6 +978,7 @@ class MainWindow(QMainWindow):
                 len(self.project.of_kind("sounding")) > 1,
             ),
             (self.do_fence, bool(self.project.of_kind("line"))),
+            (self.do_basin, len(self.project.rivers()) > 1),
             (self.do_ground, isinstance(item, Line)),
             (self.do_rename, item is not None),
             (self.do_remove, item is not None),
@@ -1034,7 +1081,13 @@ class MainWindow(QMainWindow):
         if isinstance(item, Line) and name == "method":
             self._panel.show_method()
             self._panel.show_views()
-        if name in _DRAWN:
+        if isinstance(item, (River, Basin)) and name not in _DRAWN:
+            self.project.forget(item)
+        if isinstance(item, Basin) and name == "members":
+            item.result = None
+        if isinstance(item, (River, Basin)):
+            self._refresh_rivers()
+        elif name in _DRAWN:
             view.refresh()
         if name == "array":
             self._fill_tables()
@@ -1097,6 +1150,14 @@ class MainWindow(QMainWindow):
             if isinstance(view, (SectionView, FenceView)):
                 view.refresh()
 
+    def _refresh_rivers(self) -> None:
+        """Draw the rivers again, and offer their figures."""
+        for view in self.views():
+            if isinstance(view, RiverView):
+                view.refresh()
+        if isinstance(self._panel, RiverPanel):
+            self._panel.show_views()
+
     def _soon(self, run: Callable[[], None]) -> None:
         """Run after the cell that is being edited has closed."""
         QTimer.singleShot(0, run)
@@ -1106,6 +1167,8 @@ class MainWindow(QMainWindow):
         item = self.item
         if isinstance(item, Fence):
             item.guessed = False
+        if isinstance(item, River):
+            self.project.forget(item)
         elif name != "use" and value <= 0 and name != "station":
             self.complain("This value must be more than zero.")
             return False
@@ -1136,6 +1199,8 @@ class MainWindow(QMainWindow):
         if isinstance(item, Profile):
             self._panel.show_result()
         self.view.refresh()
+        if isinstance(item, River):
+            self._refresh_rivers()
         self._changed()
 
     def _add_row(self) -> None:
@@ -1298,6 +1363,47 @@ class MainWindow(QMainWindow):
             "Boreholes", self.set_boreholes, "*.csv *.txt *.xlsx"
         )
 
+    def make_basin(self) -> None:
+        """Compare the selected stations, or all of them."""
+        chosen = [
+            row.data(0, _FOUND)
+            for row in self.tree.selectedItems()
+            if isinstance(row.data(0, _FOUND), River)
+        ]
+        if len(chosen) < 2:
+            chosen = self.project.of_kind("river")
+        self.add([rivers.new_basin(chosen)])
+
+    def read_samples(self) -> None:
+        self._read_beside(
+            "Samples with a turbidity and a concentration",
+            lambda path: self.join_file(rivers.join_samples, path),
+            "*.csv *.txt *.xlsx",
+        )
+
+    def read_contaminants(self) -> None:
+        self._read_beside(
+            "Contaminants of the suspended matter",
+            lambda path: self.join_file(
+                rivers.join_contaminants, path
+            ),
+            "*.csv *.txt *.xlsx",
+        )
+
+    def join_file(
+        self, join: Callable[[River, Path], None], path: Path
+    ) -> None:
+        """Give the open station another file."""
+        with reading.as_notes() as doubts:
+            join(self.item, path)
+        self.project.forget(self.item)
+        self.say(f"{self.item.name}: {path.name}")
+        for note in doubts:
+            self.say(f"  {note}")
+        self._refresh_rivers()
+        self._changed()
+        self._soon(lambda: self._show_item(self.item))
+
     def _read_beside(
         self, title: str, use: Callable[[Path], None], kinds: str
     ) -> None:
@@ -1354,6 +1460,7 @@ class MainWindow(QMainWindow):
             self._refresh_tree()
             self.view.refresh()
             self._refresh_sections()
+            self._refresh_rivers()
             self._update_state()
 
     def remove(self) -> None:
@@ -1364,7 +1471,8 @@ class MainWindow(QMainWindow):
         self._window_of(item).close()
         self._refresh_tree()
         self._refresh_sections()
-        self._update_state()
+        self._refresh_rivers()
+        self._show_item(self.item)
 
     def _log(self) -> None:
         for view in self.views():
@@ -1417,13 +1525,32 @@ class MainWindow(QMainWindow):
                     (item, calculations.invert_volume(item, lines))
                 ],
             )
+        elif isinstance(item, River):
+            others = self._helpers(item)
+            self._start(
+                item.name,
+                lambda: [(item, rivers.study_river(item, others))],
+            )
+        elif isinstance(item, Basin):
+            known = self.project.rivers()
+            self._start(
+                item.name,
+                lambda: rivers.compare_stations(item, known),
+            )
+
+    def _helpers(self, item: River) -> list[River]:
+        known = self.project.rivers()
+        return [known[n] for n in item.members if n in known]
 
     def _to_invert(self) -> list[Item]:
         """Return what `Invert all` calculates.
 
         It is all the lines if a line is open, or lines in 3D, and
-        all the soundings otherwise.
+        all the soundings otherwise. For a river, it is all of them.
         """
+        stations = self.project.of_kind("river")
+        if isinstance(self.item, (River, Basin)):
+            return stations
         lines = self.project.of_kind("line")
         soundings = self.project.of_kind("sounding")
         if isinstance(self.item, Fence):
@@ -1437,6 +1564,9 @@ class MainWindow(QMainWindow):
         calculate = {
             "sounding": calculations.invert_sounding,
             "line": calculations.invert_line,
+            "river": lambda river: rivers.study_river(
+                river, self._helpers(river)
+            ),
         }
 
         def run() -> list[tuple[Item, Any]]:
@@ -1452,10 +1582,8 @@ class MainWindow(QMainWindow):
                 out.append((item, model))
             return out
 
-        lines = items and isinstance(items[0], Line)
-        self._start(
-            "All the lines" if lines else "All the soundings", run
-        )
+        kind = items[0].kind if items else "sounding"
+        self._start(f"All the {kind}s", run)
 
     def _start(self, name: str, run: Callable[[], Any]) -> None:
         if self.worker is not None:
@@ -1499,8 +1627,12 @@ class MainWindow(QMainWindow):
                 item.result, notes = result, result.fit_log_
                 if isinstance(item, Fence):
                     item.shown, item.inverted = "block", item.places()
+                if isinstance(item, River) and item.shown == "data":
+                    item.shown = "flux.years"
                 text = (
-                    f"station {result.station_:g} m"
+                    rivers.summary(item)
+                    if isinstance(item, (River, Basin))
+                    else f"station {result.station_:g} m"
                     if isinstance(item, Profile)
                     else _quality(result)
                 )
@@ -1514,6 +1646,12 @@ class MainWindow(QMainWindow):
                     view.equivalents = []
                 view.refresh()
         self._refresh_sections()
+        for river in (r for r, _ in found if isinstance(r, River)):
+            # A budget made before this result is out of date.
+            for other in self.project.near(river):
+                if all(other is not item for item, _ in found):
+                    other.result = None
+        self._refresh_rivers()
         if found:
             self.project.changed = True
 
@@ -1831,6 +1969,10 @@ class MainWindow(QMainWindow):
                     table.to_excel(
                         book, sheet_name="Results", index=False
                     )
+                    for name, more in self._other_tables().items():
+                        more.to_excel(
+                            book, sheet_name=name, index=False
+                        )
                     method_table(self.item).to_excel(
                         book, sheet_name="Method", index=False
                     )
@@ -1841,6 +1983,12 @@ class MainWindow(QMainWindow):
             return
         self.say(f"Saved {Path(path).name}")
 
+    def _other_tables(self) -> dict[str, pd.DataFrame]:
+        """Return what an Excel file has beside the main result."""
+        if not isinstance(self.item, (River, Basin)):
+            return {}
+        return dict([*rivers.tables(self.item).items()][1:])
+
     # Help and events
 
     def show_help(self, name: str | None = None) -> None:
@@ -1850,7 +1998,9 @@ class MainWindow(QMainWindow):
         item = self.item
         if name is None:
             name = item.kind if item is not None else "start"
-            name = "sounding" if name == "section" else name
+            name = {"section": "sounding", "basin": "river"}.get(
+                name, name
+            )
             if isinstance(item, Line) and item.method.endswith("SIP"):
                 name = "spectral"
         self.help.open_page(name)

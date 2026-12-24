@@ -30,13 +30,13 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
      - Logarithmic AB/2 and depth for the soundings, *Space under the distances* of the
        sections, fold each panel, *Figure alone*
    * - Calculate
-     - Invert, invert all the soundings or all the lines, stop
+     - Invert, invert all the soundings or all the lines, stop. With a river open, ``Invert`` becomes ``Calculate``
    * - Model
      - Layers to edit by hand, split, delete, equivalent models
    * - Line
      - Topography
    * - Section
-     - Section between soundings, and lines in 3D
+     - Section between soundings, lines in 3D, and budget between stations of a river
    * - Window
      - Tabs or separate windows, tile, cascade, previous and next item
    * - Help
@@ -83,7 +83,7 @@ File
      - An empty table, to write a sounding by hand
    * - Examples
      -
-     - Six sets of data to try
+     - Ten sets of data to try
    * - Save the figure
      -
      - PNG, PDF or SVG; a web page for lines in 3D
@@ -130,7 +130,7 @@ All the other keys
    * - F5
      - Invert
    * - F6
-     - Invert all the soundings, or all the lines if one is open
+     - Invert all the soundings, all the lines if one is open, or calculate all the rivers
    * - F11
      - Figure alone, or all the panels again
    * - Ctrl+Z

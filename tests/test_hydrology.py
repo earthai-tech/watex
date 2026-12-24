@@ -727,3 +727,14 @@ def test_look_of_the_session(drawn):
 def test_wrong_look(drawn, style):
     with pytest.raises((ValidationError, TypeError, ValueError)):
         drawn[3][0].plot("years", **style)
+
+
+def test_figure_of_another_program():
+    from matplotlib.figure import Figure
+
+    figure = Figure()
+    flux = wx.SedimentFlux().fit(make_river())
+    flux.plot("series", figure=figure)
+    assert len(figure.axes) >= 3
+    with pytest.raises(ValidationError, match="figure"):
+        wx.set_plot_style(figure=figure)

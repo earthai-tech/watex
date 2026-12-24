@@ -245,6 +245,86 @@ def make_contaminants():
     show("river_regime.png", flux, "regime", substances=names)
 
 
+def make_products():
+    """Flow, matter and lead, multiplied two times."""
+    from watex.cli._examples import make_contaminants, make_river
+
+    filler = wx.GapFiller().fit(make_river())
+    samples = wx.read_contaminants(make_contaminants())
+    metals = wx.ContaminantFlux().fit(filler, samples)
+    days = metals.flux_.series_.set_index("date")
+    number = list(metals.substances_).index("lead")
+    days = days.iloc[:-1].copy()
+    days["content"] = metals._content[number]
+    days["lead"] = days["flux"] * days["content"] / 1000
+    days = days.loc["2021-01":"2021-04"]
+    water, matter, metal = "#2a7de1", "#9b5b11", "#6741d9"
+    rows = [
+        [
+            ("flow", "Flow (m³/s)", water),
+            ("concentration", "Suspended matter (mg/L)", matter),
+            ("flux", "Flux of matter (t/day)", matter),
+        ],
+        [
+            ("flux", "Flux of matter (t/day)", matter),
+            ("content", "Lead in the matter (mg/kg)", metal),
+            ("lead", "Flux of lead (kg/day)", metal),
+        ],
+    ]
+    figure, axes = plt.subplots(2, 3, figsize=(12.5, 5.6))
+    figure.subplots_adjust(wspace=0.42, hspace=0.42)
+    for line, row in zip(axes, rows, strict=True):
+        for ax, (name, title, color) in zip(line, row, strict=True):
+            ax.fill_between(
+                days.index, days[name], color=color, alpha=0.2, lw=0
+            )
+            ax.plot(days.index, days[name], color=color, lw=1.6)
+            ax.set_title(title, loc="left", fontsize=11)
+            ax.set_ylim(0, None)
+            ax.margins(x=0)
+            ax.spines[["top", "right"]].set_visible(False)
+            ax.grid(axis="y", color="#e9ecef", lw=0.8)
+            ax.set_axisbelow(True)
+            ax.xaxis.set_major_locator(mdates.MonthLocator())
+            ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+        for ax, sign in zip(line, ("×", "="), strict=False):
+            ax.text(
+                1.2,
+                0.5,
+                sign,
+                transform=ax.transAxes,
+                fontsize=26,
+                ha="center",
+                va="center",
+                color="#495057",
+            )
+    save(figure, "river_products.png")
+
+
+def make_report():
+    """The page of a report, with four views."""
+    from watex.cli._examples import make_contaminants, make_river
+
+    filler = wx.GapFiller().fit(make_river())
+    flux = wx.SedimentFlux().fit(filler)
+    samples = wx.read_contaminants(make_contaminants())
+    quality = wx.SedimentQuality().fit(samples)
+    figure, axes = plt.subplots(
+        2, 2, figsize=(13, 9), layout="constrained"
+    )
+    views = [
+        (flux, "years", "Load of each year"),
+        (flux, "regime", "Mean year"),
+        (filler, "methods", "Test of the estimates"),
+        (quality, "limits", "Limits of toxicity"),
+    ]
+    for ax, (result, view, title) in zip(
+        axes.flat, views, strict=True
+    ):
+        result.plot(view, ax=ax, title=title, font_size=9)
+    save(figure, "river_report.png")
+
+
 def make_budget():
     """The matter and the lead of three tributaries."""
     from watex.cli._examples import make_basin
@@ -276,5 +356,7 @@ if __name__ == "__main__":
     make_methods()
     make_models()
     make_contaminants()
+    make_products()
+    make_report()
     make_budget()
     check_models()

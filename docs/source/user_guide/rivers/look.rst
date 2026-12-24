@@ -124,3 +124,6 @@ you want with matplotlib:
    >>> left = flux.plot("regime", ax=axes[0])
    >>> right = flux.plot("time", ax=axes[1])
    >>> line = left.axvline(3.5, color="black")
+
+If you write a program with its own windows, give the empty figure of a window with ``figure``. The view then draws all its
+panels in it: ``flux.plot("series", figure=figure)``.

@@ -46,6 +46,12 @@ Formats
    * - Soundings, profiles and lines of a Syscal
      - ``.bin``, or the text that Prosys exports
      - None to choose: the electrodes say what it is
+   * - Rivers
+     - CSV, text, Excel
+     - Date, flow, and suspended matter or turbidity; rain, and the station if there are several
+   * - Contaminants of a river
+     - CSV, text, Excel
+     - Date, and one column for each metal, PAH or PCB
    * - Topography
      - CSV, text, Excel, or Garmin GPS text, in :ref:`its own window <app-topography>`
      - Distance, elevation
@@ -85,7 +91,7 @@ When the names of the columns are not clear, SBC shows the table and asks.
 
    A sounding whose columns have no useful name.
 
-1. Say what the file holds: a sounding, a profile, a map, a table of boreholes or a line.
+1. Say what the file holds: a sounding, a profile, a map, a table of boreholes, a line, a river or its contaminants.
 2. Choose the column of each value. ``Find it`` lets SBC look for it.
 3. For a sounding, say if the ``Distances of the table`` are AB/2 and MN/2, AB/2 and MN, or AB and MN. A
    wrong choice changes the depths.
@@ -98,7 +104,7 @@ a sounding.
 Try the examples
 ----------------
 
-``File > Examples`` has six sets of data:
+``File > Examples`` has ten sets of data:
 
 .. list-table::
    :header-rows: 1
@@ -120,6 +126,12 @@ Try the examples
      - Four lines over a buried channel, to see :ref:`in 3D <app-fence>`
    * - Simulated ERT lines in parallel
      - Five close lines over gravel, for one inversion :ref:`in 3D <app-fence>`
+   * - Simulated river, with missing data
+     - Estimate of the gaps, load of each year, and :ref:`contaminants <app-river>`
+   * - Turbidity of the Mara River, Kenya
+     - A real sensor with its samples, as in :ref:`tutorial-mara`
+   * - Simulated basin of three rivers
+     - :ref:`Budget between stations <app-river>`, with lead from a town
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 

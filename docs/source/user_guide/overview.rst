@@ -131,8 +131,8 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
      - Population and flow of each village
      - :doc:`hydrogeology/supply`
 
-Rivers and suspended matter
----------------------------
+Hydrology: Rivers and suspended matter
+--------------------------------------
 
 A river carries soil, and what sticks to it. A sensor of turbidity and a few samples give the load of each year, also when the sensor stopped for some weeks.
 
@@ -144,6 +144,9 @@ A river carries soil, and what sticks to it. A sensor of turbidity and a few sam
    * - You want to
      - You have
      - Read
+   * - See what WATex can do for a river
+     - A station, or only a question
+     - :doc:`rivers/possibilities`
    * - Know the soil that a river carries
      - Flow and turbidity, and samples weighed in a laboratory
      - :doc:`rivers/suspended_matter`
@@ -156,6 +159,9 @@ A river carries soil, and what sticks to it. A sensor of turbidity and a few sam
    * - Find which tributary brings the most, and where matter is stored
      - A station at the outlet and one on each tributary
      - :doc:`rivers/budget`
+   * - Write the report of a station
+     - Its file, and the analyses of its particles
+     - :doc:`rivers/report`
    * - Draw these figures in French, or with your own colors
      - Any result about rivers
      - :doc:`rivers/look`
@@ -253,3 +259,6 @@ time. Here the methods work together, and the data are not always kind.
    * - :doc:`tutorials/gravel/index`
      - You have, or plan, many parallel lines close to each other
      - One block of the ground in 3D, and the volume of the gravel in it; its files are simulated
+   * - :doc:`tutorials/mara/index`
+     - You have the flow and the turbidity of a river, and want the tonnes that it carries
+     - The load of two stations, the land that gives the soil, and a gap completed with its error

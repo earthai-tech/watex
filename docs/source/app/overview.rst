@@ -12,8 +12,8 @@ What SBC does
 .. rst-class:: wx-app-lead
 
 SBC inverts resistivity and polarization surveys in a window, without any code. Open the
-files of the field, press **Invert**, and read the layers or the section of the ground. The
-calculations are those of WATex.
+files of the field, press **Invert**, and read the layers or the section of the ground. It also
+calculates what a river carries. The calculations are those of WATex.
 
 .. container:: wx-app-actions
 
@@ -61,7 +61,7 @@ Parts of the window
      - The actions of every day, in one click
    * - 3
      - :ref:`app-project-panel`
-     - What is open: soundings, sections, profiles and lines
+     - What is open: soundings, sections, profiles, lines and rivers
    * - 4
      - :ref:`app-figures`
      - The curves and the sections, with zoom, tabs and separate windows

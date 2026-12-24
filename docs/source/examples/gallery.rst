@@ -311,6 +311,14 @@ Hydrogeology and water quality
 
       The part of each tributary, and what is stored between the stations.
 
+   .. grid-item-card:: Study of the Mara River, Kenya
+      :img-top: /images/tutorials/mara/budget.png
+      :img-alt: The suspended matter that enters upstream and leaves downstream, for four years.
+      :link: /user_guide/tutorials/mara/index
+      :link-type: doc
+
+      Real data of two stations: how much soil passes, and where it enters.
+
    .. grid-item-card:: Look of the river figures
       :img-top: /images/user_guide/river_look.png
       :img-alt: Water and suspended matter of each year, with French texts and other colors.

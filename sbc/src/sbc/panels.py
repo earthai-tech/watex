@@ -43,6 +43,7 @@ from .project import (
     Sounding,
 )
 from .reading import FIELDS
+from .rivers import BUDGET_VIEWS, Basin, River, substances_of
 from .tables import DataTable, read_number, write_number
 from .views import chosen_views, known_views
 
@@ -587,12 +588,197 @@ class FencePanel(Panel):
         )
 
 
+_LANGUAGES = {"en": "English", "fr": "French"}
+_MONTHS = dict(
+    enumerate(
+        (
+            *("January", "February", "March", "April", "May"),
+            *("June", "July", "August", "September", "October"),
+            *("November", "December"),
+        ),
+        1,
+    )
+)
+
+
+class _DrawnPanel(Panel):
+    """What a river and a budget have in common: their figure."""
+
+    def _make_figure(self, views: dict[str, str]) -> None:
+        form = self.group("Figure")
+        self.shown = self.choice("shown", views)
+        self.row(form, self.shown, "river_shown")
+        self.row(
+            form, self.choice("language", _LANGUAGES), "river_language"
+        )
+        title = QLineEdit(self.item.title)
+        title.setPlaceholderText(self.item.name)
+        title.editingFinished.connect(
+            lambda: self._set("title", title.text().strip())
+        )
+        self.row(form, title, "river_title")
+
+    def _ticks_of(
+        self, form: QFormLayout, names: list[str], topic: str
+    ) -> dict[str, QCheckBox]:
+        """Offer the stations of ``members``."""
+        out: dict[str, QCheckBox] = {}
+        for name in names:
+            box = QCheckBox(name)
+            box.setChecked(name in self.item.members)
+            box.toggled.connect(self._choose)
+            form.addRow(box if out else with_help(box, topic))
+            out[name] = box
+        return out
+
+    def _choose(self) -> None:
+        self._set(
+            "members",
+            [n for n, box in self._ticks.items() if box.isChecked()],
+        )
+
+
+class RiverPanel(_DrawnPanel):
+    """Settings of a station.
+
+    ``asked_samples`` and ``asked_contaminants`` open a file, and
+    ``asked_basin`` compares the stations.
+    """
+
+    asked_samples = Signal()
+    asked_contaminants = Signal()
+    asked_basin = Signal()
+
+    def __init__(
+        self, item: River, project: Project, parent=None
+    ) -> None:
+        super().__init__(item, parent)
+        self._make_figure(item.views())
+        self._pick()
+        if item.has_series:
+            self._make_gaps(project)
+        form = self.group("Other files")
+        if "turbidity" in item.data:
+            known = item.samples
+            self._reader(
+                *(form, "Read the samples...", "river_samples"),
+                self.asked_samples,
+                "" if known is None else f"{len(known)} samples",
+            )
+        known = item.contaminants
+        self._reader(
+            *(form, "Read the contaminants...", "river_contaminants"),
+            self.asked_contaminants,
+            "" if known is None else f"{len(known)} analyses",
+        )
+        self.button("Calculate")
+        if len(project.rivers()) > 1:
+            compare = QPushButton("Compare the stations")
+            compare.clicked.connect(self.asked_basin)
+            self.box.addWidget(compare)
+        self.box.addStretch()
+
+    def _reader(self, form, text, topic, signal, found) -> None:
+        button = QPushButton(text)
+        button.clicked.connect(signal)
+        form.addRow(with_help(button, topic))
+        if found:
+            form.addRow(QLabel(found))
+
+    def _make_gaps(self, project: Project) -> None:
+        form = self.group("Missing data")
+        fill = self.tick("fill", "Estimate the missing values")
+        self.row(form, fill, "river_fill")
+        ways = {
+            "auto": "The best one",
+            "rating": "From the flow (power law)",
+            "season": "From the season only",
+            "trees": "From all the columns (trees)",
+        }
+        parts = [
+            self.choice("method", ways),
+            self.number("max_gap", "all of them", least=0.1),
+        ]
+        self.row(form, parts[0], "river_method")
+        self.row(form, parts[1], "river_gap", "Longest gap (days)")
+        for part in parts:
+            part.setEnabled(self.item.fill)
+            fill.toggled.connect(part.setEnabled)
+        others = [
+            r.name
+            for r in project.of_kind("river")
+            if r is not self.item and r.has_series
+        ]
+        if others:
+            form.addRow(QLabel("Stations that can help"))
+        self._ticks = self._ticks_of(form, others, "river_helpers")
+        form = self.group("Year")
+        months = self.choice("year_start", _MONTHS)
+        self.row(form, months, "river_year")
+
+    def _pick(self) -> None:
+        self.shown.blockSignals(True)
+        place = self.shown.findData(self.item.view())
+        self.shown.setCurrentIndex(place)
+        self.shown.blockSignals(False)
+
+    def show_views(self) -> None:
+        """Offer the figures that the results still allow."""
+        self.shown.blockSignals(True)
+        self.shown.clear()
+        for name, text in self.item.views().items():
+            self.shown.addItem(text, name)
+        self.shown.blockSignals(False)
+        self._pick()
+
+
+class BasinPanel(_DrawnPanel):
+    """Settings of a budget between stations."""
+
+    def __init__(
+        self, item: Basin, project: Project, parent=None
+    ) -> None:
+        super().__init__(item, parent)
+        self._make_figure(BUDGET_VIEWS)
+        form = self.group("Stations")
+        rivers = project.rivers()
+        names = list(rivers)
+        places = {"": "Choose it"} | {n: n for n in names}
+        self.outlet = self.choice("outlet", places)
+        self.row(form, self.outlet, "basin_outlet")
+        form.addRow(QLabel("Stations upstream"))
+        self._ticks = self._ticks_of(form, names, "basin_members")
+        self.outlet.currentIndexChanged.connect(self._mark_outlet)
+        self._mark_outlet()
+        form = self.group("Budget")
+        used = {*item.members, item.outlet} - {""}
+        known = substances_of([rivers[n] for n in used if n in rivers])
+        if item.substance and item.substance not in known:
+            known.append(item.substance)
+        options = {"": "Suspended matter"}
+        options |= {n: n[0].upper() + n[1:] for n in known}
+        self.row(
+            form, self.choice("substance", options), "basin_substance"
+        )
+        months = self.choice("year_start", _MONTHS)
+        self.row(form, months, "river_year")
+        self.button("Calculate")
+        self.box.addStretch()
+
+    def _mark_outlet(self) -> None:
+        """The station downstream can not be one of the inputs."""
+        for name, box in self._ticks.items():
+            box.setEnabled(name != self.item.outlet)
+
+
 _KINDS = {
     "sounding": "Sounding (VES)",
     "profile": "Profile (ERP)",
     "map": "Map of parallel lines (gradient)",
     "boreholes": "Table of boreholes",
     "line": "Line of electrodes (ERT, IP, SIP)",
+    "river": "River station (flow, suspended matter)",
+    "contaminants": "Contaminants of a river",
 }
 _FIELD_NAMES = {
     "ab2": "AB/2 or AB (m)",
@@ -606,7 +792,12 @@ _FIELD_NAMES = {
     "phase": "Phase (mrad)",
     "error": "Error (part of the value)",
     "line": "Line",
-    "site": "Borehole or village",
+    "site": "Borehole, village or station",
+    "date": "Date",
+    "end": "End of the sample",
+    "concentration": "Suspended matter (mg/L)",
+    "turbidity": "Turbidity (NTU)",
+    "rain": "Rain (mm)",
     "inflow": "Depths of the water inflows (m)",
     "longitude": "Longitude (degrees)",
     "latitude": "Latitude (degrees)",

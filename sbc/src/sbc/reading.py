@@ -26,6 +26,7 @@ from watex.survey import (
 )
 from watex.utils.validation import find_columns
 
+from . import rivers
 from .project import (
     Fence,
     FieldMap,
@@ -66,6 +67,11 @@ FIELDS = {
             *("chargeability", "phase", "error", "frequency"),
         ],
     ),
+    "river": (
+        ["date", "flow"],
+        ["concentration", "turbidity", "rain", "site"],
+    ),
+    "contaminants": (["date"], ["end", "site"]),
 }
 
 
@@ -360,14 +366,20 @@ def as_notes():
 
 
 _READERS = {
+    "river": rivers.read_rivers,
     "line": _read_line,
     "sounding": _read_soundings,
     "map": _read_map,
     "profile": _read_profile,
     "boreholes": _read_boreholes,
+    "contaminants": rivers.read_analyses,
 }
-#: What a file of an unknown kind must have to be a map.
-_FINDERS = {**_READERS, "map": _find_map}
+#: A file of an unknown kind must have more to be one of these.
+_FINDERS = {
+    **_READERS,
+    "map": _find_map,
+    "contaminants": rivers.find_analyses,
+}
 
 
 def _boundiali() -> list[Item]:
@@ -635,6 +647,9 @@ EXAMPLES: dict[str, Callable[[], list[Item]]] = {
     "Simulated map of eleven lines": _mapped,
     "Simulated ERT lines that cross": _crossed,
     "Simulated ERT lines in parallel": _parallel,
+    "Simulated river, with missing data": rivers.example_station,
+    "Turbidity of the Mara River, Kenya": rivers.example_sensor,
+    "Simulated basin of three rivers": rivers.example_basin,
 }
 
 

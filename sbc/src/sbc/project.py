@@ -22,6 +22,7 @@ from watex.survey import (
     SpreadSpectrumSurvey,
 )
 
+from .rivers import Basin, River
 from .storage import StorageError, pack, unpack
 
 SUFFIX = ".sbc"
@@ -696,12 +697,22 @@ def _write_line(line: Any) -> str:
     return f"{line:g}" if isinstance(line, float) else str(line)
 
 
-Item = Sounding | Profile | Line | CrossSection | FieldMap | Fence
+Item = (
+    Sounding
+    | Profile
+    | Line
+    | CrossSection
+    | FieldMap
+    | Fence
+    | River
+    | Basin
+)
 _KINDS = {
     c.kind: c
     for c in (
         *(Sounding, Profile, Line),
         *(CrossSection, FieldMap, Fence),
+        *(River, Basin),
     )
 }
 
@@ -755,12 +766,20 @@ class Project:
             for fence in self.of_kind("fence"):
                 gone = fence.data["line"] == item.name
                 fence.data = fence.data[~gone].reset_index(drop=True)
+        if isinstance(item, River):
+            for other in self.near(item):
+                if item.name in other.members:
+                    other.members.remove(item.name)
+                if getattr(other, "outlet", None) == item.name:
+                    other.outlet = ""
+                other.result = None
         self.changed = True
 
     def rename(self, item: Item, name: str) -> None:
         name = name.strip()
         if not name or name == item.name:
             return
+        near = self.near(item) if isinstance(item, River) else []
         old, item.name = item.name, ""
         item.name = self.free_name(name)
         for section in self.of_kind("section"):
@@ -777,6 +796,14 @@ class Project:
                 fence.hidden = [
                     item.name if n == old else n for n in fence.hidden
                 ]
+        for other in near:
+            other.members = [
+                item.name if m == old else m for m in other.members
+            ]
+            if getattr(other, "outlet", None) == old:
+                other.outlet = item.name
+            # The old name is in its figures and tables.
+            other.result = None
         self.changed = True
 
     def free_name(self, name: str) -> str:
@@ -794,6 +821,28 @@ class Project:
         if all(s.position is not None for s in found):
             found.sort(key=lambda s: s.position)
         return found
+
+    def near(self, river: River) -> list[River | Basin]:
+        """Return the budgets and the rivers that use a station."""
+        return [
+            item
+            for item in (
+                *self.of_kind("basin"),
+                *self.of_kind("river"),
+            )
+            if river.name in item.members
+            or getattr(item, "outlet", None) == river.name
+        ]
+
+    def rivers(self) -> dict[str, River]:
+        """Return the stations of the project, with their names."""
+        return {r.name: r for r in self.of_kind("river")}
+
+    def forget(self, item: River | Basin) -> None:
+        """Remove the results that a change made wrong."""
+        item.result = None
+        for other in self.near(item) if item.kind == "river" else ():
+            other.result = None
 
     def lines_of(self, fence: Fence) -> list[Line]:
         """Return the lines of a view in 3D."""

@@ -13,6 +13,7 @@ import numpy as np
 from matplotlib import colors as mcolors
 from matplotlib import dates as mdates
 from matplotlib import ticker
+from matplotlib.figure import FigureBase
 from matplotlib.transforms import ScaledTranslation
 
 from ..compat.sklearn import (
@@ -72,6 +73,7 @@ _RULES: dict[str, list[Any]] = {
     "numbers": YES_NO,
     "notes": YES_NO,
     "letters": YES_NO,
+    "figure": [FigureBase, None],
 }
 
 
@@ -94,6 +96,8 @@ class Look:
     numbers: bool = True
     notes: bool = True
     letters: bool = False
+    #: Empty figure to fill, for programs with their own windows.
+    figure: FigureBase | None = None
 
     # -- texts ---------------------------------------------------
 
@@ -166,17 +170,27 @@ class Look:
         size: tuple[float, float],
         **options: Any,
     ) -> tuple[Figure, list[Axes]]:
-        """Return a new figure with axes under each other."""
-        figure, axes = plt.subplots(
-            len(ratios),
-            1,
-            figsize=self.size or size,
-            layout="constrained",
-            squeeze=False,
-            height_ratios=ratios,
-            **options,
+        """Return a figure with axes under each other."""
+        figure, axes = self.panels(
+            len(ratios), 1, size, height_ratios=ratios, **options
         )
         return figure, list(axes[:, 0])
+
+    def panels(
+        self,
+        rows: int,
+        columns: int,
+        size: tuple[float, float],
+        **options: Any,
+    ) -> tuple[Any, Any]:
+        """Return the axes of a new figure, or of that of the user."""
+        figure = self.figure
+        if figure is None:
+            figure = plt.figure(
+                figsize=self.size or size, layout="constrained"
+            )
+        axes = figure.subplots(rows, columns, squeeze=False, **options)
+        return figure, axes
 
     def one(self, ax: Axes | None, size: tuple[float, float]) -> Axes:
         return self.stack((1,), size)[1][0] if ax is None else ax
@@ -400,6 +414,10 @@ def set_plot_style(**options: Any) -> None:
     >>> wx.set_plot_style(language="fr", frame="box")
     >>> wx.set_plot_style()
     """
+    if "figure" in options:
+        raise ValidationError(
+            "`figure` is for one figure: give it to `plot`."
+        )
     global _default
     _default = _read(Look(), options)
 

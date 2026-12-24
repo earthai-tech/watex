@@ -5,7 +5,6 @@ from __future__ import annotations
 import dataclasses
 from typing import TYPE_CHECKING, Any
 
-import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -52,13 +51,7 @@ def _panels(
     columns = min(columns, 4)
     rows = -(-len(names) // columns)
     size = (max(3.9 * columns, 7), height * rows + 1)
-    figure, grid = plt.subplots(
-        rows,
-        columns,
-        figsize=look.size or size,
-        layout="constrained",
-        squeeze=False,
-    )
+    figure, grid = look.panels(rows, columns, size)
     axes = grid.ravel()
     for spare in axes[len(names) :]:
         spare.remove()
