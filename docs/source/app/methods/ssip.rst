@@ -97,11 +97,21 @@ Spectrum of a zone
 The four values are almost equal. In this ground the polarization changes very little with the
 frequency, so SBC gives no relaxation time.
 
+Look for ore
+------------
+
+- *Kinds of ground, for ore* sorts the blocks with the phase and the resistivity. On a real line with two boreholes, 63% of the blocks
+  beside the copper were polarized, and 27% elsewhere, with a limit set from the boreholes. The usual limit found only 25% of
+  them. So change **Polarized over** when you have a borehole: see :ref:`app-ip`.
+- *Metal factor* did not help on that line, because its copper is in a resistive rock.
+- *Short or long relaxation* appears only if the frequencies say something. The narrow band of a field survey often says
+  nothing.
+
 .. warning::
 
    The coupling grows with the distance between the electrodes. SBC removes most of it, but the
    deepest polarized zones stay the least sure. The page :ref:`guide-ssip-cables` shows the size of
    this effect, and the chapter :ref:`guide-ssip` explains the method.
 
-A long line with many recordings takes several minutes. The tab :ref:`Messages <app-messages>` shows
+A line of 3,000 measurements takes about 6 minutes. The tab :ref:`Messages <app-messages>` shows
 where the calculation is.

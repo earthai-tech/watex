@@ -17,6 +17,7 @@ Scientific background
    resistivity
    inversion
    polarization
+   bodies
    self_potential
    pumping
    validation

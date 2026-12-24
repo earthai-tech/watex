@@ -80,6 +80,12 @@ Parts of the window
    * - 9
      - :ref:`app-help`
      - The pages of the help, the **?** and the versions
+   * - 10
+     - :ref:`app-display`
+     - The figure to choose, and how to make it clear
+   * - 11
+     - :ref:`app-interpretation`
+     - What the result can mean, in words and tables, in the last tab under the figure
 
 Methods
 -------
@@ -105,13 +111,19 @@ Methods
    * - :ref:`app-map`
      - Resistivity and chargeability of a whole zone, or a table of boreholes
    * - :ref:`app-ert`
-     - Sections of the resistivity and of the polarization
+     - Sections of the resistivity
+   * - :ref:`app-ip`
+     - Sections of the polarization, to tell clay from water and to find ore
    * - :ref:`app-line-settings`
      - The blocks of the section, and what a borehole or the geology says
    * - :ref:`app-line-checks`
      - Which measurements the section does not explain, and how it changed at each iteration
+   * - :ref:`app-compare`
+     - Several sections on one page, with the same colors
    * - :ref:`app-fence`
      - Several lines at their places, or inverted together, in one figure that turns
+   * - :ref:`app-ore`
+     - From several IP lines to the volume of an ore, its tonnage and the first borehole
    * - :ref:`app-sip`
      - The polarization at several frequencies
    * - :ref:`app-ssip`
@@ -164,6 +176,9 @@ continue in the other: SBC exports its results as tables.
    * - Do the same steps on all the lines of a project
      - Yes
      - Yes
+   * - Find an ore body, its tonnage and a borehole
+     - Yes
+     - :ref:`Yes <tutorial-ore>`
    * - Treat many sites in the same way
      - No
      - :ref:`Pipelines <guide-automation>`

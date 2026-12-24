@@ -575,6 +575,8 @@ PARTS = {
         *("depth", "max_iter", "robust", "speed", "views"),
         *("frequency", "step", "stations", "fill", "dots", "whole"),
         *("veil", "top_only", "small_ticks", "drilled", "errors"),
+    ),
+    "Kinds of ground, for ore": (
         *("polarized_over", "conductive_under"),
     ),
     "Bodies to drill": (

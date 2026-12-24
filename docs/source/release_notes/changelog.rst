@@ -203,6 +203,11 @@ Documentation and tools
 - |Docs| :ref:`app-display`: which figure of SBC to choose, and how to make it clear.
 - |Docs| The page for the users of :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>` says where to find the options of
   RES2DINV.
+- |Docs| SBC: new pages on :ref:`IP lines <app-ip>`, on :ref:`mineral exploration <app-ore>` from the lines to the tonnage and the
+  borehole, and on the tab :ref:`Interpretation <app-interpretation>`. The other pages follow SBC 0.24.
+- |Docs| Theory: :ref:`decay curves <theory-decay>`, :ref:`metal grains and ore <theory-ore>`, :ref:`short or long relaxation time
+  <theory-short-long>`, :ref:`boreholes in the inversion <theory-known-ground>`, :ref:`inversion in 3D <theory-inversion-3d>`, and a new page
+  on the :ref:`volume and tonnage of a body <theory-bodies>`.
 - |Docs| The tutorial :ref:`tutorial-ore`: standard IP on nine lines with topography, from the cleaning of the data to the
   borehole, with simulated files.
 - |Docs| The tutorial :ref:`tutorial-ip-water`: standard IP beside the resistivity, to leave out a clay before drilling for
