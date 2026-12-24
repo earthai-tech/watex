@@ -18,7 +18,7 @@ Read each line and give its stations the coordinates of the GPS:
    ...     for axis in ("easting", "northing"):
    ...         line[axis] = np.interp(line["station"], points["distance"], points[axis])
    ...     lines[name] = line
-   >>> lines["L1"].head(3).round(1)
+   >>> lines["L1"].head(3).round(1)[["station", "resistivity", "easting", "northing"]]
       station  resistivity   easting  northing
    0      0.0        875.4  455000.0  915000.0
    1      5.0        862.6  455004.7  915001.6

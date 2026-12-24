@@ -225,3 +225,12 @@ def test_plot(line):
 def test_can_be_cited():
     assert "erp.anomaly" in wx.show_methods("erp")["name"].tolist()
     assert "Kouadio" in wx.cite("erp.anomaly")
+
+
+def test_values_of_the_instrument_are_not_a_place():
+    """A file of a Syscal has the date and the current."""
+    line = wx.datasets.load_gbalo(line=3)
+    line["current"] = 120.0
+    line["date"] = pd.Timestamp("2026-12-24")
+    model = wx.ResistivityProfiling().fit(line)
+    assert set(model.coordinates_) == {"easting", "northing"}

@@ -19,6 +19,7 @@ from ...compat.sklearn import (
 from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
 from ...io import read_erp
+from ...survey._operation import OPERATION
 from ...utils.validation import check_series
 from . import _anomaly, _watex1
 
@@ -246,7 +247,7 @@ class ResistivityProfiling(BaseSurveyModel):
         self.coordinates_ = {
             name: float(frame[name].iloc[chosen])
             for name in frame
-            if name not in ("station", "resistivity")
+            if name not in ("station", "resistivity", *OPERATION)
         }
         self.station_ = float(position[chosen])
         self.resistivity_ = float(line[chosen])
