@@ -25,6 +25,7 @@ from ...io import read_erp
 from ...survey._operation import OPERATION
 from ...utils.validation import check_series
 from . import _anomaly, _watex1
+from ._line import RULES
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -274,13 +275,14 @@ class ResistivityProfiling(BaseSurveyModel):
         return interpret(self, n_anomalies, min_drop)
 
     @with_docs(SHARED_DOCS)
-    @validate_params({"yscale": [StrOptions(["linear", "log"])]})
+    @validate_params(RULES)
     def plot(
         self,
         ax: Axes | None = None,
         *,
-        yscale: str = "linear",
-        grid: str | Mapping[str, Any] | None = None,
+        smooth: bool | int = False,
+        line_color: str | None = None,
+        line_style: str = "solid",
         axis_color: str | Mapping[str, str] | None = None,
     ) -> Axes:
         """Draw the profile, its anomaly and the drilling station.
@@ -288,9 +290,8 @@ class ResistivityProfiling(BaseSurveyModel):
         Parameters
         ----------
         %(ax)s
-        yscale : {"linear", "log"}, default="linear"
-            Scale of the resistivity.
-        %(curve_look)s
+        %(line_look)s
+        %(axis_color)s
 
         Returns
         -------
@@ -299,7 +300,8 @@ class ResistivityProfiling(BaseSurveyModel):
         from ._plot import plot_profile
 
         self._check_fitted()
-        return plot_profile(self, ax, yscale, grid, axis_color)
+        line = (smooth, line_color, line_style)
+        return plot_profile(self, ax, line, axis_color)
 
     def _measure(
         self, position: NDArray, line: NDArray, chosen: int

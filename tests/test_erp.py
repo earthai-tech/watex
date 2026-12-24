@@ -14,6 +14,7 @@ from watex.exceptions import (
     ValidationError,
 )
 from watex.geophysics.erp._anomaly import pseudo_fracturing_index
+from watex.geophysics.erp._line import make_line
 
 REFERENCE = json.loads(
     (Path(__file__).parent / "reference" / "watex1.json").read_text(
@@ -292,11 +293,66 @@ def test_plot_interpretation(line):
     plt = pytest.importorskip("matplotlib.pyplot")
     plt.switch_backend("agg")
     model = wx.ResistivityProfiling(constraints=[360]).fit(line)
-    ax = model.interpret().plot(grid="gray", axis_color="navy")
+    ax = model.interpret().plot(axis_color="navy")
     numbers = [t.get_text() for t in ax.texts]
     assert numbers == ["1", "2", "3"]
-    assert model.interpret().plot(yscale="log").get_yscale() == "log"
-    assert model.plot(yscale="log").get_yscale() == "log"
-    with pytest.raises(ValidationError, match="`yscale`"):
-        model.interpret().plot(yscale="logs")
+    plt.close("all")
+
+
+def test_smooth_line_adds_no_anomaly():
+    station = np.arange(8) * 10.0
+    values = np.array([200, 210, 60, 220, 215, 230, 90, 240.0])
+    x, y = make_line(station, values, True)
+    assert y[np.isin(x, station)] == pytest.approx(values)
+    inside = np.interp(x, station, np.arange(8)).astype(int).clip(0, 6)
+    pairs = np.stack([values[inside], values[inside + 1]])
+    assert (y >= pairs.min(axis=0) - 1e-9).all()
+    assert (y <= pairs.max(axis=0) + 1e-9).all()
+    _, mean = make_line(station, values, 3)
+    assert mean.min() > values.min() and mean.max() < values.max()
+    _, flat = make_line(station, np.full(8, 50.0), 5)
+    assert flat == pytest.approx(50)
+
+
+def test_look_of_the_line(line):
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    model = wx.ResistivityProfiling().fit(line)
+    for drawn in (model, model.interpret()):
+        ax = drawn.plot(
+            smooth=5, line_color="darkgreen", line_style="dashed"
+        )
+        lines = {one.get_label(): one for one in ax.lines}
+        curve = lines["Smooth line, 5 stations"]
+        assert (curve.get_color(), curve.get_linestyle()) == (
+            "darkgreen",
+            "--",
+        )
+        points = lines["Apparent resistivity"]
+        assert points.get_linestyle() == "None"
+        assert points.get_ydata() == pytest.approx(
+            model.data_["resistivity"]
+        )
+        with pytest.raises(ValidationError, match="odd number"):
+            drawn.plot(smooth=4)
+        with pytest.raises(ValidationError, match="`line_color`"):
+            drawn.plot(line_color="bleu")
+        with pytest.raises(ValidationError, match="`line_style`"):
+            drawn.plot(line_style="dashes")
+        with pytest.raises(ValidationError, match="`smooth`"):
+            drawn.plot(smooth=1)
+    plt.close("all")
+
+
+def test_profiles_never_take_the_grid_of_the_soundings(line):
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    model = wx.ResistivityProfiling().fit(line)
+    with wx.option_context(curve_grid="paper"):
+        for ax in (model.plot(), model.interpret().plot()):
+            ax.figure.canvas.draw()
+            assert ax.get_yscale() == "linear"
+            grid = ax.yaxis.get_major_ticks()[0].gridline
+            assert grid.get_color() == "#cfcfcf"
+            assert not ax.spines["top"].get_visible()
     plt.close("all")

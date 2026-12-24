@@ -331,7 +331,7 @@ Views and grids of the figure
 
    >>> figure = ves.plot(kind="all")
 
-``grid`` and ``axis_color`` change the look, as :ref:`figures-grids` shows. :class:`~watex.plot_soundings` puts several soundings in one figure:
+``grid`` changes the grid of the curve only, and ``axis_color`` the axes of all the views, as :ref:`figures-grids` shows. :class:`~watex.plot_soundings` puts several soundings in one figure:
 
 .. code-block:: pycon
 

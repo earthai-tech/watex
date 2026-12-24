@@ -36,5 +36,17 @@ if __name__ == "__main__":
     erp = wx.ResistivityProfiling(constraints={360: "waste site"})
     ax = erp.fit(line).interpret().plot()
     save(ax.figure, "profiling_interpretation.png")
+    figure, axes = plt.subplots(
+        1, 2, figsize=(14, 4.6), layout="constrained"
+    )
+    found = erp.interpret()
+    found.plot(axes[0], smooth=True)
+    found.plot(
+        axes[1],
+        smooth=5,
+        line_color="darkgreen",
+        line_style="dashed",
+    )
+    save(figure, "profiling_smooth.png")
     erp = wx.ResistivityProfiling().fit(simulate_contact())
     save(erp.interpret().plot().figure, "profiling_zones.png")

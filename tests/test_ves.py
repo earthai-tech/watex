@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.colors import to_rgba
 from sklearn.base import clone
 
 import watex as wx
@@ -510,6 +511,49 @@ def test_views():
         ves.plot(two)
     with pytest.raises(ValidationError, match="Did you mean"):
         ves.plot(kind="modl")
+    plt.close("all")
+
+
+def test_layers_do_not_look_like_the_grid():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    ves = wx.VerticalSounding().fit(wx.datasets.load_semien())
+
+    def color(**options):
+        handles, names = ves.plot(
+            **options
+        ).get_legend_handles_labels()
+        return handles[names.index("Layers")].get_edgecolor()
+
+    purple = to_rgba("#8e1b8e")
+    assert color() != purple
+    assert color(grid="paper") == purple
+    with wx.option_context(curve_grid="paper"):
+        assert color() == purple
+    own = {"style": "none", "layers": "navy"}
+    assert color(grid=own) == to_rgba("navy")
+    plt.close("all")
+
+
+def test_only_the_curve_takes_the_grid():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    plt.switch_backend("agg")
+    ves = wx.VerticalSounding().fit(wx.datasets.load_semien())
+    kinds = ["curve", "model", "smooth", "conductance", "ground"]
+    figure = ves.plot(kind=kinds, grid="paper")
+    figure.canvas.draw()
+    seen = [
+        [
+            axis.get_minor_ticks()[0].gridline.get_visible()
+            for axis in (ax.xaxis, ax.yaxis)
+            if axis.get_minor_ticks()
+        ]
+        for ax in figure.axes
+    ]
+    assert all(seen[0])
+    assert not any(any(one) for one in seen[1:])
+    with pytest.raises(ValidationError, match="Did you mean"):
+        ves.plot(kind="model", grid="papr")
     plt.close("all")
 
 

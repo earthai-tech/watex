@@ -8,6 +8,8 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
+from ...api._grid import read_grid
+from ...api.options import get_options
 from ...exceptions import ValidationError
 from ...plotting import (
     DATA,
@@ -91,11 +93,18 @@ def draw_views(
             )
     if "ground" in kinds and reading is None:
         reading = model.interpret()
+    chosen = get_options()["curve_grid"] if grid is None else grid
+    color = read_grid(chosen).get("layers", MARK)
     for name, one in zip(kinds, axes, strict=True):
-        _DRAW[name](model, one, xscale, reading)
+        _DRAW[name](model, one, xscale, reading, color)
+        if name == "curve":
+            style_axes(one, grid, axis_color)
+            continue
+        # The grid of the curve is only for the curve.
         style_axes(
-            one, "none" if name == "ground" else grid, axis_color
+            one, "none" if name == "ground" else "light", axis_color
         )
+        one.grid(False, which="minor")
     if alone:
         return axes[0]
     depths = [
@@ -107,7 +116,7 @@ def draw_views(
 
 
 def _draw_curve(
-    model: VerticalSounding, ax: Axes, xscale: str, _: Any
+    model: VerticalSounding, ax: Axes, xscale: str, _: Any, color: str
 ) -> None:
     ax.set_xscale(xscale)
     spacing = model._curve.index.to_numpy()
@@ -165,7 +174,7 @@ def _draw_curve(
         model.resistivity_,
         edges,
         baseline=None,
-        color=MARK,
+        color=color,
         linewidth=2,
         label="Layers",
         zorder=3,
@@ -245,7 +254,7 @@ def _legend(ax: Axes, **options: Any) -> None:
 
 
 def _draw_model(
-    model: VerticalSounding, ax: Axes, _: str, __: Any
+    model: VerticalSounding, ax: Axes, _: str, __: Any, color: str
 ) -> None:
     """The layers and the other models that fit the data."""
     n = len(model.resistivity_)
@@ -263,7 +272,7 @@ def _draw_model(
         )
     ax.plot(
         *_steps(model.resistivity_, model.depth_, bottom),
-        color=MARK,
+        color=color,
         linewidth=2.4,
         label="Layers",
         zorder=3,
@@ -275,7 +284,7 @@ def _draw_model(
 
 
 def _draw_smooth(
-    model: VerticalSounding, ax: Axes, _: str, __: Any
+    model: VerticalSounding, ax: Axes, _: str, __: Any, color: str
 ) -> None:
     """The layers over the smoothest ground."""
     bottom = _bottom(model)
@@ -289,7 +298,7 @@ def _draw_smooth(
     )
     ax.plot(
         *_steps(model.resistivity_, model.depth_, bottom),
-        color=MARK,
+        color=color,
         linewidth=2.4,
         label=f"Layers, {model.misfit_:.1f}%",
         zorder=3,
@@ -306,7 +315,7 @@ def _finish_model(ax: Axes, bottom: float, title: str) -> None:
 
 
 def _draw_conductance(
-    model: VerticalSounding, ax: Axes, _: str, __: Any
+    model: VerticalSounding, ax: Axes, _: str, __: Any, color: str
 ) -> None:
     """Sum of thickness / resistivity: clay is a gentle slope."""
     bottom = _bottom(model)
@@ -317,7 +326,7 @@ def _draw_conductance(
     ax.plot(
         total,
         edges,
-        color=MARK,
+        color=color,
         linewidth=2.2,
         marker="o",
         markevery=list(range(1, len(edges) - 1)) or [0],
@@ -334,6 +343,7 @@ def _draw_ground(
     ax: Axes,
     _scale: str,
     reading: SoundingInterpretation,
+    _: str,
 ) -> None:
     """The column of the ground, with its names and depths."""
     bottom = _bottom(model)
@@ -341,12 +351,12 @@ def _draw_ground(
     with plt.rc_context({"hatch.linewidth": 0.7}):
         for _, row in reading.layers.iterrows():
             top, end = row["top"], min(row["bottom"], bottom)
-            color, signs = looks[row["ground"]]
+            fill, signs = looks[row["ground"]]
             ax.fill_between(
                 [0, 1],
                 top,
                 end,
-                facecolor=color,
+                facecolor=fill,
                 edgecolor="#4d4d4d",
                 hatch=signs,
                 linewidth=1.0,

@@ -12,8 +12,10 @@ from scipy.signal import find_peaks
 
 from ...api.docs import SHARED_DOCS
 from ...api.typing import NDArray
+from ...compat.sklearn import validate_params
 from ...decorators import with_docs
 from ...utils.validation import short
+from ._line import RULES
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -86,12 +88,14 @@ class ProfileInterpretation:
         return "\n".join(lines)
 
     @with_docs(SHARED_DOCS)
+    @validate_params(RULES)
     def plot(
         self,
         ax: Axes | None = None,
         *,
-        yscale: str = "linear",
-        grid: str | Mapping[str, Any] | None = None,
+        smooth: bool | int = False,
+        line_color: str | None = None,
+        line_style: str = "solid",
         axis_color: str | Mapping[str, str] | None = None,
     ) -> Axes:
         """Draw the profile with its anomalies and its zones.
@@ -99,9 +103,8 @@ class ProfileInterpretation:
         Parameters
         ----------
         %(ax)s
-        yscale : {"linear", "log"}, default="linear"
-            Scale of the resistivity.
-        %(curve_look)s
+        %(line_look)s
+        %(axis_color)s
 
         Returns
         -------
@@ -109,7 +112,8 @@ class ProfileInterpretation:
         """
         from ._plot import plot_reading
 
-        return plot_reading(self, ax, yscale, grid, axis_color)
+        line = (smooth, line_color, line_style)
+        return plot_reading(self, ax, line, axis_color)
 
 
 def interpret(

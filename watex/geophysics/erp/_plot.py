@@ -12,7 +12,6 @@ from ...plotting import (
     DATA,
     FORBIDDEN,
     MARK,
-    fit_log_axis,
     new_axes,
     plot_map,
     style_axes,
@@ -20,6 +19,7 @@ from ...plotting import (
 )
 from ...utils.geo import to_utm
 from ...utils.validation import check_option
+from ._line import check_line, make_line
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -43,11 +43,11 @@ _KIND_COLORS = {
 def plot_profile(
     model: ResistivityProfiling,
     ax: Axes | None,
-    yscale: str,
-    grid: str | Mapping[str, Any] | None,
+    line: tuple[bool | int, str | None, str],
     axis_color: str | Mapping[str, str] | None,
 ) -> Axes:
     """Draw a fitted profile."""
+    check_line(*line[:2])
     ax = new_axes(ax)
     data, zone = model.data_, model.zone_
 
@@ -59,7 +59,7 @@ def plot_profile(
         linewidth=0,
         label=f"Anomaly, {model.power_:g} m wide",
     )
-    _draw_line(data, ax)
+    _draw_line(data, ax, line)
     ax.plot(
         model.station_,
         model.resistivity_,
@@ -78,8 +78,6 @@ def plot_profile(
         data,
         f"Shape {model.shape_}, type {model.type_}, "
         f"sfi {model.sfi_:.2f}",
-        yscale,
-        grid,
         axis_color,
     )
 
@@ -87,12 +85,11 @@ def plot_profile(
 def plot_reading(
     found: ProfileInterpretation,
     ax: Axes | None,
-    yscale: str,
-    grid: str | Mapping[str, Any] | None,
+    line: tuple[bool | int, str | None, str],
     axis_color: str | Mapping[str, str] | None,
 ) -> Axes:
     """Draw a profile with all its anomalies and its zones."""
-    check_option(yscale, ("linear", "log"), "yscale")
+    check_line(*line[:2])
     ax = new_axes(ax, (9, 4.4))
     data = found._model.data_
     named = set()
@@ -123,7 +120,7 @@ def plot_reading(
         linewidth=1.3,
         label="Background (median)",
     )
-    _draw_line(data, ax)
+    _draw_line(data, ax, line)
     for i, row in found.anomalies.iterrows():
         ax.annotate(
             str(i),
@@ -146,27 +143,47 @@ def plot_reading(
     count, zones = len(found.anomalies), len(found.zones)
     title = f"{count} {'anomaly' if count == 1 else 'anomalies'}, "
     title += f"{zones} {'zone' if zones == 1 else 'zones'}"
-    ax = _finish(ax, data, title, yscale, grid, axis_color)
+    ax = _finish(ax, data, title, axis_color)
     # Room for the numbers under the lows.
     low, high = ax.get_ylim()
-    if yscale == "linear":
-        ax.set_ylim(low - 0.09 * (high - low), high)
+    ax.set_ylim(low - 0.09 * (high - low), high)
     return ax
 
 
-def _draw_line(data: pd.DataFrame, ax: Axes) -> None:
-    ax.plot(
-        data["station"],
-        data["resistivity"],
-        color=DATA,
-        linewidth=2,
-        marker="o",
-        markersize=5,
-        markeredgecolor="white",
-        markeredgewidth=0.5,
-        label="Apparent resistivity",
-        zorder=4,
-    )
+def _draw_line(
+    data: pd.DataFrame,
+    ax: Axes,
+    line: tuple[bool | int, str | None, str],
+) -> None:
+    smooth, color, style = line
+    station = data["station"].to_numpy(float)
+    values = data["resistivity"].to_numpy(float)
+    options = {
+        "color": DATA if color is None else color,
+        "linewidth": 2,
+        "linestyle": style,
+    }
+    points = {
+        "marker": "o",
+        "markersize": 5,
+        "markeredgecolor": "white",
+        "markeredgewidth": 0.5,
+        "label": "Apparent resistivity",
+        "zorder": 4,
+    }
+    if smooth is not False:
+        text = "Smooth line"
+        if smooth is not True:
+            text += f", {smooth} stations"
+        if style != "none":
+            ax.plot(
+                *make_line(station, values, smooth),
+                label=text,
+                zorder=3.5,
+                **options,
+            )
+        options["linestyle"] = "none"
+    ax.plot(station, values, **options, **points)
 
 
 def _draw_forbidden(
@@ -193,16 +210,12 @@ def _finish(
     ax: Axes,
     data: pd.DataFrame,
     title: str,
-    yscale: str,
-    grid: str | Mapping[str, Any] | None,
     axis_color: str | Mapping[str, str] | None,
 ) -> Axes:
     ax.set_xlabel("Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
-    if yscale == "log":
-        fit_log_axis(ax.yaxis, data["resistivity"])
     tidy(ax, title, full=True)
-    return style_axes(ax, grid, axis_color)
+    return style_axes(ax, "light", axis_color)
 
 
 def plot_axes(

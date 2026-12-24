@@ -18,8 +18,8 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
 _COLORS = (
-    *("#d62728", "#1f5fa8", "#2e8b57", "#e08a00"),
-    *("#7b4bb3", "#00868b", "#b5477d", "#555555"),
+    *("#d62728", "#1f5fa8", "#2e8b57", "#7b4bb3"),
+    *("#00868b", "#b5477d", "#555555", "#e08a00"),
 )
 _MARKERS = "oXs^DvP*"
 

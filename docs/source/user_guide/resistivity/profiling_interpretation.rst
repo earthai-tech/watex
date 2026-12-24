@@ -41,6 +41,27 @@ An anomaly must fall by 20 percent from the ground on both sides. On a noisy lin
    >>> len(erp.interpret(min_drop=0.5).anomalies)
    1
 
+A smooth line
+-------------
+
+A noisy line is easier to read with a smooth curve. ``smooth=True`` joins the stations with a curve, and an odd number averages that many stations first.
+``line_color`` and ``line_style`` change its look, here and in ``erp.plot``:
+
+.. code-block:: pycon
+
+   >>> ax = found.plot(smooth=True)
+   >>> ax = found.plot(smooth=5, line_color="darkgreen", line_style="dashed")
+
+.. figure:: /images/user_guide/profiling_smooth.png
+   :alt: Line 3 of Gbalo with a smooth curve, and with a dashed green average of five stations.
+   :align: center
+   :width: 100%
+
+   Left: the curve goes through all the points. Right: the average of five stations hides most of the low at 360 m.
+
+The curve never goes under the two stations that it joins, so it does not create an anomaly. The points stay at their measured values, and the anomalies, the
+zones and the drilling station are always calculated from them. An average makes a narrow low less deep: use it to see the trend, not to choose a place.
+
 Zones of the line
 -----------------
 

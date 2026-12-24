@@ -39,9 +39,14 @@ TEXTS = {
     "See GroundwaterRegressor.",
     "fixed": "A layer known from a borehole, that must not change, "
     "such as thickness_1=2. Repeat it for each value.",
-    "grid": "Grid of the figure. paper is the brown logarithmic "
-    "paper. [default: dotted]",
+    "grid": "Grid of the sounding curve. paper is the brown "
+    "logarithmic paper. [default: dotted]",
     "axis_color": "Color of the axes, such as navy.",
+    "line_color": "Color of the line and its points, such as "
+    "darkgreen.",
+    "smooth": "Join the stations with a smooth curve. An odd number, "
+    "such as 5, averages that many stations first. The measured "
+    "points stay in the figure.",
     "limits": "Your own limit for one element, such as nitrate=50. "
     "Repeat it for each element.",
     "pumping_rate": "Constant flow of the pump, in the unit of "
@@ -211,8 +216,15 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         }
     if name == "grid":
         return {"choices": list(GRIDS)}
-    if name == "axis_color":
+    if name in ("axis_color", "line_color"):
         return {"metavar": "COLOR"}
+    if name == "smooth":
+        return {
+            "nargs": "?",
+            "const": True,
+            "type": int,
+            "metavar": "STATIONS",
+        }
     if name == "constraints" and "tuple[float, float]" in annotation:
         return {
             "action": "append",
