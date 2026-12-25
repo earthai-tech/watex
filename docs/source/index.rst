@@ -201,7 +201,7 @@ WATex: water exploration in Python
                0Z"/>
              <path class="wx-t-line" d="M30 8C52 34 84 36 128 38M246 20C226
                40 220 42 200 44"/>
-             <circle class="wx-t-mark" cx="150" cy="80" r="7"/>
+             <circle class="wx-t-mark" cx="142" cy="94" r="6"/>
            </svg>
            <h3>Follow the rivers</h3>
            <p class="wx-tool-line">What the water carries.</p>
