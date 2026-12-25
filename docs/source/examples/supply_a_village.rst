@@ -47,6 +47,14 @@ flow, the borehole would give 49 m3 for the 30 m3 that the village needs.
    Left: the test and its extension to ten years, at the flow of the test and at the
    long-term yield. Right: each substance divided by its limit.
 
+.. figure:: /images/examples/village_hours.png
+   :alt: Water of a day against the hours of pumping, for two flows, with the need of the village.
+   :align: center
+   :width: 85%
+
+   The points show the hours that give 30 m3: 10 hours with a pump of 3 m3/h, and about 6 hours
+   at the long-term yield.
+
 The quantity is there. The laboratory gives the quality:
 
 .. code-block:: pycon
@@ -80,6 +88,14 @@ needed before the water is drunk:
    2  coagulation and filtration    29.0     50.0      yes
    3             reverse osmosis    29.0     80.0      yes
 
+.. figure:: /images/examples/village_treatment.png
+   :alt: Fluoride that stays in the water after three treatments, against the limit.
+   :align: center
+   :width: 85%
+
+   The fluoride that stays, with the usual effect of each treatment. The bone char filter has no
+   usual value, so it is not here.
+
 The water must lose 29 percent of its fluoride, and three treatments usually remove
 more than that. The borehole can supply the village if one of them is built with
 the pump, and if somebody is trained and paid to run it.
@@ -93,4 +109,4 @@ the pump, and if somebody is trained and paid to run it.
 
 .. code-dropdown:: /../scripts/generate_example_supply_a_village.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

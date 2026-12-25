@@ -34,6 +34,7 @@ extensions = [
     "api_search",
     "cli_options",
     "code_dropdown",
+    "example_cards",
     "fresh_images",
     "guide_outline",
     "method_table",
@@ -237,8 +238,15 @@ def draw_landscape(app, pagename, templatename, context, doctree):
         app.add_js_file("js/watex-hero.js", defer="defer")
 
 
+def move_examples(app, pagename, templatename, context, doctree):
+    """Load the script of the cards on the pages that have them."""
+    if "wx-examples" in context.get("body", ""):
+        app.add_js_file("js/watex-examples.js", type="module")
+
+
 def setup(app):
     app.connect("html-page-context", draw_landscape)
+    app.connect("html-page-context", move_examples)
     app.connect("html-page-context", announce)
     # Before the theme reads the same setting, at 500.
     app.connect("html-page-context", set_right_sidebar, priority=400)

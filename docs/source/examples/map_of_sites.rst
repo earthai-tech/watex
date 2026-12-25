@@ -62,8 +62,24 @@ sites with the average of the fifty:
    >>> round(float(first), 1), round(float(table["measured"].mean()), 1)
    (7.4, 2.7)
 
+.. figure:: /images/examples/bagoue_gain.png
+   :alt: Total flow against the number of boreholes, in the order of the ranking and in any order.
+   :align: center
+   :width: 85%
+
+   The water found with each new borehole. The curve rises fast at first, because the best sites
+   come first.
+
 The machine finds much more water with the same ten boreholes. The comparison
 is fair, because the model never saw these flows.
+
+.. figure:: /images/examples/bagoue_check.png
+   :alt: Measured flow against expected flow for the fifty sites, with the fitted line.
+   :align: center
+   :width: 70%
+
+   The fifty sites, expected and measured. The green line is fitted to the points, and stays close
+   to the exact forecast.
 
 .. warning::
 
@@ -75,4 +91,4 @@ score is measured in areas and not at random.
 
 .. code-dropdown:: /../scripts/generate_example_map_of_sites.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

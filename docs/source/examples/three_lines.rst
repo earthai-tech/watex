@@ -59,9 +59,24 @@ what such anomalies gave in the past:
    line 2     2    0.11  0.70  0.06  1.33
    line 3     3    0.11  0.70  0.06  1.33
 
+.. figure:: /images/examples/gbalo_ranking.png
+   :alt: Chance of enough water for the three lines, 91 percent for line 1 and 11 percent for the others.
+   :align: center
+   :width: 85%
+
+   The chance of more than 1 m3/h for each line, from the model alone.
+
 The ranking puts line 1 first, and this is a trap. Its anomaly was cut by the end of the line, so its width, magnitude
 and shape are not those of the ground. The model cannot know this. The note of ``fit_log_`` does, so read the notes before the
 ranks.
+
+.. figure:: /images/examples/gbalo_among_boreholes.png
+   :alt: Width and magnitude of the anomalies of Bagoue, with the three lines of Gbalo.
+   :align: center
+   :width: 85%
+
+   The anomalies of the region. No known borehole has an anomaly as narrow as that of line 1 with
+   such a large magnitude, so the model has no example of it.
 
 Lines 2 and 3 have complete anomalies. They get the same prediction, near 0.7 m3/h, because they have the same width,
 magnitude, shape and type, and the model knows nothing else. The profiles separate them: 50 ohm.m on line 3, and 80 on
@@ -84,4 +99,4 @@ the ranking.
 
 .. code-dropdown:: /../scripts/generate_example_three_lines.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

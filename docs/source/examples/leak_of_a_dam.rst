@@ -48,6 +48,14 @@ Places that are wet
 The repair is the clearest place of the section. The leak is smaller and deeper, so it looks weaker, and a little
 above its true depth. With this section alone, a team would dig at 25 m first.
 
+.. figure:: /images/examples/dam_wet_places.png
+   :alt: Resistivity of the repair, the leak and the dam, simulated and found.
+   :align: center
+   :width: 85%
+
+   The two wet places have the same true resistivity. ERT finds the repair, near the surface, almost
+   exactly, and gives twice the true value for the leak, which is small and deep.
+
 Place where the water moves
 ---------------------------
 
@@ -78,6 +86,14 @@ more than the depth.
    Top: the voltage on the crest, lowest above the leak. Bottom: the resistivity. The dashed boxes are the
    simulated repair and leak.
 
+.. figure:: /images/examples/dam_flow.png
+   :alt: Measured and calculated self-potential, and the section of the current sources.
+   :align: center
+   :width: 100%
+
+   Top: the voltage, measured and calculated. Bottom: the sources of current. The triangle is the
+   place where the water leaves, and nothing special shows between 20 and 30 m.
+
 Decision
 --------
 
@@ -96,4 +112,4 @@ says where the ground is wet or clayey, and the self-potential says where the wa
 
 .. code-dropdown:: /../scripts/generate_example_leak_of_a_dam.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

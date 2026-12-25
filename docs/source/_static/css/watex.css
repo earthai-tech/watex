@@ -257,7 +257,7 @@ html[data-theme="dark"] {
   }
 }
 
-/* --- Gallery of examples --------------------------------------- */
+/* --- Gallery of methods ---------------------------------------- */
 .wx-gallery .sd-card {
   overflow: hidden;
   border: 1px solid var(--wx-line);
@@ -271,19 +271,11 @@ html[data-theme="dark"] {
 }
 
 .wx-gallery .sd-card-img-top {
-  height: 230px;
+  height: 165px;
+  padding: 0.5rem;
   border-bottom: 1px solid var(--wx-line);
   background: #fff;
-  object-fit: cover;
-  object-position: right top;
-}
-
-.wx-gallery .sd-col:first-child .sd-card-img-top {
-  height: 245px;
-}
-
-.wx-gallery .sd-col:last-child .sd-card-img-top {
-  object-position: left top;
+  object-fit: contain;
 }
 
 .wx-gallery .sd-card-title {
@@ -291,14 +283,255 @@ html[data-theme="dark"] {
   font-size: 1.1rem;
 }
 
-/* The methods in pictures show their whole figure. */
-.wx-methods .sd-card .sd-card-img-top,
-.wx-methods .sd-col:first-child .sd-card-img-top,
-.wx-methods .sd-col:last-child .sd-card-img-top {
-  height: 165px;
-  padding: 0.5rem;
+/* --- Cards of the examples ------------------------------------- */
+.bd-main .bd-content .bd-article-container:has(.wx-examples) {
+  max-width: 72rem;
+}
+
+.wx-examples {
+  display: grid;
+  gap: 1.4rem;
+  margin: 1.2rem 0 2.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.2rem), 1fr));
+}
+
+.wx-examples[data-columns="2"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+}
+
+.wx-example {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.wx-example[hidden] {
+  display: none;
+}
+
+.wx-example:hover,
+.wx-example:focus-within {
+  border-color: var(--wx-aqua);
+  box-shadow: var(--wx-shadow);
+  transform: translateY(-3px);
+}
+
+.wx-reel {
+  position: relative;
+  border-bottom: 1px solid var(--wx-line);
+  background: #fff;
+}
+
+/* Without JavaScript, a finger or a wheel still moves the pictures. */
+.wx-reel-track {
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.wx-reel.is-ready .wx-reel-track {
+  scrollbar-width: none;
+}
+
+.wx-reel-track:focus-visible {
+  outline: 3px solid var(--wx-water);
+  outline-offset: -3px;
+}
+
+.wx-reel-track > a {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--wx-muted);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  text-decoration: none;
+}
+
+.bd-article .wx-reel-track img {
+  width: 100%;
+  height: 10rem;
+  margin: 0;
+  padding: 0.7rem 0.7rem 0.4rem;
+  border-radius: 0;
+  background: #fff;
   object-fit: contain;
-  object-position: center;
+}
+
+.bd-article [data-columns="2"] .wx-reel-track img {
+  height: 15.5rem;
+}
+
+.wx-reel-track > a > span {
+  overflow: hidden;
+  padding: 0.35rem 0.9rem;
+  background: var(--wx-wash);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wx-reel-track > a:hover > span {
+  color: var(--wx-water);
+}
+
+.wx-reel-count,
+.wx-reel-move {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid var(--wx-line);
+  background: var(--wx-surface);
+  color: var(--wx-deep);
+}
+
+.wx-reel-count {
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.wx-reel-move {
+  top: calc(50% - 1.9rem);
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(10 61 86 / 18%);
+  opacity: 0;
+  place-items: center;
+  transition: opacity 0.2s;
+}
+
+.wx-reel-move[data-side="-1"] {
+  left: 0.5rem;
+}
+
+.wx-reel-move[data-side="1"] {
+  right: 0.5rem;
+}
+
+.wx-reel-move:hover {
+  border-color: var(--wx-water);
+  background: var(--wx-water);
+  color: var(--wx-surface);
+}
+
+.wx-example:hover .wx-reel-move:not(:disabled),
+.wx-example:focus-within .wx-reel-move:not(:disabled) {
+  opacity: 1;
+}
+
+.wx-example-text {
+  position: relative;
+  flex: 1;
+  padding: 0.9rem 1.1rem 1rem;
+}
+
+.bd-article .wx-example-text p {
+  margin: 0;
+  color: var(--wx-muted);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+
+.bd-article .wx-example-text .wx-example-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.wx-example-title a {
+  color: var(--wx-deep);
+  text-decoration: none;
+}
+
+/* The whole text opens the page, and not only the title. */
+.wx-example-title a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.wx-example-text:hover .wx-example-title a {
+  color: var(--wx-orange);
+}
+
+.wx-api-search.wx-example-search {
+  position: static;
+}
+
+.wx-families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: -0.6rem 0 1.6rem;
+}
+
+.wx-families button {
+  padding: 0.25rem 0.85rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 99px;
+  background: var(--wx-surface);
+  color: var(--wx-ink);
+  font-size: 0.85rem;
+}
+
+.wx-families button:hover {
+  border-color: var(--wx-water);
+  color: var(--wx-water);
+}
+
+.wx-families button[aria-pressed="true"] {
+  border-color: var(--wx-water);
+  background: var(--wx-water);
+  color: var(--wx-surface);
+}
+
+/* One row that moves with a finger. */
+@media (max-width: 599.98px) {
+  .wx-families {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wx-families button {
+    flex: none;
+  }
+}
+
+@media (hover: none) {
+  .wx-reel-move {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-example {
+    transition: none;
+  }
+
+  .wx-example:hover,
+  .wx-example:focus-within {
+    transform: none;
+  }
 }
 
 /* --- Text ------------------------------------------------------ */

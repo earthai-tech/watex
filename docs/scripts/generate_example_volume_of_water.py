@@ -1,4 +1,4 @@
-"""Draw the figure of the page "Volume of water in a valley"."""
+"""Draw the figures of the page "Volume of water in a valley"."""
 
 from pathlib import Path
 
@@ -94,5 +94,52 @@ def make_valley():
     save(figure, "examples/valley_volume.png")
 
 
+def make_porosity():
+    """The porosity of each block of the wet sand."""
+    _, section, _ = simulate_valley()
+    wet = (section["resistivity"] < 500) & (section["depth"] > 4)
+    section["porosity"] = 100 * (
+        20 / section["resistivity"].where(wet)
+    ) ** (1 / 1.5)
+    grid = section.pivot(index="depth", columns="x", values="porosity")
+    figure, ax = plt.subplots(figsize=(10, 3.8), layout="constrained")
+    image = ax.pcolormesh(
+        grid.columns, grid.index, grid, cmap="YlGnBu", vmin=0, vmax=35
+    )
+    box = Rectangle((60, 4), 80, 12, fill=False, ls="--", lw=1.8)
+    ax.add_patch(box)
+    ax.set(
+        xlim=(40, 160),
+        ylim=(24, 0),
+        xlabel="Distance (m)",
+        ylabel="Depth (m)",
+    )
+    figure.colorbar(image, label="Porosity (%)")
+    save(figure, "examples/valley_porosity.png")
+
+
+def make_gardens():
+    """The gardens that the water can keep for one dry season."""
+    _, section, _ = simulate_valley()
+    limits = (300, 400, 500, 600)
+    volumes = np.concatenate(
+        [pump_volumes(section, limits, p) for p in (0.10, 0.17, 0.25)]
+    )
+    hectares = np.percentile(volumes, [0, 50, 100]) / 7500
+    figure, ax = plt.subplots(figsize=(8, 3.6), layout="constrained")
+    ax.barh(
+        ["Low", "Middle", "High"],
+        hectares,
+        color=("#0b4f6c", "#3d94ba", "#9ecbe0"),
+    )
+    for i, value in enumerate(hectares):
+        ax.text(value + 0.3, i, f"{value:.0f} ha", va="center")
+    ax.invert_yaxis()
+    ax.set(xlabel="Gardens for 150 dry days (hectares)", xlim=(0, 31))
+    save(figure, "examples/valley_gardens.png")
+
+
 if __name__ == "__main__":
     make_valley()
+    make_porosity()
+    make_gardens()
