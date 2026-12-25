@@ -12,7 +12,7 @@ from matplotlib.ticker import (
 )
 
 from ..exceptions import SurveyError
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import FORBIDDEN, MARK, data_color, new_axes, tidy
 from ._small import chance_to_see
 
 if TYPE_CHECKING:
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
     from ._groups import GroupComparison
 
-_SIZES = ((1.0, "#9ecae1"), (1.5, DATA), (2.0, "#08306b"))
+_SIZES = ((1.0, "#9ecae1"), (1.5, "#4f8fd6"), (2.0, None))
 
 
 def plot_differences(
@@ -145,7 +145,7 @@ def plot_samples(
             ax.plot(
                 across[~hidden],
                 values[rows][~hidden],
-                color=DATA,
+                color=data_color(),
                 linestyle="none",
                 marker="o",
                 alpha=0.8,
@@ -198,7 +198,8 @@ def plot_campaign(model: GroupComparison, ax: Axes | None) -> Axes:
     numbers = np.arange(2, 31)
     # Two unequal groups are worth less than half of their total.
     now = n if paired else 2 * n * m / max(n + m, 1)
-    for size, color in _SIZES:
+    for size, shade in _SIZES:
+        color = shade or data_color()
         chance = [
             chance_to_see(size, k, k, alpha, paired=paired)
             for k in numbers

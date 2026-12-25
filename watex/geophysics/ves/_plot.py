@@ -12,9 +12,9 @@ from ...api._grid import read_grid
 from ...api.options import get_options
 from ...exceptions import ValidationError
 from ...plotting import (
-    DATA,
     FORBIDDEN,
     MARK,
+    data_color,
     fit_log_axis,
     new_axes,
     plain_axes,
@@ -37,7 +37,6 @@ _POINTS = {
     "markersize": 6.5,
     "markeredgecolor": "white",
     "markeredgewidth": 0.6,
-    "color": DATA,
 }
 _ALL = ("curve", "model", "ground")
 # Width of each view in a figure with several of them (inches).
@@ -114,7 +113,7 @@ def draw_views(
             one,
             "none" if name == "ground" else "light",
             axis_color,
-            kind="log" if name == "ground" else "dark",
+            kind="log" if name == "ground" else "open",
         )
         one.grid(False, which="minor")
     if alone:
@@ -140,7 +139,7 @@ def _draw_curve(
         linestyle="none",
         label="Measured",
         zorder=4,
-        **points_style(_POINTS),
+        **points_style({**_POINTS, "color": data_color()}),
     )
     values = [curve]
     observed, ab2, _, shift, kept = model._used
@@ -155,7 +154,7 @@ def _draw_curve(
             marker="o",
             markersize=7,
             markerfacecolor="white",
-            markeredgecolor=DATA,
+            markeredgecolor=data_color(),
             markeredgewidth=1.4,
             label="Counts less",
             zorder=4,
@@ -165,7 +164,7 @@ def _draw_curve(
     ax.plot(
         smooth,
         model.predict(smooth),
-        color=DATA,
+        color=data_color(),
         linewidth=2.2,
         label=f"Model, {model.misfit_:.1f}% misfit",
     )

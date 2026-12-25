@@ -59,11 +59,11 @@ The look of WATex
 
 All the figures have the same look, with letters that are the same on every computer:
 
-- two blue axes with arrows and ticks inside. If both begin at zero, they cross there as a plus sign;
-- black closed axes for a logarithmic paper, such as that of a sounding.
+- two black axes with arrows and ticks inside. If both begin at zero, they cross there as a plus sign;
+- closed axes with ticks inside on the four sides for a logarithmic paper, such as that of a sounding.
 
 .. figure:: /images/getting_started/look.png
-   :alt: Predicted flows, a profile and a map with open blue axes, and a sounding with closed black axes.
+   :alt: Predicted flows, a profile and a map with open black axes, and a sounding with closed ones.
    :align: center
    :width: 100%
 
@@ -112,6 +112,12 @@ A dict changes a part of it, and ``axis_color`` the color of the axes:
    * - ``grid``, ``grid_color``
      - ``"full"``, ``"light"`` without the small lines, or ``"none"``
 
+``line_color`` is the color of the lines and of the measured points, the dark blue ``"#15458f"`` by default:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(line_color="darkgreen")
+
 ``points`` changes the measured points, and ``fit_line`` the line y = ax + b of the predicted flows:
 
 .. code-block:: pycon
@@ -127,7 +133,7 @@ A figure that you made with Matplotlib can have the same look, once it is comple
 
 .. code-block:: pycon
 
-   >>> wx.set_options(look="watex", axis_color=None, points=None, fit_line=True)
+   >>> wx.set_options(look="watex", axis_color=None, points=None, fit_line=True, line_color="#15458f")
    >>> _, ax = plt.subplots()
    >>> line = ax.plot([0, 10, 20], [3, 5, 4])
    >>> ax = wx.apply_look(ax)

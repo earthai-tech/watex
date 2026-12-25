@@ -75,7 +75,8 @@ optional
             first. The measured points stay in the figure, and the
             results do not change.
         line_color : color, optional
-            Color of the line and its points, blue by default.
+            Color of the line and its points. By default, the
+            option ``line_color``.
         line_style : {"solid", "dashed", "dashdot", "dotted", \
 "none"}, default="solid"
             Style of the line. ``"none"`` draws only the points.

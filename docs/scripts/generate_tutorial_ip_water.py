@@ -12,6 +12,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from PIL import Image, ImageChops, ImageOps
 
 import watex as wx
@@ -71,6 +72,7 @@ def save(figure, name):
     """Write a picture without the white around it."""
     figure = getattr(figure, "figure", figure)
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / f"{name}.png", dpi=130)
     plt.close(figure)
     with Image.open(IMAGES / f"{name}.png") as picture:

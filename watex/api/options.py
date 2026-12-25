@@ -9,8 +9,13 @@ from contextvars import ContextVar
 from typing import Any
 
 from ..exceptions import ValidationError
-from ._grid import read_axis_color, read_grid
-from ._look import read_fit, read_look_option, read_points
+from ._grid import check_color, read_axis_color, read_grid
+from ._look import (
+    LINE_COLOR,
+    read_fit,
+    read_look_option,
+    read_points,
+)
 
 __all__ = ["get_options", "option_context", "set_options"]
 
@@ -28,6 +33,7 @@ _DEFAULTS: dict[str, Any] = {
     "section_boreholes": True,
     "curve_grid": "dotted",
     "axis_color": None,
+    "line_color": LINE_COLOR,
     "look": "watex",
     "points": None,
     "fit_line": True,
@@ -104,6 +110,10 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "axis_color": (
         _accepted_by(read_axis_color, none=True),
         "a color, or a dict of colors for 'frame', 'x' and 'y'",
+    ),
+    "line_color": (
+        _accepted_by(lambda v: check_color(v, "line_color")),
+        "a color, such as 'navy' or '#15458f'",
     ),
     "look": (
         _accepted_by(read_look_option),
@@ -210,9 +220,12 @@ def set_options(**options: Any) -> None:
     axis_color : color or dict, optional
         Color of the axes, or a dict with ``"frame"``, ``"x"`` and
         ``"y"``. With None, the color of the look.
+    line_color : color
+        Color of the lines and of the measured points, dark blue by
+        default. A figure with several lines has other colors too.
     look : {"watex", "x1d", "plain"} or dict
-        Look of all the figures. ``"watex"`` has two blue axes with
-        arrows, which cross at zero, and black closed axes for a
+        Look of all the figures. ``"watex"`` has black axes with
+        arrows, which cross at zero, and closed axes for a
         logarithmic paper. ``"x1d"`` closes all the axes in blue, as
         the programs that interpret soundings. ``"plain"`` leaves the
         axes of Matplotlib. A dict changes one of them, such as

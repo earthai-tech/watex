@@ -5,12 +5,14 @@ import pytest
 from matplotlib import colors as mcolors
 
 import watex as wx
+from watex.api._look import LINE_COLOR
 from watex.exceptions import ValidationError
 from watex.plotting import draw_fit
 
 plt = pytest.importorskip("matplotlib.pyplot")
 plt.switch_backend("agg")
 BLUE = "#1c2fa8"
+INK = "#222222"
 
 
 @pytest.fixture(autouse=True)
@@ -83,7 +85,8 @@ def test_change_a_part(draw):
 def test_the_usual_axes_are_open(draw):
     ax = draw()
     ax.figure.canvas.draw()
-    assert ax.xaxis.label.get_color() == BLUE
+    assert ax.xaxis.label.get_color() == INK
+    assert ax.xaxis.get_tick_params()["labelcolor"] == INK
     assert ax.yaxis.label.get_fontname() == "WATex Sans"
     assert ax.xaxis.get_tick_params()["direction"] == "in"
     assert not ax.spines["top"].get_visible()
@@ -96,7 +99,12 @@ def test_the_usual_axes_are_open(draw):
 def test_logarithmic_paper_is_black_and_closed(draw):
     ax = draw()
     assert ax.spines["top"].get_visible()
-    assert ax.xaxis.label.get_color() == "#222222"
+    assert ax.xaxis.label.get_color() == INK
+    for which in ("major", "minor"):
+        for axis in (ax.xaxis, ax.yaxis):
+            ticks = axis.get_tick_params(which=which)
+            assert ticks["direction"] == "in"
+    assert has_top_ticks(ax)
     assert not ax.artists
 
 
@@ -128,6 +136,41 @@ def test_axes_cross_at_zero():
     assert ax.get_xlim()[1] > 20
 
 
+def test_the_legend_stays_inside_the_crossing_axes():
+    _, ax = plt.subplots()
+    ax.plot([0, 5, 10], [0, 3, 8], label="Flow")
+    legend = ax.legend(loc="lower left")
+    wx.apply_look(wx.apply_look(ax))
+    ax.figure.canvas.draw()
+    corner = ax.transData.transform((0, 0))
+    box = legend.get_window_extent()
+    assert (box.p0 > corner).all()
+    assert (box.p0 < corner + 25).all()
+
+
+def test_a_legend_outside_does_not_move():
+    _, ax = plt.subplots()
+    ax.plot([0, 5, 10], [0, 3, 8], label="Flow")
+    legend = ax.legend(loc="upper left", bbox_to_anchor=(0, -0.2))
+    space = legend.borderaxespad
+    wx.apply_look(ax)
+    assert legend.borderaxespad == space
+
+
+def test_the_color_of_the_lines():
+    assert draw_profile().lines[0].get_color() == LINE_COLOR
+    with wx.option_context(line_color="crimson"):
+        assert draw_profile().lines[0].get_color() == "crimson"
+        dots = draw_sounding().lines[0]
+        assert dots.get_markerfacecolor() == "crimson"
+        data = wx.datasets.load_gbalo(line=3)
+        erp = wx.ResistivityProfiling().fit(data)
+        ax = erp.plot(line_color="navy")
+        assert ax.lines[0].get_color() == "navy"
+    with pytest.raises(ValidationError, match="'navy'"):
+        wx.set_options(line_color="gren")
+
+
 @pytest.mark.parametrize(
     ("x", "y"),
     [
@@ -154,6 +197,9 @@ def test_arrows_follow_the_axes():
     ax.invert_yaxis()
     assert len(arrows._shapes()) == 1
     ax.spines["right"].set_visible(True)
+    assert not arrows._shapes()
+    ax.spines["right"].set_visible(False)
+    ax.set_xticks([])
     assert not arrows._shapes()
     ax.figure.canvas.draw()
     with wx.option_context(look={"arrows": False}):
@@ -192,7 +238,7 @@ def test_apply_look_reaches_colors_and_legend():
     ax.set_yticks([1, 2], ["a", "b"])
     with wx.option_context(look={"grid": "none", "font_size": 13}):
         wx.apply_look(ax)
-    assert bar.ax.yaxis.label.get_color() == BLUE
+    assert bar.ax.yaxis.label.get_color() == INK
     assert ax.get_legend().get_title().get_fontname() == "WATex Sans"
     assert ax.xaxis.label.get_fontsize() == 13
     # Names have no use for smaller ticks.

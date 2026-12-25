@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 from watex.uncertainty import ConformalRegressor
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -51,7 +53,7 @@ def draw_intervals():
     for place, row in enumerate(chosen):
         _, low, high = found[row]
         good = low <= flow[row] <= high
-        color = "#0b6f94" if good else "#f7931e"
+        color = "#15458f" if good else "#f7931e"
         left.plot([place, place], [low, high], color=color, lw=4)
     left.plot(flow[chosen], "o", color="black", label="Real flow")
     left.set(
@@ -66,7 +68,7 @@ def draw_intervals():
             found[order, 0],
             (found[:, column] - found[:, 0])[order],
             ".",
-            color="#0b6f94",
+            color="#15458f",
             markersize=3,
         )
     right.axhline(0, color="0.3")

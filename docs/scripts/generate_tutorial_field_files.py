@@ -11,6 +11,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 from watex.forward import LayeredEarth
@@ -25,7 +26,7 @@ IMAGES = SOURCE / "images" / "tutorials" / HERE
 FRACTURE = {"L1": 190, "L2": 205, "L3": 220}
 FIRST_DAY = pd.Timestamp("1899-12-30")
 INK = "#52514e"
-BLUE, ORANGE, GREEN = "#2a78d6", "#e8710a", "#1baf7a"
+BLUE, ORANGE, GREEN = "#15458f", "#e8710a", "#1baf7a"
 
 
 def factor(x, y):
@@ -183,6 +184,7 @@ def write_map():
 def save(figure, name):
     """Save a figure where the page looks for it."""
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

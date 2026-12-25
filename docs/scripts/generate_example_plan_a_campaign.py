@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -60,7 +62,7 @@ def make_plan():
     for ax, noise in zip(axes, (0.03, 0.1), strict=True):
         for i, plan in enumerate(plans.values()):
             away = distances(plan, noise, places)
-            color = np.where(away < 5, "#0b6e99", "#d9730d")
+            color = np.where(away < 5, "#15458f", "#d9730d")
             ax.scatter(i + shift, away, c=color, s=55)
         ax.axhline(5, color="gray", ls="--")
         ax.set_xticks(

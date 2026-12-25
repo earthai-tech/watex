@@ -11,6 +11,7 @@ import pandas as pd
 from matplotlib import colors, patheffects, ticker
 from matplotlib.tri import Triangulation
 
+from ..api._look import LINE_COLOR
 from ..compat.sklearn import (
     POSITIVE,
     YES_NO,
@@ -21,7 +22,7 @@ from ..exceptions import SurveyError, ValidationError, WatexWarning
 from ..utils.validation import check_series, find_columns
 from ._background import find_background, load_background
 from ._frame import apply_look, point_color, scatter_style
-from ._style import DATA, new_axes
+from ._style import data_color, new_axes
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -30,7 +31,7 @@ __all__ = ["plot_map"]
 
 # Identity colors, in this order. More groups than this is not legible.
 _GROUPS = (
-    *("#257de0", "#f47230", "#1b9e77", "#d6389c"),
+    *(LINE_COLOR, "#f47230", "#1b9e77", "#d6389c"),
     *("#8a63d2", "#e0b000", "#6b4c35", "#00a9b8"),
 )
 
@@ -354,7 +355,7 @@ def _draw_points(
     }
     style = scatter_style(base, points)
     if color is None:
-        paint = point_color(points) or DATA
+        paint = point_color(points) or data_color()
         ax.scatter(x, y, c=paint, **style)
         return
     values = data[color]

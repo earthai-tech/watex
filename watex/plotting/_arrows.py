@@ -42,11 +42,12 @@ class AxisArrows(Artist):
         ):
             spine = ax.spines[name]
             # On an axis that goes down, as depth, an arrow at the top
-            # would show the wrong way.
+            # would show the wrong way. Without ticks, nothing grows.
             if (
                 not spine.get_visible()
                 or ax.spines[end].get_visible()
                 or axis.get_inverted()
+                or not len(axis.get_majorticklocs())
             ):
                 continue
             spine._adjust_location()
@@ -118,6 +119,13 @@ def cross_at_zero(ax: Axes) -> None:
     ]
     if None in new:
         return
+    legend = ax.get_legend()
+    crossed = ax.spines["left"].get_position() == ("data", 0)
+    inside = legend is not None and legend._bbox_to_anchor is None
+    if inside and not crossed:
+        # A legend in a corner stays inside the two axes.
+        size = legend.prop.get_size_in_points()
+        legend.borderaxespad += _BEYOND / size
     # With auto=None, a point added later still changes the limits.
     ax.set_xlim(left=new[0], auto=None)
     ax.set_ylim(bottom=new[1], auto=None)

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -76,14 +78,14 @@ def make_arrays():
         1, 2, figsize=(12, 4.4), layout="constrained", sharey=True
     )
     place = np.arange(len(arrays))
-    left.barh(place - 0.2, quiet[:, 0], 0.38, color="#0b6f94")
+    left.barh(place - 0.2, quiet[:, 0], 0.38, color="#15458f")
     left.barh(place + 0.2, noisy[:, 0], 0.38, color="#f7931e")
     left.legend(["Error of 3 %", "Error of 10 %"])
     left.axvline(60, color="black", linestyle="--")
     left.set_yticks(place, [a.replace("_", "-") for a in arrays])
     left.invert_yaxis()
     left.set_xlabel("Resistivity found in the zone (ohm.m)")
-    right.barh(place, quiet[:, 1], 0.5, color="#0b6f94")
+    right.barh(place, quiet[:, 1], 0.5, color="#15458f")
     right.set(xscale="log", xlabel="Weakest voltage (mV)")
     save(figure, "user_guide/survey_design_arrays.png")
 

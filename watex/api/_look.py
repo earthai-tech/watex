@@ -13,6 +13,8 @@ _INK = "#222222"
 _BLUE = "#1c2fa8"
 #: The letters that come with WATex, the same on every computer.
 FONT = "WATex Sans"
+#: The usual color of the measured points and of the lines.
+LINE_COLOR = "#15458f"
 
 # With None, the figure keeps what Matplotlib or the plot chose.
 _BASES: dict[str, dict[str, Any]] = {
@@ -30,11 +32,11 @@ _BASES: dict[str, dict[str, Any]] = {
         "arrows": False,
         "cross": False,
     },
-    # Two blue axes with arrows, which cross at zero.
+    # Two black axes with arrows, which cross at zero.
     "watex": {
         "font": FONT,
         "font_size": None,
-        "axis_color": _BLUE,
+        "axis_color": _INK,
         "title_color": "axis",
         "title_weight": "bold",
         "frame": "open",
@@ -50,23 +52,22 @@ _BASES: dict[str, dict[str, Any]] = {
 # interpret soundings.
 _BASES["x1d"] = {
     **_BASES["watex"],
+    "axis_color": _BLUE,
     "frame": "box",
     "arrows": False,
     "cross": False,
 }
 # What changes in the look "watex" for some figures. A logarithmic
-# paper, as that of a sounding, is black and closed. The layers beside
-# it are black too.
+# paper, as that of a sounding, is closed and keeps its own grid.
 _KINDS: dict[str, dict[str, Any]] = {
     "open": {},
-    "dark": {"axis_color": _INK},
     "log": {
-        **_BASES["plain"],
-        "font": FONT,
-        "axis_color": _INK,
-        "title_color": "axis",
-        "title_weight": "bold",
         "frame": "box",
+        "minor_ticks": None,
+        "grid": None,
+        "grid_color": None,
+        "arrows": False,
+        "cross": False,
     },
 }
 _KEYS = ("style", *(k for k in _BASES["plain"] if k != "axis_color"))
@@ -86,8 +87,8 @@ def read_look_option(
 ) -> dict[str, Any]:
     """Return the complete look of the figures of one kind.
 
-    ``kind`` is ``"log"`` for two logarithmic axes, ``"dark"`` for the
-    layers of a sounding, and ``"open"`` for the others.
+    ``kind`` is ``"log"`` for the curve of a sounding and for two
+    logarithmic axes, and ``"open"`` for the others.
     """
     if isinstance(look, str):
         look = {"style": look}

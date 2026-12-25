@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -31,7 +33,7 @@ def make_errors():
         layout="constrained",
         width_ratios=[1, 2],
     )
-    colors = ("#0b6e99", "#6b8e23", "#8a5aa8")
+    colors = ("#15458f", "#6b8e23", "#8a5aa8")
     for i, color in enumerate(colors, start=1):
         line = table[(table["line"] == i) & ~wrong]
         left.plot(

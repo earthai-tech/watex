@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK, fit_log_axis
+from ..plotting import MARK, data_color, fit_log_axis
 from ..plotting._look import read_look
 from ..processing._lines import find_electrodes
 from ..processing._work import Work
@@ -115,7 +115,7 @@ def electrode_plot(work: Work, ax: Any) -> None:
     width = 0.75 * np.median(np.diff(x))
     height = table["difference_percent"].fillna(0).to_numpy()
     for rows, color, text in (
-        (~table["check"].to_numpy(), DATA, "Usual"),
+        (~table["check"].to_numpy(), data_color(), "Usual"),
         (table["check"].to_numpy(), MARK, "To check"),
     ):
         if rows.any():
@@ -297,7 +297,7 @@ def coverage_map(work: Work, ax: Any) -> None:
             x[work.use],
             y[work.use],
             "Used",
-            {"marker": "o", "color": DATA, "markersize": 4},
+            {"marker": "o", "color": data_color(), "markersize": 4},
         ),
         (
             x[~work.use],
@@ -477,7 +477,7 @@ def instrument_plot(
         linestyle="none",
         marker="o",
         markersize=4,
-        color=DATA,
+        color=data_color(),
         label=look.say("Measurements in use"),
     )
     if column in USUAL:
@@ -567,7 +567,7 @@ def progress_plot(work: Work, ax: Any) -> None:
         times,
         count,
         where="post",
-        color=DATA,
+        color=data_color(),
         linewidth=look.line_width + 0.4,
         label=look.say("Measurements made"),
     )
@@ -658,7 +658,7 @@ def recording_plot(work: Work, axes: Any) -> None:
     look = read_look({})
     table = recordings(work)
     for ax, name, text, color in (
-        (axes[0], "current_ma", "Current (mA)", DATA),
+        (axes[0], "current_ma", "Current (mA)", data_color()),
         (
             axes[1],
             "difference_percent",

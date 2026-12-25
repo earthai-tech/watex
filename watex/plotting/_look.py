@@ -16,6 +16,7 @@ from matplotlib import ticker
 from matplotlib.figure import FigureBase
 from matplotlib.transforms import ScaledTranslation
 
+from ..api._look import LINE_COLOR
 from ..compat.sklearn import (
     POSITIVE,
     YES_NO,
@@ -49,7 +50,7 @@ COLORS = {
 #: Colors of the names, in this order: neighbours stay different for
 #: readers who do not see red or green.
 PALETTE = (
-    "#257de0",
+    LINE_COLOR,
     "#f47230",
     "#00b894",
     "#f2a600",

@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -39,7 +41,7 @@ def draw_ten_years(ax):
     ax.plot(
         days,
         fall * flow / 6,
-        color="#257de0",
+        color="#15458f",
         label=f"{flow:.1f} m3/h, the long-term yield",
     )
     ax.plot(

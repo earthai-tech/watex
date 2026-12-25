@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 from watex.survey import gradient_factor
@@ -63,6 +64,7 @@ def draw_maps():
         )
         ax.set_title(name.capitalize(), loc="left")
     file = IMAGES / "user_guide" / "profiling_parallel_lines.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -92,6 +94,7 @@ def draw_axes():
         }
     )
     ax = wx.ResistivityMap().fit(survey).plot()
+    dress(ax.figure)
     ax.figure.savefig(
         IMAGES / "user_guide" / "profiling_axes.png",
         dpi=150,

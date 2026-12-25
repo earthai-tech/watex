@@ -5,6 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -34,6 +35,7 @@ def make_changes():
     file = IMAGES / "user_guide" / "ert_changes.png"
     file.parent.mkdir(parents=True, exist_ok=True)
     figure = lapse.plot()
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -72,7 +74,7 @@ def draw_history(lines):
     lapse = wx.TimeLapse().fit(lines)
     figure, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
     for depth, truth, color in (
-        ((0, 5), [0, -40, -40], "#0b6f94"),
+        ((0, 5), [0, -40, -40], "#15458f"),
         ((6, 12), [0, 0, -40], "#f7931e"),
         ((14, 20), [0, 0, 0], "#777777"),
     ):
@@ -88,6 +90,7 @@ def draw_history(lines):
 
 def save(figure, name):
     """Save a figure where the page looks for it."""
+    dress(figure)
     figure.savefig(
         IMAGES / "user_guide" / name, dpi=150, bbox_inches="tight"
     )
