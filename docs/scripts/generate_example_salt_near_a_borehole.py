@@ -1,4 +1,4 @@
-"""Draw the figure of the page "Salt water near a borehole"."""
+"""Draw the figures of the page "Salt water near a borehole"."""
 
 from pathlib import Path
 
@@ -37,9 +37,8 @@ def simulate_years():
     return lines
 
 
-def make_front():
+def make_front(lapse):
     """The change in two years, and the arrival of the salt."""
-    lapse = wx.TimeLapse().fit(simulate_years())
     changes = lapse.changes_
     deep = changes["depth"].between(9, 18)
     names = ["2024", "2025", "2026"]
@@ -111,5 +110,57 @@ def make_front():
     save(figure, "examples/salt_front.png")
 
 
+def make_rule(lapse):
+    """The change along the line, with the rule of the study."""
+    changes = lapse.changes_
+    deep = changes["depth"].between(9, 18)
+    names = ["2024", "2025", "2026"]
+    along = changes[deep].groupby("x")[names].median()
+    colors = ("#9ecbe0", "#3d94ba", "#0b4f6c")
+    figure, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
+    for name, color in zip(names, colors, strict=True):
+        ax.plot(
+            along.index, along[name], color=color, lw=2, label=name
+        )
+        x = along.index[along[name] < -50].max()
+        ax.plot(x, along[name][x], "o", color=color, ms=8)
+    ax.axhline(-50, color="#d9730d", ls="--")
+    ax.text(152, -48, "half is lost", va="bottom")
+    ax.axvline(150, color="black", lw=2)
+    ax.text(152, -88, "borehole")
+    ax.set(
+        xlabel="Distance (m)",
+        ylabel="Change of the resistivity (%)",
+        xlim=(0, 195),
+    )
+    ax.grid(alpha=0.3)
+    ax.legend(frameon=False, loc="lower right")
+    save(figure, "examples/salt_rule.png")
+
+
+def make_water(lapse):
+    """The conductivity of the water between 65 and 90 m."""
+    zone = lapse.zone(x=(65, 90), depth=(9, 18))["change"]
+    names = ["2024", "2025", "2026"]
+    values = [400]
+    values += [
+        10_000 / (25 * (1 + zone[name] / 100)) for name in names
+    ]
+    figure, ax = plt.subplots(figsize=(8, 4.2), layout="constrained")
+    ax.bar(
+        ["2023", *names],
+        values,
+        color=("#c3ced4", "#9ecbe0", "#3d94ba", "#0b4f6c"),
+    )
+    for i, value in enumerate(values):
+        ax.text(i, value + 40, f"{value:.0f}", ha="center")
+    ax.set_ylabel("Conductivity of the water (µS/cm)")
+    ax.set_ylim(0, max(values) * 1.12)
+    save(figure, "examples/salt_water.png")
+
+
 if __name__ == "__main__":
-    make_front()
+    fitted = wx.TimeLapse().fit(simulate_years())
+    make_front(fitted)
+    make_rule(fitted)
+    make_water(fitted)

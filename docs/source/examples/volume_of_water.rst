@@ -75,6 +75,14 @@ of each block:
    >>> print(f"{stored:,.0f} m3 in the pores, true {800 * 80 * 12 * 0.25:,.0f}")
    173,057 m3 in the pores, true 192,000
 
+.. figure:: /images/examples/valley_porosity.png
+   :alt: Porosity of each block of the wet sand, inside the simulated box.
+   :align: center
+   :width: 100%
+
+   The porosity of each block, with the simulated sand as a dashed box. It is near the true 25
+   percent inside, and too low at the borders, where a block mixes the sand and the rock.
+
 A sand keeps a part of its water against its grains. Only the drainable part, or specific yield, flows to a borehole: for a fine to medium sand, often 10 to
 25 percent of the volume of the ground. Combine this with the limit that was chosen, 300 to 600 ohm.m:
 
@@ -103,6 +111,14 @@ water several hectares for one dry season:
    >>> [round(volume / 7500) for volume in (low, middle, high)]
    [8, 18, 28]
 
+.. figure:: /images/examples/valley_gardens.png
+   :alt: Gardens for one dry season, 8, 18 or 28 hectares.
+   :align: center
+   :width: 85%
+
+   The gardens that the water can keep for one dry season, for the lowest, the middle and the highest
+   volume.
+
 .. important::
 
    A reserve is not a yearly income. What can be taken each year is what the rain brings back, and this study does not
@@ -115,4 +131,4 @@ water several hectares for one dry season:
 
 .. code-dropdown:: /../scripts/generate_example_volume_of_water.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

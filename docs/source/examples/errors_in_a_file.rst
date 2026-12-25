@@ -57,6 +57,14 @@ move by 1 km and come back at the next station: this is one wrong number.
    Left: the stations on a map, with the wrong one alone at the bottom. Right: the resistivity, with the limits of the three
    lines and their best stations.
 
+.. figure:: /images/examples/tankesse_steps.png
+   :alt: Distance between neighbours along the file, with four high values.
+   :align: center
+   :width: 85%
+
+   The distance to the station before. A new line makes one peak, and a wrong number makes two, one
+   beside the other.
+
 Correction
 ----------
 
@@ -106,6 +114,14 @@ Best station of each line
 Read as one line, the file gave one place, 220 m. Cut in three, it gives a place for each line. The shape of the anomaly
 at 220 m changes too, because its left side was on another line.
 
+.. figure:: /images/examples/tankesse_anomaly.png
+   :alt: The anomaly at 220 m, read in the whole file and in its own line.
+   :align: center
+   :width: 100%
+
+   The anomaly at 220 m. The dashed line is the limit between two lines of the field. The band is the
+   same, but the stations at its left belong to another line, and they change the shape from C to K.
+
 Decision
 --------
 
@@ -121,4 +137,4 @@ normal ones: measure it again before you believe it.
 
 .. code-dropdown:: /../scripts/generate_example_errors_in_a_file.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

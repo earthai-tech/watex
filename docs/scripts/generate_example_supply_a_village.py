@@ -1,4 +1,4 @@
-"""Draw the figure of the example "Can it supply the village?"."""
+"""Draw the figures of the example "Can it supply the village?"."""
 
 from pathlib import Path
 
@@ -21,8 +21,8 @@ def save(figure, name):
     plt.close(figure)
 
 
-def draw_ten_years(ax):
-    """The test, then the drawdown at two flows for ten years."""
+def fit_test():
+    """The two days of pumping at 6 m3/h."""
     field = pd.DataFrame(
         {
             "time": [1, 3, 10, 30, 100, 300, 1000, 2880],
@@ -30,6 +30,33 @@ def draw_ten_years(ax):
         }
     )
     test = wx.PumpingTest().fit(field, pumping_rate=6)
+    return field, test
+
+
+def fit_water():
+    """The analysis of the laboratory."""
+    lab = pd.DataFrame(
+        {
+            "site": ["Village"],
+            "Ca": [30],
+            "Mg": [9],
+            "Na": [38],
+            "K": [3],
+            "HCO3": [205],
+            "Cl": [14],
+            "SO4": [9],
+            "NO3": [6],
+            "F": [2.1],
+            "Fe": [0.1],
+            "E. coli": [0],
+        }
+    )
+    return wx.WaterQuality().fit(lab)
+
+
+def draw_ten_years(ax):
+    """The test, then the drawdown at two flows for ten years."""
+    field, test = fit_test()
     flow = test.long_term_yield(available_drawdown=7, years=10)
     years = np.geomspace(1 / 525600, 10, 80)
     # A small drawdown keeps the yields under the flow of the test.
@@ -68,29 +95,61 @@ def draw_ten_years(ax):
 
 def make_supply():
     """Quantity beside quality."""
-    lab = pd.DataFrame(
-        {
-            "site": ["Village"],
-            "Ca": [30],
-            "Mg": [9],
-            "Na": [38],
-            "K": [3],
-            "HCO3": [205],
-            "Cl": [14],
-            "SO4": [9],
-            "NO3": [6],
-            "F": [2.1],
-            "Fe": [0.1],
-            "E. coli": [0],
-        }
-    )
     figure, axes = plt.subplots(
         1, 2, figsize=(13.5, 5), layout="constrained"
     )
     draw_ten_years(axes[0])
-    wx.WaterQuality().fit(lab).plot("limits", ax=axes[1])
+    fit_water().plot("limits", ax=axes[1])
     save(figure, "examples/village_supply.png")
+
+
+def make_hours():
+    """The water of a day for each number of hours of pumping."""
+    _, test = fit_test()
+    flow = test.long_term_yield(available_drawdown=7, years=10)
+    hours = np.arange(0, 25)
+    figure, ax = plt.subplots(figsize=(8, 4.6), layout="constrained")
+    ax.plot(
+        hours,
+        hours * flow,
+        color="#257de0",
+        label=f"Long-term yield, {flow:.1f} m3/h",
+    )
+    ax.plot(
+        hours, hours * 3, color="#1a9e77", label="Chosen pump, 3 m3/h"
+    )
+    ax.axhline(30, color="0.4", ls="--")
+    ax.text(23.8, 32, "Need of 1500 people", ha="right")
+    ax.plot([30 / flow, 10], [30, 30], "o", color="#f47230", ms=8)
+    ax.set(
+        xlabel="Hours of pumping each day",
+        ylabel="Water of a day (m3)",
+        xlim=(0, 24),
+        ylim=(0, None),
+        xticks=range(0, 25, 4),
+    )
+    ax.grid(alpha=0.3)
+    ax.legend(frameon=False)
+    save(figure, "examples/village_hours.png")
+
+
+def make_treatment():
+    """The fluoride that stays after each treatment."""
+    plan = fit_water().treatment("village").dropna(subset=["removes"])
+    names = ["No treatment", *plan["treatment"]]
+    left = [2.1, *(2.1 * (1 - plan["removes"] / 100))]
+    colors = ["#d9730d", *["#1a9e77"] * len(plan)]
+    figure, ax = plt.subplots(figsize=(8, 3.8), layout="constrained")
+    ax.barh(names, left, color=colors)
+    for i, value in enumerate(left):
+        ax.text(value + 0.03, i, f"{value:.1f}", va="center")
+    ax.axvline(1.5, color="0.3", ls="--")
+    ax.text(1.52, -0.62, "limit, 1.5 mg/L", va="center")
+    ax.set(xlabel="Fluoride (mg/L)", xlim=(0, 2.4), ylim=(3.5, -0.9))
+    save(figure, "examples/village_treatment.png")
 
 
 if __name__ == "__main__":
     make_supply()
+    make_hours()
+    make_treatment()
