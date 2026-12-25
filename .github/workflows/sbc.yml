@@ -1,5 +1,5 @@
 # The desktop application, in the folder sbc.
-# A tag such as sbc-v0.25.0 also publishes the installer in the releases
+# A tag such as sbc-v0.26.0 also publishes the programs in the releases
 # of this repository, where every SBC looks for a new version.
 name: SBC
 on:
@@ -127,9 +127,81 @@ jobs:
         with:
           name: SBC Keys (author only)
           path: dist/SBC-Keys.exe
+  # A package for Ubuntu and Debian, and one file for other systems.
+  linux:
+    # The oldest system: a program works on newer ones, not on older.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Libraries of Qt, which go in the program
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils libegl1 libgl1 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 \
+            libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
+      - run: pip install . "./sbc[exe]"
+      - run: pyinstaller sbc/packaging/SBC.spec
+      - run: sbc/packaging/linux/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SBC for Linux
+          path: |
+            dist/SBC-*-amd64.deb
+            dist/SBC-x86_64.AppImage
+          compression-level: 0
+  # Both files, on systems that do not have what the first one had.
+  linux-systems:
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: "ubuntu:22.04", kind: deb}
+          - {system: "ubuntu:latest", kind: deb}
+          - {system: "debian:stable", kind: deb}
+          - {system: "fedora:latest", kind: file}
+          - {system: "ubuntu:latest", kind: file}
+    container: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SBC for Linux
+          path: dist
+      - name: Install the package
+        if: matrix.kind == 'deb'
+        run: |
+          apt-get update
+          apt-get install -y ./dist/SBC-*-amd64.deb
+          apt-get install -y xvfb xauth xdg-utils desktop-file-utils \
+            shared-mime-info
+      - name: A screen for the single file
+        if: matrix.kind == 'file'
+        run: |
+          if command -v dnf; then
+            dnf install -y xorg-x11-server-Xvfb xorg-x11-xauth which \
+              procps-ng libglvnd-egl libglvnd-glx fontconfig dbus-libs \
+              libX11 libxcb
+          else
+            apt-get update
+            apt-get install -y xvfb xauth procps libegl1 libgl1 \
+              libfontconfig1 libdbus-1-3
+          fi
+      - run: sbc/packaging/linux/try.sh ${{ matrix.kind }}
+      - name: Remove the package
+        if: matrix.kind == 'deb'
+        run: |
+          apt-get remove -y sbc-geophysics
+          test ! -e /usr/lib/sbc
   release:
     if: startsWith(github.ref, 'refs/tags/sbc-v')
-    needs: [test, windows]
+    needs: [test, windows, linux-systems]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -142,6 +214,10 @@ jobs:
         with:
           name: SBC for Windows
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: SBC for Linux
+          path: dist
       - name: Compare the tag with the version
         run: |
           if [ ! -f "dist/SBC-${GITHUB_REF_NAME#sbc-v}-setup.exe" ]; then
@@ -152,10 +228,11 @@ jobs:
       - name: Write what changed
         run: PYTHONPATH=sbc/src python -m sbc.news > notes.md
       # Not the "latest" one of the repository, which is for WATex.
-      - name: Publish the installer
+      - name: Publish the programs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/SBC-*-setup.exe \
+            dist/SBC-*-amd64.deb dist/SBC-x86_64.AppImage \
             --verify-tag --latest=false --notes-file notes.md \
             --title "SBC ${GITHUB_REF_NAME#sbc-v}"
