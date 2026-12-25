@@ -24,6 +24,7 @@ from ..io._table import read_table
 from ..io._water import _ABSENT, _LESS
 from ..utils.validation import (
     check_option,
+    find_column,
     find_columns,
     normalize_name,
 )
@@ -396,11 +397,11 @@ class GroupComparison(BaseSurveyModel):
         columns: Mapping[str, str] | None,
         log: list[str],
     ) -> None:
-        group = _column_of(frame, self.group, "group")
+        group = find_column(frame, self.group, "group")
         names = [group]
         if self.paired_by is not None:
             names.append(
-                _column_of(frame, self.paired_by, "paired_by")
+                find_column(frame, self.paired_by, "paired_by")
             )
         lost = frame[names].isna().any(axis=1)
         if lost.any():
@@ -748,20 +749,6 @@ class GroupComparison(BaseSurveyModel):
                     "results are wider for it, but stay a little too "
                     "sure."
                 )
-
-
-def _column_of(frame: pd.DataFrame, name: str, option: str) -> Any:
-    """Return the column, whatever its capitals and accents."""
-    if name in frame:
-        return name
-    for column in frame:
-        if normalize_name(column) == normalize_name(name):
-            return column
-    raise SurveyError(
-        f"Column {name!r} not found. Columns are: "
-        f"{', '.join(map(str, frame.columns))}. Name it with "
-        f"`{option}`."
-    )
 
 
 def _to_names(column: pd.Series) -> NDArray:

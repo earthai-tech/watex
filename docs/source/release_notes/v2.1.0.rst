@@ -62,6 +62,8 @@ Highlights
   forecast has scenarios and can be compared with the field, and the priority says its reasons. See :ref:`guide-water-points`.
 - |Feature| **Comparison of small groups.** :class:`~watex.GroupComparison` compares rivers, aquifers or seasons from a few samples, and says
   what they cannot show. See :ref:`guide-small-groups`.
+- |Feature| **Sea water.** :class:`~watex.SeawaterMixing` gives the share of sea water in each sample, and says whether the metals come from
+  the sea. See :ref:`guide-sea-mixing`.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and

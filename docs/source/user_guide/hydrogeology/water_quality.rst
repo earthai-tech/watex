@@ -319,6 +319,7 @@ Detailed guides
 
    water_file
    small_groups
+   sea_mixing
 
 .. code-dropdown:: /../scripts/generate_user_guide_water_quality.py
    :language: python
