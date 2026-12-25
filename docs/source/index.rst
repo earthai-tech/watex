@@ -503,8 +503,23 @@ WATex: water exploration in Python
        </article>
        <article class="wx-place" role="tabpanel" id="place-mara"
                 aria-labelledby="tab-mara">
-         <img src="_static/home/place-mara.webp" width="1360" height="880"
-              loading="lazy" alt="Suspended matter at two bridges: higher after the grassland than after the forest.">
+         <figure class="wx-place-figure">
+           <div class="wx-place-views">
+             <img src="_static/home/place-mara.webp" width="1360" height="880"
+                  loading="lazy" alt="Suspended matter at two bridges: higher after the grassland than after the forest.">
+             <img src="_static/home/paper-mara.webp" width="1578" height="1133"
+                  loading="lazy" alt="Figure of the paper: the soil carried each month at two bridges, Emarti after the forest and NMB after the grassland. NMB is higher in almost every month.">
+           </div>
+           <figcaption>
+             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
+               <button type="button" aria-pressed="true">WATex</button>
+               <button type="button" aria-pressed="false">The paper</button></span>
+             <span class="wx-place-credits"><span>Drawn by WATex from the data of the paper</span>
+             <span>Figure 7 of <a
+               href="https://doi.org/10.1371/journal.pone.0192828">Dutton et al., 2018</a>, <a
+               href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Emarti is after the forest, NMB after the grassland</span></span>
+           </figcaption>
+         </figure>
          <div class="wx-place-text">
            <p class="wx-place-where"><i class="fa-solid fa-location-dot"
               aria-hidden="true"></i> Mara River, Kenya</p>

@@ -175,6 +175,35 @@ if (places) {
   choose(0);
 }
 
+/* The figure of the paper replaces the one of WATex under the mouse, or
+ * when the reader presses its button, as on a phone. */
+document.querySelectorAll(".wx-place-figure").forEach((figure) => {
+  const views = figure.querySelector(".wx-place-views");
+  const group = figure.querySelector(".wx-place-switch");
+  const buttons = [...group.children];
+  let kept = false;
+  const show = (paper) => figure.classList.toggle("is-paper", paper);
+  buttons.forEach((button, i) =>
+    button.addEventListener("click", () => {
+      kept = i === 1;
+      buttons.forEach((other, j) =>
+        other.setAttribute("aria-pressed", i === j),
+      );
+      show(kept);
+    }),
+  );
+  views.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") show(true);
+  });
+  views.addEventListener("pointerleave", () => show(kept));
+  // A tap on the picture does the same as the other button.
+  views.addEventListener("click", (event) => {
+    if (event.pointerType !== "mouse") buttons[kept ? 0 : 1].click();
+  });
+  figure.classList.add("has-paper");
+  group.hidden = false;
+});
+
 /* A plot of the gallery moves when the reader asks, one at a time. */
 if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   const shows = [...document.querySelectorAll(".wx-show")];

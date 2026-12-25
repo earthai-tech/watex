@@ -1197,6 +1197,106 @@ html .bd-main .bd-content .wx-short-figure img {
   filter: none;
 }
 
+/* The picture of WATex, and the figure of the paper on hover. Without
+ * JavaScript, one follows the other. */
+html .bd-main .bd-content .wx-place-figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+
+.wx-place-views {
+  position: relative;
+  margin: auto 0;
+}
+
+html .bd-main .bd-content .has-paper .wx-place-views img {
+  transition: opacity 0.25s;
+}
+
+html .bd-main .bd-content .has-paper .wx-place-views img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+
+html .bd-main .bd-content .has-paper.is-paper .wx-place-views img {
+  opacity: 0;
+}
+
+html .bd-main .bd-content .has-paper.is-paper .wx-place-views img + img {
+  opacity: 1;
+}
+
+html .bd-main .bd-content .wx-place-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--wx-line);
+  background: var(--wx-surface);
+  color: var(--wx-muted);
+  font-size: 0.88rem;
+}
+
+.wx-place-switch {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.wx-place-switch[hidden] {
+  display: none;
+}
+
+/* Both credits keep their room, so that nothing moves on hover. */
+.wx-place-credits {
+  display: grid;
+  flex: 1 1 14rem;
+  align-items: center;
+  text-align: left;
+}
+
+.has-paper .wx-place-credits > span {
+  grid-area: 1 / 1;
+}
+
+.has-paper:not(.is-paper) .wx-place-credits > :last-child,
+.is-paper .wx-place-credits > :first-child {
+  visibility: hidden;
+}
+
+.wx-place-switch button {
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wx-ink);
+  font-weight: 650;
+}
+
+.wx-place-switch button:hover {
+  border-color: var(--wx-orange);
+}
+
+.wx-place-switch button:focus-visible {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: 2px;
+}
+
+.has-paper:not(.is-paper) .wx-place-switch button:first-child,
+.is-paper .wx-place-switch button:last-child {
+  border-color: var(--wx-water);
+  color: var(--wx-water);
+  box-shadow: inset 0 -2px var(--wx-orange-fill);
+}
+
 .wx-place-text {
   display: flex;
   flex-direction: column;
