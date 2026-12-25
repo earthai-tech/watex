@@ -276,7 +276,7 @@ The options of a method have their rules in `_parameter_constraints`, and the ar
 
 The code of a method reports its progress with `current_tracker()`, and `verbose` is the last option of its `__init__`. A test checks it for every estimator.
 
-For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. Its `release` and `date` also make the banner at the top of the pages, which links to this version in the changelog and disappears when the reader closes it, or after 60 days. A correction, such as 2.1.1, changes them too. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
+For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. Its `release` and `date` also make the banner at the top of the pages, which links to this version in the changelog and disappears when the reader closes it, or after 60 days. A correction, such as 2.1.1, changes them too. Write the new version at the top of `index.rst` too: a test compares them. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
 
 ## 28. Examples and home page
 

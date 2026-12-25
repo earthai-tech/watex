@@ -10,7 +10,7 @@ WATex: water exploration in Python
      <div class="wx-wrap wx-hero-body">
        <div class="wx-hero-copy">
          <ul class="wx-badges">
-           <li>Version 2.0</li>
+           <li>Version 2.1</li>
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
@@ -643,7 +643,7 @@ WATex: water exploration in Python
      <a class="wx-user-name" href="https://univ-fhb.edu.ci/">Université Félix Houphouët-Boigny</a>
      <span class="wx-user-where">Abidjan, Côte d'Ivoire</span></li>
      <li><a class="wx-flip" href="https://inphb.edu.ci/"
-       aria-label="INP-HB. Today: WATex 2.0 is here"><span class="wx-flip-card">
+       aria-label="INP-HB. Today: WATex 2 is here"><span class="wx-flip-card">
        <span class="wx-flip-front">
 
 .. raw:: html
@@ -652,7 +652,7 @@ WATex: water exploration in Python
 .. raw:: html
 
    </span>
-     <span class="wx-flip-back"><small>Today</small> WATex 2.0 is here</span>
+     <span class="wx-flip-back"><small>Today</small> WATex 2 is here</span>
      </span></a>
      <a class="wx-user-name" href="https://inphb.edu.ci/">INP-HB</a>
      <span class="wx-user-where">Yamoussoukro, Côte d'Ivoire</span></li>
