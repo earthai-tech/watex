@@ -5,7 +5,7 @@ Version 2.1.0
 
 |Feature| |New| |Enhancement| |API Change| |Fix| |Docs|
 
-*In development, not released yet*
+*25 December 2026*
 
 WATex 2.1 prepares the data before the inversion, measures their quality, and lets you write in a section what you already know
 of the ground. It goes further with the induced polarization, up to the borehole for an ore body. It also follows the rivers, from a

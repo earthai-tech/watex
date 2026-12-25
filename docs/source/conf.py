@@ -103,7 +103,13 @@ if os.environ.get("WATEX_DOCS_OFFLINE"):
 # reads a file from the website, so it stays empty in a copy of the
 # site on a computer. This one is written in the pages.
 VERSIONS = [
-    {"name": "2.1", "note": "In development", "url": None},
+    {
+        "name": "2.1",
+        "note": "On PyPI",
+        "url": "https://pypi.org/project/watex/2.1.0/",
+        "release": "2.1.0",
+        "date": "2026-12-25",
+    },
     {
         "name": "2.0",
         "note": "On PyPI",

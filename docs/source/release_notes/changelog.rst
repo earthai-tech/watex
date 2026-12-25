@@ -23,7 +23,7 @@ entries:
 2.1.0
 -----
 
-*In development*
+*25 December 2026*
 
 Added
 ~~~~~
