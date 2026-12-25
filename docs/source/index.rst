@@ -488,8 +488,23 @@ WATex: water exploration in Python
        </article>
        <article class="wx-place" role="tabpanel" id="place-baohuashan"
                 aria-labelledby="tab-baohuashan">
-         <img src="_static/home/place-baohuashan.webp" width="1360" height="880"
-              loading="lazy" alt="Section of the polarization, with two boreholes and their copper.">
+         <figure class="wx-place-figure">
+           <div class="wx-place-views">
+             <img src="_static/home/place-baohuashan.webp" width="1360" height="880"
+                  loading="lazy" alt="Section of the polarization, with two boreholes and their copper.">
+             <img src="_static/home/paper-baohuashan.webp" width="1657" height="1432"
+                  loading="lazy" alt="Figure of the paper: the rocks and the bodies of copper and molybdenum ore along three boreholes.">
+           </div>
+           <figcaption>
+             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
+               <button type="button" aria-pressed="true">WATex</button>
+               <button type="button" aria-pressed="false">The paper</button></span>
+             <span class="wx-place-credits"><span>Drawn by WATex from the data of the paper</span>
+             <span>Figure 14 of <a
+               href="https://doi.org/10.1016/j.oregeorev.2026.107690">Kouabena et al., 2026</a>, <a
+               href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Red is the rich copper ore</span></span>
+           </figcaption>
+         </figure>
          <div class="wx-place-text">
            <p class="wx-place-where"><i class="fa-solid fa-location-dot"
               aria-hidden="true"></i> Baohuashan, China</p>
