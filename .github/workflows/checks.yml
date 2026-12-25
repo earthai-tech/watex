@@ -1,0 +1,83 @@
+# The one workflow that checks a change: package, documentation and SBC.
+# A pull request has a short check, and only for its last commit.
+# The branch v2 has the complete one: one runs, and only the newest
+# merge waits. A push to another branch, without a pull request,
+# starts nothing.
+name: checks
+on:
+  push:
+    branches: [v2]
+  pull_request:
+    # "closed" starts no job. It stops the check that still runs.
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.files.outputs.full }}
+      sbc: ${{ steps.files.outputs.sbc }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Choose the checks
+        id: files
+        run: |
+          full=true
+          sbc=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The first parent is the branch that receives the change.
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/files"
+            cat "$RUNNER_TEMP/files"
+            grep -qE '^(\.github/workflows|sbc/packaging)/' \
+              "$RUNNER_TEMP/files" || full=false
+            grep -qE '^(\.github/workflows|sbc|watex)/' \
+              "$RUNNER_TEMP/files" || sbc=false
+          fi
+          echo "full=$full" | tee -a "$GITHUB_OUTPUT"
+          echo "sbc=$sbc" | tee -a "$GITHUB_OUTPUT"
+
+  tests:
+    needs: plan
+    uses: ./.github/workflows/tests.yml
+    with:
+      full: ${{ needs.plan.outputs.full == 'true' }}
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  sbc:
+    needs: plan
+    if: needs.plan.outputs.sbc == 'true'
+    uses: ./.github/workflows/sbc.yml
+    with:
+      full: ${{ needs.plan.outputs.full == 'true' }}
+
+  # One line that says if everything passed.
+  all:
+    if: always() && github.event.action != 'closed'
+    needs: [plan, tests, sbc]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Look at the results
+        env:
+          PLAN: ${{ needs.plan.result }}
+          TESTS: ${{ needs.tests.result }}
+          SBC: ${{ needs.sbc.result }}
+          WANTED: ${{ needs.plan.outputs.sbc }}
+        run: |
+          echo "plan: $PLAN, tests and documentation: $TESTS, SBC: $SBC"
+          [ "$PLAN" = success ] && [ "$TESTS" = success ]
+          [ "$SBC" = success ] ||
+            { [ "$SBC" = skipped ] && [ "$WANTED" = false ]; }

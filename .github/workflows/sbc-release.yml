@@ -1,0 +1,55 @@
+# Runs only when a tag of SBC is pushed, such as sbc-v0.26.0. It
+# publishes the programs in the releases of this repository, where every
+# SBC looks for a new version.
+name: SBC release
+on:
+  push:
+    tags: ["sbc-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbc-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  programs:
+    uses: ./.github/workflows/sbc.yml
+
+  release:
+    needs: programs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: SBC for Windows
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: SBC for Linux
+          path: dist
+      - name: Compare the tag with the version
+        run: |
+          if [ ! -f "dist/SBC-${GITHUB_REF_NAME#sbc-v}-setup.exe" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the installer is:"
+            ls dist
+            exit 1
+          fi
+      - name: Write what changed
+        run: PYTHONPATH=sbc/src python -m sbc.news > notes.md
+      # Not the "latest" one of the repository, which is for WATex.
+      - name: Publish the programs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/SBC-*-setup.exe \
+            dist/SBC-*-amd64.deb dist/SBC-x86_64.AppImage \
+            --verify-tag --latest=false --notes-file notes.md \
+            --title "SBC ${GITHUB_REF_NAME#sbc-v}"

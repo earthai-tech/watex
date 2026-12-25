@@ -26,14 +26,14 @@ repository on GitHub:
      - Sends the package to `PyPI <https://pypi.org/project/watex/>`__.
    * - ``CODECOV_TOKEN``
      - Sends the coverage of the tests to `Codecov
-       <https://codecov.io/gh/earthai-tech/watex>`__, at each push.
+       <https://codecov.io/gh/earthai-tech/watex>`__, at each check.
 
 Each release
 ------------
 
 #. Write the version in ``watex/__init__.py``, without ``.dev0``.
 #. In the release notes and the :ref:`changelog`, replace "in development" by the date.
-#. Push to ``v2``, and wait until all the tests pass.
+#. Push to ``v2``, and wait until the workflow ``checks`` is green there.
 #. Push a tag, which is ``v`` and the version:
 
 .. code-block:: bash

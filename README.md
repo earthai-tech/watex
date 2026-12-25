@@ -4,7 +4,7 @@
     <img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/banner-light.webp" alt="WATex: water exploration in Python" width="100%"/>
   </picture>
   <br/>
-  <a href="https://github.com/earthai-tech/watex/actions/workflows/tests.yml?query=branch%3Av2"><img alt="Tests" src="https://github.com/earthai-tech/watex/actions/workflows/tests.yml/badge.svg?branch=v2"/></a>
+  <a href="https://github.com/earthai-tech/watex/actions/workflows/checks.yml?query=branch%3Av2"><img alt="Tests" src="https://github.com/earthai-tech/watex/actions/workflows/checks.yml/badge.svg?branch=v2"/></a>
   <a href="https://codecov.io/gh/earthai-tech/watex/tree/v2"><img alt="Coverage" src="https://codecov.io/gh/earthai-tech/watex/branch/v2/graph/badge.svg"/></a>
   <a href="https://pypi.org/project/watex/"><img alt="Version on PyPI" src="https://img.shields.io/pypi/v/watex?color=blue"/></a>
   <a href="https://github.com/earthai-tech/watex/blob/v2/LICENSE"><img alt="License BSD-3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-blue"/></a>

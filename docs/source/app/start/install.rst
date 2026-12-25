@@ -74,7 +74,7 @@ The installation
    Where you can not install a program, there is also **SBC without installation**. This one still
    needs a free `GitHub account <https://github.com/login>`__. Sign in, open the first line of the
    `list of the builds
-   <https://github.com/earthai-tech/watex/actions/workflows/sbc.yml?query=branch%3Av2+is%3Asuccess>`__,
+   <https://github.com/earthai-tech/watex/actions/workflows/checks.yml?query=branch%3Av2+is%3Asuccess>`__,
    and take it under **Artifacts**. Extract the whole folder and open ``SBC.exe`` in it. Keep its
    files together: the program does not start from inside the ``.zip`` file, or if you move it
    alone.

@@ -28,10 +28,17 @@ change is good:
 
 The tests run every example of the docstrings and of these pages, and compare the
 result with what is written. If your change gives another number, the page has to
-change with it. GitHub runs the same commands on Linux and Windows.
+change with it.
 
 Pull request
 ------------
 
 Send it to the branch ``v2``. It holds the code, its tests, its page in the user guide and
 one line in the :ref:`changelog`.
+
+One workflow of GitHub, ``checks``, runs the same commands. On a pull request it is short: Linux,
+the documentation, and SBC if the change touches it. A new commit stops the check of the one
+before, and the merge stops what still runs. A push without a pull request starts nothing. After
+a merge, ``v2`` gets the complete check, with Windows and the programs of SBC. When several pull
+requests are merged one after the other, only the last one waits for it. The line ``all`` says
+if everything passed.
