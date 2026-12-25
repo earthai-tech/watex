@@ -190,6 +190,9 @@ Electrical resistivity methods
    Time-lapse ERT </user_guide/resistivity/monitoring>
       The same line on several dates, and what changed under it.
 
+   MADF: unusual parts of a line </user_guide/resistivity/anomalies>
+      A leak under a landfill, a fracture or a hollow, found by three detectors together.
+
 Polarization and self-potential methods
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

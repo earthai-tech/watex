@@ -33,6 +33,64 @@ def invert(window):
     assert not window.errors
 
 
+def test_madf(window, line, tmp_path):
+    window.item.views = ["madf"]
+    assert not line.shows_madf
+    invert(window)
+    panel = window._panel
+    assert panel._place.currentData() == "alone"
+
+    def place(name):
+        panel._place.setCurrentIndex(panel._place.findData(name))
+        panel._place.activated.emit(panel._place.currentIndex())
+        window.view.figure.clear()
+        window.view.draw()
+        return [
+            ax.get_title(loc="left").split(": ")[1].split(",")[0]
+            for ax in window.view.figure.axes
+            if ax.get_title(loc="left")
+        ]
+
+    assert place("no") == ["Resistivity", "Chargeability"]
+    assert "unusual" not in window.meaning.toPlainText()
+    assert place("under") == ["Resistivity", "MADF"]
+    assert place("alone") == ["MADF"]
+    assert panel._ticks["madf"].isChecked()
+    panel._ticks["coverage"].setChecked(True)
+    assert panel._place.currentData() == "others"
+
+    # The clay and the fracture, and the calculation is kept.
+    found = line.find_unusual()
+    assert found.n_zones_ == 2 and line.find_unusual() is found
+    assert "2 unusual zones" in window.meaning.toPlainText()
+    panel._set("madf_target", "high")
+    assert line.find_unusual() is not found
+    panel._set("madf_target", "low")
+    panel._set("madf_over", 0.9)
+    assert line.find_unusual().threshold_ == 0.9
+    panel._set("madf_over", None)
+    window.export_to(tmp_path / "line.xlsx")
+    book = pd.read_excel(tmp_path / "line.xlsx", sheet_name=None)
+    assert len(book["Unusual zones"]) == 2
+    assert "MADF: look for" in set(book["Method"]["what"])
+
+    window.project.save(tmp_path / "line.sbc")
+    (back,) = Project.load(tmp_path / "line.sbc").items
+    assert back.madf_target == "low" and back.shows_madf
+    pd.testing.assert_frame_equal(
+        back.find_unusual().zones_, line.find_unusual().zones_
+    )
+
+
+def test_madf_of_a_ground_without_change(window, line):
+    invert(window)
+    line.result.section_["resistivity"] = 100.0
+    window._panel._set("views", ["madf"])
+    text = window.view.figure.texts[0].get_text()
+    assert "All the points have the same resistivity" in text
+    assert "unusual" not in window.meaning.toPlainText()
+
+
 def test_speeds(window, line):
     panel = window._panel
     assert line.speed == "fast"

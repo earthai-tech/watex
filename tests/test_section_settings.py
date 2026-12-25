@@ -254,20 +254,20 @@ def test_distances_at_the_top_only(hilly, usual):
         with wx.option_context(**options):
             return model.plot("section")
 
-    ax = draw(hilly)
+    ax = draw(hilly, section_distance="both")
     low = ax.child_axes[0].get_window_extent().y1
     assert ax.xaxis.get_visible()
-    ax = draw(hilly, section_distance="top")
+    # This is the usual choice: the same numbers twice say nothing.
+    ax = draw(hilly)
     assert not ax.xaxis.get_visible()
     words = [text.get_text() for text in ax.texts]
     assert any("Distances in metres" in text for text in words)
     # The colors take the place of the axis.
     assert ax.child_axes[0].get_window_extent().y1 > low + 10
     # Names are at the top: the distances stay below.
-    with wx.option_context(section_distance="top"):
-        assert hilly.plot("section", stations=True).xaxis.get_visible()
+    assert hilly.plot("section", stations=True).xaxis.get_visible()
     # A flat ground has only one axis, already at the top.
-    assert draw(usual, section_distance="top").xaxis.get_visible()
+    assert draw(usual).xaxis.get_visible()
     plt.close("all")
 
 

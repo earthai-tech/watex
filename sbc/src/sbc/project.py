@@ -472,11 +472,22 @@ class Line(Processed):
     #: Limits of the kinds of ground: mV/V or mrad, and ohm.m.
     polarized_over: float | None = None
     conductive_under: float | None = None
+    #: MADF: what to look for, and how to draw it.
+    madf_target: str = "both"
+    madf_share: float = 0.1
+    madf_over: float | None = None
+    madf_smooth: float = 0.7
+    madf_points: bool = True
+    madf_contours: bool = True
+    madf_colors: str = ""
     #: The iteration to show. None is the last one.
     step: int | None = None
     result: Any = field(default=None, repr=False)
     survey: ElectricalSurvey = field(init=False, repr=False)
     _taken: Work | None = field(default=None, init=False, repr=False)
+    _madf: tuple = field(
+        default=(None, None, None), init=False, repr=False
+    )
     notes: list[str] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -525,6 +536,27 @@ class Line(Processed):
             names += ["n_bands", "remove_coupling"]
         options = {name: getattr(self, name) for name in names}
         return getattr(wx, self.method)(**(options | changed))
+
+    @property
+    def shows_madf(self) -> bool:
+        """If the figure has the MADF of a result."""
+        return self.result is not None and "madf" in (self.views or ())
+
+    def find_unusual(self) -> wx.MADF:
+        """Return the MADF of the result, with the settings here."""
+        options = {
+            "target": self.madf_target,
+            "share": self.madf_share,
+            "threshold": self.madf_over or "youden",
+        }
+        # The window asks often.
+        result, known, found = self._madf
+        if result is not self.result or known != options:
+            # Without a fixed seed, the zones would change each time.
+            found = wx.MADF(**options, random_state=0)
+            found.fit(self.result)
+            self._madf = self.result, options, found
+        return found
 
     @property
     def own_ground(self) -> pd.DataFrame:
@@ -752,6 +784,8 @@ _LINE = (
     *("fill", "dots", "whole", "veil", "step"),
     *("top_only", "small_ticks", "drilled"),
     *("polarized_over", "conductive_under"),
+    *("madf_target", "madf_share", "madf_over", "madf_smooth"),
+    *("madf_points", "madf_contours", "madf_colors"),
 )
 
 

@@ -17,6 +17,7 @@ First run
    erp-map            axes and places to check on many lines
    ves                layers under a vertical electrical sounding
    ert                section of the resistivity under a line
+   madf               unusual parts of a line, such as a leak
    ip                 section of the polarization, clay or water
    sip                sections of the phase at several frequencies
    ssip               the same, from raw .SRS recordings

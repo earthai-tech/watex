@@ -9,6 +9,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from watex import MADF
+from watex.exceptions import WatexError
 from watex.geophysics.erp._reading import ProfileInterpretation
 from watex.geophysics.ves._reading import (
     SoundingInterpretation,
@@ -18,7 +20,14 @@ from watex.interpretation import TargetBodies
 from watex.utils.validation import short
 
 from . import calculations
-from .project import Fence, Item, LayerModel, Profile, Sounding
+from .project import (
+    Fence,
+    Item,
+    LayerModel,
+    Line,
+    Profile,
+    Sounding,
+)
 
 _LIMITS = (
     "The names come from the resistivity, for hard rock under a "
@@ -31,13 +40,25 @@ _BODIES = (
     "and clay are polarized too. Only a borehole gives the depth and "
     "the grade."
 )
+_UNUSUAL = (
+    "An anomaly is only a place that is not like the rest of the "
+    "line. MADF does not say what it is: a leak, water, clay, a pipe "
+    "or bad measurements. Dig or drill to know."
+)
+#: On simulated lines, false zones had fewer points than this.
+_FEW = 10
 _MARGINS = "cellpadding='3' cellspacing='0'"
 
-Reading = SoundingInterpretation | ProfileInterpretation | TargetBodies
+Reading = (
+    SoundingInterpretation
+    | ProfileInterpretation
+    | TargetBodies
+    | MADF
+)
 
 
 def read_item(item: Item | None) -> Reading | None:
-    """Interpret a sounding or a profile that has a result."""
+    """Interpret an item that has a result."""
     if isinstance(item, Sounding) and item.model is not None:
         if item.used().empty:
             return None
@@ -53,6 +74,12 @@ def read_item(item: Item | None) -> Reading | None:
         # The bodies of another block say nothing about this one.
         if item.bodies_of == item.body_key():
             return item.bodies
+    if isinstance(item, Line) and item.shows_madf:
+        try:
+            return item.find_unusual()
+        except WatexError:
+            # The figure says why.
+            return None
     return None
 
 
@@ -93,12 +120,14 @@ def describe(found: Reading | None, item: Item | None = None) -> str:
     """Return the page of the window, in HTML."""
     if found is None:
         return (
-            "<p>Invert a sounding, find the station of a profile, or "
-            "find the bodies of lines in 3D, to read here what the "
-            "result can mean.</p>"
+            "<p>Invert a sounding, find the station of a profile, "
+            "show the MADF of a line, or find the bodies of lines in "
+            "3D, to read here what the result can mean.</p>"
         )
     if isinstance(found, TargetBodies):
         return _describe_bodies(found, item)
+    if isinstance(found, MADF):
+        return _describe_madf(found)
     sounding = isinstance(found, SoundingInterpretation)
     if sounding:
         parts = [f"<h3>Ground, {escape(found.curve_type)}</h3>"]
@@ -131,6 +160,13 @@ def sheets(item: Item) -> dict[str, pd.DataFrame]:
                 {"Note": [*body_notes(found), _BODIES]}
             ),
         }
+    if isinstance(found, MADF):
+        return {
+            "Unusual zones": _unusual(found),
+            "Notes": pd.DataFrame(
+                {"Note": [*madf_notes(found), _UNUSUAL]}
+            ),
+        }
     notes = list(found.notes)
     if isinstance(found, SoundingInterpretation):
         out = {"Ground": _grounds(found)}
@@ -155,6 +191,57 @@ def _describe_bodies(found: TargetBodies, item: Fence) -> str:
     notes = "".join(f"<li>{escape(n)}</li>" for n in body_notes(found))
     parts.append(f"<ul>{notes}</ul><p><i>{_BODIES}</i></p>")
     return "".join(parts)
+
+
+def _describe_madf(found: MADF) -> str:
+    title = _count(found.n_zones_, "unusual zone", "unusual zones")
+    parts = [f"<h3>{title}</h3>"]
+    if found.n_zones_:
+        parts.append(_table(_unusual(found)))
+    notes = "".join(f"<li>{escape(n)}</li>" for n in madf_notes(found))
+    parts.append(f"<ul>{notes}</ul><p><i>{_UNUSUAL}</i></p>")
+    return "".join(parts)
+
+
+def madf_notes(found: MADF) -> list[str]:
+    """Say what to check, with the names of the window."""
+    part = found.n_anomalies_ / found.n_points_
+    notes = [
+        f"{part:.1%} of the blocks are anomalies, with a score over "
+        f"{found.threshold_:.2f}."
+    ]
+    if part > 0.25:
+        notes.append(
+            "This is too much to be unusual. Reduce the unusual part, "
+            "or look for a low or a high resistivity only."
+        )
+    small = found.zones_.index[found.zones_["points"] < _FEW]
+    if len(small):
+        names = ", ".join(str(n) for n in small)
+        notes.append(
+            f"Fewer than {_FEW} blocks, so perhaps not real: zone "
+            f"{names}."
+        )
+    return notes
+
+
+def _unusual(found: MADF) -> pd.DataFrame:
+    rows = found.zones_
+    return pd.DataFrame(
+        {
+            "Zone": rows.index,
+            "From (m)": [short(v) for v in rows["x_from"]],
+            "To (m)": [short(v) for v in rows["x_to"]],
+            "Top (m deep)": rows["depth_from"].round(1),
+            "Bottom (m deep)": rows["depth_to"].round(1),
+            "Blocks": rows["points"].astype(int),
+            "Score": rows["score"].round(2),
+            "Resistivity (ohm.m)": [
+                short(v) for v in rows["resistivity"]
+            ],
+            "Times the usual resistivity": rows["ratio"].round(2),
+        }
+    )
 
 
 def body_notes(found: TargetBodies) -> list[str]:

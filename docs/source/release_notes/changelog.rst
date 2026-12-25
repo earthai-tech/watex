@@ -95,8 +95,9 @@ Added
   ``plot("step_2")`` for the section after an iteration.
 - |New| The options ``section_fill``, ``section_dots``, ``section_whole`` and ``section_veil`` of
   :func:`~watex.set_options`: blocks, small white points, all the blocks, and pale colors where the data see little.
-- |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
-  ``section_ticks``, for small ticks between the elevations.
+- |Enhancement| With a topography, a section has its distances on the ground only. The option ``section_distance="both"`` brings back
+  the second axis under it.
+- |New| The option ``section_ticks``, for small ticks between the elevations.
 - |Feature| :func:`~watex.plot_lines`: the sections of several lines on one page, with the same colors and the same distances, and
   one, two or more in each row. The legend is under each section, or only once. See :ref:`guide-ert-lines`.
 - |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in
@@ -110,6 +111,11 @@ Added
 - |New| ``plot("relaxation")`` of :class:`~watex.SIP` and :class:`~watex.SSIP`, and the column ``relaxation``: where the relaxation time
   is short or long, also when a narrow band does not give the time itself. See :ref:`guide-sip-short-long`.
 - |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
+
+- |Feature| :class:`~watex.MADF`, the multifaceted anomaly detection framework of Liu et al. (2024): three detectors find the unusual
+  parts of a line, such as a leak, and a smooth section shows their score. It lists the zones, predicts other lines from a clean one
+  with :meth:`~watex.MADF.predict`, and compares itself with an excavation with :meth:`~watex.MADF.check`. All its sections follow the topography. The command is ``watex madf``. See
+  :ref:`guide-madf`.
 
 .. rubric:: Ground in 3D
 
@@ -154,6 +160,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.28: the :ref:`MADF <app-madf>` of a line, alone or under its resistivity, with its unusual zones in the tab
+  *Interpretation* and in the Excel file.
 - |New| SBC 0.27: soundings are drawn with taller decades of resistivity, and ``View > Shape of the soundings`` has the
   :ref:`other axes <app-curve-look>`. ``View > Resistivity of the profiles`` makes the resistivity of a profile logarithmic.
 - |Feature| SBC 0.26: SBC :ref:`for Linux <app-install-linux>`, without Python: a package for Ubuntu, Debian and Mint, and a single

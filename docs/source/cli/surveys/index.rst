@@ -12,6 +12,7 @@ Commands for surveys
    ves
    ert
    timelapse
+   madf
    ip
    sip
    ssip

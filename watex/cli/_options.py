@@ -117,11 +117,14 @@ def add_options(
         if name in SKIPPED | skip:
             continue
         kind, text = texts.get(name, ("", ""))
+        annotation = str(argument.annotation)
         # Other methods have a shape too, such as that of a body.
         if name == "shape" and "tall" in kind:
             text = TEXTS["curve_shape"]
-        text = TEXTS.get(name, text)
-        how = _how(name, str(argument.annotation), kind)
+        # Only the smoothing of a profile counts stations.
+        if name != "smooth" or annotation != "float":
+            text = TEXTS.get(name, text)
+        how = _how(name, annotation, kind)
         if how is None:
             continue
         required = argument.default is argument.empty
@@ -240,7 +243,7 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": _shape, "metavar": "SHAPE"}
     if name in ("axis_color", "line_color"):
         return {"metavar": "COLOR"}
-    if name == "smooth":
+    if name == "smooth" and annotation != "float":
         return {
             "nargs": "?",
             "const": True,
@@ -296,10 +299,13 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": float, "metavar": "NUMBER"}
     if types == {"int"} or name == "random_state":
         return {"type": int, "metavar": "N"}
+    if types == {"float", "str"}:
+        unit = "FLOW" if name == "shift" else "NUMBER"
+        return {"type": _value_or_name, "metavar": f"{unit} or NAME"}
+    if annotation == "tuple[float, float]":
+        return {"type": _two_values, "metavar": "NUMBER,NUMBER"}
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
-    if name == "shift" and types == {"float", "str"}:
-        return {"type": _flow_or_name, "metavar": "FLOW or NAME"}
     if name in ("step", "max_gap", "max_step", "hidden", "max_travel"):
         return {"metavar": "TIME"}
     if name in ("start", "end"):
@@ -318,11 +324,20 @@ def _number_or_name(text: str) -> int | str:
         return text
 
 
-def _flow_or_name(text: str) -> float | str:
+def _value_or_name(text: str) -> float | str:
     try:
         return float(text)
     except ValueError:
         return text
+
+
+def _two_values(text: str) -> tuple[float, float]:
+    try:
+        return _two_numbers(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not two numbers, such as 1,5"
+        ) from None
 
 
 def pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:

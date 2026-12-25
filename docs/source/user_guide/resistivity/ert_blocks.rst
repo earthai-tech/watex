@@ -181,8 +181,8 @@ Six options of :func:`~watex.set_options` change all the sections:
      - All the blocks, with the sides that have no measurement
    * - ``section_veil=True``
      - Pale colors where the measurements hardly see the ground
-   * - ``section_distance="top"``
-     - With a topography, no axis of distances under the section, because they are already on the ground. The colors move up
+   * - ``section_distance="both"``
+     - With a topography, the distances are on the ground only (``"top"``). This adds an axis of distances under the section too
    * - ``section_ticks=True``
      - Small ticks without values between the elevations, and a thicker axis
    * - ``section_boreholes=False``
@@ -193,7 +193,7 @@ Six options of :func:`~watex.set_options` change all the sections:
    :align: center
    :width: 95%
 
-   The usual axes, then the distances at the top only, with small ticks each metre between the elevations.
+   With ``section_distance="both"``, then the usual axes, with small ticks each metre between the elevations.
 
 The same settings on other lines
 --------------------------------

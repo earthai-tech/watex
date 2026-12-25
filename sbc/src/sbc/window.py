@@ -152,6 +152,8 @@ _DRAWN = (
     *("polarized_over", "conductive_under", "dip"),
     *("least_resistivity", "most_resistivity", "density"),
     *("least_ip", "most_ip"),
+    *("madf_target", "madf_share", "madf_over", "madf_smooth"),
+    *("madf_points", "madf_contours", "madf_colors"),
 )
 #: Space between the line of distances and a section, in points.
 # Options of watex in the menu View: title, choices and usual value.

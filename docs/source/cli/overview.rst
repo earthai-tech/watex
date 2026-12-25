@@ -75,6 +75,8 @@ These commands read what you measured at the surface. The first two need a profi
      - The :ref:`section of the resistivity <guide-ert>` under a line
    * - :ref:`watex timelapse <cli-timelapse>`
      - What :ref:`changed under a line <guide-monitoring>` between two dates or more
+   * - :ref:`watex madf <cli-madf>`
+     - The :ref:`unusual parts of a line <guide-madf>`, such as a leak
    * - :ref:`watex ip <cli-ip>`
      - The :ref:`section of the polarization <guide-ip>`, to separate clay from water
    * - :ref:`watex sip <cli-sip>`

@@ -73,6 +73,19 @@ def test_section_with_views():
     assert len(table) > 100
 
 
+def test_leak_of_a_landfill(capsys):
+    assert run("example madf line.csv") == 0
+    line = "madf line.csv --source measured --random-state 0"
+    assert run(f"{line} --threshold cost --cost 1,20") == 0
+    found = capsys.readouterr().out
+    assert "n_anomalies" in found
+    assert "depth_from" in found
+    code = run(f"{line} --threshold 0.5 --smooth 1 --figure a.png")
+    assert code == 0
+    assert "threshold    0.5" in capsys.readouterr().out
+    assert run(f"{line} --cost 1") == 2
+
+
 def test_changes_between_dates():
     line = FILES / "village_line.csv"
     code = run(

@@ -511,6 +511,52 @@ SETTINGS: dict[str, tuple[str, str]] = {
         "Highest resistivity of a conductor (ohm.m), for the same "
         "section. Leave it empty for a quarter of the middle value.",
     ),
+    "madf_place": (
+        "Show",
+        "MADF gives each place a score, from 0 (usual ground) to 1 "
+        "(unusual ground), from three detectors. Show it under the "
+        "resistivity to compare them, or alone. For other sections "
+        "with it, use the ticks of <i>Sections to show</i>. It needs "
+        "the result of <i>Invert</i>.",
+    ),
+    "madf_target": (
+        "Look for",
+        "What is unusual for you. A leak, clay or water in a fracture "
+        "has a <i>low</i> resistivity, and a hollow or a dry rock a "
+        "<i>high</i> one. With both, a strong low can hide a weaker "
+        "high.",
+    ),
+    "madf_share": (
+        "Unusual part",
+        "Part of the section that each detector takes as unusual. 10% "
+        "is a good start. Use less if the red points are everywhere, "
+        "and more for a large body.",
+    ),
+    "madf_over": (
+        "Anomaly over",
+        "Score above which a place is an anomaly, between 0 and 1. "
+        "Leave it empty for the score that agrees best with the three "
+        "detectors. A higher score keeps the strongest places only.",
+    ),
+    "madf_smooth": (
+        "Smoothing",
+        "How smooth the colors are. 0 shows the score of each block. "
+        "The anomalies do not change.",
+    ),
+    "madf_colors": (
+        "Colors",
+        "Colors of the scores. The first ones keep the usual ground "
+        "gray, so only the unusual one is seen.",
+    ),
+    "madf_points": (
+        "Red points",
+        "Put a red point on each block that is an anomaly.",
+    ),
+    "madf_contours": (
+        "Lines of equal score",
+        "Draw a thin line at each 0.1, and a thick one around the "
+        "anomalies.",
+    ),
     "least_ip": (
         "Chargeability over",
         "Least chargeability of a body (mV/V). Begin with about three "
@@ -576,6 +622,11 @@ PARTS = {
         *("depth", "max_iter", "robust", "speed", "views"),
         *("frequency", "step", "stations", "fill", "dots", "whole"),
         *("veil", "top_only", "small_ticks", "drilled", "errors"),
+    ),
+    "MADF, unusual ground": (
+        *("madf_place", "madf_target", "madf_share", "madf_over"),
+        *("madf_smooth", "madf_colors", "madf_points"),
+        "madf_contours",
     ),
     "Kinds of ground, for ore": (
         *("polarized_over", "conductive_under"),

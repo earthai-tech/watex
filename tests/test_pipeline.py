@@ -508,7 +508,9 @@ def data_of(name):
         return pd.DataFrame(table), options
     mesh = wx.Mesh2D.from_survey(survey)
     ground = mesh.fill(100.0)
-    if name == "ert":
+    if name in ("ert", "madf"):
+        # Without any noise, all the ground would be the same.
+        ground[mesh.box(x=(20, 30), depth=(1, 5))] = 20
         return wx.Ground2D(mesh, ground).simulate(survey), {}
     phase = mesh.fill(-10.0)
     if name == "ip":
@@ -527,6 +529,7 @@ def data_of(name):
         "sp",
         "sp_section",
         "ert",
+        "madf",
         "ip",
         "sip",
     ],

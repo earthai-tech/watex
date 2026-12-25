@@ -78,6 +78,9 @@ A current goes into the ground between two electrodes, and two others measure a 
    * - Follow what changes from one date to the next
      - The same line at two dates or more
      - :doc:`resistivity/monitoring`
+   * - Find a leak, or another zone that differs from its surroundings
+     - A line of 16 electrodes or more, and a clean line if possible
+     - :doc:`resistivity/anomalies`
 
 Polarization and self-potential methods
 ---------------------------------------

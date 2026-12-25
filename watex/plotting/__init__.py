@@ -6,6 +6,7 @@ from ._look import set_plot_style
 from ._map import plot_map
 from ._section import (
     above_ground,
+    draw_contours,
     draw_scale,
     plot_section,
     section_colors,
@@ -34,6 +35,7 @@ __all__ = [
     "apply_look",
     "curve_size",
     "data_color",
+    "draw_contours",
     "draw_fit",
     "draw_scale",
     "fit_log_axis",

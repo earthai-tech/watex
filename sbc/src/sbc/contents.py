@@ -297,6 +297,13 @@ def describe_arrays(survey) -> str:
     return text[0].upper() + text[1:]
 
 
+_TARGETS = {
+    "both": "low and high resistivity",
+    "low": "low resistivity",
+    "high": "high resistivity",
+}
+
+
 def _line_method(line: Line) -> list[tuple[str, Any]]:
     result, survey = line.result, line.result.survey_
     x = np.sort(survey.electrodes["x"].to_numpy())
@@ -328,6 +335,16 @@ def _line_method(line: Line) -> list[tuple[str, Any]]:
             rows.append(
                 (title, round(float(getattr(result, name)), 2))
             )
+    if line.shows_madf:
+        found = line.find_unusual()
+        rows += [
+            (f"MADF: {SETTINGS[f'madf_{name}'][0].lower()}", value)
+            for name, value in (
+                ("target", _TARGETS[line.madf_target]),
+                ("share", f"{line.madf_share:.0%}"),
+                ("over", round(found.threshold_, 2)),
+            )
+        ]
     return rows
 
 
