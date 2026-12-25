@@ -23,7 +23,7 @@ The command needs two files: the river, and the content of its suspended matter.
      method  trees
      filled  6.849 %
      (note: The methods were tested on 41 hidden periods of 25 days. Two power
-      laws predict hidden periods better than one. The second one starts at 17.6
+      laws fit clearly better than one. The second one starts at 17.6
       m3/s. Usual error on hidden periods: x1.77 for 'season', x1.59 for
       'rating', x1.28 for 'trees'. 'trees' is used.)
    Flux of contaminants

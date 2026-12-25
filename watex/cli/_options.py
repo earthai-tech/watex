@@ -300,7 +300,8 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
     if types == {"int"} or name == "random_state":
         return {"type": int, "metavar": "N"}
     if types == {"float", "str"}:
-        return {"type": _value_or_name, "metavar": "NUMBER or NAME"}
+        unit = "FLOW" if name == "shift" else "NUMBER"
+        return {"type": _value_or_name, "metavar": f"{unit} or NAME"}
     if annotation == "tuple[float, float]":
         return {"type": _two_values, "metavar": "NUMBER,NUMBER"}
     if types == {"int", "str"}:

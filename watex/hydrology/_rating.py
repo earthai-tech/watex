@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from numbers import Real
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
@@ -9,14 +10,25 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray, SurveyLike
 from ..base import BaseSurveyModel
-from ..compat.sklearn import StrOptions, whole_from
+from ..compat.sklearn import Interval, StrOptions, whole_from
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..io import read_river
-from ._power import PowerLaw, fit_limit, fit_power
+from ._power import (
+    PowerLaw,
+    fit_limit,
+    fit_power,
+    fit_shift,
+    gain,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+
+# Smallest gain of a second part, then of a shift. On simulated rivers
+# with one straight law, 2 to 6 percent of them get a second part.
+_TWO_PARTS = 7.0
+_SHIFT = 4.0
 
 
 @register(
@@ -50,8 +62,14 @@ class SedimentRating(BaseSurveyModel):
     ----------
     parts : {"auto", 1, 2}, default="auto"
         Number of power laws. With two, the second one starts at a
-        flow that WATex finds. ``"auto"`` keeps two if they predict
-        hidden periods clearly better.
+        flow that WATex finds. ``"auto"`` keeps two if they fit
+        clearly better, knowing that close dates are alike.
+    shift : {"auto", "find"} or float, default="auto"
+        Flow ``Q0`` taken off in the last part, which becomes
+        ``a * (Q - Q0)**b`` and bends on logarithmic axes.
+        ``"find"`` looks for it, ``"auto"`` keeps it only if it fits
+        clearly better, and a number (m3/s) imposes it, such as a
+        published one. With 0 the last part is straight.
     %(verbose)s
 
     Attributes
@@ -63,6 +81,8 @@ class SedimentRating(BaseSurveyModel):
     limit_ : float
         Flow where the second part starts (m3/s), infinite if there is
         only one.
+    shift_ : float
+        ``Q0`` of the last part (m3/s), 0 for a straight one.
     r2_ : float
         Part of the variations of the logarithm that it explains.
     error_factor_ : float
@@ -94,20 +114,27 @@ class SedimentRating(BaseSurveyModel):
         "factor": "",
         "power": "",
         "limit": "m3/s",
+        "shift": "m3/s",
         "r2": "",
         "error_factor": "",
     }
     _parameter_constraints: ClassVar[dict[str, Any]] = {
         "parts": [StrOptions(("auto",)), whole_from(1, 2)],
+        "shift": [
+            StrOptions(("auto", "find")),
+            Interval(Real, 0, None, closed="left"),
+        ],
     }
 
     def __init__(
         self,
         *,
         parts: int | str = "auto",
+        shift: float | str = "auto",
         verbose: int | bool | None = None,
     ) -> None:
         self.parts = parts
+        self.shift = shift
         self.verbose = verbose
 
     @with_docs(SHARED_DOCS)
@@ -150,15 +177,22 @@ class SedimentRating(BaseSurveyModel):
             )
         x, y = (frame[n].to_numpy() for n in ("flow", "concentration"))
         law = fit_rating(x, y, self.parts, log)
+        law = bend_rating(x, y, law, self.shift, log)
         self._law = law
         self.factor_ = float(np.exp(law.level) * law.smearing)
         self.power_ = np.array(law.slopes)
         self.limit_ = float(law.limit)
-        # A single law has no limit to show.
+        self.shift_ = float(law.shift)
+        # Show only what the law has.
+        hidden = set()
+        if len(law.slopes) == 1:
+            hidden.add("limit")
+        if not law.shift:
+            hidden.add("shift")
         self._results = {
             name: unit
             for name, unit in type(self)._results.items()
-            if name != "limit" or len(law.slopes) > 1
+            if name not in hidden
         }
         self.error_factor_ = law.error_factor
         self.r2_ = float(
@@ -234,18 +268,45 @@ def fit_rating(
     two = fit_limit(x, y)
     if parts == 2:
         return two
-    # Values that follow each other are alike, so hide long periods.
-    errors = np.zeros(2)
-    for hidden in np.array_split(np.arange(len(x)), 6):
-        rest = np.setdiff1d(np.arange(len(x)), hidden)
-        for k, fit in enumerate((fit_power, fit_limit)):
-            law = fit(x[rest], y[rest])
-            miss = np.log(y[hidden]) - law.log_predict(x[hidden])
-            errors[k] += np.sum(miss**2)
-    if errors[1] < 0.97 * errors[0]:
+    one = fit_power(x, y)
+    if gain(one, two, x) < _TWO_PARTS:
+        return one
+    log.append(
+        "Two power laws fit clearly better than one. The second one "
+        f"starts at {two.limit:.3g} m3/s."
+    )
+    return two
+
+
+def bend_rating(
+    x: NDArray,
+    y: NDArray,
+    law: PowerLaw,
+    shift: float | str,
+    log: list[str],
+) -> PowerLaw:
+    """Take a flow off in the last part, if asked or useful."""
+    if shift == 0 or (shift == "auto" and len(x) < 30):
+        return law
+    two = len(law.slopes) > 1
+    if not isinstance(shift, str):
+        # The limit was found without the shift, so keep it.
+        end = law.limit if two else float(np.min(x))
+        if shift >= end:
+            raise SurveyError(
+                f"The shift ({shift:g} m3/s) must be smaller than "
+                + ("the change of slope" if two else "every flow")
+                + f" ({end:.3g} m3/s)."
+            )
+        limit = law.limit if two else None
+        return fit_power(x, y, limit=limit, shift=float(shift))
+    bent = fit_shift(x, y, law)
+    if shift == "auto" and gain(law, bent, x) < _SHIFT:
+        return law
+    if bent.shift:
         log.append(
-            "Two power laws predict hidden periods better than one. "
-            f"The second one starts at {two.limit:.3g} m3/s."
+            "The last part is bent: its flow counts from "
+            f"{bent.shift:.3g} m3/s."
+            + (f" It starts at {bent.limit:.3g} m3/s." if two else "")
         )
-        return two
-    return fit_power(x, y)
+    return bent
