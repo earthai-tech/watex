@@ -70,5 +70,6 @@ What is still open
 - **Zone 1.** The paper draws one leakage zone that also reaches the 3000 lines, but its table of validation has only G1020, G1040, G2010 and G2030.
   So our answer does not change: these lines can neither prove nor exclude zone 1.
 - **The 1000 lines.** The excavation confirms the leak near them. It does not say that their sections are exact.
-- **The method of the vote.** On G2010, the paper finds 88 percent of the leakage zone with MADF, and 68 percent with the resistivity section alone. Our
-  short version was not tested in this way, because the drawing of the zone is not in the files.
+- **MADF.** The tear, near 149 m, is between the two strongest zones of :doc:`votes`: one ends at 144 m, 13 m deep, and the other starts at 164 m, 18 m
+  deep, inside the excavated part. The paper finds 88 percent of the leakage zone with MADF, and 68 percent with the resistivity section alone. We did not
+  repeat this test, because the drawing of the zone is not in the files.

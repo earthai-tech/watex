@@ -76,7 +76,7 @@ Steps
      - The trough is real down to 25 m; zone 1 of the report can't be tested
    * - 6
      - :doc:`votes`
-     - On noisy lines, about half of the unusual points are bad measurements
+     - MADF finds two zones on G2010; on noisy lines, about half of the unusual measurements are bad
    * - 7
      - :doc:`proposal`
      - One place to check first, and five things to do in order

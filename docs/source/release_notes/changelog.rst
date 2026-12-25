@@ -94,6 +94,11 @@ Added
   is short or long, also when a narrow band does not give the time itself. See :ref:`guide-sip-short-long`.
 - |Enhancement| :class:`~watex.IP` says when the strongest polarization is under a conductor, where its depth is not sure.
 
+- |Feature| :class:`~watex.MADF`, the multifaceted anomaly detection framework of Liu et al. (2024): three detectors find the unusual
+  parts of a line, such as a leak, and a smooth section shows their score. It lists the zones, predicts other lines from a clean one
+  with :meth:`~watex.MADF.predict`, and compares itself with an excavation with :meth:`~watex.MADF.check`. The command is ``watex madf``. See
+  :ref:`guide-madf`.
+
 .. rubric:: Ground in 3D
 
 - |Feature| :class:`~watex.IP3D`: the resistivity and the chargeability, or the phase, of several lines in one inversion. See

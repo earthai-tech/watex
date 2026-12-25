@@ -5,6 +5,7 @@ from ._look import set_plot_style
 from ._map import plot_map
 from ._section import (
     above_ground,
+    draw_contours,
     draw_scale,
     plot_section,
     section_colors,
@@ -27,6 +28,7 @@ __all__ = [
     "MARK",
     "SECTION",
     "above_ground",
+    "draw_contours",
     "draw_scale",
     "fit_log_axis",
     "new_axes",

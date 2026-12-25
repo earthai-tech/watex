@@ -170,6 +170,14 @@ Electrical resistivity methods
 
       The same line on several dates, and what changed under it.
 
+   .. grid-item-card:: MADF anomalies
+      :img-top: /images/user_guide/madf_landfill.png
+      :img-alt: MADF anomalies
+      :link: /user_guide/resistivity/anomalies
+      :link-type: doc
+
+      A leak under a landfill, found by three detectors together.
+
 Polarization and self-potential methods
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

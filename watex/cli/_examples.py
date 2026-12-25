@@ -50,6 +50,22 @@ def _two_bodies_ground() -> tuple[Any, ...]:
     return plan, mesh, resistivity, chargeability
 
 
+def make_landfill() -> pd.DataFrame:
+    """Waste on a membrane, with a leak between 105 and 150 m."""
+    plan = make_survey(
+        "wenner", n_electrodes=48, spacing=5, dipoles=range(1, 15)
+    )
+    mesh = Mesh2D.from_survey(plan)
+    ground = mesh.fill(300)
+    ground[mesh.box(depth=(0, 12))] = 30
+    ground[mesh.box(depth=(12, 13.5))] = 3000
+    ground[mesh.box(x=(120, 126), depth=(11, 14))] = 8
+    ground[mesh.box(x=(105, 150), depth=(13.5, 28))] = 8
+    return _table(
+        Ground2D(mesh, ground).simulate(plan, random_state=1)
+    )
+
+
 def make_timelapse(date: str = "March") -> pd.DataFrame:
     """Water that enters the ground between 60 and 80 m."""
     plan = make_survey("dipole_dipole", n_electrodes=32, spacing=5)
@@ -461,6 +477,7 @@ FIELD: dict[str, Callable[..., Any]] = {
 } | {"bagoue": load_bagoue, "gbalo": load_gbalo}
 SIMULATED: dict[str, Callable[..., Any]] = {
     "ert": make_ert,
+    "madf": make_landfill,
     "timelapse": make_timelapse,
     "ip": make_ip,
     "sip": make_sip,

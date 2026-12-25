@@ -35,6 +35,7 @@ Sections of the ground
    SectionSettings
    KnownZone
    TimeLapse
+   MADF
 
 Plan and simulate a survey
 --------------------------

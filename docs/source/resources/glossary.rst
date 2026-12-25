@@ -11,6 +11,10 @@ Glossary
       percent of their sum. A large one means a wrong analysis, not a bad water. See
       :eq:`eq-ionic-balance`.
 
+   MADF
+      Multifaceted anomaly detection framework: the mean score of three detectors that look
+      for unusual points, from 0 to 1. See :ref:`guide-madf`.
+
    Piper diagram
       Two triangles and a diamond that place a water by its main ions. Samples of one
       origin are close together. See :ref:`guide-water`.

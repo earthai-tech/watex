@@ -24,6 +24,7 @@ _BUILT_IN = {
     "erp_map": "watex.geophysics.erp:ResistivityMap",
     "ves": "watex.geophysics.ves:VerticalSounding",
     "ert": "watex.geophysics.ert:ERT",
+    "madf": "watex.geophysics.madf:MADF",
     "ip": "watex.geophysics.ip:IP",
     "sip": "watex.geophysics.sip:SIP",
     "ssip": "watex.geophysics.ssip:SSIP",

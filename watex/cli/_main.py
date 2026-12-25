@@ -28,6 +28,7 @@ METHODS = {
     "erp-map": ("erp_map", "axes and places to check on many lines"),
     "ves": ("ves", "layers under a vertical electrical sounding"),
     "ert": ("ert", "section of the resistivity under a line"),
+    "madf": ("madf", "unusual parts of a line, such as a leak"),
     "ip": ("ip", "section of the polarization, clay or water"),
     "sip": ("sip", "sections of the phase at several frequencies"),
     "ssip": ("ssip", "the same, from raw .SRS recordings"),

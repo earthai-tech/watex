@@ -27,6 +27,8 @@ Highlights
 - |Feature| **Rock found in boreholes.** :meth:`~watex.ERT.refine` inverts a line again with the depths of the rock that you know. See
   :ref:`guide-ert-rock-depth`.
 - |Feature| **Several lines on one page.** :func:`~watex.plot_lines` draws them with the same colors and distances. See :ref:`guide-ert-lines`.
+- |Feature| **Leaks and other anomalies.** :class:`~watex.MADF` finds the unusual parts of a line with three detectors of machine learning,
+  and draws them as a section. See :ref:`guide-madf`.
 - |Feature| **Sections that you can check.** :meth:`~watex.ERT.plot_errors` shows which measurements the section does not
   explain, and :meth:`~watex.ERT.plot_progress` how it changed at each iteration.
 - |Enhancement| **A faster inversion.** A line of 100 electrodes takes about two thirds of the time, with the same result. A long SSIP

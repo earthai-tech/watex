@@ -28,6 +28,7 @@ _PUBLIC = {
     "GroundwaterExploration": "workflows",
     "GroundwaterRegressor": "learning",
     "KnownZone": "geophysics.ert",
+    "MADF": "geophysics.madf",
     "MXS": "learning",
     "Mesh2D": "mesh",
     "SIP": "geophysics.sip",

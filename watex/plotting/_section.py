@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from matplotlib import colormaps, patches
-from matplotlib.colors import BoundaryNorm, ListedColormap
+from matplotlib.colors import BoundaryNorm, Colormap, ListedColormap
 from matplotlib.legend import Legend
 from matplotlib.path import Path
 from matplotlib.ticker import AutoMinorLocator, MaxNLocator
@@ -28,6 +28,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "above_ground",
+    "draw_contours",
     "draw_scale",
     "plot_section",
     "section_colors",
@@ -62,12 +63,19 @@ def section_levels(values: ArrayLike, *, log: bool = True) -> NDArray:
 
 
 def section_colors(
-    levels: ArrayLike,
+    levels: ArrayLike, palette: Colormap | None = None
 ) -> tuple[ListedColormap, BoundaryNorm]:
-    """Return the colors, one more than the limits between them."""
+    """Return the colors, one more than the limits between them.
+
+    ``palette`` replaces the option ``section_colors``.
+    """
     levels = np.asarray(levels, dtype=float)
     count = len(levels) + 1
-    shown = _named_colors(count)
+    shown = (
+        _named_colors(count)
+        if palette is None
+        else [tuple(c) for c in palette(np.linspace(0, 1, count))]
+    )
     colors = ListedColormap(shown)
     colors = colors.with_extremes(under=shown[0], over=shown[-1])
     ends = np.concatenate([[-np.inf], levels, [np.inf]])
@@ -97,6 +105,7 @@ def draw_scale(
     *,
     up: float = 0.0,
     row: float = 1.0,
+    palette: Colormap | None = None,
 ) -> None:
     """Draw the colors as separate boxes under a section.
 
@@ -104,7 +113,7 @@ def draw_scale(
     width of all the sections that they are for, over that of ``ax``.
     """
     levels = np.asarray(levels, dtype=float)
-    colors, _ = section_colors(levels)
+    colors, _ = section_colors(levels, palette)
     count = len(levels) + 1
     inches = _width(ax)
     # A long row does not need boxes that are too large.
@@ -222,6 +231,7 @@ def plot_section(
     row: float = 1.0,
     tight: bool = False,
     classes: Sequence[tuple[str, str]] = (),
+    palette: Colormap | None = None,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -267,6 +277,9 @@ def plot_section(
         Name and color of each kind of ground, when the values are
         their numbers. The blocks are then drawn as they are: between
         two kinds, there is no middle.
+    palette : Colormap, optional
+        Colors of values that are not those of the ground. By default,
+        the option ``section_colors``.
     """
     options = get_options()
     ax = new_axes(ax, (10, 3.4))
@@ -275,7 +288,7 @@ def plot_section(
     ruler = above_ground(ax)
     names = station_names(stations, electrodes)
     levels = np.asarray(levels, dtype=float)
-    colors, norm = section_colors(levels)
+    colors, norm = section_colors(levels, palette)
     if classes:
         colors = ListedColormap([color for _, color in classes])
     if ground is None:
@@ -301,7 +314,9 @@ def plot_section(
         bottom = outline[:, 1].max()
         smooth = options["section_fill"] == "contours"
         if grid is None or (smooth and not classes):
-            _contours(ax, x, depth, values, levels, outline, height)
+            _contours(
+                ax, x, depth, values, levels, outline, height, palette
+            )
         else:
             shape = grid[0].shape[0] - 1, grid[0].shape[1] - 1
             drawn = ax.pcolormesh(
@@ -415,7 +430,9 @@ def plot_section(
         if classes:
             _draw_classes(ax, classes, up)
         else:
-            draw_scale(ax, levels, label, up=up, row=row)
+            draw_scale(
+                ax, levels, label, up=up, row=row, palette=palette
+            )
     return ax
 
 
@@ -519,6 +536,36 @@ def _write_on_ground(
     return room
 
 
+def draw_contours(
+    ax: Axes,
+    x: NDArray,
+    depth: NDArray,
+    values: NDArray,
+    levels: Sequence[float],
+    *,
+    zone: tuple[NDArray, NDArray],
+    ground: tuple[NDArray, NDArray] | None = None,
+    **look: Any,
+) -> None:
+    """Draw lines of equal value on a section.
+
+    ``zone`` and ``ground`` are those of :func:`plot_section`, and
+    ``look`` goes to :meth:`matplotlib.axes.Axes.contour`.
+    """
+    outline = _outline(*zone)
+
+    def height(place: ArrayLike) -> NDArray:
+        if ground is None:
+            return np.zeros_like(place)
+        return np.interp(place, *ground)
+
+    side, down, grid = _fine_grid(x, depth, values, outline)
+    drawn = ax.contour(
+        side, height(side) - down, grid, levels=list(levels), **look
+    )
+    _clip(drawn, _edge(outline, height), ax)
+
+
 def _outline(x: NDArray, depth: NDArray) -> NDArray:
     """Return the limits of the zone that measurements cover."""
     top = np.array([[x.min(), 0.0], [x.max(), 0.0]])
@@ -606,13 +653,15 @@ def _veil(ax, x, depth, seen, outline, height) -> None:
     _clip(drawn, edge, ax)
 
 
-def _contours(ax, x, depth, values, levels, outline, height) -> None:
+def _contours(
+    ax, x, depth, values, levels, outline, height, palette=None
+) -> None:
     """Draw smooth zones of one color, cut to the outline."""
     log = np.all(levels > 0) and np.all(values > 0)
     shown = np.log(values) if log else values
     limits = np.log(levels) if log else levels
     grid_x, grid_depth, grid = _fine_grid(x, depth, shown, outline)
-    colors, _ = section_colors(levels)
+    colors, _ = section_colors(levels, palette)
     ends = np.concatenate(
         [
             [min(np.nanmin(grid), limits[0]) - 1],

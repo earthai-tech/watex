@@ -14,3 +14,4 @@ Electrical resistivity methods
    block
    volume
    monitoring
+   anomalies
