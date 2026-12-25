@@ -80,27 +80,6 @@ if (legend) {
   );
 }
 
-/* The picture of the home page stops on demand, and out of sight. */
-const hero = document.querySelector(".wx-hero");
-if (hero && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-  const still = hero.querySelector(".wx-still");
-  let stopped = false;
-  let visible = true;
-  const update = () => {
-    hero.classList.toggle("is-still", stopped || !visible);
-    still.textContent = stopped ? "Play" : "Pause";
-  };
-  still.hidden = false;
-  still.addEventListener("click", () => {
-    stopped = !stopped;
-    update();
-  });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    update();
-  }).observe(hero);
-}
-
 /* The steps of the home page. An animation of CSS starts again each
  * time its scene is shown, and the progress bar is the clock. */
 const story = document.querySelector(".wx-story");
@@ -195,6 +174,35 @@ if (places) {
   list.hidden = false;
   choose(0);
 }
+
+/* The figure of the paper replaces the one of WATex under the mouse, or
+ * when the reader presses its button, as on a phone. */
+document.querySelectorAll(".wx-place-figure").forEach((figure) => {
+  const views = figure.querySelector(".wx-place-views");
+  const group = figure.querySelector(".wx-place-switch");
+  const buttons = [...group.children];
+  let kept = false;
+  const show = (paper) => figure.classList.toggle("is-paper", paper);
+  buttons.forEach((button, i) =>
+    button.addEventListener("click", () => {
+      kept = i === 1;
+      buttons.forEach((other, j) =>
+        other.setAttribute("aria-pressed", i === j),
+      );
+      show(kept);
+    }),
+  );
+  views.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") show(true);
+  });
+  views.addEventListener("pointerleave", () => show(kept));
+  // A tap on the picture does the same as the other button.
+  views.addEventListener("click", (event) => {
+    if (event.pointerType !== "mouse") buttons[kept ? 0 : 1].click();
+  });
+  figure.classList.add("has-paper");
+  group.hidden = false;
+});
 
 /* A plot of the gallery moves when the reader asks, one at a time. */
 if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {

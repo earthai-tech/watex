@@ -1,0 +1,152 @@
+/* The layers of the README banner, drawn by generate_banner.py. */
+.wx-art {
+  position: absolute;
+  z-index: -2;
+  top: -2rem;
+  left: calc(50% - 7.6rem);
+  width: 58rem;
+  aspect-ratio: 900 / 540;
+}
+
+.wx-layer,
+.wx-lift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wx-layer {
+  overflow: visible;
+}
+
+html .bd-main .bd-content .wx-art img.wx-layer {
+  border-radius: 0;
+  background: none;
+  filter: none;
+}
+
+.wx-art * {
+  transition: opacity 0.35s ease;
+}
+
+.wx-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The lines on the surface. */
+.wx-mesh,
+.wx-contour,
+.wx-second,
+.wx-under,
+.wx-trail,
+.wx-shadow,
+.wx-shaft {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wx-mesh {
+  stroke: #e4fffc;
+  stroke-width: 0.85;
+  opacity: 0.5;
+}
+
+.wx-contour {
+  stroke: #f4fbfa;
+  stroke-width: 1.6;
+  opacity: 0.66;
+}
+
+/* The descent: along the gradient, to the lowest point. */
+.wx-under {
+  stroke: #0d4a6e;
+  stroke-width: 1.4;
+  stroke-dasharray: 1 5;
+  opacity: 0.7;
+}
+
+.wx-second {
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-dasharray: 1 6;
+  opacity: 0.85;
+}
+
+.wx-trail {
+  stroke: #ffa63d;
+  stroke-width: 3.4;
+}
+
+.wx-edge {
+  --wx-full: 0.55;
+
+  stroke: #0d3f63;
+  stroke-width: 6;
+  opacity: var(--wx-full);
+}
+
+.wx-station {
+  fill: #fff3df;
+  stroke: #b85d08;
+  stroke-width: 1.6;
+}
+
+.wx-signal {
+  fill: #fff;
+  stroke: #f07f13;
+  stroke-width: 3;
+  offset-distance: 100%;
+  opacity: 0;
+}
+
+/* What it finds, on the surface and on the map. */
+.wx-shadow {
+  --wx-full: 0.6;
+
+  stroke: #d9730b;
+  stroke-width: 1.8;
+  opacity: var(--wx-full);
+}
+
+.wx-shaft {
+  stroke: #f07f13;
+  stroke-width: 3;
+}
+
+.wx-wave {
+  fill: none;
+  stroke: #ffb45c;
+  stroke-width: 2;
+}
+
+.wx-target {
+  fill: #fff3df;
+  stroke: #e0710a;
+  stroke-width: 2;
+}
+
+.wx-heart {
+  fill: #e0710a;
+}
+
+.wx-well path:first-child {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+
+.wx-well circle {
+  fill: #fff;
+  stroke: #e0710a;
+  stroke-width: 2.4;
+}
+
+.wx-bead {
+  fill: #0f86b8;
+}
+
+.wx-wave {
+  opacity: 0;
+}
