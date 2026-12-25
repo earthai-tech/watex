@@ -586,7 +586,8 @@ WATex: water exploration in Python
        <p class="wx-lead">Born in a university in China, at work today for
          the water of Africa.</p>
        <ol class="wx-users">
-         <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+         <li><a class="wx-flip" href="https://www.zju.edu.cn"
+           aria-label="Zhejiang University. 2022: The first WATex"><span class="wx-flip-card">
            <span class="wx-flip-front">
 
 .. raw:: html
@@ -596,10 +597,11 @@ WATex: water exploration in Python
 
    </span>
      <span class="wx-flip-back"><small>2022</small> The first WATex</span>
-     </span></button>
-     <a href="https://www.zju.edu.cn">Zhejiang University</a>
+     </span></a>
+     <a class="wx-user-name" href="https://www.zju.edu.cn">Zhejiang University</a>
      <span class="wx-user-where">Hangzhou, China</span></li>
-     <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+     <li><a class="wx-flip" href="https://www.csu.edu.cn"
+       aria-label="Central South University. 2023: WATex grows"><span class="wx-flip-card">
        <span class="wx-flip-front">
 
 .. raw:: html
@@ -609,10 +611,11 @@ WATex: water exploration in Python
 
    </span>
      <span class="wx-flip-back"><small>2023</small> WATex grows</span>
-     </span></button>
-     <a href="https://www.csu.edu.cn">Central South University</a>
+     </span></a>
+     <a class="wx-user-name" href="https://www.csu.edu.cn">Central South University</a>
      <span class="wx-user-where">Changsha, China</span></li>
-     <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+     <li><a class="wx-flip" href="https://univ-fhb.edu.ci/"
+       aria-label="Université Félix Houphouët-Boigny. Since 2024: WATex comes to Africa"><span class="wx-flip-card">
        <span class="wx-flip-front">
 
 .. raw:: html
@@ -622,10 +625,11 @@ WATex: water exploration in Python
 
    </span>
      <span class="wx-flip-back"><small>Since 2024</small> WATex comes to Africa</span>
-     </span></button>
-     <a href="https://univ-fhb.edu.ci/">Université Félix Houphouët-Boigny</a>
+     </span></a>
+     <a class="wx-user-name" href="https://univ-fhb.edu.ci/">Université Félix Houphouët-Boigny</a>
      <span class="wx-user-where">Abidjan, Côte d'Ivoire</span></li>
-     <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+     <li><a class="wx-flip" href="https://inphb.edu.ci/"
+       aria-label="INP-HB. Today: WATex 2.0 is here"><span class="wx-flip-card">
        <span class="wx-flip-front">
 
 .. raw:: html
@@ -635,8 +639,8 @@ WATex: water exploration in Python
 
    </span>
      <span class="wx-flip-back"><small>Today</small> WATex 2.0 is here</span>
-     </span></button>
-     <a href="https://inphb.edu.ci/">INP-HB</a>
+     </span></a>
+     <a class="wx-user-name" href="https://inphb.edu.ci/">INP-HB</a>
      <span class="wx-user-where">Yamoussoukro, Côte d'Ivoire</span></li>
    </ol>
        <div class="wx-uses">
