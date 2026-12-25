@@ -7,30 +7,6 @@ WATex: water exploration in Python
 
    <div class="wx-home">
    <section class="wx-hero">
-     <div class="wx-art" aria-hidden="true">
-       <img class="wx-layer wx-map" src="_static/hero/hero-map.svg" alt="">
-
-.. raw:: html
-   :file: _static/hero/hero-sites.svg
-
-.. raw:: html
-
-       <div class="wx-lift">
-         <img class="wx-layer" src="_static/hero/hero-surface.webp" alt="">
-
-.. raw:: html
-   :file: _static/hero/hero-lines.svg
-
-.. raw:: html
-
-       </div>
-
-.. raw:: html
-   :file: _static/hero/hero-loose.svg
-
-.. raw:: html
-
-     </div>
      <div class="wx-wrap wx-hero-body">
        <div class="wx-hero-copy">
          <ul class="wx-badges">
@@ -38,11 +14,12 @@ WATex: water exploration in Python
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
-         <p class="wx-hero-title"><em>water</em> exploration<br>
-           in Python</p>
+         <p class="wx-hero-title"><em>water</em> exploration in
+           Python</p>
          <p class="wx-hero-text">Geophysics, machine learning and
            hydrogeology, from field data to decisions, with their
            uncertainty.</p>
+         <div class="wx-start">
          <p class="wx-actions">
            <a class="wx-btn" href="getting_started/quickstart.html">Get
              started <i class="fa-solid fa-arrow-right"
@@ -61,7 +38,9 @@ WATex: water exploration in Python
              <button type="button" data-copy="pip install watex"
                      aria-label="Copy the install command" hidden>Copy</button></p>
          </div>
+         </div>
        </div>
+       <canvas class="wx-land" aria-hidden="true"></canvas>
        <nav class="wx-path" aria-label="From the survey to the pump">
          <a class="wx-to-line" href="user_guide/resistivity/profiling.html"><i
             class="fa-solid fa-wave-square" aria-hidden="true"></i><b>Measure</b>

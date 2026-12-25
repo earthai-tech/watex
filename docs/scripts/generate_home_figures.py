@@ -1,6 +1,6 @@
 """Draw the five steps of the home page.
 
-``generate_hero.py`` prepares the picture at the top of the page.
+``watex-hero.js`` draws the landscape at the top of the page.
 """
 
 import warnings

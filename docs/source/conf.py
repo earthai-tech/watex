@@ -226,7 +226,14 @@ def announce(app, pagename, templatename, context, doctree):
         )
 
 
+def draw_landscape(app, pagename, templatename, context, doctree):
+    """Load the script of the landscape on the home page only."""
+    if pagename == "index":
+        app.add_js_file("js/watex-hero.js", defer="defer")
+
+
 def setup(app):
+    app.connect("html-page-context", draw_landscape)
     app.connect("html-page-context", announce)
     # Before the theme reads the same setting, at 500.
     app.connect("html-page-context", set_right_sidebar, priority=400)
