@@ -18,11 +18,11 @@ First run
    $ watex example hydraulic-section line.csv --part line
    Written: line.csv
    $ watex hydraulic-section tests.csv --ert line.csv --figure water.png --table water.csv
-   ERT of line.csv: misfit 2.91 %
+   ERT of line.csv: misfit 2.97 %
    Hydraulic conductivity section
-     mean_conductivity  4.207e-05 m/s
+     mean_conductivity  4.111e-05 m/s
      exponent           4
-     misfit             5.008 %
+     misfit             4.963 %
      n_data             75
      (note: The water table is at the ground surface. If not, give its depth with
       --water-table. The exponent of the law is at its limit of 4: the electrical
@@ -104,11 +104,11 @@ at 1 m, and the second figure shows what the law alone gives:
 .. code-block:: console
 
    $ watex hydraulic-section tests.csv --ert line.csv --water-table 1 --view law --figure law.png
-   ERT of line.csv: misfit 2.91 %
+   ERT of line.csv: misfit 2.97 %
    Hydraulic conductivity section
-     mean_conductivity  4.37e-05 m/s
+     mean_conductivity  4.297e-05 m/s
      exponent           4
-     misfit             4.937 %
+     misfit             4.972 %
      n_data             75
      (note: The exponent of the law is at its limit of 4: the electrical section
       shows less contrast than the ground, or not the same layers. The values are
