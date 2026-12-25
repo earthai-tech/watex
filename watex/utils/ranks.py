@@ -215,3 +215,21 @@ def samples_needed(
         middle = (low + high) // 2
         low, high = (low, middle) if enough(middle) else (middle, high)
     return high
+
+
+def correct(p_values: NDArray, correction: str) -> NDArray:
+    """Correct the p-values for their number. NaN are not counted."""
+    out = np.full(len(p_values), np.nan)
+    known = np.flatnonzero(np.isfinite(p_values))
+    if not len(known):
+        return out
+    order = known[np.argsort(p_values[known], kind="stable")]
+    sorted_p, count = p_values[order], len(order)
+    rank = np.arange(count)
+    if correction == "holm":
+        found = np.maximum.accumulate(sorted_p * (count - rank))
+    else:
+        found = sorted_p * count / (rank + 1)
+        found = np.minimum.accumulate(found[::-1])[::-1]
+    out[order] = np.minimum(found, 1.0)
+    return out

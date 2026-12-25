@@ -441,6 +441,15 @@ def find_columns(
     return {n: found[n] for n in wanted if n in found}, log
 
 
+def known_name(column: Any) -> str:
+    """Return the WATex name of a column, or its simple name."""
+    text = normalize_name(column)
+    for name, others in COLUMN_ALIASES.items():
+        if text == normalize_name(name) or text in others:
+            return name
+    return text
+
+
 def find_column(frame: pd.DataFrame, name: str, option: str) -> Any:
     """Return the column, whatever its capitals and accents."""
     if name in frame:

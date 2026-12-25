@@ -21,14 +21,16 @@ from ..compat.sklearn import (
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..io._table import read_table
-from ..io._water import _ABSENT, _LESS
+from ..io._water import _ABSENT, _LESS, TRACES
+from ..utils import ranks
+from ..utils.chemistry import EQUIVALENT
 from ..utils.validation import (
     check_option,
     find_column,
     find_columns,
+    known_name,
     normalize_name,
 )
-from . import _small
 from ._neighbours import (
     distances,
     find_likeness,
@@ -321,10 +323,10 @@ class GroupComparison(BaseSurveyModel):
         rows = [
             {
                 "size": float(one),
-                "samples": _small.samples_needed(
+                "samples": ranks.samples_needed(
                     one, alpha, power, paired=paired
                 ),
-                "chance_now": _small.chance_to_see(
+                "chance_now": ranks.chance_to_see(
                     one, int(n), int(m), alpha, paired=paired
                 ),
             }
@@ -435,6 +437,18 @@ class GroupComparison(BaseSurveyModel):
                 unread.append(str(name))
                 continue
             values[str(name)], limits[str(name)] = read
+        below = [
+            name
+            for name, found in values.items()
+            if known_name(name) in {*EQUIVALENT, *TRACES}
+            and (found < 0).any()
+        ]
+        if below:
+            log.append(
+                f"Contents below zero: {', '.join(below)}. A water "
+                "cannot hold less than nothing. Check the table with "
+                "LabCheck first."
+            )
         if quantities is not None and unread:
             raise SurveyError(
                 f"Not a column of numbers: {', '.join(unread)}."
@@ -616,9 +630,9 @@ class GroupComparison(BaseSurveyModel):
         if paired:
             change = self._scaled(a) - self._scaled(b)
             change[(a < limit) & (b < limit)] = 0
-            p_value = _small.compare_pairs(change)
+            p_value = ranks.compare_pairs(change)
         else:
-            p_value = _small.compare_ranks(ra, rb)
+            p_value = ranks.compare_ranks(ra, rb)
         out["p_value"] = widen(p_value, alike[2])
         level = narrow(1 - self.confidence, alike[2])
         out |= self._interval(a, la, b, lb, level)
@@ -630,14 +644,14 @@ class GroupComparison(BaseSurveyModel):
 
         def sort(first: NDArray, second: NDArray) -> NDArray:
             with np.errstate(divide="ignore"):
-                return _small.all_differences(
+                return ranks.all_differences(
                     self._scaled(first),
                     self._scaled(second),
                     paired=paired,
                 )
 
         middle = float(np.median(sort(a, b)))
-        out = _small.count_out(len(a), len(b), level, paired=paired)
+        out = ranks.count_out(len(a), len(b), level, paired=paired)
         low, high = -np.inf, np.inf
         if out > 0:
             low_a, low_b = np.where(la, 0, a), np.where(lb, 0, b)
@@ -654,7 +668,7 @@ class GroupComparison(BaseSurveyModel):
     def _judge(self, table: pd.DataFrame) -> None:
         """Add the corrected p-values and the results."""
         alpha = 1 - self.confidence
-        table["p_corrected"] = correct(
+        table["p_corrected"] = ranks.correct(
             table["p_value"].to_numpy(), self.correction
         )
         strict = alpha / max(self._tests, 1)
@@ -666,7 +680,7 @@ class GroupComparison(BaseSurveyModel):
             seen.append(
                 np.nan
                 if few
-                else _small.smallest_seen(
+                else ranks.smallest_seen(
                     n, m, strict, 0.8, paired=paired
                 )
             )
@@ -682,7 +696,7 @@ class GroupComparison(BaseSurveyModel):
                 )
             elif row.hidden == 100:
                 results.append(HIDDEN)
-            elif few or _small.lowest_p(n, m, paired=paired) > needed:
+            elif few or ranks.lowest_p(n, m, paired=paired) > needed:
                 results.append(TOO_FEW)
             else:
                 results.append(NO_DIFFERENCE)
@@ -789,21 +803,3 @@ def _median(values: NDArray, limits: NDArray) -> float:
     if not len(values) or np.mean(limits > 0) >= 0.5:
         return float("nan")
     return float(np.median(values))
-
-
-def correct(p_values: NDArray, correction: str) -> NDArray:
-    """Correct the p-values for their number. NaN are not counted."""
-    out = np.full(len(p_values), np.nan)
-    known = np.flatnonzero(np.isfinite(p_values))
-    if not len(known):
-        return out
-    order = known[np.argsort(p_values[known], kind="stable")]
-    sorted_p, count = p_values[order], len(order)
-    rank = np.arange(count)
-    if correction == "holm":
-        found = np.maximum.accumulate(sorted_p * (count - rank))
-    else:
-        found = sorted_p * count / (rank + 1)
-        found = np.minimum.accumulate(found[::-1])[::-1]
-    out[order] = np.minimum(found, 1.0)
-    return out

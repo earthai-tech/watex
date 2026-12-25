@@ -564,6 +564,10 @@ def test_every_method_has_a_name():
         wx.DataStatistics,
         # It compares groups of samples.
         wx.GroupComparison,
+        # It learns from a first campaign.
+        wx.FieldEstimator,
+        # It reads any table of a laboratory.
+        wx.LabCheck,
         # It needs several samples of the same water body.
         wx.SeawaterMixing,
         # They compare villages.

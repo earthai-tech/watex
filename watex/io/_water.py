@@ -160,7 +160,8 @@ def to_numbers(
             ) from None
     if (values < 0).any() or np.isinf(values).any():
         raise SurveyError(
-            f"`{name}` has a negative or infinite value."
+            f"`{name}` has a negative or infinite value. "
+            "`LabCheck` finds them all and writes a clean table."
         )
     return values, limits
 

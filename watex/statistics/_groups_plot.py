@@ -13,7 +13,7 @@ from matplotlib.ticker import (
 
 from ..exceptions import SurveyError
 from ..plotting import FORBIDDEN, MARK, data_color, new_axes, tidy
-from ._small import chance_to_see
+from ..utils.ranks import chance_to_see
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
