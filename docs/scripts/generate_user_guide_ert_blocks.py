@@ -68,13 +68,15 @@ def draw_axes():
     line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
     ert = wx.ERT().fit(line)
     figure = plt.figure(figsize=(10, 7.4))
-    ert.plot(
-        ax=figure.add_axes((0.07, 0.66, 0.9, 0.29)), title="Usual"
-    )
-    with wx.option_context(section_distance="top", section_ticks=True):
+    with wx.option_context(section_distance="both"):
+        ert.plot(
+            ax=figure.add_axes((0.07, 0.66, 0.9, 0.29)),
+            title='section_distance="both"',
+        )
+    with wx.option_context(section_ticks=True):
         ert.plot(
             ax=figure.add_axes((0.07, 0.14, 0.9, 0.29)),
-            title='section_distance="top", section_ticks=True',
+            title="Usual distances, section_ticks=True",
         )
     save(figure, "ert_axes.png")
 

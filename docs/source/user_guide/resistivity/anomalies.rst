@@ -96,6 +96,145 @@ inversion spreads a body around it. ``madf.plot("all")`` draws the first figure 
 ``fit`` also takes a file or a survey, which it inverts with the usual settings, and a table with ``x``, ``depth`` and ``resistivity`` from
 another program. Give a fitted :class:`~watex.ERT` when you can, because you have then checked it.
 
+.. _guide-madf-read:
+
+Read the section
+----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+
+   * - On the figure
+     - What it says
+   * - Gray
+     - The usual ground of this line, at this depth
+   * - Blue, then yellow and red
+     - More and more unusual. The color does not say if the ground is wet or dry: look at the resistivity above it
+   * - Thick black line
+     - Limit of the anomalies: the score is the threshold, which the title gives
+   * - Red points
+     - The points above the threshold. Some are outside of the thick line, because the drawing is smooth and the points are not
+   * - Blue without a thick line
+     - Unusual, but less than the rest. Do not ignore it: see :ref:`guide-madf-fracture`
+
+Read it in this order: the resistivity first, then where MADF puts its thick line, then ``zones_`` for the sizes and the depths.
+
+.. _guide-madf-real:
+
+Is a zone real?
+---------------
+
+We hid one conductive body in each of 48 simulated lines, at several depths and widths. MADF found the body in 30 of them. It also drew 28 zones where there was
+nothing. Their size tells them apart:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Zone
+     - Usual number of points
+     - All of them
+   * - On the body
+     - 36
+     - 27 of 30 have 12 points or more
+   * - Where there is nothing
+     - 2
+     - None has more than 8, and 24 of 28 have 2
+
+So look at ``points`` in ``zones_`` before anything else. A zone of two or three points near the surface is most often an effect of the noise. Another ``random_state`` does not show it:
+these small zones come back each time, because they are in the data.
+
+Then check three things for a large zone:
+
+1. **The data see it.** ``ert.plot("coverage")`` must not be low there.
+2. **The measurements agree.** ``ert.plot("misfit")`` must not have a line of bad points above it.
+3. **Something else says the same**: a crossing line, IP, a sounding or a borehole.
+
+Depth and size of what it finds
+-------------------------------
+
+The same 48 lines are 235 m long, with an electrode each 5 m. The body is 12 m thick and conducts much more than the rock. The table has how often it is
+the strongest zone:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 18 18 18 18
+
+   * - Top of the body
+     - 5 m wide
+     - 10 m wide
+     - 20 m wide
+     - 40 m wide
+   * - 6 m
+     - 3 of 3
+     - 3 of 3
+     - 3 of 3
+     - 3 of 3
+   * - 10 m
+     - 2 of 3
+     - 3 of 3
+     - 3 of 3
+     - 3 of 3
+   * - 15 m
+     - none
+     - none
+     - 3 of 3
+     - 3 of 3
+   * - 20 m
+     - none
+     - none
+     - none
+     - none
+
+A deep body must be wide to be seen, and below about a twelfth of the length of the line, even a wide one was missed. No anomaly does not mean no leak. To look deeper, use a longer
+line, and simulate your own case first with :class:`~watex.Ground2D`, as this page does.
+
+.. _guide-madf-fracture:
+
+Look for water in a fracture
+----------------------------
+
+In a hard rock, the water is in the fractures, and a pocket of clay conducts the current even better. This line has both:
+
+.. code-block:: pycon
+
+   >>> field = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+   >>> mesh = wx.Mesh2D.from_survey(field)
+   >>> rho = mesh.fill(1500)
+   >>> rho[mesh.box(depth=(0, 5))] = 150
+   >>> rho[mesh.box(depth=(5, 10))] = 400
+   >>> rho[mesh.box(x=(70, 80), depth=(10, 60))] = 150
+   >>> rho[mesh.box(x=(150, 175), depth=(5, 14))] = 60
+   >>> rock = wx.ERT().fit(wx.Ground2D(mesh, rho).simulate(field, random_state=0))
+   >>> columns = ["x_from", "x_to", "depth_from", "points", "resistivity"]
+   >>> wx.MADF(target="low", random_state=0).fit(rock).zones_[columns].round(0)
+         x_from   x_to  depth_from  points  resistivity
+   zone
+   1      149.0  174.0         4.0      53        151.0
+
+The only zone is the clay. It is so unusual that the fracture looks usual beside it. Lower the threshold to see the second one:
+
+.. code-block:: pycon
+
+   >>> wx.MADF(target="low", threshold=0.3, random_state=0).fit(rock).zones_[columns].round(0)
+         x_from   x_to  depth_from  points  resistivity
+   zone
+   1      146.0  176.0         4.0      70        167.0
+   2       66.0   81.0         6.0      22        354.0
+
+.. figure:: /images/user_guide/madf_fracture.png
+   :alt: Resistivity and MADF sections with a strong zone on a pocket of clay and a weaker one on a fracture.
+   :align: center
+   :width: 100%
+
+   With ``threshold=0.3``. The dashed frames are the true places. The strongest zone is the clay, and the borehole must go to the other one.
+
+.. important::
+
+   The strongest anomaly is not the best place to drill. A deep and narrow zone is more often a fracture, and a wide and shallow one is more often clay.
+   Before you choose, measure the polarization: :ref:`IP <guide-ip>` separates the two.
+
 Compare with an excavation
 --------------------------
 
@@ -273,6 +412,44 @@ Options
 
 To use the choices of the paper: ``MADF(source="measured", background="line", contrast=1, log=False, clean=3, tune=10)``.
 
+When something looks wrong
+--------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - What you see
+     - What to do
+   * - Most zones have two or three points
+     - Use ``contrast=1.5``, and clean the line first with :class:`~watex.DataProcessor`
+   * - One zone hides the others
+     - Lower the threshold, such as ``threshold=0.3``, or increase ``share``
+   * - A layer is marked all along the line
+     - Keep ``background="depth"``. If the layer dips, some of it stays: compare with the resistivity
+   * - Zones on hard ground, when you look for water
+     - ``target="low"``
+   * - No anomaly, and a message says that the detectors never agree
+     - The line may be usual ground. Look at ``plot("ratio")`` for a weak body
+   * - The body covers a third of the line or more
+     - Learn the usual ground on a line beside it, with :ref:`predict <guide-madf-predict>`
+   * - More than a quarter of the points are anomalies
+     - Reduce ``share``
+
+On a real landfill
+------------------
+
+.. figure:: /images/tutorials/chaling/madf_tear.png
+   :alt: MADF section of line G2010 under a valley, with the torn membrane between two unusual zones.
+   :align: center
+   :width: 90%
+
+   Line G2010 of the landfill of Chaling. The cross is the tear of the membrane, found by digging, and its place was read on a figure of
+   Liu et al. (2024). Elevations: Copernicus DEM GLO-30.
+
+The tear is between the two largest zones: MADF shows where the leachate is, and not the hole through which it came. The tutorial on
+:ref:`the landfill of Chaling <tutorial-chaling>` has the whole study, and its comparison with the excavation.
+
 Limits
 ------
 
@@ -280,8 +457,6 @@ Limits
   ``ert.plot("misfit")`` shows the bad measurements.
 - MADF can not see more than the section does. Where ``ert.plot("coverage")`` is low, its answer is not sure.
 - The first points and the last ones have few neighbors, so check a zone at the end of the line twice.
-
-The tutorial on :ref:`the landfill of Chaling <tutorial-chaling>` uses MADF on field lines, and compares it with an excavation.
 
 Complete script for your data
 -----------------------------

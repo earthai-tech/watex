@@ -76,7 +76,7 @@ Other choices
 
 .. tip::
 
-   With hills, ``wx.option_context(section_distance="top", section_ticks=True)`` keeps the distances on the ground only,
+   With hills, the distances are on the ground only. ``wx.option_context(section_ticks=True)`` adds the small ticks of the elevations,
    as in the figure above. See :ref:`guide-ert-blocks`.
 
 A page does not show where the lines are. To see them at their places, use :ref:`guide-view3d`. In SBC, the

@@ -18,6 +18,8 @@ import watex as wx
 
 IMAGES = Path(__file__).parents[1] / "source" / "images"
 LEAK = {"x": (105, 150), "depth": (13.5, 28)}
+FRACTURE = {"x": (70, 80), "depth": (10, 60)}
+CLAY = {"x": (150, 175), "depth": (5, 14)}
 CHOICES = {
     "usual settings": {},
     "target low": {"target": "low"},
@@ -53,9 +55,30 @@ def landfill(leak=True, seed=1, hill=None):
     return wx.Ground2D(mesh, ground).simulate(plan, random_state=seed)
 
 
-def show_leak(ax):
-    """Draw the true place of the leachate."""
-    (left, right), (top, bottom) = LEAK["x"], LEAK["depth"]
+def fracture():
+    """A clay lens and a fracture with water, in a hard rock."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    ground = mesh.fill(1500)
+    ground[mesh.box(depth=(0, 5))] = 150
+    ground[mesh.box(depth=(5, 10))] = 400
+    ground[mesh.box(**FRACTURE)] = 150
+    ground[mesh.box(**CLAY)] = 60
+    return wx.Ground2D(mesh, ground).simulate(plan, random_state=0)
+
+
+def show_body(ax, place, name=None):
+    """Draw the true place of a body."""
+    (left, right), (top, bottom) = place["x"], place["depth"]
+    bottom = min(bottom, -ax.get_ylim()[0])
+    if name:
+        ax.text(
+            right + 2,
+            -bottom + 1.5,
+            name,
+            fontsize=10,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 2},
+        )
     ax.add_patch(
         Rectangle(
             (left, -bottom),
@@ -68,6 +91,35 @@ def show_leak(ax):
             zorder=6,
         )
     )
+
+
+def test_size(top, width, seed):
+    """Say if a body of this size is the strongest zone of a line."""
+    plan = wx.make_survey(
+        "wenner", n_electrodes=48, spacing=5, dipoles=range(1, 15)
+    )
+    mesh = wx.Mesh2D.from_survey(plan)
+    ground = mesh.fill(300)
+    ground[mesh.box(depth=(0, 6))] = 60
+    left, right = 120 - width / 2, 120 + width / 2
+    body = mesh.box(x=(left, right), depth=(top, top + 12))
+    ground[body] = 8
+    line = wx.Ground2D(mesh, ground).simulate(plan, random_state=seed)
+    madf = wx.MADF(target="low", random_state=0).fit(line)
+    zones = madf.zones_
+    real = (
+        (zones["x_from"] < right)
+        & (zones["x_to"] > left)
+        & (zones["depth_from"] < top + 12)
+        & (zones["depth_to"] > top)
+    )
+    return {
+        "top": top,
+        "width": width,
+        "found": bool(real.any()) and bool(real.iloc[0]),
+        "real": zones.loc[real, "points"].tolist(),
+        "false": zones.loc[~real, "points"].tolist(),
+    }
 
 
 def save(figure, name):
@@ -112,8 +164,8 @@ if __name__ == "__main__":
     ert = wx.ERT().fit(landfill())
     madf = wx.MADF(target="low", random_state=0).fit(ert)
     figure = madf.plot("all")
-    show_leak(figure.axes[0])
-    show_leak(figure.axes[1])
+    show_body(figure.axes[0], LEAK)
+    show_body(figure.axes[1], LEAK)
     save(figure, "madf_landfill.png")
     both = wx.MADF(random_state=0).fit(ert)
     save(both.plot("detectors"), "madf_detectors.png")
@@ -125,7 +177,7 @@ if __name__ == "__main__":
     )
     usual.plot(ax=axes[0], title="Line beside the landfill")
     usual.plot(ax=axes[1], data=ert, title="Line on the landfill")
-    show_leak(axes[1])
+    show_body(axes[1], LEAK)
     save(figure, "madf_predict.png")
 
     slope = wx.ERT().fit(landfill(hill=HILL))
@@ -133,7 +185,26 @@ if __name__ == "__main__":
     print(madf.zones_.round(1).to_string())
     save(madf.plot("all"), "madf_hill.png")
 
+    rock = wx.ERT().fit(fracture())
+    madf = wx.MADF(target="low", threshold=0.3, random_state=0)
+    figure = madf.fit(rock).plot("all")
+    for ax in figure.axes[:2]:
+        show_body(ax, CLAY, "clay")
+        show_body(ax, FRACTURE, "fracture")
+    save(figure, "madf_fracture.png")
+
     if "test" in sys.argv:
         rows = Parallel(-1)(delayed(test_one)(i) for i in range(10))
         table = pd.DataFrame(rows).agg(["mean", "min"]).T
         print(table.round(2).to_string())
+        lines = [
+            (top, width, seed)
+            for top in (6, 10, 15, 20)
+            for width in (5, 10, 20, 40)
+            for seed in range(3)
+        ]
+        rows = Parallel(-1)(delayed(test_size)(*one) for one in lines)
+        table = pd.DataFrame(rows)
+        print(table.pivot_table("found", "top", "width").round(1))
+        for name in ("real", "false"):
+            print(name, table[name].explode().dropna().describe())

@@ -121,10 +121,16 @@ def draw(
 
 def _panels(drawing: Drawing, scales: Sequence[bool]) -> list[Axes]:
     """Return axes with the room that each view needs."""
+    options = get_options()
     hills = drawing.line.ground is not None
-    over = 0.68 + get_options()["ruler_gap"] / 72
-    below = 0.5 * bool(hills or drawing.stations)
-    under = [1.25 if scale else 0.1 + below for scale in scales]
+    over = 0.68 + options["ruler_gap"] / 72
+    # The hills already have the distances, unless names replace them.
+    axis = drawing.stations or (
+        hills and options["section_distance"] == "both"
+    )
+    below = 0.5 * bool(axis)
+    room = 0.9 if hills and not axis else 1.25
+    under = [room if scale else 0.1 + below for scale in scales]
     height = sum(under) + len(scales) * (over + _TALL)
     fig = plt.figure(figsize=(_WIDTH, height))
     axes, top = [], height

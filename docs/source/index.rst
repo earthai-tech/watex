@@ -458,13 +458,27 @@ WATex: water exploration in Python
        </div>
        <article class="wx-place" role="tabpanel" id="place-chaling"
                 aria-labelledby="tab-chaling">
-         <img src="_static/home/place-chaling.webp" width="1360" height="880"
-              loading="lazy" alt="Twelve resistivity sections at their places in a valley, and the volume between them.">
+         <figure class="wx-place-figure">
+           <div class="wx-place-views">
+             <img src="_static/home/place-chaling.webp" width="1360" height="880"
+                  loading="lazy" alt="Section of the unusual ground under a valley, with the torn membrane between two blue zones.">
+             <img src="_static/home/place-chaling-3d.webp" width="1360" height="880"
+                  loading="lazy" alt="Twelve resistivity sections at their places in a valley, and the volume between them.">
+           </div>
+           <figcaption>
+             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
+               <button type="button" aria-pressed="true">The leak</button>
+               <button type="button" aria-pressed="false">In 3D</button></span>
+             <span class="wx-place-credits"><span>Line G2010, drawn by WATex with <a
+               href="user_guide/resistivity/anomalies.html">MADF</a>. Blue is unusual, gray is usual</span>
+             <span>Twelve lines with the hills, joined in one model. Blue is the wet waste</span></span>
+           </figcaption>
+         </figure>
          <div class="wx-place-text">
            <p class="wx-place-where"><i class="fa-solid fa-location-dot"
               aria-hidden="true"></i> Chaling, China</p>
            <h3>A leak under a landfill</h3>
-           <p>Twelve resistivity lines, joined in one 3D model with the hills. The wet waste conducts the current: it is blue.</p>
+           <p>Three detectors of machine learning look for what is unusual under the landfill. Digging then found the torn membrane, between the two largest zones.</p>
            <p class="wx-place-number"><b>25 m</b> <span>between the point that the study proposed and the torn membrane, which was then found by digging</span></p>
            <p class="wx-place-end"><a href="user_guide/tutorials/chaling/index.html">Read the study <i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>

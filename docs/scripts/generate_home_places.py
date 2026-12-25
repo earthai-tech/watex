@@ -1,8 +1,9 @@
 """Draw the real places and the short code of the home page.
 
-The data of Chaling and Baohuashan are not public. Their two pictures
-need a folder with ``landfill.pkl`` (a fitted ``ERT3D``), ``hills.csv``
-and ``L22_ore.csv`` (the table of ``ore_indicators``)::
+The data of Chaling and Baohuashan are not public. Their pictures need
+a folder with ``landfill.pkl`` (a fitted ``ERT3D``), ``hills.csv``,
+``G2010.dat``, ``G2010_hills.csv`` and ``L22_ore.csv`` (the table of
+``ore_indicators``)::
 
     python docs/scripts/generate_home_places.py [folder]
 """
@@ -25,6 +26,9 @@ import watex as wx
 
 #: Every picture has this size, twice the one on the page.
 SIZE = (1360, 880)
+#: Distance and depth of the tear (m), read on Figure 10 of the paper.
+TEAR = 149, 15
+TUTORIAL = OUTPUT.parents[1] / "images" / "tutorials" / "chaling"
 BLUE, BROWN, INK, GREEN = "#1c7ed6", "#9c5a10", "#10303f", "#39d353"
 LOOK = {
     "font.size": 12,
@@ -195,7 +199,46 @@ def draw_landfill(folder):
         part,
         ((SIZE[0] - part.width) // 2, (SIZE[1] - part.height) // 2),
     )
+    save(picture, "place-chaling-3d")
+
+
+def draw_leak(folder):
+    """The unusual ground of G2010, and the tear of the membrane."""
+    ert = wx.ERT(max_iter=20).fit(
+        folder / "G2010.dat", topography=folder / "G2010_hills.csv"
+    )
+    madf = wx.MADF(target="low", random_state=0).fit(ert)
+    figure, ax = plt.subplots(figsize=(SIZE[0] / 200, SIZE[1] / 200))
+    figure.subplots_adjust(0.095, 0.24, 0.985, 0.87)
+    madf.plot(ax=ax)
+    ax.set_title("Unusual ground under line G2010", loc="left")
+    # The note about the electrodes says nothing to a visitor.
+    for text in ax.texts:
+        if text.get_text().startswith("Electrode"):
+            text.set_text("Distances in metres")
+    x, depth = TEAR
+    top = np.interp(x, ert.mesh_.x, ert.mesh_.elevation)
+    ax.plot(
+        *(x, top - depth),
+        marker="X",
+        markersize=13,
+        color="#ffb000",
+        markeredgecolor=INK,
+        zorder=9,
+    )
+    ax.annotate(
+        "Torn membrane,\nfound by digging",
+        (x, top - depth),
+        (52, 108),
+        fontsize=12,
+        fontweight="bold",
+        ha="center",
+        arrowprops={"arrowstyle": "-", "color": INK, "shrinkB": 7},
+        zorder=8,
+    )
+    picture = picture_of(figure)
     save(picture, "place-chaling")
+    picture.save(TUTORIAL / "madf_tear.png", optimize=True)
 
 
 def draw_code():
@@ -221,6 +264,8 @@ def main():
             folder = Path(sys.argv[1])
             draw_copper(folder)
             draw_landfill(folder)
+            with plt.rc_context({"font.size": 10}):
+                draw_leak(folder)
     draw_code()
 
 

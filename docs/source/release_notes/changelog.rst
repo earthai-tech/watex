@@ -78,8 +78,9 @@ Added
   ``plot("step_2")`` for the section after an iteration.
 - |New| The options ``section_fill``, ``section_dots``, ``section_whole`` and ``section_veil`` of
   :func:`~watex.set_options`: blocks, small white points, all the blocks, and pale colors where the data see little.
-- |New| The options ``section_distance="top"``, to remove the second axis of distances under a section with hills, and
-  ``section_ticks``, for small ticks between the elevations.
+- |Enhancement| With a topography, a section has its distances on the ground only. The option ``section_distance="both"`` brings back
+  the second axis under it.
+- |New| The option ``section_ticks``, for small ticks between the elevations.
 - |Feature| :func:`~watex.plot_lines`: the sections of several lines on one page, with the same colors and the same distances, and
   one, two or more in each row. The legend is under each section, or only once. See :ref:`guide-ert-lines`.
 - |Feature| :meth:`ERT.refine <watex.ERT.refine>`, also for IP, SIP and SSIP: invert a line again with the depth of the rock in

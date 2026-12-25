@@ -296,7 +296,10 @@ def _panels(
     ert: ERT, views: list[View], scales: list[bool], named: bool
 ) -> list[Axes]:
     """Return axes with the room that each view needs."""
-    hills = _has_hills(ert)
+    # Hills have the distances, and an axis below only if asked.
+    hills = (
+        _has_hills(ert) and get_options()["section_distance"] == "both"
+    )
     under = [
         _SCALE
         if scale
