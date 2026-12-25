@@ -32,6 +32,8 @@ WORDS = {
     "watex.WaterQuality": "WHO piper treatment hardness qualite",
     "watex.SeawaterMixing": "salt intrusion estuary chloride sel",
     "watex.GroupComparison": "Mann Whitney test metals ETM groupes",
+    "watex.LabCheck": "detection limit negative metals laboratoire",
+    "watex.FieldEstimator": "predict probe sonde small sample",
     "watex.GroundwaterExploration": "rank drill site forage",
     "watex.GroundwaterClassifier": "machine learning SVM yield",
     "watex.GroundwaterRegressor": "machine learning yield",

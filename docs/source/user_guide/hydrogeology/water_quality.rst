@@ -318,8 +318,10 @@ Detailed guides
    :maxdepth: 1
 
    water_file
+   lab_table
    small_groups
    sea_mixing
+   field_estimate
 
 .. code-dropdown:: /../scripts/generate_user_guide_water_quality.py
    :language: python

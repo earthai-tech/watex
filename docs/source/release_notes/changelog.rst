@@ -135,6 +135,11 @@ Added
 
 .. rubric:: Water quality
 
+- |Feature| :class:`~watex.LabCheck`: finds negative contents, false zeros, values under the limit of a method, calculated columns, double measurements
+  that disagree and laboratory batches that differ. See :ref:`guide-lab-table`.
+- |Feature| :class:`~watex.FieldEstimator`: estimates a metal from the values of a probe after a first campaign, with an interval, or says
+  that nothing can. See :ref:`guide-field-estimate`.
+- |Enhancement| :class:`~watex.GroupComparison` warns about negative contents, and the messages about them name :class:`~watex.LabCheck`.
 - |Feature| :class:`~watex.GroupComparison`: compares rivers, aquifers or seasons from a few samples, with values under the detection
   limit, many quantities and close stations. It says how many samples the next campaign needs. See :ref:`guide-small-groups`.
 - |Feature| :class:`~watex.SeawaterMixing`: the share of sea water in estuaries and coastal aquifers, and which ions and metals do not

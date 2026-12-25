@@ -9,8 +9,8 @@ from scipy import stats
 
 import watex as wx
 from watex.exceptions import SurveyError, ValidationError
-from watex.statistics import _small
-from watex.statistics._groups import correct
+from watex.utils import ranks
+from watex.utils.ranks import correct
 
 
 def survey(n=16, m=4, shift=2.0, seed=0, names=("Cl", "Fe")):
@@ -45,21 +45,21 @@ def test_pairs_same_as_scipy():
     random = np.random.default_rng(1)
     change = random.normal(0.5, 1, 14)
     known = stats.wilcoxon(change, method="exact").pvalue
-    assert _small.compare_pairs(change) == pytest.approx(known)
+    assert ranks.compare_pairs(change) == pytest.approx(known)
 
 
 def test_equal_values_are_counted_exactly():
     # Two of the ten ways to share them are as far as this one.
     a, b = np.array([1.0, 1.0]), np.array([1.0, 2.0, 2.0])
-    ranks = stats.rankdata(np.r_[a, b])
-    sums = [ranks[list(c)].sum() for c in combinations(range(5), 2)]
-    far = np.abs(np.array(sums) - 6) >= abs(ranks[:2].sum() - 6)
-    assert _small.compare_ranks(a, b) == pytest.approx(far.mean())
+    order = stats.rankdata(np.r_[a, b])
+    sums = [order[list(c)].sum() for c in combinations(range(5), 2)]
+    far = np.abs(np.array(sums) - 6) >= abs(order[:2].sum() - 6)
+    assert ranks.compare_ranks(a, b) == pytest.approx(far.mean())
 
 
 def test_exact_and_normal_agree_at_their_limit():
     data = survey(31, 31, 0.5, seed=3)["Cl"].to_numpy()
-    many = _small.compare_ranks(data[:31], data[31:])
+    many = ranks.compare_ranks(data[:31], data[31:])
     known = stats.mannwhitneyu(data[:31], data[31:], method="exact")
     assert many == pytest.approx(known.pvalue, abs=0.005)
 
@@ -284,7 +284,7 @@ def test_chance_is_that_of_new_samples():
     a = random.normal(1.5, 1, (3000, 10))
     b = random.normal(0, 1, (3000, 10))
     p = stats.mannwhitneyu(a, b, axis=1, method="exact").pvalue
-    found = _small.chance_to_see(1.5, 10, 10, 0.05)
+    found = ranks.chance_to_see(1.5, 10, 10, 0.05)
     assert found == pytest.approx((p <= 0.05).mean(), abs=0.03)
 
 

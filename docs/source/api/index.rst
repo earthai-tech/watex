@@ -89,7 +89,9 @@ Water quality
    :nosignatures:
 
    WaterQuality
+   LabCheck
    GroupComparison
+   FieldEstimator
    SeawaterMixing
 
 Rivers and suspended matter
