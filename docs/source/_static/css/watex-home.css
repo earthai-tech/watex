@@ -809,12 +809,15 @@ html .bd-main .bd-content .wx-btn--app img {
 /* --- What the package does ------------------------------------- */
 .wx-tools {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.1rem;
-  margin-top: 1.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.2rem;
 }
 
 .wx-tool {
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
   overflow: hidden;
   border: 1px solid var(--wx-line);
   border-radius: 14px;
@@ -827,8 +830,11 @@ html .bd-main .bd-content .wx-btn--app img {
 }
 
 .wx-tool svg {
-  display: block;
+  grid-row: 1 / -1;
   width: 100%;
+  /* The text gives the height of the card, not the picture. */
+  height: 0;
+  min-height: 100%;
   background: var(--wx-wash);
 }
 
@@ -858,20 +864,36 @@ html .bd-main .bd-content .wx-btn--app img {
 }
 
 .wx-tool h3 {
-  margin: 1rem 1.1rem 0.7rem;
+  margin: 0.8rem 1rem 0;
   color: var(--wx-deep);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 750;
 }
 
 .wx-tool p {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 1.1rem 1.2rem;
+  gap: 0.35rem;
+  align-content: start;
+  margin: 0.5rem 1rem 0.9rem;
 }
 
-.wx-tool a {
+.wx-tool .wx-tool-line {
+  margin: 0.1rem 1rem 0;
+  color: var(--wx-muted);
+  font-size: 0.92rem;
+}
+
+.wx-tools-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+  margin: 1rem 0 0;
+}
+
+.wx-tool a,
+.wx-tools-end a {
   padding: 0.15rem 0.65rem;
   border: 1px solid var(--wx-line);
   border-radius: 99px;
@@ -880,7 +902,8 @@ html .bd-main .bd-content .wx-btn--app img {
   text-decoration: none;
 }
 
-.wx-tool a:hover {
+.wx-tool a:hover,
+.wx-tools-end a:hover {
   border-color: var(--wx-orange);
   color: var(--wx-orange);
 }
@@ -1441,6 +1464,15 @@ html .bd-main .bd-content .wx-btn--app img {
 .wx-now {
   stroke: var(--wx-orange-fill);
   stroke-width: 3;
+}
+
+/* A curve with many floods, and the first state of a section. */
+.wx-thin {
+  stroke-width: 2.5;
+}
+
+.is-ready .wx-long {
+  animation-duration: 2.8s;
 }
 
 .wx-known-flow {

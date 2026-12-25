@@ -1,0 +1,15 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="A section of the polarization, with a body of ore and the inclined borehole that crosses it.">
+<text class="" x="16" y="24" text-anchor="start" >Chargeability</text>
+<path class="wx-ground" d="M16.0 110.7 L28.4 109.7 L40.9 108.5 L53.3 107.2 L65.8 105.7 L78.2 104.1 L90.7 102.3 L103.1 100.5 L115.6 98.5 L128.0 96.5 L140.4 94.5 L152.9 92.6 L165.3 90.7 L177.8 88.9 L190.2 87.2 L202.7 85.8 L215.1 84.6 L227.6 83.6 L240.0 83.1 L252.4 82.7 L264.9 82.9 L277.3 83.3 L289.8 84.1 L302.2 85.2 L314.7 86.6 L327.1 88.3 L339.6 90.2 L352.0 92.4 L364.4 94.7 L376.9 97.1 L389.3 99.5 L401.8 102.0 L414.2 104.5 L426.7 106.9 L439.1 109.3 L451.6 111.5 L464.0 113.7 V229 H16 Z"/>
+<g class="wx-frame-last" style="animation-delay:0.30s"><image href="_static/home/gallery-ore.webp" x="16" y="62" width="448" height="167" preserveAspectRatio="none"/></g>
+<path class="wx-soil" d="M16.0 110.7 L28.4 109.7 L40.9 108.5 L53.3 107.2 L65.8 105.7 L78.2 104.1 L90.7 102.3 L103.1 100.5 L115.6 98.5 L128.0 96.5 L140.4 94.5 L152.9 92.6 L165.3 90.7 L177.8 88.9 L190.2 87.2 L202.7 85.8 L215.1 84.6 L227.6 83.6 L240.0 83.1 L252.4 82.7 L264.9 82.9 L277.3 83.3 L289.8 84.1 L302.2 85.2 L314.7 86.6 L327.1 88.3 L339.6 90.2 L352.0 92.4 L364.4 94.7 L376.9 97.1 L389.3 99.5 L401.8 102.0 L414.2 104.5 L426.7 106.9 L439.1 109.3 L451.6 111.5 L464.0 113.7"/>
+<path class="wx-pipe wx-trace" pathLength="1" d="M237.1 81.8 L177.6 184.8" style="animation-delay:1.20s"/>
+<path class="wx-line wx-trace" pathLength="1" d="M216.1 118.2 L185.4 171.4" style="animation-delay:2.60s"/>
+<circle class="wx-dot wx-pop" cx="216" cy="118" r="6" style="animation-delay:3.00s"/>
+<circle class="wx-dot wx-pop" cx="185" cy="171" r="6" style="animation-delay:4.00s"/>
+<text class="" x="103" y="253" text-anchor="middle" >200 m</text>
+<text class="" x="228" y="253" text-anchor="middle" >300 m</text>
+<text class="" x="352" y="253" text-anchor="middle" >400 m</text>
+<text class="wx-big wx-late" x="464" y="24" text-anchor="end" style="animation-delay:4.20s">Ore from 34 to 83 m</text>
+</svg>

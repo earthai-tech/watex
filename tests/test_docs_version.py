@@ -1,0 +1,33 @@
+"""The banner of the documentation tells the last release."""
+
+import re
+from pathlib import Path
+
+import pytest
+
+import watex
+
+DOCS = Path(__file__).parents[1] / "docs/source"
+pytestmark = pytest.mark.skipif(
+    not DOCS.exists(), reason="The documentation is not here"
+)
+
+
+@pytest.fixture
+def announced():
+    text = (DOCS / "conf.py").read_text("utf-8")
+    return re.search(r'"release": "([^"]+)"', text)[1]
+
+
+def test_the_banner_follows_the_release(announced):
+    if "dev" in watex.__version__:
+        pytest.skip("This version is not released")
+    # A candidate, such as 2.1.0rc1, is not announced.
+    if "rc" not in watex.__version__:
+        assert announced == watex.__version__
+
+
+def test_the_banner_opens_a_part_of_the_changelog(announced):
+    page = DOCS / "release_notes/changelog.rst"
+    label = f".. _changelog-{announced.replace('.', '-')}:"
+    assert label in page.read_text("utf-8").splitlines()

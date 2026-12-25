@@ -276,7 +276,7 @@ The options of a method have their rules in `_parameter_constraints`, and the ar
 
 The code of a method reports its progress with `current_tracker()`, and `verbose` is the last option of its `__init__`. A test checks it for every estimator.
 
-For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
+For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. Its `release` and `date` also make the banner at the top of the pages, which links to this version in the changelog and disappears when the reader closes it, or after 60 days. A correction, such as 2.1.1, changes them too. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
 
 ## 28. Examples and home page
 
@@ -287,7 +287,7 @@ For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu besi
 - The five steps of the home page come from `docs/scripts/generate_home_figures.py`. They tell one story, the search for water in the simulated village of "A complete study", and use its files. The first four share one distance axis, and each step ends with a short decision. They are computed by WATex, so run it again when a method changes. An animation must show something of the method, such as the iterations of an inversion. Each drawing must be complete without its animation, for the readers whose system asks for less motion.
 - The nine plots of "Methods Gallery" come from `docs/scripts/generate_home_gallery.py`, with the data of the pages that they link to. They stay still until the reader presses their button, and only one moves at a time. Say on each card if its data are measured or simulated.
 
-- The section `app/` is for users of SBC, who may not know Python: no code in it, except to install. Each component of SBC has its own page, in one of the four parts of `app/`, and a row in `app/overview.rst`: a new component needs both. Such a page says what the component is for, shows only this part of the window, lists all that it holds, then explains how to use it. Its pictures come from `docs/scripts/generate_app_figures.py`, which opens SBC: run it again when the window changes. The settings are not written there. The directive `sbc-settings` takes the texts of the **?** from `sbc/src/sbc/help.py`.
+- The section `app/`, named SBC in the menu, is for users of SBC, who may not know Python: no code in it, except to install. Each component of SBC has its own page, in one of the four parts of `app/`, and a row in `app/overview.rst`: a new component needs both. Such a page says what the component is for, shows only this part of the window, lists all that it holds, then explains how to use it. Its pictures come from `docs/scripts/generate_app_figures.py`, which opens SBC: run it again when the window changes. The settings are not written there. The directive `sbc-settings` takes the texts of the **?** from `sbc/src/sbc/help.py`.
 
 ## 29. Sections and themes
 

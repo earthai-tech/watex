@@ -1,7 +1,11 @@
 # The desktop application, in the folder sbc.
+# A tag such as sbc-v0.25.0 also publishes the installer in the releases
+# of this repository, where every SBC looks for a new version.
 name: SBC
 on:
   push:
+    branches: ["**"]
+    tags: ["sbc-v*"]
     paths: ["sbc/**", "watex/**", ".github/workflows/sbc.yml"]
   pull_request:
     paths: ["sbc/**", "watex/**", ".github/workflows/sbc.yml"]
@@ -61,6 +65,31 @@ jobs:
             Get-Content pictures/error.txt
           }
           exit $run.ExitCode
+      # SBC is open, starts the installer and closes. The installer waits,
+      # writes the files and opens SBC again.
+      - name: Update it as SBC does
+        shell: pwsh
+        run: |
+          $first = Start-Process installed/SBC.exe -PassThru `
+            -ArgumentList "--no-splash"
+          Start-Sleep 20
+          if ($first.HasExited) { Write-Error "SBC did not open"; exit 1 }
+          $setup = Get-Item dist/SBC-*-setup.exe
+          $run = Start-Process $setup -PassThru -ArgumentList "/SILENT", `
+            "/NORESTART", "/REOPEN=1", "/LOG=update.log", `
+            "`"/DIR=$pwd\installed`""
+          Start-Sleep 6
+          if ($run.HasExited) { Write-Error "It did not wait"; exit 1 }
+          Stop-Process -Id $first.Id
+          $null = $run.WaitForExit(180000)
+          if (-not $run.HasExited -or $run.ExitCode -ne 0) {
+            Get-Content update.log; exit 1
+          }
+          Start-Sleep 5
+          $again = Get-Process SBC -ErrorAction SilentlyContinue
+          if (-not $again) { Get-Content update.log; exit 1 }
+          $again | Stop-Process
+          Start-Sleep 2
       - name: Remove it
         shell: pwsh
         run: |
@@ -98,3 +127,35 @@ jobs:
         with:
           name: SBC Keys (author only)
           path: dist/SBC-Keys.exe
+  release:
+    if: startsWith(github.ref, 'refs/tags/sbc-v')
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: SBC for Windows
+          path: dist
+      - name: Compare the tag with the version
+        run: |
+          if [ ! -f "dist/SBC-${GITHUB_REF_NAME#sbc-v}-setup.exe" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the installer is:"
+            ls dist
+            exit 1
+          fi
+      - name: Write what changed
+        run: PYTHONPATH=sbc/src python -m sbc.news > notes.md
+      # Not the "latest" one of the repository, which is for WATex.
+      - name: Publish the installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/SBC-*-setup.exe \
+            --verify-tag --latest=false --notes-file notes.md \
+            --title "SBC ${GITHUB_REF_NAME#sbc-v}"

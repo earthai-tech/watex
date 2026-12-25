@@ -8,6 +8,7 @@ import watex as wx
 from watex.api import cite, show_methods
 
 from . import __version__
+from .news import PAGE, details, read_news
 
 #: A setting: its name, then what it does and when to change it.
 SETTINGS: dict[str, tuple[str, str]] = {
@@ -889,6 +890,7 @@ PAGES = {
     "settings": "All the settings",
     "files": "Files and projects",
     "methods": "Methods and references",
+    "news": "What is new",
     "about": "About SBC",
 }
 _WRITTEN = {
@@ -926,9 +928,24 @@ def page(name: str) -> str:
         return _settings()
     if name == "methods":
         return _methods()
+    if name == "news":
+        return _news()
     if name == "about":
         return _about()
     return _WRITTEN[name]
+
+
+def _news() -> str:
+    from PySide6.QtGui import QTextDocument
+
+    parts = ["## What is new"]
+    for version, text in read_news().items():
+        link = f"[Details in the documentation]({details(version)})"
+        parts.append(f"### SBC {version}\n\n{text}\n\n{link}")
+    parts.append(f"[Versions before these]({PAGE})")
+    document = QTextDocument()
+    document.setMarkdown("\n\n".join(parts))
+    return document.toHtml()
 
 
 def _settings() -> str:

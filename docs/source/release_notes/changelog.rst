@@ -112,6 +112,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.25: SBC :ref:`tells when a new version is out <app-update>`, shows what changed, and installs it now or at the
+  next start. ``Help > What is new`` has the list of the changes.
 - |Feature| SBC 0.24: :ref:`bodies to drill <app-bodies>` in the 3D block, with a borehole for each one, and limits to choose for
   the kinds of ground.
 - |Feature| SBC 0.23: **Invert in 3D** gives the chargeability too, when all the :ref:`lines <app-fence>` have IP.
@@ -193,11 +195,15 @@ Fixed
 Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
+- |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
+- |Docs| The tools of the home page follow a study in six cards, from the plan to the rivers.
+- |Docs| Three more plots in the Methods Gallery of the home page: a bad line that is cleaned, a borehole for a body of ore, and the
+  soil that a river carries.
 - |Docs| A chapter on the :ref:`processing of the data <guide-processing>`, from the first look to the statistics, and a page on the
   :ref:`blocks and known zones <guide-ert-blocks>`.
 - |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real
   data, :ref:`tutorial-mara`.
-- |Docs| The section :ref:`App <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
+- |Docs| The section :ref:`SBC <app>` follows SBC 0.13: :ref:`a line with bad measurements <app-noisy-line>` from the file to the
   result, all the :ref:`steps <app-processing-steps>` and :ref:`statistics <app-statistics>` of the windows, and
   :ref:`what each version brought <app-versions>`.
 - |Docs| :ref:`app-display`: which figure of SBC to choose, and how to make it clear.
@@ -448,7 +454,7 @@ Documentation and tools
   a page on :ref:`how to read it <guide-overview>`. Each chapter has the equations, all the views and options, and a script for your own data.
 - |Docs| A section :ref:`CLI <cli>` in the navigation, in four parts, with a page for each command: what
   it does, how to choose its options, its table and the same in Python.
-- |Docs| A section :ref:`App <app>` for SBC, with a page for each of its components, a
+- |Docs| A section :ref:`SBC <app>` for the desktop application, with a page for each of its components, a
   :ref:`complete study <app-study>` with its files, :ref:`app-report`, and a page for the users of
   :ref:`IPI2Win, IX1D and RES2DINV <app-other-software>`.
 - |Docs| A guide for the :ref:`migration <migration>` of a script of 0.3.

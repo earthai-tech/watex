@@ -43,7 +43,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - Window
      - Tabs or separate windows, tile, cascade, previous and next item
    * - Help
-     - Each page of the help, and *About SBC*
+     - Each page of the help, :ref:`Check for updates <app-update>`, *What is new* and *About SBC*
 
 .. figure:: /images/app/all_the_menus.png
    :alt: The menus Edit, View, Calculate, Model, Line, Section, Window and Help.

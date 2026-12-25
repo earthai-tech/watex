@@ -33,11 +33,12 @@ from sbc.loading import Splash
 from sbc.panels import ImportDialog
 from sbc.project import Line
 from sbc.topography import TopographyDialog
+from sbc.updates import Release, Updater
 from sbc.window import MainWindow
 
 import watex as wx
 from sbc import license as rules
-from sbc import licensing, reading
+from sbc import licensing, reading, updating
 from watex.survey import ElectricalSurvey
 
 SOURCE = Path(__file__).parents[1] / "source"
@@ -131,6 +132,38 @@ def draw_start():
     keep(window.help, "about_window")
     window.help.close()
     close(window)
+
+
+def draw_updates():
+    """The line and the window of a new version, as an example."""
+    release = Release(
+        "0.26.0",
+        "- An example of a line that says what changed.\n"
+        "- Another one, with its place in the menus: "
+        "`Help > What is new`.",
+        page="",
+        installer="",
+    )
+    with tempfile.TemporaryDirectory() as folder:
+        path = str(Path(folder) / "settings.ini")
+        updater = Updater(
+            QSettings(path, QSettings.Format.IniFormat), Path(folder)
+        )
+        updater.automatic = False
+        # The buttons of the installer for Windows.
+        updating.can_install = lambda: True
+        window = open_window(1120, 700)
+        window.watch_updates(updater, first_start=True)
+        updater.answered.emit([release])
+        settle(700)
+        keep(window, "update_bar")
+        window.updates.auto.setChecked(True)
+        window.show_updates()
+        window.updates.resize(620, 330)
+        settle()
+        keep(window.updates, "update_window")
+        window.updates.close()
+        close(window)
 
 
 def draw_license():
@@ -1093,6 +1126,7 @@ DRAWINGS = {
     "recordings": draw_recordings,
     "files": draw_files,
     "license": draw_license,
+    "updates": draw_updates,
 }
 
 if __name__ == "__main__":

@@ -48,6 +48,8 @@ the list on the left, and in the menu ``Help``:
      - Formats, projects and safety copies
    * - Methods and references
      - What each method assumes, and the publication to cite
+   * - What is new
+     - What each version of SBC brought. It opens once after an :ref:`update <app-update>`
    * - About SBC
      - The author, the license, and the versions of SBC, WATex and the libraries
 

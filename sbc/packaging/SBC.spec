@@ -12,7 +12,10 @@ analysis = Analysis(
     # watex loads its modules by name, so PyInstaller can not see them.
     hiddenimports=collect_submodules("watex"),
     datas=collect_data_files("watex")
-    + [(str(here.parent / "src/sbc/pictures"), "sbc/pictures")],
+    + [
+        (str(here.parent / "src/sbc/pictures"), "sbc/pictures"),
+        (str(here.parent / "src/sbc/news.md"), "sbc"),
+    ],
     excludes=["tkinter", "IPython", "pygimli", "simpeg", "pytest"],
 )
 program = EXE(

@@ -119,6 +119,54 @@ html[data-theme="dark"] {
   font-weight: 700;
 }
 
+/* The banner of a new version, thinner than that of the theme. */
+.bd-header-announcement {
+  min-height: 0;
+  padding: 0.3rem 2.6rem;
+  background: var(--wx-wash);
+  border-bottom: 1px solid var(--wx-line);
+  color: var(--wx-ink);
+  font-size: 0.9rem;
+}
+
+.bd-header-announcement .wx-release {
+  font-weight: 400;
+}
+
+.wx-release-tag {
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--wx-badge-good);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.bd-header-announcement .wx-release a {
+  color: var(--wx-water);
+  font-weight: 700;
+}
+
+.wx-release button {
+  position: absolute;
+  inset: 0 0.4rem 0 auto;
+  width: 2rem;
+  border: 0;
+  background: none;
+  color: var(--wx-muted);
+}
+
+.wx-release button:hover {
+  color: var(--wx-ink);
+}
+
+@media (max-width: 599px) {
+  .bd-header-announcement {
+    padding-left: 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
 .wx-versions .btn {
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--wx-line);
@@ -854,7 +902,7 @@ button.wx-badge[aria-pressed="true"] {
   opacity: 0.45;
 }
 
-/* --- Section App: windows of SBC ------------------------------- */
+/* --- Section SBC: windows of SBC ------------------------------- */
 .bd-article .wx-app-lead {
   color: var(--wx-muted);
   font-size: 1.2rem;

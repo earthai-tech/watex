@@ -102,26 +102,65 @@ WATex: water exploration in Python
        <h2>All the tools for a water study</h2>
        <div class="wx-tools">
          <article class="wx-tool">
-           <svg viewBox="0 0 260 110" aria-hidden="true">
-             <path class="wx-t-soft" d="M0 40Q65 28 130 40T260 38V110H0Z"/>
-             <path class="wx-t-fill" d="M0 72Q60 58 118 74L140 110H0ZM150
-               110L134 74Q200 60 260 72V110Z"/>
-             <path class="wx-t-line" d="M40 34V22M85 32V20M130 38V26M175
-               44V32M220 43V31M40 22Q130 2 220 31"/>
-             <path class="wx-t-mark" d="M118 74L134 74 150 110H140Z"/>
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
+                aria-hidden="true">
+             <path class="wx-t-soft" d="M0 62H100V200H0Z"/>
+             <path class="wx-t-line" d="M0 62H100M14 62V46M38 62V46M62
+               62V46M86 62V46"/>
+             <circle class="wx-t-dot" cx="26" cy="86" r="5"/>
+             <circle class="wx-t-dot" cx="50" cy="86" r="5"/>
+             <circle class="wx-t-dot" cx="74" cy="86" r="5"/>
+             <circle class="wx-t-dot" cx="38" cy="112" r="5"/>
+             <circle class="wx-t-dot" cx="62" cy="112" r="5"/>
+             <circle class="wx-t-mark" cx="50" cy="138" r="7"/>
+           </svg>
+           <h3>Plan the survey</h3>
+           <p class="wx-tool-line">Try a line before the field.</p>
+           <p><a href="user_guide/planning/survey_design.html">Simulation</a>
+             <a href="user_guide/planning/petrophysics.html">Rock physics</a>
+             <a href="user_guide/planning/solvers.html">Solvers</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
+                aria-hidden="true">
+             <path class="wx-t-soft" d="M0 120C24 116 34 92 52 98S80 134 100
+               124V200H0Z"/>
+             <path class="wx-t-line" d="M0 120C24 116 34 92 52 98S80 134 100
+               124M66 62V94"/>
+             <circle class="wx-t-dot" cx="14" cy="117" r="5"/>
+             <circle class="wx-t-dot" cx="40" cy="98" r="5"/>
+             <circle class="wx-t-dot" cx="90" cy="126" r="5"/>
+             <circle class="wx-t-mark" cx="66" cy="50" r="7"/>
+           </svg>
+           <h3>Prepare the data</h3>
+           <p class="wx-tool-line">Correct and check the readings.</p>
+           <p><a href="user_guide/processing/index.html">Processing</a>
+             <a href="user_guide/processing/statistics.html">Statistics</a>
+             <a href="user_guide/processing/decays.html">Decay curves</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
+                aria-hidden="true">
+             <path class="wx-t-soft" d="M0 62Q30 50 60 60T100 58V200H0Z"/>
+             <path class="wx-t-fill" d="M0 112Q24 98 46 110L62 200H0ZM74
+               200L58 110Q80 98 100 108V200Z"/>
+             <path class="wx-t-line" d="M14 57V42M38 53V38M62 60V44M86
+               61V45M14 42Q50 14 86 45"/>
+             <path class="wx-t-mark" d="M46 110L58 110 74 200H62Z"/>
            </svg>
            <h3>See the ground</h3>
+           <p class="wx-tool-line">Layers, sections and bodies.</p>
            <p><a href="user_guide/resistivity/profiling.html">Profiles</a>
              <a href="user_guide/resistivity/sounding.html">Soundings</a>
              <a href="user_guide/resistivity/ert.html">ERT</a>
              <a href="user_guide/polarization/ip.html">IP</a>
              <a href="user_guide/polarization/sip.html">SIP</a>
-             <a href="user_guide/polarization/self_potential.html">Self-potential</a>
-             <a href="user_guide/planning/survey_design.html">Simulation</a>
-             <a href="user_guide/planning/petrophysics.html">Rock physics</a></p>
+             <a href="user_guide/polarization/ssip.html">SSIP</a>
+             <a href="user_guide/polarization/self_potential.html">SP</a>
+             <a href="user_guide/resistivity/view3d.html">3D</a></p>
          </article>
          <article class="wx-tool">
-           <svg viewBox="0 0 260 110" aria-hidden="true">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
              <path class="wx-t-soft" d="M20 92L78 18 246 30 190 100Z"/>
              <path class="wx-t-line" d="M66 78Q88 38 130 42T196 70Q160 92
                118 88T66 78ZM96 74Q108 54 132 56T166 70Q140 80 96 74Z"/>
@@ -131,14 +170,14 @@ WATex: water exploration in Python
              <path class="wx-t-mark" d="M132 68C122 52 117 46 117 38A15 15 0
                0 1 147 38C147 46 142 52 132 68Z"/>
            </svg>
-           <h3>Learn and predict</h3>
+           <h3>Choose the site</h3>
+           <p class="wx-tool-line">Rank the places before you drill.</p>
            <p><a href="user_guide/prediction/learning.html">Machine learning</a>
              <a href="user_guide/prediction/uncertainty.html">Uncertainty</a>
-             <a href="user_guide/hydrogeology/permeability.html">Permeability</a>
              <a href="user_guide/prediction/exploration.html">Ranked sites</a></p>
          </article>
          <article class="wx-tool">
-           <svg viewBox="0 0 260 110" aria-hidden="true">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
              <path class="wx-t-soft" d="M0 24H260V110H0Z"/>
              <path class="wx-t-fill" d="M0 48C70 50 112 60 124 92H136C148 60
                190 50 260 48V110H0Z"/>
@@ -147,28 +186,36 @@ WATex: water exploration in Python
              <path class="wx-t-mark" d="M124 8H136V104H124Z"/>
            </svg>
            <h3>Manage the water</h3>
+           <p class="wx-tool-line">From the test to the village.</p>
            <p><a href="user_guide/hydrogeology/pumping.html">Pumping tests</a>
              <a href="user_guide/hydrogeology/pumping.html#long-term-yield">Safe yield</a>
-             <a href="user_guide/hydrogeology/water_quality.html">Water quality</a></p>
+             <a href="user_guide/hydrogeology/permeability.html">Permeability</a>
+             <a href="user_guide/hydrogeology/water_quality.html">Quality</a>
+             <a href="user_guide/hydrogeology/supply.html">Supply</a></p>
          </article>
          <article class="wx-tool">
-           <svg viewBox="0 0 260 110" aria-hidden="true">
-             <path class="wx-t-line" d="M62 55H100M160 55H198M130 32V14"/>
-             <rect class="wx-t-soft" x="14" y="32" width="50" height="46"
-                   rx="9"/>
-             <rect class="wx-t-fill" x="100" y="32" width="60" height="46"
-                   rx="9"/>
-             <rect class="wx-t-soft" x="196" y="32" width="50" height="46"
-                   rx="9"/>
-             <rect class="wx-t-mark" x="117" y="4" width="26" height="22"
-                   rx="6"/>
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 0H260V110H0Z"/>
+             <path class="wx-t-fill" d="M112 0C100 34 176 44 150 74 138 90
+               120 98 116 110H196C200 92 214 84 214 64 214 36 140 26 146
+               0Z"/>
+             <path class="wx-t-line" d="M30 8C52 34 84 36 128 38M246 20C226
+               40 220 42 200 44"/>
+             <circle class="wx-t-mark" cx="142" cy="94" r="6"/>
            </svg>
-           <h3>Make it yours</h3>
-           <p><a href="user_guide/automation/pipeline.html">Pipelines</a>
-             <a href="user_guide/automation/plugins.html">Plug-ins</a>
-             <a href="api/index.html">API</a></p>
+           <h3>Follow the rivers</h3>
+           <p class="wx-tool-line">What the water carries.</p>
+           <p><a href="user_guide/rivers/suspended_matter.html">Suspended matter</a>
+             <a href="user_guide/rivers/contaminants.html">Contaminants</a>
+             <a href="user_guide/rivers/budget.html">Budget</a></p>
          </article>
        </div>
+       <p class="wx-tools-end"><b>Work your way:</b>
+         <a href="user_guide/automation/pipeline.html">Pipelines</a>
+         <a href="user_guide/automation/plugins.html">Plug-ins</a>
+         <a href="cli/index.html">Terminal</a>
+         <a href="app/index.html">SBC, without code</a>
+         <a href="api/index.html">API</a></p>
      </div>
    </section>
 
@@ -271,7 +318,7 @@ WATex: water exploration in Python
    <section class="wx-band">
      <div class="wx-wrap">
        <h2>Methods Gallery</h2>
-       <p class="wx-lead">Nine plots, computed by WATex. Press the button of a
+       <p class="wx-lead">Twelve plots, computed by WATex. Press the button of a
          plot to see it move, or its title to see how it is made.</p>
        <div class="wx-shows">
          <article class="wx-show">
@@ -373,6 +420,39 @@ WATex: water exploration in Python
                    aria-label="Play: Estimate the reserve"></button>
            <h3><a href="examples/volume_of_water.html">Estimate the reserve</a></h3>
            <p>Simulated valley. The section gives a volume, with its range.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-cleaning.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Clean a bad line"></button>
+           <h3><a href="user_guide/processing/lines.html">Clean a bad line</a></h3>
+           <p>Simulated line. Most of the false bodies go away with the bad electrode.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-ore.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Aim at the ore"></button>
+           <h3><a href="user_guide/tutorials/ore/model.html">Aim at the ore</a></h3>
+           <p>Simulated deposit. The borehole meets the ore where the model said.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-river.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Weigh the river"></button>
+           <h3><a href="user_guide/tutorials/mara/index.html">Weigh the river</a></h3>
+           <p>Mara River, in Kenya. Ten weeks move 40,000 tonnes of soil.</p></article>
        </div>
      </div>
    </section>
@@ -419,7 +499,7 @@ WATex: water exploration in Python
    User Guide <user_guide/index>
    Examples <examples/index>
    CLI <cli/index>
-   App <app/index>
+   SBC <app/index>
    Theory <theory/index>
    Development <development/index>
    Release notes <release_notes/index>

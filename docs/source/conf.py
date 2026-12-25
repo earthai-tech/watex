@@ -95,6 +95,8 @@ VERSIONS = [
         "name": "2.0",
         "note": "On PyPI",
         "url": "https://pypi.org/project/watex/2.0.0/",
+        "release": "2.0.0",
+        "date": "2026-12-23",
     },
     {
         "name": "0.3",
@@ -102,6 +104,10 @@ VERSIONS = [
         "url": "https://watex.readthedocs.io/en/0.3.3/",
     },
 ]
+
+# The last release. A banner tells it at the top of each page during
+# 60 days, or until the reader closes it.
+LATEST = next(item for item in VERSIONS if "release" in item)
 
 # Read the Docs gives the address of the version it builds.
 html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
@@ -121,6 +127,7 @@ html_context = {
     "doc_path": "docs/source",
     "wx_version": version,
     "wx_versions": VERSIONS,
+    "wx_latest": LATEST,
     "wx_bibtex": watex.cite(format="bibtex"),
 }
 html_theme_options = {
@@ -185,6 +192,19 @@ def set_right_sidebar(app, pagename, templatename, context, doctree):
         ]
 
 
+def announce(app, pagename, templatename, context, doctree):
+    """Fill the banner of the theme with the last release.
+
+    The option of the theme is one text for all the pages, and the
+    link to the changelog is not the same from each folder.
+    """
+    if doctree is not None or pagename in ("search", "genindex"):
+        context["theme_announcement"] = app.builder.templates.render(
+            "new-version.html", context
+        )
+
+
 def setup(app):
+    app.connect("html-page-context", announce)
     # Before the theme reads the same setting, at 500.
     app.connect("html-page-context", set_right_sidebar, priority=400)
