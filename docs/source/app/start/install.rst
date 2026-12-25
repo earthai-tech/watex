@@ -21,10 +21,10 @@ Choose your way
      - Windows 10 or 11, 64 bits
      - Windows or Linux. macOS should work, but nobody tested it yet
    * - You need first
-     - A free GitHub account, for the download only
+     - Nothing
      - Python 3.11 or later, and Git
    * - Size
-     - About 120 MB to download
+     - About 90 MB to download
      - About 600 MB on the disk, with the libraries
    * - Good for
      - Field work, a class, a colleague
@@ -38,18 +38,12 @@ internet, and your data stay on your computer. It only :ref:`looks for a new ver
 The Windows program
 -------------------
 
-GitHub builds the program after each change of SBC. It then installs it, calculates each example,
-and removes it. The list below shows only the builds where all of this worked.
+1. Press `Download SBC for Windows`_. The download starts at once, and needs no account.
+2. In your folder of downloads, open the file |sbc-file|.
 
-1. **Sign in** to `GitHub <https://github.com/login>`__. GitHub asks for an account before a
-   download of this kind. Without it, the name of the file is there but you can not press it.
-2. Open the `list of the builds
-   <https://github.com/earthai-tech/watex/actions/workflows/sbc.yml?query=branch%3Av2+is%3Asuccess>`__
-   and choose the first line, which is the newest.
-3. Go down to **Artifacts** and press **SBC for Windows**. *SBC pictures* is only for the
-   developers.
-4. In your folder of downloads, open ``SBC for Windows.zip``, then the file inside. Its name has
-   the version, for example ``SBC-0.16.0-setup.exe``.
+GitHub builds this file. Before it is published, GitHub installs it, calculates each example, and
+removes it. The `list of the versions <https://github.com/earthai-tech/watex/releases?q=sbc-v>`__
+says what is new in each one, and keeps the older ones.
 
 The installation
 ~~~~~~~~~~~~~~~~
@@ -73,15 +67,19 @@ The installation
 
 .. note::
 
-   Where you can not install a program, take **SBC without installation** in the same list of
-   files. Extract the whole folder and open ``SBC.exe`` in it. Keep its files together: the
-   program does not start from inside the ``.zip`` file, or if you move it alone.
+   Where you can not install a program, there is also **SBC without installation**. This one still
+   needs a free `GitHub account <https://github.com/login>`__. Sign in, open the first line of the
+   `list of the builds
+   <https://github.com/earthai-tech/watex/actions/workflows/sbc.yml?query=branch%3Av2+is%3Asuccess>`__,
+   and take it under **Artifacts**. Extract the whole folder and open ``SBC.exe`` in it. Keep its
+   files together: the program does not start from inside the ``.zip`` file, or if you move it
+   alone.
 
 The warning of Windows
 ~~~~~~~~~~~~~~~~~~~~~~
 
 SBC is not signed yet, so Windows can say "Windows protected your PC" the first time. Press
-**More info**, then **Run anyway**. Do this only for a copy that comes from the page above. If a
+**More info**, then **Run anyway**. Do this only for a copy that comes from the link above. If a
 colleague gives you SBC on a USB key, ask where it comes from.
 
 The Python package
@@ -285,10 +283,11 @@ If SBC does not start
 
    * - What you see
      - What to do
-   * - *SBC for Windows* can not be pressed on GitHub
+   * - The download does not start
+     - Take the file ``setup.exe`` in the `list of the versions
+       <https://github.com/earthai-tech/watex/releases?q=sbc-v>`__, under *Assets*
+   * - *SBC without installation* can not be pressed on GitHub
      - Sign in, then open the page again
-   * - There is no *Artifacts* on the page
-     - GitHub keeps a build for 90 days. Choose a newer line of the list
    * - A message about a missing file or ``.dll``
      - Open the installer again. Without installation, extract the whole ``.zip`` file again
    * - The antivirus removes ``SBC.exe``

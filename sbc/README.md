@@ -31,7 +31,7 @@ pip install -e . -e ./sbc
 sbc
 ```
 
-On Windows without Python, each run of the [SBC workflow](https://github.com/earthai-tech/watex/actions/workflows/sbc.yml) builds an installer, `SBC for Windows`. Download it (this needs a GitHub account), extract it, and open it: license, folder, installation, and SBC opens. `SBC without installation` is the program alone, in a folder. From 0.25, SBC tells when a new version is out and installs it: see [the releases](#publish-a-version). The program is not signed, so Windows can show a warning the first time.
+On Windows without Python, take the installer in the [releases](https://github.com/earthai-tech/watex/releases?q=sbc-v), without an account, and open it: license, folder, installation, and SBC opens. `SBC without installation`, the program alone in a folder, is in each run of the [SBC workflow](https://github.com/earthai-tech/watex/actions/workflows/sbc.yml), which needs a GitHub account. From 0.25, SBC tells when a new version is out and installs it: see [the releases](#publish-a-version). The program is not signed, so Windows can show a warning the first time.
 
 ## Use it
 
@@ -90,6 +90,7 @@ The keys are signed (Ed25519). `src/sbc/license.py` has the public half, and `ke
 1. Write the new number in `src/sbc/__init__.py`, and what changed in `src/sbc/news.md`, `docs/source/app/start/versions.rst` and the changelog. SBC shows `news.md` to the user, so write what they can do now.
 2. Put it on the branch, and wait until the workflow is green.
 3. Push a tag with the same number: `git tag sbc-v0.25.0 && git push origin sbc-v0.25.0`.
+4. When the release is there, write its number in `SBC` of `docs/source/conf.py`: the documentation then downloads this version.
 
 The workflow then builds and tries the installer, and publishes it in the [releases](https://github.com/earthai-tech/watex/releases) of WATex. Every SBC finds it there within a day. To take a version back, delete its release: SBC no longer proposes it, but it stays where it is already installed.
 
