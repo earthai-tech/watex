@@ -85,15 +85,21 @@ def test_one_legend_takes_less_room(lines):
     ("columns", "rows"), [(1, 6), (2, 3), (3, 2), (4, 2), ("auto", 3)]
 )
 def test_columns(hills, columns, rows):
-    figure = wx.plot_lines(hills, columns=columns, legend="one")
+    with wx.option_context(section_distance="both"):
+        figure = wx.plot_lines(hills, columns=columns, legend="one")
     assert len(figure.axes) == 6 and scales(figure) == 1
     tops = {round(ax.get_position().y1, 6) for ax in figure.axes}
     assert len(tops) == rows
-    # The axis of distances is only under the last row.
+    # The second axis of distances is only under the last row.
     lowest = min(tops)
     for ax in figure.axes:
         last = round(ax.get_position().y1, 6) == lowest
         assert ax.xaxis.get_visible() == last
+
+
+def test_distances_are_on_the_hills_only(hills):
+    figure = wx.plot_lines(hills)
+    assert not any(ax.xaxis.get_visible() for ax in figure.axes)
 
 
 def test_heights_have_the_same_scale(hills):
