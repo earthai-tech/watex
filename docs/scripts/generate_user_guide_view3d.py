@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -83,6 +84,7 @@ def main():
         ("slices", "view3d_maps", {"depths": depths}),
     ):
         figure = view.plot(kind, **more).figure
+        dress(figure)
         figure.savefig(IMAGES / f"{name}.png", dpi=130)
         plt.close(figure)
     apart = wx.View3D(
@@ -91,10 +93,12 @@ def main():
     figure = apart.plot(
         lines=["L0", "L40", "L80"], spacing="auto", frame="box"
     ).figure
+    dress(figure)
     figure.savefig(IMAGES / "view3d_spaced.png", dpi=130)
     plt.close(figure)
     site = wx.View3D(lines, topography=hills())
     figure = site.plot("site").figure
+    dress(figure)
     figure.savefig(IMAGES / "view3d_site.png", dpi=130)
     plt.close(figure)
     PAGES.mkdir(parents=True, exist_ok=True)

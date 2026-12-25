@@ -8,6 +8,7 @@ from time import perf_counter
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 from watex.forward import LayeredEarth, make_solver
@@ -15,7 +16,7 @@ from watex.forward import LayeredEarth, make_solver
 IMAGES = Path(__file__).parents[1] / "source" / "images"
 NAMES = {"watex": "WATex", "pygimli": "pyGIMLi", "simpeg": "SimPEG"}
 COLORS = {
-    "watex": "#0b6f94",
+    "watex": "#15458f",
     "pygimli": "#f7931e",
     "simpeg": "#b0308a",
 }
@@ -27,6 +28,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

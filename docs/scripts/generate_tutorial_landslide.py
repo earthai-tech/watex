@@ -5,6 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -12,7 +13,7 @@ SOURCE = Path(__file__).parents[1] / "source"
 DATA = SOURCE / "user_guide" / "tutorials" / "landslide" / "data"
 IMAGES = SOURCE / "images" / "tutorials" / "landslide"
 PAGES = SOURCE / "_static" / "view3d"
-BLUE, ORANGE = "#1c7ed6", "#e8590c"
+BLUE, ORANGE = "#15458f", "#e8590c"
 
 
 def fit_lines():
@@ -65,6 +66,7 @@ def draw_crossings(view, lines):
 def save(figure, name):
     """Write a figure of the tutorial."""
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=130)
     plt.close(figure)
 

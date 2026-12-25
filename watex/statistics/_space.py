@@ -10,7 +10,7 @@ from scipy import stats
 from scipy.optimize import nnls
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK
+from ..plotting import MARK, data_color
 from ..plotting._look import read_look
 from ..processing._work import Option, Work
 from ._common import (
@@ -194,7 +194,7 @@ def variogram_plot(
         table["half_variance"],
         linestyle="none",
         marker="o",
-        color=DATA,
+        color=data_color(),
         label=look.say("Pairs of measurements"),
     )
     line = np.linspace(0, table["distance"].max(), 200)
@@ -327,7 +327,7 @@ def trend_plot(work: Work, ax: Any, *, column: str) -> None:
             x,
             show(table["low"]),
             show(table["high"]),
-            color=DATA,
+            color=data_color(),
             alpha=0.2,
             linewidth=0,
             label=look.say("Half of the measurements"),
@@ -335,7 +335,7 @@ def trend_plot(work: Work, ax: Any, *, column: str) -> None:
     ax.plot(
         x,
         show(table["middle"]),
-        color=DATA,
+        color=data_color(),
         marker="o",
         markersize=3.5,
         linewidth=look.line_width,

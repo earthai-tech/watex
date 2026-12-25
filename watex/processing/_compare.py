@@ -9,10 +9,11 @@ import numpy as np
 
 from ..exceptions import ValidationError
 from ..plotting import (
-    DATA,
     MARK,
+    data_color,
     fit_log_axis,
     new_axes,
+    plain_axes,
     style_axes,
     tidy,
 )
@@ -58,7 +59,7 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     use = new["use"].astype(bool)
     for rows, color, width, label in (
         (old, _OLD, 1.4, "Before"),
-        (new[use], DATA, 2, "After"),
+        (new[use], data_color(), 2, "After"),
     ):
         # Each MN of a sounding has its own curve.
         groups = [rows]
@@ -95,8 +96,13 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     name = "Sounding" if x == "ab2" else "Profile"
     if x == "ab2" and (old[x] > 0).any():
         fit_log_axis(ax.xaxis, old[x][old[x] > 0])
-    tidy(ax, f"{name}: {int(use.sum())} measurements", full=True)
-    return style_axes(ax, None if x == "ab2" else "light")
+    tidy(
+        ax,
+        f"{name}: {int(use.sum())} measurements",
+        full=True,
+        look=False,
+    )
+    return style_axes(ax) if x == "ab2" else plain_axes(ax)
 
 
 def _as_measured(old: Any, lost: Any, x: str) -> np.ndarray:

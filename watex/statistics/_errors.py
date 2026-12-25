@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.optimize import minimize, nnls
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK, fit_log_axis
+from ..plotting import MARK, data_color, fit_log_axis
 from ..plotting._look import read_look
 from ..processing._work import Work
 from ._common import (
@@ -437,7 +437,7 @@ def error_plot(work: Work, ax: Any, *, source: str) -> None:
         linestyle="none",
         marker="s",
         markersize=6,
-        color=DATA,
+        color=data_color(),
         label=look.say("Usual error of a group"),
     )
     line = np.geomspace(value.min(), value.max(), 100)
@@ -545,7 +545,7 @@ def share_kept(work: Work, ax: Any, *, column: str) -> None:
         values,
         share,
         where="post",
-        color=DATA,
+        color=data_color(),
         linewidth=look.line_width + 0.4,
         label=look.say("Kept under the limit"),
     )

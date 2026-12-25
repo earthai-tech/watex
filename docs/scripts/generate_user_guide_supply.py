@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -35,6 +36,7 @@ SURVEY = pd.DataFrame(
 def save(ax, name):
     """Write a figure of the page."""
     file = IMAGES / "user_guide" / f"supply_{name}.png"
+    dress(ax.figure)
     ax.figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(ax.figure)
 

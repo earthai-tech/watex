@@ -11,6 +11,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from pyproj import Transformer
 
 import watex as wx
@@ -23,10 +24,11 @@ VILLAGES = {
     "Mossikro": "mossikro",
 }
 AB, MN = 3000, 20
-BLUE, ORANGE, GRAY = "#2a78d6", "#eb6834", "#52514e"
+BLUE, ORANGE, GRAY = "#15458f", "#eb6834", "#52514e"
 
 
 def save(figure, name):
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=170, bbox_inches="tight")
     plt.close(figure)
 

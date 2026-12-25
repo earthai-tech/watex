@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -30,6 +31,7 @@ if __name__ == "__main__":
     )
     boreholes = wx.read_boreholes(field)
     ax = wx.InflowDepth(share=0.8).fit(boreholes).plot()
+    dress(ax.figure)
     ax.figure.savefig(
         IMAGES / "user_guide" / "inflow_depth.png",
         dpi=150,

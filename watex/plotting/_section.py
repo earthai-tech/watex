@@ -20,6 +20,7 @@ from scipy.spatial import ConvexHull
 from ..api.options import get_options
 from ..api.typing import ArrayLike, NDArray, Stations
 from ..exceptions import ValidationError
+from ._frame import apply_look
 from ._style import SECTION, new_axes
 
 if TYPE_CHECKING:
@@ -416,7 +417,8 @@ def plot_section(
             _draw_classes(ax, classes, up)
         else:
             draw_scale(ax, levels, label, up=up, row=row)
-    return ax
+    # The frame of a section is the ground itself.
+    return apply_look(ax, frame=False, grid=False)
 
 
 def _add_small_ticks(ax: Axes) -> None:

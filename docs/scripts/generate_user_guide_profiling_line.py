@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 from matplotlib.patches import Rectangle
 
 import watex as wx
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -33,7 +35,7 @@ def draw_line():
     figure, (top, bottom) = plt.subplots(
         2, 1, figsize=(9, 8), sharex=True, layout="constrained"
     )
-    colors = ("#0b6f94", "#f7931e", "#333333")
+    colors = ("#15458f", "#f7931e", "#333333")
     for size, color in zip((1, 3, 6), colors, strict=True):
         plan = wx.make_survey(
             "wenner", n_electrodes=48, dipoles=[size]

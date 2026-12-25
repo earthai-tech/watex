@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -81,7 +83,7 @@ def make_map():
     y = np.arange(len(best))
     right.hlines(y, best["low"], best["high"], color="#a9c9ef", lw=9)
     right.plot(
-        best["flow"], y, "o", color="#257de0", label="Expected flow"
+        best["flow"], y, "o", color="#15458f", label="Expected flow"
     )
     right.plot(
         best["measured"],

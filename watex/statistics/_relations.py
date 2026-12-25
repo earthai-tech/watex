@@ -9,7 +9,7 @@ import pandas as pd
 from scipy import stats
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK, fit_log_axis
+from ..plotting import MARK, data_color, fit_log_axis
 from ..plotting._look import read_look
 from ..processing._work import Work
 from ._common import (
@@ -169,7 +169,7 @@ def cross_plot(work: Work, ax: Any, *, x: str, y: str) -> None:
         marker="o",
         markersize=4,
         alpha=0.7,
-        color=DATA,
+        color=data_color(),
         label=look.say("Measurements in use"),
     )
     title = look.say("{n} measurements", n=len(one))
@@ -241,7 +241,7 @@ def before_after(
     look = read_look({})
     states = (
         (before, "Before", look.color("none")),
-        (work, "After", DATA),
+        (work, "After", data_color()),
     )
     every = np.concatenate(
         [read_values(one, column) for one, _, _ in states]
@@ -350,7 +350,7 @@ def component_plot(work: Work, axes: Any) -> None:
     """
     look = read_look({})
     found = _components(work)
-    colors = (DATA, MARK, "#00b894")
+    colors = (data_color(), MARK, "#00b894")
     count = min(3, len(found["share"]))
     for i in range(count):
         axes[0].plot(
@@ -380,7 +380,7 @@ def component_plot(work: Work, axes: Any) -> None:
         marker="o",
         markersize=4,
         alpha=0.7,
-        color=DATA,
+        color=data_color(),
         label=look.say("Measurements in use"),
     )
     axes[1].set_xlabel(look.say("Component {i} (mrad)", i=1))

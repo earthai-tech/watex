@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 from matplotlib.ticker import LogLocator
 
 import watex as wx
@@ -16,11 +17,12 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
 
-BLUE, ORANGE = "#0b6f94", "#f7931e"
+BLUE, ORANGE = "#15458f", "#f7931e"
 GROUNDS = {
     "H": [100, 20, 500],
     "K": [50, 400, 80],

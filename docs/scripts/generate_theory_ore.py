@@ -4,15 +4,17 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 from generate_user_guide_ip_ore import ORE, measure
 
 import watex as wx
 
 IMAGES = Path(__file__).parents[1] / "source" / "images" / "theory"
-BLUE, ORANGE, GREEN, RED = "#0b6f94", "#d9670a", "#3f8f5b", "#b3262e"
+BLUE, ORANGE, GREEN, RED = "#15458f", "#d9670a", "#3f8f5b", "#b3262e"
 
 
 def save(figure, name):
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

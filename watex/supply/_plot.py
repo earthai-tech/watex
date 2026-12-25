@@ -6,7 +6,14 @@ import matplotlib as mpl
 import numpy as np
 import pandas as pd
 
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import (
+    FORBIDDEN,
+    MARK,
+    apply_look,
+    data_color,
+    new_axes,
+    tidy,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -37,7 +44,7 @@ def plot_risk(model: SupplyForecast, ax: Axes | None) -> Axes:
     )
     ax.set_xlabel("Years from now")
     ax.set_title("Chance of a water deficit", loc="left")
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def plot_scenarios(
@@ -57,7 +64,7 @@ def plot_scenarios(
     ax.set_title(
         f"Chance of a water deficit in {last:g} years", loc="left"
     )
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def _draw_chances(table: pd.DataFrame, ax: Axes | None) -> Axes:
@@ -100,7 +107,7 @@ def plot_site(
     pairs = [model._at(year) for year in years]
     for part, name, color in (
         (0, "Need", MARK),
-        (1, "Capacity", DATA),
+        (1, "Capacity", data_color()),
     ):
         low, middle, high = np.quantile(
             [pair[part][:, place] for pair in pairs],
@@ -142,7 +149,7 @@ def plot_priority(
     row = np.arange(len(table))
     ranked = (table["status"] == "ranked").to_numpy()
     for chosen, color, label in (
-        (ranked, DATA, "Priority, 90% interval"),
+        (ranked, data_color(), "Priority, 90% interval"),
         (~ranked, FORBIDDEN, "Not enough data"),
     ):
         if not chosen.any():
@@ -260,7 +267,7 @@ def plot_points(model: WaterPoints, ax: Axes | None) -> Axes:
     ax = _map_axes(table, ax)
     state = table["status"].fillna("unknown")
     for codes, color, marker, label in (
-        (("functional",), DATA, "o", "Works"),
+        (("functional",), data_color(), "o", "Works"),
         (
             ("partially_functional", "seasonal"),
             MARK,
@@ -319,7 +326,7 @@ def plot_problems(
     left = np.zeros(len(counts))
     for level, color, label in (
         ("wrong", MARK, "Wrong value, left out"),
-        ("to check", DATA, "To check, kept"),
+        ("to check", data_color(), "To check, kept"),
     ):
         if level not in counts:
             continue
@@ -377,7 +384,7 @@ def _finish_map(ax: Axes, title: str) -> Axes:
         fontsize="small",
     )
     ax.grid(visible=True, color="#e7e7e7", linewidth=0.8)
-    return ax
+    return apply_look(ax)
 
 
 # From the best step to the worst, then as the maps of the JMP.
@@ -457,14 +464,14 @@ def plot_interval(
         row,
         scale * table["low"],
         scale * table["high"],
-        color=DATA,
+        color=data_color(),
         alpha=0.3,
         linewidth=6,
     )
     ax.plot(
         scale * table["mean"],
         row,
-        color=DATA,
+        color=data_color(),
         linestyle="none",
         marker="o",
         label=f"Mean, {model.confidence:.0%} interval",
@@ -501,7 +508,7 @@ def plot_change(model: WaterTrend, site: str, ax: Axes | None) -> Axes:
     ax.plot(
         dates,
         part["value"],
-        color=DATA,
+        color=data_color(),
         linestyle="none",
         marker="o",
         label="Visits",

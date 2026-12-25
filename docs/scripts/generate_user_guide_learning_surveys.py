@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -56,7 +58,7 @@ def draw_scores():
         list(SURVEYS),
         [one["score"] for one in found],
         xerr=[one["spread"] for one in found],
-        color="#0b6f94",
+        color="#15458f",
         ecolor="#f7931e",
         capsize=4,
     )
@@ -70,7 +72,7 @@ def draw_scores():
             some = table.sample(count, random_state=seed)
             one = score(None, some, classes[some.index])
             line.append(one["score"])
-        right.plot(counts, line, "o", color="#0b6f94")
+        right.plot(counts, line, "o", color="#15458f")
     right.axhline(1 / 3, color="0.4", linestyle="--")
     right.set(
         xscale="log",

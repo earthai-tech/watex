@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 
@@ -19,7 +20,7 @@ def make_figure():
 
     figure, ax = plt.subplots(figsize=(7, 4), layout="constrained")
     for noise, color, marker, name in (
-        (0.03, "#0b6f94", "o", "Noise of 3 %, as announced"),
+        (0.03, "#15458f", "o", "Noise of 3 %, as announced"),
         (0.12, "#f7931e", "s", "Noise of 12 %, announced as 3 %"),
     ):
         line = ground.simulate(plan, noise=noise, random_state=0)
@@ -49,6 +50,7 @@ def make_figure():
     ax.legend()
     path = IMAGES / "getting_started" / "misfit_of_two_lines.png"
     path.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(path, dpi=150)
     plt.close(figure)
 

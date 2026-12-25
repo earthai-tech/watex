@@ -119,8 +119,15 @@ borehole against the prediction that was made without it:
    :align: center
    :width: 70%
 
-   Each point is a known borehole, predicted while its area was hidden. On the line, the prediction is
+   Each point is a known borehole, predicted while its area was hidden. On the orange line, the prediction is
    right.
+
+The green line y = ax + b is the one that fits the points best. Here its slope is less than 1: the model gives too little for the
+strongest boreholes. The two R² answer two questions. That of the predictions says how near the predicted flows are to the measured
+ones, and it is the one to report. That of the fitted line only says how well the points follow a line, even a wrong one.
+
+``study.plot(fit=False)`` removes the line, ``study.plot(fit={"r2": False, "color": "purple"})`` changes it, and
+``study.plot(points={"marker": "s", "color": "teal"})`` changes the points. See :ref:`figures-look`.
 
 If ``new areas`` is near the simple guess, stop here. No ranking is better than an honest answer: "the surveys do not tell yet". The
 usual reasons are too few boreholes, several geologies in one table, or features measured in different ways.

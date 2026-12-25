@@ -3,17 +3,19 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 
 SOURCE = Path(__file__).parents[1] / "source"
 IMAGES = SOURCE / "images" / "tutorials" / "mara"
-BLUE, BROWN, ORANGE = "#1c7ed6", "#9c5a10", "#f59f00"
+BLUE, BROWN, ORANGE = "#15458f", "#9c5a10", "#f59f00"
 LOST = ("2014-10-12 11:00", "2014-10-22 11:00")
 
 
 def save(figure, name):
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / f"{name}.png", dpi=150)
     plt.close(figure)
 

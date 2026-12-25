@@ -6,23 +6,24 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import ticker
 
+from ..api.options import get_options
 from ..api.typing import ArrayLike
+from ._frame import apply_look
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.axis import Axis
 
 __all__ = [
-    "DATA",
     "FORBIDDEN",
     "MARK",
     "SECTION",
+    "data_color",
     "fit_log_axis",
     "new_axes",
     "tidy",
 ]
 
-DATA = "#257de0"
 MARK = "#f47230"
 FORBIDDEN = "#666666"
 _GRID = "#e7e7e7"
@@ -34,6 +35,11 @@ SECTION = (
     *("#900040", "#600060"),
 )
 _GRID_FULL = "#cfcfcf"
+
+
+def data_color() -> str:
+    """Return the color of the lines, which the user can change."""
+    return get_options()["line_color"]
 
 
 def new_axes(
@@ -88,11 +94,18 @@ def _log_end(value: float, *, down: bool) -> float:
 
 
 def tidy(
-    ax: Axes, title: str, *, below: float = -0.32, full: bool = False
+    ax: Axes,
+    title: str,
+    *,
+    below: float = -0.32,
+    full: bool = False,
+    columns: int = 4,
+    look: bool = True,
 ) -> Axes:
     """Add the title, a light grid and a legend under the axes.
 
-    ``full`` draws the grid in both directions, with minor lines.
+    ``full`` draws the grid in both directions, with minor lines. With
+    ``look=False``, another function gives the look after this one.
     """
     ax.set_title(title, loc="left")
     if full:
@@ -108,8 +121,8 @@ def tidy(
     ax.legend(
         loc="lower left",
         bbox_to_anchor=(0, below),
-        ncols=4,
+        ncols=columns,
         frameon=False,
         fontsize="small",
     )
-    return ax
+    return apply_look(ax) if look else ax
