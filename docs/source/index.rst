@@ -7,30 +7,6 @@ WATex: water exploration in Python
 
    <div class="wx-home">
    <section class="wx-hero">
-     <div class="wx-art" aria-hidden="true">
-       <img class="wx-layer wx-map" src="_static/hero/hero-map.svg" alt="">
-
-.. raw:: html
-   :file: _static/hero/hero-sites.svg
-
-.. raw:: html
-
-       <div class="wx-lift">
-         <img class="wx-layer" src="_static/hero/hero-surface.webp" alt="">
-
-.. raw:: html
-   :file: _static/hero/hero-lines.svg
-
-.. raw:: html
-
-       </div>
-
-.. raw:: html
-   :file: _static/hero/hero-loose.svg
-
-.. raw:: html
-
-     </div>
      <div class="wx-wrap wx-hero-body">
        <div class="wx-hero-copy">
          <ul class="wx-badges">
@@ -38,11 +14,12 @@ WATex: water exploration in Python
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
-         <p class="wx-hero-title"><em>water</em> exploration<br>
-           in Python</p>
+         <p class="wx-hero-title"><em>water</em> exploration in
+           Python</p>
          <p class="wx-hero-text">Geophysics, machine learning and
            hydrogeology, from field data to decisions, with their
            uncertainty.</p>
+         <div class="wx-start">
          <p class="wx-actions">
            <a class="wx-btn" href="getting_started/quickstart.html">Get
              started <i class="fa-solid fa-arrow-right"
@@ -61,7 +38,9 @@ WATex: water exploration in Python
              <button type="button" data-copy="pip install watex"
                      aria-label="Copy the install command" hidden>Copy</button></p>
          </div>
+         </div>
        </div>
+       <canvas class="wx-land" aria-hidden="true"></canvas>
        <nav class="wx-path" aria-label="From the survey to the pump">
          <a class="wx-to-line" href="user_guide/resistivity/profiling.html"><i
             class="fa-solid fa-wave-square" aria-hidden="true"></i><b>Measure</b>
@@ -509,8 +488,23 @@ WATex: water exploration in Python
        </article>
        <article class="wx-place" role="tabpanel" id="place-baohuashan"
                 aria-labelledby="tab-baohuashan">
-         <img src="_static/home/place-baohuashan.webp" width="1360" height="880"
-              loading="lazy" alt="Section of the polarization, with two boreholes and their copper.">
+         <figure class="wx-place-figure">
+           <div class="wx-place-views">
+             <img src="_static/home/place-baohuashan.webp" width="1360" height="880"
+                  loading="lazy" alt="Section of the polarization, with two boreholes and their copper.">
+             <img src="_static/home/paper-baohuashan.webp" width="1657" height="1432"
+                  loading="lazy" alt="Figure of the paper: the rocks and the bodies of copper and molybdenum ore along three boreholes.">
+           </div>
+           <figcaption>
+             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
+               <button type="button" aria-pressed="true">WATex</button>
+               <button type="button" aria-pressed="false">The paper</button></span>
+             <span class="wx-place-credits"><span>Drawn by WATex from the data of the paper</span>
+             <span>Figure 14 of <a
+               href="https://doi.org/10.1016/j.oregeorev.2026.107690">Kouabena et al., 2026</a>, <a
+               href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Red is the rich copper ore</span></span>
+           </figcaption>
+         </figure>
          <div class="wx-place-text">
            <p class="wx-place-where"><i class="fa-solid fa-location-dot"
               aria-hidden="true"></i> Baohuashan, China</p>
@@ -524,8 +518,23 @@ WATex: water exploration in Python
        </article>
        <article class="wx-place" role="tabpanel" id="place-mara"
                 aria-labelledby="tab-mara">
-         <img src="_static/home/place-mara.webp" width="1360" height="880"
-              loading="lazy" alt="Suspended matter at two bridges: higher after the grassland than after the forest.">
+         <figure class="wx-place-figure">
+           <div class="wx-place-views">
+             <img src="_static/home/place-mara.webp" width="1360" height="880"
+                  loading="lazy" alt="Suspended matter at two bridges: higher after the grassland than after the forest.">
+             <img src="_static/home/paper-mara.webp" width="1578" height="1133"
+                  loading="lazy" alt="Figure of the paper: the soil carried each month at two bridges, Emarti after the forest and NMB after the grassland. NMB is higher in almost every month.">
+           </div>
+           <figcaption>
+             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
+               <button type="button" aria-pressed="true">WATex</button>
+               <button type="button" aria-pressed="false">The paper</button></span>
+             <span class="wx-place-credits"><span>Drawn by WATex from the data of the paper</span>
+             <span>Figure 7 of <a
+               href="https://doi.org/10.1371/journal.pone.0192828">Dutton et al., 2018</a>, <a
+               href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Emarti is after the forest, NMB after the grassland</span></span>
+           </figcaption>
+         </figure>
          <div class="wx-place-text">
            <p class="wx-place-where"><i class="fa-solid fa-location-dot"
               aria-hidden="true"></i> Mara River, Kenya</p>
