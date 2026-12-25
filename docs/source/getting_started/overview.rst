@@ -55,6 +55,9 @@ Objects for each kind of data
    * - A water analysis
      - :class:`~watex.WaterQuality`
      - :ref:`guide-water`
+   * - A list of water points
+     - :class:`~watex.WaterPoints`
+     - :ref:`guide-water-points`
    * - Population and flow of villages
      - :class:`~watex.SupplyForecast`
      - :ref:`guide-supply`

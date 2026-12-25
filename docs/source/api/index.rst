@@ -115,6 +115,7 @@ Water supply of villages
    :toctree: generated/
    :nosignatures:
 
+   WaterPoints
    SupplyForecast
    PriorityIndex
    write_water4all

@@ -52,6 +52,8 @@ Highlights
   a line. Soundings also choose their number of layers, resist spikes and show their equivalent models. See :ref:`guide-sounding-interpretation`
   and :ref:`guide-profiling-interpretation`.
 - |API Change| **Figures of soundings.** They now have two logarithmic axes and a dotted grid. See :ref:`figures-grids` for the other looks.
+- |Feature| **Water supply of villages.** :class:`~watex.WaterPoints` checks a list of water points and makes the table of the villages. The
+  forecast has scenarios and can be compared with the field, and the priority says its reasons. See :ref:`guide-water-points`.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and

@@ -110,6 +110,18 @@ Added
   their alignment (``align``), a maximum depth, with or without topography, and a box with coordinates and a scale bar.
 - |New| ``fractures`` of :class:`~watex.View3D`: drawn on each section, and joined from one line to the next.
 
+.. rubric:: Water supply of villages
+
+- |Feature| :class:`~watex.WaterPoints`: finds the doubles, the exchanged places, the impossible values and the old visits of a list
+  of water points, in French or English. It gives the alerts on the water quality and the table of the villages. See :ref:`guide-water-points`.
+- |New| :meth:`SupplyForecast.scenarios <watex.SupplyForecast.scenarios>`: a dry year, new boreholes, another growth or more water for each
+  person, for the same possible futures. ``plot("scenarios")`` draws them.
+- |New| :meth:`SupplyForecast.compare_with <watex.SupplyForecast.compare_with>`: the forecast against a later survey, with its scores.
+- |New| ``reasons_`` of :class:`~watex.PriorityIndex`, the main problem and the possible ranks of each village, and two figures:
+  ``plot(view="reasons")`` and ``plot(view="map")``. The log says when two columns tell the same problem.
+- |Docs| :ref:`guide-supply-steps`: a tool for each step of a project on the water of villages, with links to WATER4ALL-Africa and
+  ANTICIP-EAU-CI.
+
 .. rubric:: SBC, the desktop application
 
 - |Feature| SBC 0.25: SBC :ref:`tells when a new version is out <app-update>`, shows what changed, and installs it now or at the

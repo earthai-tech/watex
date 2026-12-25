@@ -57,6 +57,7 @@ _PUBLIC = {
     "VerticalSounding": "geophysics.ves",
     "View3D": "interpretation",
     "check_plugin": "pipeline",
+    "WaterPoints": "supply",
     "WaterQuality": "water",
     "cite": "api.registry",
     "collect_features": "learning",

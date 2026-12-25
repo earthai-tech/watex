@@ -33,6 +33,15 @@ _TRENDS = ("growth", "decline")
 # Chance of a deficit where a site is watched, then where a deficit is
 # expected.
 _WATCH, _LIKELY = 0.2, 0.5
+# What a scenario can change, with the values that make sense.
+CHANGES = {
+    "add_flow": (0, np.inf),
+    "from_year": (0, 50),
+    "flow_part": (0, 1),
+    "more_growth": (-20, 20),
+    "litres": (0, np.inf),
+}
+AS_NOW = "as now"
 UNKNOWN = "not enough data"
 RISKS = (
     "deficit now",
@@ -310,6 +319,178 @@ class SupplyForecast(BaseSurveyModel):
         order = np.lexsort((table["year"], table["site"].map(place)))
         return table.iloc[order].reset_index(drop=True)
 
+    def scenarios(
+        self,
+        changes: Mapping[str, Mapping[str, Any]],
+        *,
+        years: Sequence[float] | None = None,
+    ) -> pd.DataFrame:
+        """Compare the future as it is with others.
+
+        Parameters
+        ----------
+        changes : dict of dict
+            For each name, what changes: ``add_flow``, the flow of new
+            boreholes (m3/h), and ``from_year``, when they start;
+            ``flow_part``, the part of the flow that stays, such as
+            0.7 in a dry year; ``more_growth``, added to the growth
+            (points of percent); ``litres``, the new water for one
+            person. A value is one number, or a dict with one number
+            for each village.
+        years : sequence of float, optional
+            Years from now. The horizons by default.
+
+        Returns
+        -------
+        DataFrame
+            For each scenario, village and year: ``need``,
+            ``capacity``, ``coverage`` and ``deficit_chance``.
+            ``"as now"`` is the first scenario.
+
+        Notes
+        -----
+        Every scenario uses the same possible futures, so a difference
+        comes from the change and not from chance. How probable a dry
+        year is, WATex does not know.
+        """
+        self._check_fitted()
+        times = _check_years(self.horizons if years is None else years)
+        if AS_NOW in changes:
+            raise ValidationError(
+                f"{AS_NOW!r} is always there. Use another name."
+            )
+        rows = []
+        for name, change in {AS_NOW: {}, **changes}.items():
+            values = self._read_change(name, change)
+            for year in sorted({0.0, *times}):
+                need, capacity = self._at(year, values)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    ratio = capacity / need
+                rows.append(
+                    pd.DataFrame(
+                        {
+                            "scenario": name,
+                            "site": self.site_,
+                            "year": year,
+                            "need": np.median(need, axis=0),
+                            "capacity": np.median(capacity, axis=0),
+                            "coverage": np.median(ratio, axis=0),
+                            "deficit_chance": np.where(
+                                self._known,
+                                (ratio < 1).mean(axis=0),
+                                np.nan,
+                            ),
+                        }
+                    )
+                )
+        return pd.concat(rows, ignore_index=True)
+
+    @with_docs(SHARED_DOCS)
+    def compare_with(
+        self,
+        observed: SurveyLike,
+        *,
+        columns: Mapping[str, str] | None = None,
+        sheet: str | int | None = None,
+    ) -> pd.DataFrame:
+        """Compare the forecast with what happened later.
+
+        Fit the model on an old survey, then give the new one. It is
+        the only way to know if the forecast can be trusted in your
+        area.
+
+        Parameters
+        ----------
+        observed : str, path-like or DataFrame
+            One row for each village: ``site``, ``year``, the years
+            after the first survey, then ``population`` and ``flow``,
+            or ``deficit``, 1 if water was missing and 0 if not.
+        %(columns)s
+        %(sheet)s
+
+        Returns
+        -------
+        DataFrame
+            The coverage that was expected, with its 90 percent
+            interval, the one that was observed, and if it is
+            ``inside``. ``frame.attrs["scores"]`` has the part of the
+            villages inside, the Brier score of the chances, and that
+            of a forecast that gives the same chance to all. Smaller
+            is better. ``frame.attrs["log"]`` says how to read them.
+        """
+        self._check_fitted()
+        found, log = read_villages(
+            observed,
+            ("year", "population", "flow", "deficit"),
+            columns=columns,
+            sheet=sheet,
+        )
+        if "year" not in found or found["year"].isna().any():
+            raise SurveyError(
+                "The table needs the column 'year': the years between "
+                "the two surveys, such as 3."
+            )
+        measured = {"population", "flow"} <= set(found)
+        if not measured and "deficit" not in found:
+            raise SurveyError(
+                "The table needs 'population' and 'flow', or "
+                "'deficit'."
+            )
+        place = {site: i for i, site in enumerate(self.site_)}
+        unknown = [s for s in found["site"] if s not in place]
+        if unknown:
+            log.append(
+                f"{len(unknown)} village(s) are not in the forecast: "
+                f"{join_names(unknown)}."
+            )
+            found = found[found["site"].isin(place)]
+        if found.empty:
+            raise SurveyError(
+                "No village of the table is in the forecast."
+            )
+        ratios = {}
+        for year in _check_years(found["year"].unique(), zero=True):
+            need, capacity = self._at(year)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                ratios[year] = capacity / need
+        rows = []
+        for row in found.to_dict("records"):
+            i = place[row["site"]]
+            ratio = ratios[row["year"]][:, i]
+            low, middle, high = np.quantile(ratio, [0.05, 0.5, 0.95])
+            real = np.nan
+            if measured and row["population"] > 0:
+                person = self.data_["litres"].iloc[i]
+                real = (row["flow"] * self._use[i]) / (
+                    row["population"] * person / 1000
+                )
+            short = row.get("deficit", np.nan)
+            if np.isnan(short) and np.isfinite(real):
+                short = float(real < 1)
+            rows.append(
+                {
+                    "site": row["site"],
+                    "year": row["year"],
+                    "coverage": middle,
+                    "low": low,
+                    "high": high,
+                    "observed": real,
+                    "deficit_chance": (ratio < 1).mean()
+                    if self._known[i]
+                    else np.nan,
+                    "deficit": short,
+                }
+            )
+        table = pd.DataFrame(rows)
+        if not table["deficit"].dropna().isin([0, 1]).all():
+            raise SurveyError("`deficit` must be 0 or 1.")
+        both = table["observed"].notna() & table["coverage"].notna()
+        inside = table["observed"].between(table["low"], table["high"])
+        table.insert(6, "inside", inside.astype(object).where(both))
+        table.attrs["scores"] = _score(table, both, log)
+        table.attrs["log"] = log
+        return table
+
     def to_frame(self) -> pd.DataFrame:
         """Return one row for each village, to join with other data."""
         self._check_fitted()
@@ -326,17 +507,22 @@ class SupplyForecast(BaseSurveyModel):
         view: str = "risk",
         *,
         site: str | None = None,
+        changes: Mapping[str, Mapping[str, Any]] | None = None,
         ax: Axes | None = None,
     ) -> Axes:
         """Draw the chance of a deficit, or the future of one village.
 
         Parameters
         ----------
-        view : {"risk", "site"}, default="risk"
+        view : {"risk", "site", "scenarios"}, default="risk"
             ``"risk"`` shows all the villages, year after year.
             ``"site"`` shows the needs and the capacity of one.
+            ``"scenarios"`` compares the futures of ``changes`` at the
+            last horizon.
         site : str, optional
             Village of the second view. The first one by default.
+        changes : dict of dict, optional
+            Scenarios of the third view, as in :meth:`scenarios`.
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.
 
@@ -344,10 +530,17 @@ class SupplyForecast(BaseSurveyModel):
         -------
         matplotlib Axes
         """
-        from ._plot import plot_risk, plot_site
+        from ._plot import plot_risk, plot_scenarios, plot_site
 
         self._check_fitted()
-        check_option(view, ("risk", "site"), "view")
+        check_option(view, ("risk", "site", "scenarios"), "view")
+        if view == "scenarios":
+            if not changes:
+                raise ValidationError(
+                    "Give the scenarios with `changes`, such as "
+                    "{'dry year': {'flow_part': 0.7}}."
+                )
+            return plot_scenarios(self, changes, ax)
         if view == "risk":
             return plot_risk(self, ax)
         name = self.site_[self._known][0] if site is None else site
@@ -435,6 +628,10 @@ class SupplyForecast(BaseSurveyModel):
                 draws[name] = values + noise
             else:
                 draws[name] = values * np.exp(noise)
+        # A new borehole is as uncertain as the others.
+        self._flow_noise = np.exp(
+            errors["flow"] * random.normal(size=shape)
+        )
         # The flow of an old borehole does not grow by itself.
         draws["decline"] = np.clip(draws["decline"], 0, 95)
         # Part of the hourly flow that people get in a day.
@@ -445,13 +642,62 @@ class SupplyForecast(BaseSurveyModel):
         ).to_numpy()
         self._draws = draws
 
-    def _at(self, year: float) -> tuple[NDArray, NDArray]:
+    def _at(
+        self, year: float, change: Mapping[str, NDArray] | None = None
+    ) -> tuple[NDArray, NDArray]:
         """Need and capacity in each future (m3/day)."""
         d = self._draws
-        need = d["population"] * d["litres"] / 1000
-        need = need * (1 + d["growth"] / 100) ** year
-        capacity = d["flow"] * self._use
-        return need, capacity * (1 - d["decline"] / 100) ** year
+        c = change or {}
+        litres = d["litres"] * c.get("litres", 1.0)
+        need = d["population"] * litres / 1000
+        growth = d["growth"] + c.get("more_growth", 0.0)
+        need = need * (1 + growth / 100) ** year
+        stay = 1 - d["decline"] / 100
+        flow = d["flow"] * stay**year
+        if "add_flow" in c:
+            age = year - c.get("from_year", 0.0)
+            new = c["add_flow"] * self._flow_noise
+            flow = flow + np.where(
+                age >= 0, new * stay ** np.maximum(age, 0), 0.0
+            )
+        return need, flow * self._use * c.get("flow_part", 1.0)
+
+    def _read_change(
+        self, name: str, change: Mapping[str, Any]
+    ) -> dict[str, NDArray]:
+        """Return the change of each village, checked."""
+        usual = {"flow_part": 1.0, "litres": np.nan}
+        out = {}
+        for key, given in change.items():
+            check_option(key, CHANGES, "changes")
+            if isinstance(given, Mapping):
+                for site in given:
+                    check_option(site, list(self.site_), "changes")
+                values = [
+                    given.get(s, usual.get(key, 0.0))
+                    for s in self.site_
+                ]
+            else:
+                values = [given] * len(self.site_)
+            array = np.asarray(values, dtype=float)
+            low, high = CHANGES[key]
+            bad = (array < low) | (array > high)
+            if key == "litres":
+                bad |= array == 0
+            if bad.any():
+                raise ValidationError(
+                    f"`{key}` of {name!r} is {array[bad][0]:g}, which "
+                    "is not possible."
+                )
+            if key == "litres":
+                now = self.data_["litres"].to_numpy()
+                array = np.where(np.isnan(array), now, array) / now
+            out[key] = array
+        if "from_year" in out and "add_flow" not in out:
+            raise ValidationError(
+                f"`from_year` of {name!r} needs `add_flow`."
+            )
+        return out
 
     def _classes(self, now: NDArray, worst: NDArray) -> NDArray:
         return np.select(
@@ -491,13 +737,54 @@ class SupplyForecast(BaseSurveyModel):
         return np.maximum(found, 0)
 
 
-def _check_years(years: Sequence[float]) -> list[float]:
+def _score(
+    table: pd.DataFrame, both: pd.Series, log: list[str]
+) -> dict[str, float]:
+    """Say how good the forecast was."""
+    known = table[["deficit", "deficit_chance"]].dropna()
+    real = known["deficit"].to_numpy(dtype=float)
+    chance = known["deficit_chance"].to_numpy(dtype=float)
+    out = {
+        "villages": float(max(len(known), int(both.sum()))),
+        "inside": float(table["inside"][both].astype(float).mean())
+        if both.any()
+        else np.nan,
+        "brier": float(np.mean((chance - real) ** 2))
+        if len(known)
+        else np.nan,
+        # The same chance for all: the part that had a deficit.
+        "brier_same_chance": float(np.var(real))
+        if len(known)
+        else np.nan,
+    }
+    if out["villages"] < 20:
+        log.append(
+            f"Only {out['villages']:.0f} village(s) can be compared. "
+            "Below 20, chance decides much of the scores."
+        )
+    if out["inside"] < 0.75 and out["villages"] >= 20:
+        log.append(
+            f"{out['inside']:.0%} of the villages are inside the 90 "
+            "percent interval: the forecast is too sure. Increase "
+            "`errors`, or correct the trends."
+        )
+    if out["brier"] >= out["brier_same_chance"]:
+        log.append(
+            "The chances are not better than the same chance for all "
+            "the villages."
+        )
+    return out
+
+
+def _check_years(
+    years: Sequence[float], *, zero: bool = False
+) -> list[float]:
     out = np.atleast_1d(np.asarray(years, dtype=float))
     if (
         out.ndim != 1
         or not out.size
         or not ((out >= 0) & (out <= 50)).all()
-        or out.max() == 0
+        or (out.max() == 0 and not zero)
     ):
         raise ValidationError(
             "The years must be between 0 and 50, with at least one "
