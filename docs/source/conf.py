@@ -67,11 +67,16 @@ rst_epilog = "\n".join(
     for kind, names in BADGES.items()
 )
 # The newest SBC that is published: change it after each tag sbc-v*.
-SBC = "0.25.0"
+SBC = "0.26.0"
 rst_epilog += f"""
 .. |sbc-file| replace:: ``SBC-{SBC}-setup.exe``
 .. _Download SBC for Windows: https://github.com/earthai-tech\
 /watex/releases/download/sbc-v{SBC}/SBC-{SBC}-setup.exe
+.. |sbc-package| replace:: ``SBC-{SBC}-amd64.deb``
+.. _Package for Ubuntu, Debian and Mint: https://github.com\
+/earthai-tech/watex/releases/download/sbc-v{SBC}/SBC-{SBC}-amd64.deb
+.. _Single file for Linux: https://github.com/earthai-tech\
+/watex/releases/download/sbc-v{SBC}/SBC-x86_64.AppImage
 """
 
 autosummary_generate = True
