@@ -29,6 +29,7 @@ WORDS = {
     "watex.specific_capacity": "drawdown yield debit",
     "watex.HydraulicSection": "conductivity permeability",
     "watex.WaterQuality": "WHO piper treatment hardness qualite",
+    "watex.SeawaterMixing": "salt intrusion estuary chloride sel",
     "watex.GroupComparison": "Mann Whitney test metals ETM groupes",
     "watex.GroundwaterExploration": "rank drill site forage",
     "watex.GroundwaterClassifier": "machine learning SVM yield",

@@ -561,6 +561,8 @@ def test_every_method_has_a_name():
         wx.DataStatistics,
         # It compares groups of samples.
         wx.GroupComparison,
+        # It needs several samples of the same water body.
+        wx.SeawaterMixing,
         # They compare villages.
         wx.PriorityIndex,
         wx.SupplyForecast,

@@ -126,6 +126,8 @@ Added
 
 - |Feature| :class:`~watex.GroupComparison`: compares rivers, aquifers or seasons from a few samples, with values under the detection
   limit, many quantities and close stations. It says how many samples the next campaign needs. See :ref:`guide-small-groups`.
+- |Feature| :class:`~watex.SeawaterMixing`: the share of sea water in estuaries and coastal aquifers, and which ions and metals do not
+  come from it. See :ref:`guide-sea-mixing`.
 
 .. rubric:: Water supply of villages
 

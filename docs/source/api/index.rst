@@ -89,6 +89,7 @@ Water quality
 
    WaterQuality
    GroupComparison
+   SeawaterMixing
 
 Rivers and suspended matter
 ---------------------------
