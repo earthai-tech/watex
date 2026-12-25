@@ -124,7 +124,22 @@ html_favicon = "_static/logo/watex-symbol.svg"
 html_static_path = ["_static"]
 html_css_files = ["css/watex.css", "css/watex-home.css"]
 html_js_files = [("js/watex.js", {"defer": "defer"})]
-html_sidebars = {"index": []}
+# The visits of the public site, without cookies. Not those of a copy
+# on a computer, nor of the preview of a pull request.
+if (
+    os.environ.get("READTHEDOCS") == "True"
+    and os.environ.get("READTHEDOCS_VERSION_TYPE") != "external"
+):
+    html_js_files.append(
+        (
+            "https://gc.zgo.at/count.js",
+            {
+                "async": "async",
+                "data-goatcounter": "https://watex.goatcounter.com/count",
+            },
+        )
+    )
+html_sidebars = {"index": [], "story": []}
 html_show_sourcelink = False
 html_context = {
     "default_mode": "light",
@@ -175,7 +190,7 @@ html_theme_options = {
     "show_toc_level": 2,
     "pygments_light_style": "a11y-high-contrast-light",
     "pygments_dark_style": "a11y-high-contrast-dark",
-    "footer_start": ["copyright"],
+    "footer_start": ["copyright", "visits"],
     "footer_end": ["theme-version"],
     "search_bar_text": "Search the WATex docs...",
 }

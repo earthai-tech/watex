@@ -168,6 +168,34 @@ if (story) {
   show(0);
 }
 
+/* The real places of the home page, one at a time. */
+const places = document.querySelector(".wx-places");
+if (places) {
+  const list = places.querySelector(".wx-place-tabs");
+  const tabs = [...list.children];
+  const choose = (chosen) =>
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", i === chosen);
+      tab.tabIndex = i === chosen ? 0 : -1;
+      const place = tab.getAttribute("aria-controls");
+      document.getElementById(place).hidden = i !== chosen;
+    });
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => choose(i));
+    tab.addEventListener("keydown", (event) => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      const next = (i + move + tabs.length) % tabs.length;
+      choose(next);
+      tabs[next].focus();
+    });
+  });
+  places.classList.add("is-tabs");
+  list.hidden = false;
+  choose(0);
+}
+
 /* A plot of the gallery moves when the reader asks, one at a time. */
 if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   const shows = [...document.querySelectorAll(".wx-show")];
@@ -321,4 +349,134 @@ if (rows.length) {
     input.focus();
   });
   filter(); // The browser may keep the words after "Back".
+}
+
+/* The story of WATex opens in a box over the page, one chapter at a
+   time. Without JavaScript, the link opens the page of the story. */
+const tale = document.querySelector(".wx-tale");
+if (tale?.showModal) {
+  const chapters = [...tale.querySelectorAll(".wx-episode")];
+  const steps = [...tale.querySelectorAll("[data-step]")];
+  const place = tale.querySelector(".wx-tale-place");
+  let now = 0;
+  const show = (number) => {
+    now = Math.min(Math.max(number, 0), chapters.length - 1);
+    chapters.forEach((chapter, i) => {
+      chapter.hidden = i !== now;
+    });
+    place.textContent = `${now + 1} / ${chapters.length}`;
+    steps[0].disabled = now === 0;
+    steps[1].disabled = now === chapters.length - 1;
+    const text = chapters[now].querySelector(".wx-episode-text");
+    chapters[now].scrollTop = 0;
+    text.scrollTop = 0;
+    text.tabIndex = 0; // The arrows up and down move the text.
+    text.focus({ preventScroll: true });
+  };
+  document.querySelectorAll("[data-tale-open]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      tale.showModal();
+      show(0);
+    });
+  });
+  steps.forEach((button) => {
+    button.addEventListener("click", () =>
+      show(now + Number(button.dataset.step)),
+    );
+  });
+  tale.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") show(now + 1);
+    if (event.key === "ArrowLeft") show(now - 1);
+    // The theme keeps Escape for its search box.
+    if (event.key === "Escape") tale.close();
+  });
+  tale
+    .querySelector(".wx-tale-close")
+    .addEventListener("click", () => tale.close());
+  // A click beside the box closes it.
+  tale.addEventListener("click", (event) => {
+    if (event.target === tale) tale.close();
+  });
+}
+
+/* The papers move by one, from right to left, and the first one comes
+   back after the last. They wait while somebody reads them. */
+const papers = document.querySelector(".wx-papers");
+if (papers) {
+  const row = papers.querySelector(".wx-papers-row");
+  const [before, stop, next] = papers.querySelectorAll("[data-paper]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let seen = false;
+  let stopped = still.matches;
+  let moving = false;
+  const move = async (side) => {
+    if (moving) return;
+    moving = true;
+    const width = () =>
+      row.firstElementChild.offsetWidth +
+      parseFloat(getComputedStyle(row).columnGap);
+    if (side < 0) row.prepend(row.lastElementChild);
+    const away = `translateX(${-width()}px)`;
+    const path = side < 0 ? [away, "none"] : ["none", away];
+    await row.animate(
+      path.map((transform) => ({ transform })),
+      { duration: still.matches ? 0 : 700, easing: "ease-in-out" },
+    ).finished;
+    if (side > 0) row.append(row.firstElementChild);
+    moving = false;
+  };
+  const mark = () => {
+    const icon = stopped ? "fa-play" : "fa-pause";
+    stop.firstElementChild.className = `fa-solid ${icon}`;
+    stop.ariaLabel = stopped ? "Move the papers" : "Stop the papers";
+  };
+  papers.classList.add("is-moving");
+  [before, stop, next].forEach((button) => {
+    button.hidden = false;
+  });
+  before.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  stop.addEventListener("click", () => {
+    stopped = !stopped;
+    mark();
+  });
+  mark();
+  new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+  }).observe(papers);
+  setInterval(() => {
+    const read =
+      papers.querySelector(".wx-papers-window").matches(":hover") ||
+      row.contains(document.activeElement) ||
+      document.querySelector("dialog[open]");
+    if (seen && !stopped && !read && !document.hidden) move(1);
+  }, 6000);
+}
+
+/* Without a mouse, a tap turns the card of an institution. */
+for (const card of document.querySelectorAll(".wx-flip")) {
+  card.addEventListener("click", () => {
+    if (!matchMedia("(hover: none)").matches) return;
+    const open = !card.classList.contains("is-flipped");
+    document
+      .querySelectorAll(".wx-flip.is-flipped")
+      .forEach((other) => other.classList.remove("is-flipped"));
+    card.classList.toggle("is-flipped", open);
+  });
+}
+
+/* The logos of "Who uses WATex" move once, when the reader arrives. */
+const users = document.querySelector(".wx-users");
+if (users && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  users.classList.add("is-waiting");
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      users.classList.replace("is-waiting", "is-seen");
+      observer.disconnect();
+    },
+    { threshold: 0.3 },
+  ).observe(users);
 }

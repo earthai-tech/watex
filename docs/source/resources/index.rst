@@ -8,5 +8,7 @@ Resources
    :maxdepth: 2
    :class: wx-outline
 
+   /story
    glossary
    references
+   publications
