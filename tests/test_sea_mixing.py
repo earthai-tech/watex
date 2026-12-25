@@ -215,3 +215,23 @@ def test_wrong_tables():
     alone.plot("shares")
     with pytest.raises(SurveyError, match="No substance"):
         alone.plot()
+
+
+def test_the_default_figure_draws_every_ratio():
+    table, _ = estuary()
+    table.loc[5:, "iron"] *= 4
+    table.loc[5:, "zinc"] /= 4
+    model = wx.SeawaterMixing().fit(table)
+    ax = model.plot()
+    rows = [t.get_text() for t in ax.get_yticklabels()]
+    assert set(rows) == {"sodium", "iron", "zinc"}
+    lines = {line.get_label(): line for line in ax.lines}
+    known = model.deviations_.query("ratio > 0")
+    for label, result in (
+        ("Above: added on the way", "above the mixing"),
+        ("Below: removed on the way", "below the mixing"),
+    ):
+        drawn = np.sort(lines[label].get_xdata())
+        part = known[known["result"] == result]
+        assert len(part) >= 4
+        assert drawn == pytest.approx(np.sort(part["ratio"]))
