@@ -96,6 +96,7 @@ class ProfileInterpretation:
         smooth: bool | int = False,
         line_color: str | None = None,
         line_style: str = "solid",
+        yscale: str | None = None,
         axis_color: str | Mapping[str, str] | None = None,
     ) -> Axes:
         """Draw the profile with its anomalies and its zones.
@@ -104,6 +105,7 @@ class ProfileInterpretation:
         ----------
         %(ax)s
         %(line_look)s
+        %(profile_scale)s
         %(axis_color)s
 
         Returns
@@ -113,7 +115,7 @@ class ProfileInterpretation:
         from ._plot import plot_reading
 
         line = (smooth, line_color, line_style)
-        return plot_reading(self, ax, line, axis_color)
+        return plot_reading(self, ax, line, axis_color, yscale)
 
 
 def interpret(

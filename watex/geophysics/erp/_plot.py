@@ -13,6 +13,7 @@ from ...plotting import (
     MARK,
     apply_look,
     data_color,
+    fit_profile_axis,
     new_axes,
     plain_axes,
     plot_map,
@@ -47,6 +48,7 @@ def plot_profile(
     ax: Axes | None,
     line: tuple[bool | int, str | None, str],
     axis_color: str | Mapping[str, str] | None,
+    yscale: str | None = None,
 ) -> Axes:
     """Draw a fitted profile."""
     check_line(*line[:2])
@@ -81,6 +83,7 @@ def plot_profile(
         f"Shape {model.shape_}, type {model.type_}, "
         f"sfi {model.sfi_:.2f}",
         axis_color,
+        yscale,
     )
 
 
@@ -89,6 +92,7 @@ def plot_reading(
     ax: Axes | None,
     line: tuple[bool | int, str | None, str],
     axis_color: str | Mapping[str, str] | None,
+    yscale: str | None = None,
 ) -> Axes:
     """Draw a profile with all its anomalies and its zones."""
     check_line(*line[:2])
@@ -145,10 +149,13 @@ def plot_reading(
     count, zones = len(found.anomalies), len(found.zones)
     title = f"{count} {'anomaly' if count == 1 else 'anomalies'}, "
     title += f"{zones} {'zone' if zones == 1 else 'zones'}"
-    ax = _finish(ax, data, title, axis_color)
+    ax = _finish(ax, data, title, axis_color, yscale)
     # Room for the numbers under the lows.
     low, high = ax.get_ylim()
-    ax.set_ylim(low - 0.09 * (high - low), high)
+    if ax.get_yscale() == "log":
+        ax.set_ylim(low * (low / high) ** 0.09, high)
+    else:
+        ax.set_ylim(low - 0.09 * (high - low), high)
     return ax
 
 
@@ -216,7 +223,9 @@ def _finish(
     data: pd.DataFrame,
     title: str,
     axis_color: str | Mapping[str, str] | None,
+    yscale: str | None,
 ) -> Axes:
+    fit_profile_axis(ax, data["resistivity"], yscale)
     ax.set_xlabel("Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
     tidy(ax, title, full=True, look=False)

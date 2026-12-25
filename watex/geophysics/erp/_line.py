@@ -17,6 +17,7 @@ _SIGNS = ("-", "--", "-.", ":")
 
 RULES: dict[str, list[Any]] = {
     "smooth": [*YES_NO, whole_from(3)],
+    "yscale": [StrOptions(["linear", "log"]), None],
     "line_style": [StrOptions([*STYLES, *_SIGNS])],
 }
 

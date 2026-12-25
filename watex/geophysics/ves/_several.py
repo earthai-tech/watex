@@ -16,6 +16,7 @@ from ...plotting import (
     fit_log_axis,
     new_axes,
     shape_curve,
+    show_whole,
     style_axes,
     tidy,
 )
@@ -96,7 +97,7 @@ def plot_soundings(
             y = table["resistivity"].to_numpy()
         with_model = fitted and models
         color = _COLORS[i % len(_COLORS)]
-        ax.plot(
+        points = ax.plot(
             x,
             y,
             color=color,
@@ -109,6 +110,7 @@ def plot_soundings(
             label=str(name),
             zorder=4,
         )
+        show_whole(*points)
         if with_model:
             smooth = np.geomspace(x[0], x[-1], 100)
             ax.plot(

@@ -50,5 +50,13 @@ if __name__ == "__main__":
         line_style="dashed",
     )
     save(figure, "profiling_smooth.png")
+    figure, axes = plt.subplots(
+        1, 2, figsize=(14, 4.6), layout="constrained"
+    )
+    first = wx.ResistivityProfiling()
+    first.fit(wx.datasets.load_gbalo(line=1))
+    for ax, scale in zip(axes, ("linear", "log"), strict=True):
+        first.plot(ax, yscale=scale)
+    save(figure, "profiling_log.png")
     erp = wx.ResistivityProfiling().fit(simulate_contact())
     save(erp.interpret().plot().figure, "profiling_zones.png")

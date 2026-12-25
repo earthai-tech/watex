@@ -19,8 +19,10 @@ from ._style import (
     curve_size,
     data_color,
     fit_log_axis,
+    fit_profile_axis,
     new_axes,
     shape_curve,
+    show_whole,
     tidy,
 )
 
@@ -35,6 +37,7 @@ __all__ = [
     "draw_fit",
     "draw_scale",
     "fit_log_axis",
+    "fit_profile_axis",
     "new_axes",
     "plain_axes",
     "plot_map",
@@ -44,6 +47,7 @@ __all__ = [
     "section_levels",
     "set_plot_style",
     "shape_curve",
+    "show_whole",
     "station_names",
     "style_axes",
     "tidy",

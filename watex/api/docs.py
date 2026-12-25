@@ -89,6 +89,13 @@ optional
 "none"}, default="solid"
             Style of the line. ``"none"`` draws only the points.
         """,
+    "profile_scale": """
+        yscale : {"linear", "log"}, optional
+            Scale of the resistivity. With ``"log"``, the lows of a
+            conductive line are easier to see beside high values. The
+            results do not change. By default, the option
+            ``profile_scale`` of :func:`~watex.set_options`.
+        """,
     "axis_color": """
         axis_color : color or dict, optional
             Color of the axes, or a dict with ``"frame"``, ``"x"`` and

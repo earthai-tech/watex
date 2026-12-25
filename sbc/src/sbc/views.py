@@ -31,10 +31,12 @@ from watex.plotting import (
     data_color,
     draw_scale,
     fit_log_axis,
+    fit_profile_axis,
     plot_map,
     section_colors,
     section_levels,
     shape_curve,
+    show_whole,
     style_axes,
 )
 
@@ -255,7 +257,7 @@ class SoundingView(FigureView):
             (used, data_color(), "Measured"),
         ):
             if len(rows):
-                left.plot(
+                points = left.plot(
                     rows["ab2"],
                     rows["resistivity"],
                     linestyle="none",
@@ -266,6 +268,7 @@ class SoundingView(FigureView):
                     color=color,
                     label=label,
                 )
+                show_whole(*points)
         values = [data["resistivity"][good]]
         model = self.item.model
         if model is not None:
@@ -518,6 +521,7 @@ class ProfileView(FigureView):
         else:
             line = (smooth, color, item.line_style)
             draw_line(item.used(), ax, line)
+            fit_profile_axis(ax, item.used()["resistivity"])
             ax.set_title(self.item.name, loc="left")
             ax.set_xlabel("Station (m)")
             ax.set_ylabel("Apparent resistivity (ohm.m)")

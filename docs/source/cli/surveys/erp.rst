@@ -295,6 +295,8 @@ results do not change:
 
    The points are the measurements, and the dashed line is the average of five stations.
 
+``--yscale log`` draws the resistivity on a logarithmic axis. The distance stays linear: see :ref:`guide-profile-log`.
+
 Options
 -------
 

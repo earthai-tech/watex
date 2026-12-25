@@ -214,15 +214,18 @@ A curve looks flat or steep, depending on the length of the decades on its two a
    * - ``shape``
      - Axes
    * - ``"tall"``
-     - The default. A decade of resistivity is 1.5 times as long as a decade of AB/2, and each axis starts at its own power of ten
+     - The default. A decade of resistivity is 1.5 times as long as a decade of AB/2, and each axis starts at its own power of ten. For AB/2, it is the one of the first measurement
    * - ``"equal"``
-     - The decades have the same length, and AB/2 starts near the first layer. The line of a resistive basement rises at 45 degrees
+     - The decades have the same length, and AB/2 starts near the first measurement. The line of a resistive basement rises at 45 degrees
    * - ``"paper"``
      - The same on whole decades, from 0.1 m and 1 ohm.m or less, as printed logarithmic paper. Several figures have the same axes
    * - ``"fill"``
      - The curve takes all the room, so its slope depends on the size of the figure
    * - A number
      - Your own ratio of the decades, such as ``shape=2``
+
+The first measurement is often at 1 m, so the curve begins at the corner of the axes. The legend gives the limit of a layer
+that is less deep than this corner. ``xscale="linear"`` shows all the layers, because AB/2 then starts at 0.
 
 The results never depend on the drawing. The ohmic area comes from the measurements, so its value is the same with each shape:
 

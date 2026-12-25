@@ -177,6 +177,11 @@ _LOOKS = {
         },
         "tall",
     ),
+    "profile_scale": (
+        "&Resistivity of the profiles",
+        {"Linear": "linear", "Logarithmic": "log"},
+        "linear",
+    ),
     "axis_color": (
         "&Axes of soundings and profiles",
         {

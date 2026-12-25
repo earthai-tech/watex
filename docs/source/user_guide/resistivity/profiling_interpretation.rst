@@ -62,6 +62,36 @@ A noisy line is easier to read with a smooth curve. ``smooth=True`` joins the st
 The curve never goes under the two stations that it joins, so it does not create an anomaly. The points stay at their measured values, and the anomalies, the
 zones and the drilling station are always calculated from them. An average makes a narrow low less deep: use it to see the trend, not to choose a place.
 
+.. _guide-profile-log:
+
+Logarithmic resistivity
+-----------------------
+
+When a line crosses very resistive rock, a linear axis makes the lows of the conductive part flat. ``yscale="log"`` gives them more
+room, here and in ``erp.plot``. The distance stays linear. Line 1 of Gbalo has a resistive part up to 90 m:
+
+.. code-block:: pycon
+
+   >>> data = wx.datasets.load_gbalo(line=1)
+   >>> first = wx.ResistivityProfiling().fit(data)
+   >>> ax = first.plot(yscale="log")
+
+.. figure:: /images/user_guide/profiling_log.png
+   :alt: A line with a resistive part, on a linear and on a logarithmic resistivity axis.
+   :align: center
+   :width: 100%
+
+   The same line. Left: a linear axis. Right: a logarithmic axis, where the lows are easier to compare.
+
+The anomaly, its parameters and the drilling station do not change. To draw all the profiles of a report this way, set it once:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(profile_scale="log")
+   >>> wx.set_options(profile_scale="linear")
+
+The second line brings back the default.
+
 Zones of the line
 -----------------
 

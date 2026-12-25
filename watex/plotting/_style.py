@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import ticker
+from matplotlib.transforms import Bbox, TransformedBbox
 
 from ..api._grid import read_shape
 from ..api.options import get_options
@@ -14,6 +15,7 @@ from ._frame import apply_look
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.axis import Axis
+    from matplotlib.lines import Line2D
 
 __all__ = [
     "FORBIDDEN",
@@ -22,8 +24,10 @@ __all__ = [
     "curve_size",
     "data_color",
     "fit_log_axis",
+    "fit_profile_axis",
     "new_axes",
     "shape_curve",
+    "show_whole",
     "tidy",
 ]
 
@@ -140,7 +144,7 @@ def shape_curve(
             # The small margin is for the errors of the last digit.
             low = _power(shown.min() * 1.001, down=True)
         elif axis is ax.xaxis:
-            # Begin near the first layer, not a whole decade before.
+            # Begin near the first value, not a whole decade before.
             step = _power(shown.min(), down=True)
             low = step * np.floor(shown.min() / step * 1.001)
         if ends == "paper":
@@ -149,6 +153,41 @@ def shape_curve(
         fit_log_axis(axis, shown, low=low, high=high)
     if ratio is not None:
         ax.set_aspect(ratio, adjustable="box")
+
+
+def show_whole(*lines: Line2D) -> None:
+    """Draw the points that lie on a side of the axes as a whole."""
+    for line in lines:
+        room = Bbox([[-0.03, -0.03], [1.03, 1.03]])
+        line.set_clip_box(TransformedBbox(room, line.axes.transAxes))
+
+
+def fit_profile_axis(
+    ax: Axes, values: ArrayLike, scale: str | None = None
+) -> None:
+    """Give a profile its linear or logarithmic resistivity axis.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+        Axes of the profile.
+    values : array-like
+        All that the resistivity must show (ohm.m).
+    scale : {"linear", "log"}, optional
+        As the option ``profile_scale`` of :func:`~watex.set_options`,
+        which is used by default.
+    """
+    if scale is None:
+        scale = get_options()["profile_scale"]
+    if scale == "linear":
+        return
+    values = np.asarray(values, dtype=float)
+    fit_log_axis(
+        ax.yaxis,
+        values,
+        low=_step(values.min() / 1.05, down=True),
+        high=_step(values.max() * 1.05, down=False),
+    )
 
 
 def _power(value: float, *, down: bool) -> float:
@@ -164,7 +203,12 @@ def _log_end(value: float, *, down: bool) -> float:
     power = np.floor(exponent) if down else np.ceil(exponent)
     if abs(power - exponent) <= 0.7:
         return float(10**power)
-    steps = 10 ** np.floor(exponent) * np.array([1, 2, 5, 10])
+    return _step(value, down=down)
+
+
+def _step(value: float, *, down: bool) -> float:
+    """Return 1, 2 or 5 times a power of ten, before or after."""
+    steps = 10 ** np.floor(np.log10(value)) * np.array([1, 2, 5, 10])
     if down:
         return float(steps[steps <= value].max())
     return float(steps[steps >= value].min())

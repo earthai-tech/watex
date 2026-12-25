@@ -21,6 +21,7 @@ from ...plotting import (
     plain_axes,
     points_style,
     shape_curve,
+    show_whole,
     style_axes,
     tidy,
 )
@@ -145,7 +146,7 @@ def _draw_curve(
     spacing = model._curve.index.to_numpy()
     curve = model._curve.to_numpy()
 
-    ax.plot(
+    points = ax.plot(
         spacing,
         curve,
         linestyle="none",
@@ -159,7 +160,7 @@ def _draw_curve(
     if out.any():
         spikes = np.exp(observed - shift)[out]
         values.append(spikes)
-        ax.plot(
+        points += ax.plot(
             ab2[out],
             spikes,
             linestyle="none",
@@ -180,15 +181,10 @@ def _draw_curve(
         linewidth=2.2,
         label=f"Model, {model.misfit_:.1f}% misfit",
     )
+    show_whole(*points)
     # The layers, with depth on the same axis as AB/2.
-    top = 0.0
-    if xscale == "log":
-        top = first / 2
-        if len(model.depth_):
-            # A thin first layer must be seen too.
-            top = max(min(top, model.depth_[0] / 2), first / 10)
     end = max([last, *model.depth_]) * 1.1
-    edges = [max(e, top) for e in (top, *model.depth_, end)]
+    edges = np.array([0.0, *model.depth_, end])
     layers = ax.stairs(
         model.resistivity_,
         edges,
@@ -198,7 +194,7 @@ def _draw_curve(
         label="Layers",
         zorder=3,
     )
-    values += [model.predict(smooth), model.resistivity_]
+    values.append(model.predict(smooth))
     if np.isfinite(model.ohmic_ratio_):
         start = model.search_depth
         x = np.geomspace(start, spacing[-1], 100)
@@ -227,20 +223,42 @@ def _draw_curve(
             label="Ohmic area",
         )
     if xscale == "linear":
+        values.append(model.resistivity_)
         ax.set_xlim(left=0, right=1.04 * end)
         fit_log_axis(ax.yaxis, np.concatenate(values))
     else:
-        shape_curve(ax, [top, last], np.concatenate(values), shape)
-        # The first layer begins at the ground, before any axis.
-        edges[0] = min(ax.get_xlim()[0], edges[0])
-        layers.set_data(edges=edges)
+        # The axis begins with the measurements, as they are read.
+        ends = [first, last]
+        shape_curve(ax, ends, np.concatenate(values), shape)
+        start = ax.get_xlim()[0]
+        seen = edges[1:] > start
+        values.append(model.resistivity_[seen])
+        shape_curve(ax, ends, np.concatenate(values), shape)
+        layers.set_data(
+            model.resistivity_[seen], [start, *edges[1:][seen]]
+        )
+        if not seen.all():
+            hidden = [short(d) for d in edges[1:][~seen]]
+            word = "limits" if len(hidden) > 1 else "limit"
+            layers.set_label(
+                f"Layers, first {word} at {' and '.join(hidden)} m"
+            )
     ax.set_xlabel("AB/2, or depth of the layers (m)")
     ax.set_ylabel("Resistivity (ohm.m)")
     count = len(model.resistivity_)
     title = f"{count} layers" if count > 1 else "1 layer"
     if np.isfinite(model.ohmic_ratio_):
         title += f", ohmic ratio {model.ohmic_ratio_:.2f}"
-    tidy(ax, title, below=-0.27, full=True, look=False)
+    # The curve is narrow on two logarithmic axes.
+    columns = 4 if xscale == "linear" else 2
+    tidy(
+        ax,
+        title,
+        below=-0.27,
+        full=True,
+        columns=columns,
+        look=False,
+    )
 
 
 def _bottom(model: VerticalSounding) -> float:

@@ -297,6 +297,26 @@ def test_shape_of_a_sounding(window):
     assert not window.errors
 
 
+def test_logarithmic_profile(window):
+    def scale():
+        return window.view.figure.axes[0].get_yscale()
+
+    window.example(ERP)
+    assert scale() == "linear"
+    try:
+        # With a result or not, the axis is the same.
+        window.looks["profile_scale"]["log"].trigger()
+        assert scale() == "log"
+        window.start_by_hand()
+        assert scale() == "log"
+        station = window.item.result.station_
+    finally:
+        window.set_look("profile_scale", "linear")
+    assert scale() == "linear"
+    assert window.item.result.station_ == station
+    assert not window.errors
+
+
 def test_smooth_profile(window, tmp_path):
     window.example(ERP)
     profile = window.item

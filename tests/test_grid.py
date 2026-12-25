@@ -123,11 +123,11 @@ def ves():
 @pytest.mark.parametrize(
     ("shape", "ratio", "corner"),
     [
-        (None, 1.5, (0.1, 10)),
-        ("tall", 1.5, (0.1, 10)),
-        ("equal", 1, (0.4, 10)),
+        (None, 1.5, (1, 10)),
+        ("tall", 1.5, (1, 10)),
+        ("equal", 1, (1, 10)),
         ("paper", 1, (0.1, 1)),
-        (2, 2, (0.1, 10)),
+        (2, 2, (1, 10)),
     ],
 )
 @pytest.mark.parametrize("size", [(12, 4), (4, 7)])
@@ -186,3 +186,60 @@ def test_the_axes_hold_all_the_values(ax, rho, shape):
     (left, right), (low, high) = ax.get_xlim(), ax.get_ylim()
     assert left <= 0.05 and right >= 900
     assert low <= rho[0] and high >= rho[1]
+
+
+def test_the_axis_begins_with_the_first_measurement():
+    data = wx.datasets.load_boundiali(sounding="SE4")
+    data = data[data["ab2"] >= 12]
+    ax = wx.VerticalSounding(n_layers=2).fit(data).plot()
+    assert ax.get_xlim()[0] == pytest.approx(10)
+
+
+def test_a_layer_before_the_axis_is_named(ves):
+    ax = ves.plot()
+    (first,) = [d for d in ves.depth_ if d < ax.get_xlim()[0]]
+    labels = ax.get_legend_handles_labels()[1]
+    assert f"Layers, first limit at {first:.3g} m" in labels
+    # AB/2 from 0 has room for all the layers.
+    ax = ves.plot(xscale="linear")
+    assert "Layers" in ax.get_legend_handles_labels()[1]
+
+
+def test_the_first_point_is_whole(ves):
+    ax = ves.plot()
+    ax.figure.canvas.draw()
+    points = ax.get_lines()[0]
+    assert points.get_label() == "Measured"
+    room, frame = points.get_clip_box(), ax.get_window_extent()
+    assert room.x0 < frame.x0 - points.get_markersize() / 2
+
+
+@pytest.fixture(scope="module")
+def erp():
+    data = wx.datasets.load_gbalo(line=3)
+    return wx.ResistivityProfiling().fit(data)
+
+
+@pytest.mark.parametrize("reading", [False, True])
+def test_logarithmic_profile(erp, reading):
+    drawn = erp.interpret() if reading else erp
+    before = erp.station_, erp.sfi_
+    assert drawn.plot().get_yscale() == "linear"
+    ax = drawn.plot(yscale="log")
+    assert (ax.get_xscale(), ax.get_yscale()) == ("linear", "log")
+    low, high = ax.get_ylim()
+    values = erp.data_["resistivity"]
+    assert low < values.min() and high > values.max()
+    # The dense grid is only for the soundings.
+    ax.figure.canvas.draw()
+    lines = [t.gridline for t in ax.yaxis.get_minor_ticks()]
+    assert not any(line.get_visible() for line in lines)
+    assert (erp.station_, erp.sfi_) == before
+
+
+def test_the_scale_of_a_profile_is_an_option(erp):
+    with wx.option_context(profile_scale="log"):
+        assert erp.plot().get_yscale() == "log"
+        assert erp.plot(yscale="linear").get_yscale() == "linear"
+    with pytest.raises(ValidationError, match="'profile_scale'"):
+        wx.set_options(profile_scale="semilog")

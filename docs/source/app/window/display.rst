@@ -156,7 +156,10 @@ keep a plain light grid. On the brown paper, the layers and the calculated curve
 
 ``View > Shape of the soundings`` says how long the decades are. *Taller resistivity* is the usual one, *Equal decades* gives the
 same length on both axes, *Logarithmic paper* does the same on whole decades, and *Whole window* takes all the room. The layers and
-the results do not change: see :ref:`figures-shapes`.
+the results do not change: see :ref:`figures-shapes`. The axis of AB/2 starts at the power of ten of the first measurement.
+
+``View > Resistivity of the profiles`` draws the resistivity of the profiles on a linear axis, or on a *Logarithmic* one. The
+distance is always linear.
 
 .. figure:: /images/app/display_sounding_grids.png
    :alt: The same sounding on the dotted grid, and on the brown paper with navy axes.
