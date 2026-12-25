@@ -53,8 +53,8 @@ The installation
    :align: center
    :width: 100%
 
-   The pages of the installer. The borders and the letters are a little different on each version
-   of Windows.
+   The pages of the installer, in version 0.4. The borders and the letters are a little different on
+   each version of Windows, and the text of the :ref:`license <app-license>` has changed since.
 
 1. After a picture and the welcome page, read the **license**. Choose *I accept the agreement*,
    then **Next**. SBC is free for 30 days, then it needs a key: see :ref:`app-license`.
