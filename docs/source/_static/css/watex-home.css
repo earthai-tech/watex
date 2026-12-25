@@ -58,207 +58,51 @@
 }
 
 /* --- Hero ------------------------------------------------------ */
-/* Light in the light theme, dark in the dark one: see watex.css. */
+/* A landscape: watex-hero.js draws it behind the words, and puts its
+ * ground under the five steps. The sky is light in the light theme and
+ * dark in the dark one, the ground is dark in both: see watex.css. */
 .wx-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(2.2rem, 4vw, 3.4rem) 0 clamp(1.6rem, 3vw, 2.4rem);
-  background:
-    radial-gradient(
-      46rem 30rem at 74% 42%,
-      var(--wx-hero-glow),
-      transparent
-    ),
-    var(--wx-hero-back);
+  padding: clamp(1.4rem, 2.6vw, 2.1rem) 0 clamp(1.2rem, 2.2vw, 1.8rem);
+  background: linear-gradient(var(--wx-hero-sky), var(--wx-hero-back) 26rem);
   color: var(--wx-hero-ink);
 }
 
-html[data-theme="light"] .wx-hero {
-  border-bottom: 1px solid var(--wx-hero-line);
-}
-
-/* The text stays readable where it meets the picture. */
-.wx-hero::before {
+.wx-land {
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--wx-hero-back) 22%,
-    color-mix(in srgb, var(--wx-hero-back) 72%, transparent) 42%,
-    transparent 60%
-  );
-  content: "";
-}
-
-.wx-art {
-  position: absolute;
-  z-index: -2;
-  top: -2rem;
-  left: calc(50% - 7.6rem);
-  width: 58rem;
-  aspect-ratio: 900 / 540;
-}
-
-.wx-layer,
-.wx-lift {
-  position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
 }
 
-.wx-layer {
-  overflow: visible;
-}
-
-html .bd-main .bd-content .wx-art img.wx-layer {
-  border-radius: 0;
-  background: none;
-  filter: none;
-}
-
-.wx-art * {
-  transition: opacity 0.35s ease;
-}
-
-.wx-ripple {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* The lines on the surface. */
-.wx-mesh,
-.wx-contour,
-.wx-second,
-.wx-under,
-.wx-trail,
-.wx-shadow,
-.wx-shaft {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.wx-mesh {
-  stroke: #e4fffc;
-  stroke-width: 0.85;
-  opacity: 0.5;
-}
-
-.wx-contour {
-  stroke: #f4fbfa;
-  stroke-width: 1.6;
-  opacity: 0.66;
-}
-
-/* The descent: along the gradient, to the lowest point. */
-.wx-under {
-  stroke: #0d4a6e;
-  stroke-width: 1.4;
-  stroke-dasharray: 1 5;
-  opacity: 0.7;
-}
-
-.wx-second {
-  stroke: #fff;
-  stroke-width: 1.8;
-  stroke-dasharray: 1 6;
-  opacity: 0.85;
-}
-
-.wx-trail {
-  stroke: #ffa63d;
-  stroke-width: 3.4;
-}
-
-.wx-edge {
-  --wx-full: 0.55;
-
-  stroke: #0d3f63;
-  stroke-width: 6;
-  opacity: var(--wx-full);
-}
-
-.wx-station {
-  fill: #fff3df;
-  stroke: #b85d08;
-  stroke-width: 1.6;
-}
-
-.wx-signal {
-  fill: #fff;
-  stroke: #f07f13;
-  stroke-width: 3;
-  offset-distance: 100%;
-  opacity: 0;
-}
-
-/* What it finds, on the surface and on the map. */
-.wx-shadow {
-  --wx-full: 0.6;
-
-  stroke: #d9730b;
-  stroke-width: 1.8;
-  opacity: var(--wx-full);
-}
-
-.wx-shaft {
-  stroke: #f07f13;
-  stroke-width: 3;
-}
-
-.wx-wave {
-  fill: none;
-  stroke: #ffb45c;
-  stroke-width: 2;
-}
-
-.wx-target {
-  fill: #fff3df;
-  stroke: #e0710a;
-  stroke-width: 2;
-}
-
-.wx-heart {
-  fill: #e0710a;
-}
-
-.wx-well path:first-child {
-  stroke: #fff;
-  stroke-width: 2.6;
-}
-
-.wx-well circle {
-  fill: #fff;
-  stroke: #e0710a;
-  stroke-width: 2.4;
-}
-
-.wx-bead {
-  fill: #0f86b8;
-}
-
+/* Centered and low, so that the landscape fills the whole width. */
 .wx-hero-copy {
-  max-width: 35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .wx-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.3rem;
+  gap: 0.4rem;
+  justify-content: center;
+  margin: 0 0 0.8rem;
   padding: 0;
   list-style: none;
 }
 
 .wx-badges li {
-  padding: 0.2rem 0.8rem;
+  padding: 0.1rem 0.7rem;
   border: 1px solid var(--wx-hero-line);
   border-radius: 99px;
   color: var(--wx-hero-muted);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
 }
 
 .wx-badges li:first-child {
@@ -267,12 +111,13 @@ html .bd-main .bd-content .wx-art img.wx-layer {
 }
 
 .wx-hero-title {
-  margin: 0 0 1rem;
+  margin: 0 0 0.6rem;
   color: var(--wx-hero-ink);
-  font-size: clamp(2.5rem, 5.2vw, 4.1rem);
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
   font-weight: 850;
   letter-spacing: -0.03em;
-  line-height: 1.03;
+  line-height: 1.06;
+  text-wrap: balance;
 }
 
 .wx-hero-title em {
@@ -281,21 +126,22 @@ html .bd-main .bd-content .wx-art img.wx-layer {
 }
 
 .wx-hero-text {
-  max-width: 29rem;
-  margin: 0 0 1.6rem;
+  margin: 0 0 1.1rem;
   color: var(--wx-hero-muted);
-  font-size: 1.18rem;
+  font-size: 1.1rem;
+  text-wrap: balance;
 }
 
 .wx-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin: 0 0 1.2rem;
+  justify-content: center;
+  margin: 0;
 }
 
 a.wx-btn {
-  padding: 0.7rem 1.4rem;
+  padding: 0.55rem 1.2rem;
   border: 1.5px solid var(--wx-orange-fill);
   border-radius: 10px;
   background: var(--wx-orange-fill);
@@ -346,8 +192,11 @@ html .bd-main .bd-content .wx-btn--app img {
   color: var(--wx-hero-aqua);
 }
 
-.wx-install {
-  max-width: 28rem;
+.wx-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
 }
 
 .wx-command {
@@ -355,7 +204,7 @@ html .bd-main .bd-content .wx-btn--app img {
   gap: 0.7rem;
   align-items: center;
   margin: 0;
-  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  padding: 0.35rem 0.45rem 0.35rem 1rem;
   border: 1px solid var(--wx-hero-line);
   border-left: 4px solid var(--wx-orange-fill);
   border-radius: 10px;
@@ -371,6 +220,7 @@ html .bd-main .bd-content .wx-btn--app img {
 
 .wx-command code {
   flex: 1;
+  text-align: left;
   padding: 0;
   border: 0;
   background: none;
@@ -406,12 +256,22 @@ html .bd-main .bd-content .wx-btn--app img {
   right: 1rem;
 }
 
-/* Five steps on one line, in the middle of the page. */
+/* Five steps on one line, each one under its place. */
 .wx-path {
   display: grid;
-  max-width: 56rem;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: clamp(2.4rem, 5vw, 3.8rem) auto clamp(1.6rem, 3vw, 2.4rem);
+  /* The place of the landscape, between the words and the steps. */
+  margin: 19.2rem 0 clamp(1.1rem, 2vw, 1.6rem);
+}
+
+/* Without JavaScript there is no ground, and the steps are light. */
+@media (scripting: none) {
+  .wx-path {
+    margin-top: 2rem;
+    padding: 1.2rem 0;
+    border-radius: 14px;
+    background: var(--wx-hero-rock);
+  }
 }
 
 .wx-path a {
@@ -419,7 +279,7 @@ html .bd-main .bd-content .wx-btn--app img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--wx-hero-ink);
+  color: var(--wx-night-ink);
   line-height: 1.3;
   text-align: center;
   text-decoration: none;
@@ -430,7 +290,7 @@ html .bd-main .bd-content .wx-btn--app img {
   top: 1.75rem;
   right: calc(50% + 2.2rem);
   width: calc(100% - 4.4rem);
-  border-top: 2px dotted var(--wx-hero-aqua);
+  border-top: 2px dotted var(--wx-night-aqua);
   content: "";
 }
 
@@ -442,10 +302,9 @@ html .bd-main .bd-content .wx-btn--app img {
   margin-bottom: 0.6rem;
   border: 1.5px solid var(--wx-hero-line);
   border-radius: 50%;
-  background: var(--wx-hero-glass);
-  backdrop-filter: blur(8px);
+  background: var(--wx-surface);
   box-shadow: var(--wx-shadow);
-  color: var(--wx-hero-aqua);
+  color: var(--wx-water);
   font-size: 1.25rem;
   transition:
     translate 0.2s ease,
@@ -458,54 +317,19 @@ html .bd-main .bd-content .wx-btn--app img {
 }
 
 .wx-path span {
-  color: var(--wx-hero-muted);
+  color: var(--wx-night-muted);
   font-size: 0.88rem;
 }
 
-.wx-path a:hover,
-.wx-path a:focus-visible {
-  color: var(--wx-hero-orange);
+.wx-path a:is(:hover, :focus-visible, .is-lit) {
+  color: var(--wx-night-orange);
 }
 
-.wx-path a:is(:hover, :focus-visible) i {
+.wx-path a:is(:hover, :focus-visible, .is-lit) i {
   border-color: var(--wx-orange-fill);
   background: var(--wx-orange-fill);
   color: var(--wx-night);
   translate: 0 -3px;
-}
-
-/* A step of the path lights its part of the picture. */
-.wx-hero:has(.wx-to-line:is(:hover, :focus-visible))
-  :is(.wx-contour, .wx-mesh, .wx-pin, .wx-map, .wx-link),
-.wx-hero:has(.wx-to-image:is(:hover, :focus-visible))
-  :is(
-    .wx-profile,
-    .wx-second,
-    .wx-station,
-    .wx-lowest,
-    .wx-pin,
-    .wx-map,
-    .wx-link
-  ),
-.wx-hero:has(.wx-to-sites:is(:hover, :focus-visible))
-  :is(
-    .wx-profile,
-    .wx-second,
-    .wx-station,
-    .wx-contour,
-    .wx-mesh,
-    .wx-map
-  ),
-.wx-hero:has(.wx-to-depth:is(:hover, :focus-visible)) .wx-lift,
-.wx-hero:has(.wx-to-map:is(:hover, :focus-visible)) .wx-lift {
-  opacity: 0.12;
-}
-
-.wx-hero:has(
-    :is(.wx-to-line, .wx-to-sites):is(:hover, :focus-visible)
-  )
-  .wx-contour {
-  animation: none;
 }
 
 .wx-points {
@@ -516,8 +340,7 @@ html .bd-main .bd-content .wx-btn--app img {
   padding: 0;
   border: 1px solid var(--wx-hero-line);
   border-radius: 14px;
-  background: var(--wx-hero-glass);
-  backdrop-filter: blur(10px);
+  background: var(--wx-hero-card);
   list-style: none;
 }
 
@@ -555,101 +378,6 @@ html .bd-main .bd-content .wx-btn--app img {
   line-height: 1.45;
 }
 
-.wx-wave {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* The surface rises from the map, then the survey is drawn on it. */
-  .wx-lift {
-    animation:
-      wx-rise 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
-      wx-float 9s ease-in-out 1.6s infinite;
-    will-change: transform;
-  }
-
-  /* One clock for the descent and for what it finds. Its keyframes
-     wx-roll, wx-trail and wx-mark are in hero-lines.svg, because they
-     follow the slope of the surface. */
-  :is(
-    .wx-signal,
-    .wx-trail,
-    .wx-shadow,
-    .wx-station,
-    .wx-shaft,
-    .wx-wave,
-    .wx-found > :not(.wx-wave),
-    .wx-well
-  ) {
-    animation-duration: var(--wx-clock);
-    animation-delay: 1.6s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-fill-mode: backwards;
-  }
-
-  .wx-signal {
-    animation-name: wx-roll, wx-ball;
-  }
-
-  .wx-trail,
-  .wx-shadow {
-    animation-name: wx-trail, wx-clear;
-    stroke-dasharray: 1;
-  }
-
-  .wx-station {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .wx-shaft {
-    animation-name: wx-shaft, wx-clear;
-    stroke-dasharray: 1;
-  }
-
-  .wx-wave {
-    animation-name: wx-wave;
-  }
-
-  .wx-wave--late {
-    animation-delay: 2.2s;
-  }
-
-  .wx-found .wx-wave {
-    animation-delay: 2.7s;
-  }
-
-  .wx-found > :not(.wx-wave) {
-    animation-name: wx-found;
-  }
-
-  .wx-well {
-    animation-name: wx-well;
-  }
-
-  .wx-pin {
-    animation: wx-drop 0.7s cubic-bezier(0.4, 1.5, 0.6, 1)
-      calc(3s + var(--i) * 0.14s) backwards;
-  }
-
-  .wx-contour {
-    animation: wx-breathe 5s ease-in-out calc(var(--i) * 0.4s) infinite;
-  }
-
-  .wx-link {
-    animation: wx-sink 1.6s linear infinite;
-  }
-
-  .wx-ripple {
-    animation: wx-ripple 3.6s ease-out calc(4s + var(--i) * 0.45s) infinite;
-  }
-
-  .wx-hero.is-still * {
-    animation-play-state: paused;
-  }
-}
-
 @keyframes wx-draw {
   from {
     stroke-dashoffset: 1;
@@ -657,152 +385,6 @@ html .bd-main .bd-content .wx-btn--app img {
 
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-@keyframes wx-rise {
-  from {
-    opacity: 0;
-    transform: translateY(20%);
-  }
-}
-
-@keyframes wx-float {
-  50% {
-    transform: translateY(-1.4%);
-  }
-}
-
-@keyframes wx-breathe {
-  50% {
-    opacity: 0.2;
-  }
-}
-
-@keyframes wx-sink {
-  to {
-    stroke-dashoffset: 11;
-  }
-}
-
-@keyframes wx-ripple {
-  0% {
-    opacity: 1;
-    transform: none;
-  }
-
-  60%,
-  100% {
-    opacity: 0;
-    transform: scale(3.4);
-  }
-}
-
-/* The ball rolls until 50% of the clock, then it stays as a pin. */
-@keyframes wx-ball {
-  0% {
-    opacity: 0;
-  }
-
-  3%,
-  51% {
-    opacity: 1;
-  }
-
-  54%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes wx-clear {
-  0%,
-  92% {
-    opacity: var(--wx-full, 1);
-  }
-
-  98%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes wx-shaft {
-  0%,
-  51% {
-    stroke-dashoffset: 1;
-  }
-
-  59%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes wx-wave {
-  0%,
-  50% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-
-  52% {
-    opacity: 1;
-  }
-
-  64%,
-  100% {
-    opacity: 0;
-    transform: scale(3);
-  }
-}
-
-@keyframes wx-found {
-  0%,
-  58% {
-    opacity: 0;
-    transform: scale(0);
-  }
-
-  60% {
-    opacity: 1;
-    transform: scale(1.5);
-  }
-
-  62%,
-  92% {
-    opacity: 1;
-    transform: none;
-  }
-
-  98%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* The pin comes out of the lowest point. */
-@keyframes wx-well {
-  0%,
-  51% {
-    opacity: 0;
-    transform: scale(0);
-  }
-
-  55% {
-    opacity: 1;
-    transform: scale(1.18);
-  }
-
-  57%,
-  92% {
-    opacity: 1;
-    transform: none;
-  }
-
-  98%,
-  100% {
-    opacity: 0;
   }
 }
 
@@ -1615,6 +1197,106 @@ html .bd-main .bd-content .wx-short-figure img {
   filter: none;
 }
 
+/* The picture of WATex, and the figure of the paper on hover. Without
+ * JavaScript, one follows the other. */
+html .bd-main .bd-content .wx-place-figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+
+.wx-place-views {
+  position: relative;
+  margin: auto 0;
+}
+
+html .bd-main .bd-content .has-paper .wx-place-views img {
+  transition: opacity 0.25s;
+}
+
+html .bd-main .bd-content .has-paper .wx-place-views img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+
+html .bd-main .bd-content .has-paper.is-paper .wx-place-views img {
+  opacity: 0;
+}
+
+html .bd-main .bd-content .has-paper.is-paper .wx-place-views img + img {
+  opacity: 1;
+}
+
+html .bd-main .bd-content .wx-place-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--wx-line);
+  background: var(--wx-surface);
+  color: var(--wx-muted);
+  font-size: 0.88rem;
+}
+
+.wx-place-switch {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.wx-place-switch[hidden] {
+  display: none;
+}
+
+/* Both credits keep their room, so that nothing moves on hover. */
+.wx-place-credits {
+  display: grid;
+  flex: 1 1 14rem;
+  align-items: center;
+  text-align: left;
+}
+
+.has-paper .wx-place-credits > span {
+  grid-area: 1 / 1;
+}
+
+.has-paper:not(.is-paper) .wx-place-credits > :last-child,
+.is-paper .wx-place-credits > :first-child {
+  visibility: hidden;
+}
+
+.wx-place-switch button {
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wx-ink);
+  font-weight: 650;
+}
+
+.wx-place-switch button:hover {
+  border-color: var(--wx-orange);
+}
+
+.wx-place-switch button:focus-visible {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: 2px;
+}
+
+.has-paper:not(.is-paper) .wx-place-switch button:first-child,
+.is-paper .wx-place-switch button:last-child {
+  border-color: var(--wx-water);
+  color: var(--wx-water);
+  box-shadow: inset 0 -2px var(--wx-orange-fill);
+}
+
 .wx-place-text {
   display: flex;
   flex-direction: column;
@@ -2081,25 +1763,6 @@ html .bd-main .bd-content .wx-use-logo img {
 }
 
 @media (max-width: 960px) {
-  /* The picture goes above the text. */
-  .wx-hero {
-    padding-top: min(52vw, 26rem);
-  }
-
-  .wx-hero::before {
-    background: linear-gradient(
-      transparent min(30vw, 15rem),
-      var(--wx-hero-back) min(60vw, 30rem)
-    );
-  }
-
-  .wx-art {
-    top: -4vw;
-    left: 50%;
-    width: min(112vw, 56rem);
-    translate: -50% 0;
-  }
-
   .wx-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2160,6 +1823,17 @@ html .bd-main .bd-content .wx-use-logo img {
 
   .wx-scene-svg .wx-minor {
     display: none;
+  }
+
+  @media (scripting: enabled) {
+    .wx-path {
+      margin-top: 14.5rem;
+    }
+  }
+
+  .wx-start,
+  .wx-install {
+    width: 100%;
   }
 
   .wx-path i {

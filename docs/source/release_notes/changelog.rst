@@ -226,6 +226,8 @@ Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 - |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
+- |Docs| A landscape at the top of the home page: each step, from the measurement to the pump, lights its place, above and under
+  the ground.
 - |Docs| The tools of the home page follow a study in six cards, from the plan to the rivers.
 - |Docs| Three new sections on the home page: four real places with a checked result, ten lines of code with their section, and who
   uses WATex since 2022.
