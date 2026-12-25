@@ -1,4 +1,4 @@
-# The one workflow that checks a change: package, documentation and SBC.
+# The one workflow that checks a change: package and documentation.
 # A pull request has a short check, and only for its last commit.
 # The branch v2 has the complete one: one runs, and only the newest
 # merge waits. A push to another branch, without a pull request,
@@ -26,7 +26,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       full: ${{ steps.files.outputs.full }}
-      sbc: ${{ steps.files.outputs.sbc }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,18 +34,14 @@ jobs:
         id: files
         run: |
           full=true
-          sbc=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             # The first parent is the branch that receives the change.
             git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/files"
             cat "$RUNNER_TEMP/files"
-            grep -qE '^(\.github/workflows|sbc/packaging)/' \
+            grep -qE '^\.github/workflows/' \
               "$RUNNER_TEMP/files" || full=false
-            grep -qE '^(\.github/workflows|sbc|watex)/' \
-              "$RUNNER_TEMP/files" || sbc=false
           fi
           echo "full=$full" | tee -a "$GITHUB_OUTPUT"
-          echo "sbc=$sbc" | tee -a "$GITHUB_OUTPUT"
 
   tests:
     needs: plan
@@ -56,17 +51,10 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  sbc:
-    needs: plan
-    if: needs.plan.outputs.sbc == 'true'
-    uses: ./.github/workflows/sbc.yml
-    with:
-      full: ${{ needs.plan.outputs.full == 'true' }}
-
   # One line that says if everything passed.
   all:
     if: always() && github.event.action != 'closed'
-    needs: [plan, tests, sbc]
+    needs: [plan, tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -74,10 +62,6 @@ jobs:
         env:
           PLAN: ${{ needs.plan.result }}
           TESTS: ${{ needs.tests.result }}
-          SBC: ${{ needs.sbc.result }}
-          WANTED: ${{ needs.plan.outputs.sbc }}
         run: |
-          echo "plan: $PLAN, tests and documentation: $TESTS, SBC: $SBC"
+          echo "plan: $PLAN, tests and documentation: $TESTS"
           [ "$PLAN" = success ] && [ "$TESTS" = success ]
-          [ "$SBC" = success ] ||
-            { [ "$SBC" = skipped ] && [ "$WANTED" = false ]; }

@@ -1,0 +1,430 @@
+{
+ "Soundings": [
+  {
+   "title": "Array",
+   "text": "How the four electrodes were placed. In a Schlumberger sounding, MN stays small and AB grows. In a Wenner sounding, the three distances between the electrodes are equal. A wrong array gives wrong thicknesses."
+  },
+  {
+   "title": "Position on the line",
+   "text": "Distance of the sounding along the line (m). It is only used to draw a section between soundings."
+  },
+  {
+   "title": "Elevation",
+   "text": "Height of the ground at the sounding (m). When all the soundings of a section have one, the layers are drawn at their true height."
+  },
+  {
+   "title": "Layers",
+   "text": "Number of layers to look for. Start with 3. Add one only if the calculated curve misses the points in the same way over several of them: with too many layers, their limits mean nothing."
+  },
+  {
+   "title": "Error of the data",
+   "text": "Usual error of a resistivity, in percent of its value. With a small error, the result follows the data closely, also their noise. With a large one, it is simpler. 3 to 5% is usual in the field. If the repeats of your instrument differ by more, write that."
+  },
+  {
+   "title": "Table of the layers",
+   "text": "Click on a number to change it. The curve follows. The 95% intervals come from the inversion. They disappear when you change a layer by hand, because they are not true any more."
+  },
+  {
+   "title": "Column of the ground",
+   "text": "Draw what each layer can be, such as clay or fractured rock, beside the layers. The tab <i>Interpretation</i> has the same names, with their limits."
+  }
+ ],
+ "Profiles": [
+  {
+   "title": "Station",
+   "text": "The place that you want to study (m). Leave it empty and SBC looks for the best one."
+  },
+  {
+   "title": "No drilling at",
+   "text": "Places where nobody can drill, with the reason, such as: 120 waste site; 250 road. Separate them with a semicolon."
+  },
+  {
+   "title": "Distance to keep",
+   "text": "Smallest distance between the drilling station and a place without drilling (m). By default, 3 times the length of the dipole."
+  },
+  {
+   "title": "Measure of the anomaly",
+   "text": "How the width and the magnitude of a low are measured. <i>Shoulders</i> goes from one side of the low to the other. <i>WATex 0.3</i> gives the numbers of the old version."
+  },
+  {
+   "title": "All the anomalies and zones",
+   "text": "Number all the lows of the line, the most conductive first, and draw the level of each zone. Without it, the figure has only the station to drill."
+  },
+  {
+   "title": "Smallest drop",
+   "text": "How much the resistivity must fall from both sides to count as an anomaly. On a noisy line, ask for more than 20%."
+  },
+  {
+   "title": "Line",
+   "text": "<i>Smooth curve</i> goes through all the stations. An average shows the trend of a noisy line, and can hide a narrow low. The points are always the measurements, and the station does not change."
+  },
+  {
+   "title": "Color of the line",
+   "text": "The color of the line and its points."
+  },
+  {
+   "title": "Style of the line",
+   "text": "<i>Points only</i> removes the line."
+  }
+ ],
+ "Maps": [
+  {
+   "title": "Quantity to show",
+   "text": "The measurement that colors the map. A zone that conducts well and polarizes a little can be a fracture with water. One that conducts well and polarizes a lot is more often clay."
+  },
+  {
+   "title": "Longitudes west of Greenwich",
+   "text": "Tick this box if the table gives the longitudes of a place in the west, such as Ivory Coast, without the letter W or a minus. Otherwise the map is reversed."
+  }
+ ],
+ "Lines of electrodes": [
+  {
+   "title": "Array",
+   "text": "SBC recognizes the array from the places of the electrodes: Wenner (alpha, beta or gamma), Schlumberger, gradient, dipole-dipole, pole-dipole or pole-pole. There is nothing to choose, and a line can have several arrays."
+  },
+  {
+   "title": "Method",
+   "text": "What to find in the ground. <b>ERT</b>: the resistivity. <b>IP</b>: the resistivity and one polarization. <b>SIP</b>: the polarization at each frequency. <b>SSIP</b>: the same, from the recordings of a spread-spectrum current, with the coupling between the cables removed. SBC only offers what your data allow."
+  },
+  {
+   "title": "Limits of the zones",
+   "text": "<i>Smooth</i> for gradual changes, such as weathering. <i>Sharp</i> for clear limits, such as a dyke or the top of the rock. The data often allow both, so compare them."
+  },
+  {
+   "title": "Error of the data",
+   "text": "Usual error of a resistivity, in percent of its value. With a small error, the result follows the data closely, also their noise. With a large one, it is simpler. 3 to 5% is usual in the field. If the repeats of your instrument differ by more, write that."
+  },
+  {
+   "title": "Error of the phase",
+   "text": "Smallest error of a phase (mrad). The errors found in the data are added to it. Increase it if the polarization shows small spots near the surface."
+  },
+  {
+   "title": "Flatness",
+   "text": "1 treats both directions in the same way. More than 1 favors horizontal layers, less than 1 vertical structures, such as fractures."
+  },
+  {
+   "title": "Depth",
+   "text": "Bottom of the section (m). By default, 1.5 times the depth of the deepest measurement. A larger number does not make the data see deeper."
+  },
+  {
+   "title": "Iterations",
+   "text": "Largest number of steps. The calculation stops before if the section does not change any more. Increase it if a message says that it still changed."
+  },
+  {
+   "title": "Less weight to doubtful data",
+   "text": "A measurement that does not agree with the others counts less. Keep it on for field data. The column <i>Weight</i> of the table shows which ones."
+  },
+  {
+   "title": "Detail of the blocks",
+   "text": "The section is made of blocks. <i>Fast</i> has one block between two electrodes: use it to look at a line for the first time, or for a very long line. <i>Fine</i> has four: a small shallow body has a better shape, but the calculation is longer. The data do not see more with it."
+  },
+  {
+   "title": "Sections to show",
+   "text": "<b>Measured</b> and <b>calculated</b> must look the same. If they do not, the section does not explain the data. <b>What the measurements see</b> tells which zones are only guessed: do not interpret those with a low value."
+  },
+  {
+   "title": "Frequency",
+   "text": "The frequency of the phases that are drawn. <i>All</i> draws their middle value, which has less noise."
+  },
+  {
+   "title": "Iteration to show",
+   "text": "The resistivity after each step of the calculation. A zone that only appears in the last steps can come from the noise."
+  },
+  {
+   "title": "Names of the electrodes",
+   "text": "Write the number of the electrodes on the ground surface."
+  },
+  {
+   "title": "Colors",
+   "text": "<i>Smooth colors</i> is easier to read. <i>Blocks</i> shows the exact result of the calculation, and its true detail."
+  },
+  {
+   "title": "Small white points",
+   "text": "Mark the center of each block, and the place of each measurement in the measured and calculated sections."
+  },
+  {
+   "title": "All the blocks",
+   "text": "Also draw the sides and the bottom, that have no measurement. What they show is mostly guessed."
+  },
+  {
+   "title": "Pale where the data see little",
+   "text": "The colors become pale where the measurements hardly see the ground. Do not interpret these zones."
+  },
+  {
+   "title": "Distances at the top only",
+   "text": "With a topography, the distances are on the ground and also under the section. This removes the axis under it, and the colors move up. It stays if the electrodes have names."
+  },
+  {
+   "title": "Small ticks on the elevations",
+   "text": "Ticks without values between the elevations, or the depths. They help you to read the height of a limit."
+  },
+  {
+   "title": "Boreholes down to the rock",
+   "text": "Draw the boreholes that you wrote in <i>Rock found in boreholes</i>, from the ground to the rock."
+  },
+  {
+   "title": "Errors of the measurements",
+   "text": "The difference between each measurement and what the section gives. Measurements far from all the others are often bad contacts. Leave them out, then invert again, but not more than a few percent. <i>Keep neighbors that agree</i> does not touch several neighbors that are all too high, or all too low: a true body of the ground often makes them."
+  }
+ ],
+ "MADF, unusual ground": [
+  {
+   "title": "Show",
+   "text": "MADF gives each place a score, from 0 (usual ground) to 1 (unusual ground), from three detectors. Show it under the resistivity to compare them, or alone. For other sections with it, use the ticks of <i>Sections to show</i>. It needs the result of <i>Invert</i>."
+  },
+  {
+   "title": "Look for",
+   "text": "What is unusual for you. A leak, clay or water in a fracture has a <i>low</i> resistivity, and a hollow or a dry rock a <i>high</i> one. With both, a strong low can hide a weaker high."
+  },
+  {
+   "title": "Unusual part",
+   "text": "Part of the section that each detector takes as unusual. 10% is a good start. Use less if the red points are everywhere, and more for a large body."
+  },
+  {
+   "title": "Anomaly over",
+   "text": "Score above which a place is an anomaly, between 0 and 1. Leave it empty for the score that agrees best with the three detectors. A higher score keeps the strongest places only."
+  },
+  {
+   "title": "Smoothing",
+   "text": "How smooth the colors are. 0 shows the score of each block. The anomalies do not change."
+  },
+  {
+   "title": "Colors",
+   "text": "Colors of the scores. The first ones keep the usual ground gray, so only the unusual one is seen."
+  },
+  {
+   "title": "Red points",
+   "text": "Put a red point on each block that is an anomaly."
+  },
+  {
+   "title": "Lines of equal score",
+   "text": "Draw a thin line at each 0.1, and a thick one around the anomalies."
+  }
+ ],
+ "Kinds of ground, for ore": [
+  {
+   "title": "Polarized over",
+   "text": "Least polarization of a target, for the section <i>Kinds of ground, for ore</i>. Leave it empty for twice the middle value of the section. When boreholes met the ore, change it until the kinds agree with them."
+  },
+  {
+   "title": "Conductive under",
+   "text": "Highest resistivity of a conductor (ohm.m), for the same section. Leave it empty for a quarter of the middle value."
+  }
+ ],
+ "Bodies to drill": [
+  {
+   "title": "Chargeability over",
+   "text": "Least chargeability of a body (mV/V). Begin with about three times the middle of the block. A lower limit gives a larger volume, so try several."
+  },
+  {
+   "title": "Chargeability under",
+   "text": "Highest chargeability of a body (mV/V), for example to find an aquifer without clay."
+  },
+  {
+   "title": "Resistivity over",
+   "text": "Least resistivity of a body (ohm.m). It leaves out graphite and clay when the ore is not conductive."
+  },
+  {
+   "title": "Resistivity under",
+   "text": "Highest resistivity of a body (ohm.m), for a massive ore, a clay or an aquifer."
+  },
+  {
+   "title": "Density",
+   "text": "Tonnes in one cubic metre of the rock, 2.6 to 2.8 for most rocks and 3 to 4.5 with many sulfides. Leave it empty for volumes only."
+  },
+  {
+   "title": "Dip of the boreholes",
+   "text": "Angle between a borehole and the horizontal. 90 degrees is vertical. An inclined borehole crosses a steep vein better."
+  },
+  {
+   "title": "Find the bodies",
+   "text": "Joins the cells of the block that are inside of the limits. The tab <i>Interpretation</i> has the volume, the tonnage and one borehole for each body. A body that the measurements do not reach can be false, so it gets no borehole."
+  }
+ ],
+ "Blocks, known zones and limits": [
+  {
+   "title": "Width of the blocks",
+   "text": "As a part of the distance between two electrodes. 0.5 is usual, 1 is faster and 0.25 is finer."
+  },
+  {
+   "title": "First row",
+   "text": "Thickness of the first row of blocks, as a part of the distance between two electrodes."
+  },
+  {
+   "title": "Growth of the rows",
+   "text": "Each row is this many times thicker than the one above, because the data see less detail with depth."
+  },
+  {
+   "title": "Depths of the rows",
+   "text": "Depths of the limits between the rows (m), such as <i>1 2.5 5 9 15</i>. Leave it empty for the usual ones. Write them to compare with an old section."
+  },
+  {
+   "title": "Cells between electrodes",
+   "text": "How finely the current is calculated. 4 is usual. 2 is about two times faster, and less exact."
+  },
+  {
+   "title": "Rows under a hill",
+   "text": "The calculation always uses the true ground surface. This tells how the deep rows go: parallel to the surface, horizontal as the top of the rock often is, or parallel to the general slope. The difference is usually small."
+  },
+  {
+   "title": "Smoothing",
+   "text": "SBC finds the smoothing from the data. More than 1 gives a simpler section, less than 1 more details, but also more false zones."
+  },
+  {
+   "title": "Smoothing with depth",
+   "text": "Each row is smoothed this many times more than the one above. Try 1.05 to 1.1 if false zones appear at the bottom."
+  },
+  {
+   "title": "First resistivity",
+   "text": "The calculation starts from this uniform ground (ohm.m). Try two different values: the zones that change are not known."
+  },
+  {
+   "title": "Stop at this RMS",
+   "text": "Stop when the difference is below this value (%). Leave it empty, and SBC stops when the section does not change any more."
+  },
+  {
+   "title": "Limits of the resistivity",
+   "text": "Lowest and highest resistivity of the section (ohm.m), such as <i>10 5000</i>. Use what you know of the rocks."
+  },
+  {
+   "title": "Smoothing of the IP",
+   "text": "As the smoothing, for the polarization alone. Try 0.3 if an ore body looks too weak. Small spots are only noise."
+  },
+  {
+   "title": "Limits of the IP",
+   "text": "Lowest and highest polarization of the section (mV/V, or mrad without the minus sign), such as <i>0 100</i>."
+  },
+  {
+   "title": "Style of the IP",
+   "text": "<i>Sharp limits</i> suits an ore body or a lens of clay, also when the resistivity changes slowly."
+  },
+  {
+   "title": "Rock found in boreholes",
+   "text": "Write the distance of each borehole on the line, and the depth where it entered the rock. SBC then lets the section change suddenly at this depth, up to the chosen distance on each side. Give the resistivity of the rock if you know it. The deepest measurements often can not tell if a depth is wrong: a good RMS is not a proof."
+  },
+  {
+   "title": "Known zones",
+   "text": "Parts of the ground whose resistivity you know, for instance from a borehole. The section stays near this value, within the error, and the rest follows it. Tick <i>Sharp</i> if the zone ends at its limits. <i>IP</i> can stay empty. It is the chargeability (mV/V) or the phase (mrad, without the minus sign), for instance from core samples. A click with the right button on the section writes one at this place."
+  },
+  {
+   "title": "Borders",
+   "text": "Lines where the ground can change suddenly, such as a fault or the top of the rock. Write two points or more for each one, with the same number. Nothing is smoothed across them."
+  }
+ ],
+ "Sections on one page": [
+  {
+   "title": "Arrangement",
+   "text": "Six lines give six rows, three rows of two or two rows of three. <i>Automatic</i> shows all the lines without a scroll bar if the window is large enough. Double-click a section to open its line."
+  },
+  {
+   "title": "Lines to show",
+   "text": "Untick a line to hide it. <b>Up</b> and <b>Down</b>, or the mouse, change the order of the sections on one page."
+  },
+  {
+   "title": "Quantity to show",
+   "text": "The resistivity, or the polarization if all the lines have it."
+  },
+  {
+   "title": "Legend",
+   "text": "Under each section, or only one at the bottom. With one, the sections are closer to each other and larger. <i>Colors of each line</i> always needs a legend under each one."
+  },
+  {
+   "title": "Same distances and heights",
+   "text": "100 m, or 10 m of depth, look the same on all the lines, and a short line stays short. Without the tick, each line takes all the width."
+  },
+  {
+   "title": "Colors of each line",
+   "text": "Usually a color has the same meaning on all the lines. With the tick, the colors of each line come from its own values: do not compare two lines then."
+  }
+ ],
+ "Lines in 3D": [
+  {
+   "title": "Figure",
+   "text": "<b>Sections at their places</b> stand as a fence. <b>Sections on one page</b> compares them. <b>Maps at some depths</b> cut all the lines at the same depth. The colors between two lines are calculated, not measured. <b>Surface, sections and volume</b> puts the ground with its hills over the sections, and the volume under them. Give the elevation in the table of the places to see the hills. After <i>Invert in 3D</i>, it shows that inversion. <b>Block of the ground</b> shows one inversion of all the lines: press <i>Invert in 3D</i> first."
+  },
+  {
+   "title": "Quantity to show",
+   "text": "The resistivity, or the polarization if all the lines have it."
+  },
+  {
+   "title": "Places of the lines",
+   "text": "The coordinates of points on each line (m), from the first electrode to the last one. Two are enough for a straight line. Write them in the table, or read a table with the columns <i>line</i>, <i>easting</i> and <i>northing</i>, or the points of a GPS that start with the name of the line."
+  },
+  {
+   "title": "Boreholes",
+   "text": "A table with one row for each layer: <i>name</i>, <i>easting</i>, <i>northing</i>, <i>top</i>, <i>bottom</i> and <i>rock</i>. They show if the colors agree with the rocks."
+  },
+  {
+   "title": "Depths of the maps",
+   "text": "Depths under the ground (m), such as <i>5 10 20</i>. Leave it empty for five usual ones."
+  },
+  {
+   "title": "Heights",
+   "text": "How many times the heights are larger than the distances. Leave it empty, and SBC chooses and writes it on the figure."
+  },
+  {
+   "title": "Open corner",
+   "text": "Take out the front corner of the block, to see inside. After you turn the block, the corner in front of you is open."
+  },
+  {
+   "title": "Lines to show",
+   "text": "Untick a line to hide it. <b>Up</b> and <b>Down</b>, or the mouse, change the order of the sections on one page."
+  },
+  {
+   "title": "Invert in 3D",
+   "text": "Finds one ground that explains all the lines together. Use it for lines close to each other: not more than about 4 times the distance between the electrodes. It needs the true places of the lines. 13 lines of 53 electrodes take about 5 minutes. Lines that you hide are left out. If all are IP lines, the volume has the polarization too: choose it in <b>Property</b>."
+  },
+  {
+   "title": "Distance between sections",
+   "text": "<b>True distance</b> keeps the lines where they are. <b>Automatic</b> chooses the heights and the distance, so that no section hides the next one. <b>Chosen below</b> uses your distance. If the drawn distance is not the true one, the figure says it. This is for parallel lines."
+  },
+  {
+   "title": "Distance to draw",
+   "text": "Distance between two sections in the figure (m), when you choose it above. Lines 20 m apart can be drawn 100 m apart."
+  },
+  {
+   "title": "Alignment",
+   "text": "Keep the lines at their places, or put their starts, middles or ends side by side to compare them."
+  },
+  {
+   "title": "Down to",
+   "text": "Draw the sections to this depth only (m). Leave it empty for all the depth."
+  },
+  {
+   "title": "Ruler or box",
+   "text": "A ruler of the heights, a box with the easting, the northing and a scale bar, or nothing. If the lines are moved, the box has distances in place of coordinates."
+  },
+  {
+   "title": "Topography",
+   "text": "Without the tick, all the lines start at 0 and the heights are depths."
+  },
+  {
+   "title": "Distances on the lines",
+   "text": "Write the distance from the first electrode along each line."
+  }
+ ],
+ "Recordings (SSIP)": [
+  {
+   "title": "Electrode B",
+   "text": "Position of the second current electrode on the line (m). Leave it empty when it is very far, as in a pole-dipole survey. The position written in the files is often a default value, so SBC does not use it."
+  },
+  {
+   "title": "Groups of frequencies",
+   "text": "The recordings hold many frequencies. They are averaged in this many groups before the inversion. More groups show more detail of the spectrum, with more noise."
+  },
+  {
+   "title": "Remove the coupling of the cables",
+   "text": "Long cables add a phase that grows with the frequency and looks like a polarization. SBC finds it from the change of the amplitude, and removes it. Turn it off to see its size."
+  }
+ ],
+ "Topography": [
+  {
+   "title": "Topography",
+   "text": "Elevation of the ground along the line. The calculation follows it: a hill or a valley that is forgotten draws false zones near the surface. You need a table with a distance and an elevation (m). It does not need one row for each electrode: SBC draws straight lines between the points."
+  },
+  {
+   "title": "Distances measured on the slope",
+   "text": "Tick this box if the distances come from a tape laid on the ground. SBC changes them into horizontal ones, also those of the electrodes. Leave it empty for distances of a GPS, a total station or a map."
+  }
+ ]
+}

@@ -112,21 +112,5 @@ def draw():
         save(raw.plot("ip", title="Without cleaning"), "raw")
 
 
-def draw_sbc():
-    """Do the same work in SBC."""
-    import generate_app_figures as app
-
-    app.FOLDER = IMAGES
-    app.make_app()
-    window = app.open_window(1360, 1180)
-    window.open_paths([str(DATA / "line.csv")])
-    points = pd.read_csv(DATA / "topography.csv")
-    window.set_ground(points, False)
-    app.invert(window)
-    app.settle(900)
-    print(app.keep(window, "sbc"))
-    app.close(window)
-
-
 if __name__ == "__main__":
-    {"write": write, "draw": draw, "sbc": draw_sbc}[sys.argv[1]]()
+    {"write": write, "draw": draw}[sys.argv[1]]()

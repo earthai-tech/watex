@@ -3,8 +3,9 @@
 License key
 ===========
 
-You can use the whole of SBC for 30 days, without a key and without giving your name. After that,
-SBC asks for a license key before it opens. The key comes from the author, Laurent Kouadio.
+SBC is a paid program with a free month. You can use the whole of it for 30 days, without a key and
+without giving your name. After that, SBC asks for a license key before it opens. The key comes from
+the author, Laurent Kouadio, who also gives its price.
 
 .. figure:: /images/app/license_window.png
    :alt: The license window of SBC, with the days that are left, the code of the computer and a place for the key.
@@ -71,12 +72,32 @@ Your projects and your tables are yours, and SBC never deletes them. After the f
 key to open the projects (``.sbc``). Export the results that you need as
 :ref:`figures and tables <app-results>` before the end.
 
-What stays free
----------------
+What is free, and what is not
+-----------------------------
 
-- **WATex**, the Python package that does the calculations, stays free and open, with the BSD 3-Clause
-  license.
-- **SBC up to version 0.3.0** keeps this license too.
-- **SBC from version 0.4.0** has `its own license
-  <https://github.com/earthai-tech/watex/blob/v2/sbc/LICENSE>`__. You may give the installer to others,
-  but not your key.
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Software
+     - License
+   * - **WATex**, the Python package that does the calculations
+     - Free and open, with the BSD 3-Clause license. This does not change
+   * - **SBC from version 0.29**
+     - Free for 30 days, then a key. Its code is private
+   * - **SBC 0.4 to 0.28**
+     - Free for 30 days, then a key. Their code was public, under the license that is beside it
+   * - **SBC up to 0.3**
+     - The BSD 3-Clause license
+
+Your key, your free month and your projects go on in SBC 0.29. You may give the installer to others,
+but not your key.
+
+The text of the license
+-----------------------
+
+The installer shows it, and it stays beside the program in ``LICENSE.txt``.
+
+.. code-dropdown:: license_sbc.txt
+   :language: text
+   :title: Read the license of SBC

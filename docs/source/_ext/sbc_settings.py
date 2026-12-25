@@ -1,18 +1,18 @@
 """Directive that writes the help of SBC in the pages of the site.
 
 ``sbc-settings:: Soundings`` explains each setting of one part, with
-the words of its "?" in the application. They are written only once,
-in ``sbc/src/sbc/help.py``, which needs no window.
+the words of its "?" in the application. SBC, whose code is not in this
+repository, writes them in ``app/settings.json``.
 """
 
-import sys
+import json
 from pathlib import Path
 
 from docutils import nodes
 from docutils.statemachine import StringList
 from sphinx.util.docutils import SphinxDirective
 
-_CODE = Path(__file__).parents[3] / "sbc" / "src"
+_TEXTS = Path(__file__).parents[1] / "app" / "settings.json"
 _MARKS = {"<b>": "**", "</b>": "**", "<i>": "*", "</i>": "*"}
 
 
@@ -21,20 +21,16 @@ class SettingsOfPart(SphinxDirective):
     final_argument_whitespace = True
 
     def run(self):
-        sys.path.insert(0, str(_CODE))
-        try:
-            from sbc import help as pages
-        finally:
-            sys.path.remove(str(_CODE))
-        self.env.note_dependency(pages.__file__)
+        self.env.note_dependency(str(_TEXTS))
+        parts = json.loads(_TEXTS.read_text("utf-8"))
         lines = []
-        for name in pages.PARTS[self.arguments[0]]:
-            title, text = pages.SETTINGS[name]
+        for setting in parts[self.arguments[0]]:
+            text = setting["text"]
             for tag, mark in _MARKS.items():
                 text = text.replace(tag, mark)
-            lines += [title, f"    {text}", ""]
+            lines += [setting["title"], f"    {text}", ""]
         holder = nodes.container()
-        content = StringList(lines, source=pages.__file__)
+        content = StringList(lines, source=str(_TEXTS))
         self.state.nested_parse(content, 0, holder)
         return holder.children
 

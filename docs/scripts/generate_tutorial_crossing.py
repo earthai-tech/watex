@@ -334,20 +334,6 @@ def draw():
     save(figure, "overview.png")
 
 
-def draw_sbc():
-    """Open the soundings and the lines in SBC."""
-    import generate_app_figures as app
-
-    app.FOLDER = IMAGES
-    app.make_app()
-    window = app.open_window(1280, 760)
-    names = [*LINES, *SOUNDINGS]
-    window.open_paths([str(DATA / f"{n}.bin") for n in names])
-    app.invert(window, window.invert_all)
-    app.keep(window, "sbc")
-    app.close(window)
-
-
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
     for name in sys.argv[1:] or ["write"]:

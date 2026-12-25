@@ -103,7 +103,3 @@ Open an `issue <https://github.com/earthai-tech/watex/issues>`__ on GitHub, with
 
 An issue is public. Do not join data that are private, and look for private names of files in the
 log first.
-
-.. code-dropdown:: /../scripts/generate_app_figures.py
-   :language: python
-   :title: View the script of the pictures of SBC
