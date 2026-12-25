@@ -488,6 +488,7 @@ class VerticalSounding(BaseSurveyModel):
         kind: str | Sequence[str] = "curve",
         xscale: str = "log",
         grid: str | Mapping[str, Any] | None = None,
+        shape: str | float | None = None,
         axis_color: str | Mapping[str, str] | None = None,
     ) -> Axes | Figure:
         """Draw the sounding, its layers and its ground.
@@ -508,7 +509,8 @@ class VerticalSounding(BaseSurveyModel):
             ground.
         xscale : {"log", "linear"}, default="log"
             Scale of AB/2. The resistivity is always logarithmic. On
-            ``"log"``, the basement line is straight, at 45 degrees.
+            ``"log"``, the basement line is straight. It is at 45
+            degrees with ``shape="equal"`` or ``"paper"``.
         %(curve_look)s
 
         Returns
@@ -518,7 +520,9 @@ class VerticalSounding(BaseSurveyModel):
         from ._plot import draw_views
 
         self._check_fitted()
-        return draw_views(self, kind, ax, xscale, grid, axis_color)
+        return draw_views(
+            self, kind, ax, xscale, grid, axis_color, shape
+        )
 
     def _counts(self, spacings: int) -> list[int]:
         """Return the numbers of layers to try."""

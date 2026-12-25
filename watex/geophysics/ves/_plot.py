@@ -14,11 +14,14 @@ from ...exceptions import ValidationError
 from ...plotting import (
     FORBIDDEN,
     MARK,
+    curve_size,
     data_color,
     fit_log_axis,
     new_axes,
     plain_axes,
     points_style,
+    shape_curve,
+    show_whole,
     style_axes,
     tidy,
 )
@@ -70,6 +73,7 @@ def draw_views(
     xscale: str,
     grid: str | Mapping[str, Any] | None,
     axis_color: str | Mapping[str, str] | None,
+    shape: str | float | None = None,
     reading: SoundingInterpretation | None = None,
 ) -> Axes | Figure:
     """Draw one view, or several in one figure."""
@@ -91,7 +95,9 @@ def draw_views(
         )
         axes = list(axes[0])
     elif ax is None:
-        size = (8, 5.5) if kinds == ["curve"] else (4.4, 5.8)
+        size = (4.4, 5.8)
+        if kinds == ["curve"]:
+            size = curve_size(xscale, shape)
         axes = [new_axes(None, size)]
     else:
         axes = list(np.ravel(ax))
@@ -104,7 +110,10 @@ def draw_views(
     chosen = get_options()["curve_grid"] if grid is None else grid
     color = read_grid(chosen).get("layers", MARK)
     for name, one in zip(kinds, axes, strict=True):
-        _DRAW[name](model, one, xscale, reading, color)
+        if name == "curve":
+            _draw_curve(model, one, xscale, shape, color)
+        else:
+            _DRAW[name](model, one, xscale, reading, color)
         if name == "curve":
             style_axes(one, grid, axis_color)
             continue
@@ -127,13 +136,17 @@ def draw_views(
 
 
 def _draw_curve(
-    model: VerticalSounding, ax: Axes, xscale: str, _: Any, color: str
+    model: VerticalSounding,
+    ax: Axes,
+    xscale: str,
+    shape: str | float | None,
+    color: str,
 ) -> None:
     ax.set_xscale(xscale)
     spacing = model._curve.index.to_numpy()
     curve = model._curve.to_numpy()
 
-    ax.plot(
+    points = ax.plot(
         spacing,
         curve,
         linestyle="none",
@@ -147,7 +160,7 @@ def _draw_curve(
     if out.any():
         spikes = np.exp(observed - shift)[out]
         values.append(spikes)
-        ax.plot(
+        points += ax.plot(
             ab2[out],
             spikes,
             linestyle="none",
@@ -168,16 +181,11 @@ def _draw_curve(
         linewidth=2.2,
         label=f"Model, {model.misfit_:.1f}% misfit",
     )
+    show_whole(*points)
     # The layers, with depth on the same axis as AB/2.
-    top = 0.0
-    if xscale == "log":
-        top = first / 2
-        if len(model.depth_):
-            # A thin first layer must be seen too.
-            top = max(min(top, model.depth_[0] / 2), first / 10)
     end = max([last, *model.depth_]) * 1.1
-    edges = [max(e, top) for e in (top, *model.depth_, end)]
-    ax.stairs(
+    edges = np.array([0.0, *model.depth_, end])
+    layers = ax.stairs(
         model.resistivity_,
         edges,
         baseline=None,
@@ -186,7 +194,7 @@ def _draw_curve(
         label="Layers",
         zorder=3,
     )
-    values += [model.predict(smooth), model.resistivity_]
+    values.append(model.predict(smooth))
     if np.isfinite(model.ohmic_ratio_):
         start = model.search_depth
         x = np.geomspace(start, spacing[-1], 100)
@@ -215,20 +223,42 @@ def _draw_curve(
             label="Ohmic area",
         )
     if xscale == "linear":
+        values.append(model.resistivity_)
         ax.set_xlim(left=0, right=1.04 * end)
+        fit_log_axis(ax.yaxis, np.concatenate(values))
     else:
-        fit_log_axis(ax.xaxis, np.array([top, last]))
-        # Begin near the first layer, and not a whole decade before.
-        steps = 10 ** np.floor(np.log10(top)) * np.array([1, 2, 5])
-        ax.set_xlim(left=steps[steps <= top * 1.001].max())
+        # The axis begins with the measurements, as they are read.
+        ends = [first, last]
+        shape_curve(ax, ends, np.concatenate(values), shape)
+        start = ax.get_xlim()[0]
+        seen = edges[1:] > start
+        values.append(model.resistivity_[seen])
+        shape_curve(ax, ends, np.concatenate(values), shape)
+        layers.set_data(
+            model.resistivity_[seen], [start, *edges[1:][seen]]
+        )
+        if not seen.all():
+            hidden = [short(d) for d in edges[1:][~seen]]
+            word = "limits" if len(hidden) > 1 else "limit"
+            layers.set_label(
+                f"Layers, first {word} at {' and '.join(hidden)} m"
+            )
     ax.set_xlabel("AB/2, or depth of the layers (m)")
     ax.set_ylabel("Resistivity (ohm.m)")
     count = len(model.resistivity_)
     title = f"{count} layers" if count > 1 else "1 layer"
     if np.isfinite(model.ohmic_ratio_):
         title += f", ohmic ratio {model.ohmic_ratio_:.2f}"
-    fit_log_axis(ax.yaxis, np.concatenate(values))
-    tidy(ax, title, below=-0.27, full=True, look=False)
+    # The curve is narrow on two logarithmic axes.
+    columns = 4 if xscale == "linear" else 2
+    tidy(
+        ax,
+        title,
+        below=None,
+        full=True,
+        columns=columns,
+        look=False,
+    )
 
 
 def _bottom(model: VerticalSounding) -> float:

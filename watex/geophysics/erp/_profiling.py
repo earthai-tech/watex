@@ -283,6 +283,7 @@ class ResistivityProfiling(BaseSurveyModel):
         smooth: bool | int = False,
         line_color: str | None = None,
         line_style: str = "solid",
+        yscale: str | None = None,
         axis_color: str | Mapping[str, str] | None = None,
     ) -> Axes:
         """Draw the profile, its anomaly and the drilling station.
@@ -291,6 +292,7 @@ class ResistivityProfiling(BaseSurveyModel):
         ----------
         %(ax)s
         %(line_look)s
+        %(profile_scale)s
         %(axis_color)s
 
         Returns
@@ -301,7 +303,7 @@ class ResistivityProfiling(BaseSurveyModel):
 
         self._check_fitted()
         line = (smooth, line_color, line_style)
-        return plot_profile(self, ax, line, axis_color)
+        return plot_profile(self, ax, line, axis_color, yscale)
 
     def _measure(
         self, position: NDArray, line: NDArray, chosen: int

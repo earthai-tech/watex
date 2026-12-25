@@ -187,6 +187,69 @@ set it once at the start:
 
 The second line brings back the first look.
 
+.. _figures-shapes:
+
+Axes of a sounding curve
+------------------------
+
+A curve looks flat or steep, depending on the length of the decades on its two axes. ``shape`` chooses it:
+
+.. code-block:: pycon
+
+   >>> for shape in ("tall", "equal", "paper", "fill"):
+   ...     ax = ves.plot(shape=shape)
+   ...     plt.close(ax.figure)
+
+.. figure:: /images/getting_started/sounding_shapes.png
+   :alt: One sounding with the four shapes. The curve is the steepest with tall, and small on the whole decades of paper.
+   :align: center
+   :width: 100%
+
+   The same sounding with the four shapes. Only the drawing changes.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 82
+
+   * - ``shape``
+     - Axes
+   * - ``"tall"``
+     - The default. A decade of resistivity is 1.5 times as long as a decade of AB/2, and each axis starts at its own power of ten. For AB/2, it is the one of the first measurement
+   * - ``"equal"``
+     - The decades have the same length, and AB/2 starts near the first measurement. The line of a resistive basement rises at 45 degrees
+   * - ``"paper"``
+     - The same on whole decades, from 0.1 m and 1 ohm.m or less, as printed logarithmic paper. Several figures have the same axes
+   * - ``"fill"``
+     - The curve takes all the room, so its slope depends on the size of the figure
+   * - A number
+     - Your own ratio of the decades, such as ``shape=2``
+
+The first measurement is often at 1 m, so the curve begins at the corner of the axes. The legend gives the limit of a layer
+that is less deep than this corner. ``xscale="linear"`` shows all the layers, because AB/2 then starts at 0.
+
+The results never depend on the drawing. The ohmic area comes from the measurements, so its value is the same with each shape:
+
+.. code-block:: pycon
+
+   >>> for shape in ("tall", "equal", "paper", 2):
+   ...     ax = ves.plot(shape=shape)
+   ...     plt.close(ax.figure)
+   ...     print(round(ves.ohmic_ratio_, 2))
+   0.16
+   0.16
+   0.16
+   0.16
+
+To use one shape for all the soundings of a report, set it once:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(curve_shape="equal")
+   >>> wx.set_options(curve_shape="tall")
+
+The second line brings back the default. ``shape`` works with ``xscale="log"`` only. A logarithmic axis can not start at 0: for
+this, use ``xscale="linear"``.
+
 Same colors for two sections
 ----------------------------
 

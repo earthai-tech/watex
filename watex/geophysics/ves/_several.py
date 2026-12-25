@@ -11,7 +11,15 @@ from ...compat.sklearn import YES_NO, StrOptions, validate_params
 from ...decorators import with_docs
 from ...exceptions import ValidationError
 from ...io import read_soundings, read_ves
-from ...plotting import fit_log_axis, new_axes, style_axes, tidy
+from ...plotting import (
+    curve_size,
+    fit_log_axis,
+    new_axes,
+    shape_curve,
+    show_whole,
+    style_axes,
+    tidy,
+)
 from ._sounding import VerticalSounding
 
 if TYPE_CHECKING:
@@ -39,6 +47,7 @@ def plot_soundings(
     models: bool = True,
     xscale: str = "log",
     grid: str | Mapping[str, Any] | None = None,
+    shape: str | float | None = None,
     axis_color: str | Mapping[str, str] | None = None,
 ) -> Axes:
     """Draw several soundings in one figure.
@@ -73,7 +82,7 @@ def plot_soundings(
         soundings = read_soundings(soundings)
     if not soundings:
         raise ValidationError("`soundings` is empty.")
-    ax = new_axes(ax, (8, 5.5))
+    ax = new_axes(ax, curve_size(xscale, shape))
     ax.set_xscale(xscale)
     spacings, values = [], []
     for i, (name, item) in enumerate(soundings.items()):
@@ -88,7 +97,7 @@ def plot_soundings(
             y = table["resistivity"].to_numpy()
         with_model = fitted and models
         color = _COLORS[i % len(_COLORS)]
-        ax.plot(
+        points = ax.plot(
             x,
             y,
             color=color,
@@ -101,6 +110,7 @@ def plot_soundings(
             label=str(name),
             zorder=4,
         )
+        show_whole(*points)
         if with_model:
             smooth = np.geomspace(x[0], x[-1], 100)
             ax.plot(
@@ -109,13 +119,15 @@ def plot_soundings(
         spacings.append(x)
         values.append(y)
     if xscale == "log":
-        fit_log_axis(ax.xaxis, np.concatenate(spacings))
+        shape_curve(
+            ax, np.concatenate(spacings), np.concatenate(values), shape
+        )
     else:
         ax.set_xlim(0, 1.04 * np.concatenate(spacings).max())
-    fit_log_axis(ax.yaxis, np.concatenate(values))
+        fit_log_axis(ax.yaxis, np.concatenate(values))
     ax.set_xlabel("AB/2 (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
     count = len(soundings)
     title = f"{count} soundings" if count > 1 else "1 sounding"
-    tidy(ax, title, below=-0.27, full=True, look=False)
+    tidy(ax, title, below=None, full=True, look=False)
     return style_axes(ax, grid, axis_color)

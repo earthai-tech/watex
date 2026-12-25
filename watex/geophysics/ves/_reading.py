@@ -141,6 +141,7 @@ class SoundingInterpretation:
         *,
         xscale: str = "log",
         grid: str | Mapping[str, Any] | None = None,
+        shape: str | float | None = None,
         axis_color: str | Mapping[str, str] | None = None,
     ) -> Axes | Figure:
         """Draw the sounding with its ground.
@@ -163,7 +164,8 @@ class SoundingInterpretation:
 
         check_option(xscale, ("log", "linear"), "xscale")
         return draw_views(
-            self._model, kind, ax, xscale, grid, axis_color, self
+            *(self._model, kind, ax, xscale, grid, axis_color, shape),
+            reading=self,
         )
 
 

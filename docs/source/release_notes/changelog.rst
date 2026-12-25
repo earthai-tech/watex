@@ -41,6 +41,11 @@ Added
 - |New| :func:`~watex.plot_soundings` draws several soundings in one figure.
 - |New| Five grids for the sounding curves, and your own colors of the axes for soundings and profiles: ``grid``,
   ``axis_color`` and the options ``curve_grid`` and ``axis_color`` of :func:`~watex.set_options`. See :ref:`figures-grids`.
+- |New| ``shape`` of the sounding curves, and the option ``curve_shape``: decades of resistivity 1.5 times as long as those of
+  AB/2 (``"tall"``, the default), equal decades, whole decades of logarithmic paper, or your own ratio. ``watex ves`` has
+  ``--shape``. The ohmic area does not change. See :ref:`figures-shapes`.
+- |New| ``yscale="log"`` draws a profile with a logarithmic resistivity, and the option ``profile_scale`` does it for all the
+  profiles. ``watex erp`` has ``--yscale``. See :ref:`guide-profile-log`.
 - |API Change| A sounding is drawn with a logarithmic AB/2 axis and a dotted grid. ``plot(xscale="linear", grid="light")``
   gives the old figure.
 - |New| ``watex erp`` and ``watex ves`` have ``--interpret`` and ``--axis-color``, and ``watex ves`` has ``--grid``.
@@ -149,6 +154,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |New| SBC 0.27: soundings are drawn with taller decades of resistivity, and ``View > Shape of the soundings`` has the
+  :ref:`other axes <app-curve-look>`. ``View > Resistivity of the profiles`` makes the resistivity of a profile logarithmic.
 - |Feature| SBC 0.26: SBC :ref:`for Linux <app-install-linux>`, without Python: a package for Ubuntu, Debian and Mint, and a single
   file for the other systems, which updates itself.
 - |Feature| SBC 0.25: SBC :ref:`tells when a new version is out <app-update>`, shows what changed, and installs it now or at the

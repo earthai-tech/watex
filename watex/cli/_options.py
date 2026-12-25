@@ -12,7 +12,8 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-from ..api._grid import GRIDS
+from ..api._grid import GRIDS, read_shape
+from ..exceptions import ValidationError
 
 #: Arguments that make no sense in a terminal, or that have an option
 #: of their own.
@@ -41,6 +42,9 @@ TEXTS = {
     "such as thickness_1=2. Repeat it for each value.",
     "grid": "Grid of the sounding curve. paper is the brown "
     "logarithmic paper. [default: dotted]",
+    "curve_shape": "Shape of the sounding curve: tall, equal, paper, "
+    "fill, or the length of a decade of resistivity over a decade of "
+    "AB/2, such as 1.2. [default: tall]",
     "axis_color": "Color of the axes, such as navy.",
     "line_color": "Color of the line and its points, such as "
     "darkgreen.",
@@ -113,6 +117,9 @@ def add_options(
         if name in SKIPPED | skip:
             continue
         kind, text = texts.get(name, ("", ""))
+        # Other methods have a shape too, such as that of a body.
+        if name == "shape" and "tall" in kind:
+            text = TEXTS["curve_shape"]
         text = TEXTS.get(name, text)
         how = _how(name, str(argument.annotation), kind)
         if how is None:
@@ -206,6 +213,19 @@ def given(values: argparse.Namespace, names: list[str]) -> dict:
     return found
 
 
+def _shape(text: str) -> str | float:
+    """Read the shape of a sounding curve."""
+    try:
+        value: str | float = float(text)
+    except ValueError:
+        value = text
+    try:
+        read_shape(value)
+    except ValidationError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
+    return value
+
+
 def _how(name: str, annotation: str, kind: str) -> dict | None:
     """Return the arguments of ``add_argument``, or None."""
     if name == "columns":
@@ -216,6 +236,8 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         }
     if name == "grid":
         return {"choices": list(GRIDS)}
+    if name == "shape" and "tall" in kind:
+        return {"type": _shape, "metavar": "SHAPE"}
     if name in ("axis_color", "line_color"):
         return {"metavar": "COLOR"}
     if name == "smooth":

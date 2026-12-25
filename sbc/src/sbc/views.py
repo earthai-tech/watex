@@ -31,9 +31,12 @@ from watex.plotting import (
     data_color,
     draw_scale,
     fit_log_axis,
+    fit_profile_axis,
     plot_map,
     section_colors,
     section_levels,
+    shape_curve,
+    show_whole,
     style_axes,
 )
 
@@ -254,7 +257,7 @@ class SoundingView(FigureView):
             (used, data_color(), "Measured"),
         ):
             if len(rows):
-                left.plot(
+                points = left.plot(
                     rows["ab2"],
                     rows["resistivity"],
                     linestyle="none",
@@ -265,11 +268,8 @@ class SoundingView(FigureView):
                     color=color,
                     label=label,
                 )
+                show_whole(*points)
         values = [data["resistivity"][good]]
-        if scale == "log":
-            fit_log_axis(left.xaxis, data["ab2"][good])
-        else:
-            left.set_xlim(0, 1.04 * data["ab2"][good].max())
         model = self.item.model
         if model is not None:
             for i, other in enumerate(self.equivalents):
@@ -313,7 +313,12 @@ class SoundingView(FigureView):
                 ha="center",
                 color="#666666",
             )
-        fit_log_axis(left.yaxis, np.concatenate(values))
+        shown = np.concatenate(values)
+        if scale == "log":
+            shape_curve(left, data["ab2"][good], shown)
+        else:
+            left.set_xlim(0, 1.04 * data["ab2"][good].max())
+            fit_log_axis(left.yaxis, shown)
         right.set_ylim(self._bottom(), 0)
         style_axes(left)
         # Only the curve is read on a logarithmic grid.
@@ -516,6 +521,7 @@ class ProfileView(FigureView):
         else:
             line = (smooth, color, item.line_style)
             draw_line(item.used(), ax, line)
+            fit_profile_axis(ax, item.used()["resistivity"])
             ax.set_title(self.item.name, loc="left")
             ax.set_xlabel("Station (m)")
             ax.set_ylabel("Apparent resistivity (ohm.m)")

@@ -9,7 +9,7 @@ from contextvars import ContextVar
 from typing import Any
 
 from ..exceptions import ValidationError
-from ._grid import check_color, read_axis_color, read_grid
+from ._grid import check_color, read_axis_color, read_grid, read_shape
 from ._look import (
     LINE_COLOR,
     read_fit,
@@ -32,6 +32,8 @@ _DEFAULTS: dict[str, Any] = {
     "section_ticks": False,
     "section_boreholes": True,
     "curve_grid": "dotted",
+    "curve_shape": "tall",
+    "profile_scale": "linear",
     "axis_color": None,
     "line_color": LINE_COLOR,
     "look": "watex",
@@ -41,6 +43,7 @@ _DEFAULTS: dict[str, Any] = {
 
 SECTION_FILLS = ("contours", "blocks")
 SECTION_DISTANCES = ("both", "top")
+PROFILE_SCALES = ("linear", "log")
 
 
 def _yes_no(value: Any) -> bool:
@@ -106,6 +109,15 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
         _accepted_by(read_grid),
         "'dotted', 'paper', 'gray', 'light' or 'none', or a dict "
         "that changes one of them",
+    ),
+    "curve_shape": (
+        _accepted_by(read_shape),
+        "'tall', 'equal', 'paper' or 'fill', or a number from 0.1 "
+        "to 10",
+    ),
+    "profile_scale": (
+        lambda v: v in PROFILE_SCALES,
+        "'linear' or 'log'",
     ),
     "axis_color": (
         _accepted_by(read_axis_color, none=True),
@@ -217,6 +229,18 @@ def set_options(**options: Any) -> None:
         ``minor`` and ``layers`` (colors), ``major_width``,
         ``minor_width``, ``major_line``, ``minor_line`` and ``frame``
         (``"box"``, ``"corner"`` or ``"open"``).
+    curve_shape : {"tall", "equal", "paper", "fill"} or float
+        Shape of the sounding curves on logarithmic axes. With
+        ``"tall"``, a decade of resistivity is 1.5 times as long as a
+        decade of AB/2, and each axis starts at a power of ten. For
+        AB/2, it is the one of the first measurement. With
+        ``"equal"``, the decades have the same length. ``"paper"``
+        does the same on whole decades, from 0.1 m and 1 ohm.m, as
+        a printed logarithmic paper. ``"fill"`` takes all the room of
+        the figure. A number is your own ratio, instead of 1.5.
+    profile_scale : {"linear", "log"}
+        Scale of the resistivity on the profiles. The distance is
+        always linear.
     axis_color : color or dict, optional
         Color of the axes, or a dict with ``"frame"``, ``"x"`` and
         ``"y"``. With None, the color of the look.
