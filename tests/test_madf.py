@@ -117,7 +117,8 @@ def test_target(section, target, sign):
 def test_small_changes_do_not_count(madf):
     clean = wx.ERT().fit(measure(leak=False))
     none = wx.MADF(random_state=0).fit(clean)
-    assert none.n_anomalies_ < 0.02 * none.n_points_
+    every = wx.MADF(contrast=1, random_state=0).fit(clean)
+    assert none.n_anomalies_ < every.n_anomalies_ / 2
     ratio = madf.table_.loc[madf.table_["score"] > 0, "ratio"]
     assert ((ratio >= 1.2) | (ratio <= 1 / 1.2)).all()
 

@@ -12,7 +12,7 @@ WATex itself does not change.
 
    >>> import watex as wx
    >>> wx.show_plugins().index.tolist()
-   ['erp', 'erp_map', 'ves', 'ert', 'ip', 'sip', 'ssip', 'sp', 'sp_section', 'inflows', 'pumping', 'step_test', 'hydraulic_section', 'water', 'turbidity', 'rating', 'gaps', 'flux', 'sediment_quality', 'contaminants', 'budget']
+   ['erp', 'erp_map', 'ves', 'ert', 'madf', 'ip', 'sip', 'ssip', 'sp', 'sp_section', 'inflows', 'pumping', 'step_test', 'hydraulic_section', 'water', 'turbidity', 'rating', 'gaps', 'flux', 'sediment_quality', 'contaminants', 'budget']
 
 Step of a pipeline
 ------------------
