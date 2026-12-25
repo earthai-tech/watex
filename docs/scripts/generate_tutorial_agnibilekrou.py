@@ -16,6 +16,7 @@ from pyproj import Transformer
 
 import watex as wx
 from watex.forward import LayeredEarth
+from watex.plotting import shape_curve
 
 IMAGES = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 VILLAGES = {
@@ -171,9 +172,10 @@ def draw_soundings():
     names = [n for n in soundings if n.startswith(tuple(VILLAGES))]
     names.sort(key=lambda n: (n.split()[0], n))
     figure, axes = plt.subplots(
-        2, 5, figsize=(17, 7), layout="constrained", sharex=True
+        2, 5, figsize=(17, 7.6), layout="constrained", sharex=True
     )
     fine = np.geomspace(1.5, 300, 80)
+    every = pd.concat([soundings[name] for name in names])
     for ax, name in zip(axes.flat, names, strict=True):
         curve = soundings[name]
         for n, color in ((3, ORANGE), (4, BLUE)):
@@ -197,9 +199,10 @@ def draw_soundings():
         )
         ax.set_title(name, fontsize=11)
         ax.grid(which="both", alpha=0.2)
-        ax.set_ylim(20, 2000)
+        shape_curve(ax, every["ab2"], every["resistivity"])
         for axis in (ax.xaxis, ax.yaxis):
             axis.set_major_formatter("{x:g}")
+        ax.xaxis.set_minor_formatter("")
     axes[0, 0].legend(fontsize=9)
     figure.supxlabel("AB/2 (m)")
     figure.supylabel("Apparent resistivity (ohm.m)")
