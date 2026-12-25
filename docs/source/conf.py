@@ -139,7 +139,7 @@ if (
             },
         )
     )
-html_sidebars = {"index": []}
+html_sidebars = {"index": [], "story": []}
 html_show_sourcelink = False
 html_context = {
     "default_mode": "light",

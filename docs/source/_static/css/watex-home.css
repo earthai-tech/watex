@@ -1739,70 +1739,169 @@ html .bd-main .bd-content .wx-short-figure img {
 }
 
 .wx-users li {
-  position: relative;
-  padding-top: 0.9rem;
-  border-top: 3px solid var(--wx-line);
   text-align: center;
 }
 
-/* The point of each step, on the line. */
-.wx-users li::before {
-  position: absolute;
-  top: -0.5rem;
-  left: calc(50% - 0.4rem);
-  width: 0.8rem;
-  height: 0.8rem;
-  border: 3px solid var(--wx-wash);
-  border-radius: 50%;
-  background: var(--wx-orange-fill);
-  box-sizing: content-box;
-  content: "";
-}
-
-/* One line from the first step to the last. */
-.wx-users li:not(:last-child)::after {
-  position: absolute;
-  top: -3px;
-  left: 100%;
-  width: 1rem;
-  border-top: 3px solid var(--wx-line);
-  content: "";
-}
-
-.wx-user-when {
-  color: var(--wx-orange);
-  font-weight: 750;
-}
-
 .wx-users a {
-  display: block;
+  display: grid;
+  min-height: 2.6em;
   color: var(--wx-deep);
+  font-weight: 700;
   line-height: 1.3;
   text-decoration: none;
+  place-items: center;
 }
 
 .wx-users a:hover {
   color: var(--wx-orange);
 }
 
-.wx-users b {
-  display: grid;
-  min-height: 2.6em;
-  place-items: center;
-}
-
-/* The logos stay as they are, on white. */
-html .bd-main .bd-content .wx-users img {
+/* A card with the logo in front, and what happened there behind. */
+.wx-flip {
   display: block;
   width: 100%;
   height: 9.5rem;
-  margin: 0.5rem 0 0.7rem;
-  padding: 1rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font: inherit;
+  perspective: 60rem;
+}
+
+.wx-flip-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.wx-flip:focus-visible .wx-flip-card,
+.wx-flip.is-flipped .wx-flip-card {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) {
+  .wx-flip:hover .wx-flip-card {
+    transform: rotateY(180deg);
+  }
+}
+
+.wx-flip-front,
+.wx-flip-back {
+  position: absolute;
+  inset: 0;
   border: 1px solid var(--wx-line);
   border-radius: 14px;
+  backface-visibility: hidden;
+}
+
+/* The logos stay as they are, on white. */
+.wx-flip-front {
+  padding: 0.7rem;
   background: #fff;
-  filter: none;
-  object-fit: contain;
+}
+
+/* A turned corner says that there is something behind. */
+.wx-flip-front::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border: 0.6rem solid;
+  border-color: transparent #ffb35c #ffb35c transparent;
+  border-radius: 0 0 13px;
+  content: "";
+}
+
+.wx-flip-back {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.8rem;
+  border-color: #0b4a66;
+  background: #0b4a66;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  transform: rotateY(180deg);
+}
+
+.wx-flip-back small {
+  color: #ffc27a;
+  font-size: 0.95rem;
+}
+
+.wx-users .wx-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-flip-card {
+    transition: none;
+  }
+}
+
+/* When the reader arrives, the ring of each logo turns into its place,
+   then the emblem opens in the middle. */
+.wx-logo g {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.wx-users.is-waiting .wx-logo g {
+  opacity: 0;
+}
+
+.wx-users.is-seen .wx-logo g {
+  animation: wx-emblem 0.8s calc(var(--wx-step, 0) * 0.45s + 0.5s)
+    cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+.wx-users.is-seen .wx-logo .ring {
+  animation: wx-ring-turn 1.2s calc(var(--wx-step, 0) * 0.45s)
+    cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.wx-users.is-seen .wx-logo--oval .ring {
+  animation-name: wx-ring-open;
+}
+
+.wx-users li:nth-child(2) {
+  --wx-step: 1;
+}
+
+.wx-users li:nth-child(3) {
+  --wx-step: 2;
+}
+
+.wx-users li:nth-child(4) {
+  --wx-step: 3;
+}
+
+@keyframes wx-ring-turn {
+  from {
+    opacity: 0;
+    transform: rotate(-150deg);
+  }
+}
+
+@keyframes wx-ring-open {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes wx-emblem {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
 
 .wx-user-where {
@@ -1810,13 +1909,9 @@ html .bd-main .bd-content .wx-users img {
   font-size: 0.9rem;
 }
 
-.wx-users p {
-  margin: 0.4rem 0 0;
-  font-size: 0.95rem;
-}
-
 .wx-uses {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1.6rem;
 }
@@ -1854,60 +1949,112 @@ html .bd-main .bd-content .wx-use-logo img {
   filter: none;
 }
 
+/* Two papers at a time. They move from right to left, without end. */
 .wx-papers {
-  padding: 1.1rem 1.3rem;
+  padding: 1.2rem 1.3rem;
   border: 1px solid var(--wx-line);
   border-radius: 14px;
   background: var(--wx-surface);
 }
 
+.wx-papers-head {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
 .wx-papers h3 {
-  margin: 0 0 0.4rem;
+  flex: 1;
+  margin: 0;
   color: var(--wx-deep);
   font-size: 1.1rem;
   font-weight: 750;
 }
 
-.wx-papers ul {
+.wx-papers button {
+  width: 2.3rem;
+  height: 2.3rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 50%;
+  background: var(--wx-wash);
+  color: var(--wx-water);
+  font-size: 0.85rem;
+}
+
+.wx-papers button:hover {
+  border-color: var(--wx-orange);
+  color: var(--wx-orange);
+}
+
+/* Without JavaScript, the reader scrolls. */
+.wx-papers-window {
+  overflow-x: auto;
+}
+
+.is-moving .wx-papers-window {
+  overflow: hidden;
+}
+
+.wx-papers-row {
+  --wx-gap: 1rem;
+  display: flex;
+  gap: var(--wx-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.wx-papers li a {
-  display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
-  gap: 0 0.8rem;
-  align-items: baseline;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--wx-line);
-  color: var(--wx-ink);
+.wx-paper-card {
+  flex: 0 0 calc((100% - var(--wx-gap)) / 2);
+  margin: 0;
+  padding: 1.1rem 1.3rem;
+  border-top: 3px solid var(--wx-orange-fill);
+  border-radius: 10px;
+  background: var(--wx-wash);
+}
+
+.wx-papers-row .wx-paper-card p {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.wx-paper-when b {
+  margin-right: 0.5rem;
+  color: var(--wx-orange);
+}
+
+.wx-paper-when em {
+  color: var(--wx-muted);
+}
+
+.wx-paper-card h4 {
+  margin: 0.4rem 0 0.1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.wx-paper-card h4 a {
+  color: var(--wx-deep);
   text-decoration: none;
 }
 
-.wx-papers li a:hover b {
+.wx-paper-card h4 a:hover {
   color: var(--wx-orange);
+  text-decoration: underline;
 }
 
-.wx-papers span {
-  color: var(--wx-orange);
-  font-weight: 750;
-}
-
-.wx-papers b {
-  font-weight: 650;
-}
-
-.wx-papers em {
+.wx-papers-row .wx-paper-card .wx-paper-who {
+  margin-bottom: 0.6rem;
   color: var(--wx-muted);
-  font-size: 0.92rem;
 }
 
-.wx-papers p {
+.wx-papers-more {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1.4rem;
-  margin: 0.8rem 0 0;
+  margin: 1rem 0 0;
 }
 
 .wx-users-note {
@@ -1981,10 +2128,6 @@ html .bd-main .bd-content .wx-use-logo img {
     row-gap: 2rem;
   }
 
-  .wx-users li:nth-child(even)::after {
-    display: none;
-  }
-
   .wx-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2048,8 +2191,12 @@ html .bd-main .bd-content .wx-use-logo img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  html .bd-main .bd-content .wx-users img {
+  .wx-flip {
     height: 7.5rem;
+  }
+
+  .wx-paper-card {
+    flex-basis: 100%;
   }
 
   .wx-use {
@@ -2061,15 +2208,351 @@ html .bd-main .bd-content .wx-use-logo img {
     padding: 1rem 1.3rem;
   }
 
-  .wx-papers li a {
-    grid-template-columns: 3.2rem minmax(0, 1fr);
-  }
-
-  .wx-papers em {
-    grid-column: 2;
-  }
-
   .wx-short-own a {
     margin-left: 0;
+  }
+}
+
+/* --- The story of WATex ---------------------------------------- */
+.wx-tale-link {
+  margin: 2.2rem 0 0;
+  text-align: center;
+}
+
+.wx-tale-link a {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 99px;
+  color: var(--wx-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.wx-tale-link a:hover {
+  border-color: var(--wx-orange);
+  color: var(--wx-orange);
+}
+
+.wx-episode {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  background: var(--wx-surface);
+}
+
+.wx-episode[hidden] {
+  display: none;
+}
+
+html .bd-main .bd-content .wx-episode figure {
+  position: relative;
+  width: auto;
+  min-height: 20rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #04202f;
+}
+
+html .bd-main .bd-content .wx-episode figure img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  filter: none;
+  object-fit: cover;
+}
+
+html .bd-main .bd-content .wx-episode .is-plot img {
+  bottom: 8rem;
+  height: calc(100% - 8rem);
+  padding: 1rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.wx-episode figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5rem 1.6rem 1.4rem;
+  background: linear-gradient(transparent, rgb(4 32 47 / 92%) 55%);
+  color: #f2fbff;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.wx-episode .is-plot figcaption {
+  height: 8rem;
+  padding-block: 1.1rem 0;
+  background: #04202f;
+}
+
+.wx-episode figcaption b {
+  display: block;
+  color: #ffc27a;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.wx-episode figcaption small {
+  display: block;
+  margin-top: 0.4rem;
+  color: #b9d7e4;
+  font-size: 0.85rem;
+}
+
+.wx-episode-text {
+  padding: 2.4rem clamp(1.4rem, 4vw, 3.2rem) 2rem;
+  color: var(--wx-ink);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.wx-episode-text:focus {
+  outline: none;
+}
+
+.wx-episode-text > p {
+  max-width: 38rem;
+  margin: 0 0 1.1rem;
+}
+
+.wx-episode .wx-episode-count {
+  margin: 0 0 0.3rem;
+  color: var(--wx-orange);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wx-episode h3 {
+  margin: 0 3rem 1rem 0;
+  color: var(--wx-deep);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.wx-episode .wx-episode-lead {
+  color: var(--wx-muted);
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.wx-episode blockquote {
+  max-width: 38rem;
+  margin: 1.5rem 0;
+  padding: 0.2rem 0 0.2rem 1.2rem;
+  border: 0;
+  border-left: 4px solid var(--wx-orange-fill);
+  background: none;
+  color: var(--wx-deep);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.wx-episode-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  max-width: 38rem;
+  margin: 1.4rem 0;
+}
+
+.wx-episode-numbers div {
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: var(--wx-wash);
+}
+
+.wx-episode-numbers dt {
+  color: var(--wx-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.wx-episode-numbers dd {
+  margin: 0;
+  color: var(--wx-deep);
+  font-size: 1.7rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.wx-episode-numbers .is-best dd {
+  color: var(--wx-orange);
+}
+
+.wx-episode-numbers span {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+html .bd-main .bd-content .wx-episode-logo {
+  width: auto;
+  height: 4.6rem;
+  margin: 0.6rem 0.8rem 0 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+  background: #fff;
+  filter: none;
+}
+
+/* The box over the home page. */
+.wx-tale {
+  width: min(68rem, calc(100vw - 2rem));
+  height: min(44rem, calc(100dvh - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: var(--wx-surface);
+  box-shadow: 0 30px 80px rgb(4 32 47 / 45%);
+}
+
+.wx-tale[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.wx-tale::backdrop {
+  background: rgb(4 32 47 / 65%);
+  backdrop-filter: blur(4px);
+}
+
+.wx-tale .wx-episode {
+  min-height: 0;
+}
+
+.wx-tale .wx-episode-text {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--wx-water) transparent;
+}
+
+.wx-tale button {
+  border: 0;
+  background: none;
+  color: var(--wx-water);
+  font: inherit;
+  font-weight: 650;
+}
+
+.wx-tale button:hover:not(:disabled) {
+  color: var(--wx-orange);
+}
+
+.wx-tale button:disabled {
+  opacity: 0.35;
+}
+
+.wx-tale .wx-tale-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.4rem;
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--wx-wash);
+  font-size: 1.1rem;
+}
+
+.wx-tale-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1.4rem;
+  border-top: 1px solid var(--wx-line);
+  background: var(--wx-wash);
+}
+
+.wx-tale-nav button {
+  padding: 0.4rem 0.6rem;
+  white-space: nowrap;
+}
+
+.wx-tale-place {
+  color: var(--wx-muted);
+  font-weight: 650;
+}
+
+body:has(.wx-tale[open]) {
+  overflow: hidden;
+}
+
+/* The same story on its own page: one chapter after the other. */
+.bd-container__inner:has(.wx-tale-page) .bd-article-container {
+  max-width: 72rem;
+}
+
+.bd-article:has(.wx-tale-page) > section > h1 {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.bd-article:has(.wx-tale-page) > section > h1 .section-number {
+  display: none;
+}
+
+.wx-tale-page .wx-episode {
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 16px;
+}
+
+@media (max-width: 800px) {
+  .wx-episode {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  html .bd-main .bd-content .wx-episode figure {
+    min-height: 0;
+    height: 17rem;
+  }
+
+  .wx-episode-text {
+    padding-top: 1.5rem;
+  }
+
+  .wx-episode h3 {
+    margin-right: 0;
+  }
+
+  .wx-tale .wx-episode {
+    overflow-y: auto;
+  }
+
+  .wx-tale .wx-episode-text {
+    overflow: visible;
+  }
+
+  .wx-tale-nav {
+    padding-inline: 0.4rem;
+    font-size: 0.92rem;
+  }
+
+  .wx-episode-numbers div {
+    padding: 0.6rem;
+  }
+
+  .wx-episode-numbers dd {
+    font-size: 1.35rem;
   }
 }

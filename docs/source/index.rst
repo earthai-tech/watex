@@ -577,31 +577,63 @@ WATex: water exploration in Python
        <p class="wx-lead">Born in a university in China, at work today for
          the water of Africa.</p>
        <ol class="wx-users">
-         <li><span class="wx-user-when">2022</span>
-           <a href="https://www.zju.edu.cn"><img src="_static/home/logos/zju.webp" alt=""
-              loading="lazy"><b>Zhejiang University</b></a>
-           <span class="wx-user-where">Hangzhou, China</span>
-           <p>WATex is born, during the PhD of its author.</p></li>
-         <li><span class="wx-user-when">2023</span>
-           <a href="https://www.csu.edu.cn"><img src="_static/home/logos/csu.webp" alt=""
-              loading="lazy"><b>Central South University</b></a>
-           <span class="wx-user-where">Changsha, China</span>
-           <p>It grows, and its own paper is published.</p></li>
-         <li><span class="wx-user-when">Then</span>
-           <a href="https://univ-fhb.edu.ci/"><img src="_static/home/logos/ufhb.webp" alt=""
-              loading="lazy"><b>Université Félix Houphouët-Boigny</b></a>
-           <span class="wx-user-where">Abidjan, Côte d'Ivoire</span>
-           <p>It comes to Africa, for studies of water.</p></li>
-         <li><span class="wx-user-when">Today</span>
-           <a href="https://inphb.edu.ci/"><img src="_static/home/logos/inphb.webp" alt=""
-              loading="lazy"><b>INP-HB</b></a>
-           <span class="wx-user-where">Yamoussoukro, Côte d'Ivoire</span>
-           <p>It is used and developed here.</p></li>
-       </ol>
+         <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+           <span class="wx-flip-front">
+
+.. raw:: html
+   :file: _static/home/logos/zju.svg
+
+.. raw:: html
+
+   </span>
+     <span class="wx-flip-back"><small>2022</small> The first WATex</span>
+     </span></button>
+     <a href="https://www.zju.edu.cn">Zhejiang University</a>
+     <span class="wx-user-where">Hangzhou, China</span></li>
+     <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+       <span class="wx-flip-front">
+
+.. raw:: html
+   :file: _static/home/logos/csu.svg
+
+.. raw:: html
+
+   </span>
+     <span class="wx-flip-back"><small>2023</small> WATex grows</span>
+     </span></button>
+     <a href="https://www.csu.edu.cn">Central South University</a>
+     <span class="wx-user-where">Changsha, China</span></li>
+     <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+       <span class="wx-flip-front">
+
+.. raw:: html
+   :file: _static/home/logos/ufhb.svg
+
+.. raw:: html
+
+   </span>
+     <span class="wx-flip-back"><small>Since 2024</small> WATex comes to Africa</span>
+     </span></button>
+     <a href="https://univ-fhb.edu.ci/">Université Félix Houphouët-Boigny</a>
+     <span class="wx-user-where">Abidjan, Côte d'Ivoire</span></li>
+     <li><button type="button" class="wx-flip"><span class="wx-flip-card">
+       <span class="wx-flip-front">
+
+.. raw:: html
+   :file: _static/home/logos/inphb.svg
+
+.. raw:: html
+
+   </span>
+     <span class="wx-flip-back"><small>Today</small> WATex 2.0 is here</span>
+     </span></button>
+     <a href="https://inphb.edu.ci/">INP-HB</a>
+     <span class="wx-user-where">Yamoussoukro, Côte d'Ivoire</span></li>
+   </ol>
        <div class="wx-uses">
          <article class="wx-use">
            <a class="wx-use-logo" href="https://www.water4all-africa.org/"><img
-              src="_static/home/logos/water4all.webp" loading="lazy"
+              src="_static/home/logos/water4all.svg" loading="lazy"
               alt="WATER4ALL-Africa"></a>
            <p>An open platform for the water points of Africa. WATex supports
              it, and its project <a
@@ -610,27 +642,100 @@ WATex: water exploration in Python
              <a href="user_guide/hydrogeology/water4all.html">See how they
              work together</a></p>
          </article>
-         <article class="wx-papers">
-           <h3>Published research</h3>
-           <ul>
-           <li><a href="https://doi.org/10.1007/s11053-026-10803-y"><span>2026</span> <b>Lead and zinc, confirmed by four boreholes</b>
-             <em>Natural Resources Research</em></a></li>
-           <li><a href="https://doi.org/10.1016/j.oregeorev.2025.106798"><span>2025</span> <b>Deep copper and molybdenum</b>
-             <em>Ore Geology Reviews</em></a></li>
-           <li><a href="https://doi.org/10.1190/geo2023-0332.1"><span>2024</span> <b>Safe water around a mine</b>
-             <em>Geophysics</em></a></li>
-           <li><a href="https://doi.org/10.1016/j.softx.2023.101367"><span>2023</span> <b>WATex, the software</b>
-             <em>SoftwareX</em></a></li>
-           <li><a href="https://doi.org/10.1029/2021WR031623"><span>2022</span> <b>Flow of a borehole, from the resistivity survey</b>
-             <em>Water Resources Research</em></a></li>
-           </ul>
-           <p><a href="resources/publications.html">All the papers</a>
+         <section class="wx-papers" aria-label="Published research">
+           <div class="wx-papers-head">
+             <h3>Published research</h3>
+             <button type="button" data-paper="-1" hidden
+                     aria-label="Previous paper"><i
+               class="fa-solid fa-chevron-left"
+               aria-hidden="true"></i></button>
+             <button type="button" data-paper="0" hidden
+                     aria-label="Stop the papers"><i
+               class="fa-solid fa-pause" aria-hidden="true"></i></button>
+             <button type="button" data-paper="1" hidden
+                     aria-label="Next paper"><i
+               class="fa-solid fa-chevron-right"
+               aria-hidden="true"></i></button>
+           </div>
+           <div class="wx-papers-window"><ul class="wx-papers-row">
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2026</b> <em>Natural Resources Research</em></p>
+               <h4><a href="https://doi.org/10.1007/s11053-026-10803-y">Lead and zinc, confirmed by drilling</a></h4>
+               <p class="wx-paper-who">Ahmad et al.</p>
+               <p>Audio-magnetotellurics at the Shanshulin mine, in
+               Guizhou, China. WATex helped to check the field data.</p>
+             </li>
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2025</b> <em>Ore Geology Reviews</em></p>
+               <h4><a href="https://doi.org/10.1016/j.oregeorev.2025.106798">Deep copper and molybdenum</a></h4>
+               <p class="wx-paper-who">Kouabena et al.</p>
+               <p>A deposit too deep to be seen from the surface. WATex
+               processed the electromagnetic data.</p>
+             </li>
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2024</b> <em>Geophysics</em></p>
+               <h4><a href="https://doi.org/10.1190/geo2023-0332.1">Dirty water around a mine</a></h4>
+               <p class="wx-paper-who">Kouadio et al.</p>
+               <p>Where does the water of the Huayuan mine, in China, go?
+               WATex drew the phase tensors.</p>
+             </li>
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2024</b> <em>Earth Science Informatics</em></p>
+               <h4><a href="https://doi.org/10.1007/s12145-024-01236-3">Groups that help a prediction</a></h4>
+               <p class="wx-paper-who">Kouadio et al.</p>
+               <p>K-Means finds groups in the data, and they make the
+               prediction better. The method is in WATex.</p>
+             </li>
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2023</b> <em>Water Resources Management</em></p>
+               <h4><a href="https://doi.org/10.1007/s11269-023-03562-5">Many models, one better flow</a></h4>
+               <p class="wx-paper-who">Kouadio et al.</p>
+               <p>Several models vote for the flow of a borehole. WATex
+               lets anyone do it again.</p>
+             </li>
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2023</b> <em>SoftwareX</em></p>
+               <h4><a href="https://doi.org/10.1016/j.softx.2023.101367">WATex, the software</a></h4>
+               <p class="wx-paper-who">Kouadio, Liu and Liu</p>
+               <p>The paper that describes WATex. This is the one to
+               cite.</p>
+             </li>
+             <li class="wx-paper-card">
+               <p class="wx-paper-when"><b>2022</b> <em>Water Resources Research</em></p>
+               <h4><a href="https://doi.org/10.1029/2021WR031623">The flow, before the drilling</a></h4>
+               <p class="wx-paper-who">Kouadio et al.</p>
+               <p>The study that began WATex: the class of flow of the
+               boreholes of Bagoue, from the resistivity.</p>
+             </li>
+           </ul></div>
+           <p class="wx-papers-more"><a
+             href="resources/publications.html">All the papers</a>
              <a href="resources/references.html">Cite WATex</a></p>
-         </article>
+         </section>
        </div>
        <p class="wx-users-note">Logos belong to their institutions.</p>
      </div>
    </section>
+
+   <dialog class="wx-tale" aria-label="The story of WATex">
+
+.. raw:: html
+   :file: _static/home/story.html
+
+.. raw:: html
+
+   <button class="wx-tale-close" type="button"
+             aria-label="Close the story"><i class="fa-solid fa-xmark"
+             aria-hidden="true"></i></button>
+     <nav class="wx-tale-nav" aria-label="Chapters">
+       <button type="button" data-step="-1"><i
+         class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+         <span>Previous chapter</span></button>
+       <span class="wx-tale-place" aria-live="polite"></span>
+       <button type="button" data-step="1"><span>Next chapter</span> <i
+         class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+     </nav>
+   </dialog>
 
    <section class="wx-band">
      <div class="wx-wrap">
@@ -658,6 +763,8 @@ WATex: water exploration in Python
            <li><a href="development/index.html">Development</a></li>
            </ul></div>
        </div>
+       <p class="wx-tale-link"><a href="story.html" data-tale-open>The
+         story of WATex</a></p>
      </div>
    </section>
    </div>
