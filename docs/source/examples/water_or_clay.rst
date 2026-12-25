@@ -77,6 +77,15 @@ as clay does. Compare the two places in numbers:
    left          66.0            3.0
    right         48.0           60.0
 
+.. figure:: /images/examples/hill_two_places.png
+   :alt: Blocks of the ground by resistivity and chargeability. The clay is high, the fracture is low.
+   :align: center
+   :width: 85%
+
+   Each point is a block between 5 and 14 m deep. The two places share the same
+   resistivities, at the left. The chargeability separates them: the clay is above the
+   dashed line of 10 mV/V, and the fracture is below.
+
 The resistivities are of the same kind. The chargeabilities are not, and this is
 the decision: drill on the left, at the most conductive block that is not polarized.
 
@@ -89,6 +98,14 @@ the decision: drill on the left, at the most conductive block that is not polari
 
 The simulated fracture is between 62 and 76 m, so the borehole would meet it.
 
+.. figure:: /images/examples/hill_with_depth.png
+   :alt: Resistivity and chargeability with depth, in the fracture and in the clay.
+   :align: center
+   :width: 85%
+
+   Median of the blocks at each depth. In the fracture, the resistivity stays low deep in
+   the rock, and the chargeability never rises. The clay is a shallow pocket.
+
 .. warning::
 
    On a real line, nobody gives you the answer. Fresh water in a fracture and salt
@@ -99,4 +116,4 @@ The simulated fracture is between 62 and 76 m, so the borehole would meet it.
 
 .. code-dropdown:: /../scripts/generate_example_water_or_clay.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page
