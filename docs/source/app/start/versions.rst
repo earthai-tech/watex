@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-27:
+
+       0.27
+     - 25
+     - Soundings are less flat: a decade of resistivity is longer than a decade of AB/2. ``View > Shape of the soundings`` has
+       :ref:`other axes <app-curve-look>`
    * - .. _app-0-26:
 
        0.26

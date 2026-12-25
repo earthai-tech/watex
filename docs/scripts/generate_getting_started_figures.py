@@ -56,6 +56,22 @@ def draw_grids():
     save(figure, "getting_started/grids.png")
 
 
+def draw_shapes():
+    """One sounding with each shape of its axes."""
+    data = wx.datasets.load_boundiali(sounding="SE4")
+    ves = wx.VerticalSounding().fit(data)
+    figure, axes = plt.subplots(
+        2, 2, figsize=(12, 10), layout="constrained"
+    )
+    for ax, shape in zip(
+        axes.flat, ("tall", "equal", "paper", "fill"), strict=True
+    ):
+        ves.plot(ax, shape=shape)
+        ax.get_legend().remove()
+        ax.set_title(f'shape="{shape}"', loc="left")
+    save(figure, "getting_started/sounding_shapes.png")
+
+
 def draw_looks():
     """Four methods with the two looks of WATex."""
     study = wx.GroundwaterExploration(
@@ -85,4 +101,5 @@ def draw_looks():
 if __name__ == "__main__":
     draw_looks()
     draw_grids()
+    draw_shapes()
     make_report()

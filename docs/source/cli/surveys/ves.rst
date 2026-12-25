@@ -141,7 +141,8 @@ The names come from usual resistivities in hard rock, so confirm them with a bor
 Axes of the figure
 ------------------
 
-Both axes are logarithmic by default, so the line of the resistive basement is straight. ``--xscale linear``
+Both axes are logarithmic by default, so the line of the resistive basement is straight. ``--shape equal`` gives the
+same length to the decades of both axes, and :ref:`figures-shapes` shows the other shapes. ``--xscale linear``
 gives more room to the large spacings, and ``--grid paper`` draws the brown paper of the soundings:
 
 .. code-block:: console

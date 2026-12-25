@@ -154,6 +154,10 @@ The curve of a sounding has five grids in ``View > Grid of the soundings``: *Dot
 keep a plain light grid. On the brown paper, the layers and the calculated curve are purple, because orange is too close to the lines of the paper.
 ``View > Axes of soundings and profiles`` changes the color of the axes.
 
+``View > Shape of the soundings`` says how long the decades are. *Taller resistivity* is the usual one, *Equal decades* gives the
+same length on both axes, *Logarithmic paper* does the same on whole decades, and *Whole window* takes all the room. The layers and
+the results do not change: see :ref:`figures-shapes`.
+
 .. figure:: /images/app/display_sounding_grids.png
    :alt: The same sounding on the dotted grid, and on the brown paper with navy axes.
    :align: center

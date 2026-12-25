@@ -272,6 +272,31 @@ def test_grid_only_on_the_curve(window):
     assert not window.errors
 
 
+def test_shape_of_a_sounding(window):
+    window.example(VES)
+    window.start_by_hand()
+
+    def ratio():
+        window.view.figure.canvas.draw()
+        return window.view._curve_ax.get_aspect()
+
+    assert ratio() == 1.5
+    layers = window.item.model.resistivity.copy()
+    try:
+        window.looks["curve_shape"]["paper"].trigger()
+        assert ratio() == 1
+        assert window.view._curve_ax.get_ylim()[0] == 1
+        window.looks["curve_shape"]["fill"].trigger()
+        assert ratio() == "auto"
+        window.view.log_spacing = False
+        window.view.refresh()
+        assert window.view._curve_ax.get_xlim()[0] == 0
+    finally:
+        window.set_look("curve_shape", "tall")
+    assert (window.item.model.resistivity == layers).all()
+    assert not window.errors
+
+
 def test_smooth_profile(window, tmp_path):
     window.example(ERP)
     profile = window.item
