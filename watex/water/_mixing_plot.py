@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from matplotlib.ticker import FuncFormatter
 
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import FORBIDDEN, MARK, data_color, new_axes, tidy
 from ._mixing import ABOVE, BELOW, FRESH, HIDDEN, ON_LINE
 
 if TYPE_CHECKING:
@@ -14,7 +14,8 @@ if TYPE_CHECKING:
     from ._mixing import SeawaterMixing
 
 _LOOKS = {
-    ON_LINE: (DATA, "o", "Follows the mixing"),
+    # Without a color, it is the one of the option `line_color`.
+    ON_LINE: (None, "o", "Follows the mixing"),
     ABOVE: (MARK, "^", "Above: added on the way"),
     BELOW: ("#7b3294", "v", "Below: removed on the way"),
     FRESH: ("black", "s", "Fresh reference"),
@@ -30,6 +31,7 @@ def plot_deviations(model: SeawaterMixing, ax: Axes | None) -> Axes:
     ax = new_axes(ax, (8, 2 + 0.36 * len(names)))
     random = np.random.default_rng(0)
     for result, (color, marker, label) in _LOOKS.items():
+        color = color or data_color()
         part = table[table["result"] == result]
         if part.empty or result == FRESH:
             continue
@@ -91,6 +93,7 @@ def plot_mixing(
             label=label,
         )
     for result, (color, marker, label) in _LOOKS.items():
+        color = color or data_color()
         part = table[table["result"] == result]
         if len(part):
             ax.plot(
@@ -128,7 +131,7 @@ def plot_shares(model: SeawaterMixing, ax: Axes | None) -> Axes:
     table = model.samples_
     ax = new_axes(ax, (max(8, 1.5 + 0.35 * len(table)), 4))
     place = np.arange(len(table))
-    colors = (DATA, MARK, "#7b3294", "#1b9e77", FORBIDDEN)
+    colors = (data_color(), MARK, "#7b3294", "#1b9e77", FORBIDDEN)
     for i, group in enumerate(table["group"].unique()):
         rows = (table["group"] == group).to_numpy()
         ax.bar(
