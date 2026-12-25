@@ -1443,6 +1443,15 @@ html .bd-main .bd-content .wx-btn--app img {
   stroke-width: 3;
 }
 
+/* A curve with many floods, and the first state of a section. */
+.wx-thin {
+  stroke-width: 2.5;
+}
+
+.is-ready .wx-long {
+  animation-duration: 2.8s;
+}
+
 .wx-known-flow {
   fill: var(--wx-ink);
 }

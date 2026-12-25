@@ -20,6 +20,14 @@ from generate_home_figures import (
     text_at,
     wait,
 )
+from generate_tutorial_ore import EAST, drill
+from generate_tutorial_ore import clean as clean_ore
+from generate_tutorial_ore import read as read_ore
+from generate_user_guide_processing_lines import STEPS
+from generate_user_guide_processing_lines import (
+    simulate_line as simulate_bad_line,
+)
+from generate_user_guide_rivers import read_mara
 from generate_user_guide_sip import simulate_line
 from generate_user_guide_uncertainty import find_intervals
 
@@ -557,6 +565,226 @@ def draw_reserve():
     )
 
 
+def draw_ore():
+    """Several lines of IP, and the borehole for the body they find."""
+    block = wx.IP3D().fit(clean_ore(read_ore())).block_
+    bodies = wx.TargetBodies(
+        resistivity=(150, None), chargeability=(25, None)
+    ).fit(block)
+    hole = bodies.plan_holes().loc[1]
+    met = drill(hole)
+    if (
+        met is None
+        or max(
+            abs(met[0] - hole["enter"]), abs(met[1] - hole["leave"])
+        )
+        > 3
+    ):
+        raise RuntimeError("The text of the home page is not true")
+    cells = block.to_frame()
+    rows = cells["northing"].unique()
+    row = rows[np.abs(rows - hole["northing"]).argmin()]
+    cells = cells[cells["northing"] == row]
+    cells = cells.assign(x=cells["easting"] - EAST)
+    section = {
+        name: cells.pivot(index="depth", columns="x", values=name)
+        for name in ("chargeability", "elevation")
+    }
+    x = section["elevation"].columns.to_numpy()
+    top = section["elevation"].iloc[0] + cells["depth"].min()
+    west, east, low, high = 130, 490, 148, 282
+    # One metre has the same length in both directions.
+    to_x = scale(west, east, 16, RIGHT)
+    zoom = (RIGHT - 16) / (east - west)
+    to_y = scale(high, low, 62, 62 + zoom * (high - low))
+    figure = plt.figure(figsize=(8, 8 * (high - low) / (east - west)))
+    ax = figure.add_axes((0, 0, 1, 1))
+    heights = section["elevation"].to_numpy()
+    ax.contourf(
+        np.broadcast_to(x, heights.shape),
+        heights,
+        section["chargeability"],
+        levels=[15, 20, 25, 35, 45, 100],
+        colors=["#fdd9a8", "#fbb45c", "#f7931e", "#e8660c", "#c2410c"],
+    )
+    ax.set(xlim=(west, east), ylim=(low, high))
+    ax.set_axis_off()
+    save_picture(figure, "ore")
+    shown = (x >= west) & (x <= east)
+    ground = path_of(to_x(x[shown]), to_y(top.to_numpy()[shown]))
+    foot = to_y(low)
+    side = np.cos(np.radians(hole["dip"])) * np.sin(
+        np.radians(hole["azimuth"])
+    )
+    down = np.sin(np.radians(hole["dip"]))
+
+    def along(*depths):
+        at = np.array(depths, dtype=float)
+        return (
+            to_x(hole["easting"] - EAST + at * side),
+            to_y(hole["elevation"] - at * down),
+        )
+
+    inside = along(hole["enter"], hole["leave"])
+    write(
+        "ore",
+        "A section of the polarization, with a body of ore and the "
+        "inclined borehole that crosses it.",
+        [
+            text_at(16, 24, "Chargeability", "", "start"),
+            f'<path class="wx-ground" d="{ground} '
+            f'V{foot:.0f} H16 Z"/>',
+            f'<g class="wx-frame-last" {wait(0.3)}>'
+            + picture("ore", 16, 62, RIGHT - 16, foot - 62)
+            + "</g>",
+            f'<path class="wx-soil" d="{ground}"/>',
+            f'<path class="wx-pipe wx-trace" pathLength="1" d="'
+            f'{path_of(*along(0, hole["length"]))}" {wait(1.2)}/>',
+            f'<path class="wx-line wx-trace" pathLength="1" d="'
+            f'{path_of(*inside)}" {wait(2.6)}/>',
+            *(
+                f'<circle class="wx-dot wx-pop" cx="{a:.0f}" '
+                f'cy="{b:.0f}" r="6" {wait(3 + i)}/>'
+                for i, (a, b) in enumerate(zip(*inside, strict=True))
+            ),
+            *(
+                text_at(to_x(v), foot + 24, f"{v} m")
+                for v in (200, 300, 400)
+            ),
+            text_at(
+                RIGHT,
+                24,
+                f"Ore from {hole['enter']:.0f} to "
+                f"{hole['leave']:.0f} m",
+                "wx-big wx-late",
+                "end",
+                4.2,
+            ),
+        ],
+    )
+
+
+def draw_river():
+    """The flow of ten weeks, and the matter that it carried."""
+    _, river, _ = read_mara()
+    inside = river["date"].between("2014-10-06", "2014-12-15")
+    flux = wx.SedimentFlux().fit(river[inside])
+    series = flux.series_.set_index("date")
+    series = series[["flow", "total"]].resample("6h").mean().dropna()
+    first = series.index[0]
+    day = (series.index - first).total_seconds() / 86400
+    length = day.max()
+    half = flux.half_time_ / 100 * length
+    to_x = scale(0, length, LEFT, RIGHT)
+    to_flow = scale(0, 100, 142, 40)
+    to_total = scale(0, 45, 262, 172)
+    total = series["total"] / 1000
+    filled = path_of(to_x(day), to_total(total))
+    months = [
+        (np.datetime64(f"2014-{m}-01") - first.to_datetime64())
+        / np.timedelta64(1, "D")
+        for m in (11, 12)
+    ]
+    write(
+        "river",
+        "The flow of the Mara River during ten weeks, and the "
+        f"{flux.total_:,.0f} tonnes of soil that it carried.",
+        [
+            text_at(LEFT, 22, "Flow (m3/s)", "", "start"),
+            *rows(to_flow, (0, 50, 100)),
+            text_at(LEFT, 166, "Soil carried (1000 t)", "", "start"),
+            *rows(to_total, (0, 20, 40)),
+            f'<path class="wx-area" d="{filled} '
+            f'V{to_total(0):.0f} H{LEFT} Z"/>',
+            f'<path class="wx-line wx-thin wx-trace" pathLength="1" '
+            f'd="{path_of(to_x(day), to_flow(series["flow"]))}"/>',
+            f'<path class="wx-bad wx-trace" pathLength="1" '
+            f'd="{filled}" {wait(0.4)}/>',
+            *(
+                text_at(to_x(at), 288, name)
+                for at, name in zip(
+                    months, ("November", "December"), strict=True
+                )
+            ),
+            text_at(
+                RIGHT,
+                22,
+                f"Half of it in {half:.0f} days",
+                "wx-big wx-late",
+                "end",
+                2.8,
+            ),
+        ],
+    )
+
+
+def draw_cleaning():
+    """A line with a bad electrode, before and after the steps."""
+    field = simulate_bad_line()
+    work = wx.DataProcessor(STEPS).fit(field)
+    size, shown = (RIGHT - 16, 96), (0, 155)
+    clay = (60, 95, 3, 14)
+    to_x = scale(*shown, 16, RIGHT)
+    to_y = scale(0, 16, 156, 252)
+    frames = []
+    for i, (title, data) in enumerate(
+        (("All the values", field), ("After the steps", work.data_))
+    ):
+        ert = wx.ERT(robust=False).fit(data)
+        save_section(
+            ert,
+            "section",
+            f"cleaning-{i}",
+            size,
+            shown,
+            (-16, 0),
+            levels=[20, 30, 50, 80, 120, 160, 250, 350, 500],
+        )
+        kind = "wx-frame-last" if i else "wx-frame wx-long"
+        frames.append(
+            f'<g class="{kind}" {wait(2.6 if i else 0)}>'
+            f"{picture(f'cleaning-{i}', 16, 156, *size)}"
+            + text_at(16, 146, title, "wx-big", "start")
+            + "</g>"
+        )
+    # The first half holds each measurement once, without its repeat.
+    count = len(field) // 2
+    survey = wx.ElectricalSurvey(field.iloc[:count])
+    place = survey.pseudo_position()
+    bad = (field[["a", "b", "m", "n"]].iloc[:count] == 45).any(axis=1)
+    to_depth = scale(0, place["depth"].max(), 40, 118)
+    dots = []
+    order = place["x"].argsort(kind="stable")
+    for rank, row in enumerate(order):
+        kind = "wx-best" if bad.iloc[row] else "wx-new"
+        late = 1.2 if bad.iloc[row] else 0
+        dots.append(
+            f'<circle class="{kind} wx-pop" '
+            f'cx="{to_x(place["x"].iloc[row]):.0f}" '
+            f'cy="{to_depth(place["depth"].iloc[row]):.0f}" '
+            f'r="4" {wait(late + 0.003 * rank)}/>'
+        )
+    a, b, top, foot = clay
+    write(
+        "cleaning",
+        "The measurements of a line, those of a bad electrode in "
+        "orange, and the section before and after the correction.",
+        [
+            text_at(16, 22, "Bad electrode at 45 m", "", "start"),
+            *dots,
+            *frames,
+            f'<path class="wx-true" d="M{to_x(a):.0f} '
+            f"{to_y(top):.0f} H{to_x(b):.0f} V{to_y(foot):.0f} "
+            f'H{to_x(a):.0f} Z"/>',
+            f'<path class="wx-soil" d="M16 156 H{RIGHT}"/>',
+            *(
+                text_at(to_x(v), 276, f"{v} m")
+                for v in (25, 50, 75, 100, 125)
+            ),
+        ],
+    )
+
+
 if __name__ == "__main__":
     draw_sounding()
     draw_salt()
@@ -567,3 +795,6 @@ if __name__ == "__main__":
     draw_map()
     draw_survey()
     draw_reserve()
+    draw_cleaning()
+    draw_ore()
+    draw_river()

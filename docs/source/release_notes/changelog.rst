@@ -196,6 +196,8 @@ Documentation and tools
 ~~~~~~~~~~~~~~~~~~~~~~~
 
 - |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
+- |Docs| Three more plots in the Methods Gallery of the home page: a bad line that is cleaned, a borehole for a body of ore, and the
+  soil that a river carries.
 - |Docs| A chapter on the :ref:`processing of the data <guide-processing>`, from the first look to the statistics, and a page on the
   :ref:`blocks and known zones <guide-ert-blocks>`.
 - |Docs| A hydrology section in the user guide, :ref:`guide-rivers`, from the file to the report, and a tutorial with real

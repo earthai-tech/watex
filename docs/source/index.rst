@@ -271,7 +271,7 @@ WATex: water exploration in Python
    <section class="wx-band">
      <div class="wx-wrap">
        <h2>Methods Gallery</h2>
-       <p class="wx-lead">Nine plots, computed by WATex. Press the button of a
+       <p class="wx-lead">Twelve plots, computed by WATex. Press the button of a
          plot to see it move, or its title to see how it is made.</p>
        <div class="wx-shows">
          <article class="wx-show">
@@ -373,6 +373,39 @@ WATex: water exploration in Python
                    aria-label="Play: Estimate the reserve"></button>
            <h3><a href="examples/volume_of_water.html">Estimate the reserve</a></h3>
            <p>Simulated valley. The section gives a volume, with its range.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-cleaning.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Clean a bad line"></button>
+           <h3><a href="user_guide/processing/lines.html">Clean a bad line</a></h3>
+           <p>Simulated line. Most of the false bodies go away with the bad electrode.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-ore.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Aim at the ore"></button>
+           <h3><a href="user_guide/tutorials/ore/model.html">Aim at the ore</a></h3>
+           <p>Simulated deposit. The borehole meets the ore where the model said.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-river.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Weigh the river"></button>
+           <h3><a href="user_guide/tutorials/mara/index.html">Weigh the river</a></h3>
+           <p>Mara River, in Kenya. Ten weeks move 40,000 tonnes of soil.</p></article>
        </div>
      </div>
    </section>
