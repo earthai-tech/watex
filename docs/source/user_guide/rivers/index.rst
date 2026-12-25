@@ -10,6 +10,7 @@ Hydrology: Rivers and suspended matter
    possibilities
    river_files
    suspended_matter
+   rating_curve
    missing_data
    contaminants
    budget

@@ -49,7 +49,7 @@ The usual answer is a power of the flow, the :term:`sediment rating curve`:
 
 On many large rivers this works well. Here the flow explains only 10 percent of the variations, because the first flood
 after a dry month carries far more soil than the next one. With enough data, WATex also tries two powers, with a limit
-between low water and floods, and keeps them if they predict hidden periods better.
+between low water and floods, and keeps them if they fit clearly better. :ref:`guide-rating-curve` shows how to read them.
 
 Choice of the method
 --------------------

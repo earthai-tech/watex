@@ -55,10 +55,10 @@ Methods with their figures
    .. grid-item-card:: Concentration from the flow
       :img-top: /images/user_guide/river_rating.png
       :img-alt: Concentration against flow, with the rating curve.
-      :link: /user_guide/rivers/missing_data
+      :link: /user_guide/rivers/rating_curve
       :link-type: doc
 
-      ``RatingCurve`` gives the concentration when only the flow was measured.
+      ``SedimentRating`` gives the concentration when only the flow was measured.
 
    .. grid-item-card:: Missing data
       :img-top: /images/user_guide/river_gap.png

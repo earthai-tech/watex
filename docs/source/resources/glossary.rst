@@ -155,7 +155,7 @@ Glossary
 
    sediment rating curve
       Relation between the flow of a river and its concentration of suspended matter, often a power of the flow.
-      See :ref:`guide-missing-river-data`.
+      See :ref:`guide-rating-curve`.
 
    specific capacity
       Flow for each metre of drawdown. It compares boreholes better than the flow alone.

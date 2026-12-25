@@ -194,6 +194,8 @@ Added
   other stations. It tests its methods on hidden periods, and marks each value as measured or estimated.
 - |Feature| :class:`~watex.TurbidityCurve` and :class:`~watex.SedimentRating`: the concentration from the turbidity,
   or from the flow with one or two power laws.
+- |New| ``SedimentRating(shift=)``: the second part of a rating curve can be bent, ``C = a (Q - Q0)^b``, and WATex finds two parts
+  more surely. See :ref:`guide-rating-curve`.
 - |Feature| :class:`~watex.ContaminantFlux`: the metals, PAHs and PCBs that the suspended matter carries, with the load
   of each year and month and its interval.
 - |Feature| :class:`~watex.FluxBudget`: the part of each tributary in what the outlet carries, and what is stored or
