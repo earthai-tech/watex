@@ -114,6 +114,12 @@ Added
 
 - |Feature| :class:`~watex.WaterPoints`: finds the doubles, the exchanged places, the impossible values and the old visits of a list
   of water points, in French or English. It gives the alerts on the water quality and the table of the villages. See :ref:`guide-water-points`.
+- |Feature| :class:`~watex.HouseholdSurvey`: from the answers of families to the litres, the time and the service ladder of WHO and UNICEF for
+  each village, with intervals, and the number of families to visit. See :ref:`guide-households`.
+- |Feature| :class:`~watex.WaterTrend`: the loss of flow or the fall of the water level from repeated visits, for the forecast.
+  See :ref:`guide-water-trend`.
+- |New| ``decline_error`` and ``growth_error`` in the table of :class:`~watex.SupplyForecast`, and columns such as ``litres_error`` in that of
+  :class:`~watex.PriorityIndex`: the error of each village.
 - |New| :meth:`SupplyForecast.scenarios <watex.SupplyForecast.scenarios>`: a dry year, new boreholes, another growth or more water for each
   person, for the same possible futures. ``plot("scenarios")`` draws them.
 - |New| :meth:`SupplyForecast.compare_with <watex.SupplyForecast.compare_with>`: the forecast against a later survey, with its scores.

@@ -10,7 +10,7 @@ from sklearn.utils import check_random_state
 
 from ..api.docs import SHARED_DOCS
 from ..api.registry import register
-from ..api.typing import SurveyLike
+from ..api.typing import NDArray, SurveyLike
 from ..base import BaseSurveyModel
 from ..compat.sklearn import (
     COUNT,
@@ -41,6 +41,8 @@ CRITERIA = {
     "queue_time": (0.0, 60.0),
     "outage_days": (0.0, 60.0),
     "dry_season": (1.0, 0.0),
+    # Part of the people with a basic service, or better.
+    "basic_share": (1.0, 0.0),
     # Results of WATex: a chance, and a value divided by its limit.
     "deficit_chance": (0.0, 1.0),
     "quality_ratio": (0.0, 2.0),
@@ -122,11 +124,15 @@ class PriorityIndex(BaseSurveyModel):
     ``queue_time`` and ``collection_time`` (minutes), ``litres`` for
     one person each day, ``people_per_point``, ``outage_days`` each
     year, ``dry_season`` (part of the flow that stays),
-    ``deficit_chance`` of :class:`~watex.SupplyForecast`, and
+    ``deficit_chance`` of :class:`~watex.SupplyForecast`,
+    ``basic_share`` of :class:`~watex.HouseholdSurvey`, and
     ``quality_ratio``, the worst value of the water divided by its
     limit. A mark of 0.5 is at the standard, where one exists: Sphere
     for the distance, the litres and the people, and 30 minutes for
     the collection (WHO and UNICEF).
+
+    A column such as ``litres_error``, the standard error of
+    ``litres``, makes the interval of the village wider.
 
     The index has to be tested with people who know the villages
     before it decides anything.
@@ -216,7 +222,11 @@ class PriorityIndex(BaseSurveyModel):
         criteria = self._check_options()
         frame, log = read_villages(
             data,
-            (*criteria, *(p for p in _PLACE if p not in criteria)),
+            (
+                *criteria,
+                *(p for p in _PLACE if p not in criteria),
+                *(f"{n}_error" for n in criteria),
+            ),
             columns=columns,
             sheet=sheet,
         )
@@ -268,6 +278,7 @@ class PriorityIndex(BaseSurveyModel):
         )
         tried /= tried.sum(axis=1, keepdims=True)
         scores = tried @ np.nan_to_num(marks.to_numpy()).T
+        self._add_errors(scores, tried, criteria, random)
         for i in np.flatnonzero(~known.all(axis=1)):
             # An unknown problem can be absent, or the worst.
             missing = ~known[i]
@@ -380,6 +391,27 @@ class PriorityIndex(BaseSurveyModel):
                 )
             return plot_priority_map(self, ax)
         return plot_priority(self, n_sites, ax)
+
+    def _add_errors(
+        self,
+        scores: NDArray,
+        tried: NDArray,
+        criteria: Mapping[str, tuple[float, float]],
+        random: Any,
+    ) -> None:
+        """Move the scores as the errors of the values allow."""
+        for j, name in enumerate(self.marks_):
+            if f"{name}_error" not in self.data_:
+                continue
+            error = self.data_[f"{name}_error"].fillna(0).to_numpy()
+            if (error < 0).any():
+                raise SurveyError(f"`{name}_error` must be 0 or more.")
+            best, worst = criteria[name]
+            values = self.data_[name].to_numpy()
+            other = values + error * random.normal(size=scores.shape)
+            mark = np.clip((other - best) / (worst - best), 0, 1)
+            change = mark - self.marks_[name].to_numpy()
+            scores += tried[:, [j]] * np.nan_to_num(change)
 
     def _check_options(self) -> dict[str, tuple[float, float]]:
         out = {**CRITERIA, **(self.criteria or {})}

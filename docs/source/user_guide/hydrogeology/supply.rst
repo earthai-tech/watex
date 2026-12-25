@@ -22,6 +22,10 @@ Steps of a study
      - :class:`~watex.WaterPoints`, :ref:`guide-water-points`
    * - Find the water that passes a limit for health
      - ``alerts_`` of :class:`~watex.WaterPoints`
+   * - Ask families what they use, and how long it takes
+     - :class:`~watex.HouseholdSurvey`, :ref:`guide-households`
+   * - Measure the loss of flow or the fall of the water
+     - :class:`~watex.WaterTrend`, :ref:`guide-water-trend`
    * - Calculate the risk of the next years
      - :class:`~watex.SupplyForecast`
    * - Compare a dry year, a new borehole or more people
@@ -357,6 +361,10 @@ A mark of 0.5 is at the standard, where one exists. Give your own values with ``
      - 0
      - 1
      - From :class:`~watex.SupplyForecast`
+   * - ``basic_share``
+     - 1
+     - 0
+     - Choice of WATex, from :class:`~watex.HouseholdSurvey`
    * - ``quality_ratio``
      - 0
      - 2
@@ -439,6 +447,8 @@ Detailed guides
    :maxdepth: 1
 
    water_points
+   households
+   water_trend
    water4all
 
 .. code-dropdown:: /../scripts/generate_user_guide_supply.py

@@ -116,6 +116,8 @@ Water supply of villages
    :nosignatures:
 
    WaterPoints
+   HouseholdSurvey
+   WaterTrend
    SupplyForecast
    PriorityIndex
    write_water4all

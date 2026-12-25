@@ -1,0 +1,121 @@
+village,people,source,collection_time,volume
+A,8,forage,5.0,134.0
+A,10,forage,11.0,277.0
+A,2,forage,11.0,43.0
+A,10,forage,14.0,175.0
+A,6,forage,30.0,157.0
+A,7,forage,4.0,217.0
+A,8,forage,10.0,92.0
+A,4,forage,6.0,80.0
+A,11,forage,10.0,165.0
+A,2,forage,8.0,41.0
+A,4,forage,33.0,53.0
+A,5,forage,12.0,112.0
+A,7,forage,4.0,153.0
+A,6,forage,10.0,118.0
+A,3,forage,6.0,44.0
+A,2,puits protégé,17.0,38.0
+A,2,puits non protégé,18.0,29.0
+A,2,forage,14.0,26.0
+A,3,puits protégé,16.0,73.0
+A,11,forage,17.0,157.0
+A,3,forage,8.0,106.0
+A,8,puits protégé,16.0,237.0
+A,9,forage,10.0,90.0
+A,4,forage,34.0,99.0
+A,4,forage,4.0,57.0
+A,6,puits non protégé,10.0,135.0
+A,4,forage,7.0,90.0
+A,11,forage,28.0,110.0
+A,3,forage,8.0,61.0
+A,10,forage,7.0,200.0
+A,9,forage,12.0,294.0
+A,10,puits protégé,16.0,138.0
+A,3,puits protégé,3.0,89.0
+A,5,forage,5.0,72.0
+A,8,puits non protégé,2.0,156.0
+A,6,forage,19.0,95.0
+A,8,puits protégé,19.0,317.0
+A,8,forage,7.0,223.0
+A,8,forage,9.0,470.0
+A,2,forage,10.0,57.0
+B,4,forage,37.0,30.0
+B,10,marigot,16.0,137.0
+B,5,forage,47.0,86.0
+B,3,forage,21.0,83.0
+B,5,puits non protégé,15.0,58.0
+B,8,forage,21.0,181.0
+B,6,forage,8.0,143.0
+B,4,marigot,36.0,52.0
+B,3,puits protégé,9.0,48.0
+B,2,forage,23.0,70.0
+B,6,forage,12.0,206.0
+B,3,forage,41.0,73.0
+B,7,puits non protégé,45.0,138.0
+B,8,marigot,11.0,218.0
+B,5,forage,28.0,82.0
+B,7,puits protégé,17.0,116.0
+B,2,forage,73.0,25.0
+B,7,forage,7.0,121.0
+B,3,puits non protégé,5.0,50.0
+B,6,puits non protégé,11.0,315.0
+B,3,forage,29.0,48.0
+B,4,forage,6.0,115.0
+B,6,forage,41.0,176.0
+B,6,forage,28.0,96.0
+B,2,puits protégé,29.0,55.0
+B,11,puits non protégé,6.0,80.0
+B,6,forage,11.0,108.0
+B,4,forage,11.0,97.0
+B,3,forage,15.0,20.0
+B,9,forage,6.0,98.0
+B,6,marigot,65.0,158.0
+B,4,puits protégé,32.0,62.0
+B,6,puits protégé,43.0,67.0
+B,3,puits protégé,34.0,45.0
+B,3,puits protégé,16.0,42.0
+B,5,puits non protégé,4.0,115.0
+B,11,forage,23.0,228.0
+B,2,forage,11.0,31.0
+B,7,puits non protégé,13.0,93.0
+B,11,forage,14.0,186.0
+C,2,marigot,95.0,33.0
+C,3,forage,18.0,44.0
+C,5,marigot,21.0,75.0
+C,9,puits non protégé,35.0,173.0
+C,10,puits non protégé,39.0,111.0
+C,11,marigot,48.0,127.0
+C,4,forage,36.0,38.0
+C,11,forage,14.0,127.0
+C,6,forage,53.0,157.0
+C,6,puits non protégé,47.0,70.0
+C,4,forage,39.0,87.0
+C,2,forage,40.0,37.0
+C,9,marigot,25.0,162.0
+C,5,puits protégé,23.0,93.0
+C,8,puits protégé,42.0,72.0
+C,7,forage,73.0,109.0
+C,6,puits non protégé,6.0,152.0
+C,5,marigot,58.0,51.0
+C,3,forage,51.0,40.0
+C,9,marigot,14.0,92.0
+C,10,marigot,49.0,153.0
+C,9,marigot,14.0,79.0
+C,6,puits non protégé,37.0,154.0
+C,10,puits non protégé,32.0,116.0
+C,11,forage,26.0,80.0
+C,6,puits non protégé,42.0,165.0
+C,3,marigot,41.0,60.0
+C,4,marigot,13.0,66.0
+C,8,puits non protégé,80.0,133.0
+C,11,puits non protégé,6.0,128.0
+C,6,marigot,103.0,74.0
+C,10,forage,29.0,180.0
+C,3,forage,13.0,58.0
+C,3,marigot,34.0,59.0
+C,6,marigot,4.0,88.0
+C,4,marigot,16.0,45.0
+C,5,puits non protégé,36.0,62.0
+C,8,forage,74.0,168.0
+C,11,puits non protégé,73.0,263.0
+C,10,marigot,19.0,117.0

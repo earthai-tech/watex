@@ -60,6 +60,8 @@ _LIMITS = {
     "dry_season": (0, 1),
     "outage_days": (0, 365),
 }
+# Own error of a village, in points of percent.
+_OWN_ERRORS = ("growth_error", "decline_error")
 # Zero makes no sense for these.
 _ABOVE_ZERO = ("population", "litres", "hours")
 
@@ -218,8 +220,10 @@ class SupplyForecast(BaseSurveyModel):
             have ``growth``, ``decline``, ``litres`` and ``hours``,
             which replace the options of the same name;
             ``dry_season``, the part of the flow that stays in the dry
-            season (0 to 1); and ``outage_days``, days without water
-            each year.
+            season (0 to 1); ``outage_days``, days without water
+            each year; and ``decline_error`` or ``growth_error``, the
+            errors of one village (points of percent), such as those
+            of :class:`~watex.WaterTrend`.
         %(columns)s
         %(sheet)s
 
@@ -231,7 +235,10 @@ class SupplyForecast(BaseSurveyModel):
         years = _check_years(self.horizons)
         errors = self._check_errors()
         frame, log = read_villages(
-            data, tuple(_LIMITS), columns=columns, sheet=sheet
+            data,
+            (*_LIMITS, *_OWN_ERRORS),
+            columns=columns,
+            sheet=sheet,
         )
         for name in ("population", "flow"):
             if name not in frame:
@@ -596,6 +603,9 @@ class SupplyForecast(BaseSurveyModel):
                 frame[name] = frame[name].fillna(value)
             else:
                 frame[name] = float(value)
+        for name in _OWN_ERRORS:
+            if name in frame and (frame[name] < 0).any():
+                raise SurveyError(f"`{name}` must be 0 or more.")
         for name, (low, high) in _LIMITS.items():
             values = frame[name]
             bad = (values < low) | (values > high)
@@ -623,7 +633,11 @@ class SupplyForecast(BaseSurveyModel):
         draws = {}
         for name in ERRORS:
             values = frame[name].to_numpy()
-            noise = errors[name] * random.normal(size=shape)
+            error = errors[name]
+            if f"{name}_error" in frame:
+                error = frame[f"{name}_error"].fillna(error)
+                error = error.to_numpy()
+            noise = error * random.normal(size=shape)
             if name in _TRENDS:
                 draws[name] = values + noise
             else:
