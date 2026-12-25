@@ -135,6 +135,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.26: SBC :ref:`for Linux <app-install-linux>`, without Python: a package for Ubuntu, Debian and Mint, and a single
+  file for the other systems, which updates itself.
 - |Feature| SBC 0.25: SBC :ref:`tells when a new version is out <app-update>`, shows what changed, and installs it now or at the
   next start. ``Help > What is new`` has the list of the changes.
 - |Feature| SBC 0.24: :ref:`bodies to drill <app-bodies>` in the 3D block, with a borehole for each one, and limits to choose for

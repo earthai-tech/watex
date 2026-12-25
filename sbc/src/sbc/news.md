@@ -1,3 +1,8 @@
+## 0.26.0
+
+- SBC for Linux, without Python: a package for Ubuntu, Debian and Mint, or one file that opens on the other systems.
+- The single file for Linux updates itself, now or at the next start, as on Windows.
+
 ## 0.25.0
 
 - SBC tells you when a new version is out, and what changed. Choose to update now or at the next start, or skip this version.
