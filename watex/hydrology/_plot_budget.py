@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.ticker import PercentFormatter
 
+from ..plotting._frame import apply_look
 from ..plotting._look import INK, PALETTE, QUIET, Look
 from ._plot import _HATCH, _month_or_year, _unit, draw_interval, short
 from ._plot_quality import _mass
@@ -391,7 +392,7 @@ def plot_ring(budget: FluxBudget, ax: Axes | None, look: Look) -> Axes:
         look.say("Part of each input, mean of a year")
     )
     ax.set_title(title, loc="left")
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def plot_river(
@@ -516,7 +517,7 @@ def plot_river(
     ax.margins(x=0.02, y=0.12)
     ax.axis("off")
     ax.set_title(_headline(budget, look), loc="left")
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def plot_total(

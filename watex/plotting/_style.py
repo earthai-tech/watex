@@ -7,6 +7,7 @@ import numpy as np
 from matplotlib import ticker
 
 from ..api.typing import ArrayLike
+from ._frame import apply_look
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -88,7 +89,12 @@ def _log_end(value: float, *, down: bool) -> float:
 
 
 def tidy(
-    ax: Axes, title: str, *, below: float = -0.32, full: bool = False
+    ax: Axes,
+    title: str,
+    *,
+    below: float = -0.32,
+    full: bool = False,
+    columns: int = 4,
 ) -> Axes:
     """Add the title, a light grid and a legend under the axes.
 
@@ -108,8 +114,8 @@ def tidy(
     ax.legend(
         loc="lower left",
         bbox_to_anchor=(0, below),
-        ncols=4,
+        ncols=columns,
         frameon=False,
         fontsize="small",
     )
-    return ax
+    return apply_look(ax)

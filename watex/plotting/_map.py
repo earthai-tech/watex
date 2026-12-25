@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import warnings
+from collections.abc import Mapping
 from numbers import Real
 from typing import TYPE_CHECKING, Any
 
@@ -19,6 +20,7 @@ from ..compat.sklearn import (
 from ..exceptions import SurveyError, ValidationError, WatexWarning
 from ..utils.validation import check_series, find_columns
 from ._background import find_background, load_background
+from ._frame import apply_look, point_color, scatter_style
 from ._style import DATA, new_axes
 
 if TYPE_CHECKING:
@@ -56,6 +58,7 @@ def plot_map(
     surface: bool = False,
     cmap: str = "viridis",
     size: float = 45,
+    points: Mapping[str, Any] | None = None,
     ax: Axes | None = None,
 ) -> Axes:
     """Draw stations, lines or sites on a map.
@@ -104,6 +107,11 @@ def plot_map(
         Colors for numbers.
     size : float, default=45
         Size of the points.
+    points : dict, optional
+        Other marks: ``marker``, ``size`` (width in points, instead of
+        ``size`` above), ``color``, ``edge``, ``edge_width`` and
+        ``alpha``. By default, the option ``points`` of
+        :func:`~watex.set_options`.
     ax : Axes, optional
         Axes to draw in.
 
@@ -206,7 +214,7 @@ def plot_map(
         fill = _fill(ax, x, y, values, log, cmap, on_image)
         _add_bar(ax, fill, color, log)
         color, size = None, min(size, 3)
-    _draw_points(ax, data, x, y, color, log, cmap, size)
+    _draw_points(ax, data, x, y, color, log, cmap, size, points)
     if label is not None:
         for i, text in enumerate(data[label]):
             if pd.notna(text):
@@ -220,7 +228,7 @@ def plot_map(
                 name = f"{name:g}"
             _write(ax, str(name), place, on_image)
     _finish(ax, limits, on_image)
-    return ax
+    return apply_look(ax)
 
 
 def draw_grid(grid, ax, log, cmap, levels, label) -> Axes:
@@ -258,7 +266,7 @@ def draw_grid(grid, ax, log, cmap, levels, label) -> Axes:
     )
     _add_bar(ax, fill, grid.name if label is None else label, log)
     _finish(ax, limits, False)
-    return ax
+    return apply_look(ax)
 
 
 def _with_places(data: pd.DataFrame) -> pd.DataFrame:
@@ -335,15 +343,19 @@ def _limits(
     )
 
 
-def _draw_points(ax, data, x, y, color, log, cmap, size) -> None:
-    style = {
+def _draw_points(
+    ax, data, x, y, color, log, cmap, size, points
+) -> None:
+    base = {
         "s": size,
         "edgecolors": "white",
         "linewidths": min(0.8, size / 50),
         "zorder": 3,
     }
+    style = scatter_style(base, points)
     if color is None:
-        ax.scatter(x, y, color=DATA, **style)
+        paint = point_color(points) or DATA
+        ax.scatter(x, y, c=paint, **style)
         return
     values = data[color]
     if pd.api.types.is_numeric_dtype(
@@ -355,7 +367,7 @@ def _draw_points(ax, data, x, y, color, log, cmap, size) -> None:
             raise SurveyError(
                 f"`log` needs values above zero in {color!r}."
             )
-        ax.scatter(x[~known], y[~known], color="#bbbbbb", **style)
+        ax.scatter(x[~known], y[~known], c="#bbbbbb", **style)
         points = ax.scatter(
             x[known],
             y[known],
@@ -374,9 +386,7 @@ def _draw_points(ax, data, x, y, color, log, cmap, size) -> None:
         )
     for name, paint in zip(names, _GROUPS, strict=False):
         here = (values == name).to_numpy(dtype=bool, na_value=False)
-        ax.scatter(
-            x[here], y[here], color=paint, label=str(name), **style
-        )
+        ax.scatter(x[here], y[here], c=paint, label=str(name), **style)
     ax.legend(title=color, fontsize="small", framealpha=0.9)
 
 

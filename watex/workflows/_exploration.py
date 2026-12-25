@@ -342,6 +342,8 @@ class GroundwaterExploration(BaseSurveyModel):
         ax: Axes | None = None,
         *,
         n_sites: int = 20,
+        points: Mapping[str, Any] | None = None,
+        fit: bool | Mapping[str, Any] | None = None,
     ) -> Axes:
         """Draw the ranked sites, or the quality of the model.
 
@@ -355,6 +357,17 @@ class GroundwaterExploration(BaseSurveyModel):
             Axes to draw on. New ones are created by default.
         n_sites : int, default=20
             Draw this many of the best sites.
+        points : dict, optional
+            How to draw the known flows: ``marker``, ``size``,
+            ``color``, ``edge``, ``edge_width`` and ``alpha``. By
+            default, the option ``points`` of
+            :func:`~watex.set_options`.
+        fit : bool or dict, optional
+            Draw the line y = ax + b that fits the points, with its
+            R2 and the R2 of the predictions. ``False`` removes it,
+            and a dict changes ``color``, ``width``, ``line``,
+            ``equation``, ``r2`` or ``place``. By default, the option
+            ``fit_line``.
 
         Returns
         -------
@@ -364,7 +377,7 @@ class GroundwaterExploration(BaseSurveyModel):
 
         self._check_fitted()
         if sites is None:
-            return plot_quality(self, ax)
+            return plot_quality(self, ax, points, fit)
         return plot_ranking(self, sites.head(n_sites), ax)
 
 

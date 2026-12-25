@@ -11,7 +11,7 @@ from matplotlib.ticker import MaxNLocator
 
 from ...api.typing import NDArray
 from ...mesh import Mesh2D
-from ...plotting import new_axes
+from ...plotting import apply_look, new_axes
 from ...survey import ElectricalSurvey
 from ._blocks import Blocks
 from ._plot import draw_boreholes
@@ -108,7 +108,7 @@ def draw_blocks(
         frameon=False,
         fontsize="small",
     )
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def _corners(zone: KnownZone) -> tuple[NDArray, NDArray]:
@@ -174,4 +174,4 @@ def draw_progress(ert: ERT, ax: Axes | None) -> Axes:
         fontsize="medium",
     )
     ax.spines[["top", "right"]].set_visible(False)
-    return ax
+    return apply_look(ax)

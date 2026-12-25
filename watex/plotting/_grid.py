@@ -7,11 +7,20 @@ from typing import TYPE_CHECKING, Any
 
 from matplotlib import ticker
 
-from ..api._grid import read_axis_color, read_grid
+from ..api._grid import read_grid
 from ..api.options import get_options
+from ._frame import (
+    apply_look,
+    axis_colors,
+    change_grid,
+    current_look,
+    draw_ticks,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+
+_INK = "#222222"
 
 
 def style_axes(
@@ -39,11 +48,10 @@ def style_axes(
     -------
     matplotlib Axes
     """
-    options = get_options()
-    look = read_grid(options["curve_grid"] if grid is None else grid)
-    colors = read_axis_color(
-        options["axis_color"] if axis_color is None else axis_color
-    )
+    if grid is None:
+        grid = get_options()["curve_grid"]
+    look = read_grid(grid)
+    shared = current_look()
     ax.grid(False, which="both")
     if "major" in look:
         for axis in (ax.xaxis, ax.yaxis):
@@ -61,16 +69,26 @@ def style_axes(
             )
     ax.set_axisbelow(True)
 
+    # The frame that the user names wins over the one of the look.
+    named = isinstance(grid, Mapping) and "frame" in grid
     frame = look["frame"]
+    if shared["frame"] is not None and not named:
+        frame = shared["frame"]
     ax.spines[["top", "right"]].set_visible(frame == "box")
-    ax.spines[:].set_color(colors["frame"])
     ax.spines[:].set_linewidth(1.8 if frame == "corner" else 1.1)
-    for name, axis in (("x", ax.xaxis), ("y", ax.yaxis)):
-        ax.tick_params(
-            axis=name,
-            which="both",
-            color=colors["frame"],
-            labelcolor=colors[name],
-        )
-        axis.label.set_color(colors[name])
+    if axis_color is None and axis_colors(shared) is None:
+        axis_color = _INK
+    apply_look(ax, axis_color, frame=False, grid=False)
+    draw_ticks(ax, shared)
+    return ax
+
+
+def plain_axes(
+    ax: Axes,
+    grid: str = "light",
+    axis_color: str | Mapping[str, str] | None = None,
+) -> Axes:
+    """Finish axes that are not those of a sounding curve."""
+    style_axes(ax, grid, axis_color)
+    change_grid(ax, current_look())
     return ax

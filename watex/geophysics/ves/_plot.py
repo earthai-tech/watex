@@ -17,6 +17,8 @@ from ...plotting import (
     MARK,
     fit_log_axis,
     new_axes,
+    plain_axes,
+    points_style,
     style_axes,
     tidy,
 )
@@ -30,6 +32,13 @@ if TYPE_CHECKING:
     from ._sounding import VerticalSounding
 
 _OTHER = "#2f8f83"
+_POINTS = {
+    "marker": "o",
+    "markersize": 6.5,
+    "markeredgecolor": "white",
+    "markeredgewidth": 0.6,
+    "color": DATA,
+}
 _ALL = ("curve", "model", "ground")
 # Width of each view in a figure with several of them (inches).
 _WIDTHS = {
@@ -101,7 +110,7 @@ def draw_views(
             style_axes(one, grid, axis_color)
             continue
         # The grid of the curve is only for the curve.
-        style_axes(
+        plain_axes(
             one, "none" if name == "ground" else "light", axis_color
         )
         one.grid(False, which="minor")
@@ -126,13 +135,9 @@ def _draw_curve(
         spacing,
         curve,
         linestyle="none",
-        marker="o",
-        markersize=6.5,
-        markeredgecolor="white",
-        markeredgewidth=0.6,
-        color=DATA,
         label="Measured",
         zorder=4,
+        **points_style(_POINTS),
     )
     values = [curve]
     observed, ab2, _, shift, kept = model._used

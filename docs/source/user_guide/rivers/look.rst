@@ -67,8 +67,8 @@ Options
      - ``"full"``
      - ``"light"`` without the minor lines, or ``"none"``
    * - ``frame``
-     - ``"open"``
-     - ``"box"`` closes the axes, as many journals do
+     - ``"auto"``
+     - ``"box"`` closes the axes, as many journals do, and ``"open"`` does not. ``"auto"`` follows :ref:`the look of WATex <figures-look>`
    * - ``scale``
      - ``"auto"``
      - ``"log"`` or ``"linear"``, for the concentrations and fluxes

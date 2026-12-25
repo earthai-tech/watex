@@ -12,9 +12,11 @@ from ...plotting import (
     DATA,
     FORBIDDEN,
     MARK,
+    apply_look,
     new_axes,
+    plain_axes,
     plot_map,
-    style_axes,
+    points_style,
     tidy,
 )
 from ...utils.geo import to_utm
@@ -163,14 +165,17 @@ def draw_line(
         "linewidth": 2,
         "linestyle": style,
     }
-    points = {
-        "marker": "o",
-        "markersize": 5,
-        "markeredgecolor": "white",
-        "markeredgewidth": 0.5,
-        "label": "Apparent resistivity",
-        "zorder": 4,
-    }
+    points = points_style(
+        {
+            "color": options["color"],
+            "marker": "o",
+            "markersize": 5,
+            "markeredgecolor": "white",
+            "markeredgewidth": 0.5,
+            "label": "Apparent resistivity",
+            "zorder": 4,
+        }
+    )
     if smooth is not False:
         text = "Smooth line"
         if smooth is not True:
@@ -183,7 +188,7 @@ def draw_line(
                 **options,
             )
         options["linestyle"] = "none"
-    ax.plot(station, values, **options, **points)
+    ax.plot(station, values, **{**options, **points})
 
 
 def _draw_forbidden(
@@ -215,7 +220,7 @@ def _finish(
     ax.set_xlabel("Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
     tidy(ax, title, full=True)
-    return style_axes(ax, "light", axis_color)
+    return plain_axes(ax, "light", axis_color)
 
 
 def plot_axes(
@@ -331,7 +336,7 @@ def plot_axes(
         ax.set_ylabel("Station (m)")
     if ax.get_legend_handles_labels()[0]:
         ax.legend(fontsize="small", framealpha=0.9)
-    return ax
+    return apply_look(ax)
 
 
 def _with_plane(data: pd.DataFrame) -> pd.DataFrame:

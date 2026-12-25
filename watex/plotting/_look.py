@@ -24,6 +24,7 @@ from ..compat.sklearn import (
     closest,
 )
 from ..exceptions import ValidationError
+from ._frame import apply_look, current_look, families
 from ._french import FRENCH, FRENCH_MONTHS, FRENCH_NAMES
 from ._style import fit_log_axis
 
@@ -67,7 +68,7 @@ _RULES: dict[str, list[Any]] = {
     "labels": [Mapping, None],
     "legend": [StrOptions(("below", "right", "inside", "none"))],
     "grid": [StrOptions(("full", "light", "none"))],
-    "frame": [StrOptions(("open", "box"))],
+    "frame": [StrOptions(("auto", "open", "box"))],
     "scale": [StrOptions(("auto", "log", "linear"))],
     "date_format": [str, None],
     "numbers": YES_NO,
@@ -90,7 +91,7 @@ class Look:
     labels: Mapping[str, str] | None = None
     legend: str = "below"
     grid: str = "full"
-    frame: str = "open"
+    frame: str = "auto"
     scale: str = "auto"
     date_format: str | None = None
     numbers: bool = True
@@ -146,8 +147,13 @@ class Look:
     def drawing(self) -> Iterator[Look]:
         """Use the size of the text while a figure is made."""
         size = self.font_size
+        shared = current_look()
+        letters = {}
+        if shared["font"] is not None:
+            letters["font.family"] = families(shared)
         with plt.rc_context(
             {
+                **letters,
                 "font.size": size,
                 "axes.titlesize": size * 1.1,
                 "axes.labelsize": size,
@@ -253,7 +259,7 @@ class Look:
             )
         if legend and self.legend != "none":
             self._add_legend(ax, handles, drop, columns)
-        return ax
+        return apply_look(ax, frame=self.frame == "auto", grid=False)
 
     def _add_legend(
         self,
@@ -395,8 +401,9 @@ def set_plot_style(**options: Any) -> None:
     legend : {"below", "right", "inside", "none"}, default="below"
     grid : {"full", "light", "none"}, default="full"
         ``"full"`` also draws the minor lines.
-    frame : {"open", "box"}, default="open"
-        ``"box"`` closes the axes, as many journals do.
+    frame : {"auto", "open", "box"}, default="auto"
+        ``"box"`` closes the axes, as many journals do. ``"auto"``
+        follows the option ``look`` of :func:`~watex.set_options`.
     scale : {"auto", "log", "linear"}, default="auto"
         Scale of the concentrations and fluxes.
     date_format : str, optional

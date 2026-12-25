@@ -6,7 +6,14 @@ import matplotlib as mpl
 import numpy as np
 import pandas as pd
 
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import (
+    DATA,
+    FORBIDDEN,
+    MARK,
+    apply_look,
+    new_axes,
+    tidy,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -37,7 +44,7 @@ def plot_risk(model: SupplyForecast, ax: Axes | None) -> Axes:
     )
     ax.set_xlabel("Years from now")
     ax.set_title("Chance of a water deficit", loc="left")
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def plot_scenarios(
@@ -57,7 +64,7 @@ def plot_scenarios(
     ax.set_title(
         f"Chance of a water deficit in {last:g} years", loc="left"
     )
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def _draw_chances(table: pd.DataFrame, ax: Axes | None) -> Axes:
@@ -377,7 +384,7 @@ def _finish_map(ax: Axes, title: str) -> Axes:
         fontsize="small",
     )
     ax.grid(visible=True, color="#e7e7e7", linewidth=0.8)
-    return ax
+    return apply_look(ax)
 
 
 # From the best step to the worst, then as the maps of the JMP.

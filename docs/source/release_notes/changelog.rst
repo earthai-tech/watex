@@ -45,6 +45,16 @@ Added
   gives the old figure.
 - |New| ``watex erp`` and ``watex ves`` have ``--interpret`` and ``--axis-color``, and ``watex ves`` has ``--grid``.
 
+.. rubric:: Look of the figures
+
+- |Feature| ``set_options(look="watex")`` gives all the figures the same look: closed blue axes with ticks inside, and letters that
+  come with WATex. A dict changes a part of it. See :ref:`figures-look`.
+- |New| :func:`~watex.apply_look` gives this look to your own figures of Matplotlib.
+- |New| The option ``points`` changes the measured points, and so does ``points`` of :func:`~watex.plot_map` and
+  :meth:`GroundwaterExploration.plot <watex.GroundwaterExploration.plot>`.
+- |New| Measured against predicted flows have the fitted line y = ax + b, its R², and the R² of the predictions. ``fit`` or the option
+  ``fit_line`` changes or removes them.
+
 .. rubric:: Data processing
 
 - |Feature| :class:`~watex.DataProcessor`: correct and edit the data before the inversion, step by step, with undo,

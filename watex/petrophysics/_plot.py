@@ -5,13 +5,25 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from ..api.typing import NDArray
-from ..plotting import DATA, MARK, fit_log_axis, new_axes, tidy
+from ..plotting import (
+    DATA,
+    MARK,
+    fit_log_axis,
+    new_axes,
+    points_style,
+    tidy,
+)
 from ..utils.validation import check_option
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
-_POINTS = {"linestyle": "none", "marker": "o", "markersize": 6}
+_POINTS = {
+    "color": DATA,
+    "linestyle": "none",
+    "marker": "o",
+    "markersize": 6,
+}
 
 
 def plot_spectrum(model: Any, ax: Axes | None, kind: str) -> Axes:
@@ -26,7 +38,7 @@ def plot_spectrum(model: Any, ax: Axes | None, kind: str) -> Axes:
     phase = kind == "phase"
     seen = -data["phase"] if phase else data["amplitude"]
     line = -np.angle(curve) * 1e3 if phase else np.abs(curve)
-    ax.plot(f, seen, color=DATA, label="Measured", **_POINTS)
+    ax.plot(f, seen, label="Measured", **points_style(_POINTS))
     ax.plot(fine, line, color=MARK, linewidth=2, label="Model")
     fit_log_axis(ax.xaxis, f)
     ax.set_xlabel("Frequency (Hz)")
@@ -64,7 +76,12 @@ def plot_decay(model: Any, ax: Axes | None) -> Axes:
     ax = new_axes(ax, (8, 5))
     time, curve = model.data_.to_numpy().T
     fine = np.geomspace(time[0], time[-1], 200)
-    ax.plot(time, curve, color=DATA, label="Measured", **_POINTS)
+    ax.plot(
+        time,
+        curve,
+        label="Measured",
+        **points_style(_POINTS),
+    )
     ax.plot(
         fine,
         model.predict(fine),
@@ -84,7 +101,12 @@ def plot_samples(model: Any, found: NDArray, ax: Axes | None) -> Axes:
     both = np.r_[seen, found]
     ends = [both.min(), both.max()]
     ax.plot(ends, ends, color=MARK, linewidth=2, label="Equal")
-    ax.plot(seen, found, color=DATA, label="Samples", **_POINTS)
+    ax.plot(
+        seen,
+        found,
+        label="Samples",
+        **points_style(_POINTS),
+    )
     for axis in (ax.xaxis, ax.yaxis):
         fit_log_axis(axis, both)
     ax.set_xlabel("Measured resistivity (ohm.m)")

@@ -1,6 +1,7 @@
 """Colors, axes and sections shared by all the figures."""
 
-from ._grid import style_axes
+from ._frame import apply_look, draw_fit, points_style
+from ._grid import plain_axes, style_axes
 from ._look import set_plot_style
 from ._map import plot_map
 from ._section import (
@@ -27,11 +28,15 @@ __all__ = [
     "MARK",
     "SECTION",
     "above_ground",
+    "apply_look",
+    "draw_fit",
     "draw_scale",
     "fit_log_axis",
     "new_axes",
+    "plain_axes",
     "plot_map",
     "plot_section",
+    "points_style",
     "section_colors",
     "section_levels",
     "set_plot_style",

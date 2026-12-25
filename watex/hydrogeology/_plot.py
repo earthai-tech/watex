@@ -8,8 +8,10 @@ from ..plotting import (
     DATA,
     FORBIDDEN,
     MARK,
+    apply_look,
     fit_log_axis,
     new_axes,
+    points_style,
     tidy,
 )
 
@@ -20,7 +22,12 @@ if TYPE_CHECKING:
     from ._pumping import PumpingTest
     from ._steps import StepDrawdownTest
 
-_POINTS = {"linestyle": "none", "marker": "o", "markersize": 6}
+_POINTS = {
+    "color": DATA,
+    "linestyle": "none",
+    "marker": "o",
+    "markersize": 6,
+}
 
 
 def plot_test(model: PumpingTest, ax: Axes | None) -> Axes:
@@ -31,18 +38,16 @@ def plot_test(model: PumpingTest, ax: Axes | None) -> Axes:
     ax.plot(
         time[used],
         depth[used],
-        color=DATA,
         label="Measured",
-        **_POINTS,
+        **points_style(_POINTS),
     )
     if not used.all():
         ax.plot(
             time[~used],
             depth[~used],
-            color=FORBIDDEN,
-            markerfacecolor="none",
             label="Not used",
-            **_POINTS,
+            **points_style({**_POINTS, "color": FORBIDDEN})
+            | {"markerfacecolor": "none"},
         )
     smooth = np.geomspace(time[0], time[-1], 200)
     ax.plot(
@@ -89,9 +94,8 @@ def plot_steps(model: StepDrawdownTest, ax: Axes | None) -> Axes:
     ax.plot(
         flow,
         model.data_["drawdown"],
-        color=DATA,
         label="Measured",
-        **_POINTS,
+        **points_style(_POINTS),
     )
     ax.set_xlim(0, q[-1])
     ax.set_ylim(bottom=1.08 * total.max(), top=0)
@@ -162,4 +166,4 @@ def plot_inflows(model: InflowDepth, ax: Axes | None) -> Axes:
         bbox_to_anchor=(0, -0.13),
         ncols=3,
     )
-    return ax
+    return apply_look(ax)

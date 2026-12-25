@@ -6,7 +6,14 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..exceptions import SurveyError
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import (
+    DATA,
+    FORBIDDEN,
+    MARK,
+    apply_look,
+    new_axes,
+    tidy,
+)
 from ._quality import ion_shares
 
 if TYPE_CHECKING:
@@ -68,7 +75,7 @@ def plot_piper(model: WaterQuality, ax: Axes | None) -> Axes:
                 )
         ax.legend(loc="upper left", frameon=False)
     ax.set_title("Piper diagram (% of meq/L)", loc="left")
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def _in_triangle(

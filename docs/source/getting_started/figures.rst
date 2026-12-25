@@ -52,6 +52,81 @@ Prepare the axes yourself, and give one to each ``plot``:
 
 The two data sets come from two places of Ivory Coast. In your report, use the line and the sounding of the same site.
 
+.. _figures-look:
+
+The look of WATex
+-----------------
+
+One line at the start gives all your figures the same look: closed blue axes with ticks inside, as in the programs that interpret
+soundings, and letters that are the same on every computer.
+
+.. code-block:: pycon
+
+   >>> wx.set_options(look="watex")
+   >>> erp.plot().xaxis.label.get_color()
+   '#1c2fa8'
+
+.. figure:: /images/getting_started/look.png
+   :alt: Predicted flows, a profile, a sounding and a map with blue closed axes.
+   :align: center
+   :width: 100%
+
+   Four methods with ``look="watex"``. The colors of the data and of the sections do not change.
+
+A dict changes a part of it, and ``axis_color`` the color of the axes:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(
+   ...     look={"style": "watex", "ticks": "out", "grid": "none", "font_size": 11},
+   ...     axis_color="darkgreen",
+   ... )
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Key of ``look``
+     - Use
+   * - ``style``
+     - ``"watex"``, or ``"plain"`` for the axes of Matplotlib
+   * - ``font``, ``font_size``
+     - A font of your computer such as ``"Arial"``, and its size
+   * - ``title_color``, ``title_weight``
+     - Such as ``"black"`` and ``"normal"``
+   * - ``frame``
+     - ``"box"`` or ``"open"``
+   * - ``ticks``, ``minor_ticks``
+     - ``"in"`` or ``"out"``, and ``False`` for no small ticks
+   * - ``grid``, ``grid_color``
+     - ``"full"``, ``"light"`` without the small lines, or ``"none"``
+
+``points`` changes the measured points, and ``fit_line`` the line y = ax + b of the predicted flows:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(points={"marker": "s", "size": 6, "color": "teal"})
+   >>> wx.set_options(fit_line={"color": "purple", "place": "lower right"})
+
+``points`` knows ``marker``, ``size``, ``color``, ``edge``, ``edge_width`` and ``alpha``. ``fit_line`` knows ``color``, ``width``, ``line``,
+``equation``, ``r2`` and ``place``, and ``False`` removes the line. Points that already show something with their color or their shape,
+such as those of several soundings, keep it.
+
+A figure that you made with Matplotlib can have the same look, once it is complete:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(look="watex", axis_color=None, points=None, fit_line=True)
+   >>> _, ax = plt.subplots()
+   >>> line = ax.plot([0, 10, 20], [3, 5, 4])
+   >>> ax = wx.apply_look(ax)
+
+The usual look comes back with:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(look="plain")
+
 .. _figures-grids:
 
 Grids and colors of the axes
@@ -91,7 +166,7 @@ set it once at the start:
 .. code-block:: pycon
 
    >>> wx.set_options(curve_grid="paper", axis_color="navy")
-   >>> wx.set_options(curve_grid="dotted", axis_color="#222222")
+   >>> wx.set_options(curve_grid="dotted", axis_color=None)
 
 The second line brings back the first look.
 

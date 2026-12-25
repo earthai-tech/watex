@@ -252,6 +252,7 @@ Options and references
 
    set_options
    set_plot_style
+   apply_look
    get_options
    option_context
    show_methods

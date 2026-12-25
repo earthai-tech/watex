@@ -69,6 +69,7 @@ watex = [
     "py.typed",
     "datasets/data/*.csv",
     "interpretation/view3d.html",
+    "plotting/fonts/*",
 ]
 
 [tool.pytest.ini_options]

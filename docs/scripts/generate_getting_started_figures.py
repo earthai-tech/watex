@@ -56,6 +56,32 @@ def draw_grids():
     save(figure, "getting_started/grids.png")
 
 
+def draw_look():
+    """Four methods with the look of WATex."""
+    study = wx.GroundwaterExploration(
+        features=["power", "magnitude", "shape", "type", "geology"],
+        minimum_flow=1.0,
+        random_state=0,
+    ).fit(wx.datasets.load_bagoue())
+    erp = wx.ResistivityProfiling().fit(wx.datasets.load_gbalo(line=3))
+    ves = wx.VerticalSounding().fit(
+        wx.datasets.load_boundiali(sounding="SE4")
+    )
+    lines = wx.datasets.load_gbalo().query("line > 1")
+    with wx.option_context(look="watex"):
+        figure, axes = plt.subplots(
+            2, 2, figsize=(13, 10.5), layout="constrained"
+        )
+        study.plot(ax=axes[0, 0])
+        erp.plot(ax=axes[0, 1])
+        ves.plot(axes[1, 0])
+        wx.plot_map(
+            lines, color="resistivity", log=True, ax=axes[1, 1]
+        )
+    save(figure, "getting_started/look.png")
+
+
 if __name__ == "__main__":
+    draw_look()
     draw_grids()
     make_report()
