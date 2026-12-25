@@ -31,3 +31,9 @@ def test_the_banner_opens_a_part_of_the_changelog(announced):
     page = DOCS / "release_notes/changelog.rst"
     label = f".. _changelog-{announced.replace('.', '-')}:"
     assert label in page.read_text("utf-8").splitlines()
+
+
+def test_the_home_page_has_the_version_of_the_banner(announced):
+    page = (DOCS / "index.rst").read_text("utf-8")
+    shown = re.search(r"<li>Version ([\d.]+)</li>", page)[1]
+    assert shown == announced.rpartition(".")[0]
