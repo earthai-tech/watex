@@ -110,6 +110,11 @@ Added
   their alignment (``align``), a maximum depth, with or without topography, and a box with coordinates and a scale bar.
 - |New| ``fractures`` of :class:`~watex.View3D`: drawn on each section, and joined from one line to the next.
 
+.. rubric:: Water quality
+
+- |Feature| :class:`~watex.GroupComparison`: compares rivers, aquifers or seasons from a few samples, with values under the detection
+  limit, many quantities and close stations. It says how many samples the next campaign needs. See :ref:`guide-small-groups`.
+
 .. rubric:: Water supply of villages
 
 - |Feature| :class:`~watex.WaterPoints`: finds the doubles, the exchanged places, the impossible values and the old visits of a list
