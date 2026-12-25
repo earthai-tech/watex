@@ -91,9 +91,7 @@ colleague gives you SBC on a USB key, ask where it comes from.
 The Linux program
 -----------------
 
-From version 0.26, the `list of the versions
-<https://github.com/earthai-tech/watex/releases?q=sbc-v>`__ has two files for Linux, under
-*Assets*. Open the newest version and take one of them:
+There are two files for Linux. The download of each one starts at once, and needs no account:
 
 .. list-table::
    :header-rows: 1
@@ -101,10 +99,10 @@ From version 0.26, the `list of the versions
 
    * - File
      - Take it if
-   * - ``SBC-0.26.0-amd64.deb``
+   * - `Package for Ubuntu, Debian and Mint`_, |sbc-package|
      - You have Ubuntu, Debian or Linux Mint. SBC is in the menu of the programs, and a double click
        opens a project. It needs the password of an administrator
-   * - ``SBC-x86_64.AppImage``
+   * - `Single file for Linux`_, ``SBC-x86_64.AppImage``
      - You have another system, such as Fedora, or you can not install a program. It is only one file,
        and it updates itself
 
@@ -116,7 +114,7 @@ From version 0.26, the `list of the versions
 
       .. code-block:: bash
 
-         sudo apt install ./SBC-0.26.0-amd64.deb
+         sudo apt install ./SBC-*-amd64.deb
 
       Then open SBC from the menu, or write ``sbc`` in a terminal.
 

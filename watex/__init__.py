@@ -34,6 +34,7 @@ _PUBLIC = {
     "SIP": "geophysics.sip",
     "SPSection": "geophysics.sp",
     "SSIP": "geophysics.ssip",
+    "SeawaterMixing": "water",
     "SedimentFlux": "hydrology",
     "SedimentQuality": "hydrology",
     "SedimentRating": "hydrology",
