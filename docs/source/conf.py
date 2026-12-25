@@ -68,7 +68,7 @@ rst_epilog = "\n".join(
     for kind, names in BADGES.items()
 )
 # The newest SBC that is published: change it after each tag sbc-v*.
-SBC = "0.26.0"
+SBC = "0.28.0"
 rst_epilog += f"""
 .. |sbc-file| replace:: ``SBC-{SBC}-setup.exe``
 .. _Download SBC for Windows: https://github.com/earthai-tech\
