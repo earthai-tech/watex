@@ -3,34 +3,38 @@
 Download and start SBC
 ======================
 
-Can you try SBC on the computer that you have, today and without help? On Windows, yes: one file
-installs it, without Python and without an administrator. On Linux, or if you already use Python,
-install it like a package.
+Can you try SBC on the computer that you have, today and without help? On Windows and on Linux,
+yes: one file is enough, without Python. If you already use Python, install it like a package.
 
 Choose your way
 ---------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 30 35 35
+   :widths: 19 26 28 27
 
    * -
      - The Windows program
+     - The Linux program
      - The Python package
    * - Computer
      - Windows 10 or 11, 64 bits
+     - Ubuntu 22.04, Debian 12, Mint 21, Fedora 36 or later, 64 bits (Intel or AMD)
      - Windows or Linux. macOS should work, but nobody tested it yet
    * - You need first
+     - Nothing
      - Nothing
      - Python 3.11 or later, and Git
    * - Size
      - About 90 MB to download
+     - 110 to 150 MB to download
      - About 600 MB on the disk, with the libraries
    * - Good for
      - Field work, a class, a colleague
+     - The same, on Linux
      - People who also write scripts with WATex
 
-Both have the same window and give the same numbers. After the download, SBC works without
+All have the same window and give the same numbers. After the download, SBC works without
 internet, and your data stay on your computer. It only :ref:`looks for a new version <app-update>` once a day, if you let it.
 
 .. _app-install-windows:
@@ -81,6 +85,55 @@ The warning of Windows
 SBC is not signed yet, so Windows can say "Windows protected your PC" the first time. Press
 **More info**, then **Run anyway**. Do this only for a copy that comes from the link above. If a
 colleague gives you SBC on a USB key, ask where it comes from.
+
+.. _app-install-linux:
+
+The Linux program
+-----------------
+
+From version 0.26, the `list of the versions
+<https://github.com/earthai-tech/watex/releases?q=sbc-v>`__ has two files for Linux, under
+*Assets*. Open the newest version and take one of them:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - File
+     - Take it if
+   * - ``SBC-0.26.0-amd64.deb``
+     - You have Ubuntu, Debian or Linux Mint. SBC is in the menu of the programs, and a double click
+       opens a project. It needs the password of an administrator
+   * - ``SBC-x86_64.AppImage``
+     - You have another system, such as Fedora, or you can not install a program. It is only one file,
+       and it updates itself
+
+.. tab-set::
+
+   .. tab-item:: Ubuntu, Debian, Mint
+
+      In the folder of your downloads:
+
+      .. code-block:: bash
+
+         sudo apt install ./SBC-0.26.0-amd64.deb
+
+      Then open SBC from the menu, or write ``sbc`` in a terminal.
+
+   .. tab-item:: One file
+
+      Allow the file to run, then open it:
+
+      .. code-block:: bash
+
+         chmod +x SBC-x86_64.AppImage
+         ./SBC-x86_64.AppImage
+
+      You can also do it with the mouse: in the properties of the file, allow it to run as a program.
+      Then a double click opens SBC. Keep the file where you want, for example in ``~/Applications``.
+
+GitHub tries both files on Ubuntu, Debian and Fedora before they are published. SBC is free for 30
+days on Linux too, and then needs a key: see :ref:`app-license`.
 
 The Python package
 ------------------
@@ -231,7 +284,8 @@ installer with the sum that GitHub publishes beside it, and deletes a file that 
 
 .. note::
 
-   These buttons need SBC 0.25 or later, installed with the Windows installer. The versions before it do not look for new ones.
+   These buttons need SBC 0.25 or later installed with the Windows installer, or the single file for Linux. The versions before 0.25
+   do not look for new ones.
 
 In the other cases, do it yourself:
 
@@ -244,6 +298,9 @@ In the other cases, do it yourself:
    * - The Windows program before 0.25
      - Close SBC, then open the new installer. It replaces the old version, and it does not touch
        your projects
+   * - The package ``.deb``
+     - SBC tells you about the new version, and **How to update** opens its page. Take the new file and
+       repeat ``sudo apt install`` with it
    * - SBC without installation
      - Take the new folder, and delete the old one
    * - The Python package
@@ -270,9 +327,9 @@ What SBC writes on your computer
    * - The place of the panels, the last folder, the first day and your license key
      - The settings of your Windows or Linux account
 
-To remove SBC, use ``Settings > Apps`` of Windows, or delete the environment ``sbc-env`` if you used
-Python. Delete the folder of the log too
-if you want nothing left. Look first that no safety copy in it is still useful.
+To remove SBC, use ``Settings > Apps`` of Windows, or ``sudo apt remove sbc-geophysics`` for the
+package ``.deb``. Delete the file if you have the single one, or the environment ``sbc-env`` if you
+used Python. Delete the folder of the log too if you want nothing left. Look first that no safety copy in it is still useful.
 
 If SBC does not start
 ---------------------
@@ -292,6 +349,10 @@ If SBC does not start
      - Open the installer again. Without installation, extract the whole ``.zip`` file again
    * - The antivirus removes ``SBC.exe``
      - Ask the person who manages the computer, or use the Python package
+   * - The single file for Linux says that it needs FUSE
+     - ``sudo apt install fuse3``, or start it with ``--appimage-extract-and-run``
+   * - ``apt`` says that ``libc6`` is too old
+     - Your system is older than Ubuntu 22.04 or Debian 12. Use the Python package
    * - ``sbc`` is not a known command
      - Activate the environment first
    * - ``pip`` says that it requires a different Python

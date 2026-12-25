@@ -3,7 +3,9 @@
 import hashlib
 import json
 import re
+import sys
 import threading
+import time
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -12,7 +14,7 @@ import pytest
 import shiboken6
 from PySide6.QtCore import QEventLoop, QObject, QSettings, QTimer
 from sbc.news import number, read_news
-from sbc.updates import TAG, Updater, read_releases
+from sbc.updates import TAG, Updater, file_name, read_releases
 
 from sbc import __version__, updates, updating
 
@@ -23,7 +25,7 @@ NEW, NEWER = "90.0.0", "91.2.0"
 
 
 def a_release(version, *, digest=f"sha256:{SUM}", **changes):
-    name = f"SBC-{version}-setup.exe"
+    name = file_name(version)
     values = {
         "tag_name": f"{TAG}{version}",
         "draft": False,
@@ -196,7 +198,7 @@ def test_a_waiting_file_that_changed_is_not_used(updater, site):
     release = look(updater)[0]
     until(updater.downloaded, act=lambda: updater.download(release))
     updater.keep(release)
-    path = updater.folder / f"SBC-{NEW}-setup.exe"
+    path = updater._path(NEW)
     path.write_bytes(b"other")
     assert updater.take_waiting() is None
     assert not path.exists()
@@ -206,7 +208,7 @@ def test_a_waiting_file_that_changed_is_not_used(updater, site):
 def test_a_bad_download_leaves_no_file(updater, site, case):
     site.publish(a_release(NEW))
     release = look(updater)[0]
-    path = f"/download/{TAG}{NEW}/SBC-{NEW}-setup.exe"
+    path = f"/download/{TAG}{NEW}/{file_name(NEW)}"
     if case == "other":
         site.pages[path] = b"not the installer"
     else:
@@ -267,9 +269,7 @@ def test_update_now_closes_and_installs(
     assert window.updates.now.isVisible()
     monkeypatch.setattr(window, "close", lambda: True)
     until(updater.downloaded, act=window.updates.now.click)
-    assert [path.name for path in installed] == [
-        f"SBC-{NEW}-setup.exe"
-    ]
+    assert installed == [updater._path(NEW)]
 
 
 def test_at_the_next_start_from_the_window(
@@ -336,3 +336,72 @@ def test_each_version_is_explained():
 def test_the_installer_waits_for_the_same_name():
     script = ROOT / "sbc/packaging/SBC.iss"
     assert f"'{updates.RUNNING}'" in script.read_text("utf-8")
+
+
+@pytest.mark.parametrize(
+    ("system", "name"),
+    [
+        ("win32", f"SBC-{NEW}-setup.exe"),
+        ("linux", "SBC-x86_64.AppImage"),
+    ],
+)
+def test_each_system_takes_its_file(monkeypatch, system, name):
+    monkeypatch.setattr(sys, "platform", system)
+    raw = json.dumps([a_release(NEW)])
+    assert read_releases(raw)[0].installer.endswith(f"/{name}")
+
+
+@pytest.fixture
+def single(monkeypatch, tmp_path):
+    """SBC in its single file for Linux."""
+    inside = tmp_path / "mount"
+    file = tmp_path / "SBC-x86_64.AppImage"
+    file.write_text("#!/bin/sh\nexit 1\n")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(inside / "SBC"))
+    monkeypatch.setenv("APPDIR", str(inside))
+    monkeypatch.setenv("APPIMAGE", str(file))
+    return file
+
+
+linux = pytest.mark.skipif(
+    sys.platform != "linux", reason="The single file is for Linux"
+)
+
+
+@linux
+def test_the_single_file_replaces_itself(single, tmp_path):
+    assert updates.can_install()
+    new, told = tmp_path / "new", tmp_path / "told"
+    new.write_text(
+        f"#!/bin/sh\necho $PYINSTALLER_RESET_ENVIRONMENT > {told}\n"
+    )
+    link = tmp_path / "link"
+    link.symlink_to(single)
+    assert updates._replace(new, link)
+    assert link.is_symlink()
+    assert single.read_bytes() == new.read_bytes()
+    for _ in range(100):
+        if told.exists() and told.read_text():
+            break
+        time.sleep(0.05)
+    assert told.read_text() == "1\n"
+
+
+@linux
+def test_a_full_disk_keeps_the_old_file(single, tmp_path):
+    before = single.read_bytes()
+    assert not updates._replace(tmp_path / "missing", single)
+    assert single.read_bytes() == before
+    assert not list(tmp_path.glob(".*"))
+
+
+@linux
+def test_the_package_of_the_system_does_not_replace_itself(
+    single, monkeypatch
+):
+    # SBC of the package, opened by another program in an AppImage.
+    monkeypatch.setattr(sys, "executable", "/usr/lib/sbc/SBC")
+    assert not updates.can_install()
+    monkeypatch.delenv("APPIMAGE")
+    assert not updates.can_install()

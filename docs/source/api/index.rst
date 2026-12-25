@@ -89,6 +89,7 @@ Water quality
    :nosignatures:
 
    WaterQuality
+   GroupComparison
 
 Rivers and suspended matter
 ---------------------------

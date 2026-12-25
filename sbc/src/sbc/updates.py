@@ -10,13 +10,23 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
+import platform
+import shutil
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QProcess, QSettings, QUrl, Signal
+from PySide6.QtCore import (
+    QObject,
+    QProcess,
+    QProcessEnvironment,
+    QSettings,
+    QUrl,
+    Signal,
+)
 from PySide6.QtNetwork import (
     QNetworkAccessManager,
     QNetworkProxyFactory,
@@ -53,6 +63,13 @@ class Release:
     sha256: str = ""
 
 
+def file_name(version: str) -> str:
+    """Return the public file that this system needs."""
+    if sys.platform == "linux":
+        return "SBC-x86_64.AppImage"
+    return f"SBC-{version}-setup.exe"
+
+
 def read_releases(
     raw: bytes, *, site: str = SITE, after: str = __version__
 ) -> list[Release]:
@@ -85,7 +102,7 @@ def _read_release(one: dict, site: str) -> Release:
     version = one["tag_name"].removeprefix(TAG)
     number(version)
     page = f"{site}/tag/{TAG}{version}"
-    name = f"SBC-{version}-setup.exe"
+    name = file_name(version)
     for asset in one["assets"]:
         kind, _, digest = (asset.get("digest") or "").partition(":")
         if asset["name"] == name and kind == "sha256":
@@ -99,11 +116,38 @@ def _read_release(one: dict, site: str) -> Release:
 
 
 def can_install() -> bool:
-    """Say if this SBC came from its installer for Windows."""
+    """Say if this SBC can replace itself.
+
+    It can when it came from its installer for Windows, or when it is
+    the single file for Linux. The package ``.deb`` belongs to the
+    system, which asks for a password.
+    """
+    if not getattr(sys, "frozen", False):
+        return False
+    if sys.platform == "linux":
+        return _can_replace(single_file())
     return (
         sys.platform == "win32"
-        and getattr(sys, "frozen", False)
         and Path(sys.executable).with_name("unins000.exe").exists()
+    )
+
+
+def single_file() -> Path | None:
+    """Return the AppImage that runs this SBC, if there is one."""
+    # Another AppImage that opens SBC leaves its own name here.
+    file, place = os.environ.get("APPIMAGE"), os.environ.get("APPDIR")
+    inside = place and Path(sys.executable).is_relative_to(
+        Path(place).resolve()
+    )
+    return Path(file) if file and inside else None
+
+
+def _can_replace(path: Path | None) -> bool:
+    return (
+        path is not None
+        and platform.machine() == "x86_64"
+        and path.is_file()
+        and os.access(path.parent, os.W_OK)
     )
 
 
@@ -312,7 +356,8 @@ class Updater(QObject):
     # The installer
 
     def _path(self, version: str) -> Path:
-        return self.folder / f"SBC-{version}-setup.exe"
+        end = "AppImage" if sys.platform == "linux" else "exe"
+        return self.folder / f"SBC-{version}-setup.{end}"
 
     def keep(self, release: Release) -> None:
         """Install this version, already here, at the next start."""
@@ -342,7 +387,7 @@ class Updater(QObject):
         return path
 
     def _installers(self) -> Iterator[Path]:
-        for end in ("exe", "part"):
+        for end in ("exe", "AppImage", "part"):
             yield from self.folder.glob(f"SBC-*-setup.{end}")
 
     def install(self, version: str) -> bool:
@@ -352,12 +397,39 @@ class Updater(QObject):
 
 def start_installer(path: Path) -> bool:
     """Run an installer that waits for SBC, and opens it again."""
+    if sys.platform == "linux":
+        return _replace(path, single_file())
     place = Path(sys.executable).parent
     done = QProcess.startDetached(
         str(path),
         ["/SILENT", "/NORESTART", "/REOPEN=1", f"/DIR={place}"],
     )
     # PySide gives the number of the process too.
+    return done[0] if isinstance(done, tuple) else done
+
+
+def _replace(new: Path, old: Path | None) -> bool:
+    """Put the new single file in the place of the old, and open it."""
+    if old is None:
+        return False
+    # A link must go on pointing to the file.
+    old = old.resolve()
+    beside = old.with_name(f".{old.name}.new")
+    try:
+        shutil.copyfile(new, beside)
+        beside.chmod(old.stat().st_mode | 0o100)
+        # The old one stays on the disk until its windows are closed.
+        beside.replace(old)
+    except OSError:
+        _delete(beside)
+        return False
+    process = QProcess()
+    process.setProgram(str(old))
+    around = QProcessEnvironment.systemEnvironment()
+    # Without it, the new program looks for the files of this one.
+    around.insert("PYINSTALLER_RESET_ENVIRONMENT", "1")
+    process.setProcessEnvironment(around)
+    done = process.startDetached()
     return done[0] if isinstance(done, tuple) else done
 
 

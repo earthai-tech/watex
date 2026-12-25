@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-26:
+
+       0.26
+     - 25
+     - :ref:`SBC for Linux <app-install-linux>`, without Python: a package for Ubuntu, Debian and Mint, or a single file that opens on
+       other systems and updates itself
    * - .. _app-0-25:
 
        0.25

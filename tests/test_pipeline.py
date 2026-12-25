@@ -562,6 +562,8 @@ def test_every_method_has_a_name():
         # They prepare the data of all the methods.
         wx.DataProcessor,
         wx.DataStatistics,
+        # It compares groups of samples.
+        wx.GroupComparison,
         # They compare villages.
         wx.PriorityIndex,
         wx.SupplyForecast,
