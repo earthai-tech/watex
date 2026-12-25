@@ -42,10 +42,10 @@ Highlights
   windows. See :ref:`guide-processing-decays`.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.27.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+- |Feature| **SBC 0.28.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
   :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>`,
   :ref:`several lines on one page <app-compare>` and
-  :ref:`lines in 3D <app-fence>`. It also has the :ref:`interpretation <app-interpretation>` of soundings and profiles, and the
+  :ref:`lines in 3D <app-fence>`. It shows the :ref:`unusual ground of a line <app-madf>`. It also has the :ref:`interpretation <app-interpretation>` of soundings and profiles, and the
   :ref:`bodies to drill <app-bodies>`. :ref:`app-noisy-line` shows a line from the file to the result. See
   :ref:`what each version brought <app-versions>`.
 - |Feature| **SBC for Linux.** One file is enough, without Python, as on Windows. See :ref:`app-install-linux`.

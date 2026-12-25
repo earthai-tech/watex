@@ -1,3 +1,9 @@
+## 0.28.0
+
+- MADF, the unusual ground of a line: a leak, a fracture or a hollow that is not like the rest. In the settings, `Show` puts it under the resistivity or alone.
+- Choose what to look for, the score that makes an anomaly, the smoothing, the colors, the red points and the lines.
+- The tab *Interpretation* lists the unusual zones, and Excel has them too.
+
 ## 0.27.0
 
 - The curves of the soundings are less flat: a decade of resistivity is longer than a decade of AB/2.

@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-28:
+
+       0.28
+     - 25
+     - :ref:`MADF <app-madf>`: a section of the unusual ground of a line, alone or under its resistivity, with the list of the
+       zones in the tab *Interpretation* and in Excel
    * - .. _app-0-27:
 
        0.27

@@ -76,6 +76,7 @@ ERT_VIEWS = {
     "measured": "Measured apparent resistivity",
     "calculated": "Calculated apparent resistivity",
     "section": "Resistivity of the ground",
+    "madf": "MADF, unusual ground",
     "misfit": "Misfit of the resistivity",
     "coverage": "What the measurements see",
 }
@@ -83,6 +84,7 @@ IP_VIEWS = {
     "measured_resistivity": "Measured apparent resistivity",
     "calculated_resistivity": "Calculated apparent resistivity",
     "section": "Resistivity of the ground",
+    "madf": "MADF, unusual ground",
     "measured": "Measured polarization",
     "calculated": "Calculated polarization",
     "ip": "Polarization of the ground",
@@ -97,6 +99,7 @@ SIP_VIEWS = {
     "measured_resistivity": "Measured apparent resistivity",
     "calculated_resistivity": "Calculated apparent resistivity",
     "section": "Resistivity of the ground",
+    "madf": "MADF, unusual ground",
     "measured": "Measured phase",
     "calculated": "Calculated phase",
     "phase": "Phase of the ground",
@@ -126,7 +129,7 @@ USUAL = {
 # Views of the ground. The others are pseudosections.
 _GROUND = {
     *("section", "ip", "phase", "normalized", "coverage"),
-    *("ore", "metal_factor"),
+    *("ore", "metal_factor", "madf"),
     "relaxation",
     *_COLE,
 }
@@ -676,18 +679,36 @@ class LineView(FigureView):
             options["frequency"] = item.frequency
         last = len(getattr(item.result, "steps_", ()))
         early = item.step is not None and item.step < last
-        item.result.plot(
-            [
-                f"step_{item.step}" if early and n == "section" else n
-                for n in names
-            ],
-            axes,
+        self._shown = dict(zip(axes, names, strict=True))
+        others = {
+            ax: f"step_{item.step}" if early and n == "section" else n
+            for ax, n in self._shown.items()
+            if n != "madf"
+        }
+        if others:
+            item.result.plot(
+                [*others.values()],
+                [*others],
+                title=item.name,
+                stations=item.stations,
+                **options,
+            )
+        for ax in self._shown.keys() - others.keys():
+            self._draw_madf(ax)
+        fit_titles(self.figure)
+
+    def _draw_madf(self, ax: Axes) -> None:
+        item = self.item
+        item.find_unusual().plot(
+            "score",
+            ax,
+            smooth=item.madf_smooth,
+            points=item.madf_points,
+            contours=item.madf_contours,
+            colors=item.madf_colors or None,
             title=item.name,
             stations=item.stations,
-            **options,
         )
-        self._shown = dict(zip(axes, names, strict=True))
-        fit_titles(self.figure)
 
     def describe(self, event) -> str:
         return _read_place(event)
@@ -824,7 +845,7 @@ def draw_ground(
 def _unit(method: str, name: str) -> str:
     if name in ("misfit", "ip_misfit", "coverage", "normalized"):
         return name
-    if name in ("ore", "metal_factor") or name in _COLE:
+    if name in ("ore", "metal_factor", "madf") or name in _COLE:
         return name
     if method == "ERT" or name in _RHO:
         return "rho"

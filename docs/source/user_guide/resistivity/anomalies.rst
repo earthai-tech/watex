@@ -16,6 +16,10 @@ pocket of clay, or a buried channel.
    A simulated landfill. Above, the resistivity. Below, the MADF section: gray for the usual ground, colors for the unusual one, a thick line around
    the anomalies, and red points on them. The dashed frame is the true place of the leachate.
 
+.. seealso::
+
+   :ref:`app-madf` does the same without code, in SBC.
+
 .. paper:: Liu et al. (2024)
    :doi: 10.1016/j.jenvman.2024.122130
 

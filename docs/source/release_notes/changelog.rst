@@ -158,6 +158,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.28: the :ref:`MADF <app-madf>` of a line, alone or under its resistivity, with its unusual zones in the tab
+  *Interpretation* and in the Excel file.
 - |New| SBC 0.27: soundings are drawn with taller decades of resistivity, and ``View > Shape of the soundings`` has the
   :ref:`other axes <app-curve-look>`. ``View > Resistivity of the profiles`` makes the resistivity of a profile logarithmic.
 - |Feature| SBC 0.26: SBC :ref:`for Linux <app-install-linux>`, without Python: a package for Ubuntu, Debian and Mint, and a single

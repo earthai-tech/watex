@@ -115,6 +115,8 @@ Sections to show
      - Compare with the measured one
    * - Resistivity of the ground
      - Interpret
+   * - MADF, unusual ground
+     - Find a leak, a fracture or a hollow that is not like the rest of the line: :ref:`app-madf`
    * - Measured and calculated polarization
      - Compare them too
    * - Polarization of the ground

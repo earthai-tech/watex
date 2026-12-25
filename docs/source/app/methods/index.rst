@@ -17,6 +17,7 @@ Methods in SBC
    map
    ert
    ip
+   madf
    line_settings
    line_checks
    compare

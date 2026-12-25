@@ -93,6 +93,13 @@ ERT, IP, SIP and SSIP lines
 
 .. sbc-settings:: Lines of electrodes
 
+MADF, unusual ground
+--------------------
+
+Of a line after **Invert**. See :ref:`app-madf`.
+
+.. sbc-settings:: MADF, unusual ground
+
 Kinds of ground, for ore
 ------------------------
 

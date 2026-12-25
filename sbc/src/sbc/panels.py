@@ -175,7 +175,12 @@ class Panel(QScrollArea):
         return out
 
     def number(
-        self, name: str, empty: str, *, least: float | None = None
+        self,
+        name: str,
+        empty: str,
+        *,
+        least: float = -np.inf,
+        most: float = np.inf,
     ) -> QLineEdit:
         """Return a box where nothing means the usual value."""
         out = QLineEdit(write_number(getattr(self.item, name)))
@@ -183,7 +188,7 @@ class Panel(QScrollArea):
 
         def store() -> None:
             value = read_number(out.text())
-            if value is None or (least is not None and value < least):
+            if value is None or value < least or value > most:
                 self.refused.emit(
                     f"{out.text()!r} is not a good value here."
                 )
@@ -326,6 +331,14 @@ _METHODS = {
     "SSIP": "Spread-spectrum IP (SSIP)",
 }
 
+#: Where the MADF is, with the sections that are ticked.
+_PLACES = {
+    "no": "Not shown",
+    "under": "Under the resistivity",
+    "alone": "Alone",
+    "others": "With other sections",
+}
+
 
 class LinePanel(Panel):
     """Settings of a line.
@@ -403,11 +416,74 @@ class LinePanel(Panel):
         self._views = QGroupBox("Sections to show")
         self._boxes = QVBoxLayout(self._views)
         self.box.addWidget(self._views)
+        self._make_madf()
         self._make_kinds()
         self._make_look()
         self.box.addStretch()
         self.show_method()
         self.show_views()
+
+    def _make_madf(self) -> None:
+        form = self.group("MADF, unusual ground")
+        self._place = QComboBox()
+        for value, text in _PLACES.items():
+            self._place.addItem(text, value)
+        self._place.activated.connect(self._place_madf)
+        self.row(form, self._place, "madf_place")
+        targets = {
+            "both": "Low and high resistivity",
+            "low": "Low resistivity",
+            "high": "High resistivity",
+        }
+        self.row(
+            form, self.choice("madf_target", targets), "madf_target"
+        )
+        self.row(form, self.percent("madf_share"), "madf_share")
+        over = self.number(
+            "madf_over", "automatic", least=0.01, most=0.99
+        )
+        self.row(form, over, "madf_over")
+        smooth = self.decimal(
+            "madf_smooth", 0, 3, decimals=1, singleStep=0.1
+        )
+        self.row(form, smooth, "madf_smooth")
+        colors = {
+            "": "Gray to red",
+            "jet": "Jet",
+            "turbo": "Turbo",
+            "viridis": "Viridis",
+            "Reds": "White to red",
+        }
+        self.row(
+            form, self.choice("madf_colors", colors), "madf_colors"
+        )
+        for name, text in (
+            ("madf_points", "Red points on the anomalies"),
+            ("madf_contours", "Lines of equal score"),
+        ):
+            self.row(form, self.tick(name, text), name)
+
+    def _place_madf(self) -> None:
+        """Put the MADF alone, under the resistivity, or nowhere."""
+        views = {
+            "under": ["section", "madf"],
+            "alone": ["madf"],
+            "no": [n for n in chosen_views(self.item) if n != "madf"],
+        }.get(self._place.currentData())
+        if views is not None:
+            self._set("views", views)
+        self.show_views()
+
+    def _show_place(self) -> None:
+        views = chosen_views(self.item)
+        place = "others"
+        if "madf" not in views:
+            place = "no"
+        elif views == ["madf"]:
+            place = "alone"
+        elif views == ["section", "madf"]:
+            place = "under"
+        self._place.setCurrentIndex(self._place.findData(place))
 
     def _make_kinds(self) -> None:
         form = self.group("Kinds of ground, for ore")
@@ -506,6 +582,7 @@ class LinePanel(Panel):
             old.hide()
             old.deleteLater()
         known, chosen = known_views(self.item), chosen_views(self.item)
+        self._show_place()
         self._ticks = {}
         for i, (name, text) in enumerate(known.items()):
             box = QCheckBox(text)
@@ -551,6 +628,7 @@ class LinePanel(Panel):
             "views",
             [n for n, box in self._ticks.items() if box.isChecked()],
         )
+        self._show_place()
 
 
 class SectionPanel(Panel):

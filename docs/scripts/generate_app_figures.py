@@ -8,8 +8,8 @@ needs SBC::
     python docs/scripts/generate_app_figures.py
 
 Add names to draw only some of them: start, soundings, profile, looks,
-interpretation, line, ip, compare, display, blocks, choices, study,
-noisy, sip, processing, recordings, files, license.
+interpretation, line, ip, madf, compare, display, blocks, choices,
+study, noisy, sip, processing, recordings, files, license.
 """
 
 import os
@@ -508,6 +508,50 @@ def draw_ip():
     window._panel.verticalScrollBar().setValue(10000)
     settle(700)
     keep(window, "ip_line")
+    close(window)
+
+
+def draw_madf():
+    """A leak and a fracture under a hill, then other colors."""
+    plan = wx.make_survey(
+        "wenner", n_electrodes=48, dipoles=range(1, 13)
+    )
+    x = plan.electrodes["x"]
+    ground = 120 + 9 * np.exp(-(((x - 110) / 60) ** 2)) - x / 40
+    plan = plan.with_topography(
+        pd.DataFrame({"x": x, "elevation": ground})
+    )
+    mesh = wx.Mesh2D.from_survey(plan)
+    rho = mesh.fill(400)
+    rho[mesh.box(depth=(0, 5))] = 120
+    rho[mesh.box(x=(75, 100), depth=(4, 14))] = 12
+    rho[mesh.box(x=(165, 175), depth=(5, 40))] = 40
+    survey = wx.Ground2D(mesh, rho).simulate(plan, random_state=2)
+    window = open_window(1360, 1180)
+    line = Line("Leak on a hill", survey)
+    line.top_only, line.madf_target = True, "low"
+    window.add([line])
+    invert(window)
+    line = window.item
+    line.views = ["section", "madf"]
+    window._show_item(line)
+    window.view.refresh()
+    window.bottom.setCurrentWidget(window.meaning)
+    window._panel.verticalScrollBar().setValue(620)
+    settle(900)
+    keep(window, "madf_window")
+    line.views = ["madf"]
+    window.resize(1000, 520)
+    window.show_whole()
+    looks = ({}, {"madf_colors": "jet", "madf_points": False})
+    out = []
+    for look in (*looks, {"madf_colors": "", "madf_smooth": 0.0}):
+        for name, value in look.items():
+            setattr(line, name, value)
+        window.view.refresh()
+        settle(700)
+        out.append(picture(window.view))
+    keep(join(out, down=True, gap=0), "madf_looks")
     close(window)
 
 
@@ -1118,6 +1162,7 @@ DRAWINGS = {
     "profile": draw_profile,
     "line": draw_line,
     "ip": draw_ip,
+    "madf": draw_madf,
     "blocks": draw_blocks,
     "choices": draw_choices,
     "study": draw_study,

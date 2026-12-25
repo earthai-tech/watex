@@ -27,19 +27,22 @@ mean. It changes with the item and with its settings.
    * - :ref:`Profile <app-profile>`
      - All the anomalies with their rank, type and shape, and the zones of the line
      - *Smallest drop*
+   * - :ref:`Line <app-madf>`, when its MADF is shown
+     - The unusual zones with their place, depth, score and resistivity
+     - *MADF, unusual ground*
    * - :ref:`Lines in 3D <app-bodies>`, after **Find the bodies**
      - The bodies with their volume, tonnage, depth and measured part, then the boreholes to begin with
      - *Bodies to drill*
 
 Under the tables, the notes say what to check. Read them before you copy a number.
 
-A line alone has no table here. Its interpretation is in its sections: *Kinds of ground, for ore* for the :ref:`IP <app-ip>`, and the
+A line without MADF has no table here. Its interpretation is in its sections: *Kinds of ground, for ore* for the :ref:`IP <app-ip>`, and the
 :ref:`median of a zone <app-report>` for a report.
 
 Use it in a report
 ------------------
 
-``File > Export results`` in **Excel** writes the same tables, each in its sheet: *Ground*, *Anomalies* and *Zones*, or *Bodies* and *Boreholes*. The
+``File > Export results`` in **Excel** writes the same tables, each in its sheet: *Ground*, *Anomalies* and *Zones*, *Unusual zones*, or *Bodies* and *Boreholes*. The
 sheet *Notes* has the remarks.
 
 .. note::
