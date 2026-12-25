@@ -276,6 +276,8 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": int, "metavar": "N"}
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
+    if name == "shift" and types == {"float", "str"}:
+        return {"type": _flow_or_name, "metavar": "FLOW or NAME"}
     if name in ("step", "max_gap", "max_step", "hidden", "max_travel"):
         return {"metavar": "TIME"}
     if name in ("start", "end"):
@@ -290,6 +292,13 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
 def _number_or_name(text: str) -> int | str:
     try:
         return int(text)
+    except ValueError:
+        return text
+
+
+def _flow_or_name(text: str) -> float | str:
+    try:
+        return float(text)
     except ValueError:
         return text
 

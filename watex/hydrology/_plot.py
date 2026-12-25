@@ -150,14 +150,17 @@ def plot_rating(
             label=look.say("Median and quartiles"),
             zorder=5,
         )
-    a = np.exp(rating._law.level) * rating._law.smearing
-    text = f"C = {a:.3g} Q$^{{{rating.power_[0]:.2f}}}$"
+    law = rating._law
+    last = "Q" if not law.shift else f"(Q - {law.shift:.3g})"
+    last = f"C = {law.last_factor:.3g} {last}"
+    last += f"$^{{{law.slopes[-1]:.2f}}}$"
+    text = last
     if np.isfinite(rating.limit_):
-        a *= rating.limit_ ** (rating.power_[0] - rating.power_[1])
+        text = f"C = {rating.factor_:.3g} Q$^{{{law.slopes[0]:.2f}}}$"
         text += "\n" + look.say(
             "above {q:.3g} m$^3$/s: ", q=rating.limit_
         )
-        text += f"C = {a:.3g} Q$^{{{rating.power_[1]:.2f}}}$"
+        text += last
         for axis in filter(None, (ax, above)):
             axis.axvline(
                 rating.limit_,

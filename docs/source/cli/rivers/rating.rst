@@ -48,6 +48,8 @@ Leave it out when your file already has a ``concentration``.
      - ``a`` and ``b`` in ``C = a Q^b``, with the flow in m³/s and the concentration in mg/L
    * - ``limit``
      - With two laws only: the flow where the second one starts
+   * - ``shift``
+     - With a bent law only: the flow ``Q0`` taken off before the power
    * - ``r2``
      - Part of the variations that the flow explains, up to 1
    * - ``error_factor``
@@ -60,7 +62,8 @@ One or two laws
 ---------------
 
 Many rivers carry little at low water, and much more above some flow. ``--parts 2`` looks for this limit. By default,
-WATex keeps two laws only if they predict hidden periods better.
+WATex keeps two laws only if they fit clearly better. ``--shift`` bends the last one, as ``C = a (Q - Q0)^b``. See
+:ref:`guide-rating-curve`.
 
 Options
 -------

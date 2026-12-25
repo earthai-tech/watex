@@ -5,8 +5,13 @@ import pytest
 from matplotlib.colors import to_hex
 
 import watex as wx
+from watex.cli import main
 from watex.exceptions import SurveyError, ValidationError
-from watex.hydrology._power import fit_limit, fit_power
+from watex.hydrology._power import (
+    fit_limit,
+    fit_power,
+    fit_shift,
+)
 from watex.hydrology._series import (
     Memory,
     bridge,
@@ -95,6 +100,91 @@ def test_power_laws_find_their_numbers():
     law = fit_limit(x, y)
     assert law.slopes == pytest.approx((0.5, 2.0), abs=0.05)
     assert law.limit == pytest.approx(50, rel=0.15)
+
+
+def _wander(random, number, memory):
+    out = np.sqrt(1 - memory**2) * random.normal(size=number)
+    for i in range(1, number):
+        out[i] += memory * out[i - 1]
+    return out
+
+
+def _river(seed, matter, number=4000):
+    random = np.random.default_rng(seed)
+    flow = 520 * np.exp(0.5 * _wander(random, number, 0.97))
+    noise = np.exp(0.6 * _wander(random, number, 0.9))
+    return pd.DataFrame(
+        {
+            "date": pd.date_range("2012", periods=number),
+            "flow": flow,
+            "concentration": matter(flow) * noise,
+        }
+    )
+
+
+def _jons(flow):
+    """Rhône at Jons, as the observatory of the river gives it."""
+    high = 3.83e-6 * np.maximum(flow - 40.7, 1) ** 2.37
+    return np.where(flow < 606, 3.64e-3 * flow**1.27, high)
+
+
+def test_two_parts_are_kept_only_when_they_are_there():
+    for seed in range(6):
+        two = wx.SedimentRating().fit(_river(seed, _jons))
+        assert two.limit_ == pytest.approx(606, rel=0.35)
+        assert two.power_[1] > two.power_[0] + 0.5
+        one = _river(seed, lambda flow: 4e-4 * flow**1.75)
+        assert np.isinf(wx.SedimentRating().fit(one).limit_)
+
+
+def test_shift_of_the_last_part():
+    x = np.geomspace(20, 3000, 400)
+    y = np.where(
+        x < 300, 0.1 * x, 30 * (np.maximum(x, 300) / 100 - 2) ** 1.3
+    )
+    law = fit_shift(x, y, fit_limit(x, y))
+    assert law.shift == pytest.approx(200, rel=0.1)
+    assert law.slopes == pytest.approx((1, 1.3), abs=0.05)
+    assert law.predict(x) == pytest.approx(y, rel=0.05)
+    # The equation of the last part gives the same curve.
+    high = x[x > law.limit]
+    found = law.last_factor * (high - law.shift) ** law.slopes[1]
+    assert found == pytest.approx(law.predict(high))
+    order = np.random.default_rng(0).permutation(400)
+    river = pd.DataFrame(
+        {
+            "date": pd.date_range("2020", periods=400),
+            "flow": x[order],
+            "concentration": y[order],
+        }
+    )
+    rating = wx.SedimentRating().fit(river)
+    assert rating.shift_ == pytest.approx(law.shift)
+    assert any("bent" in line for line in rating.fit_log_)
+    note = rating.plot().texts[0].get_text()
+    assert f"(Q - {law.shift:.3g})" in note
+    flat = wx.SedimentRating(shift=0).fit(river)
+    assert flat.shift_ == 0
+    assert np.isnan(rating.predict([np.nan, 50])[0])
+
+
+def test_shift_with_one_part():
+    x = np.geomspace(20, 3000, 200)
+    river = pd.DataFrame(
+        {
+            "date": pd.date_range("2020", periods=200),
+            "flow": x,
+            "concentration": 0.2 * (x - 15) ** 1.2,
+        }
+    )
+    known = wx.SedimentRating(parts=1, shift=15).fit(river)
+    assert known.power_ == pytest.approx([1.2])
+    assert known.factor_ == pytest.approx(0.2)
+    assert known.predict([10, 15, 115])[:2].tolist() == [0, 0]
+    found = wx.SedimentRating(parts=1, shift="find").fit(river)
+    assert found.shift_ == pytest.approx(15, rel=0.1)
+    with pytest.raises(SurveyError, match="smaller than every flow"):
+        wx.SedimentRating(parts=1, shift=25).fit(river)
 
 
 def test_smearing_gives_the_mean():
@@ -738,3 +828,14 @@ def test_figure_of_another_program():
     assert len(figure.axes) >= 3
     with pytest.raises(ValidationError, match="figure"):
         wx.set_plot_style(figure=figure)
+
+
+def test_shift_from_the_terminal(tmp_path, capsys):
+    file = tmp_path / "river.csv"
+    _river(0, _jons, 400).to_csv(file, index=False)
+    command = ["rating", str(file), "--parts", "2", "--shift"]
+    assert main([*command, "40.7"]) == 0
+    out = capsys.readouterr().out
+    assert "shift" in out and "40.7 m3/s" in out
+    assert main([*command, "0"]) == 0
+    assert "shift" not in capsys.readouterr().out
