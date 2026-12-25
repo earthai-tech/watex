@@ -27,6 +27,7 @@ _PUBLIC = {
     "GroundwaterClassifier": "learning",
     "GroundwaterExploration": "workflows",
     "GroundwaterRegressor": "learning",
+    "GroupComparison": "statistics",
     "KnownZone": "geophysics.ert",
     "MXS": "learning",
     "Mesh2D": "mesh",

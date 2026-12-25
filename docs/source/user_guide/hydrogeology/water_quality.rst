@@ -318,6 +318,7 @@ Detailed guides
    :maxdepth: 1
 
    water_file
+   small_groups
 
 .. code-dropdown:: /../scripts/generate_user_guide_water_quality.py
    :language: python
