@@ -20,6 +20,7 @@ from ..api._look import (
     read_points,
 )
 from ..api.options import get_options
+from ._arrows import cross_at_zero, set_arrows
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -41,9 +42,9 @@ def _add_font() -> None:
         font_manager.fontManager.addfont(file)
 
 
-def current_look() -> dict[str, Any]:
-    """Return the look of the session, ready to use."""
-    look = read_look_option(get_options()["look"])
+def current_look(kind: str = "open") -> dict[str, Any]:
+    """Return the look of the session for a kind of figure."""
+    look = read_look_option(get_options()["look"], kind)
     if look["font"] == FONT:
         _add_font()
     return look
@@ -108,21 +109,37 @@ def apply_look(
     >>> ax.xaxis.label.get_color()
     '#1c2fa8'
     """
-    look = current_look()
+    both = {ax.get_xscale(), ax.get_yscale()} == {"log"}
+    look = current_look("log" if both else "open")
+    finish(ax, look, axis_color, frame=frame, grid=grid)
+    return ax
+
+
+def finish(
+    ax: Axes,
+    look: Mapping[str, Any],
+    axis_color: str | Mapping[str, str] | None = None,
+    *,
+    frame: bool = True,
+    grid: bool = True,
+) -> None:
+    """Give a look that is already chosen."""
     colors = axis_colors(look, axis_color)
     for one in (ax, *_twins(ax), *_bars(ax)):
         if colors is not None:
             _paint(one, colors)
-        _write(one, look)
+        _write(one, look, colors)
     if frame:
         if look["frame"] is not None:
             boxed = look["frame"] == "box"
             ax.spines[["top", "right"]].set_visible(boxed)
             ax.spines[:].set_linewidth(1.0)
         draw_ticks(ax, look)
+        set_arrows(ax, look["arrows"])
+        if look["cross"] and _may_cross(ax):
+            cross_at_zero(ax)
     if grid:
         change_grid(ax, look)
-    return ax
 
 
 def change_grid(ax: Axes, look: Mapping[str, Any]) -> None:
@@ -133,6 +150,19 @@ def change_grid(ax: Axes, look: Mapping[str, Any]) -> None:
         ax.grid(False, which="minor")
     if look["grid_color"] is not None:
         ax.tick_params(which="both", grid_color=look["grid_color"])
+
+
+def _may_cross(ax: Axes) -> bool:
+    """Tell if both axes have numbers of their own."""
+    for name, axis in (("x", ax.xaxis), ("y", ax.yaxis)):
+        shared = getattr(ax, f"get_shared_{name}_axes")()
+        if (
+            axis.get_scale() != "linear"
+            or isinstance(axis.get_major_locator(), _NAMED)
+            or len(shared.get_siblings(ax)) > 1
+        ):
+            return False
+    return not any(_twins(ax))
 
 
 def _twins(ax: Axes) -> Iterator[Axes]:
@@ -167,7 +197,11 @@ def _titles(ax: Axes) -> tuple[Text, ...]:
     return ax.title, ax._left_title, ax._right_title
 
 
-def _write(ax: Axes, look: Mapping[str, Any]) -> None:
+def _write(
+    ax: Axes,
+    look: Mapping[str, Any],
+    colors: Mapping[str, str] | None,
+) -> None:
     """Choose the letters of all the texts, and their size."""
     axes = [ax, *ax.child_axes]
     if look["font"] is not None:
@@ -196,9 +230,12 @@ def _write(ax: Axes, look: Mapping[str, Any]) -> None:
         if (legend := ax.get_legend()) is not None:
             for text in legend.get_texts():
                 text.set_fontsize(0.9 * size)
+    paint = look["title_color"]
+    if paint == "axis":
+        paint = colors["frame"] if colors else None
     for text in _titles(ax):
-        if look["title_color"] is not None:
-            text.set_color(look["title_color"])
+        if paint is not None:
+            text.set_color(paint)
         if look["title_weight"] is not None:
             text.set_fontweight(look["title_weight"])
         if size is not None:
@@ -363,7 +400,7 @@ def draw_fit(
         ax.annotate(
             "\n".join(text),
             (float(right), float(top)),
-            (-12 if right else 12, -12 if top else 12),
+            (-20 if right else 20, -12 if top else 20),
             xycoords="axes fraction",
             textcoords="offset points",
             ha=side,

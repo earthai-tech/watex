@@ -28,7 +28,7 @@ _DEFAULTS: dict[str, Any] = {
     "section_boreholes": True,
     "curve_grid": "dotted",
     "axis_color": None,
-    "look": "plain",
+    "look": "watex",
     "points": None,
     "fit_line": True,
 }
@@ -107,8 +107,8 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     ),
     "look": (
         _accepted_by(read_look_option),
-        "'watex' or 'plain', or a dict that changes one of them, such "
-        "as {'style': 'watex', 'ticks': 'out'}",
+        "'watex', 'x1d' or 'plain', or a dict that changes one of "
+        "them, such as {'style': 'x1d', 'ticks': 'out'}",
     ),
     "points": (
         _accepted_by(read_points, none=True),
@@ -210,14 +210,18 @@ def set_options(**options: Any) -> None:
     axis_color : color or dict, optional
         Color of the axes, or a dict with ``"frame"``, ``"x"`` and
         ``"y"``. With None, the color of the look.
-    look : {"plain", "watex"} or dict
-        Look of all the figures. ``"watex"`` has closed blue axes with
-        ticks inside, and its own letters. A dict changes one of them,
-        such as ``{"style": "watex", "ticks": "out"}``. Its keys are
+    look : {"watex", "x1d", "plain"} or dict
+        Look of all the figures. ``"watex"`` has two blue axes with
+        arrows, which cross at zero, and black closed axes for a
+        logarithmic paper. ``"x1d"`` closes all the axes in blue, as
+        the programs that interpret soundings. ``"plain"`` leaves the
+        axes of Matplotlib. A dict changes one of them, such as
+        ``{"style": "x1d", "ticks": "out"}``. Its keys are
         ``style``, ``font``, ``font_size``, ``title_color``,
         ``title_weight``, ``frame`` (``"box"`` or ``"open"``),
         ``ticks`` (``"in"`` or ``"out"``), ``minor_ticks``, ``grid``
-        (``"full"``, ``"light"`` or ``"none"``) and ``grid_color``.
+        (``"full"``, ``"light"`` or ``"none"``), ``grid_color``,
+        ``arrows`` and ``cross`` (True or False).
     points : dict, optional
         How to draw the measured points: ``marker``, ``size``,
         ``color``, ``edge``, ``edge_width`` and ``alpha``.

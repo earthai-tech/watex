@@ -8,7 +8,9 @@ from typing import Any
 from ..exceptions import ValidationError
 from ._grid import _closest, check_color
 
-LOOKS = ("plain", "watex")
+LOOKS = ("watex", "x1d", "plain")
+_INK = "#222222"
+_BLUE = "#1c2fa8"
 #: The letters that come with WATex, the same on every computer.
 FONT = "WATex Sans"
 
@@ -25,20 +27,46 @@ _BASES: dict[str, dict[str, Any]] = {
         "minor_ticks": None,
         "grid": None,
         "grid_color": None,
+        "arrows": False,
+        "cross": False,
     },
-    # Blue closed axes with ticks inside, as in the programs that
-    # interpret soundings.
+    # Two blue axes with arrows, which cross at zero.
     "watex": {
         "font": FONT,
         "font_size": None,
-        "axis_color": "#1c2fa8",
-        "title_color": "#1c2fa8",
+        "axis_color": _BLUE,
+        "title_color": "axis",
         "title_weight": "bold",
-        "frame": "box",
+        "frame": "open",
         "ticks": "in",
         "minor_ticks": True,
         "grid": "light",
         "grid_color": "#d6dbe8",
+        "arrows": True,
+        "cross": True,
+    },
+}
+# Blue closed axes with ticks on four sides, as in the programs that
+# interpret soundings.
+_BASES["x1d"] = {
+    **_BASES["watex"],
+    "frame": "box",
+    "arrows": False,
+    "cross": False,
+}
+# What changes in the look "watex" for some figures. A logarithmic
+# paper, as that of a sounding, is black and closed. The layers beside
+# it are black too.
+_KINDS: dict[str, dict[str, Any]] = {
+    "open": {},
+    "dark": {"axis_color": _INK},
+    "log": {
+        **_BASES["plain"],
+        "font": FONT,
+        "axis_color": _INK,
+        "title_color": "axis",
+        "title_weight": "bold",
+        "frame": "box",
     },
 }
 _KEYS = ("style", *(k for k in _BASES["plain"] if k != "axis_color"))
@@ -53,8 +81,14 @@ _FIT = ("color", "width", "line", "equation", "r2", "place")
 _PLACES = ("upper left", "upper right", "lower left", "lower right")
 
 
-def read_look_option(look: str | Mapping[str, Any]) -> dict[str, Any]:
-    """Return the complete look of the figures."""
+def read_look_option(
+    look: str | Mapping[str, Any], kind: str = "open"
+) -> dict[str, Any]:
+    """Return the complete look of the figures of one kind.
+
+    ``kind`` is ``"log"`` for two logarithmic axes, ``"dark"`` for the
+    layers of a sounding, and ``"open"`` for the others.
+    """
     if isinstance(look, str):
         look = {"style": look}
     _check_keys(look, _KEYS, "look", "{'ticks': 'out'}")
@@ -71,10 +105,12 @@ def read_look_option(look: str | Mapping[str, Any]) -> dict[str, Any]:
         if name in own:
             check_color(own[name], f"`look` key {name!r}")
     _check_number(own, "font_size", "look")
-    _check_yes_no(own, "minor_ticks", "look")
+    for name in ("minor_ticks", "arrows", "cross"):
+        _check_yes_no(own, name, "look")
     if "font" in own:
         _check_font(own["font"])
-    return {**_BASES[style], **own}
+    kinds = _KINDS[kind] if style == "watex" else {}
+    return {**_BASES[style], **kinds, **own}
 
 
 def read_points(points: Mapping[str, Any] | None) -> dict[str, Any]:

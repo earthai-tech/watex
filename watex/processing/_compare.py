@@ -96,7 +96,12 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     name = "Sounding" if x == "ab2" else "Profile"
     if x == "ab2" and (old[x] > 0).any():
         fit_log_axis(ax.xaxis, old[x][old[x] > 0])
-    tidy(ax, f"{name}: {int(use.sum())} measurements", full=True)
+    tidy(
+        ax,
+        f"{name}: {int(use.sum())} measurements",
+        full=True,
+        look=False,
+    )
     return style_axes(ax) if x == "ab2" else plain_axes(ax)
 
 

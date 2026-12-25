@@ -57,21 +57,30 @@ The two data sets come from two places of Ivory Coast. In your report, use the l
 The look of WATex
 -----------------
 
-One line at the start gives all your figures the same look: closed blue axes with ticks inside, as in the programs that interpret
-soundings, and letters that are the same on every computer.
+All the figures have the same look, with letters that are the same on every computer:
 
-.. code-block:: pycon
-
-   >>> wx.set_options(look="watex")
-   >>> erp.plot().xaxis.label.get_color()
-   '#1c2fa8'
+- two blue axes with arrows and ticks inside. If both begin at zero, they cross there as a plus sign;
+- black closed axes for a logarithmic paper, such as that of a sounding.
 
 .. figure:: /images/getting_started/look.png
-   :alt: Predicted flows, a profile, a sounding and a map with blue closed axes.
+   :alt: Predicted flows, a profile and a map with open blue axes, and a sounding with closed black axes.
    :align: center
    :width: 100%
 
-   Four methods with ``look="watex"``. The colors of the data and of the sections do not change.
+   Four methods with the usual look.
+
+``look="x1d"`` closes all the axes in blue, with ticks on the four sides, as in the programs that interpret soundings:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(look="x1d")
+
+.. figure:: /images/getting_started/look_x1d.png
+   :alt: The same four figures with closed blue axes.
+   :align: center
+   :width: 100%
+
+   The same figures with ``look="x1d"``.
 
 A dict changes a part of it, and ``axis_color`` the color of the axes:
 
@@ -89,13 +98,15 @@ A dict changes a part of it, and ``axis_color`` the color of the axes:
    * - Key of ``look``
      - Use
    * - ``style``
-     - ``"watex"``, or ``"plain"`` for the axes of Matplotlib
+     - ``"watex"``, ``"x1d"``, or ``"plain"`` for the axes of Matplotlib
    * - ``font``, ``font_size``
      - A font of your computer such as ``"Arial"``, and its size
    * - ``title_color``, ``title_weight``
      - Such as ``"black"`` and ``"normal"``
    * - ``frame``
      - ``"box"`` or ``"open"``
+   * - ``arrows``, ``cross``
+     - ``False`` for no arrows, or for axes that do not cross at zero
    * - ``ticks``, ``minor_ticks``
      - ``"in"`` or ``"out"``, and ``False`` for no small ticks
    * - ``grid``, ``grid_color``
@@ -125,7 +136,7 @@ The usual look comes back with:
 
 .. code-block:: pycon
 
-   >>> wx.set_options(look="plain")
+   >>> wx.set_options(look="watex")
 
 .. _figures-grids:
 

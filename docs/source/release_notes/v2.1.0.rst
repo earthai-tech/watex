@@ -53,8 +53,8 @@ Highlights
   a line. Soundings also choose their number of layers, resist spikes and show their equivalent models. See :ref:`guide-sounding-interpretation`
   and :ref:`guide-profiling-interpretation`.
 - |API Change| **Figures of soundings.** They now have two logarithmic axes and a dotted grid. See :ref:`figures-grids` for the other looks.
-- |Feature| **One look for your figures.** ``set_options(look="watex")`` gives them blue closed axes and the same letters, and you can change
-  each part. See :ref:`figures-look`.
+- |API Change| **One look for all the figures.** They have open axes with arrows and the same letters, and you can change each part.
+  ``set_options(look="plain")`` gives the old figures. See :ref:`figures-look`.
 - |Feature| **Water supply of villages.** :class:`~watex.WaterPoints` checks a list of water points and makes the table of the villages. :class:`~watex.HouseholdSurvey`
   reads the interviews of families, and :class:`~watex.WaterTrend` finds the loss of flow. The
   forecast has scenarios and can be compared with the field, and the priority says its reasons. See :ref:`guide-water-points`.

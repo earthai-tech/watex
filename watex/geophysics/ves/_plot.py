@@ -111,7 +111,10 @@ def draw_views(
             continue
         # The grid of the curve is only for the curve.
         plain_axes(
-            one, "none" if name == "ground" else "light", axis_color
+            one,
+            "none" if name == "ground" else "light",
+            axis_color,
+            kind="log" if name == "ground" else "dark",
         )
         one.grid(False, which="minor")
     if alone:
@@ -226,7 +229,7 @@ def _draw_curve(
     if np.isfinite(model.ohmic_ratio_):
         title += f", ohmic ratio {model.ohmic_ratio_:.2f}"
     fit_log_axis(ax.yaxis, np.concatenate(values))
-    tidy(ax, title, below=-0.27, full=True)
+    tidy(ax, title, below=-0.27, full=True, look=False)
 
 
 def _bottom(model: VerticalSounding) -> float:

@@ -54,8 +54,8 @@ FIGURES = [draw_profile, draw_sounding, draw_map, draw_river]
 
 
 @pytest.mark.parametrize("draw", FIGURES)
-def test_all_figures_have_the_look(draw):
-    with wx.option_context(look="watex"):
+def test_closed_axes(draw):
+    with wx.option_context(look="x1d"):
         ax = draw()
     ax.figure.canvas.draw()
     assert ax.xaxis.label.get_color() == BLUE
@@ -79,19 +79,97 @@ def test_change_a_part(draw):
     assert ax.yaxis.label.get_fontname() == "DejaVu Sans"
 
 
-def test_the_usual_look_does_not_change():
-    ax = draw_map()
-    assert ax.xaxis.label.get_color() == "black"
-    assert draw_sounding().xaxis.label.get_color() == "#222222"
+@pytest.mark.parametrize("draw", [draw_profile, draw_map])
+def test_the_usual_axes_are_open(draw):
+    ax = draw()
+    ax.figure.canvas.draw()
+    assert ax.xaxis.label.get_color() == BLUE
+    assert ax.yaxis.label.get_fontname() == "WATex Sans"
+    assert ax.xaxis.get_tick_params()["direction"] == "in"
+    assert not ax.spines["top"].get_visible()
+    assert not ax.spines["right"].get_visible()
+    assert not has_top_ticks(ax)
+    assert len(ax.artists[0]._shapes()) == 2
+
+
+@pytest.mark.parametrize("draw", [draw_sounding, draw_river])
+def test_logarithmic_paper_is_black_and_closed(draw):
+    ax = draw()
+    assert ax.spines["top"].get_visible()
+    assert ax.xaxis.label.get_color() == "#222222"
+    assert not ax.artists
+
+
+def test_a_linear_sounding_is_closed_too():
+    data = wx.datasets.load_boundiali()
+    ax = wx.VerticalSounding().fit(data).plot(xscale="linear")
+    assert ax.spines["top"].get_visible()
+    assert ax.spines["left"].get_position() == ("outward", 0.0)
+    assert not ax.artists
+
+
+def test_plain_axes():
+    with wx.option_context(look="plain"):
+        ax = draw_map()
+        assert ax.xaxis.label.get_color() == "black"
+        assert not ax.artists
+        assert draw_sounding().xaxis.label.get_color() == "#222222"
+
+
+def test_axes_cross_at_zero():
+    _, ax = plt.subplots()
+    ax.plot([0, 5, 10], [0, 3, 8])
+    wx.apply_look(wx.apply_look(ax))
+    assert ax.spines["left"].get_position() == ("data", 0)
+    assert ax.spines["bottom"].get_position() == ("data", 0)
+    assert -0.6 < ax.get_xlim()[0] < 0
+    # Later points still change the limits.
+    ax.plot([20], [30])
+    assert ax.get_xlim()[1] > 20
+
+
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [
+        ([0, 5, 10], [3, 5, 9]),
+        ([0, 5, 10], [0, -5, 9]),
+        ([-3, 5, 10], [0, 5, 9]),
+        (["a", "b", "c"], [0, 5, 9]),
+    ],
+)
+def test_axes_do_not_cross_elsewhere(x, y):
+    _, ax = plt.subplots()
+    ax.plot(x, y)
+    wx.apply_look(ax)
+    assert ax.spines["left"].get_position() != ("data", 0)
+
+
+def test_arrows_follow_the_axes():
+    _, ax = plt.subplots()
+    ax.plot([1, 2], [1, 2])
+    wx.apply_look(ax)
+    (arrows,) = ax.artists
+    assert len(arrows._shapes()) == 2
+    # An arrow at the top of a depth axis would show the wrong way.
+    ax.invert_yaxis()
+    assert len(arrows._shapes()) == 1
+    ax.spines["right"].set_visible(True)
+    assert not arrows._shapes()
+    ax.figure.canvas.draw()
+    with wx.option_context(look={"arrows": False}):
+        wx.apply_look(ax)
+    assert not ax.artists
 
 
 def test_the_grid_of_a_sounding_stays():
     grid = {"style": "dotted", "frame": "open"}
     data = wx.datasets.load_boundiali()
     ves = wx.VerticalSounding().fit(data)
-    with wx.option_context(look="watex"):
-        ax = ves.plot(grid=grid)
-        assert ax.xaxis.get_minor_ticks()[0].gridline.get_visible()
+    for look in ("watex", "x1d"):
+        with wx.option_context(look=look):
+            ax = ves.plot(grid=grid)
+        line = ax.xaxis.get_minor_ticks()[0].gridline
+        assert line.get_visible()
         assert not ax.spines["top"].get_visible()
 
 
@@ -100,7 +178,7 @@ def test_no_ticks_over_a_second_axis():
     ax.plot([1, 2], [1, 2])
     other = ax.twiny()
     other.set_xlabel("Other")
-    with wx.option_context(look="watex"):
+    with wx.option_context(look="x1d"):
         wx.apply_look(ax)
     assert not has_top_ticks(ax)
     assert other.xaxis.label.get_color() == BLUE

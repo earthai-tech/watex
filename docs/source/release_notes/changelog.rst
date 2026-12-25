@@ -47,8 +47,9 @@ Added
 
 .. rubric:: Look of the figures
 
-- |Feature| ``set_options(look="watex")`` gives all the figures the same look: closed blue axes with ticks inside, and letters that
-  come with WATex. A dict changes a part of it. See :ref:`figures-look`.
+- |API Change| All the figures have the same look: open blue axes with arrows, which cross at zero, black closed axes for the
+  soundings, and letters that come with WATex. ``set_options(look="plain")`` gives the old figures. See :ref:`figures-look`.
+- |New| ``set_options(look="x1d")`` closes the axes in blue, with ticks on the four sides. A dict changes a part of a look.
 - |New| :func:`~watex.apply_look` gives this look to your own figures of Matplotlib.
 - |New| The option ``points`` changes the measured points, and so does ``points`` of :func:`~watex.plot_map` and
   :meth:`GroundwaterExploration.plot <watex.GroundwaterExploration.plot>`.

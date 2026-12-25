@@ -219,7 +219,7 @@ def _finish(
 ) -> Axes:
     ax.set_xlabel("Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
-    tidy(ax, title, full=True)
+    tidy(ax, title, full=True, look=False)
     return plain_axes(ax, "light", axis_color)
 
 

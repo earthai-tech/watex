@@ -56,8 +56,8 @@ def draw_grids():
     save(figure, "getting_started/grids.png")
 
 
-def draw_look():
-    """Four methods with the look of WATex."""
+def draw_looks():
+    """Four methods with the two looks of WATex."""
     study = wx.GroundwaterExploration(
         features=["power", "magnitude", "shape", "type", "geology"],
         minimum_flow=1.0,
@@ -68,20 +68,21 @@ def draw_look():
         wx.datasets.load_boundiali(sounding="SE4")
     )
     lines = wx.datasets.load_gbalo().query("line > 1")
-    with wx.option_context(look="watex"):
-        figure, axes = plt.subplots(
-            2, 2, figsize=(13, 10.5), layout="constrained"
-        )
-        study.plot(ax=axes[0, 0])
-        erp.plot(ax=axes[0, 1])
-        ves.plot(axes[1, 0])
-        wx.plot_map(
-            lines, color="resistivity", log=True, ax=axes[1, 1]
-        )
-    save(figure, "getting_started/look.png")
+    for look, name in (("watex", "look"), ("x1d", "look_x1d")):
+        with wx.option_context(look=look):
+            figure, axes = plt.subplots(
+                2, 2, figsize=(13, 10.5), layout="constrained"
+            )
+            study.plot(ax=axes[0, 0])
+            erp.plot(ax=axes[0, 1])
+            ves.plot(axes[1, 0])
+            wx.plot_map(
+                lines, color="resistivity", log=True, ax=axes[1, 1]
+            )
+        save(figure, f"getting_started/{name}.png")
 
 
 if __name__ == "__main__":
-    draw_look()
+    draw_looks()
     draw_grids()
     make_report()

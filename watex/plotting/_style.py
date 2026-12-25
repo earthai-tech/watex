@@ -95,10 +95,12 @@ def tidy(
     below: float = -0.32,
     full: bool = False,
     columns: int = 4,
+    look: bool = True,
 ) -> Axes:
     """Add the title, a light grid and a legend under the axes.
 
-    ``full`` draws the grid in both directions, with minor lines.
+    ``full`` draws the grid in both directions, with minor lines. With
+    ``look=False``, another function gives the look after this one.
     """
     ax.set_title(title, loc="left")
     if full:
@@ -118,4 +120,4 @@ def tidy(
         frameon=False,
         fontsize="small",
     )
-    return apply_look(ax)
+    return apply_look(ax) if look else ax

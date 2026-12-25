@@ -117,5 +117,5 @@ def plot_soundings(
     ax.set_ylabel("Apparent resistivity (ohm.m)")
     count = len(soundings)
     title = f"{count} soundings" if count > 1 else "1 sounding"
-    tidy(ax, title, below=-0.27, full=True)
+    tidy(ax, title, below=-0.27, full=True, look=False)
     return style_axes(ax, grid, axis_color)

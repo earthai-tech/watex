@@ -353,6 +353,6 @@ def test_profiles_never_take_the_grid_of_the_soundings(line):
             ax.figure.canvas.draw()
             assert ax.get_yscale() == "linear"
             grid = ax.yaxis.get_major_ticks()[0].gridline
-            assert grid.get_color() == "#cfcfcf"
+            assert grid.get_color() == "#d6dbe8"
             assert not ax.spines["top"].get_visible()
     plt.close("all")
