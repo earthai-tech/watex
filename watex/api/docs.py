@@ -64,6 +64,14 @@ optional
             logarithmic paper. A dict changes one of them:
             ``{"style": "paper", "minor": "tan"}``. By default, the
             option ``curve_grid`` of :func:`~watex.set_options`.
+        shape : {"tall", "equal", "paper", "fill"} or float, optional
+            Shape of the curve on two logarithmic axes. ``"tall"``
+            draws a decade of resistivity 1.5 times as long as one of
+            AB/2, ``"equal"`` as long, ``"paper"`` the same on whole
+            decades, and ``"fill"`` takes all the room. A number is
+            your own ratio. The results, such as the ohmic area, do
+            not depend on it. By default, the option ``curve_shape``
+            of :func:`~watex.set_options`.
         axis_color : color or dict, optional
             Color of the axes, or a dict with ``"frame"``, ``"x"`` and
             ``"y"``. By default, the option ``axis_color``.

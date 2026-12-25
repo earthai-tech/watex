@@ -6,6 +6,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import ticker
 
+from ..api._grid import read_shape
+from ..api.options import get_options
 from ..api.typing import ArrayLike
 from ._frame import apply_look
 
@@ -18,8 +20,10 @@ __all__ = [
     "FORBIDDEN",
     "MARK",
     "SECTION",
+    "curve_size",
     "fit_log_axis",
     "new_axes",
+    "shape_curve",
     "tidy",
 ]
 
@@ -46,16 +50,25 @@ def new_axes(
     return ax
 
 
-def fit_log_axis(axis: Axis, values: ArrayLike) -> None:
+def fit_log_axis(
+    axis: Axis,
+    values: ArrayLike,
+    *,
+    low: float | None = None,
+    high: float | None = None,
+) -> None:
     """Fit a logarithmic axis to its values, with readable ticks.
 
     The axis ends at a power of ten when one is near, or else at 2 or
     5 times a power of ten. Powers of ten are labelled, and so are 20,
-    50, 200 and 500 when there is room.
+    50, 200 and 500 when there is room. ``low`` and ``high`` choose
+    an end.
     """
     values = np.asarray(values, dtype=float)
-    low = _log_end(values.min() / 1.05, down=True)
-    high = _log_end(values.max() * 1.05, down=False)
+    if low is None:
+        low = _log_end(values.min() / 1.05, down=True)
+    if high is None:
+        high = _log_end(values.max() * 1.05, down=False)
     axis.axes.set(**{f"{axis.axis_name}scale": "log"})
     axis.axes.set(**{f"{axis.axis_name}lim": (low, high)})
     axis.set_major_locator(ticker.LogLocator(base=10, numticks=20))
@@ -75,6 +88,71 @@ def fit_log_axis(axis: Axis, values: ArrayLike) -> None:
         else ticker.NullFormatter()
     )
     axis.set_tick_params(which="minor", labelsize="small")
+
+
+def curve_size(
+    xscale: str, shape: str | float | None = None
+) -> tuple[float, float]:
+    """Return the size of a new figure with a sounding curve."""
+    if shape is None:
+        shape = get_options()["curve_shape"]
+    ratio, _ = read_shape(shape)
+    # Decades of a chosen length leave the sides of a wide one empty.
+    return (
+        (8, 5.5) if xscale == "linear" or ratio is None else (6.4, 6)
+    )
+
+
+def shape_curve(
+    ax: Axes,
+    spacings: ArrayLike,
+    values: ArrayLike,
+    shape: str | float | None = None,
+) -> None:
+    """Fit the two logarithmic axes of a sounding curve.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+        Axes of the curve.
+    spacings : array-like
+        All that AB/2 must show (m).
+    values : array-like
+        All that the resistivity must show (ohm.m).
+    shape : str or float, optional
+        As the option ``curve_shape`` of :func:`~watex.set_options`,
+        which is used by default.
+    """
+    if shape is None:
+        shape = get_options()["curve_shape"]
+    ratio, ends = read_shape(shape)
+    pairs = (
+        (ax.xaxis, np.asarray(spacings, dtype=float), 0.1),
+        (ax.yaxis, np.asarray(values, dtype=float), 1.0),
+    )
+    for axis, shown, start in pairs:
+        low = high = None
+        if ends != "near":
+            # The small margin is for the errors of the last digit.
+            low = _power(shown.min() * 1.001, down=True)
+        elif axis is ax.xaxis:
+            # Begin near the first layer, not a whole decade before.
+            step = _power(shown.min(), down=True)
+            low = step * np.floor(shown.min() / step * 1.001)
+        if ends == "paper":
+            low = min(low, start)
+            high = max(_power(shown.max() / 1.001, down=False), 1e3)
+        fit_log_axis(axis, shown, low=low, high=high)
+    if ratio is not None:
+        ax.set_aspect(ratio, adjustable="box")
+
+
+def _power(value: float, *, down: bool) -> float:
+    """Return the power of ten before a value, or after it."""
+    exponent = np.log10(value)
+    return float(
+        10.0 ** (np.floor(exponent) if down else np.ceil(exponent))
+    )
 
 
 def _log_end(value: float, *, down: bool) -> float:

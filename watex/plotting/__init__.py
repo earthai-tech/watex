@@ -17,8 +17,10 @@ from ._style import (
     FORBIDDEN,
     MARK,
     SECTION,
+    curve_size,
     fit_log_axis,
     new_axes,
+    shape_curve,
     tidy,
 )
 
@@ -29,6 +31,7 @@ __all__ = [
     "SECTION",
     "above_ground",
     "apply_look",
+    "curve_size",
     "draw_fit",
     "draw_scale",
     "fit_log_axis",
@@ -40,6 +43,7 @@ __all__ = [
     "section_colors",
     "section_levels",
     "set_plot_style",
+    "shape_curve",
     "station_names",
     "style_axes",
     "tidy",

@@ -34,6 +34,7 @@ from watex.plotting import (
     plot_map,
     section_colors,
     section_levels,
+    shape_curve,
     style_axes,
 )
 
@@ -266,10 +267,6 @@ class SoundingView(FigureView):
                     label=label,
                 )
         values = [data["resistivity"][good]]
-        if scale == "log":
-            fit_log_axis(left.xaxis, data["ab2"][good])
-        else:
-            left.set_xlim(0, 1.04 * data["ab2"][good].max())
         model = self.item.model
         if model is not None:
             for i, other in enumerate(self.equivalents):
@@ -313,7 +310,12 @@ class SoundingView(FigureView):
                 ha="center",
                 color="#666666",
             )
-        fit_log_axis(left.yaxis, np.concatenate(values))
+        shown = np.concatenate(values)
+        if scale == "log":
+            shape_curve(left, data["ab2"][good], shown)
+        else:
+            left.set_xlim(0, 1.04 * data["ab2"][good].max())
+            fit_log_axis(left.yaxis, shown)
         right.set_ylim(self._bottom(), 0)
         style_axes(left)
         # Only the curve is read on a logarithmic grid.

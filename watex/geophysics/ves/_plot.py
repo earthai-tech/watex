@@ -15,10 +15,12 @@ from ...plotting import (
     DATA,
     FORBIDDEN,
     MARK,
+    curve_size,
     fit_log_axis,
     new_axes,
     plain_axes,
     points_style,
+    shape_curve,
     style_axes,
     tidy,
 )
@@ -71,6 +73,7 @@ def draw_views(
     xscale: str,
     grid: str | Mapping[str, Any] | None,
     axis_color: str | Mapping[str, str] | None,
+    shape: str | float | None = None,
     reading: SoundingInterpretation | None = None,
 ) -> Axes | Figure:
     """Draw one view, or several in one figure."""
@@ -92,7 +95,9 @@ def draw_views(
         )
         axes = list(axes[0])
     elif ax is None:
-        size = (8, 5.5) if kinds == ["curve"] else (4.4, 5.8)
+        size = (4.4, 5.8)
+        if kinds == ["curve"]:
+            size = curve_size(xscale, shape)
         axes = [new_axes(None, size)]
     else:
         axes = list(np.ravel(ax))
@@ -105,7 +110,10 @@ def draw_views(
     chosen = get_options()["curve_grid"] if grid is None else grid
     color = read_grid(chosen).get("layers", MARK)
     for name, one in zip(kinds, axes, strict=True):
-        _DRAW[name](model, one, xscale, reading, color)
+        if name == "curve":
+            _draw_curve(model, one, xscale, shape, color)
+        else:
+            _DRAW[name](model, one, xscale, reading, color)
         if name == "curve":
             style_axes(one, grid, axis_color)
             continue
@@ -128,7 +136,11 @@ def draw_views(
 
 
 def _draw_curve(
-    model: VerticalSounding, ax: Axes, xscale: str, _: Any, color: str
+    model: VerticalSounding,
+    ax: Axes,
+    xscale: str,
+    shape: str | float | None,
+    color: str,
 ) -> None:
     ax.set_xscale(xscale)
     spacing = model._curve.index.to_numpy()
@@ -178,7 +190,7 @@ def _draw_curve(
             top = max(min(top, model.depth_[0] / 2), first / 10)
     end = max([last, *model.depth_]) * 1.1
     edges = [max(e, top) for e in (top, *model.depth_, end)]
-    ax.stairs(
+    layers = ax.stairs(
         model.resistivity_,
         edges,
         baseline=None,
@@ -217,18 +229,18 @@ def _draw_curve(
         )
     if xscale == "linear":
         ax.set_xlim(left=0, right=1.04 * end)
+        fit_log_axis(ax.yaxis, np.concatenate(values))
     else:
-        fit_log_axis(ax.xaxis, np.array([top, last]))
-        # Begin near the first layer, and not a whole decade before.
-        steps = 10 ** np.floor(np.log10(top)) * np.array([1, 2, 5])
-        ax.set_xlim(left=steps[steps <= top * 1.001].max())
+        shape_curve(ax, [top, last], np.concatenate(values), shape)
+        # The first layer begins at the ground, before any axis.
+        edges[0] = min(ax.get_xlim()[0], edges[0])
+        layers.set_data(edges=edges)
     ax.set_xlabel("AB/2, or depth of the layers (m)")
     ax.set_ylabel("Resistivity (ohm.m)")
     count = len(model.resistivity_)
     title = f"{count} layers" if count > 1 else "1 layer"
     if np.isfinite(model.ohmic_ratio_):
         title += f", ohmic ratio {model.ohmic_ratio_:.2f}"
-    fit_log_axis(ax.yaxis, np.concatenate(values))
     tidy(ax, title, below=-0.27, full=True, look=False)
 
 
