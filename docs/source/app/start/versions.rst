@@ -18,6 +18,13 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-29:
+
+       0.29
+     -
+     - The code of SBC is now private, with its own :ref:`license <app-license>`. Nothing changes in your work: one month free, then a
+       key, and your keys and projects stay good. For Windows, :ref:`SBC without installation <app-install-windows>` is now with the
+       public programs
    * - .. _app-0-28:
 
        0.28

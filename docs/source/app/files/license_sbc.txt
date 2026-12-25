@@ -2,9 +2,9 @@ SBC License
 
 Copyright (c) 2026 Laurent Kouadio (earthai-tech). All rights reserved.
 
-This license is for SBC, Geophysical Imaging ("SBC"): the content of the
-folder "sbc" of the watex repository from version 0.4.0, and the program
-that is built from it.
+This license is for SBC, Geophysical Imaging ("SBC"), from version 0.29.0:
+the program and the code that it is built from. SBC is a paid software
+with a free trial.
 
 1. Free trial. You may install SBC and use it for 30 days, for any
    purpose, without a key.
@@ -24,9 +24,9 @@ that is built from it.
    You may give unchanged copies of the installer to other persons. Each
    of them has the free trial, and then needs a key.
 
-5. The code. The code of SBC can be read by everyone. You may read it,
-   build it and change it for your own use, for study, and to propose
-   changes to the author, as long as sections 1, 2 and 4 are respected.
+5. The code. The code of SBC is private. You receive the program, not its
+   code. You may not take the program apart to find its code, except where
+   the law or section 6 allows it.
 
 6. Other software. SBC uses watex (BSD 3-Clause), Qt and PySide6
    (LGPL 3) and other libraries. Each one keeps its own license, and
@@ -34,8 +34,9 @@ that is built from it.
    includes changing these libraries, and the reverse engineering that is
    needed to correct such changes.
 
-7. Earlier versions. SBC 0.3.0 and the versions before it were published
-   under the BSD 3-Clause license. They keep it.
+7. Earlier versions. Each version keeps the license that it was published
+   with: the BSD 3-Clause license up to SBC 0.3.0, and an SBC License that
+   lets everyone read the code from 0.4.0 to 0.28.0.
 
 8. End. Your right to use SBC ends if you do not respect this license.
 

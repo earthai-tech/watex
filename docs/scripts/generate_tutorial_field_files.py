@@ -327,21 +327,6 @@ def draw():
     save(figure, "overview.png")
 
 
-def draw_sbc():
-    """Open the files in SBC, and keep a picture of its window."""
-    import generate_app_figures as app
-
-    app.FOLDER = IMAGES
-    app.make_app()
-    window = app.open_window(1280, 760)
-    names = ["L1", "L2", "L3", "SE1", "G-80", "G-40", "G0", "G40"]
-    files = [str(DATA / f"{name}.bin") for name in [*names, "G80"]]
-    window.open_paths(files)
-    app.settle(700)
-    app.keep(window, "sbc")
-    app.close(window)
-
-
 def write():
     DATA.mkdir(parents=True, exist_ok=True)
     write_profiles()

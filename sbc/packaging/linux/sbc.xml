@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-sbc-project">
-    <comment>Project of SBC</comment>
-    <comment xml:lang="fr">Projet de SBC</comment>
-    <icon name="sbc"/>
-    <glob pattern="*.sbc"/>
-  </mime-type>
-</mime-info>

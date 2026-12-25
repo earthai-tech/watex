@@ -42,7 +42,7 @@ Highlights
   windows. See :ref:`guide-processing-decays`.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.28.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+- |Feature| **SBC, up to 0.29.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
   :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>`,
   :ref:`several lines on one page <app-compare>` and
   :ref:`lines in 3D <app-fence>`. It shows the :ref:`unusual ground of a line <app-madf>`. It also has the :ref:`interpretation <app-interpretation>` of soundings and profiles, and the
@@ -91,6 +91,9 @@ What changes for you
   changed, use ``max_iter=20``.
 - |API Change| **Soundings look different.** AB/2 is now logarithmic too, and a decade of resistivity is longer than
   a decade of AB/2: see :ref:`figures-shapes`. ``ves.plot(xscale="linear", grid="light")`` gives the figure of 2.0.
+- |Breaking| **SBC has its own private repository.** From 0.29, its code is no longer beside WATex, so ``pip`` can not install it. Take
+  the program for :ref:`Windows or Linux <app-install>`: it opens your projects, and your free month or your key goes on. WATex stays
+  free and open.
 - |API Change| **Projects of SBC.** SBC opens your older projects, and keeps their sections as they are. A version before 0.13 does not open
   a project of a version after it.
 - |New| **SBC looks for new versions.** From 0.25, it reads the public list of its versions once a day. It sends nothing about you or your

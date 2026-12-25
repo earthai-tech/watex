@@ -36,9 +36,9 @@ Pull request
 Send it to the branch ``v2``. It holds the code, its tests, its page in the user guide and
 one line in the :ref:`changelog`.
 
-One workflow of GitHub, ``checks``, runs the same commands. On a pull request it is short: Linux,
-the documentation, and SBC if the change touches it. A new commit stops the check of the one
+One workflow of GitHub, ``checks``, runs the same commands. On a pull request it is short: Linux
+and the documentation. A new commit stops the check of the one
 before, and the merge stops what still runs. A push without a pull request starts nothing. After
-a merge, ``v2`` gets the complete check, with Windows and the programs of SBC. When several pull
+a merge, ``v2`` gets the complete check, with Windows. When several pull
 requests are merged one after the other, only the last one waits for it. The line ``all`` says
 if everything passed.

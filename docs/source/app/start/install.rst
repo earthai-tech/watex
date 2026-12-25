@@ -4,37 +4,33 @@ Download and start SBC
 ======================
 
 Can you try SBC on the computer that you have, today and without help? On Windows and on Linux,
-yes: one file is enough, without Python. If you already use Python, install it like a package.
+yes: one file is enough, without Python and without an account. All of SBC works for 30 days, for
+free. Then it is a paid program, which needs a :ref:`license key <app-license>`.
 
 Choose your way
 ---------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 19 26 28 27
+   :widths: 20 38 42
 
    * -
      - The Windows program
      - The Linux program
-     - The Python package
    * - Computer
      - Windows 10 or 11, 64 bits
      - Ubuntu 22.04, Debian 12, Mint 21, Fedora 36 or later, 64 bits (Intel or AMD)
-     - Windows or Linux. macOS should work, but nobody tested it yet
    * - You need first
      - Nothing
      - Nothing
-     - Python 3.11 or later, and Git
    * - Size
      - About 90 MB to download
      - 110 to 150 MB to download
-     - About 600 MB on the disk, with the libraries
    * - Good for
      - Field work, a class, a colleague
      - The same, on Linux
-     - People who also write scripts with WATex
 
-All have the same window and give the same numbers. After the download, SBC works without
+Both have the same window and give the same numbers. There is no program for macOS yet. After the download, SBC works without
 internet, and your data stay on your computer. It only :ref:`looks for a new version <app-update>` once a day, if you let it.
 
 .. _app-install-windows:
@@ -71,13 +67,11 @@ The installation
 
 .. note::
 
-   Where you can not install a program, there is also **SBC without installation**. This one still
-   needs a free `GitHub account <https://github.com/login>`__. Sign in, open the first line of the
-   `list of the builds
-   <https://github.com/earthai-tech/watex/actions/workflows/checks.yml?query=branch%3Av2+is%3Asuccess>`__,
-   and take it under **Artifacts**. Extract the whole folder and open ``SBC.exe`` in it. Keep its
-   files together: the program does not start from inside the ``.zip`` file, or if you move it
-   alone.
+   Where you can not install a program, there is also **SBC without installation**, from version
+   0.29. In the `list of the versions <https://github.com/earthai-tech/watex/releases?q=sbc-v>`__,
+   open *Assets* and take the file that ends with ``-windows.zip``. Extract the whole folder and
+   open ``SBC.exe`` in it. Keep its files together: the program does not start from inside the
+   ``.zip`` file, or if you move it alone.
 
 The warning of Windows
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -132,51 +126,6 @@ There are two files for Linux. The download of each one starts at once, and need
 
 GitHub tries both files on Ubuntu, Debian and Fedora before they are published. SBC is free for 30
 days on Linux too, and then needs a key: see :ref:`app-license`.
-
-The Python package
-------------------
-
-Make an environment for SBC, so that it does not change your other tools. In a terminal:
-
-.. tab-set::
-
-   .. tab-item:: Windows, Git Bash
-
-      .. code-block:: bash
-
-         python -m venv sbc-env
-         source sbc-env/Scripts/activate
-
-   .. tab-item:: Linux and macOS
-
-      .. code-block:: bash
-
-         python3 -m venv sbc-env
-         source sbc-env/bin/activate
-
-   .. tab-item:: Anaconda
-
-      .. code-block:: bash
-
-         conda create -n sbc python=3.12
-         conda activate sbc
-
-Then install WATex and SBC, and open the window:
-
-.. code-block:: bash
-
-   pip install "watex @ git+https://github.com/earthai-tech/watex@v2" \
-       "sbc @ git+https://github.com/earthai-tech/watex@v2#subdirectory=sbc"
-   sbc
-
-Next time, activate the environment and write ``sbc``. To change the code of SBC, install it from
-a copy of the repository:
-
-.. code-block:: bash
-
-   git clone -b v2 https://github.com/earthai-tech/watex
-   cd watex
-   pip install -e . -e ./sbc
 
 The first start
 ---------------
@@ -301,11 +250,9 @@ In the other cases, do it yourself:
        repeat ``sudo apt install`` with it
    * - SBC without installation
      - Take the new folder, and delete the old one
-   * - The Python package
-     - Repeat the ``pip install`` above with ``--force-reinstall --no-deps`` after ``install``.
-       Without these words, ``pip`` can keep the old code when the version has the same number
-   * - A copy of the repository
-     - ``git pull`` in the folder ``watex``
+   * - The Python package, up to 0.28
+     - Take the program for Windows or Linux. From 0.29, there is no Python package of SBC: see
+       :ref:`app-license`. Your projects open in it, and your free month or your key goes on
 
 What SBC writes on your computer
 --------------------------------
@@ -326,8 +273,7 @@ What SBC writes on your computer
      - The settings of your Windows or Linux account
 
 To remove SBC, use ``Settings > Apps`` of Windows, or ``sudo apt remove sbc-geophysics`` for the
-package ``.deb``. Delete the file if you have the single one, or the environment ``sbc-env`` if you
-used Python. Delete the folder of the log too if you want nothing left. Look first that no safety copy in it is still useful.
+package ``.deb``. Delete the file if you have the single one. Delete the folder of the log too if you want nothing left. Look first that no safety copy in it is still useful.
 
 If SBC does not start
 ---------------------
@@ -341,20 +287,14 @@ If SBC does not start
    * - The download does not start
      - Take the file ``setup.exe`` in the `list of the versions
        <https://github.com/earthai-tech/watex/releases?q=sbc-v>`__, under *Assets*
-   * - *SBC without installation* can not be pressed on GitHub
-     - Sign in, then open the page again
    * - A message about a missing file or ``.dll``
      - Open the installer again. Without installation, extract the whole ``.zip`` file again
    * - The antivirus removes ``SBC.exe``
-     - Ask the person who manages the computer, or use the Python package
+     - Ask the person who manages the computer to allow it
    * - The single file for Linux says that it needs FUSE
      - ``sudo apt install fuse3``, or start it with ``--appimage-extract-and-run``
    * - ``apt`` says that ``libc6`` is too old
-     - Your system is older than Ubuntu 22.04 or Debian 12. Use the Python package
-   * - ``sbc`` is not a known command
-     - Activate the environment first
-   * - ``pip`` says that it requires a different Python
-     - Your Python is older than 3.11. Install a newer one, or use Anaconda as above
+     - Your system is older than Ubuntu 22.04 or Debian 12. A newer system is needed
    * - On Linux, a message about ``libEGL`` or the ``xcb`` plugin
      - ``sudo apt install libegl1 libgl1 libxcb-cursor0``, on Ubuntu and Debian
 

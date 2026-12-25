@@ -27,8 +27,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - Edit
      - Undo and redo, rename, remove from the project
    * - View
-     - Logarithmic AB/2 and grid of the soundings, color of the axes, *Space under the distances* of the
-       sections, fold each panel, *Figure alone*
+     - The look of the figures, :ref:`below <app-menu-view>`, then the actions that fold each panel, and *Figure alone*
    * - Data
      - :ref:`Process the data <app-processing>` before the inversion, and the statistics of their quality
    * - Calculate
@@ -97,6 +96,40 @@ File
      - Ctrl+Q
      - Closes SBC, after a question if something is not saved
 
+*Open data as* has six kinds: a sounding, a profile, a line of ERT, IP or SIP, a map of parallel lines, a table of boreholes,
+and SSIP recordings.
+
+.. _app-menu-view:
+
+View
+----
+
+The grid, the shapes, the colors and the space are kept on your computer, for all the projects. :ref:`app-display` shows what they
+change.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Action
+     - What you choose
+   * - Logarithmic AB/2
+     - The axis of the distances of a sounding: logarithmic, or linear without the check
+   * - Grid of the soundings
+     - Dotted, brown paper, gray, light or none
+   * - Shape of the soundings
+     - Taller resistivity, equal decades, logarithmic paper or the whole window
+   * - Resistivity of the profiles
+     - Linear or logarithmic
+   * - Axes of soundings and profiles
+     - Black, navy, green, red or gray
+   * - Space under the distances
+     - Between the line of the distances and a section: none, small, medium or large
+   * - Fold the project, Fold the settings, Fold the data and the messages
+     - More place for the figure. The same action opens the panel again
+   * - Figure alone
+     - Folds the three panels together
+
 Model
 -----
 
@@ -145,7 +178,7 @@ All the other keys
    * - Ctrl+Z
      - Undo the last change of the data or of the layers
    * - Ctrl+Y
-     - Do the last change of the data again
+     - *Redo the change of the data*, after an undo
    * - Ctrl+1, Ctrl+2, Ctrl+3
      - Fold or open the project, the settings, the data
    * - Ctrl+Up, Ctrl+Down

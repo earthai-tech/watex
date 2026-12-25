@@ -195,24 +195,5 @@ def draw():
     return model, found
 
 
-def draw_sbc():
-    """Do the same work in SBC."""
-    import generate_app_figures as app
-
-    app.FOLDER = IMAGES
-    app.make_app()
-    window = app.open_window(1360, 860)
-    paths = sorted(DATA.glob("L*.csv"))
-    window.open_paths([str(p) for p in paths])
-    window.tree.clearSelection()
-    window.make_fence()
-    window.set_places(DATA / "electrodes.csv")
-    window.item.depth = 34.0
-    app.invert(window)
-    app.settle(900)
-    app.keep(window, "sbc")
-    app.close(window)
-
-
 if __name__ == "__main__":
-    {"write": write, "draw": draw, "sbc": draw_sbc}[sys.argv[1]]()
+    {"write": write, "draw": draw}[sys.argv[1]]()

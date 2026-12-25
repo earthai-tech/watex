@@ -533,20 +533,6 @@ def draw_block():
     save(rock.plot().figure, "rock_body.png")
 
 
-def draw_sbc():
-    """Open the database and the soundings in SBC."""
-    import generate_app_figures as app
-
-    app.FOLDER = IMAGES
-    app.make_app()
-    window = app.open_window(1280, 760)
-    names = ["SE1.bin", "SE2.bin", "SE3.bin", "quarry.gdb"]
-    window.open_paths([str(DATA / name) for name in names])
-    app.settle(700)
-    app.keep(window, "sbc")
-    app.close(window)
-
-
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
     for name in sys.argv[1:] or ["write"]:

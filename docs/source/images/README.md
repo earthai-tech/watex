@@ -3,7 +3,7 @@
 All these figures were drawn with WATex 2.0, from its example datasets or from simulated data.
 
 - `user_guide/`, `theory/` and `examples/` hold the figures of the documentation pages. `docs/scripts/` has one script for each page, which draws them again.
-- `app/` holds pictures of the windows of SBC, drawn by `docs/scripts/generate_app_figures.py`.
+- `app/` holds pictures of the windows of SBC, drawn by SBC, whose code is in a private repository.
 - `cli/` holds what the commands of the CLI pages draw. `docs/scripts/generate_cli.py` runs these commands, and writes their answers in the pages too.
 - `readme/` holds the banner of the README. Its source is `docs/design/readme-banner.html`.
 - The figures below are in this folder, and are free to use in new pages.

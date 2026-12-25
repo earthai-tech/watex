@@ -13,7 +13,7 @@ What SBC does
 
 SBC inverts resistivity and polarization surveys in a window, without any code. Open the
 files of the field, press **Invert**, and read the layers or the section of the ground. The
-calculations are those of WATex.
+calculations are those of WATex. SBC is free for 30 days, then it needs a :ref:`license key <app-license>`.
 
 .. container:: wx-app-actions
 
@@ -154,7 +154,8 @@ Files
 SBC or Python
 -------------
 
-Both give the same numbers, because SBC asks WATex for each of them. You can start in one and
+Both give the same numbers, because SBC asks WATex for each of them. WATex is free and open, and SBC
+is a paid program with a free month. You can start in one and
 continue in the other: SBC exports its results as tables.
 
 .. list-table::

@@ -160,6 +160,10 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Breaking| SBC 0.29: the code of SBC leaves this repository for a private one. SBC stays free for 30 days, then needs a
+  :ref:`license key <app-license>`. Its programs, their updates and these pages stay public, but there is no Python package of SBC
+  any more. WATex does not change: it stays free and open.
+- |New| SBC 0.29: :ref:`SBC without installation <app-install-windows>`, for Windows, is a public file.
 - |Feature| SBC 0.28: the :ref:`MADF <app-madf>` of a line, alone or under its resistivity, with its unusual zones in the tab
   *Interpretation* and in the Excel file.
 - |New| SBC 0.27: soundings are drawn with taller decades of resistivity, and ``View > Shape of the soundings`` has the
