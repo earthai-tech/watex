@@ -452,7 +452,7 @@ WATex: water exploration in Python
    User Guide <user_guide/index>
    Examples <examples/index>
    CLI <cli/index>
-   App <app/index>
+   SBC <app/index>
    Theory <theory/index>
    Development <development/index>
    Release notes <release_notes/index>

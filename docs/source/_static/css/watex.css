@@ -902,7 +902,7 @@ button.wx-badge[aria-pressed="true"] {
   opacity: 0.45;
 }
 
-/* --- Section App: windows of SBC ------------------------------- */
+/* --- Section SBC: windows of SBC ------------------------------- */
 .bd-article .wx-app-lead {
   color: var(--wx-muted);
   font-size: 1.2rem;
