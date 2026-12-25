@@ -1,14 +1,13 @@
-# The desktop application, in the folder sbc.
-# A tag such as sbc-v0.26.0 also publishes the programs in the releases
-# of this repository, where every SBC looks for a new version.
+# The desktop application, in the folder sbc. checks.yml starts this for
+# a change, and sbc-release.yml for a tag such as sbc-v0.26.0.
 name: SBC
 on:
-  push:
-    branches: ["**"]
-    tags: ["sbc-v*"]
-    paths: ["sbc/**", "watex/**", ".github/workflows/sbc.yml"]
-  pull_request:
-    paths: ["sbc/**", "watex/**", ".github/workflows/sbc.yml"]
+  workflow_call:
+    inputs:
+      # false: the short check of a pull request.
+      full:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -20,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.14"]
+        os: ${{ fromJSON(inputs.full && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
+        python-version: ${{ fromJSON(inputs.full && '["3.11", "3.14"]' || '["3.14"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,6 +34,7 @@ jobs:
       - run: pytest sbc/tests -c sbc/pyproject.toml -v -o faulthandler_timeout=150
   # A folder with SBC.exe, for computers without Python.
   windows:
+    if: inputs.full
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -129,6 +129,7 @@ jobs:
           path: dist/SBC-Keys.exe
   # A package for Ubuntu and Debian, and one file for other systems.
   linux:
+    if: inputs.full
     # The oldest system: a program works on newer ones, not on older.
     runs-on: ubuntu-22.04
     steps:
@@ -199,40 +200,3 @@ jobs:
         run: |
           apt-get remove -y sbc-geophysics
           test ! -e /usr/lib/sbc
-  release:
-    if: startsWith(github.ref, 'refs/tags/sbc-v')
-    needs: [test, windows, linux-systems]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - uses: actions/download-artifact@v4
-        with:
-          name: SBC for Windows
-          path: dist
-      - uses: actions/download-artifact@v4
-        with:
-          name: SBC for Linux
-          path: dist
-      - name: Compare the tag with the version
-        run: |
-          if [ ! -f "dist/SBC-${GITHUB_REF_NAME#sbc-v}-setup.exe" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, but the installer is:"
-            ls dist
-            exit 1
-          fi
-      - name: Write what changed
-        run: PYTHONPATH=sbc/src python -m sbc.news > notes.md
-      # Not the "latest" one of the repository, which is for WATex.
-      - name: Publish the programs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/SBC-*-setup.exe \
-            dist/SBC-*-amd64.deb dist/SBC-x86_64.AppImage \
-            --verify-tag --latest=false --notes-file notes.md \
-            --title "SBC ${GITHUB_REF_NAME#sbc-v}"

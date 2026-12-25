@@ -31,7 +31,7 @@ pip install -e . -e ./sbc
 sbc
 ```
 
-On Windows without Python, take the installer in the [releases](https://github.com/earthai-tech/watex/releases?q=sbc-v), without an account, and open it: license, folder, installation, and SBC opens. `SBC without installation`, the program alone in a folder, is in each run of the [SBC workflow](https://github.com/earthai-tech/watex/actions/workflows/sbc.yml), which needs a GitHub account. From 0.25, SBC tells when a new version is out and installs it: see [the releases](#publish-a-version). The program is not signed, so Windows can show a warning the first time.
+On Windows without Python, take the installer in the [releases](https://github.com/earthai-tech/watex/releases?q=sbc-v), without an account, and open it: license, folder, installation, and SBC opens. `SBC without installation`, the program alone in a folder, is in each run of the [checks of `v2`](https://github.com/earthai-tech/watex/actions/workflows/checks.yml?query=branch%3Av2), which needs a GitHub account. From 0.25, SBC tells when a new version is out and installs it: see [the releases](#publish-a-version). The program is not signed, so Windows can show a warning the first time.
 
 On Linux without Python, take `SBC-<version>-amd64.deb` (Ubuntu, Debian, Mint) or `SBC-x86_64.AppImage` (one file for the other systems) in the same releases, from 0.26. The single file updates itself; the package belongs to the system, so SBC only tells that a new one is out.
 
@@ -90,10 +90,10 @@ The keys are signed (Ed25519). `src/sbc/license.py` has the public half, and `ke
 ## Publish a version
 
 1. Write the new number in `src/sbc/__init__.py`, and what changed in `src/sbc/news.md`, `docs/source/app/start/versions.rst` and the changelog. SBC shows `news.md` to the user, so write what they can do now.
-2. Put it on the branch, and wait until the workflow is green.
+2. Put it on `v2`, and wait until the workflow `checks` is green there.
 3. Push a tag with the same number: `git tag sbc-v0.26.0 && git push origin sbc-v0.26.0`.
 4. When the release is there, write its number in `SBC` of `docs/source/conf.py`: the documentation then downloads this version.
 
-The workflow then builds and tries the programs for Windows and Linux, and publishes them in the [releases](https://github.com/earthai-tech/watex/releases) of WATex. Every SBC finds it there within a day. To take a version back, delete its release: SBC no longer proposes it, but it stays where it is already installed.
+The workflow `sbc-release.yml` then builds and tries the programs for Windows and Linux, and publishes them in the [releases](https://github.com/earthai-tech/watex/releases) of WATex. Every SBC finds it there within a day. To take a version back, delete its release: SBC no longer proposes it, but it stays where it is already installed.
 
 These releases must stay public, because each installed SBC reads them without an account. If the code of SBC moves to a private repository, its workflow must publish the installer in the same place, with a token that can write releases in `earthai-tech/watex`. The versions already installed then go on without a change. The address is `PUBLIC` in `src/sbc/updates.py`; a new address only reaches a user after one more update from the old one.

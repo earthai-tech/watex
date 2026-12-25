@@ -1,10 +1,13 @@
+# The tests and the documentation. checks.yml starts them for a change,
+# and release.yml for a tag.
 name: tests
 on:
-  push:
-    # A tag runs these tests from release.yml.
-    branches: ["**"]
-  pull_request:
   workflow_call:
+    inputs:
+      # false: the short check of a pull request.
+      full:
+        type: boolean
+        default: true
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -18,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.11", "3.14"]
+        os: ${{ fromJSON(inputs.full && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
+        python-version: ${{ fromJSON(inputs.full && '["3.11", "3.14"]' || '["3.14"]') }}
         versions: [newest]
         include:
           - os: ubuntu-latest
@@ -65,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(inputs.full && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
