@@ -4,8 +4,40 @@ Water supply of villages
 ========================
 
 A borehole that is enough today can be too small in five years. WATex compares the water that villages need with what
-their boreholes give, for the next years, and helps to choose where to act first. These tools were made for
-WATER4ALL-Africa, and they work with any table of villages. The villages of this page are invented.
+their boreholes give, for the next years, and helps to choose where to act first. These tools work with any
+table, in any country: a village can also be a district, a school or a camp. The villages of this page are invented.
+
+.. _guide-supply-steps:
+
+Steps of a study
+----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 46 54
+
+   * - Step
+     - Tool
+   * - Check the list of water points, and join them by village
+     - :class:`~watex.WaterPoints`, :ref:`guide-water-points`
+   * - Find the water that passes a limit for health
+     - ``alerts_`` of :class:`~watex.WaterPoints`
+   * - Ask families what they use, and how long it takes
+     - :class:`~watex.HouseholdSurvey`, :ref:`guide-households`
+   * - Measure the loss of flow or the fall of the water
+     - :class:`~watex.WaterTrend`, :ref:`guide-water-trend`
+   * - Calculate the risk of the next years
+     - :class:`~watex.SupplyForecast`
+   * - Compare a dry year, a new borehole or more people
+     - :ref:`Scenarios <guide-supply-scenarios>`
+   * - Choose where to act first, and why
+     - :class:`~watex.PriorityIndex`, with its :ref:`reasons and its map <guide-supply-reasons>`
+   * - Compare the forecast with the field
+     - :ref:`guide-supply-check`
+   * - Share the points
+     - :func:`~watex.write_water4all`, for the open platform `WATER4ALL-Africa <https://www.water4all-africa.org/>`__
+
+Each step also works alone. `ANTICIP-EAU-CI <https://www.water4all-africa.org/en/projects/anticip-eau-ci>`__ is an example of a project with these steps.
 
 Needs and capacity of each village
 ----------------------------------
@@ -123,6 +155,73 @@ Add a column for what you know. An empty cell takes the value of the option:
 Village B, which was only expected to be short of water, now has a deficit in the dry season. The mean of the year hides
 the months that matter.
 
+.. _guide-supply-scenarios:
+
+Dry year and new boreholes
+--------------------------
+
+``scenarios`` changes one thing at a time: a dry year that leaves 70 percent of the flow, or a new borehole of 5 m3/h in village C
+that starts in two years:
+
+.. code-block:: pycon
+
+   >>> changes = {
+   ...     "dry year": {"flow_part": 0.7},
+   ...     "new borehole": {"add_flow": {"C": 5}, "from_year": 2},
+   ... }
+   >>> future = supply.scenarios(changes, years=[5])
+   >>> future = future[(future["year"] == 5) & (future["site"] == "C")]
+   >>> future[["scenario", "coverage", "deficit_chance"]].round(2)
+           scenario  coverage  deficit_chance
+   8         as now      0.52            0.99
+   20      dry year      0.37            1.00
+   32  new borehole      1.20            0.22
+
+All the scenarios use the same possible futures, so a difference comes from the change and not from chance.
+
+.. figure:: /images/user_guide/supply_scenarios.png
+   :alt: Chance of a deficit in five years for four villages, as now, in a dry year, with a new borehole, and with both.
+   :align: center
+   :width: 85%
+
+   ``supply.plot("scenarios", changes=changes)``, with the villages of :ref:`guide-water-points`. The new borehole helps village C, but
+   a dry year still brings a deficit.
+
+You can also change ``more_growth`` and ``litres``. WATex does not know how often a dry year comes: ask the meteorological service.
+
+.. _guide-supply-check:
+
+Forecast against the field
+--------------------------
+
+A forecast deserves trust only after a comparison. Fit it on an old survey, then give the new one, with the number of years between the two:
+
+.. code-block:: pycon
+
+   >>> later = pd.DataFrame(
+   ...     {
+   ...         "site": ["A", "B", "C"],
+   ...         "year": [3, 3, 3],
+   ...         "population": [850, 2250, 2700],
+   ...         "flow": [5.9, 5.0, 4.1],
+   ...     }
+   ... )
+   >>> check = supply.compare_with(later)
+   >>> check[["site", "low", "high", "observed", "inside"]].round(2)
+     site   low  high  observed inside
+   0    A  1.74  4.22      2.78   True
+   1    B  0.68  1.63      0.89   True
+   2    C  0.36  0.86      0.61   True
+   >>> check.attrs["log"]
+   ['Only 3 village(s) can be compared. Below 20, chance decides much of the scores.']
+
+``observed`` is the coverage that was measured. About 90 percent of the villages must be ``inside``. If there are fewer, the
+forecast is too sure, and ``errors`` must be larger. ``check.attrs["scores"]`` also has the Brier score of the chances, where 0
+is perfect, beside that of the same chance for all the villages.
+
+On 800 simulated villages with the errors that the forecast supposes, 91 percent were inside. With 40 percent more people than
+expected, only 65 percent were, and the log said it.
+
 Priority of the villages
 ------------------------
 
@@ -161,6 +260,45 @@ problem a mark from 0 to 1 and adds them. The result of the forecast can be one 
 
 ``measure_next`` says which value is missing. Village D has a wide interval for this reason, and it is marked
 ``"not enough data"``.
+
+.. _guide-supply-reasons:
+
+Reasons and map of the priority
+-------------------------------
+
+Two villages can have the same score and need another action. ``reasons_`` gives the points of each problem, and the ranking has the
+largest one:
+
+.. code-block:: pycon
+
+   >>> index.ranking_[["main_problem", "rank_low", "rank_high"]]
+           main_problem  rank_low  rank_high
+   site
+   F        outage_days         1          2
+   C     deficit_chance         1          4
+   B     deficit_chance         2          4
+   D           distance         2          5
+   E     deficit_chance         4          5
+   A         queue_time         6          6
+
+For village F, repair the pump and keep parts ready before you drill. ``rank_low`` and ``rank_high`` are the ranks that the village can have
+when the weights change.
+
+.. figure:: /images/user_guide/supply_reasons.png
+   :alt: Bars of four villages, with one color for each problem.
+   :align: center
+   :width: 85%
+
+   ``index.plot(view="reasons")``, with the villages of :ref:`guide-water-points`.
+
+With the columns ``longitude`` and ``latitude``, ``index.plot(view="map")`` puts the villages on a map:
+
+.. figure:: /images/user_guide/supply_priority_map.png
+   :alt: Map of four villages, colored by their priority, with the names of the first two.
+   :align: center
+   :width: 80%
+
+When two columns rank the villages in the same way, the same problem counts twice. The log says it from eight villages.
 
 Weights and their effect
 ------------------------
@@ -223,6 +361,10 @@ A mark of 0.5 is at the standard, where one exists. Give your own values with ``
      - 0
      - 1
      - From :class:`~watex.SupplyForecast`
+   * - ``basic_share``
+     - 1
+     - 0
+     - Choice of WATex, from :class:`~watex.HouseholdSurvey`
    * - ``quality_ratio``
      - 0
      - 2
@@ -244,7 +386,8 @@ Limits of the forecast
 - The recharge of the aquifer is not simulated. Repeated water levels are the best control of ``decline``.
 - A flow never grows by itself, so its error makes the capacity fall a little, even with ``decline=0``.
 - The errors by default are starting values, not measurements. Replace them with ``errors`` when you know yours.
-- The forecast was checked against exact calculations. It was not yet compared with villages followed for years.
+- The forecast was checked against exact calculations and simulated villages. It was not yet compared with real villages followed for years:
+  do it with yours, see :ref:`guide-supply-check`.
 
 Options
 -------
@@ -303,6 +446,9 @@ Detailed guides
 .. toctree::
    :maxdepth: 1
 
+   water_points
+   households
+   water_trend
    water4all
 
 .. code-dropdown:: /../scripts/generate_user_guide_supply.py

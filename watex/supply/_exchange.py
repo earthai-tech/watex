@@ -317,7 +317,12 @@ def read_water4all(
     else:
         table = pd.read_csv(source)
     if table.empty:
-        raise SurveyError("There is no water point.")
+        raise SurveyError(
+            "The platform answered, but it has no public water point "
+            "there yet."
+            if str(source).startswith("https://")
+            else "There is no water point."
+        )
 
     out = pd.DataFrame(index=table.index)
     known = {

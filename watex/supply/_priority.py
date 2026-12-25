@@ -10,13 +10,14 @@ from sklearn.utils import check_random_state
 
 from ..api.docs import SHARED_DOCS
 from ..api.registry import register
-from ..api.typing import SurveyLike
+from ..api.typing import NDArray, SurveyLike
 from ..base import BaseSurveyModel
 from ..compat.sklearn import (
     COUNT,
     SEED,
     SHARE,
     Interval,
+    StrOptions,
     validate_params,
     whole_from,
 )
@@ -40,10 +41,13 @@ CRITERIA = {
     "queue_time": (0.0, 60.0),
     "outage_days": (0.0, 60.0),
     "dry_season": (1.0, 0.0),
+    # Part of the people with a basic service, or better.
+    "basic_share": (1.0, 0.0),
     # Results of WATex: a chance, and a value divided by its limit.
     "deficit_chance": (0.0, 1.0),
     "quality_ratio": (0.0, 2.0),
 }
+_PLACE = ("longitude", "latitude")
 
 
 @register(
@@ -102,8 +106,11 @@ class PriorityIndex(BaseSurveyModel):
         ``n_first``.
     ranking_ : DataFrame
         One row for each village, the highest score first, with the 90
-        percent interval of the score, the status and the values to
-        measure next.
+        percent interval of the score and of the rank, the main
+        problem, the status and the values to measure next.
+    reasons_ : DataFrame
+        Points that each problem adds to the score, with your weights.
+        They say which action a village needs.
     marks_ : DataFrame
         Mark of each problem, from 0 to 1.
     data_ : DataFrame
@@ -117,11 +124,15 @@ class PriorityIndex(BaseSurveyModel):
     ``queue_time`` and ``collection_time`` (minutes), ``litres`` for
     one person each day, ``people_per_point``, ``outage_days`` each
     year, ``dry_season`` (part of the flow that stays),
-    ``deficit_chance`` of :class:`~watex.SupplyForecast`, and
+    ``deficit_chance`` of :class:`~watex.SupplyForecast`,
+    ``basic_share`` of :class:`~watex.HouseholdSurvey`, and
     ``quality_ratio``, the worst value of the water divided by its
     limit. A mark of 0.5 is at the standard, where one exists: Sphere
     for the distance, the litres and the people, and 30 minutes for
     the collection (WHO and UNICEF).
+
+    A column such as ``litres_error``, the standard error of
+    ``litres``, makes the interval of the village wider.
 
     The index has to be tested with people who know the villages
     before it decides anything.
@@ -210,7 +221,14 @@ class PriorityIndex(BaseSurveyModel):
         """
         criteria = self._check_options()
         frame, log = read_villages(
-            data, tuple(criteria), columns=columns, sheet=sheet
+            data,
+            (
+                *criteria,
+                *(p for p in _PLACE if p not in criteria),
+                *(f"{n}_error" for n in criteria),
+            ),
+            columns=columns,
+            sheet=sheet,
         )
         names = [n for n in criteria if n in frame]
         empty = [n for n in names if frame[n].isna().all()]
@@ -241,12 +259,17 @@ class PriorityIndex(BaseSurveyModel):
         given = np.array(
             [(self.weights or {}).get(n, 1.0) for n in names]
         )
+        _warn_doubles(marks, log)
         known = marks.notna().to_numpy()
         weights = given / given.sum()
         self.data_ = frame
         self.marks_ = marks
         self.site_ = frame["site"].to_numpy(dtype=object)
         self.data_share_ = known @ weights
+        self.reasons_ = 100 * marks * weights + 0.0
+        top = self.reasons_.fillna(-1).to_numpy()
+        main = np.array(names, dtype=object)[top.argmax(axis=1)]
+        main[top.max(axis=1) <= 0] = ""
 
         random = check_random_state(self.random_state)
         shape = (self.n_draws, len(names))
@@ -255,6 +278,7 @@ class PriorityIndex(BaseSurveyModel):
         )
         tried /= tried.sum(axis=1, keepdims=True)
         scores = tried @ np.nan_to_num(marks.to_numpy()).T
+        self._add_errors(scores, tried, criteria, random)
         for i in np.flatnonzero(~known.all(axis=1)):
             # An unknown problem can be absent, or the worst.
             missing = ~known[i]
@@ -266,6 +290,10 @@ class PriorityIndex(BaseSurveyModel):
         )
         self.score_ = middle
         order = np.argsort(-scores, axis=1, kind="stable")
+        ranks = np.argsort(order, axis=1, kind="stable") + 1
+        rank_low, rank_high = np.quantile(
+            ranks, [0.05, 0.95], axis=0, method="nearest"
+        )
         first = order[:, : self.n_first]
         self.first_chance_ = (
             np.bincount(first.ravel(), minlength=len(frame))
@@ -279,6 +307,9 @@ class PriorityIndex(BaseSurveyModel):
                 "low": low,
                 "high": high,
                 "first_chance": self.first_chance_,
+                "rank_low": rank_low.astype(int),
+                "rank_high": rank_high.astype(int),
+                "main_problem": main,
                 "data_share": self.data_share_,
                 "status": np.where(
                     enough, "ranked", "not enough data"
@@ -315,17 +346,26 @@ class PriorityIndex(BaseSurveyModel):
     @validate_params(
         {
             "n_sites": COUNT,
+            "view": [StrOptions(["ranking", "map", "reasons"])],
         }
     )
     def plot(
-        self, n_sites: int = 20, *, ax: Axes | None = None
+        self,
+        n_sites: int = 20,
+        *,
+        view: str = "ranking",
+        ax: Axes | None = None,
     ) -> Axes:
-        """Draw the score of the first villages with its interval.
+        """Draw the score of the villages, its reasons or a map.
 
         Parameters
         ----------
         n_sites : int, default=20
-            How many villages to draw.
+            How many villages to draw. The map has them all.
+        view : {"ranking", "map", "reasons"}, default="ranking"
+            ``"ranking"`` shows the scores with their interval.
+            ``"reasons"`` shows what each problem adds. ``"map"``
+            needs ``longitude`` and ``latitude`` in the table.
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.
 
@@ -333,10 +373,45 @@ class PriorityIndex(BaseSurveyModel):
         -------
         matplotlib Axes
         """
-        from ._plot import plot_priority
+        from ._plot import (
+            plot_priority,
+            plot_priority_map,
+            plot_reasons,
+        )
 
         self._check_fitted()
+        if view == "reasons":
+            return plot_reasons(self, n_sites, ax)
+        if view == "map":
+            places = self.data_.reindex(columns=_PLACE)
+            if not places.notna().all(axis=1).any():
+                raise ValidationError(
+                    "The map needs the columns 'longitude' and "
+                    "'latitude' in the table of the villages."
+                )
+            return plot_priority_map(self, ax)
         return plot_priority(self, n_sites, ax)
+
+    def _add_errors(
+        self,
+        scores: NDArray,
+        tried: NDArray,
+        criteria: Mapping[str, tuple[float, float]],
+        random: Any,
+    ) -> None:
+        """Move the scores as the errors of the values allow."""
+        for j, name in enumerate(self.marks_):
+            if f"{name}_error" not in self.data_:
+                continue
+            error = self.data_[f"{name}_error"].fillna(0).to_numpy()
+            if (error < 0).any():
+                raise SurveyError(f"`{name}_error` must be 0 or more.")
+            best, worst = criteria[name]
+            values = self.data_[name].to_numpy()
+            other = values + error * random.normal(size=scores.shape)
+            mark = np.clip((other - best) / (worst - best), 0, 1)
+            change = mark - self.marks_[name].to_numpy()
+            scores += tried[:, [j]] * np.nan_to_num(change)
 
     def _check_options(self) -> dict[str, tuple[float, float]]:
         out = {**CRITERIA, **(self.criteria or {})}
@@ -358,3 +433,16 @@ class PriorityIndex(BaseSurveyModel):
                     f"{value!r}."
                 )
         return out
+
+
+def _warn_doubles(marks: pd.DataFrame, log: list[str]) -> None:
+    """Say which columns tell the same problem two times."""
+    table = marks.corr(method="spearman", min_periods=8)
+    for i, one in enumerate(table):
+        for other in list(table)[i + 1 :]:
+            if table.loc[one, other] > 0.9:
+                log.append(
+                    f"`{one}` and `{other}` rank the villages almost "
+                    "in the same way, so this problem counts twice. "
+                    "Lower their weights, or keep one."
+                )

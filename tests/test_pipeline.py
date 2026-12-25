@@ -562,6 +562,10 @@ def test_every_method_has_a_name():
         # They compare villages.
         wx.PriorityIndex,
         wx.SupplyForecast,
+        wx.WaterPoints,
+        wx.HouseholdSurvey,
+        # It needs a value at several dates.
+        wx.WaterTrend,
     }
     assert all(m._reader is not None for m in targets)
     assert wx.SSIP._reader is wx.read_srs

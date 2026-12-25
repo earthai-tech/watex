@@ -44,6 +44,7 @@ def folder_of_the_page(request, tmp_path, monkeypatch):
     page = request.node.path
     if page.suffix == ".rst":
         files = page.parent / "data"
-        if "tutorials" in page.parts and files.is_dir():
+        kinds = {"tutorials", "hydrogeology"}
+        if kinds & set(page.parts) and files.is_dir():
             shutil.copytree(files, tmp_path, dirs_exist_ok=True)
         monkeypatch.chdir(tmp_path)

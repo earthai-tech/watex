@@ -360,6 +360,9 @@ def test_exchange_reads_the_public_map(monkeypatch):
     address = "https://example.org/api/public/water-points?country=CI"
     points = wx.read_water4all(address)
     assert asked == [address]
+    answer["features"] = []
+    with pytest.raises(SurveyError, match="no public water point"):
+        wx.read_water4all(address)
     first = points.iloc[0]
     assert first["site"] == "W4A-CI-WP-00000001"
     assert (first["longitude"], first["latitude"]) == (-5.3, 6.8)
@@ -367,3 +370,161 @@ def test_exchange_reads_the_public_map(monkeypatch):
     log = " ".join(points.attrs["log"])
     assert "can be its limit" in log
     assert "Do not drill" in log
+
+
+def test_scenarios_against_the_exact_answer():
+    model = wx.SupplyForecast(
+        growth=3, decline=2, errors=NO_ERROR
+    ).fit(villages())
+    changes = {
+        "dry": {"flow_part": 0.5},
+        "borehole": {"add_flow": {"C": 4}, "from_year": 2},
+        "people": {"more_growth": 1, "litres": {"B": 40}},
+    }
+    table = model.scenarios(changes, years=[1, 5]).set_index(
+        ["scenario", "site", "year"]
+    )
+    now = table.loc["as now"]
+    for site in "ABC":
+        exact = model.predict([5]).set_index(["site", "year"])
+        assert now.loc[(site, 5), "coverage"] == pytest.approx(
+            exact.loc[(site, 5), "coverage"]
+        )
+        assert table.loc[
+            ("dry", site, 5), "capacity"
+        ] == pytest.approx(now.loc[(site, 5), "capacity"] / 2)
+    new = table.loc["borehole"]["capacity"] - now["capacity"]
+    assert new.loc[("C", 1)] == 0
+    assert new.loc[("C", 5)] == pytest.approx(4 * 8 * 0.98**3)
+    assert new.loc[("B", 5)] == 0
+    need = table.loc["people"]["need"]
+    assert need.loc[("B", 5)] == pytest.approx(80 * 1.04**5)
+    assert need.loc[("A", 5)] == pytest.approx(16 * 1.04**5)
+    assert np.isnan(now.loc[("D", 5), "deficit_chance"])
+    ax = model.plot("scenarios", changes=changes)
+    assert ax.get_title(loc="left").endswith("in 5 years")
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"rain": 1}, "must be one of"),
+        ({"flow_part": 2}, "not possible"),
+        ({"add_flow": {"Z": 1}}, "must be one of"),
+        ({"from_year": 2}, "needs `add_flow`"),
+    ],
+)
+def test_scenario_errors(change, message):
+    model = wx.SupplyForecast(growth=3).fit(villages())
+    with pytest.raises(ValidationError, match=message):
+        model.scenarios({"x": change})
+    with pytest.raises(ValidationError, match="always there"):
+        model.scenarios({"as now": {}})
+    with pytest.raises(ValidationError, match="Give the scenarios"):
+        model.plot("scenarios")
+
+
+def later(n=600, more_people=1.0):
+    """Villages that follow what the forecast supposes."""
+    random = np.random.default_rng(3)
+    people = random.uniform(500, 4000, n)
+    flow = people * 0.02 / 8 * random.uniform(0.7, 1.8, n)
+    first = pd.DataFrame(
+        {
+            "site": [f"v{i}" for i in range(n)],
+            "population": people,
+            "flow": flow,
+        }
+    )
+
+    def noise(error):
+        return np.exp(error * random.normal(size=n))
+
+    growth = 1 + (3 + 0.5 * random.normal(size=n)) / 100
+    loss = 1 - np.clip(1 + random.normal(size=n), 0, 95) / 100
+    # The error of the litres is a part of the need too.
+    second = first.assign(
+        year=3,
+        population=people
+        * noise(0.1)
+        * noise(0.15)
+        * growth**3
+        * more_people,
+        flow=flow * noise(0.2) * loss**3,
+    )
+    return first, second
+
+
+def test_compare_with_a_later_survey():
+    first, second = later()
+    model = wx.SupplyForecast(growth=3, decline=1, n_draws=1000)
+    model.fit(first)
+    scores = model.compare_with(second).attrs["scores"]
+    assert scores["inside"] == pytest.approx(0.9, abs=0.04)
+    assert scores["brier"] < 0.75 * scores["brier_same_chance"]
+    wrong = model.compare_with(later(more_people=1.6)[1])
+    assert wrong.attrs["scores"]["inside"] < 0.6
+    assert "too sure" in " ".join(wrong.attrs["log"])
+
+
+def test_compare_with_yes_or_no():
+    model = wx.SupplyForecast(growth=3).fit(villages())
+    seen = pd.DataFrame(
+        {
+            "site": ["A", "C", "D", "Z"],
+            "year": [0, 5, 5, 5],
+            "deficit": [0, 1, 1, 0],
+        }
+    )
+    table = model.compare_with(seen)
+    assert table["site"].tolist() == ["A", "C", "D"]
+    assert table["inside"].isna().all()
+    # D has no population, so its chance is not known.
+    assert table.attrs["scores"]["villages"] == 2
+    assert table.attrs["scores"]["brier"] < 0.01
+    for change, message in (
+        ({"year": np.nan}, "column 'year'"),
+        ({"deficit": 3}, "must be 0 or 1"),
+        ({"site": list("WXYZ")}, "No village"),
+    ):
+        with pytest.raises(SurveyError, match=message):
+            model.compare_with(seen.assign(**change))
+    with pytest.raises(SurveyError, match="'population' and 'flow'"):
+        model.compare_with(seen.drop(columns="deficit"))
+
+
+def test_priority_reasons_and_map():
+    index = wx.PriorityIndex(weight_doubt=0).fit(survey())
+    total = index.reasons_.sum(axis=1)
+    np.testing.assert_allclose(total[:3], index.score_[:3])
+    ranking = index.ranking_
+    assert ranking.loc["B", "main_problem"] == "distance"
+    assert ranking.loc["A", "main_problem"] == ""
+    assert ranking.loc["B", ["rank_low", "rank_high"]].tolist() == [
+        1,
+        1,
+    ]
+    assert index.plot(view="reasons").get_xlim() == (0, 100)
+    with pytest.raises(ValidationError, match="needs the columns"):
+        index.plot(view="map")
+    placed = survey().assign(
+        longitude=[-5.1, -5.2, -5.3, -5.4], latitude=6.8
+    )
+    ax = wx.PriorityIndex(n_first=2).fit(placed).plot(view="map")
+    assert [t.get_text()[:2] for t in ax.texts] == ["1.", "2."]
+
+
+def test_priority_says_when_a_problem_counts_twice():
+    way = np.arange(10.0)
+    table = pd.DataFrame(
+        {
+            "site": list("abcdefghij"),
+            "distance": 100 * way,
+            "collection_time": 5 * way + 1,
+            "outage_days": [3, 9, 1, 40, 2, 8, 30, 5, 7, 4],
+        }
+    )
+    log = " ".join(wx.PriorityIndex().fit(table).fit_log_)
+    assert "`distance` and `collection_time`" in log
+    assert "counts twice" in log
+    assert log.count("counts twice") == 1

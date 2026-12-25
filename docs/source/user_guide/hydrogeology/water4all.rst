@@ -3,7 +3,7 @@
 Water supply: Exchange with WATER4ALL-Africa
 ============================================
 
-WATER4ALL-Africa is an open platform for the water points of Africa.
+`WATER4ALL-Africa <https://www.water4all-africa.org/>`__ is an open platform for the water points of Africa.
 WATex prepares files that it accepts, and reads those that it gives. The boreholes of this page are invented.
 
 File for the platform
@@ -91,6 +91,8 @@ The platform refuses impossible values, so WATex finds them first:
 The same is done for places, screens, water levels, pH, codes and dates. Dates begin with the year, such as
 ``2026-12-22``, because 03/02 is not the same day in every country.
 
+For a long list, :class:`~watex.WaterPoints` shows all the problems at once, and what to do: see :ref:`guide-water-points`.
+
 Precision of the places
 -----------------------
 
@@ -122,15 +124,23 @@ Data from the platform
    >>> home.cleanup()
 
 It also reads the public map, with an address that ends with ``/api/public/water-points``. Add ``?country=CI`` for one
-country. This way was tested with an answer written by hand from the code of the platform, not yet with the website:
+country. On 25 December 2026 the website answered in the expected form, but it had no public point yet, and WATex says so. The points themselves were
+tested with an answer written by hand:
 
 .. code-block:: python
 
    points = wx.read_water4all(
-       "https://<address of the platform>/api/public/water-points?country=CI"
+       "https://www.water4all-africa.org/api/public/water-points?country=CI"
    )
 
 The public places can be rounded to 1 or 5 km. They help to see a region, never to choose a drilling point.
+
+Example of a project
+--------------------
+
+`ANTICIP-EAU-CI <https://www.water4all-africa.org/en/projects/anticip-eau-ci>`__ is a research project on this platform. It wants to see a lack of water before it comes, first in Songon, Yamoussoukro and Téhini, in
+Côte d'Ivoire. It has the same steps as many projects on rural water, and :ref:`guide-supply-steps` gives a tool for each one. None of the numbers of
+this guide is a result of the project.
 
 Names and units
 ---------------
