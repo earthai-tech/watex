@@ -16,7 +16,9 @@ html[data-theme="light"] {
 
   /* The top of the home page. */
   --wx-hero-back: #f1f9fc;
-  --wx-hero-glow: #bfe5f3;
+  --wx-hero-sky: #d3edf8;
+  --wx-hero-rock: #3c4e5a;
+  --wx-hero-card: rgb(255 255 255 / 97%);
   --wx-hero-ink: #0a3148;
   --wx-hero-muted: #41606f;
   --wx-hero-aqua: #0a7ca8;
@@ -38,8 +40,10 @@ html[data-theme="dark"] {
   --wx-wash: #132833;
   --wx-line: #28485a;
   --wx-shadow: 0 10px 30px rgb(0 0 0 / 40%);
-  --wx-hero-back: var(--wx-night);
-  --wx-hero-glow: var(--wx-night-glow);
+  --wx-hero-back: #0c3b55;
+  --wx-hero-sky: #061a2b;
+  --wx-hero-rock: #1b2a34;
+  --wx-hero-card: rgb(4 32 47 / 88%);
   --wx-hero-ink: var(--wx-night-ink);
   --wx-hero-muted: var(--wx-night-muted);
   --wx-hero-aqua: var(--wx-night-aqua);

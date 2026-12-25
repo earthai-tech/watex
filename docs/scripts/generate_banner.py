@@ -1,4 +1,4 @@
-"""Draw the picture of the home page in layers that can move.
+"""Draw the picture of the README banner in layers.
 
 The picture is ``docs/design/watex-2.0-docs-hero.svg``. Its surface is
 a grid of 42 by 42 cells, so the heights of the ground can be read from
@@ -17,8 +17,9 @@ down to the lowest point of the ground. The marks on it are at equal
 times: they are far apart where the ground is steep. The descent and
 what it finds repeat together, from one clock (``CLOCK``).
 
-``index.rst`` puts the layers on top of each other, and
-``watex-home.css`` moves them.
+``docs/design/readme-banner.html`` puts the layers on top of each
+other. This was the first picture of the home page, which now has a
+landscape (``watex-hero.js``).
 """
 
 import re
@@ -32,7 +33,7 @@ from scipy.interpolate import RectBivariateSpline
 
 DOCS = Path(__file__).parents[1]
 PICTURE = DOCS / "design" / "watex-2.0-docs-hero.svg"
-OUTPUT = DOCS / "source" / "_static" / "hero"
+OUTPUT = DOCS / "design" / "banner"
 LEFT, TOP, WIDTH, HEIGHT = 25, 80, 900, 540
 SCALE = 2
 

@@ -1,13 +1,13 @@
 <!doctype html>
 <!-- Source of docs/source/images/readme/banner-light.webp and
-     banner-dark.webp. The ground comes from the layers of the home page
-     (docs/scripts/generate_hero.py), so serve the folder `docs`:
+     banner-dark.webp. The ground comes from the layers of
+     docs/scripts/generate_banner.py, so serve the folder `docs`:
      python -m http.server -d docs
      Open /design/readme-banner.html, with #dark for the second one, and
      ask for reduced motion. Then take a picture of .banner at twice its
      size, without background. -->
 <meta charset="utf-8">
-<link rel="stylesheet" href="../source/_static/css/watex-home.css">
+<link rel="stylesheet" href="banner/banner.css">
 <style>
   body { margin: 0; background: transparent; }
   .banner {
@@ -30,11 +30,11 @@
 </style>
 <div class="banner">
   <div class="wx-art">
-    <img class="wx-layer" src="../source/_static/hero/hero-map.svg" alt="">
+    <img class="wx-layer" src="banner/hero-map.svg" alt="">
     <div data-layer="sites"></div>
     <div class="wx-lift">
       <img class="wx-layer" alt=""
-           src="../source/_static/hero/hero-surface.webp">
+           src="banner/hero-surface.webp">
       <div data-layer="lines"></div>
     </div>
     <div data-layer="loose"></div>
@@ -52,7 +52,7 @@
   if (location.hash === "#dark")
     document.querySelector(".banner").classList.add("dark");
   for (const place of document.querySelectorAll("[data-layer]"))
-    fetch(`../source/_static/hero/hero-${place.dataset.layer}.svg`)
+    fetch(`banner/hero-${place.dataset.layer}.svg`)
       .then((answer) => answer.text())
       .then((text) => { place.outerHTML = text; });
 </script>
