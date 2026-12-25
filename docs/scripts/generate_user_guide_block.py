@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -62,6 +63,7 @@ def main():
         lines=["L40", "L80", "C60"],
     )
     ore.plot(right)
+    dress(figure)
     figure.savefig(
         IMAGES / "block_ore.png", dpi=110, bbox_inches="tight"
     )

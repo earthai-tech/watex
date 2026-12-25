@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 
 from ..plotting import (
-    DATA,
     FORBIDDEN,
     MARK,
+    data_color,
     draw_fit,
     new_axes,
     points_style,
@@ -32,7 +32,7 @@ def plot_ranking(
         row,
         sites["low"],
         sites["high"],
-        color=DATA,
+        color=data_color(),
         alpha=0.35,
         linewidth=6,
         label=f"{model.coverage:.0%} interval",
@@ -40,7 +40,7 @@ def plot_ranking(
     ax.plot(
         sites["flow"],
         row,
-        color=DATA,
+        color=data_color(),
         linestyle="none",
         marker="o",
         label="Expected flow",
@@ -90,7 +90,7 @@ def plot_quality(
         label="Boreholes the model did not see",
         **points_style(
             {
-                "color": DATA,
+                "color": data_color(),
                 "marker": "o",
                 "markersize": 5,
                 "alpha": 0.6,

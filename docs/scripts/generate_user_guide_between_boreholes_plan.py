@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -59,7 +61,7 @@ def make_plans():
             true = conductivity(zone["x"], zone["depth"])
             away = np.abs(np.log(zone["conductivity"] / true))
             factors.append(np.exp(away.mean()))
-        color = "#d9730d" if len(xs) == 2 else "#0b6e99"
+        color = "#d9730d" if len(xs) == 2 else "#15458f"
         ax.plot([i] * 3, factors, "o-", color=color, ms=9)
         names.append(
             f"{len(xs)} boreholes\n{len(depths)} depths\n"

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -43,13 +45,13 @@ def draw_anatomy():
     figure, ax = plt.subplots(figsize=(9, 5.4), layout="constrained")
     line = erp.data_
     ax.plot(line["station"], line["resistivity"], "o-", color="0.75")
-    ax.plot(x, rho, "o-", color="#0b6f94", linewidth=2.5)
+    ax.plot(x, rho, "o-", color="#15458f", linewidth=2.5)
     under = np.linspace(x[0], crossing, 200)
     ax.fill_between(
         under,
         np.interp(under, x, rho),
         level,
-        color="#0b6f94",
+        color="#15458f",
         alpha=0.15,
     )
     ax.hlines(level, x[0], crossing, color="#f7931e", linestyle="--")

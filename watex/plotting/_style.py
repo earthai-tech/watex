@@ -16,18 +16,17 @@ if TYPE_CHECKING:
     from matplotlib.axis import Axis
 
 __all__ = [
-    "DATA",
     "FORBIDDEN",
     "MARK",
     "SECTION",
     "curve_size",
+    "data_color",
     "fit_log_axis",
     "new_axes",
     "shape_curve",
     "tidy",
 ]
 
-DATA = "#257de0"
 MARK = "#f47230"
 FORBIDDEN = "#666666"
 _GRID = "#e7e7e7"
@@ -39,6 +38,11 @@ SECTION = (
     *("#900040", "#600060"),
 )
 _GRID_FULL = "#cfcfcf"
+
+
+def data_color() -> str:
+    """Return the color of the lines, which the user can change."""
+    return get_options()["line_color"]
 
 
 def new_axes(

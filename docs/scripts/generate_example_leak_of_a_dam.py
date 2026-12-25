@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from matplotlib.patches import Rectangle
 
 import watex as wx
@@ -17,6 +18,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -59,7 +61,7 @@ def make_dam():
         layout="constrained",
         height_ratios=[1, 1.5],
     )
-    top.plot(x, profile["potential"], "o-", color="#0b6e99")
+    top.plot(x, profile["potential"], "o-", color="#15458f")
     top.axvline(best, color="#d9730d", ls="--")
     top.annotate(
         f"water leaves at {best:.0f} m",

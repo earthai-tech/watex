@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ..plotting import DATA, MARK, new_axes, tidy
+from ..plotting import MARK, data_color, new_axes, tidy
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -27,7 +27,7 @@ def plot_phase(
         f,
         -1000 * phase,
         yerr=1000 * error,
-        color=DATA,
+        color=data_color(),
         linestyle="none",
         marker="o",
         markersize=6,

@@ -104,10 +104,9 @@ def apply_look(
     >>> import watex as wx
     >>> _, ax = plt.subplots()
     >>> line = ax.plot([1, 2, 3], [2, 4, 3])
-    >>> with wx.option_context(look="watex"):
-    ...     ax = wx.apply_look(ax)
-    >>> ax.xaxis.label.get_color()
-    '#1c2fa8'
+    >>> ax = wx.apply_look(ax)
+    >>> ax.xaxis.label.get_fontname()
+    'WATex Sans'
     """
     both = {ax.get_xscale(), ax.get_yscale()} == {"log"}
     look = current_look("log" if both else "open")

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 from watex.forward import LayeredEarth
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -36,7 +38,7 @@ def draw_effects():
     figure, axes = plt.subplots(
         1, 2, figsize=(11, 4.6), sharey=True, layout="constrained"
     )
-    colors = ("#f7931e", "#333333", "#0b6f94")
+    colors = ("#f7931e", "#333333", "#15458f")
     for thickness, color in zip((8, 18, 38), colors, strict=True):
         curve = LayeredEarth([150, 30, 1000], [2, thickness])
         axes[0].plot(
@@ -68,7 +70,7 @@ def draw_residuals():
     """Two layers leave a wave, three layers do not."""
     data = wx.datasets.load_boundiali(sounding="SE4")
     figure, ax = plt.subplots(figsize=(8.5, 4.4), layout="constrained")
-    for n, color in ((2, "#f7931e"), (3, "#0b6f94")):
+    for n, color in ((2, "#f7931e"), (3, "#15458f")):
         ves = wx.VerticalSounding(n_layers=n).fit(data)
         rho = ves.data_["resistivity"]
         ax.plot(
@@ -100,7 +102,7 @@ def draw_all():
         factor = data["mn2"].map(ves.segments_)
         rho = data["resistivity"] / factor
         one.plot(data["ab2"], rho, "o", color="0.6")
-        one.plot(place, ves.predict(place), color="#0b6f94")
+        one.plot(place, ves.predict(place), color="#15458f")
         one.set(yscale="log", title=name, xlabel="AB/2 (m)")
         one.grid(color="0.9")
         one.grid(which="minor", color="0.95")

@@ -9,8 +9,8 @@ import numpy as np
 
 from ..exceptions import ValidationError
 from ..plotting import (
-    DATA,
     MARK,
+    data_color,
     fit_log_axis,
     new_axes,
     plain_axes,
@@ -59,7 +59,7 @@ def _plot_points(before: Work, after: Work, ax: Any) -> Any:
     use = new["use"].astype(bool)
     for rows, color, width, label in (
         (old, _OLD, 1.4, "Before"),
-        (new[use], DATA, 2, "After"),
+        (new[use], data_color(), 2, "After"),
     ):
         # Each MN of a sounding has its own curve.
         groups = [rows]

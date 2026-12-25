@@ -9,6 +9,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
+from ..api._look import LINE_COLOR
 from ..exceptions import ValidationError
 from ..plotting import fit_log_axis
 from ..plotting._look import INK, QUIET, Look
@@ -29,7 +30,7 @@ if TYPE_CHECKING:
     from ._quality import SedimentQuality
 
 # One color for each quarter: winter, spring, summer, autumn.
-_SEASONS = ("#257de0", "#00b894", "#f47230", "#a4591a")
+_SEASONS = (LINE_COLOR, "#00b894", "#f47230", "#a4591a")
 _ZONES = (("#e6f4ea", "Below the first limit"),
           ("#fdeccf", "Effects possible"),
           ("#f8d7d3", "Effects probable"))  # fmt: skip

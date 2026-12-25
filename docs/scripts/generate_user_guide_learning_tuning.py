@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from _look import dress
 from sklearn.model_selection import GridSearchCV, cross_val_score
 from sklearn.svm import SVC
 
@@ -16,6 +17,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -84,7 +86,7 @@ def make_tuning():
         for i in range(len(usual))
     ]
     for one, two in zip(usual, best, strict=True):
-        right.plot([0, 1], [one, two], "o-", color="#0b6e99")
+        right.plot([0, 1], [one, two], "o-", color="#15458f")
     right.axhline(1 / 3, color="gray", ls="--")
     right.text(0.5, 0.345, "simple guess", ha="center")
     right.set_xticks([0, 1], ["usual settings", "chosen settings"])

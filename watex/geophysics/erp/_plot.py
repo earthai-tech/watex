@@ -9,10 +9,10 @@ from matplotlib import patheffects
 
 from ...exceptions import ValidationError
 from ...plotting import (
-    DATA,
     FORBIDDEN,
     MARK,
     apply_look,
+    data_color,
     new_axes,
     plain_axes,
     plot_map,
@@ -56,7 +56,7 @@ def plot_profile(
     ax.axvspan(
         zone["station"].iloc[0],
         zone["station"].iloc[-1],
-        color=DATA,
+        color=data_color(),
         alpha=0.12,
         linewidth=0,
         label=f"Anomaly, {model.power_:g} m wide",
@@ -100,7 +100,7 @@ def plot_reading(
         ax.axvspan(
             row["start"],
             row["end"],
-            color=DATA if row["free"] else FORBIDDEN,
+            color=data_color() if row["free"] else FORBIDDEN,
             alpha=0.24 if i == 1 else 0.13,
             linewidth=0,
             label=None if text in named else text,
@@ -161,7 +161,7 @@ def draw_line(
     station = data["station"].to_numpy(float)
     values = data["resistivity"].to_numpy(float)
     options = {
-        "color": DATA if color is None else color,
+        "color": data_color() if color is None else color,
         "linewidth": 2,
         "linestyle": style,
     }

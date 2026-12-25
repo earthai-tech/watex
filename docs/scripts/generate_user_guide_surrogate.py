@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 from watex.forward import LayeredEarth
@@ -100,6 +101,7 @@ def make_figure():
     axes[1].legend(loc="lower left")
     figure.colorbar(image, label="%")
     file = IMAGES / "user_guide" / "surrogate.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -141,7 +143,7 @@ def make_simulations():
         counts,
         100 * np.median(errors, axis=1),
         "o-",
-        color="#0b6f94",
+        color="#15458f",
         label="Middle value",
     )
     axes[0].set_xticks(counts, counts)
@@ -156,7 +158,7 @@ def make_simulations():
         (300, 60, 800, 6, 25),
         (80, 8, 4000, 2, 6),
     ]
-    colors = ["#0b6f94", "#b85505", "#3a7d44"]
+    colors = ["#15458f", "#b85505", "#3a7d44"]
     for case, color in zip(cases, colors, strict=True):
         values = dict(zip(LIMITS, case, strict=True))
         axes[1].plot(AB2, sounding(*case), color=color)
@@ -169,6 +171,7 @@ def make_simulations():
     axes[1].grid(which="both", alpha=0.3)
     axes[1].legend()
     file = IMAGES / "user_guide" / "surrogate_simulations.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -201,6 +204,7 @@ def make_answers():
     axes[1].grid(which="both", alpha=0.3)
     axes[1].legend()
     file = IMAGES / "user_guide" / "surrogate_answers.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

@@ -27,8 +27,8 @@ from watex.exceptions import ValidationError, WatexError
 from watex.geophysics.erp._plot import draw_line
 from watex.geophysics.ves._plot import draw_ground as draw_column
 from watex.plotting import (
-    DATA,
     MARK,
+    data_color,
     draw_scale,
     fit_log_axis,
     plot_map,
@@ -252,7 +252,7 @@ class SoundingView(FigureView):
             return
         for rows, color, label in (
             (masked, _MASKED, "Not used"),
-            (used, DATA, "Measured"),
+            (used, data_color(), "Measured"),
         ):
             if len(rows):
                 left.plot(
@@ -806,7 +806,7 @@ def draw_ground(
         linestyle="none",
         marker="v",
         markersize=4,
-        color=DATA,
+        color=data_color(),
     )
     ax.set_ylim(low - 0.2 * room, low + 1.2 * room)
     if limits is not None:

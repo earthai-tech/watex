@@ -6,8 +6,8 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..plotting import (
-    DATA,
     MARK,
+    data_color,
     fit_log_axis,
     new_axes,
     points_style,
@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
 _POINTS = {
-    "color": DATA,
     "linestyle": "none",
     "marker": "o",
     "markersize": 6,
@@ -38,7 +37,12 @@ def plot_spectrum(model: Any, ax: Axes | None, kind: str) -> Axes:
     phase = kind == "phase"
     seen = -data["phase"] if phase else data["amplitude"]
     line = -np.angle(curve) * 1e3 if phase else np.abs(curve)
-    ax.plot(f, seen, label="Measured", **points_style(_POINTS))
+    ax.plot(
+        f,
+        seen,
+        label="Measured",
+        **points_style({**_POINTS, "color": data_color()}),
+    )
     ax.plot(fine, line, color=MARK, linewidth=2, label="Model")
     fit_log_axis(ax.xaxis, f)
     ax.set_xlabel("Frequency (Hz)")
@@ -54,9 +58,15 @@ def plot_distribution(model: Any, ax: Axes | None) -> Axes:
     table = model.distribution_
     times = table["relaxation_time"].to_numpy()
     parts = 100 * table["chargeability"].to_numpy()
-    ax.fill_between(times, parts, color=DATA, alpha=0.2, linewidth=0)
+    ax.fill_between(
+        times, parts, color=data_color(), alpha=0.2, linewidth=0
+    )
     ax.plot(
-        times, parts, color=DATA, linewidth=2, label="Distribution"
+        times,
+        parts,
+        color=data_color(),
+        linewidth=2,
+        label="Distribution",
     )
     ax.axvline(
         model.mean_relaxation_time_,
@@ -80,7 +90,7 @@ def plot_decay(model: Any, ax: Axes | None) -> Axes:
         time,
         curve,
         label="Measured",
-        **points_style(_POINTS),
+        **points_style({**_POINTS, "color": data_color()}),
     )
     ax.plot(
         fine,
@@ -105,7 +115,7 @@ def plot_samples(model: Any, found: NDArray, ax: Axes | None) -> Axes:
         seen,
         found,
         label="Samples",
-        **points_style(_POINTS),
+        **points_style({**_POINTS, "color": data_color()}),
     )
     for axis in (ax.xaxis, ax.yaxis):
         fit_log_axis(axis, both)

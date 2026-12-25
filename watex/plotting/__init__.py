@@ -13,11 +13,11 @@ from ._section import (
     station_names,
 )
 from ._style import (
-    DATA,
     FORBIDDEN,
     MARK,
     SECTION,
     curve_size,
+    data_color,
     fit_log_axis,
     new_axes,
     shape_curve,
@@ -25,13 +25,13 @@ from ._style import (
 )
 
 __all__ = [
-    "DATA",
     "FORBIDDEN",
     "MARK",
     "SECTION",
     "above_ground",
     "apply_look",
     "curve_size",
+    "data_color",
     "draw_fit",
     "draw_scale",
     "fit_log_axis",

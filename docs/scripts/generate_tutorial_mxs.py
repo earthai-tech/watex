@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Patch
 from sklearn.cluster import KMeans
@@ -49,6 +50,7 @@ BLUES = LinearSegmentedColormap.from_list(
 def save(figure, name):
     """Save a figure where the page looks for it."""
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -148,7 +150,7 @@ def draw_logs(layers, sections, name="H502"):
     draw_rocks(axes[0], here)
     axes[0].set(xticks=[], ylabel="Depth (m)", ylim=(725, 0))
     axes[0].set_title("Rock", fontsize=10)
-    colors = ["#0b6f94", "#4a3aa7", "#1baf7a", ORANGE, "#b02a29"]
+    colors = ["#15458f", "#4a3aa7", "#1baf7a", ORANGE, "#b02a29"]
     edges = np.r_[here["depth_top"], here["depth_bottom"].iloc[-1]]
     for ax, column, color in zip(axes[1:6], LOGS, colors, strict=True):
         ax.stairs(
@@ -295,7 +297,7 @@ def draw_groups(logs, model):
     figure, axes = plt.subplots(
         1, 2, figsize=(11, 4.6), width_ratios=[1, 1.35]
     )
-    axes[0].plot(counts, spread, "o-", color="#0b6f94", lw=2)
+    axes[0].plot(counts, spread, "o-", color="#15458f", lw=2)
     axes[0].plot(
         3, spread[1], "o", ms=15, mfc="none", mec=ORANGE, mew=2
     )
@@ -493,7 +495,7 @@ def draw_importance(logs, classes):
         k: v.replace("\n", " ") for k, v in LOGS.items()
     }
     figure, ax = plt.subplots(figsize=(8, 3.6))
-    ax.barh([labels[n] for n in parts.index], parts, color="#0b6f94")
+    ax.barh([labels[n] for n in parts.index], parts, color="#15458f")
     for place, value in enumerate(parts):
         ax.text(value + 0.004, place, f"{value:.0%}", va="center")
     ax.set_xticks([])

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -87,7 +89,7 @@ def make_front():
     ax = axes["time"]
     later = np.array([2023.6, arrival])
     ax.plot(later, start + speed * later, "--", color="#d9730d")
-    ax.plot(years, front, "o", color="#0b6e99", ms=9)
+    ax.plot(years, front, "o", color="#15458f", ms=9)
     ax.axhline(150, color="black", lw=2)
     ax.text(2023.7, 152, "borehole", va="bottom")
     ax.plot(arrival, 150, "X", color="#d9730d", ms=12)

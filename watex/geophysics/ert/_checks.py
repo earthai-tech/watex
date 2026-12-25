@@ -11,7 +11,7 @@ from matplotlib.ticker import MaxNLocator
 
 from ...api.typing import NDArray
 from ...mesh import Mesh2D
-from ...plotting import apply_look, new_axes
+from ...plotting import apply_look, data_color, new_axes
 from ...survey import ElectricalSurvey
 from ._blocks import Blocks
 from ._plot import draw_boreholes
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from ._section import ERT
 
 _INK, _GRAY, _RED = "#222222", "#9aa5ad", "#c0392b"
-_BLUE, _KNOWN = "#1f6fb2", "#f2c14e"
+_KNOWN = "#f2c14e"
 
 
 def draw_blocks(
@@ -77,7 +77,7 @@ def draw_blocks(
         x,
         height(x, depth),
         ".",
-        color=_BLUE,
+        color=data_color(),
         ms=2.5,
         label="Measurement",
     )
@@ -132,7 +132,9 @@ def draw_errors(
     # What is beyond the last step is in the last bar.
     shown = np.minimum(away, steps[-1])
     if limit is None:
-        ax.hist(shown, steps, color=_BLUE, edgecolor="white", lw=0.6)
+        ax.hist(
+            shown, steps, color=data_color(), edgecolor="white", lw=0.6
+        )
         text = f"half of them within {np.median(away):.2g}%"
     else:
         far = away > limit
@@ -140,7 +142,7 @@ def draw_errors(
             [shown[~far], shown[far]],
             steps,
             stacked=True,
-            color=[_BLUE, _RED],
+            color=[data_color(), _RED],
             edgecolor="white",
             lw=0.6,
         )
@@ -162,7 +164,7 @@ def draw_progress(ert: ERT, ax: Axes | None) -> Axes:
     """Draw the RMS after each iteration."""
     ax = new_axes(ax, (6, 3.4))
     count = np.arange(1, len(ert.history_) + 1)
-    ax.plot(count, ert.history_, "o-", color=_BLUE)
+    ax.plot(count, ert.history_, "o-", color=data_color())
     ax.set_xlabel("Iteration")
     ax.set_ylabel("RMS (%)")
     ax.set_ylim(0)

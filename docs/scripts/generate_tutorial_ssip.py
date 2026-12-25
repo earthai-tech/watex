@@ -18,6 +18,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from matplotlib.colors import LogNorm
 from matplotlib.patches import Rectangle
 
@@ -62,6 +63,7 @@ class Tutorial:
     def save(self, figure, name):
         """Write a figure."""
         file = self.output / f"{name}.png"
+        dress(figure)
         figure.savefig(file, dpi=150, bbox_inches="tight")
         plt.close(figure)
 

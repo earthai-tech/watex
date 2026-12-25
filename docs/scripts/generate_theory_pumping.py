@@ -4,16 +4,18 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 from scipy.special import exp1
 
 IMAGES = Path(__file__).parents[1] / "source" / "images"
-BLUE, ORANGE, GREEN = "#0b6f94", "#d9670a", "#3f8f5b"
+BLUE, ORANGE, GREEN = "#15458f", "#d9670a", "#3f8f5b"
 
 
 def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

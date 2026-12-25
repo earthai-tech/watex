@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, fit_log_axis
+from ..plotting import data_color, fit_log_axis
 from ..plotting._look import read_look
 from ..processing._work import POLES, Work
 from ._common import (
@@ -92,7 +92,7 @@ def frequency_plot(work: Work, ax: Any) -> None:
             band,
             levels[low],
             levels[high],
-            color=DATA,
+            color=data_color(),
             alpha=strong,
             linewidth=0,
             label=look.say(text),

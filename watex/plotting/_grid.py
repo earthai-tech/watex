@@ -51,7 +51,12 @@ def style_axes(
     """
     if grid is None:
         grid = get_options()["curve_grid"]
-    _style(ax, grid, axis_color, current_look("log"))
+    look = current_look("log")
+    _style(ax, grid, axis_color, look)
+    if look["ticks"] == "in":
+        # Otherwise, the lines of the grid would hide them.
+        ax.tick_params(which="major", length=9, width=1.8)
+        ax.tick_params(which="minor", length=5, width=1.1)
     return ax
 
 

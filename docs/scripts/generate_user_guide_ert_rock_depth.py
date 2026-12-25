@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -71,5 +72,6 @@ if __name__ == "__main__":
     for ax in figure.axes:
         ax.plot(x, ground(x) - rock_depth(x), "k--", lw=1.8)
     file = IMAGES / "user_guide" / "ert_rock_depth.png"
+    dress(figure)
     figure.savefig(file, dpi=130, bbox_inches="tight")
     plt.close(figure)

@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from matplotlib.colors import LogNorm
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
@@ -45,6 +46,7 @@ BLUES = ["#cde2fb", "#86b6ef", "#2a78d6", "#0d366b"]
 def save(figure, name):
     """Save a figure where the page looks for it."""
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

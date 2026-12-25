@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 from matplotlib.patches import Rectangle
 
 import watex as wx
@@ -17,6 +18,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -67,12 +69,12 @@ def draw_signal():
         np.arange(62) / 31 * 16,
         np.tile(order, 2),
         where="post",
-        color="#0b6f94",
+        color="#15458f",
     )
     left.set(xlabel="Time (s)", ylabel="Current, part of its maximum")
     hertz = 0.0625 * np.arange(1, 16)
     for signal, move, color, name in (
-        (order, -0.012, "#0b6f94", "Pseudorandom"),
+        (order, -0.012, "#15458f", "Pseudorandom"),
         (square, 0.012, "#f7931e", "Square"),
     ):
         energy = np.abs(np.fft.rfft(signal))[1:] / 31
