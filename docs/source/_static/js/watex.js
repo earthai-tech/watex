@@ -463,15 +463,17 @@ if (papers) {
   }, 6000);
 }
 
-/* Without a mouse, a tap turns the card of an institution. */
+/* Without a mouse, the first tap turns the card of an institution, and
+   the second one opens its page. */
 for (const card of document.querySelectorAll(".wx-flip")) {
-  card.addEventListener("click", () => {
+  card.addEventListener("click", (event) => {
     if (!matchMedia("(hover: none)").matches) return;
-    const open = !card.classList.contains("is-flipped");
+    if (card.classList.contains("is-flipped")) return;
+    event.preventDefault();
     document
       .querySelectorAll(".wx-flip.is-flipped")
       .forEach((other) => other.classList.remove("is-flipped"));
-    card.classList.toggle("is-flipped", open);
+    card.classList.add("is-flipped");
   });
 }
 

@@ -1424,7 +1424,7 @@ html .bd-main .bd-content .wx-place-figure figcaption {
   text-align: center;
 }
 
-.wx-users a {
+.wx-user-name {
   display: grid;
   min-height: 2.6em;
   color: var(--wx-deep);
@@ -1434,7 +1434,7 @@ html .bd-main .bd-content .wx-place-figure figcaption {
   place-items: center;
 }
 
-.wx-users a:hover {
+.wx-user-name:hover {
   color: var(--wx-orange);
 }
 
@@ -1444,11 +1444,8 @@ html .bd-main .bd-content .wx-place-figure figcaption {
   width: 100%;
   height: 9.5rem;
   margin: 0 0 0.6rem;
-  padding: 0;
-  border: 0;
   border-radius: 14px;
-  background: none;
-  font: inherit;
+  text-decoration: none;
   perspective: 60rem;
 }
 
