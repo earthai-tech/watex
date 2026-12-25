@@ -740,7 +740,6 @@ WATex: water exploration in Python
              <a href="resources/references.html">Cite WATex</a></p>
          </section>
        </div>
-       <p class="wx-users-note">Logos belong to their institutions.</p>
      </div>
    </section>
 
