@@ -20,6 +20,7 @@ from ..exceptions import SurveyError, ValidationError
 __all__ = [
     "check_option",
     "check_series",
+    "find_column",
     "find_columns",
     "match_columns",
     "normalize_name",
@@ -438,6 +439,20 @@ def find_columns(
             )
 
     return {n: found[n] for n in wanted if n in found}, log
+
+
+def find_column(frame: pd.DataFrame, name: str, option: str) -> Any:
+    """Return the column, whatever its capitals and accents."""
+    if name in frame:
+        return name
+    for column in frame:
+        if normalize_name(column) == normalize_name(name):
+            return column
+    raise SurveyError(
+        f"Column {name!r} not found. Columns are: "
+        f"{', '.join(map(str, frame.columns))}. Name it with "
+        f"`{option}`."
+    )
 
 
 def short(value: float) -> str:
