@@ -42,7 +42,7 @@ Highlights
   windows. See :ref:`guide-processing-decays`.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.26.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+- |Feature| **SBC 0.27.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
   :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>`,
   :ref:`several lines on one page <app-compare>` and
   :ref:`lines in 3D <app-fence>`. It also has the :ref:`interpretation <app-interpretation>` of soundings and profiles, and the
@@ -55,6 +55,8 @@ Highlights
   a line. Soundings also choose their number of layers, resist spikes and show their equivalent models. See :ref:`guide-sounding-interpretation`
   and :ref:`guide-profiling-interpretation`.
 - |API Change| **Figures of soundings.** They now have two logarithmic axes and a dotted grid. See :ref:`figures-grids` for the other looks.
+- |API Change| **One look for all the figures.** They have open axes with arrows and the same letters, and you can change each part.
+  ``set_options(look="plain")`` gives the old figures. See :ref:`figures-look`.
 - |Feature| **Water supply of villages.** :class:`~watex.WaterPoints` checks a list of water points and makes the table of the villages. :class:`~watex.HouseholdSurvey`
   reads the interviews of families, and :class:`~watex.WaterTrend` finds the loss of flow. The
   forecast has scenarios and can be compared with the field, and the priority says its reasons. See :ref:`guide-water-points`.
@@ -83,7 +85,8 @@ What changes for you
 
 - |Fix| **More iterations on a difficult line.** An inversion could stop too early, and now continues. If WATex says that the section still
   changed, use ``max_iter=20``.
-- |API Change| **Soundings look different.** AB/2 is now logarithmic too. ``ves.plot(xscale="linear", grid="light")`` gives the figure of 2.0.
+- |API Change| **Soundings look different.** AB/2 is now logarithmic too, and a decade of resistivity is longer than
+  a decade of AB/2: see :ref:`figures-shapes`. ``ves.plot(xscale="linear", grid="light")`` gives the figure of 2.0.
 - |API Change| **Projects of SBC.** SBC opens your older projects, and keeps their sections as they are. A version before 0.13 does not open
   a project of a version after it.
 - |New| **SBC looks for new versions.** From 0.25, it reads the public list of its versions once a day. It sends nothing about you or your

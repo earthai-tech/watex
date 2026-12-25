@@ -6,7 +6,14 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..exceptions import SurveyError
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import (
+    FORBIDDEN,
+    MARK,
+    apply_look,
+    data_color,
+    new_axes,
+    tidy,
+)
 from ._quality import ion_shares
 
 if TYPE_CHECKING:
@@ -19,7 +26,7 @@ _GAP = 24.0  # between the two triangles, in percent
 _LINE = "#8a8a8a"
 _GRID = "#dcdcdc"
 _MARKERS = "osD^vP"
-_COLORS = (DATA, MARK, "#1a9e77", "#8a5cd1", "#c23b6b", "#6b6b6b")
+_COLORS = (MARK, "#1a9e77", "#8a5cd1", "#c23b6b", "#6b6b6b")
 
 
 def plot_piper(model: WaterQuality, ax: Axes | None) -> Axes:
@@ -44,7 +51,7 @@ def plot_piper(model: WaterQuality, ax: Axes | None) -> Axes:
                 *places[:, i].T,
                 linestyle="none",
                 marker=_MARKERS[i],
-                color=_COLORS[i],
+                color=(data_color(), *_COLORS)[i],
                 markeredgecolor="white",
                 markersize=9,
                 label=site,
@@ -53,7 +60,7 @@ def plot_piper(model: WaterQuality, ax: Axes | None) -> Axes:
     else:
         bad = model.status_[known] == "above a health limit"
         for chosen, color, label in (
-            (~bad, DATA, "Other samples"),
+            (~bad, data_color(), "Other samples"),
             (bad, MARK, "Above a health limit"),
         ):
             if chosen.any():
@@ -68,7 +75,7 @@ def plot_piper(model: WaterQuality, ax: Axes | None) -> Axes:
                 )
         ax.legend(loc="upper left", frameon=False)
     ax.set_title("Piper diagram (% of meq/L)", loc="left")
-    return ax
+    return apply_look(ax, frame=False, grid=False)
 
 
 def _in_triangle(
@@ -174,7 +181,7 @@ def plot_limits(model: WaterQuality, ax: Axes | None) -> Axes:
     ax.axvline(1, color=FORBIDDEN, linewidth=1.5, label="Limit")
     for kind, color, marker, label in (
         ("health", MARK, "o", "Health limit"),
-        ("acceptability", DATA, "s", "Taste, stains or scale"),
+        ("acceptability", data_color(), "s", "Taste, stains or scale"),
     ):
         part = table[table["kind"].eq(kind)]
         if len(part):

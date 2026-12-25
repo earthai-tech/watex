@@ -7,9 +7,9 @@ import numpy as np
 
 from ...api.typing import ArrayLike, Stations
 from ...plotting import (
-    DATA,
     FORBIDDEN,
     MARK,
+    data_color,
     new_axes,
     plot_section,
     section_levels,
@@ -111,7 +111,7 @@ def _draw_points(ax: Axes, x: ArrayLike, potential: ArrayLike) -> None:
         linestyle="none",
         marker="o",
         markersize=5,
-        color=DATA,
+        color=data_color(),
         label="Measured",
     )
 

@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from watex.plotting import DATA
+from watex.plotting import data_color
 
 # What a step can tell, with the words of the log.
 _SAID = {"misfit": "misfit", "change": "change"}
@@ -171,7 +171,13 @@ class ProgressPage(QWidget):
         self.figure.clear()
         ax = self.figure.add_subplot()
         steps = range(1, len(self._misfits) + 1)
-        ax.plot(steps, self._misfits, "o-", color=DATA, markersize=4)
+        ax.plot(
+            steps,
+            self._misfits,
+            "o-",
+            color=data_color(),
+            markersize=4,
+        )
         ax.set_title(self._stage, loc="left", fontsize="small")
         ax.set_xlabel("Iteration", fontsize="small")
         ax.set_ylabel("Misfit", fontsize="small")

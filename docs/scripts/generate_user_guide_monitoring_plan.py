@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 
@@ -13,6 +14,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -26,7 +28,7 @@ def make_limits():
     figure, axes = plt.subplots(
         1, 2, figsize=(10, 4.2), sharey=True, layout="constrained"
     )
-    colors = {3: "#0b6e99", 9: "#6b8e23", 15: "#d9730d"}
+    colors = {3: "#15458f", 9: "#6b8e23", 15: "#d9730d"}
     for ax, noise in zip(axes, (0.005, 0.02), strict=True):
         before = wx.Ground2D(mesh, dry).simulate(
             plan, noise=noise, random_state=0

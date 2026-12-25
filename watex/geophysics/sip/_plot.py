@@ -7,7 +7,7 @@ import numpy as np
 from ...api.typing import NDArray
 from ...exceptions import ValidationError
 from ...forward import cole_cole
-from ...plotting import DATA, MARK, fit_log_axis, new_axes, tidy
+from ...plotting import MARK, data_color, fit_log_axis, new_axes, tidy
 from ..ert._plot import VIEWS as ERT_VIEWS
 from ..ert._plot import View
 from ..ip._ore import ORE_VIEWS
@@ -140,7 +140,7 @@ def plot_spectrum(
     ax.plot(
         f,
         -table["phase"],
-        color=DATA,
+        color=data_color(),
         linestyle="none",
         marker="o",
         markersize=6,

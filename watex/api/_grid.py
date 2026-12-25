@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import difflib
 from collections.abc import Iterable, Mapping
-from typing import Any
+from typing import Any, NamedTuple
 
 from ..exceptions import ValidationError
 
+SHAPES = ("tall", "equal", "paper", "fill")
 GRIDS = ("dotted", "paper", "gray", "light", "none")
 _INK = "#222222"
 _DOTS = (0, (1.6, 1.6))
@@ -61,6 +62,40 @@ _LINES = ("major_line", "minor_line")
 _FRAMES = ("box", "corner", "open")
 _KEYS = ("style", *_COLORS, *_WIDTHS, *_LINES, "frame")
 _PARTS = ("frame", "x", "y")
+
+
+class Shape(NamedTuple):
+    """How a sounding curve fills its two logarithmic axes.
+
+    ``ratio`` is the length of a decade of resistivity over that of a
+    decade of AB/2, or None to fill the figure. ``ends`` says where
+    the axes start: at a power of ten, near the data, or on the whole
+    decades of a printed paper.
+    """
+
+    ratio: float | None
+    ends: str
+
+
+_SHAPES = {
+    "tall": Shape(1.5, "power"),
+    "equal": Shape(1.0, "near"),
+    "paper": Shape(1.0, "paper"),
+    "fill": Shape(None, "near"),
+}
+
+
+def read_shape(shape: str | float) -> Shape:
+    """Return the ratio of the decades, and where they start."""
+    if isinstance(shape, str) and shape in _SHAPES:
+        return _SHAPES[shape]
+    number = isinstance(shape, (int, float))
+    if number and not isinstance(shape, bool) and 0.1 <= shape <= 10:
+        return Shape(float(shape), "power")
+    raise ValidationError(
+        f"`shape` must be one of {', '.join(SHAPES)}, or a number "
+        f"from 0.1 to 10, got {shape!r}.{_closest(shape, SHAPES)}"
+    )
 
 
 def read_grid(grid: str | Mapping[str, Any]) -> dict[str, Any]:

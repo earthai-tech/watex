@@ -9,7 +9,7 @@ import pandas as pd
 from scipy import stats
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK
+from ..plotting import MARK, data_color
 from ..plotting._look import read_look
 from ..processing._work import Option, Work
 from ..survey._names import name_arrays
@@ -131,7 +131,8 @@ def histogram(
     ax.hist(
         values,
         10**edges if log else edges,
-        color=DATA,
+        color=data_color(),
+        alpha=0.6,
         edgecolor="white",
         linewidth=0.8,
         label=look.say("Measurements in use"),
@@ -249,9 +250,9 @@ def boxes(work: Work, ax: Any, *, column: str, by: str) -> None:
         [some for _, some in parts],
         widths=0.6,
         patch_artist=True,
-        boxprops={"facecolor": "#cfe1f8", "edgecolor": DATA},
-        whiskerprops={"color": DATA},
-        capprops={"color": DATA},
+        boxprops={"facecolor": "#cfe1f8", "edgecolor": data_color()},
+        whiskerprops={"color": data_color()},
+        capprops={"color": data_color()},
         medianprops={"color": "#0a3d56", "linewidth": 2},
         flierprops={
             "marker": "o",
@@ -303,7 +304,7 @@ def cumulative(work: Work, ax: Any, *, column: str) -> None:
         values,
         share,
         where="post",
-        color=DATA,
+        color=data_color(),
         linewidth=look.line_width + 0.4,
         label=look.say("Measurements in use"),
     )
@@ -434,7 +435,7 @@ def quantiles(work: Work, axes: Any, *, column: str) -> None:
             linestyle="none",
             marker="o",
             markersize=4,
-            color=DATA,
+            color=data_color(),
             label=look.say("Measurements in use"),
         )
         # The quartiles do not change with a few errors.

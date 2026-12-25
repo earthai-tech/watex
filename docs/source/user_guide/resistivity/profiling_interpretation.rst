@@ -62,6 +62,42 @@ A noisy line is easier to read with a smooth curve. ``smooth=True`` joins the st
 The curve never goes under the two stations that it joins, so it does not create an anomaly. The points stay at their measured values, and the anomalies, the
 zones and the drilling station are always calculated from them. An average makes a narrow low less deep: use it to see the trend, not to choose a place.
 
+.. _guide-profile-log:
+
+Logarithmic resistivity
+-----------------------
+
+When a line crosses very resistive rock, a linear axis makes the lows of the conductive part flat. ``yscale="log"`` gives them more
+room, here and in ``erp.plot``. The distance stays linear. This simulated line leaves
+the resistive rock at 95 m:
+
+.. code-block:: pycon
+
+   >>> import pandas as pd
+   >>> rock = [1400, 1500, 1620, 1480, 1550, 1390, 1460, 1510, 1430, 1380]
+   >>> cover = [210, 150, 140, 95, 150, 160, 145, 70, 130, 155, 165]
+   >>> mixed = pd.DataFrame(
+   ...     {"station": range(0, 210, 10), "resistivity": rock + cover}
+   ... )
+   >>> contrast = wx.ResistivityProfiling().fit(mixed)
+   >>> ax = contrast.plot(yscale="log")
+
+.. figure:: /images/user_guide/profiling_log.png
+   :alt: A line with a resistive part, on a linear and on a logarithmic resistivity axis.
+   :align: center
+   :width: 100%
+
+   The same line. Left: a linear axis. Right: a logarithmic axis, where the lows are easier to compare.
+
+The anomaly, its parameters and the drilling station do not change. To draw all the profiles of a report this way, set it once:
+
+.. code-block:: pycon
+
+   >>> wx.set_options(profile_scale="log")
+   >>> wx.set_options(profile_scale="linear")
+
+The second line brings back the default.
+
 Zones of the line
 -----------------
 
@@ -71,7 +107,6 @@ at 145 m and 10 percent of noise:
 .. code-block:: pycon
 
    >>> import numpy as np
-   >>> import pandas as pd
    >>> level = np.repeat([150.0, 450.0], [15, 20])
    >>> noise = np.random.default_rng(4).normal(0, 0.1, 35)
    >>> contact = pd.DataFrame(

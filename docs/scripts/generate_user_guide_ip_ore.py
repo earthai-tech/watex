@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 
@@ -69,5 +70,6 @@ if __name__ == "__main__":
             lw=1.8,
         )
     file = IMAGES / "user_guide" / "ip_ore.png"
+    dress(figure)
     figure.savefig(file, dpi=130, bbox_inches="tight")
     plt.close(figure)

@@ -12,7 +12,7 @@ from matplotlib.ticker import (
     StrMethodFormatter,
 )
 
-from ..plotting import DATA, MARK
+from ..plotting import MARK, data_color
 from ..plotting._look import read_look
 from ..processing._lines_decay import (
     has_decays,
@@ -61,7 +61,7 @@ def decays(work: Work, ax: Any, *, relative: bool) -> None:
         value[~np.isfinite(value)] = np.nan
     every = int(np.ceil(len(value) / _MOST))
     for rows, color, text in (
-        (work.use, DATA, "Used"),
+        (work.use, data_color(), "Used"),
         (~work.use, MARK, "Rejected"),
     ):
         drawn = value[rows][::every]

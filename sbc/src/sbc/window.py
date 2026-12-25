@@ -167,6 +167,21 @@ _LOOKS = {
         },
         "dotted",
     ),
+    "curve_shape": (
+        "S&hape of the soundings",
+        {
+            "Taller resistivity": "tall",
+            "Equal decades": "equal",
+            "Logarithmic paper": "paper",
+            "Whole window": "fill",
+        },
+        "tall",
+    ),
+    "profile_scale": (
+        "&Resistivity of the profiles",
+        {"Linear": "linear", "Logarithmic": "log"},
+        "linear",
+    ),
     "axis_color": (
         "&Axes of soundings and profiles",
         {

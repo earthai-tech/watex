@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import cross_val_predict
 
@@ -16,6 +17,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -102,7 +104,7 @@ def draw_features():
             place,
             xerr=value["spread"],
             fmt="o",
-            color="#0b6f94",
+            color="#15458f",
         )
     left.axvline(full, color="#d55e00", linestyle="--")
     left.set_yticks(

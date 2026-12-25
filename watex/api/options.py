@@ -9,7 +9,13 @@ from contextvars import ContextVar
 from typing import Any
 
 from ..exceptions import ValidationError
-from ._grid import read_axis_color, read_grid
+from ._grid import check_color, read_axis_color, read_grid, read_shape
+from ._look import (
+    LINE_COLOR,
+    read_fit,
+    read_look_option,
+    read_points,
+)
 
 __all__ = ["get_options", "option_context", "set_options"]
 
@@ -26,31 +32,39 @@ _DEFAULTS: dict[str, Any] = {
     "section_ticks": False,
     "section_boreholes": True,
     "curve_grid": "dotted",
-    "axis_color": "#222222",
+    "curve_shape": "tall",
+    "profile_scale": "linear",
+    "axis_color": None,
+    "line_color": LINE_COLOR,
+    "look": "watex",
+    "points": None,
+    "fit_line": True,
 }
 
 SECTION_FILLS = ("contours", "blocks")
 SECTION_DISTANCES = ("both", "top")
+PROFILE_SCALES = ("linear", "log")
 
 
 def _yes_no(value: Any) -> bool:
     return isinstance(value, bool)
 
 
-def _is_grid(value: Any) -> bool:
-    try:
-        read_grid(value)
-    except ValidationError:
-        return False
-    return True
+def _accepted_by(
+    read: Callable[[Any], Any], *, none: bool = False
+) -> Callable[[Any], bool]:
+    """Return a check that follows the rules of ``read``."""
 
+    def check(value: Any) -> bool:
+        if value is None:
+            return none
+        try:
+            read(value)
+        except ValidationError:
+            return False
+        return True
 
-def _is_axis_color(value: Any) -> bool:
-    try:
-        read_axis_color(value)
-    except ValidationError:
-        return False
-    return True
+    return check
 
 
 _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
@@ -92,13 +106,41 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "section_ticks": (_yes_no, "True or False"),
     "section_boreholes": (_yes_no, "True or False"),
     "curve_grid": (
-        _is_grid,
+        _accepted_by(read_grid),
         "'dotted', 'paper', 'gray', 'light' or 'none', or a dict "
         "that changes one of them",
     ),
+    "curve_shape": (
+        _accepted_by(read_shape),
+        "'tall', 'equal', 'paper' or 'fill', or a number from 0.1 "
+        "to 10",
+    ),
+    "profile_scale": (
+        lambda v: v in PROFILE_SCALES,
+        "'linear' or 'log'",
+    ),
     "axis_color": (
-        _is_axis_color,
+        _accepted_by(read_axis_color, none=True),
         "a color, or a dict of colors for 'frame', 'x' and 'y'",
+    ),
+    "line_color": (
+        _accepted_by(lambda v: check_color(v, "line_color")),
+        "a color, such as 'navy' or '#15458f'",
+    ),
+    "look": (
+        _accepted_by(read_look_option),
+        "'watex', 'x1d' or 'plain', or a dict that changes one of "
+        "them, such as {'style': 'x1d', 'ticks': 'out'}",
+    ),
+    "points": (
+        _accepted_by(read_points, none=True),
+        "a dict with 'marker', 'size', 'color', 'edge', 'edge_width' "
+        "or 'alpha'",
+    ),
+    "fit_line": (
+        _accepted_by(read_fit),
+        "True, False, or a dict with 'color', 'width', 'line', "
+        "'equation', 'r2' or 'place'",
     ),
 }
 
@@ -188,9 +230,44 @@ def set_options(**options: Any) -> None:
         ``minor`` and ``layers`` (colors), ``major_width``,
         ``minor_width``, ``major_line``, ``minor_line`` and ``frame``
         (``"box"``, ``"corner"`` or ``"open"``).
-    axis_color : color or dict
-        Color of the axes of the soundings and the profiles, or a
-        dict with ``"frame"``, ``"x"`` and ``"y"``.
+    curve_shape : {"tall", "equal", "paper", "fill"} or float
+        Shape of the sounding curves on logarithmic axes. With
+        ``"tall"``, a decade of resistivity is 1.5 times as long as a
+        decade of AB/2, and each axis starts at a power of ten. For
+        AB/2, it is the one of the first measurement. With
+        ``"equal"``, the decades have the same length. ``"paper"``
+        does the same on whole decades, from 0.1 m and 1 ohm.m, as
+        a printed logarithmic paper. ``"fill"`` takes all the room of
+        the figure. A number is your own ratio, instead of 1.5.
+    profile_scale : {"linear", "log"}
+        Scale of the resistivity on the profiles. The distance is
+        always linear.
+    axis_color : color or dict, optional
+        Color of the axes, or a dict with ``"frame"``, ``"x"`` and
+        ``"y"``. With None, the color of the look.
+    line_color : color
+        Color of the lines and of the measured points, dark blue by
+        default. A figure with several lines has other colors too.
+    look : {"watex", "x1d", "plain"} or dict
+        Look of all the figures. ``"watex"`` has black axes with
+        arrows, which cross at zero, and closed axes for a
+        logarithmic paper. ``"x1d"`` closes all the axes in blue, as
+        the programs that interpret soundings. ``"plain"`` leaves the
+        axes of Matplotlib. A dict changes one of them, such as
+        ``{"style": "x1d", "ticks": "out"}``. Its keys are
+        ``style``, ``font``, ``font_size``, ``title_color``,
+        ``title_weight``, ``frame`` (``"box"`` or ``"open"``),
+        ``ticks`` (``"in"`` or ``"out"``), ``minor_ticks``, ``grid``
+        (``"full"``, ``"light"`` or ``"none"``), ``grid_color``,
+        ``arrows`` and ``cross`` (True or False).
+    points : dict, optional
+        How to draw the measured points: ``marker``, ``size``,
+        ``color``, ``edge``, ``edge_width`` and ``alpha``.
+    fit_line : bool or dict
+        Draw the line y = ax + b over predicted and measured values,
+        with its R2. A dict changes it: ``color``, ``width``,
+        ``line``, ``equation``, ``r2`` and ``place`` (a corner, such
+        as ``"upper left"``).
 
     Examples
     --------

@@ -1,3 +1,10 @@
+## 0.27.0
+
+- The curves of the soundings are less flat: a decade of resistivity is longer than a decade of AB/2.
+- `View > Shape of the soundings` has the other axes: equal decades, logarithmic paper, or the whole window.
+- The axis of AB/2 starts at the power of ten of the first measurement, and the points on the frame are drawn whole.
+- `View > Resistivity of the profiles` makes the resistivity of the profiles logarithmic.
+
 ## 0.26.0
 
 - SBC for Linux, without Python: a package for Ubuntu, Debian and Mint, or one file that opens on the other systems.

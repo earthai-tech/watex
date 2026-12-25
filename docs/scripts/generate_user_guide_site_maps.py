@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 
@@ -28,6 +29,7 @@ def draw_maps():
     # Leave room for the credit, which is above the image.
     axes[1].set_title("On a satellite image", loc="left", pad=16)
     file = IMAGES / "user_guide" / "site_maps.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

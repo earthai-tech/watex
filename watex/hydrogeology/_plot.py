@@ -5,11 +5,13 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ..plotting import (
-    DATA,
     FORBIDDEN,
     MARK,
+    apply_look,
+    data_color,
     fit_log_axis,
     new_axes,
+    points_style,
     tidy,
 )
 
@@ -20,7 +22,11 @@ if TYPE_CHECKING:
     from ._pumping import PumpingTest
     from ._steps import StepDrawdownTest
 
-_POINTS = {"linestyle": "none", "marker": "o", "markersize": 6}
+_POINTS = {
+    "linestyle": "none",
+    "marker": "o",
+    "markersize": 6,
+}
 
 
 def plot_test(model: PumpingTest, ax: Axes | None) -> Axes:
@@ -31,18 +37,16 @@ def plot_test(model: PumpingTest, ax: Axes | None) -> Axes:
     ax.plot(
         time[used],
         depth[used],
-        color=DATA,
         label="Measured",
-        **_POINTS,
+        **points_style({**_POINTS, "color": data_color()}),
     )
     if not used.all():
         ax.plot(
             time[~used],
             depth[~used],
-            color=FORBIDDEN,
-            markerfacecolor="none",
             label="Not used",
-            **_POINTS,
+            **points_style({**_POINTS, "color": FORBIDDEN})
+            | {"markerfacecolor": "none"},
         )
     smooth = np.geomspace(time[0], time[-1], 200)
     ax.plot(
@@ -74,7 +78,13 @@ def plot_steps(model: StepDrawdownTest, ax: Axes | None) -> Axes:
     aquifer = np.zeros_like(q)
     aquifer[1:] = total[1:] * model.efficiency(q[1:]) / 100
     ax.fill_between(
-        q, 0, aquifer, color=DATA, alpha=0.15, lw=0, label="Aquifer"
+        q,
+        0,
+        aquifer,
+        color=data_color(),
+        alpha=0.15,
+        lw=0,
+        label="Aquifer",
     )
     ax.fill_between(
         q,
@@ -89,9 +99,8 @@ def plot_steps(model: StepDrawdownTest, ax: Axes | None) -> Axes:
     ax.plot(
         flow,
         model.data_["drawdown"],
-        color=DATA,
         label="Measured",
-        **_POINTS,
+        **points_style({**_POINTS, "color": data_color()}),
     )
     ax.set_xlim(0, q[-1])
     ax.set_ylim(bottom=1.08 * total.max(), top=0)
@@ -110,7 +119,7 @@ def plot_inflows(model: InflowDepth, ax: Axes | None) -> Axes:
         (table["top"] + table["bottom"]) / 2,
         table["inflows_per_100m"],
         height=0.86 * (table["bottom"] - table["top"]),
-        color=DATA,
+        color=data_color(),
         alpha=0.55,
         label="Inflows for 100 m drilled",
     )
@@ -162,4 +171,4 @@ def plot_inflows(model: InflowDepth, ax: Axes | None) -> Axes:
         bbox_to_anchor=(0, -0.13),
         ncols=3,
     )
-    return ax
+    return apply_look(ax)

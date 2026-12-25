@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 
@@ -68,4 +69,5 @@ if __name__ == "__main__":
     for axis, array in zip(axes.T.flat, ARRAYS, strict=True):
         draw_array(axis, array)
     file = IMAGES / "getting_started" / "arrays.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")

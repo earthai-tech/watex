@@ -10,7 +10,7 @@ import pandas as pd
 from scipy import stats
 
 from ..exceptions import ValidationError
-from ..plotting import DATA, MARK, fit_log_axis
+from ..plotting import MARK, data_color, fit_log_axis
 from ..plotting._look import read_look
 from ..processing._work import Option, Work
 from ._common import (
@@ -241,7 +241,7 @@ def suspects(
         linestyle=line,
         marker="o",
         markersize=3.5 if work.is_line else 5,
-        color=look.color("none") if work.is_line else DATA,
+        color=look.color("none") if work.is_line else data_color(),
         label=look.say("Measurements in use"),
     )
     if not work.is_line:

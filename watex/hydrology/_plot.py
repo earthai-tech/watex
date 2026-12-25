@@ -11,6 +11,7 @@ from scipy.signal import find_peaks
 
 from ..exceptions import ValidationError
 from ..plotting import fit_log_axis
+from ..plotting._frame import apply_look
 from ..plotting._look import INK, QUIET, Look
 
 if TYPE_CHECKING:
@@ -539,6 +540,7 @@ def plot_gaps(
     )
     if above:
         above[0].set_title(title, loc="left", color=INK)
+        apply_look(above[0], frame=False, grid=False)
         title = ""
     return look.finish(ax, title)
 
@@ -649,6 +651,7 @@ def plot_methods(
     )
     if above:
         above[0].set_title(title, loc="left", color=INK)
+        apply_look(above[0], frame=False, grid=False)
         title = ""
     return look.finish(ax, title)
 

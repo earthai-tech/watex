@@ -291,7 +291,8 @@ def test_plot():
     with pytest.raises(ValidationError, match="`xscale`"):
         ves.plot(xscale="logs")
     names = [t.get_text() for t in ax.get_legend().get_texts()]
-    assert {"Measured", "Layers", "Ohmic area"} <= set(names)
+    assert {"Measured", "Ohmic area"} <= set(names)
+    assert any(name.startswith("Layers") for name in names)
     plt.close("all")
 
 
@@ -520,9 +521,8 @@ def test_layers_do_not_look_like_the_grid():
     ves = wx.VerticalSounding().fit(wx.datasets.load_semien())
 
     def color(**options):
-        handles, names = ves.plot(
-            **options
-        ).get_legend_handles_labels()
+        ax = ves.plot(xscale="linear", **options)
+        handles, names = ax.get_legend_handles_labels()
         return handles[names.index("Layers")].get_edgecolor()
 
     purple = to_rgba("#8e1b8e")

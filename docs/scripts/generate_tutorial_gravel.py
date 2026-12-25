@@ -11,6 +11,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from PIL import Image, ImageChops
 
 import watex as wx
@@ -149,6 +150,7 @@ def read_lines(names=None):
 
 def save(ax, name):
     figure = getattr(ax, "figure", ax)
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=150)
     plt.close(figure)
     # The axes in 3D leave much white around the block.

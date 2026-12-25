@@ -1,11 +1,20 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
 
-from ..plotting import DATA, FORBIDDEN, MARK, new_axes, tidy
+from ..plotting import (
+    FORBIDDEN,
+    MARK,
+    data_color,
+    draw_fit,
+    new_axes,
+    points_style,
+    tidy,
+)
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -23,7 +32,7 @@ def plot_ranking(
         row,
         sites["low"],
         sites["high"],
-        color=DATA,
+        color=data_color(),
         alpha=0.35,
         linewidth=6,
         label=f"{model.coverage:.0%} interval",
@@ -31,7 +40,7 @@ def plot_ranking(
     ax.plot(
         sites["flow"],
         row,
-        color=DATA,
+        color=data_color(),
         linestyle="none",
         marker="o",
         label="Expected flow",
@@ -63,7 +72,10 @@ def plot_ranking(
 
 
 def plot_quality(
-    model: GroundwaterExploration, ax: Axes | None
+    model: GroundwaterExploration,
+    ax: Axes | None,
+    points: Mapping[str, Any] | None = None,
+    fit: bool | Mapping[str, Any] | None = None,
 ) -> Axes:
     """Compare known flows with what the model predicted for them."""
     ax = new_axes(ax, (6, 6))
@@ -74,13 +86,19 @@ def plot_quality(
     ax.plot(
         flow,
         found,
-        color=DATA,
-        alpha=0.6,
         linestyle="none",
-        marker="o",
-        markersize=5,
         label="Boreholes the model did not see",
+        **points_style(
+            {
+                "color": data_color(),
+                "marker": "o",
+                "markersize": 5,
+                "alpha": 0.6,
+            },
+            points,
+        ),
     )
+    draw_fit(ax, flow, found, fit, score=model.score_)
     ax.axvline(
         model.minimum_flow,
         color=FORBIDDEN,
@@ -95,4 +113,6 @@ def plot_quality(
         f"Quality of the model, R2 = {model.score_:.2f}",
         below=-0.26,
         full=True,
+        # Four names in one row are wider than the figure.
+        columns=2,
     )

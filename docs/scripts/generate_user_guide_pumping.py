@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from scipy.special import exp1
 
 import watex as wx
@@ -16,6 +17,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -61,13 +63,13 @@ def draw_duration():
     left.plot(field["time"], field["drawdown"], "o", color="0.6")
     left.plot(first["time"], first["drawdown"], "o", color="#f7931e")
     left.plot(time, short.predict(time), color="#f7931e")
-    left.plot(time, long.predict(time), "--", color="#0b6f94")
+    left.plot(time, long.predict(time), "--", color="#15458f")
     left.axvline(30, color="0.5", linestyle=":")
     left.set(xscale="log", xlabel="Time (min)", ylabel="Drawdown (m)")
     left.invert_yaxis()
     for test, color, name in (
         (short, "#f7931e", "Fitted on 30 min"),
-        (long, "#0b6f94", "Fitted on 12 h"),
+        (long, "#15458f", "Fitted on 12 h"),
     ):
         away = field["drawdown"] - test.predict(field["time"])
         right.plot(
@@ -109,8 +111,8 @@ def draw_flows():
     borehole = wx.StepDrawdownTest().fit(steps)
     flow = np.linspace(0.2, 11, 100)
     figure, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
-    ax.plot(flow, borehole.predict(flow), color="#0b6f94")
-    ax.plot(steps["flow"], steps["drawdown"], "o", color="#0b6f94")
+    ax.plot(flow, borehole.predict(flow), color="#15458f")
+    ax.plot(steps["flow"], steps["drawdown"], "o", color="#15458f")
     ax.axhline(12, color="#d55e00", linestyle="--")
     ax.text(0.3, 11.6, "Limit of 12 m", color="#d55e00")
     ax.axvspan(8, 11, color="0.92")

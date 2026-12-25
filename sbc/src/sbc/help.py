@@ -658,7 +658,10 @@ layer can be, how deep the rock is and how well the cover protects the
 water.</li>
 <li><b>View > Grid of the soundings</b> changes the paper of the curve,
 and <b>View > Axes of soundings and profiles</b> the
-color of its axes.</li>
+color of its axes. <b>View > Shape of the soundings</b> makes the curve
+more or less steep, without a change of the results.</li>
+<li>AB/2 starts at the power of ten of the first measurement, such as
+1 m or 10 m. A thinner first layer is in the panel of the layers.</li>
 </ul>
 """
 

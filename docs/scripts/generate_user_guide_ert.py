@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -61,7 +63,7 @@ def draw_places(line):
     ax.plot(line.electrodes["x"], [0] * 32, "v", color="black")
     table = line.to_frame()
     wanted = ((0, 5, 10, 15), (20, 30, 80, 90), (30, 45, 135, 150))
-    colors = ("#f7931e", "#0b6f94", "#b0308a")
+    colors = ("#f7931e", "#15458f", "#b0308a")
     for four, color in zip(wanted, colors, strict=True):
         used = np.sort(table[["a", "b", "m", "n"]], axis=1)
         row = np.abs(used - four).sum(axis=1).argmin()
@@ -84,7 +86,7 @@ def draw_fit(line, ert):
         1, 2, figsize=(11, 4.6), layout="constrained"
     )
     good = ert.weight_ >= 0.5
-    for part, color in ((good, "#0b6f94"), (~good, "#f7931e")):
+    for part, color in ((good, "#15458f"), (~good, "#f7931e")):
         left.loglog(
             ert.predicted_[part], measured[part], "o", color=color
         )
@@ -122,7 +124,7 @@ def draw_boreholes(ert):
             part["resistivity"],
             part.index,
             "o-",
-            color="#0b6f94",
+            color="#15458f",
             label="Section",
         )
         limits = [0, 4, 4, 30]
@@ -150,7 +152,7 @@ def draw_drilling_point(ert):
     chance = ert.chance(below=100)[depth]
     along = chance.groupby(table["x"][depth]).mean()
     figure, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
-    ax.bar(along.index, along, width=2.2, color="#0b6f94")
+    ax.bar(along.index, along, width=2.2, color="#15458f")
     for x in (70, 85):
         ax.axvline(x, color="black", linestyle="--")
     ax.set(

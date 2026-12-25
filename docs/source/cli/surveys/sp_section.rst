@@ -18,17 +18,17 @@ First run
    $ watex example ert line.csv
    Written: line.csv
    $ watex sp-section potential.csv --ert line.csv --figure flow.png
-   ERT of line.csv: misfit 3.07 %
+   ERT of line.csv: misfit 3.13 %
    Self-potential section
      n_zones  2
-     misfit   1.913 mV
+     misfit   1.874 mV
      n_data   32
      (note: Water arrives where the source is positive and leaves where it is
       negative. This is the usual sign with fresh water. Metal in the ground,
       such as pipes or ore, also makes a self-potential.)
      water      x  depth  current
-   arrives 105.89  18.07     0.86
-    leaves  49.45  18.20    -0.85
+   arrives 105.99  17.76     0.85
+    leaves  49.73  18.14    -0.85
    Written: flow.png
 
 The example is **simulated**. Water leaves at 48 m and arrives at 107 m, 8 m deep, in the ground of

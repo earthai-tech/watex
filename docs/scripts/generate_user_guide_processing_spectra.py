@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 from watex.survey import SpectralSurvey
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / "user_guide" / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -70,7 +72,7 @@ def draw_processing():
         )
         if use[row]:
             ax.semilogx(
-                band, new[row], "o-", color="#0b6f94", label="After"
+                band, new[row], "o-", color="#15458f", label="After"
             )
         ax.semilogx(
             band, true[row], "--", color="#f7931e", label="True"
@@ -80,7 +82,7 @@ def draw_processing():
     ax = axes[2]
     for phase, color, label in (
         (line.phase, "#adb5bd", "Before"),
-        (new, "#0b6f94", "After"),
+        (new, "#15458f", "After"),
     ):
         error = np.median(np.abs(phase - true)[use], axis=0)
         ax.loglog(band, error, "o-", color=color, label=label)

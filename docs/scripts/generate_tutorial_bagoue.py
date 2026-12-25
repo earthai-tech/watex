@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from matplotlib.colors import LogNorm
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
@@ -45,6 +46,7 @@ BLUES = ["#cde2fb", "#86b6ef", "#2a78d6", "#0d366b"]
 def save(figure, name):
     """Save a figure where the page looks for it."""
     IMAGES.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(IMAGES / name, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -207,12 +209,10 @@ def draw_soundings(models):
     pairs = zip(axes.flat, models.items(), strict=True)
     for ax, (name, model) in pairs:
         model.plot(ax)
-        ax.set_title(name, loc="right", fontweight="bold")
-        ax.set_title("")
         handles, labels = ax.get_legend_handles_labels()
         ax.get_legend().remove()
         ax.set_title(
-            f"Misfit {model.misfit_:.0f} percent, "
+            f"{name}, misfit {model.misfit_:.0f} percent\n"
             f"ohmic area {model.ohmic_area_:.0f} ohm.m2",
             loc="left",
         )

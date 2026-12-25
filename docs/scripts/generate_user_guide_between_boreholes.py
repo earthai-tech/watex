@@ -5,6 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 
 import watex as wx
 
@@ -52,6 +53,7 @@ def make_section():
     water.plot(axes[1], levels=levels, title="Found by WATex")
     file = IMAGES / "user_guide" / "hydraulic_section.png"
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -70,7 +72,7 @@ def make_check():
     pairs = 100 * water.data_[["drawdown", "predicted"]]
     ends = [0.9 * pairs.min().min(), 1.1 * pairs.max().max()]
     axes[0].plot(ends, ends, color="0.4")
-    axes[0].plot(*pairs.to_numpy().T, "o", color="#0b6f94", alpha=0.7)
+    axes[0].plot(*pairs.to_numpy().T, "o", color="#15458f", alpha=0.7)
     axes[0].set(
         xlabel="Measured drawdown (cm)",
         ylabel="Calculated drawdown (cm)",
@@ -85,7 +87,7 @@ def make_check():
         ax.plot(truth, depth, "--", color="black", label="Truth")
         for name, color in (
             ("law", "#f7931e"),
-            ("conductivity", "#0b6f94"),
+            ("conductivity", "#15458f"),
         ):
             ax.plot(
                 part[name],
@@ -105,6 +107,7 @@ def make_check():
     axes[1].set_ylabel("Depth (m)")
     axes[2].legend()
     file = IMAGES / "user_guide" / "hydraulic_check.png"
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 

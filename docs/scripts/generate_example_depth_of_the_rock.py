@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from _look import dress
 
 import watex as wx
 from watex.io import read_soundings
@@ -14,6 +15,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -24,7 +26,7 @@ def make_rock_depth():
     figure, (left, right) = plt.subplots(
         1, 2, figsize=(13, 5.4), layout="constrained"
     )
-    colors = ("#0b6f94", "#f7931e", "#1a9e77", "#8a5cd1")
+    colors = ("#15458f", "#f7931e", "#1a9e77", "#8a5cd1")
     for i, (name, data) in enumerate(read_soundings(table).items()):
         ves = wx.VerticalSounding(n_layers=3).fit(data)
         curve = ves.data_

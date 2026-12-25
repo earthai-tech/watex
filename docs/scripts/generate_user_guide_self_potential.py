@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -64,7 +66,7 @@ def make_two_sources():
     one = wx.SelfPotential(n_sources=1).fit(line)
     for model, color, name in (
         (one, "#f7931e", "one source"),
-        (both, "#0b6f94", "all the sources"),
+        (both, "#15458f", "all the sources"),
     ):
         table = model.data_
         below.plot(

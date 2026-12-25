@@ -5,6 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 
 import watex as wx
 
@@ -37,5 +38,6 @@ if __name__ == "__main__":
     with wx.option_context(section_distance="top", section_ticks=True):
         figure = wx.plot_lines(lines, columns=2, legend="one")
     file = IMAGES / "user_guide" / "ert_lines.png"
+    dress(figure)
     figure.savefig(file, dpi=130, bbox_inches="tight")
     plt.close(figure)

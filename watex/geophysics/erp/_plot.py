@@ -9,12 +9,15 @@ from matplotlib import patheffects
 
 from ...exceptions import ValidationError
 from ...plotting import (
-    DATA,
     FORBIDDEN,
     MARK,
+    apply_look,
+    data_color,
+    fit_profile_axis,
     new_axes,
+    plain_axes,
     plot_map,
-    style_axes,
+    points_style,
     tidy,
 )
 from ...utils.geo import to_utm
@@ -45,6 +48,7 @@ def plot_profile(
     ax: Axes | None,
     line: tuple[bool | int, str | None, str],
     axis_color: str | Mapping[str, str] | None,
+    yscale: str | None = None,
 ) -> Axes:
     """Draw a fitted profile."""
     check_line(*line[:2])
@@ -54,7 +58,7 @@ def plot_profile(
     ax.axvspan(
         zone["station"].iloc[0],
         zone["station"].iloc[-1],
-        color=DATA,
+        color=data_color(),
         alpha=0.12,
         linewidth=0,
         label=f"Anomaly, {model.power_:g} m wide",
@@ -79,6 +83,7 @@ def plot_profile(
         f"Shape {model.shape_}, type {model.type_}, "
         f"sfi {model.sfi_:.2f}",
         axis_color,
+        yscale,
     )
 
 
@@ -87,6 +92,7 @@ def plot_reading(
     ax: Axes | None,
     line: tuple[bool | int, str | None, str],
     axis_color: str | Mapping[str, str] | None,
+    yscale: str | None = None,
 ) -> Axes:
     """Draw a profile with all its anomalies and its zones."""
     check_line(*line[:2])
@@ -98,7 +104,7 @@ def plot_reading(
         ax.axvspan(
             row["start"],
             row["end"],
-            color=DATA if row["free"] else FORBIDDEN,
+            color=data_color() if row["free"] else FORBIDDEN,
             alpha=0.24 if i == 1 else 0.13,
             linewidth=0,
             label=None if text in named else text,
@@ -143,10 +149,13 @@ def plot_reading(
     count, zones = len(found.anomalies), len(found.zones)
     title = f"{count} {'anomaly' if count == 1 else 'anomalies'}, "
     title += f"{zones} {'zone' if zones == 1 else 'zones'}"
-    ax = _finish(ax, data, title, axis_color)
+    ax = _finish(ax, data, title, axis_color, yscale)
     # Room for the numbers under the lows.
     low, high = ax.get_ylim()
-    ax.set_ylim(low - 0.09 * (high - low), high)
+    if ax.get_yscale() == "log":
+        ax.set_ylim(low * (low / high) ** 0.09, high)
+    else:
+        ax.set_ylim(low - 0.09 * (high - low), high)
     return ax
 
 
@@ -159,18 +168,21 @@ def draw_line(
     station = data["station"].to_numpy(float)
     values = data["resistivity"].to_numpy(float)
     options = {
-        "color": DATA if color is None else color,
+        "color": data_color() if color is None else color,
         "linewidth": 2,
         "linestyle": style,
     }
-    points = {
-        "marker": "o",
-        "markersize": 5,
-        "markeredgecolor": "white",
-        "markeredgewidth": 0.5,
-        "label": "Apparent resistivity",
-        "zorder": 4,
-    }
+    points = points_style(
+        {
+            "color": options["color"],
+            "marker": "o",
+            "markersize": 5,
+            "markeredgecolor": "white",
+            "markeredgewidth": 0.5,
+            "label": "Apparent resistivity",
+            "zorder": 4,
+        }
+    )
     if smooth is not False:
         text = "Smooth line"
         if smooth is not True:
@@ -183,7 +195,7 @@ def draw_line(
                 **options,
             )
         options["linestyle"] = "none"
-    ax.plot(station, values, **options, **points)
+    ax.plot(station, values, **{**options, **points})
 
 
 def _draw_forbidden(
@@ -211,11 +223,13 @@ def _finish(
     data: pd.DataFrame,
     title: str,
     axis_color: str | Mapping[str, str] | None,
+    yscale: str | None,
 ) -> Axes:
+    fit_profile_axis(ax, data["resistivity"], yscale)
     ax.set_xlabel("Station (m)")
     ax.set_ylabel("Apparent resistivity (ohm.m)")
-    tidy(ax, title, full=True)
-    return style_axes(ax, "light", axis_color)
+    tidy(ax, title, full=True, look=False)
+    return plain_axes(ax, "light", axis_color)
 
 
 def plot_axes(
@@ -331,7 +345,7 @@ def plot_axes(
         ax.set_ylabel("Station (m)")
     if ax.get_legend_handles_labels()[0]:
         ax.legend(fontsize="small", framealpha=0.9)
-    return ax
+    return apply_look(ax)
 
 
 def _with_plane(data: pd.DataFrame) -> pd.DataFrame:

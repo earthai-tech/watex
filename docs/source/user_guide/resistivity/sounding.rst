@@ -227,8 +227,9 @@ the values from 37 to 42 m, so the data cannot rank them. ``layers_`` holds all 
 Calculation of the ohmic area
 -----------------------------
 
-The straight line of an insulating basement has a slope of 45 degrees on two logarithmic axes. These are the axes of the
-default figure. On a linear AB/2 axis it is a curve. ``xscale`` changes the axis:
+The straight line of an insulating basement is straight on two logarithmic axes. These are the axes of the
+default figure. It rises at 45 degrees when the decades have the same length (``shape="equal"``), and more steeply on the
+default axes, but the ohmic area keeps its value: see :ref:`figures-shapes`. On a linear AB/2 axis the line is a curve. ``xscale`` changes the axis:
 
 .. code-block:: pycon
 

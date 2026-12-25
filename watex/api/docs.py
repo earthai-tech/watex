@@ -64,6 +64,14 @@ optional
             logarithmic paper. A dict changes one of them:
             ``{"style": "paper", "minor": "tan"}``. By default, the
             option ``curve_grid`` of :func:`~watex.set_options`.
+        shape : {"tall", "equal", "paper", "fill"} or float, optional
+            Shape of the curve on two logarithmic axes. ``"tall"``
+            draws a decade of resistivity 1.5 times as long as one of
+            AB/2, ``"equal"`` as long, ``"paper"`` the same on whole
+            decades, and ``"fill"`` takes all the room. A number is
+            your own ratio. The results, such as the ohmic area, do
+            not depend on it. By default, the option ``curve_shape``
+            of :func:`~watex.set_options`.
         axis_color : color or dict, optional
             Color of the axes, or a dict with ``"frame"``, ``"x"`` and
             ``"y"``. By default, the option ``axis_color``.
@@ -75,10 +83,18 @@ optional
             first. The measured points stay in the figure, and the
             results do not change.
         line_color : color, optional
-            Color of the line and its points, blue by default.
+            Color of the line and its points. By default, the
+            option ``line_color``.
         line_style : {"solid", "dashed", "dashdot", "dotted", \
 "none"}, default="solid"
             Style of the line. ``"none"`` draws only the points.
+        """,
+    "profile_scale": """
+        yscale : {"linear", "log"}, optional
+            Scale of the resistivity. With ``"log"``, the lows of a
+            conductive line are easier to see beside high values. The
+            results do not change. By default, the option
+            ``profile_scale`` of :func:`~watex.set_options`.
         """,
     "axis_color": """
         axis_color : color or dict, optional
