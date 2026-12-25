@@ -16,6 +16,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from _look import dress
 from generate_home_figures import OUTPUT
 from PIL import Image, ImageChops
 from pygments import highlight
@@ -29,14 +30,11 @@ SIZE = (1360, 880)
 #: Distance and depth of the tear (m), read on Figure 10 of the paper.
 TEAR = 149, 15
 TUTORIAL = OUTPUT.parents[1] / "images" / "tutorials" / "chaling"
-BLUE, BROWN, INK, GREEN = "#1c7ed6", "#9c5a10", "#10303f", "#39d353"
+BLUE, BROWN, INK, GREEN = "#15458f", "#9c5a10", "#10303f", "#39d353"
 LOOK = {
     "font.size": 12,
     "axes.titlesize": 13,
     "axes.titlelocation": "left",
-    "axes.edgecolor": "#4d6775",
-    "axes.spines.top": False,
-    "axes.spines.right": False,
 }
 
 CODE = """\
@@ -62,7 +60,8 @@ def save(picture, name):
 
 
 def picture_of(figure, dpi=200):
-    """Return the picture of a figure."""
+    """Return the picture of a figure, in the look of WATex."""
+    dress(figure)
     memory = io.BytesIO()
     figure.savefig(memory, dpi=dpi, facecolor="white")
     plt.close(figure)
@@ -87,8 +86,12 @@ def draw_bagoue():
     ).fit(wx.datasets.load_bagoue())
     figure, ax = new_axes()
     study.plot(ax=ax)
+    ax.set_title(
+        "431 boreholes, each one predicted while hidden",
+        loc="left",
+        fontweight="bold",
+    )
     ax.set(
-        title="431 boreholes, each one predicted while hidden",
         xlabel="Measured flow (m³/h)",
         ylabel="Predicted flow (m³/h)",
     )

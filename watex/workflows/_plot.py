@@ -111,7 +111,7 @@ def plot_quality(
     return tidy(
         ax,
         f"Quality of the model, R2 = {model.score_:.2f}",
-        below=-0.26,
+        below=None,
         full=True,
         # Four names in one row are wider than the figure.
         columns=2,
