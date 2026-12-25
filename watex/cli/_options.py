@@ -42,9 +42,9 @@ TEXTS = {
     "such as thickness_1=2. Repeat it for each value.",
     "grid": "Grid of the sounding curve. paper is the brown "
     "logarithmic paper. [default: dotted]",
-    "shape": "Shape of the sounding curve: tall, equal, paper, fill, "
-    "or the length of a decade of resistivity over a decade of AB/2, "
-    "such as 1.2. [default: tall]",
+    "curve_shape": "Shape of the sounding curve: tall, equal, paper, "
+    "fill, or the length of a decade of resistivity over a decade of "
+    "AB/2, such as 1.2. [default: tall]",
     "axis_color": "Color of the axes, such as navy.",
     "line_color": "Color of the line and its points, such as "
     "darkgreen.",
@@ -117,6 +117,9 @@ def add_options(
         if name in SKIPPED | skip:
             continue
         kind, text = texts.get(name, ("", ""))
+        # Other methods have a shape too, such as that of a body.
+        if name == "shape" and "tall" in kind:
+            text = TEXTS["curve_shape"]
         text = TEXTS.get(name, text)
         how = _how(name, str(argument.annotation), kind)
         if how is None:
@@ -233,7 +236,7 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         }
     if name == "grid":
         return {"choices": list(GRIDS)}
-    if name == "shape":
+    if name == "shape" and "tall" in kind:
         return {"type": _shape, "metavar": "SHAPE"}
     if name in ("axis_color", "line_color"):
         return {"metavar": "COLOR"}

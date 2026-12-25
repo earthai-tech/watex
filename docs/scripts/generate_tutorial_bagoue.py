@@ -209,12 +209,10 @@ def draw_soundings(models):
     pairs = zip(axes.flat, models.items(), strict=True)
     for ax, (name, model) in pairs:
         model.plot(ax)
-        ax.set_title(name, loc="right", fontweight="bold")
-        ax.set_title("")
         handles, labels = ax.get_legend_handles_labels()
         ax.get_legend().remove()
         ax.set_title(
-            f"Misfit {model.misfit_:.0f} percent, "
+            f"{name}, misfit {model.misfit_:.0f} percent\n"
             f"ohmic area {model.ohmic_area_:.0f} ohm.m2",
             loc="left",
         )

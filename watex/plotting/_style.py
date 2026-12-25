@@ -5,7 +5,11 @@ from typing import TYPE_CHECKING
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import ticker
-from matplotlib.transforms import Bbox, TransformedBbox
+from matplotlib.transforms import (
+    Bbox,
+    ScaledTranslation,
+    TransformedBbox,
+)
 
 from ..api._grid import read_shape
 from ..api.options import get_options
@@ -42,6 +46,8 @@ SECTION = (
     *("#900040", "#600060"),
 )
 _GRID_FULL = "#cfcfcf"
+# Room for the numbers and the name of an axis, in points.
+_LEGEND = 44
 
 
 def data_color() -> str:
@@ -218,7 +224,7 @@ def tidy(
     ax: Axes,
     title: str,
     *,
-    below: float = -0.32,
+    below: float | None = -0.32,
     full: bool = False,
     columns: int = 4,
     look: bool = True,
@@ -227,6 +233,9 @@ def tidy(
 
     ``full`` draws the grid in both directions, with minor lines. With
     ``look=False``, another function gives the look after this one.
+    ``below`` is the bottom of the legend, in heights of the axes.
+    With None, the legend is just under the name of the axis, for axes
+    of any height.
     """
     ax.set_title(title, loc="left")
     if full:
@@ -239,9 +248,19 @@ def tidy(
         ax.grid(axis="y", color=_GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
+    place = {"loc": "lower left", "bbox_to_anchor": (0, below)}
+    if below is None:
+        under = ScaledTranslation(
+            0, -_LEGEND / 72, ax.figure.dpi_scale_trans
+        )
+        place = {
+            "loc": "upper left",
+            "bbox_to_anchor": (0, 0),
+            "bbox_transform": ax.transAxes + under,
+            "borderaxespad": 0,
+        }
     ax.legend(
-        loc="lower left",
-        bbox_to_anchor=(0, below),
+        **place,
         ncols=columns,
         frameon=False,
         fontsize="small",

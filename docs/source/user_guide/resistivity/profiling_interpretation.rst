@@ -68,13 +68,19 @@ Logarithmic resistivity
 -----------------------
 
 When a line crosses very resistive rock, a linear axis makes the lows of the conductive part flat. ``yscale="log"`` gives them more
-room, here and in ``erp.plot``. The distance stays linear. Line 1 of Gbalo has a resistive part up to 90 m:
+room, here and in ``erp.plot``. The distance stays linear. This simulated line leaves
+the resistive rock at 95 m:
 
 .. code-block:: pycon
 
-   >>> data = wx.datasets.load_gbalo(line=1)
-   >>> first = wx.ResistivityProfiling().fit(data)
-   >>> ax = first.plot(yscale="log")
+   >>> import pandas as pd
+   >>> rock = [1400, 1500, 1620, 1480, 1550, 1390, 1460, 1510, 1430, 1380]
+   >>> cover = [210, 150, 140, 95, 150, 160, 145, 70, 130, 155, 165]
+   >>> mixed = pd.DataFrame(
+   ...     {"station": range(0, 210, 10), "resistivity": rock + cover}
+   ... )
+   >>> contrast = wx.ResistivityProfiling().fit(mixed)
+   >>> ax = contrast.plot(yscale="log")
 
 .. figure:: /images/user_guide/profiling_log.png
    :alt: A line with a resistive part, on a linear and on a logarithmic resistivity axis.
@@ -101,7 +107,6 @@ at 145 m and 10 percent of noise:
 .. code-block:: pycon
 
    >>> import numpy as np
-   >>> import pandas as pd
    >>> level = np.repeat([150.0, 450.0], [15, 20])
    >>> noise = np.random.default_rng(4).normal(0, 0.1, 35)
    >>> contact = pd.DataFrame(

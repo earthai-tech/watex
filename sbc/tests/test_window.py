@@ -307,7 +307,8 @@ def test_logarithmic_profile(window):
         # With a result or not, the axis is the same.
         window.looks["profile_scale"]["log"].trigger()
         assert scale() == "log"
-        window.start_by_hand()
+        window.invert()
+        sbc_app.wait(window)
         assert scale() == "log"
         station = window.item.result.station_
     finally:

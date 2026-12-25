@@ -254,7 +254,7 @@ def _draw_curve(
     tidy(
         ax,
         title,
-        below=-0.27,
+        below=None,
         full=True,
         columns=columns,
         look=False,
