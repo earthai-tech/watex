@@ -281,9 +281,9 @@ SETTINGS: dict[str, tuple[str, str]] = {
     ),
     "top_only": (
         "Distances at the top only",
-        "With a topography, the distances are on the ground. Without "
-        "this choice, they are also on an axis under the section. "
-        "That axis stays if the electrodes have names.",
+        "With a topography, the distances are on the ground and also "
+        "under the section. This removes the axis under it, and the "
+        "colors move up. It stays if the electrodes have names.",
     ),
     "small_ticks": (
         "Small ticks on the elevations",

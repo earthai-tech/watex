@@ -83,7 +83,7 @@ These settings change the figure at once, and not the result:
    * - Pale where the data see little
      - Makes the least known zones pale
    * - Distances at the top only
-     - On from the start. Without it, a section with a topography has a second axis of distances under it
+     - With a topography, removes the axis of distances under the section, and moves the colors up
    * - Small ticks on the elevations
      - Adds ticks without values between the elevations, to read the height of a limit
    * - Boreholes down to the rock

@@ -184,7 +184,7 @@ def test_look_of_the_sections(window, line, tmp_path):
         ("dots", True),
         ("whole", True),
         ("veil", True),
-        ("top_only", False),
+        ("top_only", True),
         ("small_ticks", True),
         ("step", 1),
     ):
@@ -200,7 +200,7 @@ def test_look_of_the_sections(window, line, tmp_path):
     window._save_to(path)
     again = Project.load(path).items[0]
     assert (again.fill, again.dots, again.step) == ("blocks", True, 1)
-    assert not again.top_only and again.small_ticks
+    assert again.top_only and again.small_ticks
     assert again.settings == line.settings
     assert again.result.settings_ == line.settings
     assert len(again.result.steps_) == n

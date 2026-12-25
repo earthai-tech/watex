@@ -466,7 +466,7 @@ class Line(Processed):
     dots: bool = False
     whole: bool = False
     veil: bool = False
-    top_only: bool = True
+    top_only: bool = False
     small_ticks: bool = False
     drilled: bool = True
     #: Limits of the kinds of ground: mV/V or mrad, and ohm.m.

@@ -46,8 +46,8 @@ After **Compare** or **3D**, the setting **Figure** changes from one of these fi
 One section
 -----------
 
-With a topography, the distances are on the ground. Clear **Distances at the top only** to have them under the section
-too. **Small ticks on the elevations** helps to read the height of a limit.
+With a topography, the distances are on the ground and also under the section. **Distances at the top only** removes the second
+axis and moves the colors up. **Small ticks on the elevations** helps to read the height of a limit.
 
 .. figure:: /images/app/display_one_line.png
    :alt: The same section with two axes of distances, then with the distances on the ground only and small ticks.
@@ -55,7 +55,7 @@ too. **Small ticks on the elevations** helps to read the height of a limit.
    :width: 100%
    :figclass: wx-window
 
-   With a second axis of distances, then the usual one with small ticks.
+   The usual section, then the same one with both options.
 
 The other options are in *Look of the sections*, at the bottom of the settings:
 
