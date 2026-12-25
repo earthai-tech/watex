@@ -28,11 +28,21 @@ CHOICES = {
 }
 
 
-def landfill(leak=True, seed=1):
+HILL = pd.DataFrame(
+    {
+        "x": [0, 60, 100, 160, 235],
+        "elevation": [100, 104, 118, 118, 98],
+    }
+)
+
+
+def landfill(leak=True, seed=1, hill=None):
     """Waste on a membrane, above a rock, with leachate under it."""
     plan = wx.make_survey(
         "wenner", n_electrodes=48, spacing=5, dipoles=range(1, 15)
     )
+    if hill is not None:
+        plan = plan.with_topography(hill)
     mesh = wx.Mesh2D.from_survey(plan)
     ground = mesh.fill(300)
     ground[mesh.box(depth=(0, 12))] = 30
@@ -117,6 +127,11 @@ if __name__ == "__main__":
     usual.plot(ax=axes[1], data=ert, title="Line on the landfill")
     show_leak(axes[1])
     save(figure, "madf_predict.png")
+
+    slope = wx.ERT().fit(landfill(hill=HILL))
+    madf = wx.MADF(target="low", random_state=0).fit(slope)
+    print(madf.zones_.round(1).to_string())
+    save(madf.plot("all"), "madf_hill.png")
 
     if "test" in sys.argv:
         rows = Parallel(-1)(delayed(test_one)(i) for i in range(10))

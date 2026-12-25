@@ -140,7 +140,8 @@ default="youden"
     Attributes
     ----------
     table_ : DataFrame
-        One row for each point: ``x`` and ``depth`` (m),
+        One row for each point: ``x``, ``depth`` and ``elevation``
+        (m), which is minus the depth without topography,
         ``resistivity`` (ohm.m), ``ratio`` to the usual resistivity,
         the scores of the ``forest``, the ``svm`` and the
         ``neighbors``, the number of ``votes``, the MADF ``score``,
@@ -269,9 +270,12 @@ default="youden"
             checked it. A survey, or a file that
             :func:`~watex.read_ert` reads, is inverted first. A table
             with ``x``, ``depth`` and ``resistivity`` is a section
-            from another program.
+            from another program. Its ``elevation``, if it has one, is
+            that of each point.
         topography : str, path-like or DataFrame, optional
-            For a file: a table with ``x`` and ``elevation`` (m).
+            For a file, or a section from another program: a table
+            with ``x`` and ``elevation`` (m) of the ground. A fitted
+            section and a survey have their own one.
         %(columns)s
         %(sheet)s
 
@@ -482,6 +486,7 @@ default="youden"
             {
                 "x": line.x,
                 "depth": line.depth,
+                "elevation": line.elevation,
                 "resistivity": line.resistivity,
                 "ratio": ratio,
                 **dict(zip(DETECTORS, scores.T, strict=True)),
@@ -510,6 +515,7 @@ default="youden"
         ax: Axes | Sequence[Axes] | None = None,
         *,
         data: Any = None,
+        topography: SurveyLike | None = None,
         smooth: float = 0.7,
         points: bool = True,
         contours: bool = True,
@@ -517,7 +523,7 @@ default="youden"
         title: str | None = None,
         stations: Stations = False,
     ) -> Axes | Figure:
-        """Draw the MADF section.
+        """Draw the MADF section, under the topography of the line.
 
         Parameters
         ----------
@@ -534,6 +540,8 @@ default="youden"
         data : optional
             Another line, as in :meth:`predict`, to draw what is
             unusual there.
+        topography : str, path-like or DataFrame, optional
+            For ``data``, as in :meth:`predict`.
         smooth : float, default=0.7
             How far each point spreads, in number of points. 0 joins
             the points without smoothing. ``table_`` does not change.
@@ -557,10 +565,15 @@ default="youden"
         from ._plot import Drawing, draw
 
         self._check_fitted()
+        if data is None and topography is not None:
+            raise ValidationError(
+                "`topography` is that of `data`. Give the topography "
+                "of this line to `fit`."
+            )
         line, table = (
             (self._line, self.table_)
             if data is None
-            else self._predict(data)
+            else self._predict(data, topography=topography)
         )
         return draw(
             Drawing(

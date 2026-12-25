@@ -287,6 +287,55 @@ def test_plot_with_hills():
     assert ax.get_ylim()[1] > 100
 
 
+def test_topography_everywhere(tmp_path):
+    survey = measure(hills=True)
+    ert = wx.ERT().fit(survey)
+    ground = survey.topography
+    madf = wx.MADF(random_state=0).fit(ert)
+    table = madf.table_
+    top = np.interp(table["x"], ground["x"], ground["elevation"])
+    np.testing.assert_allclose(
+        table["elevation"] + table["depth"], top, atol=0.1
+    )
+    # All the views, the red points too, are under the hills.
+    axes = madf.plot(["resistivity", "ratio", "svm", "score"]).axes
+    for ax in axes:
+        assert ax.get_ylabel() == "Elevation (m)"
+    dots = next(
+        c for c in axes[-1].collections if c.get_gid() == "anomalies"
+    )
+    np.testing.assert_allclose(
+        dots.get_offsets()[:, 1],
+        table.loc[table["anomaly"], "elevation"],
+    )
+    # The measurements follow the ground too.
+    first = wx.MADF(source="measured", random_state=0).fit(survey)
+    assert first.plot().get_ylabel() == "Elevation (m)"
+
+    # A section of another program: its elevations, or a file.
+    section = ert.section_
+    flat = section.drop(columns="elevation")
+    file = tmp_path / "ground.csv"
+    ground.to_csv(file, index=False)
+    for data, hill in ((section, None), (flat, file)):
+        other = wx.MADF(random_state=0).fit(data, topography=hill)
+        np.testing.assert_allclose(
+            other.table_["elevation"], section["elevation"], atol=0.1
+        )
+        assert other.plot().get_ylabel() == "Elevation (m)"
+    level = wx.MADF(random_state=0).fit(flat)
+    np.testing.assert_allclose(
+        level.table_["elevation"], -level.table_["depth"]
+    )
+    ax = level.plot(data=flat, topography=file)
+    assert ax.get_ylabel() == "Elevation (m)"
+
+    with pytest.raises(ValidationError, match="own topography"):
+        madf.predict(ert, topography=file)
+    with pytest.raises(ValidationError, match="to `fit`"):
+        madf.plot(topography=file)
+
+
 @pytest.mark.parametrize(
     ("options", "message"),
     [

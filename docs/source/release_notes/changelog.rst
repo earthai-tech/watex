@@ -96,7 +96,7 @@ Added
 
 - |Feature| :class:`~watex.MADF`, the multifaceted anomaly detection framework of Liu et al. (2024): three detectors find the unusual
   parts of a line, such as a leak, and a smooth section shows their score. It lists the zones, predicts other lines from a clean one
-  with :meth:`~watex.MADF.predict`, and compares itself with an excavation with :meth:`~watex.MADF.check`. The command is ``watex madf``. See
+  with :meth:`~watex.MADF.predict`, and compares itself with an excavation with :meth:`~watex.MADF.check`. All its sections follow the topography. The command is ``watex madf``. See
   :ref:`guide-madf`.
 
 .. rubric:: Ground in 3D

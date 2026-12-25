@@ -16,9 +16,11 @@ from scipy.spatial import ConvexHull, KDTree
 
 from ...api.progress import current_tracker
 from ...api.typing import NDArray
-from ...exceptions import SurveyError
+from ...exceptions import SurveyError, ValidationError
 from ...io import read_ert
+from ...io._ert import read_ground
 from ...survey import ElectricalSurvey
+from ...survey._ground import check_ground
 from ..ert import ERT
 
 # Fewer points than this do not say what is usual.
@@ -52,6 +54,13 @@ class Line:
         return Line(**{**vars(self), **parts})
 
     @property
+    def elevation(self) -> NDArray:
+        """Elevation of the points (m), or their height if flat."""
+        if self.ground is None:
+            return -self.depth
+        return np.interp(self.x, *self.ground) - self.depth
+
+    @property
     def step(self) -> float:
         """Usual distance between two points of a row (m)."""
         order = np.lexsort((self.x, self.row))
@@ -81,13 +90,20 @@ def read_line(
     if isinstance(data, pd.DataFrame) and set(_TABLE) <= set(
         data.rename(columns=columns or {})
     ):
-        return _from_table(data.rename(columns=columns or {}), log)
+        return _from_table(
+            data.rename(columns=columns or {}), topography, log
+        )
     name = Path(data).stem if isinstance(data, (str, Path)) else ""
     if not isinstance(data, (ERT, ElectricalSurvey)):
         data = read_ert(
             data, topography=topography, columns=columns, sheet=sheet
         )
         log += data.log
+    elif topography is not None:
+        raise ValidationError(
+            "This line has its own topography, which its inversion "
+            "needs too. Give it to read_ert, or to the fit of the ERT."
+        )
     if isinstance(data, ElectricalSurvey):
         if source == "measured":
             return _from_survey(data, name, log)
@@ -102,19 +118,29 @@ def read_line(
     name = name or data._name
     if source == "measured":
         place = data.survey_.pseudo_position()
-        return _measured(
-            place, data.measured_, data.survey_.electrodes, name
-        )
+        return _measured(place, data.measured_, data.survey_, name)
     return _from_section(data, name)
 
 
-def _from_table(table: pd.DataFrame, log: list[str]) -> Line:
-    table = table[list(_TABLE)].apply(pd.to_numeric, errors="coerce")
+def _from_table(
+    data: pd.DataFrame, topography: Any, log: list[str]
+) -> Line:
+    names = [*_TABLE, *(["elevation"] if "elevation" in data else [])]
+    table = data[names].apply(pd.to_numeric, errors="coerce")
     good = (table["resistivity"] > 0) & table.notna().all(axis=1)
     if not good.all():
         log.append(f"{(~good).sum()} row(s) without a value left out.")
-    x, depth, rho = table[good].to_numpy(dtype=float).T
+    table = table[good]
+    x, depth, rho = table[list(_TABLE)].to_numpy(dtype=float).T
     _check_size(len(x))
+    if topography is not None:
+        ground = check_ground(read_ground(topography))
+    elif "elevation" in table:
+        # The surface is as far above each point as its depth.
+        top = (table["elevation"] + table["depth"]).groupby(table["x"])
+        ground = top.median().rename("elevation").reset_index()
+    else:
+        ground = None
     return Line(
         x,
         depth,
@@ -122,7 +148,7 @@ def _from_table(table: pd.DataFrame, log: list[str]) -> Line:
         _number_rows(depth),
         np.unique(x),
         (x, depth),
-        None,
+        None if ground is None else _hills(ground),
         "",
         "section",
     )
@@ -146,7 +172,7 @@ def _from_survey(
     return _measured(
         survey.pseudo_position(),
         survey.data["resistivity"].to_numpy(),
-        survey.electrodes,
+        survey,
         name,
     )
 
@@ -154,7 +180,7 @@ def _from_survey(
 def _measured(
     place: pd.DataFrame,
     value: NDArray,
-    electrodes: pd.DataFrame,
+    survey: ElectricalSurvey,
     name: str,
 ) -> Line:
     x, depth = place["x"].to_numpy(), place["depth"].to_numpy()
@@ -164,12 +190,18 @@ def _measured(
         depth,
         np.asarray(value, dtype=float),
         _number_rows(depth),
-        electrodes["x"].to_numpy(),
+        survey.electrodes["x"].to_numpy(),
         (x, depth),
-        None,
+        _hills(survey.topography),
         name,
         "measured",
     )
+
+
+def _hills(ground: pd.DataFrame) -> tuple[NDArray, NDArray] | None:
+    """Return the surface, or None if it is flat."""
+    x, top = ground["x"].to_numpy(), ground["elevation"].to_numpy()
+    return (x, top) if np.ptp(top) > 0 else None
 
 
 def _from_section(ert: ERT, name: str) -> Line:

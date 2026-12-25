@@ -471,7 +471,9 @@ def _add_files(group: argparse._ArgumentGroup) -> None:
 def _add_plot(
     group: argparse._ArgumentGroup, method: Any
 ) -> list[str]:
-    names = add_options(group, method.plot, skip={"kind", "dates"})
+    # The topography is that of the file, which `fit` reads.
+    skip = {"kind", "dates", "topography"}
+    names = add_options(group, method.plot, skip=skip)
     views = describe_views(method.plot)
     if views:
         group.add_argument(

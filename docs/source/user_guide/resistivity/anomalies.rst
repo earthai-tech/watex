@@ -145,6 +145,44 @@ more conductive is new for it. This way is the best one when the leak covers a l
 The new line needs the same kind of ground, and nearly the same electrodes. The same way works for two dates: fit the old survey and predict the new one. To
 measure the change itself, use :class:`~watex.TimeLapse` (:ref:`guide-monitoring`).
 
+.. _guide-madf-hill:
+
+On a hill
+---------
+
+The MADF section follows the :term:`topography`, as the resistivity section does. Give the elevations to the inversion, because it needs them too:
+
+.. code-block:: pycon
+
+   >>> import pandas as pd
+   >>> hill = pd.DataFrame({"x": [0, 60, 100, 160, 235], "elevation": [100, 104, 118, 118, 98]})
+   >>> plan = plan.with_topography(hill)
+   >>> mesh = wx.Mesh2D.from_survey(plan)
+   >>> rho = mesh.fill(300)
+   >>> rho[mesh.box(depth=(0, 12))] = 30
+   >>> rho[mesh.box(depth=(12, 13.5))] = 3000
+   >>> rho[mesh.box(x=(120, 126), depth=(11, 14))] = 8
+   >>> rho[mesh.box(x=(105, 150), depth=(13.5, 28))] = 8
+   >>> line = wx.Ground2D(mesh, rho).simulate(plan, random_state=1)
+   >>> slope = wx.MADF(target="low", random_state=0).fit(wx.ERT().fit(line))
+   >>> slope.zones_.round(1)[["x_from", "x_to", "depth_from", "depth_to"]]
+         x_from   x_to  depth_from  depth_to
+   zone
+   1      106.2  148.8         9.3      30.8
+   >>> slope.plot().get_ylabel()
+   'Elevation (m)'
+
+.. figure:: /images/user_guide/madf_hill.png
+   :alt: Resistivity and MADF sections under a hill, with the elevation on the vertical axis.
+   :align: center
+   :width: 100%
+
+   The same landfill under a hill. The anomalies follow the ground, and the vertical axis is the elevation.
+
+``zones_`` and ``check`` keep the depth under the surface, as a driller measures it. ``table_`` has the ``depth`` and the ``elevation`` of each point. For a file,
+use ``fit("line.dat", topography="hill.csv")``, or ``watex madf line.dat --topography hill.csv``. A table from another program takes ``topography`` too, or its own column
+``elevation``, that of each point.
+
 Choice of the settings
 ----------------------
 
