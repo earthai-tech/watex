@@ -215,6 +215,10 @@ Documentation and tools
 
 - |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
 - |Docs| The tools of the home page follow a study in six cards, from the plan to the rivers.
+- |Docs| Three new sections on the home page: four real places with a checked result, ten lines of code with their section, and who
+  uses WATex since 2022.
+- |Docs| :ref:`publications`: the papers that made WATex, use it, cite it, or that its tutorials do again.
+- |Docs| The visits of the site are counted with GoatCounter, without cookies.
 - |Docs| Three more plots in the Methods Gallery of the home page: a bad line that is cleaned, a borehole for a body of ore, and the
   soil that a river carries.
 - |Docs| A chapter on the :ref:`processing of the data <guide-processing>`, from the first look to the statistics, and a page on the

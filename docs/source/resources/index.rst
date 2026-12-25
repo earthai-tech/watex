@@ -10,3 +10,4 @@ Resources
 
    glossary
    references
+   publications

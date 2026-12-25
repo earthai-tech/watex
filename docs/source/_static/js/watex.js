@@ -168,6 +168,34 @@ if (story) {
   show(0);
 }
 
+/* The real places of the home page, one at a time. */
+const places = document.querySelector(".wx-places");
+if (places) {
+  const list = places.querySelector(".wx-place-tabs");
+  const tabs = [...list.children];
+  const choose = (chosen) =>
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", i === chosen);
+      tab.tabIndex = i === chosen ? 0 : -1;
+      const place = tab.getAttribute("aria-controls");
+      document.getElementById(place).hidden = i !== chosen;
+    });
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => choose(i));
+    tab.addEventListener("keydown", (event) => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      const next = (i + move + tabs.length) % tabs.length;
+      choose(next);
+      tabs[next].focus();
+    });
+  });
+  places.classList.add("is-tabs");
+  list.hidden = false;
+  choose(0);
+}
+
 /* A plot of the gallery moves when the reader asks, one at a time. */
 if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   const shows = [...document.querySelectorAll(".wx-show")];

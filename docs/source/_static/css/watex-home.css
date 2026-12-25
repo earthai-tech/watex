@@ -51,8 +51,8 @@
 }
 
 .wx-lead {
-  max-width: 44rem;
-  margin: 0 0 2rem;
+  max-width: 52rem;
+  margin: 0 0 1.6rem;
   color: var(--wx-muted);
   font-size: 1.08rem;
 }
@@ -1533,6 +1533,389 @@ circle[class*="wx-site-"] {
   }
 }
 
+/* --- Proven in the field --------------------------------------- */
+/* Without JavaScript, all the places follow each other. */
+.wx-place-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.wx-place-tabs[hidden],
+.wx-place[hidden] {
+  display: none;
+}
+
+.wx-place-tab {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+  background: var(--wx-surface);
+  color: var(--wx-ink);
+  text-align: left;
+}
+
+.wx-place-tab b {
+  display: block;
+}
+
+.wx-place-tab span {
+  color: var(--wx-muted);
+  font-size: 0.88rem;
+}
+
+.wx-place-tab:hover {
+  border-color: var(--wx-orange);
+}
+
+.wx-place-tab:focus-visible {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: 2px;
+}
+
+.wx-place-tab[aria-selected="true"] {
+  border-color: var(--wx-water);
+  box-shadow: inset 0 -3px var(--wx-orange-fill);
+}
+
+.wx-place-tab[aria-selected="true"] b {
+  color: var(--wx-water);
+}
+
+.wx-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 16px;
+  background: var(--wx-surface);
+  box-shadow: var(--wx-shadow);
+}
+
+.wx-place + .wx-place {
+  margin-top: 1rem;
+}
+
+.is-tabs .wx-place {
+  margin-top: 0;
+}
+
+/* The figures are drawn on white, in both themes. */
+html .bd-main .bd-content .wx-place img,
+html .bd-main .bd-content .wx-short-figure img {
+  display: block;
+  margin: 0;
+  border: 0;
+  width: 100%;
+  height: auto;
+  padding: 1rem;
+  border-radius: 0;
+  background: #fff;
+  filter: none;
+}
+
+.wx-place-text {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.2rem, 2.4vw, 2rem);
+}
+
+.wx-place-text p {
+  margin: 0;
+}
+
+.wx-place-where {
+  color: var(--wx-orange);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.wx-place h3 {
+  margin: 0.3rem 0 0.7rem;
+  color: var(--wx-deep);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.wx-place-text .wx-place-number {
+  margin: 1.2rem 0;
+  padding-left: 1rem;
+  border-left: 4px solid var(--wx-orange-fill);
+}
+
+.wx-place-number b {
+  display: block;
+  color: var(--wx-water);
+  font-size: 2.5rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.wx-place-number span,
+.wx-place-end span {
+  color: var(--wx-muted);
+  font-size: 0.95rem;
+}
+
+.wx-place-text .wx-place-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.wx-place-end a {
+  font-weight: 700;
+}
+
+/* --- See it in ten lines --------------------------------------- */
+.wx-short {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.wx-short-code,
+.wx-short-code .highlight,
+.wx-short-code pre {
+  height: 100%;
+  margin: 0;
+}
+
+.wx-short-code pre {
+  padding: 1.2rem 1.3rem;
+  border-radius: 14px;
+  font-size: 0.83rem;
+  line-height: 1.95;
+  white-space: pre;
+}
+
+.wx-short-figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.bd-article .wx-short .wx-short-figure {
+  margin: 0;
+}
+
+.wx-short-figure figcaption {
+  margin: 0;
+  padding: 0 1.2rem 1rem;
+  color: #4d6775;
+  font-size: 0.92rem;
+}
+
+.wx-short-own {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.5rem 0.9rem;
+  align-items: center;
+  margin: 0;
+}
+
+.wx-short-own a {
+  margin-left: auto;
+}
+
+/* --- Who uses WATex -------------------------------------------- */
+.wx-users {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wx-users li {
+  position: relative;
+  padding-top: 0.9rem;
+  border-top: 3px solid var(--wx-line);
+  text-align: center;
+}
+
+/* The point of each step, on the line. */
+.wx-users li::before {
+  position: absolute;
+  top: -0.5rem;
+  left: calc(50% - 0.4rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 3px solid var(--wx-wash);
+  border-radius: 50%;
+  background: var(--wx-orange-fill);
+  box-sizing: content-box;
+  content: "";
+}
+
+/* One line from the first step to the last. */
+.wx-users li:not(:last-child)::after {
+  position: absolute;
+  top: -3px;
+  left: 100%;
+  width: 1rem;
+  border-top: 3px solid var(--wx-line);
+  content: "";
+}
+
+.wx-user-when {
+  color: var(--wx-orange);
+  font-weight: 750;
+}
+
+.wx-users a {
+  display: block;
+  color: var(--wx-deep);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.wx-users a:hover {
+  color: var(--wx-orange);
+}
+
+.wx-users b {
+  display: grid;
+  min-height: 2.6em;
+  place-items: center;
+}
+
+/* The logos stay as they are, on white. */
+html .bd-main .bd-content .wx-users img {
+  display: block;
+  width: 100%;
+  height: 9.5rem;
+  margin: 0.5rem 0 0.7rem;
+  padding: 1rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: #fff;
+  filter: none;
+  object-fit: contain;
+}
+
+.wx-user-where {
+  color: var(--wx-muted);
+  font-size: 0.9rem;
+}
+
+.wx-users p {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+}
+
+.wx-uses {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.wx-use {
+  display: flex;
+  gap: 1.4rem;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+}
+
+.wx-use p {
+  margin: 0;
+  padding: 1rem 1.3rem 1rem 0;
+  font-size: 0.95rem;
+}
+
+.wx-use-logo {
+  display: grid;
+  flex: 0 0 32%;
+  align-self: stretch;
+  padding: 1.1rem;
+  background: #fff;
+  place-items: center;
+}
+
+html .bd-main .bd-content .wx-use-logo img {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  filter: none;
+}
+
+.wx-papers {
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+}
+
+.wx-papers h3 {
+  margin: 0 0 0.4rem;
+  color: var(--wx-deep);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.wx-papers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wx-papers li a {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  gap: 0 0.8rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--wx-line);
+  color: var(--wx-ink);
+  text-decoration: none;
+}
+
+.wx-papers li a:hover b {
+  color: var(--wx-orange);
+}
+
+.wx-papers span {
+  color: var(--wx-orange);
+  font-weight: 750;
+}
+
+.wx-papers b {
+  font-weight: 650;
+}
+
+.wx-papers em {
+  color: var(--wx-muted);
+  font-size: 0.92rem;
+}
+
+.wx-papers p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.4rem;
+  margin: 0.8rem 0 0;
+}
+
+.wx-users-note {
+  margin: 0.8rem 0 0;
+  color: var(--wx-muted);
+  font-size: 0.82rem;
+}
+
 /* --- End of the page ------------------------------------------- */
 .wx-columns {
   display: grid;
@@ -1548,13 +1931,6 @@ circle[class*="wx-site-"] {
 .wx-columns ul {
   padding: 0;
   list-style: none;
-}
-
-.wx-cite {
-  margin-top: 2rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--wx-line);
-  color: var(--wx-muted);
 }
 
 @media (max-width: 960px) {
@@ -1594,8 +1970,19 @@ circle[class*="wx-site-"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .wx-story {
+  .wx-story,
+  .wx-place,
+  .wx-short {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wx-users {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2rem;
+  }
+
+  .wx-users li:nth-child(even)::after {
+    display: none;
   }
 
   .wx-columns {
@@ -1655,5 +2042,34 @@ circle[class*="wx-site-"] {
   .wx-shows,
   .wx-tools {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wx-place-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html .bd-main .bd-content .wx-users img {
+    height: 7.5rem;
+  }
+
+  .wx-use {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .wx-use p {
+    padding: 1rem 1.3rem;
+  }
+
+  .wx-papers li a {
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+  }
+
+  .wx-papers em {
+    grid-column: 2;
+  }
+
+  .wx-short-own a {
+    margin-left: 0;
   }
 }

@@ -459,6 +459,181 @@ WATex: water exploration in Python
 
    <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
+       <h2>Proven in the field</h2>
+       <p class="wx-lead">Four real places. Each result was compared with
+         boreholes, with digging or with a published study.</p>
+       <div class="wx-places">
+       <div class="wx-place-tabs" role="tablist" aria-label="Places" hidden>
+         <button class="wx-place-tab" type="button" role="tab"
+                 id="tab-chaling" aria-controls="place-chaling"><b>Chaling</b>
+           <span>China</span></button>
+         <button class="wx-place-tab" type="button" role="tab"
+                 id="tab-bagoue" aria-controls="place-bagoue"><b>Bagoue</b>
+           <span>Côte d'Ivoire</span></button>
+         <button class="wx-place-tab" type="button" role="tab"
+                 id="tab-baohuashan" aria-controls="place-baohuashan"><b>Baohuashan</b>
+           <span>China</span></button>
+         <button class="wx-place-tab" type="button" role="tab"
+                 id="tab-mara" aria-controls="place-mara"><b>Mara River</b>
+           <span>Kenya</span></button>
+       </div>
+       <article class="wx-place" role="tabpanel" id="place-chaling"
+                aria-labelledby="tab-chaling">
+         <img src="_static/home/place-chaling.webp" width="1360" height="880"
+              loading="lazy" alt="Twelve resistivity sections at their places in a valley, and the volume between them.">
+         <div class="wx-place-text">
+           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
+              aria-hidden="true"></i> Chaling, China</p>
+           <h3>A leak under a landfill</h3>
+           <p>Twelve resistivity lines, joined in one 3D model with the hills. The wet waste conducts the current: it is blue.</p>
+           <p class="wx-place-number"><b>25 m</b> <span>between the point that the study proposed and the torn membrane, which was then found by digging</span></p>
+           <p class="wx-place-end"><a href="user_guide/tutorials/chaling/index.html">Read the study <i
+              class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+             <span>Field data: Liu et al., 2024</span></p>
+         </div>
+       </article>
+       <article class="wx-place" role="tabpanel" id="place-bagoue"
+                aria-labelledby="tab-bagoue">
+         <img src="_static/home/place-bagoue.webp" width="1360" height="880"
+              loading="lazy" alt="Predicted flow against measured flow of 431 boreholes.">
+         <div class="wx-place-text">
+           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
+              aria-hidden="true"></i> Bagoue, Côte d'Ivoire</p>
+           <h3>The flow before the drilling</h3>
+           <p>Half of the boreholes of this region give too little water. A model learns from them, with only what is measured before the drilling.</p>
+           <p class="wx-place-number"><b>8 of 10</b> <span>hidden boreholes in the right class: under or over 1 m³ per hour</span></p>
+           <p class="wx-place-end"><a href="user_guide/tutorials/bagoue/index.html">Read the study <i
+              class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+             <span>Field data: Kouadio et al., 2022</span></p>
+         </div>
+       </article>
+       <article class="wx-place" role="tabpanel" id="place-baohuashan"
+                aria-labelledby="tab-baohuashan">
+         <img src="_static/home/place-baohuashan.webp" width="1360" height="880"
+              loading="lazy" alt="Section of the polarization, with two boreholes and their copper.">
+         <div class="wx-place-text">
+           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
+              aria-hidden="true"></i> Baohuashan, China</p>
+           <h3>Copper under the hills</h3>
+           <p>The ore conducts no better than the rock around it, so resistivity misses it. But its small grains of sulfide polarize the rock.</p>
+           <p class="wx-place-number"><b>63%</b> <span>of the ground beside the copper of two boreholes is polarized, against 27% elsewhere</span></p>
+           <p class="wx-place-end"><a href="user_guide/tutorials/ssip/index.html">Read the study <i
+              class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+             <span>Field data: Kouabena et al., 2026</span></p>
+         </div>
+       </article>
+       <article class="wx-place" role="tabpanel" id="place-mara"
+                aria-labelledby="tab-mara">
+         <img src="_static/home/place-mara.webp" width="1360" height="880"
+              loading="lazy" alt="Suspended matter at two bridges: higher after the grassland than after the forest.">
+         <div class="wx-place-text">
+           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
+              aria-hidden="true"></i> Mara River, Kenya</p>
+           <h3>Where the soil comes from</h3>
+           <p>The forest upstream was the suspect. Two bridges, with a sensor each, tell another story.</p>
+           <p class="wx-place-number"><b>2/3</b> <span>of the soil in the river comes from the dry grassland, as in the published study</span></p>
+           <p class="wx-place-end"><a href="user_guide/tutorials/mara/index.html">Read the study <i
+              class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+             <span>Field data: Dutton et al., 2018</span></p>
+         </div>
+       </article>
+       </div>
+     </div>
+   </section>
+
+   <section class="wx-band">
+     <div class="wx-wrap">
+       <h2>See it in ten lines</h2>
+       <p class="wx-lead">Hide a fracture in the rock, measure it, and find
+         it again. Copy the code: it needs no file.</p>
+       <div class="wx-short">
+         <div class="wx-short-code">
+
+.. raw:: html
+   :file: _static/home/short-code.html
+
+.. raw:: html
+
+         </div>
+         <figure class="wx-short-figure">
+           <img src="_static/home/short-code.webp" width="1320" height="660"
+                loading="lazy" alt="The section of the ten lines: the
+                fracture is the blue zone between 70 and 85 m.">
+           <figcaption>The fracture comes back at its place, from 70 to
+             85 m.</figcaption>
+         </figure>
+         <p class="wx-short-own"><b>With your own line, two are enough:</b>
+           <code>import watex as wx</code>
+           <code>wx.ERT().fit("line.dat").plot("section")</code>
+           <a href="getting_started/field_files.html">Files that WATex
+             reads</a></p>
+       </div>
+     </div>
+   </section>
+
+   <section class="wx-band wx-band--wash">
+     <div class="wx-wrap">
+       <h2>Who uses WATex</h2>
+       <p class="wx-lead">Born in a university in China, at work today for
+         the water of Africa.</p>
+       <ol class="wx-users">
+         <li><span class="wx-user-when">2022</span>
+           <a href="https://www.zju.edu.cn"><img src="_static/home/logos/zju.webp" alt=""
+              loading="lazy"><b>Zhejiang University</b></a>
+           <span class="wx-user-where">Hangzhou, China</span>
+           <p>WATex is born, during the PhD of its author.</p></li>
+         <li><span class="wx-user-when">2023</span>
+           <a href="https://www.csu.edu.cn"><img src="_static/home/logos/csu.webp" alt=""
+              loading="lazy"><b>Central South University</b></a>
+           <span class="wx-user-where">Changsha, China</span>
+           <p>It grows, and its own paper is published.</p></li>
+         <li><span class="wx-user-when">Then</span>
+           <a href="https://univ-fhb.edu.ci/"><img src="_static/home/logos/ufhb.webp" alt=""
+              loading="lazy"><b>Université Félix Houphouët-Boigny</b></a>
+           <span class="wx-user-where">Abidjan, Côte d'Ivoire</span>
+           <p>It comes to Africa, for studies of water.</p></li>
+         <li><span class="wx-user-when">Today</span>
+           <a href="https://inphb.edu.ci/"><img src="_static/home/logos/inphb.webp" alt=""
+              loading="lazy"><b>INP-HB</b></a>
+           <span class="wx-user-where">Yamoussoukro, Côte d'Ivoire</span>
+           <p>It is used and developed here.</p></li>
+       </ol>
+       <div class="wx-uses">
+         <article class="wx-use">
+           <a class="wx-use-logo" href="https://www.water4all-africa.org/"><img
+              src="_static/home/logos/water4all.webp" loading="lazy"
+              alt="WATER4ALL-Africa"></a>
+           <p>An open platform for the water points of Africa. WATex supports
+             it, and its project <a
+             href="https://www.water4all-africa.org/en/projects/anticip-eau-ci">ANTICIP-EAU-CI</a>
+             in Côte d'Ivoire.
+             <a href="user_guide/hydrogeology/water4all.html">See how they
+             work together</a></p>
+         </article>
+         <article class="wx-papers">
+           <h3>Published research</h3>
+           <ul>
+           <li><a href="https://doi.org/10.1007/s11053-026-10803-y"><span>2026</span> <b>Lead and zinc, confirmed by four boreholes</b>
+             <em>Natural Resources Research</em></a></li>
+           <li><a href="https://doi.org/10.1016/j.oregeorev.2025.106798"><span>2025</span> <b>Deep copper and molybdenum</b>
+             <em>Ore Geology Reviews</em></a></li>
+           <li><a href="https://doi.org/10.1190/geo2023-0332.1"><span>2024</span> <b>Safe water around a mine</b>
+             <em>Geophysics</em></a></li>
+           <li><a href="https://doi.org/10.1016/j.softx.2023.101367"><span>2023</span> <b>WATex, the software</b>
+             <em>SoftwareX</em></a></li>
+           <li><a href="https://doi.org/10.1029/2021WR031623"><span>2022</span> <b>Flow of a borehole, from the resistivity survey</b>
+             <em>Water Resources Research</em></a></li>
+           </ul>
+           <p><a href="resources/publications.html">All the papers</a>
+             <a href="resources/references.html">Cite WATex</a></p>
+         </article>
+       </div>
+       <p class="wx-users-note">Logos belong to their institutions.</p>
+     </div>
+   </section>
+
+   <section class="wx-band">
+     <div class="wx-wrap">
        <div class="wx-columns">
          <div><h3>Learn</h3><ul>
            <li><a href="getting_started/quickstart.html">A first
@@ -483,9 +658,6 @@ WATex: water exploration in Python
            <li><a href="development/index.html">Development</a></li>
            </ul></div>
        </div>
-       <p class="wx-cite">WATex in your research? Cite Kouadio, Liu and Liu
-         (2023), <em>SoftwareX</em>,
-         <a href="https://doi.org/10.1016/j.softx.2023.101367">doi:10.1016/j.softx.2023.101367</a>.</p>
      </div>
    </section>
    </div>
