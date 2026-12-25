@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from _look import dress
 from matplotlib.patches import Rectangle
 
 import watex as wx
@@ -15,6 +16,7 @@ def save(figure, name):
     """Save a figure where the page looks for it."""
     file = IMAGES / name
     file.parent.mkdir(parents=True, exist_ok=True)
+    dress(figure)
     figure.savefig(file, dpi=150, bbox_inches="tight")
     plt.close(figure)
 
@@ -100,7 +102,8 @@ def make_smallest():
     colors = ["#0b6e99" if rise > 2 else "#c3ced4" for rise in rises]
     ax.bar(range(5), rises, color=colors)
     for i, rise in enumerate(rises):
-        ax.text(i, rise + 0.1, f"{rise:.1f}", ha="center")
+        height = rise + (0.1 if rise > 2 else -0.3)  # off the line
+        ax.text(i, height, f"{rise:.1f}", ha="center")
     ax.axhline(2, color="#d9730d", ls="--")
     ax.set_xticks(
         range(5), ["no hole", *(f"{w} m" for w in widths[1:])]
