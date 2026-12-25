@@ -66,12 +66,7 @@
   isolation: isolate;
   overflow: hidden;
   padding: clamp(1.4rem, 2.6vw, 2.1rem) 0 clamp(1.2rem, 2.2vw, 1.8rem);
-  /* The colors of the ground, until the drawing is there. */
-  background: linear-gradient(
-    var(--wx-hero-sky),
-    var(--wx-hero-back) 18rem,
-    var(--wx-hero-rock) 25rem
-  );
+  background: linear-gradient(var(--wx-hero-sky), var(--wx-hero-back) 26rem);
   color: var(--wx-hero-ink);
 }
 
@@ -267,6 +262,16 @@ html .bd-main .bd-content .wx-btn--app img {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   /* The place of the landscape, between the words and the steps. */
   margin: 19.2rem 0 clamp(1.1rem, 2vw, 1.6rem);
+}
+
+/* Without JavaScript there is no ground, and the steps are light. */
+@media (scripting: none) {
+  .wx-path {
+    margin-top: 2rem;
+    padding: 1.2rem 0;
+    border-radius: 14px;
+    background: var(--wx-hero-rock);
+  }
 }
 
 .wx-path a {
@@ -1720,8 +1725,10 @@ html .bd-main .bd-content .wx-use-logo img {
     display: none;
   }
 
-  .wx-path {
-    margin-top: 14.5rem;
+  @media (scripting: enabled) {
+    .wx-path {
+      margin-top: 14.5rem;
+    }
   }
 
   .wx-start,
