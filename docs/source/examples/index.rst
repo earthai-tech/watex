@@ -22,6 +22,11 @@ at this figure.
    leak_of_a_dam
    volume_of_water
    salt_near_a_borehole
+   hole_under_a_road
+   two_boreholes
+   latrine_and_well
+   nitrate_and_latrines
+   life_of_a_reservoir
 
 Complete studies
 ----------------
@@ -61,6 +66,21 @@ From the data to a decision. Each study joins several methods on one page.
 
    Salt water near a borehole <salt_near_a_borehole>
       The same line each year gives the speed of the salt, and the year when it arrives.
+
+   Hole under a road <hole_under_a_road>
+      Where the road may fall, and how small a hole the line can see.
+
+   Two boreholes that lose their flow <two_boreholes>
+      The same complaint, two causes. A step test says which one to clean.
+
+   Days from a latrine to a well <latrine_and_well>
+      The best layer decides if the well is safe, and not the mean value.
+
+   Nitrate before and after new latrines <nitrate_and_latrines>
+      What the work really changed, and what came with the rain.
+
+   Life of a reservoir on a muddy river <life_of_a_reservoir>
+      The years before the soil fills it, and what open gates can win.
 
 Step-by-step tutorials
 ----------------------
