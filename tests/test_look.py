@@ -45,6 +45,11 @@ def draw_river():
     return wx.TurbidityCurve().fit(samples).plot()
 
 
+def has_top_ticks(ax):
+    # Old versions of Matplotlib do not name them in the parameters.
+    return ax.xaxis.get_major_ticks()[0].tick2line.get_visible()
+
+
 FIGURES = [draw_profile, draw_sounding, draw_map, draw_river]
 
 
@@ -56,8 +61,8 @@ def test_all_figures_have_the_look(draw):
     assert ax.xaxis.label.get_color() == BLUE
     assert ax.spines["top"].get_visible()
     assert ax.spines["left"].get_edgecolor() == mcolors.to_rgba(BLUE)
-    ticks = ax.xaxis.get_tick_params()
-    assert (ticks["direction"], ticks["top"]) == ("in", True)
+    assert ax.xaxis.get_tick_params()["direction"] == "in"
+    assert has_top_ticks(ax)
     label = ax.get_yticklabels()[0]
     for text in (label, ax.xaxis.label, ax.yaxis.label):
         assert text.get_fontname() == "WATex Sans"
@@ -97,7 +102,7 @@ def test_no_ticks_over_a_second_axis():
     other.set_xlabel("Other")
     with wx.option_context(look="watex"):
         wx.apply_look(ax)
-    assert not ax.xaxis.get_tick_params()["top"]
+    assert not has_top_ticks(ax)
     assert other.xaxis.label.get_color() == BLUE
 
 
