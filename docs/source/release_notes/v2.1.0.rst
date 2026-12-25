@@ -40,12 +40,13 @@ Highlights
   windows. See :ref:`guide-processing-decays`.
 - |Enhancement| **A 3D inversion for field data.** :class:`~watex.ERT3D` no longer stops far from the data on noisy lines. It was
   used on twelve lines of a landfill: see :ref:`tutorial-chaling-volume`.
-- |Feature| **SBC 0.25.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
+- |Feature| **SBC 0.26.** The desktop application has these tools in its windows: :ref:`processing <app-processing>`,
   :ref:`statistics <app-statistics>`, :ref:`blocks and known zones <app-line-settings>`, :ref:`errors <app-line-checks>`,
   :ref:`several lines on one page <app-compare>` and
   :ref:`lines in 3D <app-fence>`. It also has the :ref:`interpretation <app-interpretation>` of soundings and profiles, and the
   :ref:`bodies to drill <app-bodies>`. :ref:`app-noisy-line` shows a line from the file to the result. See
   :ref:`what each version brought <app-versions>`.
+- |Feature| **SBC for Linux.** One file is enough, without Python, as on Windows. See :ref:`app-install-linux`.
 - |Feature| **SBC tells you about new versions.** It shows what changed, and installs the new version now or at the next start. See
   :ref:`app-update`.
 - |Feature| **Interpretation of soundings and profiles.** ``interpret`` names the ground under a sounding and ranks all the anomalies of
@@ -57,6 +58,8 @@ Highlights
 - |Feature| **Water supply of villages.** :class:`~watex.WaterPoints` checks a list of water points and makes the table of the villages. :class:`~watex.HouseholdSurvey`
   reads the interviews of families, and :class:`~watex.WaterTrend` finds the loss of flow. The
   forecast has scenarios and can be compared with the field, and the priority says its reasons. See :ref:`guide-water-points`.
+- |Feature| **Comparison of small groups.** :class:`~watex.GroupComparison` compares rivers, aquifers or seasons from a few samples, and says
+  what they cannot show. See :ref:`guide-small-groups`.
 - |Feature| **Rivers.** :class:`~watex.SedimentFlux` gives the suspended matter that a river carries each year, from its
   flow and its turbidity, with an interval. See :ref:`guide-suspended-matter`.
 - |Feature| **Missing data.** :class:`~watex.GapFiller` completes the periods without a sensor from the flow, the rain and

@@ -20,7 +20,7 @@ calculations are those of WATex.
    .. button-ref:: app-install
       :color: primary
 
-      Download for Windows
+      Download for Windows or Linux
 
    .. button-ref:: app-first-line
       :color: primary

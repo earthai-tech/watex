@@ -52,6 +52,8 @@ def make_app(arguments: list[str] | None = None) -> QApplication:
     app = QApplication.instance() or QApplication(arguments or ["SBC"])
     app.setApplicationName("SBC")
     app.setApplicationVersion(__version__)
+    # The name of sbc.desktop, for the icon of the window on Linux.
+    app.setDesktopFileName("sbc")
     app.setStyle("Fusion")
     app.setStyleSheet(_STYLE)
     return app
