@@ -1,4 +1,4 @@
-"""Draw the figure of the example on the depth of the rock."""
+"""Draw the figures of the example on the depth of the rock."""
 
 from pathlib import Path
 
@@ -89,5 +89,73 @@ def make_rock_depth():
     save(figure, "examples/boundiali_rock_depth.png")
 
 
+def make_models():
+    """The resistivity of each layer, with its interval."""
+    table = wx.datasets.load_boundiali(sounding=None)
+    figure, axes = plt.subplots(
+        1, 4, figsize=(12, 4.6), sharey=True, layout="constrained"
+    )
+    for ax, (name, data) in zip(
+        axes, read_soundings(table).items(), strict=True
+    ):
+        ves = wx.VerticalSounding(n_layers=3).fit(data)
+        layers = ves.layers_
+        limits = [0, *ves.depth_, 65]
+        for i, layer in enumerate(layers.itertuples()):
+            ends = limits[i : i + 2]
+            ax.fill_betweenx(
+                ends,
+                layer.resistivity_low,
+                layer.resistivity_high,
+                color="#a9c9ef",
+                lw=0,
+            )
+        ax.stairs(
+            layers["resistivity"],
+            limits,
+            orientation="horizontal",
+            baseline=None,
+            color="#0b6f94",
+            lw=2.2,
+        )
+        ax.axhline(ves.depth_[-1], color="#d9730d", ls="--")
+        ax.set(xscale="log", xlim=(10, 1e5), xlabel="ohm.m")
+        ax.set_title(name, loc="left")
+        ax.grid(alpha=0.3)
+    axes[0].set(ylim=(65, 0), ylabel="Depth (m)")
+    save(figure, "examples/boundiali_models.png")
+
+
+def make_budget():
+    """The metres of each borehole, expected and careful."""
+    table = wx.datasets.load_boundiali(sounding=None)
+    figure, ax = plt.subplots(figsize=(8, 4), layout="constrained")
+    for i, data in enumerate(read_soundings(table).values()):
+        ves = wx.VerticalSounding(n_layers=3).fit(data)
+        rock = ves.depth_[-1]
+        high = ves.layers_["thickness_high"].iloc[:2].sum()
+        parts = (
+            (0, rock, "#c79a68", "To the rock"),
+            (rock, 30, "#77747b", "In the rock"),
+            (rock + 30, high - rock, "#f7931e", "Margin"),
+        )
+        for left, width, color, label in parts:
+            ax.barh(
+                i,
+                width,
+                left=left,
+                color=color,
+                label=label if i == 0 else None,
+            )
+        ax.text(high + 31, i, f"{high + 30:.0f} m", va="center")
+    ax.set_yticks(range(4), ["SE1", "SE2", "SE3", "SE4"])
+    ax.invert_yaxis()
+    ax.set(xlabel="Metres to drill", xlim=(0, 97))
+    figure.legend(loc="outside lower right", ncols=3, frameon=False)
+    save(figure, "examples/boundiali_budget.png")
+
+
 if __name__ == "__main__":
     make_rock_depth()
+    make_models()
+    make_budget()

@@ -1,4 +1,4 @@
-"""Draw the figure of the page "Leak of a small dam"."""
+"""Draw the figures of the page "Leak of a small dam"."""
 
 from pathlib import Path
 
@@ -99,5 +99,39 @@ def make_dam():
     save(figure, "examples/dam_leak.png")
 
 
+def make_wet_places():
+    """The resistivity of three places, true and found."""
+    _, ert, _ = simulate_dam()
+    section = ert.section_
+    places = {
+        "Old repair": ((20, 30), (1, 5), 25),
+        "Leak": ((75, 82), (5, 9), 25),
+        "Rest of the dam": ((40, 65), (1, 9), 60),
+    }
+    figure, ax = plt.subplots(figsize=(8, 4.2), layout="constrained")
+    for i, (x, depth, true) in enumerate(places.values()):
+        part = section["x"].between(*x)
+        part &= section["depth"].between(*depth)
+        found = section["resistivity"][part].median()
+        ax.bar(i - 0.2, true, 0.38, color="#c3ced4")
+        ax.bar(i + 0.2, found, 0.38, color="#0b6e99")
+        ax.text(i - 0.2, true + 1, f"{true}", ha="center")
+        ax.text(i + 0.2, found + 1, f"{found:.0f}", ha="center")
+    ax.set_xticks(range(3), places)
+    ax.set_ylabel("Resistivity (ohm.m)")
+    ax.legend(["Simulated", "Found by ERT"], frameon=False)
+    ax.set_ylim(0, 72)
+    save(figure, "examples/dam_wet_places.png")
+
+
+def make_flow():
+    """The place where the current of the water is."""
+    profile, ert, _ = simulate_dam()
+    flow = wx.SPSection().fit(profile, resistivity=ert)
+    save(flow.plot(), "examples/dam_flow.png")
+
+
 if __name__ == "__main__":
     make_dam()
+    make_wet_places()
+    make_flow()

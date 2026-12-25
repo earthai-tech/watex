@@ -1,4 +1,4 @@
-"""Draw the figure of the page "Errors in a field file"."""
+"""Draw the figures of the page "Errors in a field file"."""
 
 from pathlib import Path
 
@@ -86,5 +86,67 @@ def make_errors():
     save(figure, "examples/tankesse_errors.png")
 
 
+def make_steps():
+    """The distance between neighbours, all along the file."""
+    table = wx.datasets.load_tankesse()
+    table.loc[table["station"] == 980, "northing"] = 894887
+    step = np.hypot(table["easting"].diff(), table["northing"].diff())
+    figure, ax = plt.subplots(figsize=(9, 4.4), layout="constrained")
+    ax.plot(table["station"], step, ".-", color="#0b6e99")
+    far = step > 100
+    ax.plot(table["station"][far], step[far], "o", color="#d9730d")
+    for text, x, y, side in (
+        ("new line", 190, 131, "center"),
+        ("new line", 680, 282, "center"),
+        ("wrong number", 965, 1002, "right"),
+    ):
+        ax.annotate(
+            text,
+            (x, y),
+            xytext=(0, 9),
+            textcoords="offset points",
+            ha=side,
+        )
+    ax.set(
+        yscale="log",
+        ylim=(1, 2000),
+        xlabel="Station (m)",
+        ylabel="Distance to the station before (m)",
+    )
+    ax.set_yticks([10, 100, 1000], ["10", "100", "1000"])
+    ax.grid(alpha=0.3)
+    save(figure, "examples/tankesse_steps.png")
+
+
+def make_anomaly():
+    """The anomaly at 220 m, before and after the cut."""
+    table = wx.datasets.load_tankesse()
+    parts = {
+        "Read as one line": table.drop(
+            columns=["line", "easting", "northing"]
+        ),
+        "Second line alone": table[table["line"] == 2],
+    }
+    figure, axes = plt.subplots(
+        1, 2, figsize=(11, 4.4), sharey=True, layout="constrained"
+    )
+    for ax, (name, part) in zip(axes, parts.items(), strict=True):
+        erp = wx.ResistivityProfiling().fit(part)
+        erp.plot(ax)
+        for legend in (*figure.legends, ax.get_legend()):
+            if legend is not None:
+                legend.remove()
+        ax.axvline(185, color="0.4", ls="--")
+        ax.set_title(
+            f"{name}: shape {erp.shape_}, {erp.power_:.0f} m wide",
+            loc="left",
+        )
+        ax.set(xlabel="Station (m)", xlim=(115, 335), ylabel="")
+    axes[0].set_ylabel("Resistivity (ohm.m)")
+    save(figure, "examples/tankesse_anomaly.png")
+
+
 if __name__ == "__main__":
     make_errors()
+    make_steps()
+    make_anomaly()

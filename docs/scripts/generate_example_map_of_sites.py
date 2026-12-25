@@ -1,4 +1,4 @@
-"""Draw the figure of the example "Where are the best sites?"."""
+"""Draw the figures of the example "Where are the best sites?"."""
 
 from pathlib import Path
 
@@ -101,5 +101,73 @@ def make_map():
     save(figure, "examples/bagoue_map.png")
 
 
+def make_check():
+    """The expected flows against the measured ones."""
+    _, table = rank_sites()
+    x, y = table["flow"], table["measured"]
+    slope, shift = np.polyfit(x, y, 1)
+    r2 = np.corrcoef(x, y)[0, 1] ** 2
+    ends = np.array([0, x.max() * 1.05])
+    figure, ax = plt.subplots(figsize=(6.6, 5.6), layout="constrained")
+    ax.plot(ends, ends, "--", color="0.6", label="Exact forecast")
+    ax.plot(
+        ends,
+        slope * ends + shift,
+        color="#1a9e77",
+        label=f"y = {slope:.2f}x {shift:+.2f}, R² = {r2:.2f}",
+    )
+    ax.scatter(x, y, color="#257de0", edgecolor="white", s=55)
+    ax.set(
+        xlabel="Expected flow (m3/h)",
+        ylabel="Measured flow (m3/h)",
+        xlim=(0, None),
+        ylim=(0, None),
+    )
+    ax.grid(alpha=0.3)
+    ax.legend(frameon=False)
+    save(figure, "examples/bagoue_check.png")
+
+
+def make_gain():
+    """The water found with each new borehole."""
+    _, table = rank_sites()
+    holes = np.arange(1, len(table) + 1)
+    flows = table["measured"]
+    figure, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
+    ax.plot(
+        holes,
+        flows.cumsum(),
+        color="#257de0",
+        lw=2.4,
+        label="In the order of the ranking",
+    )
+    ax.plot(
+        holes,
+        flows.mean() * holes,
+        "--",
+        color="0.45",
+        label="In any order, on average",
+    )
+    first = flows.head(10).sum()
+    ax.plot(10, first, "o", color="#f47230", ms=9)
+    ax.annotate(
+        f"10 boreholes, {first:.0f} m3/h",
+        (10, first),
+        xytext=(12, -14),
+        textcoords="offset points",
+    )
+    ax.set(
+        xlabel="Boreholes drilled",
+        ylabel="Total measured flow (m3/h)",
+        xlim=(0, 50),
+        ylim=(0, None),
+    )
+    ax.grid(alpha=0.3)
+    ax.legend(frameon=False, loc="lower right")
+    save(figure, "examples/bagoue_gain.png")
+
+
 if __name__ == "__main__":
     make_map()
+    make_check()
+    make_gain()

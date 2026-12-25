@@ -17,6 +17,14 @@ costs the least time.
    ...     "short dipoles": wx.make_survey("dipole_dipole", n_electrodes=32, dipoles=[1]),
    ... }
 
+.. figure:: /images/examples/campaign_points.png
+   :alt: Places of the measurements of three arrays under the line.
+   :align: center
+   :width: 90%
+
+   The place of each measurement under the line. Wenner and the long list go deep, and the short
+   dipoles stay above 10 m, where the fracture begins.
+
 Test on several grounds
 -----------------------
 
@@ -88,6 +96,14 @@ Suppose that the noise of the place is 1 mV. The weakest measurement then has an
 array, 3 percent with the short dipoles, and much less than 1 percent with Wenner. A voltage is proportional to the resistivity, so in a
 clay of 80 ohm.m these errors are ten times larger: 100, 33 and 2 percent. There, only Wenner still measures the whole list.
 
+.. figure:: /images/examples/campaign_voltages.png
+   :alt: Part of the measurements above each voltage, for three arrays over clay.
+   :align: center
+   :width: 85%
+
+   The same over clay. At the left of the dashed line, the error is more than 10 percent: about half
+   of the measurements with both dipole arrays, and none with Wenner.
+
 Decision
 --------
 
@@ -104,4 +120,4 @@ Decision
 
 .. code-dropdown:: /../scripts/generate_example_plan_a_campaign.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page

@@ -49,6 +49,14 @@ rarely wrong in the same direction.
    Left: the four curves and their models. Right: the layers under each sounding. The
    bar is the 95 percent interval of the depth of the rock.
 
+.. figure:: /images/examples/boundiali_models.png
+   :alt: Resistivity with depth under the four soundings, with the interval of each layer.
+   :align: center
+   :width: 100%
+
+   The three layers of each sounding. The blue band is the 95 percent interval of the resistivity:
+   narrow in the two upper layers, and very wide in the rock.
+
 SE4 has the rock closest to the surface, at 30 m, and SE1 the deepest, at 46 m. The
 fractures are below the contact. With 30 m in the rock, a usual choice that you
 should adapt to your region, the metres to pay are:
@@ -64,6 +72,14 @@ should adapt to your region, the metres to pay are:
    SE3      72.0     80.0
    SE4      60.0     66.0
 
+.. figure:: /images/examples/boundiali_budget.png
+   :alt: Metres to drill for each sounding, in three parts.
+   :align: center
+   :width: 85%
+
+   The metres to pay: down to the rock, 30 m in the rock, and the margin for a rock deeper than
+   expected.
+
 Write the second column in the contract. The first one is the most probable, and a
 borehole that stops in the weathered ground because the budget is finished is the most
 expensive of all.
@@ -78,4 +94,4 @@ expensive of all.
 
 .. code-dropdown:: /../scripts/generate_example_depth_of_the_rock.py
    :language: python
-   :title: View the script of the figure on this page
+   :title: View the script of the figures on this page
