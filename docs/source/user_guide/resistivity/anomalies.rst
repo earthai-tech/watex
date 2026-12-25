@@ -150,7 +150,7 @@ measure the change itself, use :class:`~watex.TimeLapse` (:ref:`guide-monitoring
 On a hill
 ---------
 
-The MADF section follows the :term:`topography`, as the resistivity section does. Give the elevations to the inversion, because it needs them too:
+The MADF section follows the topography, as the resistivity section does. Give the elevations to the inversion, because it needs them too:
 
 .. code-block:: pycon
 
