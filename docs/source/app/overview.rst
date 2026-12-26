@@ -128,6 +128,8 @@ Methods
      - The tonnes, the grade and the metal of an ore as ranges, from IP lines and boreholes with assays
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
+   * - :ref:`app-space`
+     - All the project on the Earth, over a satellite image, streets or the relief
    * - :ref:`app-sip`
      - The polarization at several frequencies
    * - :ref:`app-ssip`

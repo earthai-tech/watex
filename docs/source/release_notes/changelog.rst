@@ -36,6 +36,8 @@ Added
 - |Feature| :class:`~watex.OreEstimate`: the tonnes, the grade and the metal of an ore body as ranges, from IP lines and boreholes with
   assays, for one cut-off grade or many. :meth:`~watex.OreEstimate.plan_boreholes` proposes the next boreholes, and :meth:`~watex.OreEstimate.hide_boreholes` tests the estimate. See :ref:`guide-ore`.
 - |New| :func:`~watex.make_drillholes` reads the collars, the directions and the assays of boreholes, and checks them.
+- |Feature| :func:`~watex.load_places` and :class:`~watex.BlastSurroundings`: the houses, roads and water around a quarry from free maps, their
+  distance with its error, what the rules allow, and the places to check on the field. See :ref:`guide-blasting`.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed

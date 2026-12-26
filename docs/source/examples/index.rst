@@ -188,7 +188,7 @@ Electrical resistivity methods
       The rock in the pit as a range, and what each borehole brings to it.
 
    Blasts near houses </user_guide/resistivity/blasting>
-      The charge that keeps the next houses safe, and what each recorded blast brings.
+      The charge that keeps the next houses safe, what each recorded blast brings, and the houses around the quarry.
 
    3D inversion of close lines </user_guide/resistivity/volume>
       One inversion of many parallel lines, and a block with an open corner.

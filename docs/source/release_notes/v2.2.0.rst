@@ -16,6 +16,8 @@ Highlights
   or your own. The recorded blasts of the site make it more exact. See :ref:`guide-blasting`.
 - |Feature| **Tonnes and grade of an ore body.** :class:`~watex.OreEstimate` joins IP lines and boreholes with assays, and gives the tonnes, the
   grade and the metal as ranges, for the cut-off grade that you choose. It also says where to drill next. See :ref:`guide-ore`.
+- |Feature| **Houses around the quarry.** :func:`~watex.load_places` reads the houses, roads and water of any place in the world from free maps, and
+  :class:`~watex.BlastSurroundings` shows which part of the quarry is far enough from them, and with which charge. See :ref:`guide-blasting`.
 - |Fix| **Laterite over the rock.** :class:`~watex.TargetBodies` with boreholes no longer takes a resistive soil for the target below it.
 - |Enhancement| **Bad contacts in 3D.** :class:`~watex.IP3D` and :class:`~watex.ERT3D` name the electrodes to reject before the
   inversion. A single one can turn the slope of a body, and so the side of its borehole.

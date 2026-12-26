@@ -24,6 +24,13 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
      - 26
      - :ref:`Ore <app-ore-grade>`: the tonnes, the grade and the metal of an ore as ranges, from several IP lines and boreholes with
        assays. A slider changes the cut-off grade, the body turns in 3D, and SBC proposes the next boreholes
+   * - .. _app-0-33:
+
+       0.33
+     - 26
+     - :ref:`Map of the project <app-space>`: lines, soundings, profiles, boreholes and permits on the Earth, over a satellite image,
+       the streets or the relief, with a picture for the report. One :ref:`coordinate system <app-coordinates>` for the whole project,
+       and places read from a GPS
    * - .. _app-0-31:
 
        0.31

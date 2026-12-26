@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 from matplotlib.ticker import FuncFormatter
+from scipy.ndimage import uniform_filter
 
 from ..plotting import new_axes, section_colors, section_levels, tidy
 from ._block import edges
@@ -161,6 +162,11 @@ def _find_sides(
     side, tall = block.cell
     size = np.array([side, side, tall]) / 2
     padded = np.pad(ore, 1)
+    # The mean with the next cells, to see the richer parts and not
+    # the chance of the 200 deposits.
+    part = uniform_filter(ore.astype(float), 3)
+    grades = uniform_filter(np.where(ore, found.grades_, 0), 3)
+    grades = grades / np.where(ore, part, 1)
     faces, values, light = [], [], []
     for axis, bright in enumerate(_LIGHT):
         # The axes of the block are down, north and east.
@@ -180,7 +186,7 @@ def _find_sides(
             corners[:, one] = -1, 1, 1, -1
             corners[:, two] = -1, -1, 1, 1
             faces.append(middle[:, None] + corners * size)
-            values.append(found.grades_[k, i, j])
+            values.append(grades[k, i, j])
             light.append(np.full(len(k), bright))
     return tuple(map(np.concatenate, (faces, values, light)))
 

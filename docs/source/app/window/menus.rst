@@ -27,9 +27,10 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - Edit
      - Undo and redo, rename, remove from the project
    * - View
-     - The look of the figures, :ref:`below <app-menu-view>`, then the actions that fold each panel, and *Figure alone*
+     - The :ref:`map of the project <app-space>`, the look of the figures, :ref:`below <app-menu-view>`, then the actions that fold each panel, and *Figure alone*
    * - Data
-     - :ref:`Process the data <app-processing>` before the inversion, and the statistics of their quality
+     - :ref:`Process the data <app-processing>` before the inversion, and the statistics of their quality. The :ref:`coordinates
+       <app-coordinates>` of the project
    * - Calculate
      - Invert, invert all the soundings or all the lines, stop
    * - Model
@@ -85,7 +86,7 @@ File
      - An empty table, to write a sounding by hand
    * - Examples
      -
-     - Seven sets of data to try
+     - Nine sets of data to try
    * - Save the figure
      -
      - PNG, PDF or SVG; a web page for lines in 3D
@@ -113,6 +114,10 @@ change.
 
    * - Action
      - What you choose
+   * - Map of the project (Ctrl+M)
+     - All the items :ref:`on the Earth <app-space>`
+   * - Show on the map
+     - The same map, which flies to the open item
    * - Logarithmic AB/2
      - The axis of the distances of a sounding: logarithmic, or linear without the check
    * - Grid of the soundings

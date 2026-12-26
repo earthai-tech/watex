@@ -25,6 +25,7 @@ Methods in SBC
    ore
    ore_grade
    quarry
+   space
    sip
    ssip
    topography

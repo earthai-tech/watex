@@ -1,0 +1,131 @@
+.. _app-space:
+
+Map of the project
+==================
+
+Where is your work on the Earth? **Map**, in the toolbar, opens one tab for the whole project. SBC flies from space to your
+lines, as Google Earth does, and you see them over a satellite image, the streets or the relief.
+
+.. figure:: /images/app/map_of_a_site.png
+   :alt: Four lines, four boreholes and a permit on the map of SBC, with the list of the layers and the arrow of the north.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The example *Simulated quarry on the map*. It is close to the ground, so the image is pale and the grid helps.
+
+.. _app-coordinates:
+
+Give the coordinates
+--------------------
+
+``Data > Coordinates`` has the places of all the items, in one coordinate system.
+
+.. figure:: /images/app/coordinates_window.png
+   :alt: The coordinate system of the project, and the easting and northing of the points of each line.
+   :align: center
+   :width: 60%
+   :figclass: wx-window
+
+   One row for each point. The text under the table tells what is missing, or what looks wrong.
+
+1. Write the **coordinate system**: the UTM zone with N or S, such as ``30N``, or an EPSG code, such as ``32630``. Your GPS shows
+   the zone beside the coordinates.
+2. Press **Read a file or a GPS**, paste two columns, or write the numbers.
+3. Press **OK**.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 68
+
+   * - Item
+     - Its points
+   * - Sounding
+     - One point, at its center
+   * - Profile, line of electrodes
+     - The first and the last one, in the order of the distances. Add points between them if the line turns
+   * - Line already placed in 3D
+     - Nothing: SBC takes those of :ref:`the view in 3D <app-fence>`
+   * - Profile or map whose table has coordinates
+     - Nothing more than the coordinate system
+
+SBC reads ``.gpx``, the text of Garmin, and tables with an easting and a northing, or a longitude and a latitude. The name of each
+point starts with the name of its item: ``L1 start`` and ``L1 end`` belong to the line ``L1``.
+
+If the numbers look like degrees or like distances from a place of your own, or if the easting and the northing are swapped, SBC
+says so and leaves the item out of the map.
+
+Look at the map
+---------------
+
+.. figure:: /images/app/map_satellite.png
+   :alt: The satellite image around the site, with the roads and the names of the villages.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The satellite image with *Roads and names*, a little farther from the same place.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 64
+
+   * - To
+     - Do this
+   * - Move, turn or lean the map
+     - Pull it with the left button, then with the right one
+   * - Put the north up again, and see from above
+     - Click the arrow of the north. It always turns with the map
+   * - Go to one item
+     - ``Show on the map``, in the menu View or with the right button in the project
+   * - Know what an item is, and open it
+     - Click it on the map
+   * - See the hills
+     - Tick *Ground in 3D*
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 37 37
+
+   * - Background
+     - Good for
+     - Take care
+   * - Satellite
+     - The forest, the fields and the towns around
+     - One pixel is 10 m, and the image is of 2016
+   * - Streets and buildings
+     - The access, the villages, the rivers
+     - Many houses can be missing in a village
+   * - Relief
+     - The hills and the valleys
+     - Too rough for the :ref:`topography <app-topography>` of a line
+   * - Plain
+     - A computer that never had the internet
+     - Only the countries, and your work
+
+**A sharp satellite image** comes from Esri, with your own key. Make a free account on
+`ArcGIS Location Platform <https://location.arcgis.com>`__, create an API key that can use the basemaps, and write it in the
+settings of the map. The key stays on your computer.
+
+A picture for a report
+----------------------
+
+Write a title in the list on the left, then press **Save the picture**. It has the north, the legend, the coordinate system and the
+sources of the map, which their licenses ask you to keep. The scale is there only when you see the map from above, because in a
+leaning view the distances are not the same everywhere.
+
+In the field, without the internet
+----------------------------------
+
+The backgrounds that you looked at stay on the computer. Before you leave, look at your site with each zoom and each background
+that you need. The images of Esri are the exception: they always need the internet.
+
+Your data stay on your computer
+-------------------------------
+
+SBC never sends your lines, your results or their names. The servers of the maps see only which part of the Earth you look at. To
+ask nothing at all to the internet, take away the tick of *Maps of the internet* in the settings of the map.
+
+.. note::
+
+   On Linux, the map opens in your browser. It stays connected to SBC: a click on *Open in SBC* opens the item there.

@@ -98,7 +98,7 @@ a sounding.
 Try the examples
 ----------------
 
-``File > Examples`` has seven sets of data:
+``File > Examples`` has nine sets of data:
 
 .. list-table::
    :header-rows: 1
@@ -124,6 +124,8 @@ Try the examples
      - Four lines, four boreholes and a permit, for the volume of a :ref:`quarry <app-quarry>`
    * - Simulated ore with boreholes
      - Five IP lines and five boreholes with their copper, for the :ref:`tonnes and the grade <app-ore-grade>`
+   * - Simulated quarry on the map
+     - The same quarry at an invented place near Tiassalé, for the :ref:`map <app-space>`
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 
