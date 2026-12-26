@@ -17,7 +17,7 @@ Le texte français fait foi. / The French text prevails.
 ================================ FRANÇAIS ================================
 
 Cette licence concerne SBC, Geophysical Imaging (« SBC »), à partir de la
-version 0.30.0 : le programme et le code dont il est fait. « Le
+version 0.32.0 : le programme et le code dont il est fait. « Le
 titulaire » est l'UFHB, UFR STRM. Les clés sont délivrées pour lui par
 le développeur principal.
 
@@ -73,7 +73,7 @@ le développeur principal.
    nécessaire pour corriger ces modifications.
 
 8. Versions antérieures. Chaque version garde la licence avec laquelle
-   elle a été publiée. Les clés délivrées avant la version 0.30.0
+   elle a été publiée. Les clés délivrées avant la version 0.32.0
    restent valables.
 
 9. Fin. Vos droits sur SBC prennent fin si vous ne respectez pas cette
@@ -93,7 +93,7 @@ le développeur principal.
 ================================= ENGLISH =================================
 
 This license is for SBC, Geophysical Imaging ("SBC"), from version
-0.30.0: the program and the code that it is built from. "The owner" is
+0.32.0: the program and the code that it is built from. "The owner" is
 UFHB, UFR STRM. The lead developer gives the keys on its behalf.
 
 1. Trial. You may install SBC and try it for 30 days, without a key, to
@@ -145,7 +145,7 @@ UFHB, UFR STRM. The lead developer gives the keys on its behalf.
    needed to correct such changes.
 
 8. Earlier versions. Each version keeps the license that it was published
-   with. The keys given before version 0.30.0 stay good.
+   with. The keys given before version 0.32.0 stay good.
 
 9. End. Your right to use SBC ends if you do not respect this license.
    Your data and your results stay yours.

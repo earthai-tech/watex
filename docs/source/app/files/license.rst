@@ -37,6 +37,7 @@ Ask for a key
    their codes: the same window shows the code of each one.
 4. Press **Open in my e-mail**, read the message, and send it. With Gmail or another web page, press **Copy
    the message** and paste it in an e-mail to `kouadio.laurent@inphb.ci <mailto:kouadio.laurent@inphb.ci>`__.
+   Pasted, it has the logo of SBC.
 
 .. figure:: /images/app/license_request.png
    :alt: The window that asks for a key, with the lines of a student, the place where SBC is used, and the two ways to send the message.
@@ -115,7 +116,7 @@ What is free, and what is not
      - License
    * - **WATex**, the Python package that does the calculations
      - Free and open, with the BSD 3-Clause license. This does not change
-   * - **SBC from version 0.30**
+   * - **SBC from version 0.32**
      - 30 days to try it, then an academic or a company key. Its code is private
    * - **SBC 0.29**
      - Free for 30 days, then a key. Its code is private
@@ -124,7 +125,7 @@ What is free, and what is not
    * - **SBC up to 0.3**
      - The BSD 3-Clause license
 
-Your key, your free month and your projects go on in SBC 0.30. You may give the installer to others,
+Your key, your free month and your projects go on in SBC 0.32. You may give the installer to others,
 but not your key.
 
 The text of the license

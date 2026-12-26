@@ -18,19 +18,19 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-32:
+
+       0.32
+     -
+     - Two :ref:`licenses <app-license>`: academic, for one year and for any academic institution, and company, for paid work. One key can be
+       for several computers, and SBC tells you 30 days before it ends. SBC writes the request for you. The figures of the trial say it.
+       The license is in French and in English. The keys that you have stay good
    * - .. _app-0-31:
 
        0.31
      - 26
      - :ref:`Quarry <app-quarry>`: the volume of the rock as a range, from several lines, the boreholes and the permit, with the pit in
        3D. SBC proposes where to drill next, with coordinates, also without any borehole yet
-   * - .. _app-0-30:
-
-       0.30
-     -
-     - Two :ref:`licenses <app-license>`: academic, for one year and for any academic institution, and company, for paid work. One key can be
-       for several computers, and SBC tells you 30 days before it ends. SBC writes the request for you. The figures of the trial say it.
-       The license is in French and in English. The keys that you have stay good
    * - .. _app-0-29:
 
        0.29
