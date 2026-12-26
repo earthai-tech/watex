@@ -53,11 +53,12 @@ def _transform(
     transformer = pyproj.Transformer.from_crs(
         source, target, always_xy=True
     )
-    out = transformer.transform(
-        np.array(x, dtype=float),
-        np.array(y, dtype=float),
-        errcheck=True,
-    )
+    x, y = np.array(x, dtype=float), np.array(y, dtype=float)
+    if x.shape == y.shape == (1,):
+        # pyproj 3.6 takes an array of one point for a number.
+        out = transformer.transform(x[0], y[0], errcheck=True)
+        return np.array([out[0]]), np.array([out[1]])
+    out = transformer.transform(x, y, errcheck=True)
     return np.asarray(out[0]), np.asarray(out[1])
 
 

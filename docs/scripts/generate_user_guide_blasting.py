@@ -19,7 +19,7 @@ BLASTS = pd.DataFrame(
 
 
 def main():
-    """Draw the law and the charge."""
+    """Draw the law, the charge and the map."""
     law = wx.BlastVibration("cote d'ivoire").fit(BLASTS)
     for kind in ("law", "charge"):
         figure = law.plot(kind).figure
@@ -28,6 +28,22 @@ def main():
             IMAGES / f"blast_{kind}.png", dpi=110, bbox_inches="tight"
         )
         plt.close(figure)
+    corners = pd.DataFrame(
+        {
+            "easting": [295750, 296050, 296070, 295810],
+            "northing": [654150, 654150, 654370, 654410],
+        }
+    )
+    # An invented quarry. This part needs the internet.
+    places = wx.load_places(corners, crs=32630)
+    near = wx.BlastSurroundings(rules="cote d'ivoire")
+    near.fit(corners, places)
+    figure = near.plot(background="satellite").figure
+    dress(figure)
+    figure.savefig(
+        IMAGES / "blast_around.png", dpi=110, bbox_inches="tight"
+    )
+    plt.close(figure)
 
 
 if __name__ == "__main__":

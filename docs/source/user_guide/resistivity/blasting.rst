@@ -78,6 +78,75 @@ These numbers are invented. Here the blasts make the doubt smaller, so the charg
 
 The error of the distance, from the GPS or an image, goes in ``distance_error``. It usually counts much less than the rock.
 
+Houses, roads and water around
+------------------------------
+
+:func:`~watex.load_places` reads what is around the quarry from free maps, anywhere in the world. :class:`~watex.BlastSurroundings` then gives the distance of each place, compares it with the rules,
+and finds the charge for each house and for each part of the quarry. It needs the internet the first time, and ``pip install "watex[maps]"``:
+
+.. code-block:: python
+
+   corners = [(295750, 654150), (296050, 654150), (296070, 654370), (295810, 654410)]
+   places = wx.load_places(corners, crs=32630)
+   near = wx.BlastSurroundings(rules="cote d'ivoire").fit(corners, places)
+   near.plot(background="satellite")
+   near.write_gpx("visit.gpx")
+
+.. figure:: /images/user_guide/blast_around.png
+   :alt: Satellite image with the quarry, the line at 500 m around it, five buildings in red and green, a river and a power line.
+   :align: center
+   :width: 85%
+
+   An invented quarry near Tiassalé, Côte d'Ivoire. The red part of the quarry is less than 500 m from a building. A power line crosses its corner.
+
+.. warning::
+
+   **The map misses houses.** In three villages compared with a satellite image, it was nearly complete in one, and many houses were missing in the two others. It rarely has the wells, and not the
+   sacred places. Look at the image, then go to the field before a blast.
+
+``status`` counts the error of the GPS and of the map. Near the limit it is ``"not sure"``, and only a measurement on the field can tell. You can also write the places yourself:
+
+.. code-block:: pycon
+
+   >>> quarry = [(0, 0), (200, 0), (200, 150), (0, 150)]
+   >>> places = pd.DataFrame(
+   ...     {
+   ...         "kind": ["building", "building", "road"],
+   ...         "easting": [715, 200, 320],
+   ...         "northing": [100, 900, 50],
+   ...     }
+   ... )
+   >>> near = wx.BlastSurroundings(rules="cote d'ivoire").fit(quarry, places)
+   >>> near.places_[["place", "kind", "distance", "required", "status", "charge"]].round(0)
+      place      kind  distance  required      status  charge
+   0      3      road     120.0     100.0  far enough     NaN
+   1      1  building     515.0     500.0    not sure   169.0
+   2      2  building     750.0     500.0  far enough   358.0
+
+:meth:`~watex.BlastSurroundings.to_visit` gives the places to check first, and :meth:`~watex.BlastSurroundings.write_gpx` puts them in a phone or a GPS. After the visit, say what is there, and add what
+the map does not have:
+
+.. code-block:: pycon
+
+   >>> visited = pd.DataFrame(
+   ...     {
+   ...         "place": [1, None],
+   ...         "present": ["no", None],
+   ...         "kind": [None, "sacred place"],
+   ...         "easting": [None, 270],
+   ...         "northing": [None, 60],
+   ...     }
+   ... )
+   >>> near = near.fit(quarry, places, visited=visited)
+   >>> near.places_[["place", "kind", "distance", "status", "visited"]]
+      place          kind  distance      status  visited
+   0      4  sacred place      70.0   too close     True
+   1      3          road     120.0  far enough    False
+   2      2      building     750.0  far enough    False
+
+``open_part_`` is the part of the quarry that is far enough from everything, and ``ground_`` has the charge of each small square. The corners of your quarry stay on your computer: the server only sees which
+large part of the world is read. Keep the credit of the maps on what you publish.
+
 Rules of your country
 ---------------------
 
@@ -165,6 +234,8 @@ Tests
      - 95 %
 
 The first doubt was chosen with these four sites, so they are not a proof. A smaller one, which seemed good at first, missed a third of the blasts of the Indian site.
+
+**The distances** are the same as those of the library Shapely for 300 simulated quarries with 60 points, lines and areas around each one.
 
 **On 400 simulated sites**, some of them much stronger than usual, with the charge that WATex gives for a house at 400 m and 5 blasts in 100:
 
