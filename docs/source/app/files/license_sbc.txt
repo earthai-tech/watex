@@ -1,47 +1,164 @@
-SBC License
+LICENCE DE SBC / SBC LICENSE
 
-Copyright (c) 2026 Laurent Kouadio (earthai-tech). All rights reserved.
+Copyright (c) 2026 Université Félix Houphouët-Boigny (UFHB), Abidjan,
+UFR des Sciences de la Terre et des Ressources Minières (UFR STRM).
+Tous droits réservés / All rights reserved.
 
-This license is for SBC, Geophysical Imaging ("SBC"), from version 0.29.0:
-the program and the code that it is built from. SBC is a paid software
-with a free trial.
+Développeur principal / Lead developer: earthai-tech.
 
-1. Free trial. You may install SBC and use it for 30 days, for any
-   purpose, without a key.
+SBC porte les initiales du Professeur Sombo Boko Célestin, fondateur du
+Laboratoire de Géophysique Appliquée de l'UFHB. / SBC carries the
+initials of Professor Sombo Boko Célestin, who founded the Laboratory of
+Applied Geophysics of UFHB.
 
-2. License key. After the trial, you need a key from the author to use
-   SBC. A key is for the person or the organization that is named in it.
-   It can have a last day, and it can be for one computer only. It has no
-   other limit on the number of surveys or on the use of your results.
+Le texte français fait foi. / The French text prevails.
 
-3. Your work. Your data, your projects, and the results that you obtain
-   with SBC are yours. They stay on your computer.
 
-4. What you may not do without a written permission of the author:
+================================ FRANÇAIS ================================
+
+Cette licence concerne SBC, Geophysical Imaging (« SBC »), à partir de la
+version 0.30.0 : le programme et le code dont il est fait. « Le
+titulaire » est l'UFHB, UFR STRM. Les clés sont délivrées pour lui par
+le développeur principal.
+
+1. Essai. Vous pouvez installer SBC et l'essayer pendant 30 jours, sans
+   clé, pour juger s'il vous convient. Toutes les fonctions marchent. Les
+   figures portent la mention « SBC trial ». Un travail payé demande une
+   licence d'entreprise.
+
+2. Licence académique. Elle est destinée aux étudiants, aux enseignants
+   et aux chercheurs, pour les cours, les mémoires, les thèses et la
+   recherche. Elle est ouverte à la géophysique appliquée de l'UFHB et à
+   l'école des mines et de géologie de l'INP-HB. Les autres
+   établissements peuvent la demander.
+   a. La personne prouve son inscription ou sa fonction, par exemple par
+      une liste signée de son établissement. Une adresse électronique de
+      l'établissement n'est pas nécessaire.
+   b. La clé est pour un ordinateur, ou pour ceux d'une salle, et pour
+      un an au plus. Elle peut être renouvelée.
+   c. Elle ne permet aucun travail payé, ni aucune étude pour une
+      entreprise ou une administration. Les figures le disent, et cette
+      mention ne doit pas être enlevée.
+   d. Les publications faites avec SBC le citent.
+
+3. Licence d'entreprise. Elle est destinée aux entreprises, aux bureaux
+   d'études, aux consultants et aux administrations. Elle permet les
+   travaux payés, sans limite sur le nombre d'études. Elle est pour
+   l'organisation que la clé nomme, et pour les ordinateurs que la clé
+   contient. Elle peut avoir un dernier jour. Le devis ou le contrat dit
+   son prix et sa durée.
+
+4. Vos travaux. Vos données, vos projets et vos résultats sont à vous.
+   Ils restent sur votre ordinateur. Votre nom et le code de vos
+   ordinateurs servent seulement à gérer votre licence.
+
+5. Interdictions. Sans l'accord écrit du titulaire, vous ne pouvez pas :
+   a. donner, vendre ou publier une clé ;
+   b. fabriquer une clé, enlever ou contourner la vérification de la clé,
+      changer la date de l'ordinateur ou effacer ce que SBC retient pour
+      prolonger un essai ou une clé ;
+   c. enlever les mentions d'essai ou de licence académique ;
+   d. vendre ou louer SBC, ou en distribuer une version modifiée ;
+   e. rechercher le code de SBC à partir du programme, sauf lorsque la
+      loi ou l'article 7 le permet.
+   Vous pouvez donner des copies inchangées de l'installateur.
+
+6. Annulation. Une clé donnée à d'autres, obtenue par une fausse
+   déclaration ou non payée peut être annulée. Les versions suivantes de
+   SBC la refusent. Une nouvelle clé remplace celle d'un ordinateur perdu
+   ou remplacé.
+
+7. Autres logiciels. SBC utilise watex (BSD 3-Clause), Qt et PySide6
+   (LGPL 3) et d'autres bibliothèques. Chacune garde sa licence, et rien
+   ici ne limite les droits que ces licences vous donnent. Cela comprend
+   la modification de ces bibliothèques, et l'ingénierie inverse
+   nécessaire pour corriger ces modifications.
+
+8. Versions antérieures. Chaque version garde la licence avec laquelle
+   elle a été publiée. Les clés délivrées avant la version 0.30.0
+   restent valables.
+
+9. Fin. Vos droits sur SBC prennent fin si vous ne respectez pas cette
+   licence. Vos données et vos résultats restent à vous.
+
+10. Garantie. SBC EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE
+    SORTE. DANS LES LIMITES DE LA LOI, LE TITULAIRE ET LE DÉVELOPPEUR NE
+    RÉPONDENT D'AUCUN DOMMAGE QUI VIENT DE L'UTILISATION DE SBC, OU D'UNE
+    DÉCISION FONDÉE SUR SES RÉSULTATS, COMME LE LIEU OU LA PROFONDEUR
+    D'UN FORAGE, OU LE VOLUME D'UN GISEMENT.
+
+11. Droit. Cette licence suit le droit de la Côte d'Ivoire. Les parties
+    cherchent d'abord un accord. À défaut, les tribunaux d'Abidjan sont
+    compétents, sauf si la loi en décide autrement.
+
+
+================================= ENGLISH =================================
+
+This license is for SBC, Geophysical Imaging ("SBC"), from version
+0.30.0: the program and the code that it is built from. "The owner" is
+UFHB, UFR STRM. The lead developer gives the keys on its behalf.
+
+1. Trial. You may install SBC and try it for 30 days, without a key, to
+   see if it suits you. Everything works. The figures say "SBC trial".
+   Paid work needs a company license.
+
+2. Academic license. It is for students, teachers and researchers, for
+   courses, theses and research. It is open to applied geophysics at UFHB
+   and to the school of mines and geology of INP-HB. Other schools can
+   ask for it.
+   a. The person proves an enrolment or a position, for example with a
+      list signed by the school. An e-mail address of the school is not
+      necessary.
+   b. The key is for one computer, or for those of a classroom, and for
+      one year at most. It can be renewed.
+   c. It does not allow any paid work, nor any study for a company or an
+      administration. The figures say so, and this mark must not be
+      removed.
+   d. Publications made with SBC cite it.
+
+3. Company license. It is for companies, engineering offices, consultants
+   and administrations. It allows paid work, with no limit on the number
+   of surveys. It is for the organization that the key names, and for the
+   computers that the key holds. It can have a last day. The quotation or
+   the contract gives its price and its duration.
+
+4. Your work. Your data, your projects and your results are yours. They
+   stay on your computer. Your name and the code of your computers are
+   used only to manage your license.
+
+5. What you may not do without a written permission of the owner:
    a. give, sell or publish a key;
-   b. make a key, or remove or go around the check of the key;
-   c. sell or rent SBC, or distribute a changed version of it.
-   You may give unchanged copies of the installer to other persons. Each
-   of them has the free trial, and then needs a key.
+   b. make a key, remove or go around the check of the key, change the
+      date of the computer or delete what SBC remembers to make a trial
+      or a key longer;
+   c. remove the marks of the trial or of the academic license;
+   d. sell or rent SBC, or distribute a changed version of it;
+   e. take the program apart to find its code, except where the law or
+      section 7 allows it.
+   You may give unchanged copies of the installer.
 
-5. The code. The code of SBC is private. You receive the program, not its
-   code. You may not take the program apart to find its code, except where
-   the law or section 6 allows it.
+6. Cancellation. A key that was given to others, obtained with a false
+   statement, or not paid can be cancelled. The next versions of SBC
+   refuse it. A new key replaces the one of a lost or replaced computer.
 
-6. Other software. SBC uses watex (BSD 3-Clause), Qt and PySide6
+7. Other software. SBC uses watex (BSD 3-Clause), Qt and PySide6
    (LGPL 3) and other libraries. Each one keeps its own license, and
    nothing here limits the rights that those licenses give to you. This
    includes changing these libraries, and the reverse engineering that is
    needed to correct such changes.
 
-7. Earlier versions. Each version keeps the license that it was published
-   with: the BSD 3-Clause license up to SBC 0.3.0, and an SBC License that
-   lets everyone read the code from 0.4.0 to 0.28.0.
+8. Earlier versions. Each version keeps the license that it was published
+   with. The keys given before version 0.30.0 stay good.
 
-8. End. Your right to use SBC ends if you do not respect this license.
+9. End. Your right to use SBC ends if you do not respect this license.
+   Your data and your results stay yours.
 
-9. No warranty. SBC IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-   EXPRESS OR IMPLIED. AS FAR AS THE LAW ALLOWS, THE AUTHOR IS NOT LIABLE
-   FOR ANY DAMAGE THAT COMES FROM THE USE OF SBC, OR FROM A DECISION,
-   SUCH AS THE PLACE OR THE DEPTH OF A BOREHOLE, THAT IS BASED ON ITS
-   RESULTS.
+10. No warranty. SBC IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED. AS FAR AS THE LAW ALLOWS, THE OWNER AND THE
+    DEVELOPER ARE NOT LIABLE FOR ANY DAMAGE THAT COMES FROM THE USE OF
+    SBC, OR FROM A DECISION BASED ON ITS RESULTS, SUCH AS THE PLACE OR
+    THE DEPTH OF A BOREHOLE, OR THE VOLUME OF A DEPOSIT.
+
+11. Law. This license follows the law of Côte d'Ivoire. The parties first
+    look for an agreement. Otherwise the courts of Abidjan decide, unless
+    the law says otherwise.

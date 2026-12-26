@@ -13,7 +13,7 @@ What SBC does
 
 SBC inverts resistivity and polarization surveys in a window, without any code. Open the
 files of the field, press **Invert**, and read the layers or the section of the ground. The
-calculations are those of WATex. SBC is free for 30 days, then it needs a :ref:`license key <app-license>`.
+calculations are those of WATex. You can try SBC for 30 days, then it needs a :ref:`license key <app-license>`.
 
 .. container:: wx-app-actions
 
@@ -149,7 +149,7 @@ Files
    * - :ref:`app-problems`
      - What a message means, and what to do
    * - :ref:`app-license`
-     - The free month, and the key that comes after it
+     - The free month, the academic license and the company license
 
 SBC or Python
 -------------
@@ -197,7 +197,7 @@ SBC carries the initials of Professor **Sombo Boko Célestin**, an eminent profe
 Côte d'Ivoire, who died on 5 October 2026.
 
 At the Université Félix Houphouët-Boigny, in Abidjan, he founded and directed the Laboratory of Applied
-Geophysics. He trained generations of Ivorian geophysicists, and the author of SBC is one of them.
+Geophysics. He trained generations of Ivorian geophysicists, and the lead developer of SBC is one of them.
 
 His laboratory, part of the LGRME since 2022, and his students carry on his work. This software is
 dedicated to him, with respect and gratitude.

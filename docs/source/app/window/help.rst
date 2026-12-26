@@ -51,7 +51,7 @@ the list on the left, and in the menu ``Help``:
    * - What is new
      - What each version of SBC brought. It opens once after an :ref:`update <app-update>`
    * - About SBC
-     - The author, the license, and the versions of SBC, WATex and the libraries
+     - The owner, the developer, the license, and the versions of SBC, WATex and the libraries
 
 Under these pages, ``License`` shows the days that are left and takes your key: see
 :ref:`app-license`.
