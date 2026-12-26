@@ -165,6 +165,8 @@ def test_figures():
         t.get_text() for t in found.plot().get_legend().get_texts()
     ]
     assert "People, 500 m" in names and "This blast" in names
+    # A color says what to do, not what the national distance allows.
+    assert "Nobody in it" in names and "Far enough" not in names
     ax = found.plot("throw")
     assert "farther" in ax.get_ylabel()
 
@@ -190,3 +192,19 @@ def test_report(zones, tmp_path):
     near = wx.BlastSurroundings().fit(QUARRY, alone)
     far = wx.BlastZones().fit(near, HOLES).write_report(path)
     assert "Look on the field" in far.read_text(encoding="utf-8")
+
+
+def test_the_map_colors_what_to_do(zones):
+    """A house past the national distance can be in the zone."""
+    near = around(wx.BlastRules(house_distance=100, speed=10))
+    assert set(near.places_["status"]) == {"far enough"}
+    ax = wx.BlastZones().fit(near, HOLES).plot()
+    colors = {
+        tuple(line.get_xydata()[0]): line.get_color()
+        for line in ax.lines
+        if len(line.get_xydata()) == 1
+    }
+    assert colors[650, 100] == "#c92a2a"
+    assert colors[320, 50] == "#f08c00"
+    assert colors[100, 300] == "#7048e8"
+    assert colors[200, 1500] == "#2b8a3e"

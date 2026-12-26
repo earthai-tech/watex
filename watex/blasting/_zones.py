@@ -306,6 +306,8 @@ class BlastZones(BaseSurveyModel):
             ["close", "empty", "check"],
             "",
         )
+        # In the order of the places, for the map.
+        self._to_do = out["to_do"].to_numpy()
         out["chance"] = self._throw.chance(self._far, least)
         names = ["place", "kind", "name", "distance", "error"]
         names += ["to_do", "chance", "easting", "northing", "visited"]
