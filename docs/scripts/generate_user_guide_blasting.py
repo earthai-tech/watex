@@ -44,6 +44,23 @@ def main():
         IMAGES / "blast_around.png", dpi=110, bbox_inches="tight"
     )
     plt.close(figure)
+    holes = {
+        "diameter": 89,
+        "density": 0.85,
+        "burden": 3,
+        "stemming": 2.5,
+        "charge": 60,
+    }
+    part = [(295800, 654160), (295900, 654160)]
+    part += [(295900, 654200), (295800, 654200)]
+    zones = wx.BlastZones().fit(near, holes, blast=part)
+    for kind, name in (("map", "zones"), ("throw", "throw")):
+        figure = zones.plot(kind).figure
+        dress(figure)
+        figure.savefig(
+            IMAGES / f"blast_{name}.png", dpi=110, bbox_inches="tight"
+        )
+        plt.close(figure)
 
 
 if __name__ == "__main__":

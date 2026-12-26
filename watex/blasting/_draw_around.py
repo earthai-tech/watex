@@ -34,7 +34,10 @@ def draw_around(
     background: str | None,
     around: float | None,
     ax: Axes | None,
+    *,
+    ring: bool = True,
 ) -> Axes:
+    """``ring`` draws the line at the distance of the rules."""
     from matplotlib.collections import LineCollection, PolyCollection
 
     rules, table = near.rules_, near._table
@@ -108,8 +111,9 @@ def draw_around(
                     zorder=5,
                 )
     _draw_quarry(near, ax)
-    if rules.house_distance > 0:
-        _draw_ring(ax, corners, limits, rules.house_distance)
+    ring = ring and rules.house_distance > 0
+    if ring:
+        draw_ring(ax, corners, limits, rules.house_distance)
     ax.set_xlim(limits[:2])
     ax.set_ylim(limits[2:])
     ax.set_aspect("equal")
@@ -126,7 +130,7 @@ def draw_around(
             fontsize=6,
             color="#666666",
         )
-    _write_legend(ax, near, shown)
+    _write_legend(ax, near, shown, ring)
     tidy(ax, "", below=None)
     if picture is not None:
         ax.grid(False)
@@ -172,7 +176,7 @@ def _draw_quarry(near: BlastSurroundings, ax: Axes) -> None:
     ax.plot(*near._corners.T, color="black", lw=1.8, zorder=6)
 
 
-def _draw_ring(ax, corners, limits, distance) -> None:
+def draw_ring(ax, corners, limits, distance, color="#c92a2a") -> None:
     """Draw the line at a distance of the quarry."""
     from ._shapes import measure
 
@@ -187,17 +191,19 @@ def _draw_ring(ax, corners, limits, distance) -> None:
         y,
         away.reshape(len(y), len(x)),
         levels=[distance],
-        colors="#c92a2a",
+        colors=color,
         linestyles="--",
         linewidths=1.4,
         zorder=6,
     )
 
 
-def _write_legend(ax: Axes, near: BlastSurroundings, shown) -> None:
+def _write_legend(
+    ax: Axes, near: BlastSurroundings, shown, ring: bool
+) -> None:
     """Name the colors: `tidy` makes the legend from these labels."""
     ax.plot([], [], color="black", lw=1.8, label="Quarry")
-    if near.rules_.house_distance > 0:
+    if ring:
         name = f"{near.rules_.house_distance:g} m around"
         ax.plot([], [], "--", color="#c92a2a", label=name)
     for status, color in _STATUS.items():

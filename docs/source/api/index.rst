@@ -246,6 +246,7 @@ Blasts of a quarry
 
    BlastVibration
    BlastSurroundings
+   BlastZones
    load_places
    BlastRules
    blast_rules

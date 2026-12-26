@@ -11,6 +11,10 @@ import numpy as np
 from ..api.typing import ArrayLike, NDArray
 from ..exceptions import ValidationError
 
+_PEOPLE = (
+    "People, 500 m: circular 2 of 2003 of the safety administration "
+    "of the mines of India, because no number was found here"
+)
 _FRENCH_ORDER = (
     "Speed: French order of 22 September 1994, article 22-2",
     "Air: French circular 96-52 of 2 July 1996, on article 22",
@@ -45,6 +49,10 @@ class BlastRules:
         (m), without the agreement that the law asks for.
     sources : sequence of str, optional
         Where each value comes from.
+    people_distance : float, default=500.0
+        Nobody outside a shelter closer than this to a blast (m). The
+        500 m are those of the Indian safety administration, after a
+        rock that flew 412 m. Your country can ask for more.
 
     Examples
     --------
@@ -66,6 +74,7 @@ class BlastRules:
     house_distance: float = 0.0
     other_distance: float = 0.0
     sources: tuple[str, ...] = ()
+    people_distance: float = 500.0
 
     def __post_init__(self) -> None:
         for name in ("speed", "air"):
@@ -74,7 +83,11 @@ class BlastRules:
                 raise ValidationError(
                     f"`{name}` must be over 0. Got {value}."
                 )
-        for name in ("house_distance", "other_distance"):
+        for name in (
+            "house_distance",
+            "other_distance",
+            "people_distance",
+        ):
             if not getattr(self, name) >= 0:
                 raise ValidationError(
                     f"`{name}` must be 0 or more. Got "
@@ -143,7 +156,7 @@ _FRANCE = BlastRules(
     speed=10.0,
     weights=((1, 5), (5, 1), (30, 1), (80, 3 / 8)),
     air=125.0,
-    sources=_FRENCH_ORDER,
+    sources=(*_FRENCH_ORDER, _PEOPLE),
 )
 #: Rules that WATex knows. The names have no accent and no capital.
 RULES = {
@@ -159,6 +172,7 @@ RULES = {
             "No Ivorian limit was found for the speed and the air. "
             "The French ones are used",
             *_FRENCH_ORDER,
+            _PEOPLE,
         ),
     ),
 }

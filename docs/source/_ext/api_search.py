@@ -15,6 +15,7 @@ WORDS = {
     "watex.ResistivityProfiling": "ERP profile anomaly sfi traine",
     "watex.BlastVibration": "blast explosive PPV charge tir mine",
     "watex.BlastSurroundings": "blast houses distance buffer maison",
+    "watex.BlastZones": "flyrock zone report projection tir",
     "watex.load_places": "OpenStreetMap Overture buildings map",
     "watex.QuarryEstimate": "quarry carriere reserves tonnage P90",
     "watex.VerticalSounding": "VES sounding layers sondage",

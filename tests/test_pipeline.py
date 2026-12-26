@@ -558,6 +558,7 @@ def test_every_method_has_a_name():
         # It reads blasts.
         wx.BlastVibration,
         wx.BlastSurroundings,
+        wx.BlastZones,
         wx.TargetBodies,
         # They read several surveys.
         wx.ERT3D,
