@@ -23,6 +23,7 @@ Methods in SBC
    compare
    fence
    ore
+   quarry
    sip
    ssip
    topography

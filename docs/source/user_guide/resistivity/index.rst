@@ -12,6 +12,7 @@ Electrical resistivity methods
    ert
    view3d
    block
+   quarry
    volume
    monitoring
    anomalies

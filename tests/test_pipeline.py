@@ -553,7 +553,8 @@ def test_every_method_has_a_name():
     assert methods - targets == {
         wx.GroundwaterExploration,
         wx.SurveyPipeline,
-        # It reads a block, not the file of a site.
+        # They read a block, not the file of a site.
+        wx.QuarryEstimate,
         wx.TargetBodies,
         # They read several surveys.
         wx.ERT3D,

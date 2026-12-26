@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-31:
+
+       0.31
+     - 26
+     - :ref:`Quarry <app-quarry>`: the volume of the rock as a range, from several lines, the boreholes and the permit, with the pit in
+       3D. SBC proposes where to drill next, with coordinates, also without any borehole yet
    * - .. _app-0-29:
 
        0.29

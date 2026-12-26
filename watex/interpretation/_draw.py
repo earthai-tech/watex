@@ -219,10 +219,15 @@ def _height(block: GroundBlock) -> float:
 
 
 def _finish(
-    ax: Axes3D, block: GroundBlock, height: float | None
+    ax: Axes3D,
+    block: GroundBlock,
+    height: float | None,
+    bottom: float | None = None,
 ) -> None:
     scale = _height(block) if height is None else height
     low, high = _bottom_top(block)
+    if bottom is not None:
+        low = bottom
     # Beside another view, nothing can go out of the axes.
     alone = len(ax.figure.axes) == 1
     side = block.cell[0]
