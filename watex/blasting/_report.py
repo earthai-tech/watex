@@ -55,6 +55,8 @@ _WORDS = {
     ", and add them with `visited`": "",
     ", then fit again": "",
     "Give this `frequency` to max_charge.": "Count it in the charge.",
+    "Write the one of your national regulation in "
+    "`people_distance`.": "The national regulation can ask for more.",
     "Without `charge`": "Without the charge",
     "is not in `holes`": "is not in the plan",
 }
@@ -80,7 +82,11 @@ def write_report(
         "Air": "" if rules.air is None else f"{rules.air:g} dB",
         "No blast closer to a house": f"{rules.house_distance:g} m",
         "Other places": f"{rules.other_distance:g} m",
-        "People": f"{rules.people_distance:g} m",
+        "People": (
+            "Not given: write the one of the national regulation"
+            if rules.people_distance is None
+            else f"{rules.people_distance:g} m"
+        ),
     }
     parts = [
         f"<h1>{escape(title)}</h1>",

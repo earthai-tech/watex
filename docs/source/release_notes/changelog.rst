@@ -39,7 +39,7 @@ Added
 - |Feature| :func:`~watex.load_places` and :class:`~watex.BlastSurroundings`: the houses, roads and water around a quarry from free maps, their
   distance with its error, what the rules allow, and the places to check on the field. See :ref:`guide-blasting`.
 - |Feature| :class:`~watex.BlastZones`: how far to take away the people and the machines before a blast, for the rocks that fly, the
-  vibration and the air, and ``write_report``: a page to check and sign. :class:`~watex.BlastRules` has the new ``people_distance``. See :ref:`guide-blasting`.
+  vibration and the air, and ``write_report``: a page to check and sign. :class:`~watex.BlastRules` has the new ``people_distance``, for the number of your national regulation. See :ref:`guide-blasting`.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed

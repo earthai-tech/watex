@@ -161,7 +161,7 @@ Zones to empty before a blast
    >>> zones = wx.BlastZones().fit(near, holes)
    >>> zones.zones_[["zone", "distance", "reason"]]
            zone  distance                              reason
-   0     people     500.0                           the rules
+   0     people     500.0        usual distance, not your law
    1   machines     150.0       5 blasts in 100 throw farther
    2  vibration     310.0  10 mm/s, passed by 5 blasts in 100
    3        air     940.0   125 dB, passed by 5 blasts in 100
@@ -180,9 +180,19 @@ The house at 515 m is in the list because of the error of the map: it can be clo
 
    The invented quarry again. The zones are around the blue part.
 
-**The people** stay outside of the largest of three distances: the one of the rules, four times the throw of a careful formula, and the distance that 1 blast in 100 passes. The rules keep 500 m if you
-do not change ``people_distance``. This is the number of the `Indian safety administration <https://elibrarywcl.wordpress.com/wp-content/uploads/2015/02/dgms-all-circular-2003.pdf>`__, after a rock that
-flew 412 m and killed. A smaller distance needs a law or a blaster who says it.
+**The people** stay outside of the largest of three distances: the one of the rules, four times the throw of a careful formula, and the distance that 1 blast in 100 passes.
+
+**Write the distance of your national regulation** in ``people_distance``. Each country has its own one, and WATex does not have it yet. The zone never becomes smaller than the two other distances:
+
+.. code-block:: pycon
+
+   >>> rules = wx.blast_rules("cote d'ivoire").change(people_distance=600)
+   >>> near = wx.BlastSurroundings(rules=rules).fit(quarry, places)
+   >>> wx.BlastZones().fit(near, holes).people_
+   600.0
+
+Without it, WATex takes 500 m and asks for yours, in the notes and in the report. This is the number of the `Indian safety administration <https://elibrarywcl.wordpress.com/wp-content/uploads/2015/02/dgms-all-circular-2003.pdf>`__,
+after a rock that flew 412 m and killed.
 
 **The rocks that fly** follow the formula of A. Moore, who gives it in `this report <https://vpa-web.s3.amazonaws.com/wp-content/uploads/2022/05/Beveridge-North-West-PSP-047.-Evidence-Statement-Adrian-J.-Moore-Terrock.pdf>`__
 with the factors 2 for the machines and 4 for the people:
@@ -234,7 +244,7 @@ Rules of your country
      - Not in these texts
      - 500 m: practice of the profession, not found in a published text
    * - People before a blast
-     - 500 m: number of India, none was found here
+     - Not given: write yours. 500 m is used until then
      - The same
    * - Roads, wells, sacred places
      - Not in these texts

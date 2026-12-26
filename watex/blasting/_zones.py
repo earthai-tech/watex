@@ -30,6 +30,9 @@ _NAMES = {
     "vibration": "The ground can pass the limit at a house",
     "air": "The air can pass the limit at a house",
 }
+# Circular 2 of 2003 of the safety administration of the mines of
+# India, after a rock that flew 412 m. For a country without a number.
+_PEOPLE_USUAL = 500.0
 # Pressure of the air, AS 2187.2: from 10 to 100 for holes that are
 # closed well, 90 times in 100, and a power of the scaled distance.
 _AIR = np.log(10 * 100) / 2, np.log(100 / 10) / 2 / 1.645
@@ -232,7 +235,7 @@ class BlastZones(BaseSurveyModel):
                 f"{100 * self.chance:g} blasts in 100 throw farther": (
                     self._throw.reach(far, self.chance)
                 ),
-                "the rules": rules.people_distance,
+                **self._find_least(),
             },
             MACHINES: {
                 f"{self.machine_factor:g} times the careful throw": (
@@ -273,6 +276,13 @@ class BlastZones(BaseSurveyModel):
         return pd.DataFrame(
             rows, columns=["zone", "distance", "meaning", "reason"]
         )
+
+    def _find_least(self) -> dict[str, float]:
+        """Return the distance of the regulation for the people."""
+        given = self.rules_.people_distance
+        if given is None:
+            return {"usual distance, not your law": _PEOPLE_USUAL}
+        return {"the rules": given}
 
     def _look_at_places(self) -> pd.DataFrame:
         table = self.near_._table
@@ -335,11 +345,18 @@ class BlastZones(BaseSurveyModel):
                 "The stemming is under 0.7 of the burden. Check the "
                 "plan."
             )
-        if self.rules_.people_distance < 300:
+        if self.rules_.people_distance is None:
+            log.append(
+                f"The rules have no distance for the people. "
+                f"{_PEOPLE_USUAL:g} m is used, the number of India. "
+                "Write the one of your national regulation in "
+                "`people_distance`."
+            )
+        elif self.rules_.people_distance < 300:
             log.append(
                 "The rules keep the people at only "
-                f"{self.rules_.people_distance:g} m. Many countries "
-                "ask for 300 or 500 m."
+                f"{self.rules_.people_distance:g} m. Check that this "
+                "is the number of your national regulation."
             )
         if "charge" not in holes:
             log.append(
