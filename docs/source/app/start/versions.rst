@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-34:
+
+       0.34
+     - 26
+     - The :ref:`map of the project <app-space-ground>` shows the results: the ground at each depth with a slider, the top of the
+       good rock, the places to drill, and the houses and roads around a permit. A click on a line opens its section
    * - .. _app-0-33:
 
        0.33

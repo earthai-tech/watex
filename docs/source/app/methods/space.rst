@@ -107,11 +107,52 @@ Look at the map
 `ArcGIS Location Platform <https://location.arcgis.com>`__, create an API key that can use the basemaps, and write it in the
 settings of the map. The key stays on your computer.
 
+.. _app-space-ground:
+
+See what the lines found
+------------------------
+
+.. figure:: /images/app/map_ground.png
+   :alt: The resistivity at 10 m of depth between four lines, the places to drill, and the section of a line under the map.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The ground at a depth of 10 m, and the section of the line Q2. The pink point is the same place on both.
+
+1. Put two lines or more in one :ref:`view in 3D <app-fence>`, with their true places, and invert them.
+2. Press **Map**. The ground lies at its place, with the colors of RES2DINV.
+3. Move the slider **Depth** to go down.
+4. Click a line. Its section opens under the map. Move the mouse on the section, or on the line, and a point shows the same place on
+   the other one.
+
+A click on a profile or a sounding opens its curve in the same way.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - On the map
+     - When
+   * - Resistivity, chargeability or phase at each depth
+     - Two lines of a view in 3D are inverted. After ``Invert in 3D``, the map uses that inversion
+   * - Top of the good rock
+     - The :ref:`quarry <app-quarry>` is estimated. Choose it in *Map of the ground*
+   * - Places to drill
+     - A quarry is estimated, the bodies of a view in 3D are found, or the station of a profile is found. Click one to read its length
+   * - Houses, roads, water
+     - They were read :ref:`around the permit <app-quarry-around>`. Red is too close, orange is not sure, green is far enough
+
+.. warning::
+
+   Between two lines, nobody measured the ground. SBC estimates it, and says how far it is usually wrong: under the colors, or in a
+   small window when the mouse stays on them. Look at the lines first, and put a borehole near one of them.
+
 A picture for a report
 ----------------------
 
-Write a title in the list on the left, then press **Save the picture**. It has the north, the legend, the coordinate system and the
-sources of the map, which their licenses ask you to keep. The scale is there only when you see the map from above, because in a
+Write a title in the list on the left, then press **Save the picture**. It has the north, the legend, the depth and the colors of the
+ground, the coordinate system and the sources of the map, which their licenses ask you to keep. The scale is there only when you see the map from above, because in a
 leaning view the distances are not the same everywhere.
 
 In the field, without the internet
