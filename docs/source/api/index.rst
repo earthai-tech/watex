@@ -235,6 +235,21 @@ Ground in 3D
    QuarryEstimate
    TargetBodies
 
+Blasts of a quarry
+------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   BlastVibration
+   BlastSurroundings
+   load_places
+   BlastRules
+   blast_rules
+
 Draw several lines, or a map
 ----------------------------
 

@@ -35,6 +35,7 @@ LAYERS = {
     "hydrogeology": 7,
     "hydrology": 7,
     "interpretation": 7,
+    "blasting": 7,
     "learning": 7,
     "petrophysics": 7,
     "uncertainty": 7,

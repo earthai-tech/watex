@@ -31,7 +31,8 @@ Choose your way
      - The same, on Linux
 
 Both have the same window and give the same numbers. There is no program for macOS yet. After the download, SBC works without
-internet, and your data stay on your computer. It only :ref:`looks for a new version <app-update>` once a day, if you let it.
+internet, and your data stay on your computer. It only :ref:`looks for a new version <app-update>` once a day, if you let it,
+and brings the backgrounds of the :ref:`map <app-space>` when you open it.
 
 .. _app-install-windows:
 

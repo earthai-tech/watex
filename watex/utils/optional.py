@@ -13,6 +13,7 @@ __all__ = ["import_optional"]
 # watex[geo]``.
 _EXTRAS = {
     "discretize": "simpeg",
+    "pyarrow": "maps",
     "pygimli": "pygimli",
     "pyproj": "geo",
     "simpeg": "simpeg",

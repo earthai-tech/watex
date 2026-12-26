@@ -105,7 +105,7 @@ Research that uses WATex
 
 .. note::
 
-   The first three used an older WATex on electromagnetic data. These tools are not in WATex 2: they continue in pyCSAMT.
+   The first three used an older WATex on electromagnetic data. These tools are not in WATex 2: they continue in `pyCSAMT <https://pycsamt.org>`_.
 
 Papers that cite WATex
 ----------------------
