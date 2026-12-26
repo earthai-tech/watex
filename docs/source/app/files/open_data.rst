@@ -122,6 +122,8 @@ Try the examples
      - Five close lines over gravel, for one inversion :ref:`in 3D <app-fence>`
    * - Simulated quarry
      - Four lines, four boreholes and a permit, for the volume of a :ref:`quarry <app-quarry>`
+   * - Simulated ore with boreholes
+     - Five IP lines and five boreholes with their copper, for the :ref:`tonnes and the grade <app-ore-grade>`
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 

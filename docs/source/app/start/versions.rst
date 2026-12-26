@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-34:
+
+       0.34
+     - 26
+     - :ref:`Ore <app-ore-grade>`: the tonnes, the grade and the metal of an ore as ranges, from several IP lines and boreholes with
+       assays. A slider changes the cut-off grade, the body turns in 3D, and SBC proposes the next boreholes
    * - .. _app-0-31:
 
        0.31

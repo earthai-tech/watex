@@ -40,6 +40,9 @@ Choose the figure
    * - See an ore, a clay or an aquifer, and where to drill it
      - Bodies and boreholes
      - **Find the bodies**, after **Invert in 3D**
+   * - See an ore with its grade, and where to drill next
+     - The four figures *Ore*
+     - **Ore**, then **Estimate the ore**
    * - See the rock of a quarry, its pit and where to drill
      - The four figures *Quarry*
      - **Quarry**, then **Estimate the quarry**

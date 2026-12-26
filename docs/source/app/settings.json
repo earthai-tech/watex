@@ -77,6 +77,24 @@
    "text": "Tick this box if the table gives the longitudes of a place in the west, such as Ivory Coast, without the letter W or a minus. Otherwise the map is reversed."
   }
  ],
+ "Map of the project": [
+  {
+   "title": "Coordinate system",
+   "text": "The system of all the eastings and northings of the project. Write the UTM zone and N or S, such as <i>30N</i>, or an EPSG code: 326 and the zone in the north of the equator, such as 32630, and 327 and the zone in the south. The map needs it to find your place on the Earth. A GPS shows the zone beside the coordinates."
+  },
+  {
+   "title": "Places of the items",
+   "text": "One point for a sounding. For a line or a profile, its first and its last point, with more between them if it turns. The order is the one of the distances. SBC reads the file of a GPS (.gpx, or the text of Garmin) and tables with <i>easting</i> and <i>northing</i>, or <i>longitude</i> and <i>latitude</i>. The name of each point starts with the name of its item, such as <i>L1 start</i> for the line <i>L1</i>."
+  },
+  {
+   "title": "Maps of the internet",
+   "text": "The satellite, the streets and the relief come from free maps. Their servers see which part of the Earth you look at, but SBC sends them neither your data nor your lines. What you looked at stays on this computer, so it is there without the internet too. Without the tick, nothing is asked to the internet."
+  },
+  {
+   "title": "Sharp satellite image",
+   "text": "One pixel of the free image is 10 m, so it is not sharp when you come close. Esri has better images for most places. Make a free account on <i>location.arcgis.com</i>, create an API key that can use the basemaps, and write it here. The key stays on this computer. Esri does not allow to keep its images, so they need the internet."
+  }
+ ],
  "Lines of electrodes": [
   {
    "title": "Array",
@@ -289,6 +307,74 @@
   {
    "title": "Rock to draw",
    "text": "In 3D, the top of the rock in the middle of the range, or for a small or a large volume."
+  }
+ ],
+ "Ore": [
+  {
+   "title": "Collars",
+   "text": "Where each borehole starts: a table with the columns hole, easting and northing. Azimuth (degrees from the north), dip (under the horizontal), length and elevation can follow. Without a dip, a borehole is vertical."
+  },
+  {
+   "title": "Assays",
+   "text": "The grades of the laboratory: a table with the columns hole, from and to (m, along the borehole), and one column for each metal. Give all the samples, also the poor ones. A value such as &lt;0.01 is read. The column density is optional."
+  },
+  {
+   "title": "Directions",
+   "text": "Directions measured down a borehole that bends: hole, depth, azimuth and dip. They take the place of those of the collars."
+  },
+  {
+   "title": "Metal",
+   "text": "The column of the assays with the grade to estimate."
+  },
+  {
+   "title": "Unit of the grade",
+   "text": "Percent for copper, lead or zinc, and grams in a tonne for gold or silver."
+  },
+  {
+   "title": "Highest grade",
+   "text": "No cell is richer than this. A few very rich samples, as in gold, can make the ore too rich: a lower value holds them."
+  },
+  {
+   "title": "A sample without grade is waste",
+   "text": "Tick it if the core was not sent to the laboratory because it had no ore. If the grade is only lost, leave it: the sample is then not used."
+  },
+  {
+   "title": "Estimate the ore",
+   "text": "Learns how the grade of the boreholes follows the polarization of the lines, and draws 200 possible deposits that agree with both. Their tonnes make the range. The lines must be inverted, or the block in 3D."
+  },
+  {
+   "title": "Cut-off grade",
+   "text": "Lowest grade that is worth mining. It depends on the price of the metal and on the costs. Move the slider: the figure and the tonnes follow at once."
+  }
+ ],
+ "Houses around, and blasts": [
+  {
+   "title": "Read the houses around",
+   "text": "Brings the houses, roads, water and power lines around the permit from free maps. It needs the internet, and about one minute the first time. The server never receives your corners. <b>The map misses houses</b>: open the places in Google Earth with File &gt; Export (.gpx) and compare, then go and see."
+  },
+  {
+   "title": "Visit",
+   "text": "What a person saw on the field. File &gt; Export writes the places to see first. Write <i>yes</i> or <i>no</i> in the column <i>present</i>, and add a row with <i>kind</i>, <i>easting</i> and <i>northing</i> for a place that the map does not have: <i>building</i>, <i>well</i>, <i>sacred place</i>, <i>road</i> or <i>water</i>. Then read it here."
+  },
+  {
+   "title": "Rules of the country",
+   "text": "Gives the usual values below. For another country or a company, write your own numbers: they take the place of those of the country. Ask the administration, because the law can change."
+  },
+  {
+   "title": "Least distance to a house",
+   "text": "No blast closer than this to a building (m). For Côte d'Ivoire it is 500 m, the practice of the profession. Empty is the value of the country."
+  },
+  {
+   "title": "Distance to the other places",
+   "text": "No work closer than this to a road, a railway, a well, water or a sacred place (m), without an agreement."
+  },
+  {
+   "title": "Highest speed at a house",
+   "text": "How fast the ground can move at a house after a blast (mm/s). France asks 10. Old houses or houses of earth can need less."
+  },
+  {
+   "title": "Recorded blasts",
+   "text": "A table with the <i>distance</i> (m), the <i>charge</i> that explodes at the same time (kg) and the <i>speed</i> that a seismograph measured (mm/s). They correct the usual law, and make the doubt on the charge smaller. Without them, SBC uses the standard with a wide doubt."
   }
  ],
  "Blocks, known zones and limits": [
