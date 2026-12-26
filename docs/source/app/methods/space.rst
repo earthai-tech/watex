@@ -197,6 +197,30 @@ A straight line keeps the length of its tape. Take the tick away to end it where
    On the free image, a point can be 20 m wrong. It is enough to show where the work was, and not enough to drill or to join lines
    in 3D. Use the coordinates of a GPS for that.
 
+.. _app-space-share:
+
+Share the map
+-------------
+
+Press **Save for Google Earth or a GPS** in the settings of the map, or **File > Export**, and choose the kind of file.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 82
+
+   * - File
+     - What it has
+   * - ``.kmz``
+     - For Google Earth: everything that has a place, the section of each inverted line when you click it, and the ground at each depth
+       with its colors. The list of Google Earth shows one depth at a time.
+   * - ``.gpx``
+     - For a GPS: the places to drill, the boreholes, the soundings, the two ends of each line, and the lines to follow. The points of a
+       map of the field and the houses are not in it.
+   * - ``.geojson``
+     - For QGIS and other map programs: the shapes, with the name of their layer. The ground at each depth is not in it.
+
+The coordinates are longitudes and latitudes (WGS 84). The file says where the site is, so choose who gets it.
+
 Your data stay on your computer
 -------------------------------
 
