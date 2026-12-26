@@ -48,7 +48,13 @@ def test_the_formula_equals_the_report_of_its_author():
 def test_a_zone_is_never_under_the_rules(zones):
     assert zones.people_ == 500
     reason = zones.zones_.set_index("zone")["reason"]
-    assert reason["people"] == "the rules"
+    assert reason["people"] == "usual distance, not your law"
+    assert any("national regulation" in t for t in zones.fit_log_)
+    rules = wx.blast_rules("france").change(people_distance=650)
+    mine = wx.BlastZones().fit(around(rules), HOLES)
+    assert mine.people_ == 650
+    assert mine.zones_["reason"][0] == "the rules"
+    assert not any("national" in line for line in mine.fit_log_)
     assert list(reason.index) == [
         *("people", "machines", "vibration", "air")
     ]
@@ -170,6 +176,7 @@ def test_report(zones, tmp_path):
     page = path.read_text(encoding="utf-8")
     assert "Blast &lt;3&gt;" in page and "<3>" not in page
     assert "No blaster has checked this study" in page
+    assert "Not given: write the one of the national" in page
     assert "School &amp; co" in page and "Tree" in page
     assert page.count("data:image/png") == 2
     words = re.sub("<[^>]*>", " ", page)
