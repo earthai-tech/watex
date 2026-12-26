@@ -85,8 +85,8 @@ This graph also says when to stop: when the gray part is almost flat, another bo
 
 .. important::
 
-   SBC does not see the houses, the roads or the owners of the ground. Give the zones to avoid, then check each place on the field before
-   the machine comes.
+   The places to drill do not count the houses, the roads or the owners of the ground. Give the zones to avoid, then check each place on
+   the field before the machine comes.
 
 The rock and the pit in 3D
 --------------------------
@@ -98,10 +98,47 @@ The rock and the pit in 3D
 
    *The rock in 3D*, then *The pit in 3D*. Drag to turn them. **Rock to draw** shows the rock of a small or a large volume.
 
+.. _app-quarry-around:
+
+Houses around, and blasts
+-------------------------
+
+The figure *Blast: houses and roads around* compares the permit with the houses, roads and water around it:
+
+.. figure:: /images/app/quarry_around.png
+   :alt: SBC with a satellite image, a permit, the line at 500 m around it, houses in red and green, and the table of the distances.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   An invented permit near Tiassalé, Côte d'Ivoire. Red is too close, orange needs a measurement on the field, green is far enough.
+
+#. Read the permit, and choose the rules of your country. The numbers can be changed, for another country or a company.
+#. Write the EPSG code of your coordinates, such as 32630 for UTM zone 30 north.
+#. Press **Read the houses around** (F5). It needs the internet, and about one minute the first time. Your corners stay on the computer.
+#. ``File > Export results`` writes the places to see first. Go there and write *yes* or *no* in the column ``present``.
+#. Add a row with ``kind``, ``easting`` and ``northing`` for a place that the map does not have, such as a ``building``, a ``well`` or a
+   ``sacred place``. Then press **Read the visit**.
+
+.. warning::
+
+   **The free map misses houses.** In three villages compared with a satellite image, many houses were missing in two of them. Look at the
+   image, then go to the field before a blast.
+
+The tab **Interpretation** gives the highest charge for each house, for the vibration. *Blast: charge against the distance* has it for any
+distance. Without a recorded blast, SBC uses the standard with a wide doubt. **Read recorded blasts** takes a table with ``distance`` (m),
+``charge`` that explodes at the same time (kg) and ``speed`` of the ground (mm/s), and makes the doubt smaller. The method and its tests are
+in :ref:`guide-blasting`.
+
+SBC advises, and the person who signs the blast decides. The rocks that fly are not counted: they can kill much farther than these
+distances.
+
 Settings
 --------
 
 .. sbc-settings:: Quarry
+
+.. sbc-settings:: Houses around, and blasts
 
 After the boreholes
 -------------------
