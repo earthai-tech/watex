@@ -27,10 +27,8 @@ le développeur principal.
    licence d'entreprise.
 
 2. Licence académique. Elle est destinée aux étudiants, aux enseignants
-   et aux chercheurs, pour les cours, les mémoires, les thèses et la
-   recherche. Elle est ouverte à la géophysique appliquée de l'UFHB et à
-   l'école des mines et de géologie de l'INP-HB. Les autres
-   établissements peuvent la demander.
+   et aux chercheurs de tout établissement académique, dans tous les pays,
+   pour les cours, les mémoires, les thèses et la recherche.
    a. La personne prouve son inscription ou sa fonction, par exemple par
       une liste signée de son établissement. Une adresse électronique de
       l'établissement n'est pas nécessaire.
@@ -102,10 +100,9 @@ UFHB, UFR STRM. The lead developer gives the keys on its behalf.
    see if it suits you. Everything works. The figures say "SBC trial".
    Paid work needs a company license.
 
-2. Academic license. It is for students, teachers and researchers, for
-   courses, theses and research. It is open to applied geophysics at UFHB
-   and to the school of mines and geology of INP-HB. Other schools can
-   ask for it.
+2. Academic license. It is for the students, teachers and researchers of
+   any academic institution, in all countries, for courses, theses and
+   research.
    a. The person proves an enrolment or a position, for example with a
       list signed by the school. An e-mail address of the school is not
       necessary.

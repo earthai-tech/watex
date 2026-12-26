@@ -29,11 +29,11 @@ that, it asks for a license key before it opens. There are two licenses.
      - One year at most, then a new key
      - The one of your contract
    * - You need
-     - A proof that you study or work in a school. An e-mail address of the school is not necessary
+     - A proof that you study or work in an academic institution. Its e-mail address is not necessary
      - The name of the organization
 
-The academic license is open to applied geophysics at the Université Félix Houphouët-Boigny and to the
-school of mines and geology of the INP-HB, in Côte d'Ivoire. Other schools can ask for it.
+The academic license is open to any academic institution, for academic work: a university, a school or a
+research center, in any country.
 
 .. figure:: /images/app/license_window.png
    :alt: The license window of SBC, with the days that are left, the code of the computer, who asks, and a place for the key.
@@ -91,8 +91,8 @@ SBC checks the key on your computer. It needs no internet, and it sends nothing.
 Example: a student
 ------------------
 
-Awa Koné prepares a master's thesis in applied geophysics at the UFHB, with soundings of Boundiali. The
-names, the codes and the keys of these examples are invented.
+Awa Koné prepares a master's thesis in applied geophysics at a university, with soundings of Boundiali.
+The names, the codes and the keys of these examples are invented.
 
 1. **Ask.** Awa opens ``Help > License``, chooses *A student or a teacher*, presses **Copy the request**,
    and fills the lines:
@@ -104,8 +104,8 @@ names, the codes and the keys of these examples are invented.
       I would like an academic license for SBC 0.30.0.
 
       Name: Awa Koné
-      University or school: UFHB
-      Department: UFR STRM, applied geophysics
+      University or school: Example University
+      Department: Earth sciences
       Year of study: Master 2
       Subject of the work: Soundings for the boreholes of Boundiali
       Teacher who can confirm it: Prof. Yao
@@ -117,7 +117,7 @@ names, the codes and the keys of these examples are invented.
    it and presses **Use this key**.
 
 .. figure:: /images/app/license_student.png
-   :alt: Two views of the license window: the key in its place during the trial, then the academic license of Awa Koné, number 12, until 2027-10-31.
+   :alt: Two views of the license window: the key in its place during the trial, then the academic license of Awa Koné, Example University, number 12, until 2027-10-31.
    :align: center
    :width: 70%
    :figclass: wx-window
