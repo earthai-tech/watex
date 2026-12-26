@@ -31,7 +31,8 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
      - 26
      - The code of SBC is now private, with its own :ref:`license <app-license>`. Nothing changes in your work: one month free, then a
        key, and your keys and projects stay good. For Windows, :ref:`SBC without installation <app-install-windows>` is now with the
-       public programs
+       public programs. 0.29.1 names the electrodes with a bad contact before you look for bodies in 3D, and says when the side of a
+       borehole is not sure
    * - .. _app-0-28:
 
        0.28
