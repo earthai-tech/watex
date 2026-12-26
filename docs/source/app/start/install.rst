@@ -57,7 +57,7 @@ The installation
    each version of Windows, and the text of the :ref:`license <app-license>` has changed since.
 
 1. After a picture and the welcome page, read the **license**. Choose *I accept the agreement*,
-   then **Next**. SBC is free for 30 days, then it needs a key: see :ref:`app-license`.
+   then **Next**. You can try SBC for 30 days, then it needs a key: see :ref:`app-license`.
 2. Choose the **folder**, or keep the one that is proposed. It is in your own account, so Windows
    does not ask for an administrator.
 3. Choose if you want an **icon on the desktop**, and if a double click on a project (``.sbc``)
