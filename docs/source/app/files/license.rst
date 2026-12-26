@@ -88,6 +88,103 @@ A key is long, 150 letters or more in groups of five, and it starts with ``SBC-`
 
 SBC checks the key on your computer. It needs no internet, and it sends nothing.
 
+Example: a student
+------------------
+
+Awa Koné prepares a master's thesis in applied geophysics at the UFHB, with soundings of Boundiali. The
+names, the codes and the keys of these examples are invented.
+
+1. **Ask.** Awa opens ``Help > License``, chooses *A student or a teacher*, presses **Copy the request**,
+   and fills the lines:
+
+   .. code-block:: text
+
+      Hello,
+
+      I would like an academic license for SBC 0.30.0.
+
+      Name: Awa Koné
+      University or school: UFHB
+      Department: UFR STRM, applied geophysics
+      Year of study: Master 2
+      Subject of the work: Soundings for the boreholes of Boundiali
+      Teacher who can confirm it: Prof. Yao
+      Code of the computer: ABCD-EFGH
+
+2. **Prove.** Awa has no e-mail address of the university. The name is on the list that the department
+   signed, so nothing more is needed.
+3. **Use the key.** The answer has a key until 31 October 2027, for the computer ``ABCD-EFGH``. Awa pastes
+   it and presses **Use this key**.
+
+.. figure:: /images/app/license_student.png
+   :alt: Two views of the license window: the key in its place during the trial, then the academic license of Awa Koné, number 12, until 2027-10-31.
+   :align: center
+   :width: 70%
+   :figclass: wx-window
+
+   Before and after **Use this key**. The first line now names the license, its number and its last day.
+
+4. **Work.** *SBC trial* goes away. A small line at the bottom of each figure says that the license is
+   academic. It stays in the thesis.
+
+.. figure:: /images/app/license_figures.png
+   :alt: The same sounding two times: with SBC trial in large pale letters, then with one small line under it, academic license, not for commercial use.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The same sounding during the trial (left) and with the academic license (right). With a company
+   license, there is no mark.
+
+5. **Renew.** From 1 October 2027, the status bar shows the last day in orange. If the thesis goes on, Awa
+   asks for a new key in the same way.
+
+If a company then pays Awa for a survey, the academic key is not for this work. The company needs its own
+license.
+
+Example: a company
+------------------
+
+*Forages du Bandama* drills boreholes for villages. It has one computer at the office and two for the
+field.
+
+1. **Try.** The company inverts one of its own surveys during the free month. The figures say *SBC trial*,
+   so they do not go in a report for a client.
+2. **Ask.** On each of the three computers, ``Help > License`` shows a code. One message has them all:
+
+   .. code-block:: text
+
+      Hello,
+
+      I would like a company license for SBC 0.30.0.
+
+      Organization: Forages du Bandama
+      Name: Mariam Touré
+      Telephone: 00 00 00 00 00
+      Number of computers: 3
+      Code of the computer: ABCD-EFGH, KLMN-PQRS, TUVW-XYZ2
+
+3. **Use the key.** After the quotation and the payment, the company receives one key. The same key goes in
+   the three computers. They need no internet, so this also works in the field.
+
+.. figure:: /images/app/license_company.png
+   :alt: Two views of the license window: the key in its place during the trial, then the license of Forages du Bandama, number 13, until 2027-10-31.
+   :align: center
+   :width: 70%
+   :figclass: wx-window
+
+   The license names the company, not a person.
+
+4. **Work.** The figures have no mark. In Excel, the sheet *Method* ends with the license, and the client
+   sees who made the study:
+
+   .. code-block:: text
+
+      License   License of Forages du Bandama, number 13, until 2027-10-31
+
+5. **Change a computer.** One laptop breaks. On the new one, SBC answers *This key is for 3 other computers*.
+   The company sends the new code and receives a new key with the three good codes.
+
 If SBC refuses the key
 ----------------------
 
