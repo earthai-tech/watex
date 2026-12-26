@@ -241,6 +241,56 @@
    "text": "Joins the cells of the block that are inside of the limits. The tab <i>Interpretation</i> has the volume, the tonnage and one borehole for each body. A body that the measurements do not reach can be false, so it gets no borehole."
   }
  ],
+ "Quarry": [
+  {
+   "title": "Permit",
+   "text": "The corners of the ground that you can dig, in their order around it: a table with the columns easting and northing, or a file of the GPS. They use the same coordinates as the lines. Without it, the quarry takes the ground that the lines see."
+  },
+  {
+   "title": "Zones to avoid",
+   "text": "The corners of the places where nobody can drill, such as a house, a road or a river. If there are several zones, a column <i>zone</i> names the one of each corner. SBC does not know these places by itself."
+  },
+  {
+   "title": "Good rock",
+   "text": "The rock to sell, by its name in the boreholes. <i>Automatic</i> takes the one at the bottom of most of them. The ground over it is taken away."
+  },
+  {
+   "title": "Estimate the quarry",
+   "text": "Reads the depth of the rock on the lines, corrects it with the boreholes, and draws 400 possible rocks. Their volumes make the range. The lines must be inverted. The boreholes and the permit can come later: estimate again then."
+  },
+  {
+   "title": "Floor under the ground",
+   "text": "Depth of the bottom of the pit under the ground (m). It follows the hills: for a flat bottom, give an elevation below. The figures and the volumes change at once."
+  },
+  {
+   "title": "Slope of the walls",
+   "text": "Angle of the walls with the horizontal. A steep wall gives more rock, but it can fall: ask who designs the pit."
+  },
+  {
+   "title": "Distance to the border",
+   "text": "The pit stays this far inside of the permit (m)."
+  },
+  {
+   "title": "Floor at an elevation",
+   "text": "Elevation of the bottom of the pit (m). It takes the place of the depth. The lines need their elevations."
+  },
+  {
+   "title": "Rock taken each year",
+   "text": "Good rock that the quarry takes in one year (m³). The tab <i>Interpretation</i> then says how many years are left, as a range."
+  },
+  {
+   "title": "Rock that can not be sold",
+   "text": "Part of the rock to throw away: too fractured, altered or crossed by clay. Take it from the cores."
+  },
+  {
+   "title": "Boreholes to propose",
+   "text": "How many places to look for. Each one is where the depth of the rock says most about the volume, after the others. The tab <i>Interpretation</i> has their coordinates and length."
+  },
+  {
+   "title": "Rock to draw",
+   "text": "In 3D, the top of the rock in the middle of the range, or for a small or a large volume."
+  }
+ ],
  "Blocks, known zones and limits": [
   {
    "title": "Width of the blocks",

@@ -120,6 +120,8 @@ Try the examples
      - Four lines over a buried channel, to see :ref:`in 3D <app-fence>`
    * - Simulated ERT lines in parallel
      - Five close lines over gravel, for one inversion :ref:`in 3D <app-fence>`
+   * - Simulated quarry
+     - Four lines, four boreholes and a permit, for the volume of a :ref:`quarry <app-quarry>`
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 
