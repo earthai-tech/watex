@@ -63,6 +63,12 @@ change the layers, then complete the line.
    * - 3D
      - Puts lines at their places, in :ref:`one figure that turns <app-fence>`
      - 1 line or more
+   * - Quarry
+     - Estimates the rock of a :ref:`quarry <app-quarry>` as a range
+     - 1 line or more
+   * - Map
+     - Shows all the project :ref:`on the Earth <app-space>`
+     - Always
    * - Topography
      - Opens the elevations of the line
      - Line

@@ -24,6 +24,7 @@ Methods in SBC
    fence
    ore
    quarry
+   space
    sip
    ssip
    topography

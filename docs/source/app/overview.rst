@@ -126,6 +126,8 @@ Methods
      - From several IP lines to the volume of an ore, its tonnage and the first borehole
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
+   * - :ref:`app-space`
+     - All the project on the Earth, over a satellite image, streets or the relief
    * - :ref:`app-sip`
      - The polarization at several frequencies
    * - :ref:`app-ssip`
