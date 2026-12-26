@@ -18,6 +18,13 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-33:
+
+       0.33
+     - 26
+     - :ref:`Map of the project <app-space>`: lines, soundings, profiles, boreholes and permits on the Earth, over a satellite image,
+       the streets or the relief, with a picture for the report. One :ref:`coordinate system <app-coordinates>` for the whole project,
+       and places read from a GPS
    * - .. _app-0-31:
 
        0.31

@@ -77,6 +77,24 @@
    "text": "Tick this box if the table gives the longitudes of a place in the west, such as Ivory Coast, without the letter W or a minus. Otherwise the map is reversed."
   }
  ],
+ "Map of the project": [
+  {
+   "title": "Coordinate system",
+   "text": "The system of all the eastings and northings of the project. Write the UTM zone and N or S, such as <i>30N</i>, or an EPSG code: 326 and the zone in the north of the equator, such as 32630, and 327 and the zone in the south. The map needs it to find your place on the Earth. A GPS shows the zone beside the coordinates."
+  },
+  {
+   "title": "Places of the items",
+   "text": "One point for a sounding. For a line or a profile, its first and its last point, with more between them if it turns. The order is the one of the distances. SBC reads the file of a GPS (.gpx, or the text of Garmin) and tables with <i>easting</i> and <i>northing</i>, or <i>longitude</i> and <i>latitude</i>. The name of each point starts with the name of its item, such as <i>L1 start</i> for the line <i>L1</i>."
+  },
+  {
+   "title": "Maps of the internet",
+   "text": "The satellite, the streets and the relief come from free maps. Their servers see which part of the Earth you look at, but SBC sends them neither your data nor your lines. What you looked at stays on this computer, so it is there without the internet too. Without the tick, nothing is asked to the internet."
+  },
+  {
+   "title": "Sharp satellite image",
+   "text": "One pixel of the free image is 10 m, so it is not sharp when you come close. Esri has better images for most places. Make a free account on <i>location.arcgis.com</i>, create an API key that can use the basemaps, and write it here. The key stays on this computer. Esri does not allow to keep its images, so they need the internet."
+  }
+ ],
  "Lines of electrodes": [
   {
    "title": "Array",
@@ -292,10 +310,6 @@
   }
  ],
  "Houses around, and blasts": [
-  {
-   "title": "Coordinates of the permit",
-   "text": "The EPSG code of your coordinates. For UTM it is 326 and the zone in the north of the equator, such as 32630 for zone 30, and 327 and the zone in the south. The free map needs it to find your place on the Earth."
-  },
   {
    "title": "Read the houses around",
    "text": "Brings the houses, roads, water and power lines around the permit from free maps. It needs the internet, and about one minute the first time. The server never receives your corners. <b>The map misses houses</b>: open the places in Google Earth with File &gt; Export (.gpx) and compare, then go and see."
