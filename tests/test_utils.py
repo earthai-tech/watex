@@ -175,6 +175,18 @@ def test_utm_round_trip():
     )
 
 
+def test_one_point_stays_an_array():
+    """pyproj 3.6 warned, and gave a number."""
+    pytest.importorskip("pyproj")
+    east, north, epsg = geo.to_utm([6.5], [-5.2])
+    assert east.shape == north.shape == (1,)
+    latitude, longitude = geo.to_latlon(east, north, epsg=epsg)
+    assert latitude.shape == longitude.shape == (1,)
+    np.testing.assert_allclose(
+        [latitude[0], longitude[0]], [6.5, -5.2], atol=1e-8
+    )
+
+
 def test_distance_and_bearing():
     np.testing.assert_allclose(
         geo.distance_along([0, 3, 3], [0, 4, 5]), [0, 5, 6]

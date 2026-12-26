@@ -291,6 +291,40 @@
    "text": "In 3D, the top of the rock in the middle of the range, or for a small or a large volume."
   }
  ],
+ "Houses around, and blasts": [
+  {
+   "title": "Coordinates of the permit",
+   "text": "The EPSG code of your coordinates. For UTM it is 326 and the zone in the north of the equator, such as 32630 for zone 30, and 327 and the zone in the south. The free map needs it to find your place on the Earth."
+  },
+  {
+   "title": "Read the houses around",
+   "text": "Brings the houses, roads, water and power lines around the permit from free maps. It needs the internet, and about one minute the first time. The server never receives your corners. <b>The map misses houses</b>: open the places in Google Earth with File &gt; Export (.gpx) and compare, then go and see."
+  },
+  {
+   "title": "Visit",
+   "text": "What a person saw on the field. File &gt; Export writes the places to see first. Write <i>yes</i> or <i>no</i> in the column <i>present</i>, and add a row with <i>kind</i>, <i>easting</i> and <i>northing</i> for a place that the map does not have: <i>building</i>, <i>well</i>, <i>sacred place</i>, <i>road</i> or <i>water</i>. Then read it here."
+  },
+  {
+   "title": "Rules of the country",
+   "text": "Gives the usual values below. For another country or a company, write your own numbers: they take the place of those of the country. Ask the administration, because the law can change."
+  },
+  {
+   "title": "Least distance to a house",
+   "text": "No blast closer than this to a building (m). For Côte d'Ivoire it is 500 m, the practice of the profession. Empty is the value of the country."
+  },
+  {
+   "title": "Distance to the other places",
+   "text": "No work closer than this to a road, a railway, a well, water or a sacred place (m), without an agreement."
+  },
+  {
+   "title": "Highest speed at a house",
+   "text": "How fast the ground can move at a house after a blast (mm/s). France asks 10. Old houses or houses of earth can need less."
+  },
+  {
+   "title": "Recorded blasts",
+   "text": "A table with the <i>distance</i> (m), the <i>charge</i> that explodes at the same time (kg) and the <i>speed</i> that a seismograph measured (mm/s). They correct the usual law, and make the doubt on the charge smaller. Without them, SBC uses the standard with a wide doubt."
+  }
+ ],
  "Blocks, known zones and limits": [
   {
    "title": "Width of the blocks",

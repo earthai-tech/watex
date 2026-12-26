@@ -245,6 +245,8 @@ Blasts of a quarry
    :nosignatures:
 
    BlastVibration
+   BlastSurroundings
+   load_places
    BlastRules
    blast_rules
 

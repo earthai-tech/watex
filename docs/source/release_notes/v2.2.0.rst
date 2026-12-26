@@ -14,6 +14,8 @@ Highlights
   95, 50 and 5 chances in 100. It shows what each borehole brings, and where to drill next. See :ref:`guide-quarry`.
 - |Feature| **Blasts near houses.** :class:`~watex.BlastVibration` gives the highest charge for each distance, with the rules of your country
   or your own. The recorded blasts of the site make it more exact. See :ref:`guide-blasting`.
+- |Feature| **Houses around the quarry.** :func:`~watex.load_places` reads the houses, roads and water of any place in the world from free maps, and
+  :class:`~watex.BlastSurroundings` shows which part of the quarry is far enough from them, and with which charge. See :ref:`guide-blasting`.
 - |Fix| **Laterite over the rock.** :class:`~watex.TargetBodies` with boreholes no longer takes a resistive soil for the target below it.
 - |Enhancement| **Bad contacts in 3D.** :class:`~watex.IP3D` and :class:`~watex.ERT3D` name the electrodes to reject before the
   inversion. A single one can turn the slope of a body, and so the side of its borehole.
