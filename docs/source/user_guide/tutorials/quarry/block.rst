@@ -111,4 +111,5 @@ higher than the block shows it. The interval holds the true value. For a report,
      - Not known
      - Deeper to the north and to the east
 
-The method, its options and its limits are in :ref:`guide-block`.
+The method, its options and its limits are in :ref:`guide-block`. For a permit or a contract, :class:`~watex.QuarryEstimate` digs a real pit in this block, with its sides and
+the corners of the permit, and shows what each borehole brings: see :ref:`guide-quarry`.

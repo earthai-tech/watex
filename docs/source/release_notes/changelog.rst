@@ -25,11 +25,29 @@ entries:
 
 *In development*
 
+Added
+~~~~~
+
+- |Feature| :class:`~watex.QuarryEstimate`: the volume of good rock in a quarry as a range, from ERT lines and boreholes, with the
+  permit, the sides and the floor of the pit, the ground to take away and the tonnage.
+  :meth:`~watex.QuarryEstimate.plan_boreholes` proposes the next places to drill, also when no borehole exists, and ``plot`` draws the rock and the pit in 3D. See :ref:`guide-quarry`.
+- |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
+
 Changed
 ~~~~~~~
 
+- |API Change| ``volume_low_`` and ``volume_high_`` of :class:`~watex.TargetBodies` suppose that the limits that no borehole corrected are
+  right within a factor of 1.5, so the interval is wider. ``limit_factor=1`` gives the old one.
 - |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+- |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.
+- |Docs| :ref:`publications` shows each paper as a card, with a button that copies its BibTeX entry.
+
+Fixed
+~~~~~
+
+- |Fix| With ``boreholes``, :class:`~watex.TargetBodies` took a resistive soil or laterite at the surface for the rock below it, and corrected
+  the limit in the wrong direction. It now leaves out this ground when no borehole met the target at the surface.
 
 .. _changelog-2-1-0:
 

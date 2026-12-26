@@ -232,6 +232,7 @@ Ground in 3D
    make_block
    View3D
    GroundBlock
+   QuarryEstimate
    TargetBodies
 
 Draw several lines, or a map

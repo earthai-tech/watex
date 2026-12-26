@@ -33,6 +33,9 @@ mean. It changes with the item and with its settings.
    * - :ref:`Lines in 3D <app-bodies>`, after **Find the bodies**
      - The bodies with their volume, tonnage, depth and measured part, then the boreholes to begin with
      - *Bodies to drill*
+   * - :ref:`Quarry <app-quarry>`, after **Estimate the quarry**
+     - The volume as a range, the ground to take away, the next boreholes with their coordinates, and those already drilled
+     - *Quarry*
 
 Under the tables, the notes say what to check. Read them before you copy a number.
 
@@ -42,7 +45,7 @@ A line without MADF has no table here. Its interpretation is in its sections: *K
 Use it in a report
 ------------------
 
-``File > Export results`` in **Excel** writes the same tables, each in its sheet: *Ground*, *Anomalies* and *Zones*, *Unusual zones*, or *Bodies* and *Boreholes*. The
+``File > Export results`` in **Excel** writes the same tables, each in its sheet: *Ground*, *Anomalies* and *Zones*, *Unusual zones*, *Bodies* and *Boreholes*, or *Volume* and *Boreholes to drill*. The
 sheet *Notes* has the remarks.
 
 .. note::

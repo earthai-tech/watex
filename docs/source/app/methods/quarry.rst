@@ -1,0 +1,121 @@
+.. _app-quarry:
+
+Quarry
+======
+
+SBC estimates the rock of a quarry from several ERT lines, the boreholes and the permit. The volume is a **range**, never one number. It
+also says **where to drill next**, with coordinates, even if there is no borehole yet.
+
+.. figure:: /images/app/quarry_window.png
+   :alt: SBC with the map of a quarry, its settings, and the table of the volumes.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The simulated quarry of the examples. The red places are the next boreholes, in their order.
+
+This is for **hard rock under soft ground**, such as granite or gneiss under its weathered part. Laterite, sand and gravel need
+another method.
+
+Steps
+-----
+
+#. Open the lines and press **Invert all** (F6). Two lines are the least. Four are better, and some of them should cross.
+#. Press **Quarry**. Read the places of the lines, with their elevations.
+#. Press **Read the permit**: a table of its corners, or a file of the GPS.
+#. Press **Read boreholes** if you have some, and choose the good rock by its name.
+#. Press **Estimate the quarry** (F5).
+#. Change the floor, the slope or the distance to the border. The figure and the volumes follow at once.
+
+``File > Examples > Simulated quarry`` has all of this, to try it now.
+
+What you prepare
+----------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 48 30
+
+   * - File
+     - Columns
+     - Needed
+   * - Places of the lines
+     - ``line``, ``easting``, ``northing``, and ``elevation``
+     - Yes
+   * - Boreholes
+     - ``name``, ``easting``, ``northing``, ``top``, ``bottom``, ``rock``. One row for each layer
+     - No, but the range is very wide without them
+   * - Permit
+     - ``easting``, ``northing``. One row for each corner, in the order around it
+     - No. Without it, the quarry is where the lines see the ground
+   * - Zones to avoid
+     - ``zone``, ``easting``, ``northing``
+     - No. For houses, roads or rivers, where nobody can drill
+
+All the files use the same coordinates in metres, such as UTM.
+
+Read the volumes
+----------------
+
+The tab **Interpretation** gives three lines. In the example:
+
+- 95 chances in 100 to have **at least 44,000 m³**. This is the careful value, for a loan or a first machine;
+- the middle, 50,000 m³;
+- 5 chances in 100 to have at least 55,000 m³. Do not promise this one.
+
+With a density you get tonnes, and with the rock taken each year, the years of work. The true volume of this simulated quarry is 47,000 m³.
+With only the first three of its boreholes, the range began at 48,000 m³ and missed it by a little: a range of 90% is wrong
+one time in ten.
+
+Where to drill next
+-------------------
+
+SBC draws 400 rocks that agree with the lines and the boreholes. The best place for the next borehole is where the depth of the rock says
+most about the volume. SBC then takes away what this borehole would teach, and looks for the next place. The table gives the
+coordinates, the length, the depth where the rock should begin, and the range after each borehole. The method is in :ref:`theory-quarry`.
+
+.. figure:: /images/app/quarry_range.png
+   :alt: Range of the volume against the number of boreholes, which becomes smaller.
+   :align: center
+   :width: 90%
+
+   What the boreholes bring. In blue those that are drilled, in gray what the next ones should bring.
+
+This graph also says when to stop: when the gray part is almost flat, another borehole costs more than it teaches.
+
+.. important::
+
+   SBC does not see the houses, the roads or the owners of the ground. Give the zones to avoid, then check each place on the field before
+   the machine comes.
+
+The rock and the pit in 3D
+--------------------------
+
+.. figure:: /images/app/quarry_3d.png
+   :alt: The rock under the ground, then the pit with its walls, in 3D.
+   :align: center
+   :width: 90%
+
+   *The rock in 3D*, then *The pit in 3D*. Drag to turn them. **Rock to draw** shows the rock of a small or a large volume.
+
+Settings
+--------
+
+.. sbc-settings:: Quarry
+
+After the boreholes
+-------------------
+
+Add them to the table, press **Read boreholes** and estimate again. If a borehole finds the rock far from what the lines said, look at the
+column *From the lines alone*, and check the coordinates and the inversion of the nearest line first.
+
+``File > Export results`` writes the places to drill (``.csv``), or the volumes, the places, the notes and all the settings in one
+Excel file.
+
+What SBC does not do
+--------------------
+
+- It does not see a bad layer inside of the rock. Only cores show it. Write its part in **Rock that can not be sold**.
+- In rough and fractured rock the range can be too narrow: :ref:`guide-quarry` has the tests, on 120 simulated quarries.
+- No real quarry has been compared yet.
+- It gives an estimated volume, not a reserve. A qualified person signs that one, and an engineer designs the walls.

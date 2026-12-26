@@ -124,6 +124,8 @@ Methods
      - Several lines at their places, or inverted together, in one figure that turns
    * - :ref:`app-ore`
      - From several IP lines to the volume of an ore, its tonnage and the first borehole
+   * - :ref:`app-quarry`
+     - The rock of a quarry as a range, and where to drill next
    * - :ref:`app-sip`
      - The polarization at several frequencies
    * - :ref:`app-ssip`
@@ -180,6 +182,9 @@ continue in the other: SBC exports its results as tables.
    * - Find an ore body, its tonnage and a borehole
      - Yes
      - :ref:`Yes <tutorial-ore>`
+   * - Estimate a quarry of hard rock, as a range
+     - :ref:`Yes <app-quarry>`
+     - :ref:`Yes <guide-quarry>`
    * - Treat many sites in the same way
      - No
      - :ref:`Pipelines <guide-automation>`
