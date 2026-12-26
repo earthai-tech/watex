@@ -33,6 +33,9 @@ Added
   :meth:`~watex.QuarryEstimate.plan_boreholes` proposes the next places to drill, also when no borehole exists, and ``plot`` draws the rock and the pit in 3D. See :ref:`guide-quarry`.
 - |Feature| :class:`~watex.BlastVibration`: the speed of the ground after a blast, and the charge that keeps the next houses safe, with
   or without recorded blasts. :class:`~watex.BlastRules` has the limits of a country or a company, and :func:`~watex.blast_rules` those that WATex knows. See :ref:`guide-blasting`.
+- |Feature| :class:`~watex.OreEstimate`: the tonnes, the grade and the metal of an ore body as ranges, from IP lines and boreholes with
+  assays, for one cut-off grade or many. :meth:`~watex.OreEstimate.plan_boreholes` proposes the next boreholes, and :meth:`~watex.OreEstimate.hide_boreholes` tests the estimate. See :ref:`guide-ore`.
+- |New| :func:`~watex.make_drillholes` reads the collars, the directions and the assays of boreholes, and checks them.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed

@@ -230,6 +230,9 @@ Ground in 3D
    ERT3D
    IP3D
    make_block
+   make_drillholes
+   Drillholes
+   OreEstimate
    View3D
    GroundBlock
    QuarryEstimate

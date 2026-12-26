@@ -8,6 +8,7 @@ Polarization and self-potential methods
    :class: wx-outline
 
    ip
+   ore_grade
    sip
    ssip
    self_potential
