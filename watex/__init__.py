@@ -12,6 +12,9 @@ __version__ = "2.2.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
+    "BlastRules": "blasting",
+    "BlastVibration": "blasting",
+    "blast_rules": "blasting",
     "ERT": "geophysics.ert",
     "ERT3D": "interpretation",
     "IP3D": "interpretation",

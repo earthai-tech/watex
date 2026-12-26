@@ -187,6 +187,9 @@ Electrical resistivity methods
    Volume of a quarry </user_guide/resistivity/quarry>
       The rock in the pit as a range, and what each borehole brings to it.
 
+   Blasts near houses </user_guide/resistivity/blasting>
+      The charge that keeps the next houses safe, and what each recorded blast brings.
+
    3D inversion of close lines </user_guide/resistivity/volume>
       One inversion of many parallel lines, and a block with an open corner.
 

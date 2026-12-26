@@ -13,6 +13,7 @@ Electrical resistivity methods
    view3d
    block
    quarry
+   blasting
    volume
    monitoring
    anomalies

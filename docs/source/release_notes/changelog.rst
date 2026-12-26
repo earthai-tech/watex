@@ -31,6 +31,8 @@ Added
 - |Feature| :class:`~watex.QuarryEstimate`: the volume of good rock in a quarry as a range, from ERT lines and boreholes, with the
   permit, the sides and the floor of the pit, the ground to take away and the tonnage.
   :meth:`~watex.QuarryEstimate.plan_boreholes` proposes the next places to drill, also when no borehole exists, and ``plot`` draws the rock and the pit in 3D. See :ref:`guide-quarry`.
+- |Feature| :class:`~watex.BlastVibration`: the speed of the ground after a blast, and the charge that keeps the next houses safe, with
+  or without recorded blasts. :class:`~watex.BlastRules` has the limits of a country or a company, and :func:`~watex.blast_rules` those that WATex knows. See :ref:`guide-blasting`.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed
