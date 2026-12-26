@@ -125,14 +125,11 @@ def draw_body(
     ore = np.nan_to_num(found.chance_) >= 0.5
     levels = None
     if ore.any():
-        grades = found.grades_[ore]
-        # One single grade has no scale of colors.
-        top = max(grades.max(), 1.05 * grades.min())
-        levels = section_levels(
-            np.array([grades.min(), *grades, top]), log=False
-        )
-        tint, norm = section_colors(levels)
         faces, values, light = _find_sides(found, ore)
+        # One single grade has no scale of colors.
+        top = 1.05 * values.min()
+        levels = section_levels(np.append(values, top), log=False)
+        tint, norm = section_colors(levels)
         paint = tint(norm(values))
         paint[:, :3] *= light[:, None]
         _add(ax, faces, paint)

@@ -274,7 +274,7 @@ def _fill(
         * ax.figure.bbox.size
     )
     larger = float((room / np.ptp(seen, axis=0)).min())
-    ax.set_box_aspect(shape, zoom=np.clip(larger, 0.5, 2.5))
+    ax.set_box_aspect(shape, zoom=np.clip(larger, 0.2, 2.5))
 
 
 def _draw_box(ax: Axes3D, block: GroundBlock) -> None:
