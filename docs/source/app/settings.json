@@ -298,11 +298,7 @@
   },
   {
    "title": "Read the houses around",
-   "text": "Brings the houses, roads, water and power lines around the permit from free maps, with the satellite image. It needs the internet, and about one minute the first time. The server never receives your corners. <b>The map misses houses</b>: look at the image, then go and see."
-  },
-  {
-   "title": "On the satellite image",
-   "text": "Draws the map over the image. After you open a project, press <b>Read the houses around</b> to bring it again."
+   "text": "Brings the houses, roads, water and power lines around the permit from free maps. It needs the internet, and about one minute the first time. The server never receives your corners. <b>The map misses houses</b>: open the places in Google Earth with File &gt; Export (.gpx) and compare, then go and see."
   },
   {
    "title": "Visit",

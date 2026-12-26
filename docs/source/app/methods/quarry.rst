@@ -106,7 +106,7 @@ Houses around, and blasts
 The figure *Blast: houses and roads around* compares the permit with the houses, roads and water around it:
 
 .. figure:: /images/app/quarry_around.png
-   :alt: SBC with a satellite image, a permit, the line at 500 m around it, houses in red and green, and the table of the distances.
+   :alt: SBC with a permit, the line at 500 m around it, houses in red and green, and the table of the distances.
    :align: center
    :width: 100%
    :figclass: wx-window
@@ -116,14 +116,16 @@ The figure *Blast: houses and roads around* compares the permit with the houses,
 #. Read the permit, and choose the rules of your country. The numbers can be changed, for another country or a company.
 #. Write the EPSG code of your coordinates, such as 32630 for UTM zone 30 north.
 #. Press **Read the houses around** (F5). It needs the internet, and about one minute the first time. Your corners stay on the computer.
-#. ``File > Export results`` writes the places to see first. Go there and write *yes* or *no* in the column ``present``.
+#. ``File > Export results`` writes the places in a ``.gpx`` file. Open it in Google Earth to compare them with the image, or on a phone to
+   go there.
+#. Export them again as ``.csv``, and write *yes* or *no* in the column ``present``.
 #. Add a row with ``kind``, ``easting`` and ``northing`` for a place that the map does not have, such as a ``building``, a ``well`` or a
    ``sacred place``. Then press **Read the visit**.
 
 .. warning::
 
-   **The free map misses houses.** In three villages compared with a satellite image, many houses were missing in two of them. Look at the
-   image, then go to the field before a blast.
+   **The free map misses houses.** In three villages compared with a satellite image, many houses were missing in two of them. Compare
+   the places with an image, then go to the field before a blast.
 
 The tab **Interpretation** gives the highest charge for each house, for the vibration. *Blast: charge against the distance* has it for any
 distance. Without a recorded blast, SBC uses the standard with a wide doubt. **Read recorded blasts** takes a table with ``distance`` (m),
