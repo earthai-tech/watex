@@ -1736,12 +1736,6 @@ html .bd-main .bd-content .wx-use-logo img {
   margin: 1rem 0 0;
 }
 
-.wx-users-note {
-  margin: 0.8rem 0 0;
-  color: var(--wx-muted);
-  font-size: 0.82rem;
-}
-
 /* --- End of the page ------------------------------------------- */
 .wx-columns {
   display: grid;
