@@ -15,6 +15,7 @@ _PUBLIC = {
     "BlastRules": "blasting",
     "BlastSurroundings": "blasting",
     "BlastVibration": "blasting",
+    "BlastZones": "blasting",
     "blast_rules": "blasting",
     "load_places": "blasting",
     "ERT": "geophysics.ert",

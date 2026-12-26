@@ -96,6 +96,7 @@ class BlastSurroundings(BaseSurveyModel):
     --------
     load_places : Read the places from a free map.
     BlastVibration : Charge for each distance.
+    BlastZones : How far to take away the people before a blast.
 
     Notes
     -----
@@ -103,8 +104,8 @@ class BlastSurroundings(BaseSurveyModel):
     required one 95 times in 100, with its error. It is ``"not sure"``
     when only a measurement on the field can tell.
 
-    This tool advises. The zone of the rocks that fly comes from the
-    blaster and the law, and can be larger.
+    This tool advises, and the rocks that fly are not counted here:
+    see :class:`~watex.BlastZones`.
 
     Examples
     --------

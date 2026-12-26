@@ -124,6 +124,7 @@ class BlastVibration(BaseSurveyModel):
     See Also
     --------
     blast_rules : The rules of a country.
+    BlastZones : Zones to empty, with the rocks that fly.
     QuarryEstimate : Volume of a rock quarry, as a range.
 
     Notes
