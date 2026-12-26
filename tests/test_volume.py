@@ -1,12 +1,18 @@
 """One inversion for many lines."""
 
+import warnings
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
 
 import watex as wx
-from watex.exceptions import SurveyError, ValidationError
+from watex.exceptions import (
+    ConvergenceWarning,
+    SurveyError,
+    ValidationError,
+)
 from watex.forward import VolumeSolver
 from watex.interpretation._volume import _flat_factor
 from watex.mesh import Mesh3D
@@ -308,3 +314,27 @@ def test_ip_in_3d_needs_a_polarization(site, solver):
     mixed = {**polarized, "L0": lines["L0"]}
     with pytest.raises(SurveyError, match="'L0' has no charge"):
         wx.IP3D().fit(mixed)
+
+
+def test_bad_contact_is_named_before_the_inversion():
+    plan = wx.make_survey("wenner", n_electrodes=16, spacing=5)
+    mesh = wx.Mesh2D.from_survey(plan)
+    ground = wx.Ground2D(mesh, mesh.fill(100))
+    line = ground.simulate(plan, random_state=0)
+    data = line.to_frame()
+    bad = (data[list("abmn")] == 35).any(axis=1)
+    random = np.random.default_rng(1)
+    data.loc[bad, "resistance"] *= random.uniform(0.4, 2.5, bad.sum())
+    wrong = wx.read_ert(data[[*"abmn", "resistance"]])
+    model = wx.ERT3D(max_iter=2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        model.fit(
+            {
+                "P1": (line, [(0, 0), (75, 0)]),
+                "P2": (wrong, [(0, 10), (75, 10)]),
+            }
+        )
+    notes = [n for n in model.fit_log_ if "bad contact" in n]
+    assert len(notes) == 1
+    assert "'P2'" in notes[0] and " 35 m" in notes[0]

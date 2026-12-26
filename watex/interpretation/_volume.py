@@ -35,6 +35,8 @@ from ..forward import VolumeSolver
 from ..inversion import from_size, invert_large, to_size
 from ..io import read_ert
 from ..mesh import Mesh3D
+from ..processing import DataProcessor
+from ..processing._lines import find_electrodes
 from ..survey import ElectricalSurvey
 from ._block import GroundBlock
 from ._build import _pair, _read_places, _round, make_block
@@ -235,6 +237,7 @@ class ERT3D(BaseSurveyModel):
                 "A volume needs two lines or more. For one line, use "
                 "ERT."
             )
+        _find_bad_contacts(tracks, log)
         total = sum(len(t.survey) for t in tracks)
         if total > _MANY:
             for track in tracks:
@@ -544,6 +547,25 @@ class IP3D(ERT3D):
             return sign * from_size(inside(place, depth), self.ip_)
 
         return {self.ip_: read}
+
+
+def _find_bad_contacts(tracks: list[_Line], log: list[str]) -> None:
+    """Name the electrodes to reject before the inversion.
+
+    One of them is enough to move a body, or to turn its slope. A
+    volume that fits the data does not show it.
+    """
+    for track in tracks:
+        work = DataProcessor().fit(track.survey).work_
+        found = find_electrodes(work)
+        if found:
+            names = ", ".join(f"{x:g}" for x in found)
+            log.append(
+                f"Line {track.name!r}: the electrode(s) at {names} m "
+                "seem to have a bad contact. This can move a body or "
+                "turn its slope. Reject them before the inversion, "
+                "with the step 'bad_electrodes' of DataProcessor."
+            )
 
 
 class _Line:

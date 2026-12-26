@@ -1,0 +1,16 @@
+.. _release-2-2-0:
+
+Version 2.2.0
+=============
+
+|Enhancement|
+
+*In development, not released yet*
+
+Highlights
+----------
+
+- |Enhancement| **Bad contacts in 3D.** :class:`~watex.IP3D` and :class:`~watex.ERT3D` name the electrodes to reject before the
+  inversion. A single one can turn the slope of a body, and so the side of its borehole.
+
+Nothing changes for the code written with 2.1. The complete list is in the :ref:`changelog <changelog-2-2-0>`.
