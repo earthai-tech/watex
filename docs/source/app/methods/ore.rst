@@ -26,8 +26,8 @@ at each step. The tutorial :ref:`tutorial-ore` has nine lines to download, to do
      - Write the limits, and press **Find the bodies**: :ref:`app-bodies`
      - The volume, the tonnage and a borehole for each body
    * - 5
-     - Drill, and correct the limits
-     - An estimate that agrees with the ground
+     - Drill, send the core to the laboratory, and press **Ore**: :ref:`app-ore-grade`
+     - The tonnes, the grade and the next boreholes
 
 Lines to measure
 ----------------

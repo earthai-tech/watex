@@ -17,6 +17,8 @@ WORDS = {
     "watex.BlastSurroundings": "blast houses distance buffer maison",
     "watex.load_places": "OpenStreetMap Overture buildings map",
     "watex.QuarryEstimate": "quarry carriere reserves tonnage P90",
+    "watex.OreEstimate": "resource reserve grade minerai teneur",
+    "watex.make_drillholes": "assay collar borehole sondage teneur",
     "watex.VerticalSounding": "VES sounding layers sondage",
     "watex.plot_soundings": "VES curves compare sondages",
     "watex.ResistivityMap": "gradient carte axes fracture lines",

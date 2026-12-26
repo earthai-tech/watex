@@ -139,7 +139,7 @@ A click on a profile or a sounding opens its curve in the same way.
    * - Top of the good rock
      - The :ref:`quarry <app-quarry>` is estimated. Choose it in *Map of the ground*
    * - Places to drill
-     - A quarry is estimated, the bodies of a view in 3D are found, or the station of a profile is found. Click one to read its length
+     - A quarry or an :ref:`ore <app-ore-grade>` is estimated, the bodies of a view in 3D are found, or the station of a profile is found. Click one to read its length
    * - Houses, roads, water
      - They were read :ref:`around the permit <app-quarry-around>`. Red is too close, orange is not sure, green is far enough
 

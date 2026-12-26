@@ -309,6 +309,44 @@
    "text": "In 3D, the top of the rock in the middle of the range, or for a small or a large volume."
   }
  ],
+ "Ore": [
+  {
+   "title": "Collars",
+   "text": "Where each borehole starts: a table with the columns hole, easting and northing. Azimuth (degrees from the north), dip (under the horizontal), length and elevation can follow. Without a dip, a borehole is vertical."
+  },
+  {
+   "title": "Assays",
+   "text": "The grades of the laboratory: a table with the columns hole, from and to (m, along the borehole), and one column for each metal. Give all the samples, also the poor ones. A value such as &lt;0.01 is read. The column density is optional."
+  },
+  {
+   "title": "Directions",
+   "text": "Directions measured down a borehole that bends: hole, depth, azimuth and dip. They take the place of those of the collars."
+  },
+  {
+   "title": "Metal",
+   "text": "The column of the assays with the grade to estimate."
+  },
+  {
+   "title": "Unit of the grade",
+   "text": "Percent for copper, lead or zinc, and grams in a tonne for gold or silver."
+  },
+  {
+   "title": "Highest grade",
+   "text": "No cell is richer than this. A few very rich samples, as in gold, can make the ore too rich: a lower value holds them."
+  },
+  {
+   "title": "A sample without grade is waste",
+   "text": "Tick it if the core was not sent to the laboratory because it had no ore. If the grade is only lost, leave it: the sample is then not used."
+  },
+  {
+   "title": "Estimate the ore",
+   "text": "Learns how the grade of the boreholes follows the polarization of the lines, and draws 200 possible deposits that agree with both. Their tonnes make the range. The lines must be inverted, or the block in 3D."
+  },
+  {
+   "title": "Cut-off grade",
+   "text": "Lowest grade that is worth mining. It depends on the price of the metal and on the costs. Move the slider: the figure and the tonnes follow at once."
+  }
+ ],
  "Houses around, and blasts": [
   {
    "title": "Read the houses around",
