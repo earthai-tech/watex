@@ -8,6 +8,7 @@ Release notes
    :maxdepth: 2
    :class: wx-outline
 
+   Version 2.2.0 <v2.2.0>
    Version 2.1.0 <v2.1.0>
    Version 2.0.0 <v2.0.0>
    migration

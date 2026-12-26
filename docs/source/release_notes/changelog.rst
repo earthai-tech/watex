@@ -18,6 +18,19 @@ entries:
 - |Docs| documentation
 - |Build| |Tests| tools of the project
 
+.. _changelog-2-2-0:
+
+2.2.0
+-----
+
+*In development*
+
+Changed
+~~~~~~~
+
+- |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
+  simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+
 .. _changelog-2-1-0:
 
 2.1.0

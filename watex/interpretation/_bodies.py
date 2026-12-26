@@ -562,8 +562,9 @@ class TargetBodies(BaseSurveyModel):
             ``enter`` and ``leave``, where the body is along the
             borehole (m); the ``metres`` of target to expect, and
             their ``chance``; ``slope``: metres to the side for each
-            metre down, small when the side of the slope is not
-            sure.
+            metre down. Under about 0.1, the body is nearly vertical
+            or its side is not sure: drill a first borehole before
+            you choose the side of the others.
         """
         from ._holes import plan_holes
 
