@@ -93,7 +93,7 @@ and finds the charge for each house and for each part of the quarry. It needs th
    near.write_gpx("visit.gpx")
 
 .. figure:: /images/user_guide/blast_around.png
-   :alt: Satellite image with the quarry, the line at 500 m around it, four buildings in red and orange, a river and a power line.
+   :alt: Satellite image with the quarry, the line at 500 m around it, five buildings in red and green, a river and a power line.
    :align: center
    :width: 85%
 
