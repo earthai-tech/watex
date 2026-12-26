@@ -184,6 +184,9 @@ Electrical resistivity methods
    3D block of the ground </user_guide/resistivity/block>
       Lines that cross become a volume, with the body inside and its place to drill.
 
+   Volume of a quarry </user_guide/resistivity/quarry>
+      The rock in the pit as a range, and what each borehole brings to it.
+
    3D inversion of close lines </user_guide/resistivity/volume>
       One inversion of many parallel lines, and a block with an open corner.
 

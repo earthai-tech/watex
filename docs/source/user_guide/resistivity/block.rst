@@ -110,7 +110,7 @@ You say what the target is, and the same class finds it:
      - Why
    * - Hard rock for a quarry
      - ``resistivity=(1000, None)``
-     - Few fractures, little water
+     - Few fractures, little water. For a volume, use :ref:`QuarryEstimate <guide-quarry>`
    * - Water in fractured rock
      - ``resistivity=(80, 300), chargeability=(None, 10)``
      - More conductive than the rock, and not polarized as clay is
@@ -133,11 +133,11 @@ These numbers are examples. Take yours from a borehole, an outcrop or a sample o
    Bodies in a block
      n_bodies     1
      volume       1.801e+04 m3
-     volume_low   1.801e+04 m3
-     volume_high  3.328e+04 m3
+     volume_low   1.374e+04 m3
+     volume_high  4.288e+04 m3
      easting      60 m
      northing     37.5 m
-     (note: The limits were used as you gave them. A section makes limits gradual, so the volume can be far from the true one. Correct it with `boreholes` in `fit`. Body 1 goes down to the bottom of the block, so it can be larger than its volume says.)
+     (note: The limits were used as you gave them. A section makes limits gradual, so the volume can be far from the true one. The interval supposes that they are right within a factor 1.5. Correct them with `boreholes` in `fit`. Body 1 goes down to the bottom of the block, so it can be larger than its volume says.)
    >>> ore.sites_[["easting", "northing", "top", "bottom"]].round()
          easting  northing  top  bottom
    body
@@ -148,8 +148,8 @@ These numbers are examples. Take yours from a borehole, an outcrop or a sample o
 Boreholes for the volume
 ------------------------
 
-An inversion makes every limit gradual. So the volume depends much on the numbers of the rule, and it can be two times too small or too large. Boreholes
-correct it: give the depth where each one met the target, and leave it empty where the target was not met.
+An inversion makes every limit gradual. So the volume depends much on the numbers of the rule, and it can be two times too small or too large. The interval supposes
+that your limits are right within a factor of 1.5: change it with ``limit_factor``. Boreholes correct the limit of the resistivity: give the depth where each one met the target, and leave it empty where the target was not met.
 
 .. code-block:: pycon
 
@@ -169,7 +169,7 @@ correct it: give the depth where each one met the target, and leave it empty whe
    2  NaN    NaN
    >>> volumes = ore.volume_low_, ore.volume_, ore.volume_high_
    >>> [round(volume, -2) for volume in volumes]
-   [15100.0, 16300.0, 25700.0]
+   [14400.0, 16300.0, 29000.0]
 
 The ground is simulated, so the answer is known:
 
@@ -187,7 +187,8 @@ Use three boreholes or more, and drill one of them outside of the body. One bore
 
    - Each line is inverted in two dimensions, and the block is made from the sections. It is not an inversion in three dimensions. A body
      beside a line can appear under it.
-   - The doubt has two parts: the space between the lines, and the depths of the boreholes. The error of a wrong rule is not in it.
+   - The doubt has two parts: the space between the lines, and your limits or the depths of the boreholes. A limit that is wrong by more than
+     ``limit_factor`` is not in it.
    - The resistivity does not give the quality of a stone, the flow of a well or the content of an ore. Only a drilling does.
 
 Files for other programs

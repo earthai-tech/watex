@@ -44,6 +44,8 @@ class _Tried(NamedTuple):
     weights: NDArray
     # Usual error of the depths in the block (m).
     gap: float
+    # The target never begins at the surface.
+    soil: bool
 
 
 @register(
@@ -67,7 +69,8 @@ class TargetBodies(BaseSurveyModel):
     from the site, not from a book. A section makes every limit
     gradual, so a body can look two or three times smaller than it is.
     With the ``boreholes`` that reached the target, ``fit`` corrects
-    the limit of the resistivity.
+    the limit of the resistivity. For the rock of a quarry, use
+    :class:`~watex.QuarryEstimate`.
 
     Parameters
     ----------
@@ -85,6 +88,10 @@ class TargetBodies(BaseSurveyModel):
         Smallest body to keep (m3). By default, 20 cells.
     density : float, optional
         Tonnes in one cubic metre, to get a tonnage.
+    limit_factor : float, default=1.5
+        How far your limits can be from the right ones, as a factor.
+        The interval of the volumes holds this doubt. 1 trusts them.
+        A limit that the boreholes corrected does not need it.
     n_random : int, default=100
         Number of possible blocks that give the range of the volumes.
     random_state : int, RandomState or None, default=0
@@ -174,6 +181,7 @@ class TargetBodies(BaseSurveyModel):
         "min_chance": [Interval(Real, _LEAST, 1, closed="both")],
         "min_volume": [*POSITIVE, None],
         "density": [*POSITIVE, None],
+        "limit_factor": [Interval(Real, 1, 10, closed="both")],
         "n_random": [whole_from(20)],
         "random_state": SEED,
     }
@@ -187,6 +195,7 @@ class TargetBodies(BaseSurveyModel):
         min_chance: float = 0.5,
         min_volume: float | None = None,
         density: float | None = None,
+        limit_factor: float = 1.5,
         n_random: int = 100,
         random_state: int | np.random.RandomState | None = 0,
         verbose: int | bool | None = None,
@@ -197,6 +206,7 @@ class TargetBodies(BaseSurveyModel):
         self.min_chance = min_chance
         self.min_volume = min_volume
         self.density = density
+        self.limit_factor = limit_factor
         self.n_random = n_random
         self.random_state = random_state
         self.verbose = verbose
@@ -249,12 +259,14 @@ class TargetBodies(BaseSurveyModel):
             log.append(
                 "The limits were used as you gave them. A section "
                 "makes limits gradual, so the volume can be far from "
-                "the true one. Correct it with `boreholes` in `fit`."
+                "the true one. The interval supposes that they are "
+                f"right within a factor {self.limit_factor:g}. "
+                "Correct them with `boreholes` in `fit`."
             )
         self.limits_ = dict(rules)
-        chance = np.ones(block.shape)
-        for name, (low, high) in rules.items():
-            chance = chance * block.chance(name, low, high)
+        chance = _join(block, rules)
+        if tried is not None and tried.soil:
+            chance[_find_soil(block, rules["resistivity"])] = 0
         useful = np.ones(len(block.depth), dtype=bool)
         if self.depth is not None:
             low, high = _limits("depth", self.depth)
@@ -329,13 +341,17 @@ class TargetBodies(BaseSurveyModel):
         if self.depth is not None:
             start = max(_limits("depth", self.depth)[0], 0.0)
         seen = np.maximum(seen, start)
+        # No borehole met the target at the surface, so what is alike
+        # there, such as laterite over granite, is something else.
+        soil = bool(seen.min() > start + height)
         every = np.log(block.values["resistivity"])
         tried = np.linspace(*np.nanpercentile(every, [1, 99]), 80)
         tops = np.array(
             [
                 [
                     _first(
-                        block.depth, rho, limit, above, (start, last)
+                        *(block.depth, rho, limit, above),
+                        *((start, last), soil),
                     )
                     for rho in columns
                 ]
@@ -366,8 +382,17 @@ class TargetBodies(BaseSurveyModel):
                 "Three boreholes or more are better, some of them "
                 "without the target."
             )
+        if soil and _find_soil(block, rules["resistivity"]).any():
+            log.append(
+                "The ground at the surface is like the target in "
+                "some places, but no borehole met the target there. "
+                "It was left out."
+            )
         return _Tried(
-            np.exp(tried), weight / weight.sum(), float(np.sqrt(doubt))
+            np.exp(tried),
+            weight / weight.sum(),
+            float(np.sqrt(doubt)),
+            soil,
         )
 
     def _separate(
@@ -405,7 +430,17 @@ class TargetBodies(BaseSurveyModel):
             return_indices=True,
         )
         zone = self.label_[tuple(nearest)]
-        zone[~(np.nan_to_num(self.chance_) >= _LEAST)] = 0
+        factor = self.limit_factor
+        free = {
+            name: (low / factor, high * factor)
+            for name, (low, high) in rules.items()
+            if tried is None or name != "resistivity"
+        }
+        widest = _join(block, {**rules, **free})
+        soil = np.zeros(block.shape, dtype=bool)
+        if tried is not None and tried.soil:
+            soil = _find_soil(block, rules["resistivity"])
+        zone[~(np.nan_to_num(widest) >= _LEAST) | soil] = 0
         seed = self.random_state
         if isinstance(seed, np.random.RandomState):
             seed = seed.randint(2**31)
@@ -427,6 +462,10 @@ class TargetBodies(BaseSurveyModel):
                 low, high = (
                     (some, high) if np.isinf(high) else (low, some)
                 )
+            elif factor > 1:
+                turn = random.uniform(-1, 1, self.n_random)
+                turn = factor ** turn[:, None, None, None]
+                low, high = low * turn, high * turn
             with np.errstate(invalid="ignore"):
                 good = (values >= low) & (values <= high)
             found = good if found is None else found & good
@@ -610,6 +649,29 @@ class TargetBodies(BaseSurveyModel):
         return draw_bodies(self, ax, fence, height, view, holes)
 
 
+def _join(
+    block: GroundBlock, rules: dict[str, tuple[float, float]]
+) -> NDArray:
+    """Return the chance that a cell follows all the rules."""
+    chance = np.ones(block.shape)
+    for name, (low, high) in rules.items():
+        chance = chance * block.chance(name, low, high)
+    return chance
+
+
+def _find_soil(
+    block: GroundBlock, rule: tuple[float, float]
+) -> NDArray:
+    """Return what is like the target from the surface, and ends."""
+    rho = block.values["resistivity"]
+    with np.errstate(invalid="ignore"):
+        inside = (rho >= rule[0]) & (rho <= rule[1])
+    run = np.logical_and.accumulate(inside, axis=0)
+    # The target itself can come up to the surface: it does not end.
+    ends = (np.isfinite(rho) & ~inside).any(axis=0)
+    return run & ends
+
+
 def _move(values: NDArray, layers: NDArray) -> NDArray:
     """Move each realization down by a number of layers."""
     out = np.empty_like(values)
@@ -629,11 +691,21 @@ def _first(
     limit: float,
     above: bool,
     reach: tuple[float, float],
+    soil: bool,
 ) -> float:
-    """Return the depth where the target begins in a column."""
+    """Return the depth where the target begins in a column.
+
+    With ``soil``, a first layer that is like the target and ends does
+    not count.
+    """
     start, last = reach
     gap = values - limit if above else limit - values
-    inside = np.flatnonzero((gap >= 0) & (depth >= start))
+    good = (gap >= 0) & (depth >= start)
+    if soil:
+        run = np.logical_and.accumulate(gap >= 0)
+        if (np.isfinite(gap) & (gap < 0)).any():
+            good &= ~run
+    inside = np.flatnonzero(good)
     if not inside.size:
         return last
     i = int(inside[0])

@@ -49,6 +49,7 @@ _PUBLIC = {
     "InflowDepth": "hydrogeology",
     "PriorityIndex": "supply",
     "PumpingTest": "hydrogeology",
+    "QuarryEstimate": "interpretation",
     "ResistivityMap": "geophysics.erp",
     "ResistivityProfiling": "geophysics.erp",
     "SpatialBlockKFold": "model_selection",

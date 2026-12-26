@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 # Usual words, in English and in French, that a description lacks.
 WORDS = {
     "watex.ResistivityProfiling": "ERP profile anomaly sfi traine",
+    "watex.QuarryEstimate": "quarry carriere reserves tonnage P90",
     "watex.VerticalSounding": "VES sounding layers sondage",
     "watex.plot_soundings": "VES curves compare sondages",
     "watex.ResistivityMap": "gradient carte axes fracture lines",

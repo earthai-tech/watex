@@ -10,7 +10,10 @@ Version 2.2.0
 Highlights
 ----------
 
+- |Feature| **Volume of a quarry, as a range.** :class:`~watex.QuarryEstimate` joins ERT lines and boreholes, and gives the rock of the pit with
+  95, 50 and 5 chances in 100. It shows what each borehole brings, and where to drill next. See :ref:`guide-quarry`.
+- |Fix| **Laterite over the rock.** :class:`~watex.TargetBodies` with boreholes no longer takes a resistive soil for the target below it.
 - |Enhancement| **Bad contacts in 3D.** :class:`~watex.IP3D` and :class:`~watex.ERT3D` name the electrodes to reject before the
   inversion. A single one can turn the slope of a body, and so the side of its borehole.
 
-Nothing changes for the code written with 2.1. The complete list is in the :ref:`changelog <changelog-2-2-0>`.
+The code written with 2.1 still runs. The interval of the volumes of :class:`~watex.TargetBodies` is wider when no borehole corrects the limits. The complete list is in the :ref:`changelog <changelog-2-2-0>`.
