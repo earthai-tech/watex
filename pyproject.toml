@@ -37,10 +37,12 @@ dependencies = [
 
 [project.optional-dependencies]
 geo = ["pyproj>=3.6"]
+# Houses, roads and water around a quarry, from free maps.
+maps = ["pyproj>=3.6", "pyarrow>=15"]
 # Other solvers for ERT, IP, SIP and SSIP. The usual one needs nothing.
 pygimli = ["pygimli>=1.6"]
 simpeg = ["simpeg>=0.26"]
-dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.6", "pyproj>=3.6"]
+dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.6", "pyproj>=3.6", "pyarrow>=15"]
 docs = [
     "sphinx>=8",
     "pydata-sphinx-theme>=0.16",
