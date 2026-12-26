@@ -40,6 +40,8 @@ Changed
   right within a factor of 1.5, so the interval is wider. ``limit_factor=1`` gives the old one.
 - |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+- |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.
+- |Docs| :ref:`publications` shows each paper as a card, with a button that copies its BibTeX entry.
 
 Fixed
 ~~~~~

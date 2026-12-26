@@ -860,6 +860,237 @@ dl.py > dt.sig {
   background: var(--wx-wash);
 }
 
+/* --- Publications ---------------------------------------------- */
+section:has(> .wx-publication) > h2 {
+  margin-top: 2.6rem;
+}
+
+.bd-article .wx-families:has(+ section > .wx-publication) {
+  margin: 1.2rem 0 0;
+}
+
+.wx-publication {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  margin: 1.1rem 0;
+  overflow: hidden;
+  border: 1px solid var(--wx-line);
+  border-radius: 14px;
+  background: var(--wx-surface);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.wx-publication:hover,
+.wx-publication:focus-within {
+  border-color: var(--wx-aqua);
+  box-shadow: var(--wx-shadow);
+}
+
+/* The cover: a picture of WATex, or a sign of the subject. */
+.wx-publication-cover {
+  position: relative;
+  display: grid;
+  min-height: 10.5rem;
+  place-items: center;
+  background: linear-gradient(
+    150deg,
+    var(--wx-night-glow),
+    var(--wx-night)
+  );
+  color: var(--wx-night-aqua);
+  font-size: 2.6rem;
+}
+
+html .bd-main .bd-content .wx-publication-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  filter: none;
+  object-fit: contain;
+}
+
+.wx-publication-text {
+  padding: 1.1rem 1.4rem;
+}
+
+.bd-article .wx-publication-text p {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.bd-article .wx-publication-text .wx-publication-when {
+  color: var(--wx-muted);
+  font-size: 0.88rem;
+}
+
+.wx-publication-when span {
+  margin-right: 0.45rem;
+  color: var(--wx-orange);
+  font-weight: 750;
+}
+
+.bd-article .wx-publication-text .wx-publication-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.wx-publication-title a {
+  color: var(--wx-deep);
+  text-decoration: none;
+}
+
+.wx-publication-title a:hover {
+  color: var(--wx-orange);
+  text-decoration: underline;
+}
+
+.bd-article .wx-publication-text .wx-publication-who {
+  color: var(--wx-muted);
+  font-size: 0.9rem;
+}
+
+.bd-article .wx-publication-text .wx-publication-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.3rem;
+  margin: 0.2rem 1.3rem 0 0;
+  font-weight: 650;
+}
+
+.wx-publication button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wx-muted);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.wx-publication button:hover {
+  color: var(--wx-orange);
+}
+
+@media (max-width: 599.98px) {
+  .wx-publication {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wx-publication-cover {
+    min-height: 0;
+    padding: 0.7rem;
+    font-size: 1.5rem;
+  }
+
+  .wx-publication-cover:has(img) {
+    height: 11rem;
+  }
+}
+
+/* --- Video beside the title of a page -------------------------- */
+.bd-article .wx-video {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 99px;
+  background: var(--wx-wash);
+  color: var(--wx-water);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bd-article .wx-video i {
+  color: var(--wx-orange);
+  font-size: 0.75rem;
+}
+
+.bd-article .wx-video:hover {
+  border-color: var(--wx-orange);
+  color: var(--wx-orange);
+}
+
+@media (min-width: 576px) {
+  section:has(> .wx-video) {
+    position: relative;
+  }
+
+  h1:has(+ .wx-video) {
+    padding-right: 12rem;
+  }
+
+  .bd-article .wx-video {
+    position: absolute;
+    top: 0.5rem;
+    right: 0;
+  }
+}
+
+/* The box over the page. The height of the window also limits it. */
+.wx-player {
+  width: min(68rem, calc(100vw - 2rem), calc((100dvh - 6rem) * 16 / 9));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: var(--wx-night);
+  box-shadow: 0 30px 80px rgb(4 32 47 / 45%);
+}
+
+.wx-player::backdrop {
+  background: rgb(4 32 47 / 65%);
+  backdrop-filter: blur(4px);
+}
+
+.wx-player iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.wx-player-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1.2rem;
+}
+
+.wx-player-bar a,
+.wx-player-bar button {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--wx-night-ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.wx-player-bar a:hover,
+.wx-player-bar button:hover {
+  color: var(--wx-night-orange);
+}
+
+body:has(.wx-player[open]) {
+  overflow: hidden;
+}
+
 /* --- Numbered outline of the guide ----------------------------- */
 .wx-outline ul {
   margin: 0;
@@ -890,7 +1121,8 @@ dl.py > dt.sig {
 }
 
 /* No line under the title of the page. */
-h1 + .toctree-wrapper.wx-outline > ul > li.toctree-l1:first-child {
+h1 + .toctree-wrapper.wx-outline > ul > li.toctree-l1:first-child,
+.wx-video + .toctree-wrapper.wx-outline > ul > li.toctree-l1:first-child {
   border-top: 0;
 }
 

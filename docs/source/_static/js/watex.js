@@ -409,6 +409,96 @@ if (tale?.showModal) {
   });
 }
 
+/* One button for each group of the publications, with its number. */
+const publications = document.querySelectorAll(".wx-publication");
+if (publications.length) {
+  const groups = [
+    ...new Set([...publications].map((paper) => paper.closest("section"))),
+  ];
+  const bar = document.createElement("div");
+  bar.className = "wx-families";
+  const add = (text, number, group) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${text} (${number})`;
+    button.setAttribute("aria-pressed", !group);
+    button.addEventListener("click", () => {
+      groups.forEach((other) => {
+        other.hidden = Boolean(group) && other !== group;
+      });
+      [...bar.children].forEach((other) =>
+        other.setAttribute("aria-pressed", other === button),
+      );
+    });
+    bar.append(button);
+  };
+  add("All", publications.length);
+  groups.forEach((group) => {
+    // Without its number, nor the sign of the link beside it.
+    const title = [...group.querySelector("h2").childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.data)
+      .join("")
+      .trim();
+    const papers = group.querySelectorAll(".wx-publication");
+    add(title, papers.length, group);
+  });
+  groups[0].before(bar);
+  // A link of the contents shows its group again.
+  addEventListener("hashchange", () => {
+    const place = document.getElementById(location.hash.slice(1));
+    if (!place?.closest("section[hidden]")) return;
+    bar.firstElementChild.click();
+    place.scrollIntoView();
+  });
+}
+
+/* A video opens in a box over the page. YouTube keeps the video, and
+   nothing is asked from it before the click. Without JavaScript, the
+   link opens the page of YouTube. */
+for (const link of document.querySelectorAll("a[data-video]")) {
+  link.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const { video, title } = link.dataset;
+    const box = document.createElement("dialog");
+    box.className = "wx-player";
+    box.ariaLabel = title;
+    box.innerHTML = `
+      <iframe allow="autoplay; encrypted-media; fullscreen;
+          picture-in-picture" allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="wx-player-bar">
+        <a target="_blank" rel="noopener">Open on YouTube</a>
+        <button type="button"><i class="fa-solid fa-xmark"
+          aria-hidden="true"></i> Close</button>
+      </div>`;
+    const player = box.querySelector("iframe");
+    player.title = title;
+    player.src =
+      `https://www.youtube-nocookie.com/embed/${video}` +
+      "?autoplay=1&rel=0";
+    box.querySelector("a").href = link.href;
+    const close = box.querySelector("button");
+    close.addEventListener("click", () => box.close());
+    box.addEventListener("click", (press) => {
+      if (press.target === box) box.close();
+    });
+    // The theme keeps Escape for its search box.
+    box.addEventListener("keydown", (press) => {
+      if (press.key === "Escape") box.close();
+    });
+    // The sound stops with the box.
+    box.addEventListener("close", () => {
+      box.remove();
+      link.focus();
+    });
+    document.body.append(box);
+    box.showModal();
+    close.focus();
+  });
+}
+
 /* The papers move by one, from right to left, and the first one comes
    back after the last. They wait while somebody reads them. */
 const papers = document.querySelector(".wx-papers");
