@@ -177,6 +177,35 @@ def test_plan_of_the_boreholes(block, holes, quarry):
     assert away.min() > 10
 
 
+def test_first_boreholes_of_a_site_without_any(block):
+    alone = wx.QuarryEstimate(floor=15, slope=90).fit(block)
+    table = alone.plan_boreholes(4)
+    assert table["planned"].tolist() == [False] + [True] * 4
+    new = table[table["planned"]]
+    assert (new["length"] == 15).all()
+    assert (new["top_low"] < new["top_high"]).all()
+    assert new["range"].iloc[-1] < 0.6 * table["range"].iloc[0]
+    # The first place is taken by a house.
+    x, y = new[["easting", "northing"]].iloc[0]
+    house = [
+        (x - 9, y - 9),
+        (x + 9, y - 9),
+        (x + 9, y + 9),
+        (x - 9, y + 9),
+    ]
+    free = alone.plan_boreholes(4, avoid=[house]).iloc[1:]
+    away = np.maximum(
+        abs(free["easting"] - x), abs(free["northing"] - y)
+    )
+    assert away.min() >= 9
+    assert len(alone.plan_boreholes(0)) == 1
+    every = [(-99, -99), (999, -99), (999, 999), (-99, 999)]
+    with pytest.raises(ValidationError, match="no place"):
+        alone.plan_boreholes(avoid=[every])
+    with pytest.raises(ValidationError, match="corners"):
+        alone.plan_boreholes(avoid=[[(0, 0), (1, 1)]])
+
+
 def test_borehole_without_rock_makes_the_rock_deeper():
     middle = np.log([8.0, 8.0])
     spread = np.array([[0.1, 0.08], [0.08, 0.1]])
@@ -228,6 +257,22 @@ def test_figures(quarry):
     assert title.startswith("Rock of the quarry")
     ax = quarry.plot("range")
     assert ax.get_xlabel() == "Number of boreholes"
-    with pytest.raises(ValidationError):
-        quarry.plot("other")
+    table = quarry.plan_boreholes(2)
+    ax = quarry.plot(holes=table)
+    assert [t.get_text() for t in ax.texts] == ["1", "2"]
+    for kind in ("rock", "pit"):
+        ax = quarry.plot(kind, holes=table, view=(50, -30))
+        names = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "Boreholes" in names and "Boreholes to drill" in names
+        assert ax.elev == 50
+    low, high = (
+        np.nanmean(quarry._find_top(name)) for name in ("low", "high")
+    )
+    # More rock is a rock nearer to the surface.
+    assert low > high
+    # A pit without rock can be drawn too.
+    quarry.dig(floor=1).plot("rock")
+    for wrong in ({"kind": "other"}, {"surface": "best"}):
+        with pytest.raises(ValidationError):
+            quarry.plot(**wrong)
     plt.close("all")

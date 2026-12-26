@@ -7,6 +7,7 @@ of the sections or the inversion changes::
     python learn_rock_top.py simulate folder
     python learn_rock_top.py learn folder
     python learn_rock_top.py check folder
+    python learn_rock_top.py places folder
 
 ``simulate`` needs about 25 minutes on four processors. It can be
 stopped and started again. The quarries of the check never teach
@@ -352,6 +353,52 @@ def check(folder):
         ].median()
         print(f"\n{kind}: {len(files)} quarries")
         print(out.round(2))
+
+
+def _compare_places(file):
+    """Drill four boreholes in three ways, from none."""
+    site, place, _, true, _ = load(file)
+    block, floor = site["block"], site["floor"]
+    random = np.random.default_rng(site["seed"])
+    volume = np.maximum(floor - true, 0).sum() * block.cell[0] ** 2
+    model = wx.QuarryEstimate(floor=floor, slope=90).fit(block)
+    table = model.plan_boreholes(4)
+    chosen = table.loc[table["planned"], ["easting", "northing"]]
+    ways = {
+        "none": None,
+        "planned": cdist(chosen, place).argmin(axis=1),
+        "random": random.choice(len(place), 4, replace=False),
+        "spread": spread_holes(place, 4, random),
+    }
+    rows = []
+    for name, at in ways.items():
+        found = model
+        if at is not None:
+            top = true[at] * np.exp(random.normal(0, 0.05, 4))
+            end = 1.1 * floor
+            holes = pd.DataFrame(place[at], columns=chosen.columns)
+            holes["top"] = np.where(top > end, np.nan, top)
+            found = wx.QuarryEstimate(floor=floor, slope=90).fit(
+                block, boreholes=holes.assign(bottom=end)
+            )
+        error = abs(found.volume_ / volume - 1)
+        rows.append({"places": name, "error": error})
+    return rows
+
+
+def places(folder):
+    """Print the error of the volume for each choice of places."""
+    for kind in ("test", "odd"):
+        files = sorted(folder.glob(f"{kind}*.pkl"))
+        with Pool(4) as pool:
+            rows = sum(pool.map(_compare_places, files), [])
+        error = pd.DataFrame(rows).groupby("places")["error"]
+        out = {
+            "median": error.median(),
+            "9 of 10": error.quantile(0.9),
+        }
+        print(f"\n{kind}: {len(files)} quarries")
+        print(pd.DataFrame(out).round(2))
 
 
 if __name__ == "__main__":

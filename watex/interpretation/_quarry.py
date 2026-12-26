@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+from collections.abc import Sequence
 from numbers import Real
 from typing import TYPE_CHECKING, Any, ClassVar, NamedTuple
 
@@ -374,19 +375,25 @@ class QuarryEstimate(BaseSurveyModel):
             density = _pair("density", self.density, 0.5, 8)
         return density, _pair("waste", self.waste, 0, 1)
 
+    def _find_floor(self) -> NDArray:
+        """Return the depth of the floor in each known column."""
+        site = self._site
+        ground = site.block.elevation[site.known]
+        if self.floor_elevation is None:
+            return np.full(len(ground), float(self.floor))
+        depth = np.maximum(ground - self.floor_elevation, 0)
+        if not depth.any():
+            raise ValidationError(
+                f"floor_elevation={self.floor_elevation:g} is over "
+                f"the ground, which goes from {ground.min():.0f} to "
+                f"{ground.max():.0f} m."
+            )
+        return depth
+
     def _shape(self, log: list[str]) -> NDArray:
         """Return the depth of the pit in each known column."""
         site = self._site
-        ground = site.block.elevation[site.known]
-        depth = np.full(len(ground), float(self.floor))
-        if self.floor_elevation is not None:
-            depth = np.maximum(ground - self.floor_elevation, 0)
-            if not depth.any():
-                raise ValidationError(
-                    f"floor_elevation={self.floor_elevation:g} is "
-                    "over the ground, which goes from "
-                    f"{ground.min():.0f} to {ground.max():.0f} m."
-                )
+        depth = self._find_floor()
         away, missing = _find_edge(site)
         if not (away > 0).any():
             raise SurveyError(
@@ -453,13 +460,26 @@ class QuarryEstimate(BaseSurveyModel):
         )
         return out._dig()
 
-    def plan_boreholes(self, count: int = 4) -> pd.DataFrame:
+    def plan_boreholes(
+        self,
+        count: int = 4,
+        *,
+        avoid: Sequence[ArrayLike | pd.DataFrame] = (),
+    ) -> pd.DataFrame:
         """Show what the boreholes bring, and where to drill next.
+
+        It needs no borehole to begin with. The first place is the one
+        whose depth of rock tells most about the volume. The next one
+        tells most about what is left to know, and so on.
 
         Parameters
         ----------
         count : int, default=4
             Number of new boreholes to propose, one after the other.
+        avoid : sequence of array-like or DataFrame, optional
+            Zones where nobody can drill, such as a house, a road or a
+            river. Each one has the (easting, northing) of its corners
+            (m).
 
         Returns
         -------
@@ -469,15 +489,49 @@ class QuarryEstimate(BaseSurveyModel):
             half of their distance, as a part of the volume.
             ``planned`` is False for the boreholes that were drilled,
             in the order of the table. The new ones have a place,
-            ``easting`` and ``northing`` (m), and the range that is
-            expected after them.
+            ``easting`` and ``northing`` (m), the range that is
+            expected after them, and their ``length``: the depth of
+            the floor there (m). ``top_low`` and ``top_high`` say
+            between which depths they should meet the good rock (m).
         """
         self._check_fitted()
         check_params({"count": [whole_from(0, 20)]}, {"count": count})
-        rows = [*self._past(), *self._next(count)]
+        free = self._find_free(avoid) if count else np.array([])
+        rows = [*self._past(), *self._next(count, free)]
         names = ["boreholes", "easting", "northing"]
         names += ["volume_low", "volume_high", "range", "planned"]
-        return pd.DataFrame(rows, columns=names)
+        table = pd.DataFrame(rows, columns=names)
+        site = self._site
+        depth = self._find_floor()
+        for name in ("length", "top_low", "top_high"):
+            table[name] = np.nan
+        for i in table.index[table["planned"]]:
+            place = table.loc[i, ["easting", "northing"]]
+            gap = site.place - place.to_numpy(float)
+            at = int(np.argmin((gap**2).sum(axis=1)))
+            table.loc[i, ["length", "top_low", "top_high"]] = (
+                depth[at],
+                *np.percentile(self._tops[:, at], [5, 95]),
+            )
+        return table
+
+    def _find_free(self, avoid: Any) -> NDArray:
+        """Return the columns of the pit where one can drill."""
+        site = self._site
+        free = self.pit_[site.known] > 0
+        for zone in avoid:
+            corners = _read_places("avoid", zone)
+            if len(corners) < 3:
+                raise ValidationError(
+                    "Each zone of `avoid` needs three corners or more."
+                )
+            around = Outline(np.vstack([corners, corners[:1]]))
+            free &= ~around.contains_points(site.place)
+        if not free.any():
+            raise ValidationError(
+                "`avoid` leaves no place to drill in the pit."
+            )
+        return np.flatnonzero(free)
 
     def _past(self) -> list[tuple[Any, ...]]:
         site = self._site
@@ -511,12 +565,15 @@ class QuarryEstimate(BaseSurveyModel):
             return np.nan
         return (high - low) / 2 / self.volume_
 
-    def _next(self, count: int) -> list[tuple[Any, ...]]:
+    def _next(
+        self, count: int, inside: NDArray
+    ) -> list[tuple[Any, ...]]:
         """Choose the boreholes that explain the volume best."""
         site = self._site
-        inside = np.flatnonzero(self.pit_[site.known] > 0)
         step = max(len(inside) // _CANDIDATES, 1)
         inside = inside[::step]
+        if not count:
+            return []
         tops = np.log(self._tops[:, inside])
         tops = tops - tops.mean(axis=0)
         left = self._volumes - self._volumes.mean()
@@ -545,29 +602,77 @@ class QuarryEstimate(BaseSurveyModel):
             )
         return rows
 
-    def plot(self, kind: str = "map", ax: Axes | None = None) -> Axes:
+    def _find_top(self, surface: str) -> NDArray:
+        """Return the rock of a low, middle or high volume."""
+        aim = {
+            "low": self.volume_low_,
+            "middle": self.volume_,
+            "high": self.volume_high_,
+        }[surface]
+        # The mean of several surfaces is smooth, as a real one.
+        near = np.argsort(np.abs(self._volumes - aim))
+        some = self._tops[near[: max(len(near) // 20, 1)]]
+        return self._spread_out(np.exp(np.log(some).mean(axis=0)))
+
+    def plot(
+        self,
+        kind: str = "map",
+        ax: Axes | None = None,
+        *,
+        surface: str = "middle",
+        holes: pd.DataFrame | None = None,
+        height: float | None = None,
+        view: tuple[float, float] = (34, -60),
+    ) -> Axes:
         """Draw the quarry.
 
         Parameters
         ----------
-        kind : {"map", "range"}, default="map"
-            The depth of the good rock with the pit and the boreholes,
-            or the range of the volume against the number of
-            boreholes.
+        kind : {"map", "range", "rock", "pit"}, default="map"
+            The depth of the good rock with the pit and the boreholes;
+            the range of the volume against the number of boreholes;
+            or the ground in 3D, with the rock of the pit or with the
+            pit already dug.
         ax : matplotlib Axes, optional
-            Axes to draw on. New ones are created by default.
+            Axes to draw on. New ones are created by default. ``rock``
+            and ``pit`` need axes in three dimensions.
+        surface : {"middle", "low", "high"}, default="middle"
+            The rock of ``rock`` and ``pit``: one with the middle, the
+            low or the high volume. The places where they differ are
+            those where the doubt is.
+        holes : DataFrame, optional
+            Boreholes to propose, from :meth:`plan_boreholes`, drawn
+            in the map, ``rock`` and ``pit``.
+        height : float, optional
+            How many times larger the heights are drawn, in 3D.
+        view : tuple of float, default=(34, -60)
+            Height and direction of your eyes, in 3D (degrees).
 
         Returns
         -------
         matplotlib Axes
         """
         from ._draw_quarry import draw_map, draw_range
+        from ._draw_quarry3d import draw_quarry
 
         self._check_fitted()
         check_params(
-            {"kind": [StrOptions(["map", "range"])]}, {"kind": kind}
+            {
+                "kind": [StrOptions(["map", "range", "rock", "pit"])],
+                "surface": [StrOptions(["low", "middle", "high"])],
+                "height": [*POSITIVE, None],
+            },
+            {"kind": kind, "surface": surface, "height": height},
         )
-        return (draw_map if kind == "map" else draw_range)(self, ax)
+        if holes is not None:
+            holes = holes[holes["planned"]]
+        if kind == "range":
+            return draw_range(self, ax)
+        if kind == "map":
+            return draw_map(self, ax, holes)
+        return draw_quarry(
+            self, ax, kind, surface, holes, height, view
+        )
 
 
 def _measure(

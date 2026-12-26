@@ -95,6 +95,18 @@ bottom.
 
 where :math:`a` is the side of a cell (m), and :math:`g_i` the part that can not be sold. The numbers P95, P50 and P5 are the volumes that 95, 50 and 5 percent of the :math:`V_i` reach.
 
+**Next borehole.** The best place is the one whose depth of rock tells most about the volume. In the 400 surfaces, WATex computes the correlation of the depth at each place with the volume, and
+chooses
+
+.. math::
+   :label: eq-next-borehole
+
+   x_1 = \arg\max_x \left| \rho \left( \ln T(x), \; V \right) \right|, \qquad
+   \sigma_1 = \sigma_0 \sqrt{1 - \rho^2(x_1)}
+
+where :math:`\sigma_0` and :math:`\sigma_1` are the doubt on the volume before and after this borehole. Then it takes out of the volume and of the depths what :math:`x_1` explains, and starts again. So
+two boreholes never bring the same information, and the curve of :math:`\sigma` shows when to stop.
+
 **Test of the range.** A range of 90 percent must hold the true volume in about 90 sites of 100: more would mean a range that is too wide to be useful, and less a false promise.
 It was tested on 120 other simulated quarries. In 60 of them, the ground is unlike the lesson: the rock is rough and fractured, and there are boulders over it.
 

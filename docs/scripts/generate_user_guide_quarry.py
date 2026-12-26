@@ -55,7 +55,7 @@ def estimate():
 
 
 def main():
-    """Draw the map and the range."""
+    """Draw the map, the range and the pit."""
     quarry = estimate()
     for kind in ("map", "range"):
         figure = quarry.plot(kind).figure
@@ -64,6 +64,26 @@ def main():
             IMAGES / f"quarry_{kind}.png", dpi=110, bbox_inches="tight"
         )
         plt.close(figure)
+    draw_pit(quarry)
+
+
+def draw_pit(quarry):
+    """Draw the rock and the pit, with the boreholes to drill."""
+    holes = quarry.plan_boreholes(2)
+    figure = plt.figure(figsize=(14, 5.6))
+    # Both exist before the first drawing, to share the figure.
+    axes = [
+        figure.add_subplot(1, 2, i, projection="3d") for i in (1, 2)
+    ]
+    for kind, ax in zip(("rock", "pit"), axes, strict=True):
+        quarry.plot(kind, ax, holes=holes)
+    dress(figure)
+    figure.savefig(
+        IMAGES / "quarry_rock_and_pit.png",
+        dpi=110,
+        bbox_inches="tight",
+    )
+    plt.close(figure)
 
 
 if __name__ == "__main__":

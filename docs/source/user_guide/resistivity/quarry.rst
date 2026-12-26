@@ -126,6 +126,14 @@ along the edge of the permit:
    floor at 18 m  58000.0  66000.0  71000.0
    strip of 10 m  22000.0  28000.0  31000.0
 
+.. figure:: /images/user_guide/quarry_rock_and_pit.png
+   :alt: The rock of the pit under a clear ground, and the pit dug in the ground, with the lines and the boreholes.
+   :align: center
+   :width: 100%
+
+   ``quarry.plot("rock")`` and ``quarry.plot("pit")``. Blue boreholes are drilled, and their thick part is in the good rock. The red ones are proposed. With
+   ``surface="low"`` and ``surface="high"``, compare the rock of a small volume and that of a large one: the doubt is where they differ.
+
 With ``floor_elevation``, the floor is flat, at an elevation. With ``waste=(0.05, 0.15)``, 5 to 15 percent of the rock can not be sold.
 
 Where to drill next
@@ -150,6 +158,41 @@ says what to expect from them:
    8          8     90.0      75.0   0.08     True
 
 ``range`` is the half width of the range, as a part of the volume. The numbers of the planned boreholes suppose that they agree with the estimate. If one of them is a surprise, the range can grow, and this is right.
+
+The table also has the coordinates of each place, the ``length`` to drill, which goes down to the floor, and the depths between which the good rock should be met. ``avoid`` leaves out the
+places where nobody can drill, such as a house or a road:
+
+.. code-block:: pycon
+
+   >>> house = [(20, 35), (45, 35), (45, 55), (20, 55)]
+   >>> plan = quarry.plan_boreholes(2, avoid=[house])
+   >>> names = ["easting", "northing", "length", "top_low", "top_high"]
+   >>> plan.loc[plan["planned"], names].round(1)
+      easting  northing  length  top_low  top_high
+   6     45.0      35.0    15.0      6.3      12.2
+   7     85.0      75.0    15.0      6.9      12.4
+
+No borehole is needed to begin. With the lines alone, ``plan_boreholes`` gives the first places. On 120 simulated quarries without any borehole, four boreholes were chosen in three ways.
+The volume was then wrong by less than this in 9 sites of 10:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Places of the four boreholes
+     - Usual ground
+     - Rough and fractured rock
+   * - Random
+     - 24 %
+     - 42 %
+   * - Spread over the site
+     - 33 %
+     - 55 %
+   * - ``plan_boreholes``
+     - 19 %
+     - 33 %
+
+The method is in :ref:`theory-quarry`.
 
 .. figure:: /images/user_guide/quarry_range.png
    :alt: Range of the volume in percent against the number of boreholes, narrower with each borehole.

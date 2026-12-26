@@ -10,6 +10,7 @@ from ..plotting import new_axes, tidy
 from ._block import edges
 
 if TYPE_CHECKING:
+    import pandas as pd
     from matplotlib.axes import Axes
 
     from ._quarry import QuarryEstimate
@@ -17,7 +18,11 @@ if TYPE_CHECKING:
 _BLUE, _GREY = "#15458f", "#8a8f98"
 
 
-def draw_map(quarry: QuarryEstimate, ax: Axes | None) -> Axes:
+def draw_map(
+    quarry: QuarryEstimate,
+    ax: Axes | None,
+    proposed: pd.DataFrame | None = None,
+) -> Axes:
     block = quarry.block_
     side = block.cell[0]
     x, y = edges(block.easting, side), edges(block.northing, side)
@@ -65,6 +70,27 @@ def draw_map(quarry: QuarryEstimate, ax: Axes | None) -> Axes:
                     label=name,
                     zorder=5,
                 )
+    if proposed is not None and len(proposed):
+        first = int(proposed["boreholes"].iloc[0])
+        ax.plot(
+            *(proposed["easting"], proposed["northing"]),
+            "o",
+            ms=13,
+            mfc="#c92a2a",
+            mec="white",
+            label="Boreholes to drill, in order",
+            zorder=6,
+        )
+        for hole in proposed.itertuples():
+            ax.annotate(
+                f"{hole.boreholes - first + 1}",
+                (hole.easting, hole.northing),
+                ha="center",
+                va="center",
+                color="white",
+                fontsize="small",
+                zorder=7,
+            )
     ax.set(xlabel="Easting (m)", ylabel="Northing (m)")
     ax.set_aspect("equal")
     ax.ticklabel_format(useOffset=False, style="plain")
