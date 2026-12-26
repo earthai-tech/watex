@@ -3,61 +3,105 @@
 Publications with WATex
 =======================
 
-These papers made WATex, use it, cite it, or gave a study that its tutorials do again.
+The papers that made WATex, that use it or cite it, and the studies that its tutorials do again.
 
-Software and its methods
-------------------------
+Software and methods
+--------------------
 
-.. paper:: Kouadio, Liu and Liu (2023), the software
+.. publication:: watex: machine learning research in water exploration
    :doi: 10.1016/j.softx.2023.101367
+   :authors: Kouadio, K. L., Liu, J., Liu, R.
+   :year: 2023
+   :journal: SoftwareX
+   :volume: 22
+   :pages: 101367
+   :icon: fa-code
 
-   Kouadio, K. L., Liu, J., Liu, R. (2023). watex: machine learning research in water exploration. *SoftwareX*, **22**, 101367.
+   The paper that describes WATex. This is the one to cite.
 
-.. paper:: Kouadio et al. (2022), the features of a profile and the flow
+.. publication:: Groundwater flow rate prediction from geo-electrical features using support vector machines
    :doi: 10.1029/2021WR031623
+   :authors: Kouadio, K. L., Kouame, L. N., Drissa, C., Mi, B., Kouamelan, K. S., Gnoleba, S. P. D., Zhang, H., Xia, J.
+   :year: 2022
+   :journal: Water Resources Research
+   :volume: 58
+   :pages: e2021WR031623
+   :picture: /_static/home/place-bagoue.webp
+   :alt: Predicted flow of 431 boreholes against the measured flow, by WATex
+   :study: tutorial-bagoue
 
-   Kouadio, K. L., Kouame, L. N., Drissa, C., Mi, B., Kouamelan, K. S., Gnoleba, S. P. D., Zhang, H., Xia, J. (2022). Groundwater flow rate
-   prediction from geo-electrical features using support vector machines. *Water Resources Research*, **58**, e2021WR031623.
-   Done again in :ref:`tutorial-bagoue`.
+   The study that began WATex: the class of flow of the boreholes of Bagoue, from the resistivity.
 
-.. paper:: Kouadio et al. (2025), the permeability from borehole logs
+.. publication:: A mixture learning strategy for predicting aquifer permeability coefficient K
    :doi: 10.1016/j.cageo.2024.105819
+   :authors: Kouadio, K. L., Liu, J., Liu, W., Liu, R.
+   :year: 2025
+   :journal: Computers & Geosciences
+   :volume: 196
+   :pages: 105819
+   :picture: /images/tutorials/mxs/permeability.png
+   :alt: Permeability of the pumped levels of the boreholes, in three classes, by WATex
+   :study: tutorial-mxs
 
-   Kouadio, K. L., Liu, J., Liu, W., Liu, R. (2025). A mixture learning strategy for predicting aquifer permeability coefficient K.
-   *Computers & Geosciences*, **196**, 105819. Done again in :ref:`tutorial-mxs`.
+   The permeability of an aquifer, from the logs of its boreholes. The method is in WATex.
 
 Research that uses WATex
 ------------------------
 
-.. paper:: Ahmad et al. (2026), lead and zinc in Guizhou, China
+.. publication:: IoT-enabled audio magnetotelluric acquisition, interference suppression, laboratory petrophysical constraints and 2D
+                 inversion for drill-validated Pb–Zn exploration: insights from Shanshulin Pb–Zn mine, Guizhou
    :doi: 10.1007/s11053-026-10803-y
+   :authors: Ahmad, J., Chen, R., Lu, M., Yaseen, M., Kouabena, K. A. W., Fahad, S., Shah, S. A., Ahmed, I., Lubang, J., Shuang, C., Ahmad, N.
+   :year: 2026
+   :journal: Natural Resources Research
+   :icon: fa-gem
 
-   Ahmad, J., Chen, R., Lu, M., Yaseen, M., Kouabena, K. A. W., Fahad, S., Shah, S. A., Ahmed, I., Lubang, J., Shuang, C., Ahmad, N. (2026).
-   IoT-enabled audio magnetotelluric acquisition, interference suppression, laboratory petrophysical constraints and 2D inversion for
-   drill-validated Pb–Zn exploration: insights from Shanshulin Pb–Zn mine, Guizhou. *Natural Resources Research*.
+   Lead and zinc in China, confirmed by drilling. WATex helped to check the field data.
 
-.. paper:: Kouabena et al. (2025), deep copper and molybdenum
+.. publication:: Enhanced prediction of deep-seated Cu-Mo porphyry mineralization: a comprehensive interpretation based on 2D inversion of
+                 audio-magnetotelluric data
    :doi: 10.1016/j.oregeorev.2025.106798
+   :authors: Kouabena, K. A. W., Zhou, J., Chen, R., Yin, L., Cai, H., Lu, Z., Gu, J., Yu, W.
+   :year: 2025
+   :journal: Ore Geology Reviews
+   :volume: 185
+   :pages: 106798
+   :icon: fa-gem
 
-   Kouabena, K. A. W., Zhou, J., Chen, R., Yin, L., Cai, H., Lu, Z., Gu, J., Yu, W. (2025). Enhanced prediction of deep-seated Cu-Mo porphyry
-   mineralization: a comprehensive interpretation based on 2D inversion of audio-magnetotelluric data. *Ore Geology Reviews*, **185**, 106798.
+   Copper and molybdenum, too deep to be seen from the surface. WATex processed the electromagnetic data.
 
-.. paper:: Kouadio et al. (2024), dirty water around the Huayuan mine, China
+.. publication:: An integrated approach for sewage diversion: case of the Huayuan mine, Hunan Province, China
    :doi: 10.1190/geo2023-0332.1
+   :authors: Kouadio, K. L., Liu, J., Liu, W., Liu, R., Boukhalfa, Z.
+   :year: 2024
+   :journal: Geophysics
+   :volume: 89
+   :pages: B241-B256
+   :icon: fa-droplet
 
-   Kouadio, K. L., Liu, J., Liu, W., Liu, R., Boukhalfa, Z. (2024). An integrated approach for sewage diversion: case of the Huayuan mine, Hunan
-   Province, China. *Geophysics*, **89** (4), B241-B256.
+   Where the dirty water of a mine goes. WATex drew the phase tensors.
 
-.. paper:: Kouadio et al. (2024), groups that help a prediction
+.. publication:: K-Means Featurizer: a booster for intricate datasets
    :doi: 10.1007/s12145-024-01236-3
+   :authors: Kouadio, K. L., Liu, J., Liu, R., Wang, Y., Liu, W.
+   :year: 2024
+   :journal: Earth Science Informatics
+   :volume: 17
+   :pages: 1203-1228
+   :icon: fa-circle-nodes
 
-   Kouadio, K. L., Liu, J., Liu, R., Wang, Y., Liu, W. (2024). K-Means Featurizer: a booster for intricate datasets. *Earth Science Informatics*.
+   K-Means finds groups in the data, and they make the prediction better. The method is in WATex.
 
-.. paper:: Kouadio et al. (2023), ensembles of models for the flow
+.. publication:: Ensemble learning paradigms for flow rate prediction boosting
    :doi: 10.1007/s11269-023-03562-5
+   :authors: Kouadio, K. L., Liu, J., Kouamelan, S. K., Liu, R.
+   :year: 2023
+   :journal: Water Resources Management
+   :volume: 37
+   :pages: 4413-4431
+   :icon: fa-layer-group
 
-   Kouadio, K. L., Liu, J., Kouamelan, S. K., Liu, R. (2023). Ensemble learning paradigms for flow rate prediction boosting. *Water Resources
-   Management*, **37**, 4413-4431.
+   Several models vote for the flow of a borehole. WATex lets anyone do it again.
 
 .. note::
 
@@ -66,46 +110,85 @@ Research that uses WATex
 Papers that cite WATex
 ----------------------
 
-.. paper:: Liu et al. (2024), a city that sinks
+.. publication:: Machine learning-based techniques for land subsidence simulation in an urban area
    :doi: 10.1016/j.jenvman.2024.120078
+   :authors: Liu, J., Liu, W., Allechy, F. B., Zheng, Z., Liu, R., Kouadio, K. L.
+   :year: 2024
+   :journal: Journal of Environmental Management
+   :volume: 352
+   :pages: 120078
+   :icon: fa-city
 
-   Liu, J., Liu, W., Allechy, F. B., Zheng, Z., Liu, R., Kouadio, K. L. (2024). Machine learning-based techniques for land subsidence simulation in
-   an urban area. *Journal of Environmental Management*, **352**, 120078.
+   A city that sinks, followed with machine learning.
 
-.. paper:: Kouadio et al. (2023), a water reservoir in Xingning, China
+.. publication:: A novel approach for water reservoir mapping using controlled source audio-frequency magnetotelluric in Xingning area, Hunan
+                 Province, China
    :doi: 10.1111/1365-2478.13385
+   :authors: Kouadio, K. L., Liu, R., Malory, A. O., Liu, W., Liu, C.
+   :year: 2023
+   :journal: Geophysical Prospecting
+   :volume: 71
+   :pages: 1708-1727
+   :icon: fa-water
 
-   Kouadio, K. L., Liu, R., Malory, A. O., Liu, W., Liu, C. (2023). A novel approach for water reservoir mapping using controlled source
-   audio-frequency magnetotelluric in Xingning area, Hunan Province, China. *Geophysical Prospecting*.
+   A water reservoir, mapped with electromagnetic waves.
 
 Studies done again with WATex
 -----------------------------
 
-The tutorials start from the field data of these studies, and compare the results.
+The tutorials start from the field data of these studies, and compare the results. The pictures are those of WATex.
 
-.. paper:: Kouabena et al. (2026), copper of Baohuashan
+.. publication:: Laboratory SIP petrophysics and spread-spectrum IP imaging of the concealed Baohuashan Cu–Mo porphyry system, eastern China
    :doi: 10.1016/j.oregeorev.2026.107690
+   :authors: Kouabena, K. A. W., Zhou, J., Chen, R., Yin, L., Cai, H., Lu, Z., Gu, J., Yu, W., Cheng, S., Ahmad, J., Bah, G. K. C., Biabak Indrick, A. A.
+   :year: 2026
+   :journal: Ore Geology Reviews
+   :volume: 199
+   :pages: 107690
+   :picture: /images/tutorials/ssip/lines_phase.png
+   :alt: Phase sections of the lines L22, L24 and L26 of Baohuashan, by WATex
+   :study: tutorial-ssip
 
-   Kouabena, K. A. W., Zhou, J., Chen, R., Yin, L., Cai, H., Lu, Z., Gu, J., Yu, W., Cheng, S., Ahmad, J., Bah, G. K. C., Biabak Indrick, A. A.
-   (2026). Laboratory SIP petrophysics and spread-spectrum IP imaging of the concealed Baohuashan Cu–Mo porphyry system, eastern China.
-   *Ore Geology Reviews*, **199**, 107690. See :ref:`tutorial-ssip`.
+   Hidden copper, seen by its polarization.
 
-.. paper:: Liu et al. (2024), leaks under a landfill
+.. publication:: Multifaceted anomaly detection framework for leachate monitoring in landfills
    :doi: 10.1016/j.jenvman.2024.122130
+   :authors: Liu, R., Jiang, S., Ou, J., Kouadio, K. L., Xiong, B.
+   :year: 2024
+   :journal: Journal of Environmental Management
+   :volume: 368
+   :pages: 122130
+   :picture: /images/tutorials/chaling/madf_2010.png
+   :alt: Resistivity of the line G2010 of the landfill of Chaling, and its unusual parts, by WATex
+   :study: tutorial-chaling
 
-   Liu, R., Jiang, S., Ou, J., Kouadio, K. L., Xiong, B. (2024). Multifaceted anomaly detection framework for leachate monitoring in
-   landfills. *Journal of Environmental Management*, **368**, 122130. See :ref:`tutorial-chaling`.
+   The leaks under a landfill, found as the unusual parts of the lines.
 
-.. paper:: Hu et al. (2026), water in a landslide
+.. publication:: Mapping water flow pathways in the Fengjiaping landslide using self-potential and electrical resistivity tomography
    :doi: 10.5802/crgeos.327
+   :authors: Hu, K., Huang, Q., Han, P., Tao, T., Li, S., Mo, S., Bai, G., Hou, Y., Li, R., Wan, B., An, N.
+   :year: 2026
+   :journal: Comptes Rendus. Géoscience
+   :volume: 358
+   :pages: 139-156
+   :picture: /images/tutorials/landslide/sections.png
+   :alt: Resistivity sections of the landslide, placed on the slope, by WATex
+   :study: tutorial-landslide
 
-   Hu, K., et al. (2026). *Comptes Rendus. Géoscience*, **358**, 139-156. See :ref:`tutorial-landslide`.
+   The way of the water in a landslide.
 
-.. paper:: Dutton et al. (2018), soil in the Mara River
+.. publication:: The influence of a semi-arid sub-catchment on suspended sediments in the Mara River, Kenya
    :doi: 10.1371/journal.pone.0192828
+   :authors: Dutton, C. L., Subalusky, A. L., Anisfeld, S. C., Njoroge, L., Rosi, E. J., Post, D. M.
+   :year: 2018
+   :journal: PLOS ONE
+   :volume: 13
+   :pages: e0192828
+   :picture: /_static/home/place-mara.webp
+   :alt: Suspended matter at two bridges of the Mara River in 2014, by WATex
+   :study: tutorial-mara
 
-   Dutton, C. L., Subalusky, A. L., Anisfeld, S. C., Njoroge, L., Rosi, E. J., Post, D. M. (2018). The influence of a semi-arid sub-catchment
-   on suspended sediments in the Mara River, Kenya. *PLOS ONE*, **13**, e0192828. See :ref:`tutorial-mara`.
+   The soil that a river carries, and where it comes from.
 
 Add your paper
 --------------

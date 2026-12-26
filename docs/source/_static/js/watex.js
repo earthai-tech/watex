@@ -409,6 +409,50 @@ if (tale?.showModal) {
   });
 }
 
+/* One button for each group of the publications, with its number. */
+const publications = document.querySelectorAll(".wx-publication");
+if (publications.length) {
+  const groups = [
+    ...new Set([...publications].map((paper) => paper.closest("section"))),
+  ];
+  const bar = document.createElement("div");
+  bar.className = "wx-families";
+  const add = (text, number, group) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${text} (${number})`;
+    button.setAttribute("aria-pressed", !group);
+    button.addEventListener("click", () => {
+      groups.forEach((other) => {
+        other.hidden = Boolean(group) && other !== group;
+      });
+      [...bar.children].forEach((other) =>
+        other.setAttribute("aria-pressed", other === button),
+      );
+    });
+    bar.append(button);
+  };
+  add("All", publications.length);
+  groups.forEach((group) => {
+    // Without its number, nor the sign of the link beside it.
+    const title = [...group.querySelector("h2").childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.data)
+      .join("")
+      .trim();
+    const papers = group.querySelectorAll(".wx-publication");
+    add(title, papers.length, group);
+  });
+  groups[0].before(bar);
+  // A link of the contents shows its group again.
+  addEventListener("hashchange", () => {
+    const place = document.getElementById(location.hash.slice(1));
+    if (!place?.closest("section[hidden]")) return;
+    bar.firstElementChild.click();
+    place.scrollIntoView();
+  });
+}
+
 /* A video opens in a box over the page. YouTube keeps the video, and
    nothing is asked from it before the click. Without JavaScript, the
    link opens the page of YouTube. */

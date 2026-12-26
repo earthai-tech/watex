@@ -39,6 +39,7 @@ extensions = [
     "guide_outline",
     "method_table",
     "paper",
+    "publication",
     "sbc_settings",
     "sbc_tools",
 ]

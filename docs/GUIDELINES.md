@@ -149,6 +149,8 @@ A complete reference takes four lines. Show it closed with `paper`, which writes
 
 The link to the publication is added by the directive. Say before it, in one sentence, why the reader needs this paper.
 
+The page `resources/publications.rst` uses `publication` instead (`_ext/publication.py`): a card with a picture of WATex or an icon, one sentence, and a button that copies the BibTeX entry. Take the title, the authors and the volume from the DOI. A paper "uses WATex" only when its text names it. Never use a figure of the paper.
+
 ## 12. Do not import these scripts
 
 An example must work when it is copied into a notebook, outside the repository. It never imports a file of `docs/scripts/`.

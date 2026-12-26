@@ -1,3 +1,8 @@
+..
+   The button at the end of the home page opens this story in a box.
+   This page is for a direct link, or a browser without JavaScript.
+
+:orphan:
 :html_theme.sidebar_secondary.remove: true
 
 .. _story:
