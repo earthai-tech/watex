@@ -30,6 +30,7 @@ Changed
 
 - |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+- |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.
 
 .. _changelog-2-1-0:
 

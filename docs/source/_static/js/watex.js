@@ -409,6 +409,52 @@ if (tale?.showModal) {
   });
 }
 
+/* A video opens in a box over the page. YouTube keeps the video, and
+   nothing is asked from it before the click. Without JavaScript, the
+   link opens the page of YouTube. */
+for (const link of document.querySelectorAll("a[data-video]")) {
+  link.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const { video, title } = link.dataset;
+    const box = document.createElement("dialog");
+    box.className = "wx-player";
+    box.ariaLabel = title;
+    box.innerHTML = `
+      <iframe allow="autoplay; encrypted-media; fullscreen;
+          picture-in-picture" allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="wx-player-bar">
+        <a target="_blank" rel="noopener">Open on YouTube</a>
+        <button type="button"><i class="fa-solid fa-xmark"
+          aria-hidden="true"></i> Close</button>
+      </div>`;
+    const player = box.querySelector("iframe");
+    player.title = title;
+    player.src =
+      `https://www.youtube-nocookie.com/embed/${video}` +
+      "?autoplay=1&rel=0";
+    box.querySelector("a").href = link.href;
+    const close = box.querySelector("button");
+    close.addEventListener("click", () => box.close());
+    box.addEventListener("click", (press) => {
+      if (press.target === box) box.close();
+    });
+    // The theme keeps Escape for its search box.
+    box.addEventListener("keydown", (press) => {
+      if (press.key === "Escape") box.close();
+    });
+    // The sound stops with the box.
+    box.addEventListener("close", () => {
+      box.remove();
+      link.focus();
+    });
+    document.body.append(box);
+    box.showModal();
+    close.focus();
+  });
+}
+
 /* The papers move by one, from right to left, and the first one comes
    back after the last. They wait while somebody reads them. */
 const papers = document.querySelector(".wx-papers");
