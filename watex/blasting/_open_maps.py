@@ -189,18 +189,25 @@ def _load_square(
     square = tuple(v * _SQUARE for v in (west, south, east, north))
     release = _find_release()
     folder.mkdir(parents=True, exist_ok=True)
-    tables = [
-        _load_layer(layer, square, release, folder)
-        for layer in _LAYERS
-    ]
-    found = pd.concat(tables, ignore_index=True)
+    found = pd.DataFrame(
+        [
+            row
+            for layer in _LAYERS
+            for row in _load_layer(layer, square, release, folder)
+        ],
+        columns=[
+            *_COLUMNS[:6],
+            *("geometry", "xmin", "ymin", "xmax", "ymax"),
+        ],
+    )
+    found["confidence"] = found["confidence"].astype(float)
     found.to_parquet(folder / f"{release}__{name}.parquet")
     return found, release
 
 
 def _load_layer(
     layer: str, square: tuple[float, ...], release: str, folder: Path
-) -> pd.DataFrame:
+) -> list[dict[str, Any]]:
     index = _load_index(layer, release, folder)
     west, south, east, north = square
     edge = index["edge"]
@@ -216,14 +223,7 @@ def _load_layer(
         return _read_part(layer, file, int(index["group"][i]), square)
 
     with ThreadPoolExecutor(6) as pool:
-        rows = [row for part in pool.map(load, wanted) for row in part]
-    return pd.DataFrame(
-        rows,
-        columns=[
-            *_COLUMNS[:6],
-            *("geometry", "xmin", "ymin", "xmax", "ymax"),
-        ],
-    )
+        return [row for part in pool.map(load, wanted) for row in part]
 
 
 def _read_part(
