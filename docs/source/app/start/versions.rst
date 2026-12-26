@@ -23,7 +23,7 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
        0.30
      -
      - Two :ref:`licenses <app-license>`: academic, for one year and for any academic institution, and company, for paid work. One key can be
-       for several computers, and SBC tells you 30 days before it ends. The figures of the trial and of the academic license say it.
+       for several computers, and SBC tells you 30 days before it ends. SBC writes the request for you. The figures of the trial say it.
        The license is in French and in English. The keys that you have stay good
    * - .. _app-0-29:
 
