@@ -28,6 +28,10 @@ Glossary
       all that the current crosses, so it is not the resistivity of a layer. See
       :ref:`theory-resistivity`.
 
+   assay
+      Measurement of the metal in a sample of core or of rock, by a laboratory. See
+      :ref:`guide-ore`.
+
    balanced accuracy
       Mean of the part of right answers in each class. A class with few boreholes
       counts as much as the others. A guess gets 1 divided by the number of classes.

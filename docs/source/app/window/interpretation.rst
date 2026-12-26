@@ -33,6 +33,9 @@ mean. It changes with the item and with its settings.
    * - :ref:`Lines in 3D <app-bodies>`, after **Find the bodies**
      - The bodies with their volume, tonnage, depth and measured part, then the boreholes to begin with
      - *Bodies to drill*
+   * - :ref:`Ore <app-ore-grade>`, after **Estimate the ore**
+     - The tonnes, the grade and the metal as ranges, the next boreholes, the test of each borehole, and the ore that they met
+     - *Ore*
    * - :ref:`Quarry <app-quarry>`, after **Estimate the quarry**
      - The volume as a range, the ground to take away, the next boreholes with their coordinates, and those already drilled
      - *Quarry*

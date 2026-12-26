@@ -555,6 +555,7 @@ def test_every_method_has_a_name():
         wx.SurveyPipeline,
         # They read a block, not the file of a site.
         wx.QuarryEstimate,
+        wx.OreEstimate,
         # It reads blasts.
         wx.BlastVibration,
         wx.BlastSurroundings,

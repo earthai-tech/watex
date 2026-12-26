@@ -23,6 +23,7 @@ Methods in SBC
    compare
    fence
    ore
+   ore_grade
    quarry
    space
    sip
