@@ -155,11 +155,47 @@ Write a title in the list on the left, then press **Save the picture**. It has t
 ground, the coordinate system and the sources of the map, which their licenses ask you to keep. The scale is there only when you see the map from above, because in a
 leaning view the distances are not the same everywhere.
 
+.. _app-space-field:
+
 In the field, without the internet
 ----------------------------------
 
-The backgrounds that you looked at stay on the computer. Before you leave, look at your site with each zoom and each background
-that you need. The images of Esri are the exception: they always need the internet.
+1. Before you leave, look at your site on the map.
+2. Press **Keep this area**, in the list on the left. The satellite image, the streets and the relief come on the computer, for what
+   you see and at least 5 km around the middle. It takes some seconds and about 10 MB.
+3. Try it: take away the tick of *Maps of the internet* in the settings, and look at the map.
+
+The areas are in the list with their size. Click one to go there, or the cross to remove it. The images of Esri can not stay on the
+computer: their terms ask for the internet each time.
+
+Measure a distance or an area
+-----------------------------
+
+Press **Measure** and click the points. SBC writes the distance along them, and the area when there are three points or more. Pull a
+point to move it.
+
+Place a line without a GPS
+--------------------------
+
+.. figure:: /images/app/map_place.png
+   :alt: The line Q2 drawn between two points of the map, with its length and the button to save the place.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The start of the line was clicked, then a point in its direction. The line ends where its tape ends.
+
+1. Press **Place...** and choose the line, the profile or the sounding.
+2. Click the start of the distances, then the end. For a line that turns, click each corner. A sounding has one point.
+3. Press **Save the place**, then save the project. When the item has coordinates already, the button is **Move it here**, and it
+   asks once more before it replaces them.
+
+A straight line keeps the length of its tape. Take the tick away to end it where you click.
+
+.. warning::
+
+   On the free image, a point can be 20 m wrong. It is enough to show where the work was, and not enough to drill or to join lines
+   in 3D. Use the coordinates of a GPS for that.
 
 Your data stay on your computer
 -------------------------------
