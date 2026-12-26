@@ -29,7 +29,7 @@ that, it asks for a license key before it opens. There are two licenses.
      - One year at most, then a new key
      - The one of your contract
    * - You need
-     - A proof that you study or work in an academic institution. Its e-mail address is not necessary
+     - The e-mail address of your institution. In Africa, another proof is enough
      - The name of the organization
 
 The academic license is open to any academic institution, for academic work: a university, a school or a
@@ -71,11 +71,29 @@ The **code of the computer** has 8 letters, as in ``ABCD-EFGH``. A key is for th
 it holds. The code holds neither your name nor anything from your files. For a company, send the code
 of each computer together.
 
-**Students** prove their enrolment in one of these ways:
+Prove an academic license
+-------------------------
 
-* the department sends one list, signed, for all its students;
-* a teacher of the department confirms your name;
-* you send a picture of your student card or of your enrolment certificate.
+Academic licenses are yearly and non-commercial. The proof depends on the country of the institution.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 74
+
+   * - Institution
+     - What to send
+   * - Outside Africa
+     - The request, from your e-mail address of the institution. A personal address is not accepted
+   * - In Africa
+     - The request, from any address, with **one** of these proofs: a list of students signed by the
+       department, the word of a teacher of the department, or a picture of your student card or of your
+       certificate of enrolment
+
+The rule is different in Africa because many students there receive no e-mail address from their
+institution. Who has one can use it: nothing more is needed then.
+
+An institution can also ask for its students or for a classroom. One person sends the list of the names
+and the codes of the computers. Each year, the institution asks again.
 
 Use the key
 -----------
@@ -105,14 +123,17 @@ The names, the codes and the keys of these examples are invented.
 
       Name: Awa Koné
       University or school: Example University
+      Country: Côte d'Ivoire
+      E-mail of the institution (or proof, in Africa): signed list
       Department: Earth sciences
       Year of study: Master 2
       Subject of the work: Soundings for the boreholes of Boundiali
       Teacher who can confirm it: Prof. Yao
       Code of the computer: ABCD-EFGH
 
-2. **Prove.** Awa has no e-mail address of the university. The name is on the list that the department
-   signed, so nothing more is needed.
+2. **Prove.** The university is in Africa, and Awa has no e-mail address from it. The name is on the list
+   that the department signed, so nothing more is needed. A student in France or in China sends the
+   request from the address of the university instead.
 3. **Use the key.** The answer has a key until 31 October 2027, for the computer ``ABCD-EFGH``. Awa pastes
    it and presses **Use this key**.
 

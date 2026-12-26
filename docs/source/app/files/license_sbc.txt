@@ -29,9 +29,10 @@ le développeur principal.
 2. Licence académique. Elle est destinée aux étudiants, aux enseignants
    et aux chercheurs de tout établissement académique, dans tous les pays,
    pour les cours, les mémoires, les thèses et la recherche.
-   a. La personne prouve son inscription ou sa fonction, par exemple par
-      une liste signée de son établissement. Une adresse électronique de
-      l'établissement n'est pas nécessaire.
+   a. La demande vient de l'adresse électronique de l'établissement. En
+      Afrique, où beaucoup d'étudiants n'en ont pas, une autre preuve
+      suffit : une liste signée de l'établissement, la confirmation d'un
+      enseignant, une carte d'étudiant ou un certificat d'inscription.
    b. La clé est pour un ordinateur, ou pour ceux d'une salle, et pour
       un an au plus. Elle peut être renouvelée.
    c. Elle ne permet aucun travail payé, ni aucune étude pour une
@@ -103,9 +104,10 @@ UFHB, UFR STRM. The lead developer gives the keys on its behalf.
 2. Academic license. It is for the students, teachers and researchers of
    any academic institution, in all countries, for courses, theses and
    research.
-   a. The person proves an enrolment or a position, for example with a
-      list signed by the school. An e-mail address of the school is not
-      necessary.
+   a. The request comes from the e-mail address of the institution. In
+      Africa, where many students have none, another proof is enough: a
+      list signed by the institution, the word of a teacher, a student
+      card or a certificate of enrolment.
    b. The key is for one computer, or for those of a classroom, and for
       one year at most. It can be renewed.
    c. It does not allow any paid work, nor any study for a company or an
