@@ -132,8 +132,39 @@ distance. Without a recorded blast, SBC uses the standard with a wide doubt. **R
 ``charge`` that explodes at the same time (kg) and ``speed`` of the ground (mm/s), and makes the doubt smaller. The method and its tests are
 in :ref:`guide-blasting`.
 
-SBC advises, and the person who signs the blast decides. The rocks that fly are not counted: they can kill much farther than these
-distances.
+These distances do not count the rocks that fly, which can kill much farther. The next figure does.
+
+.. _app-quarry-zones:
+
+Zones to empty before a blast
+-----------------------------
+
+The figure *Blast: zones to empty* says how far to take away the people and the machines. It counts the rocks that fly, the vibration
+and the air:
+
+.. figure:: /images/app/quarry_zones.png
+   :alt: SBC with a small blast in a quarry, the zone of the machines at 150 m, the zone of the people at 500 m, and a road to close.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The simulated quarry of the examples. The colors say what to do before the blast: the road in orange must be closed.
+
+#. Write the plan of the holes: diameter, burden, stemming, and the charge that fires at the same time.
+#. Write the **Distance of the people** of your national regulation. SBC does not have it. Without it, SBC takes 500 m and says that this
+   is not the law of your country. The zone is larger when the holes can throw a rock farther, and never smaller.
+#. Press **Read the corners** if you fire only a part of the permit. The zones start from this part.
+#. The tab **Interpretation** lists the houses to empty and the roads to close.
+#. ``File > Export results`` writes the **Report to sign**: one page (``.html``) to print, check and sign.
+
+*Blast: rocks that fly* gives the chance that the farthest rock passes each distance. Film your blasts and measure the farthest rock:
+**Read recorded throws** takes a table with ``diameter`` (mm), ``burden``, ``stemming`` and ``distance`` (m), and corrects this chance for
+your quarry. The method and its tests are in :ref:`guide-blasting-zones`. The :ref:`map of the project <app-space>` shows the zones too.
+
+.. warning::
+
+   SBC advises. The person who signs the blast decides, and can only make a zone larger. A cave, a weak layer or a hole with too much
+   explosive can throw a rock farther than any formula says.
 
 Settings
 --------
@@ -141,6 +172,8 @@ Settings
 .. sbc-settings:: Quarry
 
 .. sbc-settings:: Houses around, and blasts
+
+.. sbc-settings:: Zones to empty before a blast
 
 After the boreholes
 -------------------

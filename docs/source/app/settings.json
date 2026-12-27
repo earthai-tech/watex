@@ -365,6 +365,10 @@
    "text": "Gives the usual values below. For another country or a company, write your own numbers: they take the place of those of the country. Ask the administration, because the law can change."
   },
   {
+   "title": "Distance of the people",
+   "text": "Nobody outside a shelter closer than this to a blast (m). Write the number of your national regulation: SBC does not have it. Empty is 500 m, and the report says that it is not the law of your country. The zone is larger when the holes can throw a rock farther."
+  },
+  {
    "title": "Least distance to a house",
    "text": "No blast closer than this to a building (m). For Côte d'Ivoire it is 500 m, the practice of the profession. Empty is the value of the country."
   },
@@ -379,6 +383,36 @@
   {
    "title": "Recorded blasts",
    "text": "A table with the <i>distance</i> (m), the <i>charge</i> that explodes at the same time (kg) and the <i>speed</i> that a seismograph measured (mm/s). They correct the usual law, and make the doubt on the charge smaller. Without them, SBC uses the standard with a wide doubt."
+  }
+ ],
+ "Zones to empty before a blast": [
+  {
+   "title": "Diameter of the holes",
+   "text": "Diameter of the holes of the blast (mm), such as 89. With the density of the explosive, it gives the charge in one metre of hole."
+  },
+  {
+   "title": "Smallest burden",
+   "text": "The rock in front of the first row of holes (m), where it is the thinnest. A small burden throws rocks much farther."
+  },
+  {
+   "title": "Stemming",
+   "text": "The top of the hole that is closed with gravel (m). When it is short, the rocks go up and fall far away."
+  },
+  {
+   "title": "Charge at the same time",
+   "text": "The explosive that fires in the same delay (kg). It gives the zones of the vibration and of the air."
+  },
+  {
+   "title": "Density of the explosive",
+   "text": "About 0.85 for ANFO, and 1.2 for an emulsion. Empty is 1.2, which gives larger zones."
+  },
+  {
+   "title": "Corners of this blast",
+   "text": "The part of the quarry to fire this time: a table with <i>easting</i> and <i>northing</i>, a .gpx or a .kml. The zones start from it. Without it, they start from all the permit."
+  },
+  {
+   "title": "Recorded throws",
+   "text": "Film your blasts, and measure the farthest rock. A table with <i>diameter</i> (mm), <i>burden</i> and <i>stemming</i> (m), and the <i>distance</i> of this rock (m). The <i>density</i> is optional."
   }
  ],
  "Blocks, known zones and limits": [

@@ -22,7 +22,9 @@ def draw_zones(
     zones: BlastZones, background: str | None, ax: Axes | None
 ) -> Axes:
     around = 1.15 * zones.people_
-    ax = draw_around(zones.near_, background, around, ax, ring=False)
+    ax = draw_around(
+        zones.near_, background, around, ax, to_do=zones._to_do
+    )
     limits = (*ax.get_xlim(), *ax.get_ylim())
     for zone, color in _COLORS.items():
         distance = getattr(zones, f"{zone}_")

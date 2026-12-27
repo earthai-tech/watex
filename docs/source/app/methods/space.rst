@@ -142,6 +142,8 @@ A click on a profile or a sounding opens its curve in the same way.
      - A quarry or an :ref:`ore <app-ore-grade>` is estimated, the bodies of a view in 3D are found, or the station of a profile is found. Click one to read its length
    * - Houses, roads, water
      - They were read :ref:`around the permit <app-quarry-around>`. Red is too close, orange is not sure, green is far enough
+   * - Zones of a blast
+     - The figure *Blast: zones to empty* was opened. Orange is the :ref:`zone of the machines <app-quarry-zones>`, red the zone of the people
 
 .. warning::
 

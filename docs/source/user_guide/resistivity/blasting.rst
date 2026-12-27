@@ -178,7 +178,7 @@ The house at 515 m is in the list because of the error of the map: it can be clo
    :align: center
    :width: 85%
 
-   The invented quarry again. The zones are around the blue part.
+   The invented quarry again. The zones are around the blue part, and the colors say what to do before the blast.
 
 **The people** stay outside of the largest of three distances: the one of the rules, four times the throw of a careful formula, and the distance that 1 blast in 100 passes.
 

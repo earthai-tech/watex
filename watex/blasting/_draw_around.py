@@ -19,6 +19,12 @@ _STATUS = {
     "not sure": "#f08c00",
     "far enough": "#2b8a3e",
 }
+_TO_DO = {
+    "empty": ("#c92a2a", "Nobody in it"),
+    "close": ("#f08c00", "Close and guard"),
+    "check": ("#7048e8", "Check"),
+    "": ("#2b8a3e", "Outside"),
+}
 _LINES = {
     "road": ("#7a5c3e", 1.4),
     "path": ("#b59f86", 0.7),
@@ -35,9 +41,14 @@ def draw_around(
     around: float | None,
     ax: Axes | None,
     *,
-    ring: bool = True,
+    to_do: np.ndarray | None = None,
 ) -> Axes:
-    """``ring`` draws the line at the distance of the rules."""
+    """Draw the quarry and the places around it.
+
+    The colors say if a place is far enough for the rules. With
+    ``to_do``, one word for each place, they say what to do before a
+    blast, and the distance of the rules is not drawn.
+    """
     from matplotlib.collections import LineCollection, PolyCollection
 
     rules, table = near.rules_, near._table
@@ -60,6 +71,11 @@ def draw_around(
 
         credits.append(find_background(background, None).credit)
 
+    if to_do is None:
+        words = table["status"]
+        marks = {s: (c, s.capitalize()) for s, c in _STATUS.items()}
+    else:
+        words, marks = to_do, _TO_DO
     shown = set()
     for kind, (color, width) in _LINES.items():
         some = table[table["kind"] == kind]
@@ -72,10 +88,11 @@ def draw_around(
             )
         if parts and _is_seen(parts, low, high):
             shown.add(kind)
-    for status, color in _STATUS.items():
-        some = table[
-            (table["status"] == status) & (table["kind"] == "building")
-        ]
+    for word, (color, _) in marks.items():
+        chosen = table[words == word]
+        if word == "close":
+            _draw_ways(ax, chosen, color)
+        some = chosen[chosen["kind"] == "building"]
         parts = [p for o in some["outline"] for p in o if len(p) > 2]
         ax.add_collection(
             PolyCollection(
@@ -93,10 +110,8 @@ def draw_around(
             # A house is too small on a wide map without a mark.
             spots = [
                 p.mean(axis=0)
-                for o in table.loc[
-                    (table["status"] == status)
-                    & table["kind"].isin(kinds),
-                    "outline",
+                for o in chosen.loc[
+                    chosen["kind"].isin(kinds), "outline"
                 ]
                 for p in o
             ]
@@ -110,8 +125,10 @@ def draw_around(
                     ms=5 if marker == "s" else 7,
                     zorder=5,
                 )
-    _draw_quarry(near, ax)
-    ring = ring and rules.house_distance > 0
+    if to_do is None:
+        _draw_ground(near, ax)
+    ax.plot(*corners.T, color="black", lw=1.8, zorder=6)
+    ring = to_do is None and rules.house_distance > 0
     if ring:
         draw_ring(ax, corners, limits, rules.house_distance)
     ax.set_xlim(limits[:2])
@@ -130,7 +147,7 @@ def draw_around(
             fontsize=6,
             color="#666666",
         )
-    _write_legend(ax, near, shown, ring)
+    _write_legend(ax, near, shown, ring, marks.values())
     tidy(ax, "", below=None)
     if picture is not None:
         ax.grid(False)
@@ -159,7 +176,14 @@ def _load_picture(near, background, limits):
     )
 
 
-def _draw_quarry(near: BlastSurroundings, ax: Axes) -> None:
+def _draw_ways(ax: Axes, table, color: str) -> None:
+    """Draw the roads to close, also those known by one point."""
+    for part in (p for o in table["outline"] for p in o):
+        marker = "o" if len(part) == 1 else ""
+        ax.plot(*part.T, marker, ls="-", color=color, lw=3, zorder=3)
+
+
+def _draw_ground(near: BlastSurroundings, ax: Axes) -> None:
     ground = near.ground_
     for status, color in _STATUS.items():
         some = ground[ground["status"] == status]
@@ -173,7 +197,6 @@ def _draw_quarry(near: BlastSurroundings, ax: Axes) -> None:
             lw=0,
             zorder=3,
         )
-    ax.plot(*near._corners.T, color="black", lw=1.8, zorder=6)
 
 
 def draw_ring(ax, corners, limits, distance, color="#c92a2a") -> None:
@@ -199,15 +222,15 @@ def draw_ring(ax, corners, limits, distance, color="#c92a2a") -> None:
 
 
 def _write_legend(
-    ax: Axes, near: BlastSurroundings, shown, ring: bool
+    ax: Axes, near: BlastSurroundings, shown, ring: bool, marks
 ) -> None:
     """Name the colors: `tidy` makes the legend from these labels."""
     ax.plot([], [], color="black", lw=1.8, label="Quarry")
     if ring:
         name = f"{near.rules_.house_distance:g} m around"
         ax.plot([], [], "--", color="#c92a2a", label=name)
-    for status, color in _STATUS.items():
-        ax.plot([], [], "s", color=color, label=status.capitalize())
+    for color, label in marks:
+        ax.plot([], [], "s", color=color, label=label)
     for kind, (color, width) in _LINES.items():
         if kind in shown:
             name = kind.capitalize()
