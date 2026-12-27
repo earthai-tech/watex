@@ -40,6 +40,10 @@ Added
   distance with its error, what the rules allow, and the places to check on the field. See :ref:`guide-blasting`.
 - |Feature| :class:`~watex.BlastZones`: how far to take away the people and the machines before a blast, for the rocks that fly, the
   vibration and the air, and ``write_report``: a page to check and sign. :class:`~watex.BlastRules` has the new ``people_distance``, for the number of your national regulation. See :ref:`guide-blasting`.
+- |Feature| :class:`~watex.PlantSites`: places for the crusher, the stocks and the camp of a quarry, and the way of the trucks, with the
+  part of the draws where each place stays among the best. :func:`~watex.load_relief` reads the elevation of the ground from a free map. See :ref:`guide-blasting-plant`.
+- |Feature| :class:`~watex.MapShift`: how far a map is from the GPS, from three marks or more, with the marks to measure again. It finds
+  the crossings of roads by itself, and corrects the places. See :ref:`guide-blasting-shift`.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed

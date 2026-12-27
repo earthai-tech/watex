@@ -410,29 +410,18 @@ class BlastSurroundings(BaseSurveyModel):
             The file.
         """
         table = self.to_visit(count)
-        if "latitude" not in table:
-            raise SurveyError(
-                "The coordinate system is not known. Read the places "
-                "with load_places, or set places.attrs['crs']."
-            )
-        marks = "".join(
-            f'<wpt lat="{row.latitude:.7f}" lon="{row.longitude:.7f}">'
-            f"<name>{row.place} {escape(row.kind)}</name>"
-            f"<desc>{escape(str(row.name_))} {row.distance:.0f} m"
-            "</desc></wpt>\n"
-            for row in table.rename(
-                columns={"name": "name_"}
-            ).itertuples()
+        return write_marks(
+            path,
+            table[["easting", "northing"]].to_numpy(float),
+            [f"{r.place} {r.kind}" for r in table.itertuples()],
+            [
+                f"{name} {distance:.0f} m"
+                for name, distance in zip(
+                    table["name"], table["distance"], strict=True
+                )
+            ],
+            self._crs,
         )
-        path = Path(path)
-        path.write_text(
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<gpx version="1.1" creator="watex" '
-            'xmlns="http://www.topografix.com/GPX/1/1">\n'
-            f"{marks}</gpx>\n",
-            encoding="utf-8",
-        )
-        return path
 
     def plot(
         self,
@@ -470,6 +459,40 @@ class BlastSurroundings(BaseSurveyModel):
                 f"`kind` must be 'map'. Got {kind!r}."
             )
         return draw_around(self, background, around, ax)
+
+
+def write_marks(
+    path: str | Path,
+    spots: NDArray,
+    names: list[str],
+    notes: list[str],
+    crs: int | None,
+) -> Path:
+    """Write places in a file for a GPS or a phone."""
+    from ..utils.geo import to_latlon
+
+    if crs is None:
+        raise SurveyError(
+            "The coordinate system is not known. Read the places with "
+            "load_places, or set places.attrs['crs']."
+        )
+    latitude, longitude = to_latlon(*spots.T, epsg=crs)
+    marks = "".join(
+        f'<wpt lat="{a:.7f}" lon="{b:.7f}"><name>{escape(name)}</name>'
+        f"<desc>{escape(note)}</desc></wpt>\n"
+        for a, b, name, note in zip(
+            latitude, longitude, names, notes, strict=True
+        )
+    )
+    path = Path(path)
+    path.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<gpx version="1.1" creator="watex" '
+        'xmlns="http://www.topografix.com/GPX/1/1">\n'
+        f"{marks}</gpx>\n",
+        encoding="utf-8",
+    )
+    return path
 
 
 def _judge(distance: Any, error: Any, required: Any) -> NDArray:

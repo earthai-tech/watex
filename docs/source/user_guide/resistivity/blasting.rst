@@ -147,6 +147,53 @@ the map does not have:
 ``open_part_`` is the part of the quarry that is far enough from everything, and ``ground_`` has the charge of each small square. The corners of your quarry stay on your computer: the server only sees which
 large part of the world is read. Keep the credit of the maps on what you publish.
 
+.. _guide-blasting-shift:
+
+Compare the map with your GPS
+-----------------------------
+
+A satellite image can be some metres from the real place, and so are the roads and houses drawn on it. Go to three marks or more that the map shows, four if you can, and measure them with the GPS.
+:class:`~watex.MapShift` finds the shift of the map, its error, and the marks to measure again:
+
+.. code-block:: pycon
+
+   >>> marks = pd.DataFrame(
+   ...     {
+   ...         "name": ["crossing", "bridge", "school", "church"],
+   ...         "easting": [512, 1009, 311, 860],
+   ...         "northing": [408, 712, 1006, 180],
+   ...         "map_easting": [500, 1000, 300, 800],
+   ...         "map_northing": [400, 700, 1000, 180],
+   ...     }
+   ... )
+   >>> shift = wx.MapShift().fit(marks)
+   >>> shift.shift_.round(1).tolist(), round(shift.map_error_, 1)
+   ([10.7, 8.7], 4.5)
+   >>> shift.fit_log_
+   ['The map is 14 m from the GPS. Correct it with `correct`.', 'Measure again: church.']
+
+.. figure:: /images/user_guide/blast_shift.png
+   :alt: Three marks close to each other near the end of the arrow of the shift, and one red mark far to the east.
+   :align: center
+   :width: 70%
+
+   Each point is the difference between the GPS and the map. The church does not agree with the others. The circle holds the real shift 95 times in 100.
+
+If your marks are **crossings of roads**, you do not need to read them on the map. WATex looks for the crossings around, and for the one shift that fits them all. When two shifts are possible, it
+says so and gives no answer:
+
+.. code-block:: python
+
+   shift = wx.MapShift().fit(gps_points, places)
+   places = shift.correct(places)
+   near = wx.BlastSurroundings(rules="cote d'ivoire").fit(corners, places)
+
+:meth:`~watex.MapShift.correct` then moves only the places of the same source. The houses that a computer found come from another image, with another shift: keep their usual error, or measure the corners of some
+houses.
+
+A mark is refused when :math:`|\Delta_i - \bar\Delta|^2 > s^2 (1 - 1/n) \, \chi^2`, with :math:`\Delta_i` its difference, :math:`\bar\Delta` the shift, :math:`n` the number of marks and :math:`s` the errors of
+the GPS and of the mark together. The error of the shift is :math:`s / \sqrt{n}`.
+
 .. _guide-blasting-zones:
 
 Zones to empty before a blast
@@ -223,6 +270,70 @@ The report is one page to open in a browser, to print and to sign. It has the zo
    zones.write_report("blast_12.html", title="My quarry, blast 12", author="Awa", reviewer="")
 
 Without a ``reviewer``, it says that no blaster has checked it.
+
+.. _guide-blasting-plant:
+
+Places for the crusher, the stocks and the camp
+-----------------------------------------------
+
+:class:`~watex.PlantSites` takes the places around, or the zones of a blast, and the elevation of the ground. :func:`~watex.load_relief` reads it from a free map. Your own survey is better: give a table
+with ``easting``, ``northing`` and ``elevation``.
+
+.. code-block:: python
+
+   relief = wx.load_relief(corners, crs=32630)
+   plant = wx.PlantSites(wind_from=225).fit(near, relief)
+   plant.sites_
+   plant.plot(background="satellite")
+   plant.write_gpx("plant.gpx")
+
+.. figure:: /images/user_guide/blast_plant.png
+   :alt: Map of the relief with the quarry, three places for the crusher, the stocks and the camp, and the way of the trucks to the road.
+   :align: center
+   :width: 85%
+
+   The invented quarry near Tiassalé. The full squares are the first places, and the dashed line is the way of the trucks. The way stays away from the river, because a bridge costs much.
+
+WATex works in three steps:
+
+1. **It takes away what is forbidden.** The distances to the quarry, the houses, the roads and the water count the errors of the map. The steep ground, the valleys and your own zones in ``avoid``
+   go out too. ``land`` keeps the plant in your permit.
+2. **It compares what stays.** The reasons are the way of the trucks, the public road, the slope, and the dust that goes to the houses or to the camp.
+3. **It changes the weights and the slopes 200 times.** ``chance`` is the part of the draws where a place is allowed and among the best 5 % of the ground. A place with a small ``chance`` depends on your weights.
+
+The usual values are choices, not rules. Write those of your company in ``needs`` and ``weights``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * -
+     - Crusher
+     - Stocks
+     - Camp
+   * - Surface
+     - 1 ha
+     - 2 ha
+     - 0.5 ha
+   * - Highest slope
+     - 10 %
+     - 8 %
+     - 12 %
+   * - From the houses
+     - 500 m
+     - 500 m
+     - No limit
+   * - From the quarry
+     - Zone of the machines
+     - Zone of the machines
+     - Zone of the people
+
+The 500 m come from the `separation distances of Victoria, Australia <https://www.epa.vic.gov.au/sites/default/files/2025-08/Separation-distance-guideline_minor-updates2025-04-07.docx>`__, for a quarry that
+crushes. Your country can ask for another number. The road accepts slopes to 10 %, which ``max_grade`` changes.
+
+.. important::
+
+   These are places **to go and see**. The soil, the owners, the fields and the sacred places are not on the maps. The free relief is often wrong by some metres, so it is not enough to build.
 
 Rules of your country
 ---------------------
@@ -346,6 +457,42 @@ The first doubt was chosen with these four sites, so they are not a proof. A sma
 
 Without a record, a site that shakes much more than usual is not protected enough. So make the first blasts smaller, and record them.
 
+**The shift of a map.** On 166 real crossings around Tiassalé, WATex moved the map by a known shift of about 10 m in each direction, and added the errors of a GPS. Each row has 800 tests:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 20 20 20
+
+   * - Marks
+     - WATex answers
+     - Usual error of the shift
+     - Wrong mark found
+   * - 4, read on the map
+     - 100 %
+     - 4 m
+     -
+   * - 4, one is wrong by 50 m
+     - 97 %
+     - 4 m
+     - 100 %
+   * - 4 crossings, found by WATex
+     - 94 %
+     - 3 m
+     -
+   * - 4 crossings, one is wrong by 50 m
+     - 68 %
+     - 4 m
+     - 94 %
+   * - 6 crossings, one is wrong by 50 m
+     - 99 %
+     - 3 m
+     - 95 %
+
+No shift was wrong by more than 15 m, and the circle held the real one 92 to 96 times in 100. When WATex does not answer, measure more marks.
+
+**The places of the plant.** For 24 invented quarries in the south of Côte d'Ivoire, the slopes were read again on another free relief, Copernicus GLO-30, which WATex did not use. All the 72 places for the crusher
+were under 10 % there too, against 93 % of the ground that the first relief allows. No engineer has checked a proposed place on the field yet.
+
 **The rocks that fly.** These zones are without the 500 m of the rules, with the density of a light explosive, which gives the smallest zones:
 
 .. list-table::
@@ -383,6 +530,14 @@ used. For the two Indonesian sites, only the mean of the holes is published. The
 .. code-dropdown:: /../scripts/check_blast_zones.py
    :language: python
    :title: View the script of the tests of the rocks that fly
+
+.. code-dropdown:: /../scripts/check_map_shift.py
+   :language: python
+   :title: View the script of the tests of the shift
+
+.. code-dropdown:: /../scripts/check_plant_sites.py
+   :language: python
+   :title: View the script of the tests of the plant
 
 .. code-dropdown:: /../scripts/check_blast_law.py
    :language: python
