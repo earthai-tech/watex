@@ -18,9 +18,9 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
-   * - .. _app-0-39:
+   * - .. _app-0-40:
 
-       0.39
+       0.40
      - 27
      - :ref:`Monitoring <app-monitoring>` of a dam, a tailings storage or a landfill: the changes between dates, the zones in alarm,
        and a report to sign each month

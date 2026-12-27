@@ -92,4 +92,4 @@ What SBC does not do
 - It was tested on two years of real measurements without a leak, and on leaks that we added in them: :ref:`guide-monitoring-alarms` has the results.
   A real leak in a dam has not been compared yet.
 
-An SBC before 0.39 does not open a project that has a monitoring.
+An SBC before 0.40 does not open a project that has a monitoring.
