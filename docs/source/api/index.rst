@@ -250,7 +250,10 @@ Blasts of a quarry
    BlastVibration
    BlastSurroundings
    BlastZones
+   PlantSites
+   MapShift
    load_places
+   load_relief
    BlastRules
    blast_rules
 

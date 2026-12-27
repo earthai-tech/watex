@@ -560,6 +560,8 @@ def test_every_method_has_a_name():
         wx.BlastVibration,
         wx.BlastSurroundings,
         wx.BlastZones,
+        wx.MapShift,
+        wx.PlantSites,
         wx.TargetBodies,
         # They read several surveys.
         wx.ERT3D,
