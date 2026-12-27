@@ -11,11 +11,11 @@ from scipy import stats
 
 from ..api.docs import SHARED_DOCS
 from ..api.registry import register
-from ..api.typing import ArrayLike
+from ..api.typing import ArrayLike, NDArray
 from ..base import BaseSurveyModel
 from ..compat.sklearn import FRACTION, POSITIVE
 from ..decorators import with_docs
-from ..exceptions import ValidationError
+from ..exceptions import SurveyError, ValidationError
 from ._around import _SURE, BlastSurroundings
 from ._shapes import measure, read_corners
 from ._throw import careful_throw, learn_throw, read_design
@@ -33,6 +33,9 @@ _NAMES = {
 # Circular 2 of 2003 of the safety administration of the mines of
 # India, after a rock that flew 412 m. For a country without a number.
 _PEOPLE_USUAL = 500.0
+# A corner of the blast can be this far outside of the quarry (m): more
+# than the error of a GPS, and less than a wrong datum.
+_OUTSIDE = 50.0
 # Pressure of the air, AS 2187.2: from 10 to 100 for holes that are
 # closed well, 90 times in 100, and a power of the scaled distance.
 _AIR = np.log(10 * 100) / 2, np.log(100 / 10) / 2 / 1.645
@@ -179,7 +182,8 @@ class BlastZones(BaseSurveyModel):
             one counts.
         blast : array-like or DataFrame, optional
             The (easting, northing) of the corners of this blast (m).
-            By default, all the quarry.
+            By default, all the quarry. A corner more than 50 m
+            outside of the quarry is refused.
         throws : DataFrame, optional
             Recorded blasts of the site: the same columns, and the
             ``distance`` of the farthest rock (m).
@@ -204,7 +208,7 @@ class BlastZones(BaseSurveyModel):
         self._corners = (
             near._corners
             if blast is None
-            else read_corners("blast", blast)
+            else _read_blast(blast, near._corners, log)
         )
         holes = read_design("holes", holes, log, extra=[])
         if throws is not None:
@@ -476,3 +480,28 @@ class BlastZones(BaseSurveyModel):
         return write_report(
             self, Path(path), title, author, reviewer, background
         )
+
+
+def _read_blast(
+    blast: ArrayLike | pd.DataFrame, quarry: NDArray, log: list[str]
+) -> NDArray:
+    """Return the corners of the blast, which must be in the quarry.
+
+    With corners in another coordinate system, the houses would look
+    far away, and nobody would leave them.
+    """
+    corners = read_corners("blast", blast)
+    spots = [[corner[None]] for corner in corners]
+    away, _ = measure(quarry, spots, ["point"] * len(spots))
+    far = float(away.max())
+    if far > _OUTSIDE:
+        raise SurveyError(
+            f"A corner of the blast is {far:,.0f} m outside of the "
+            "quarry. Check it, and use the same coordinate system."
+        )
+    if far > 1:
+        log.append(
+            f"The blast goes {far:.0f} m outside of the quarry. Check "
+            "its corners."
+        )
+    return corners

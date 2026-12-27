@@ -214,7 +214,7 @@ The cut-off depends on the price of the metal and on the costs, and both change.
 
    Tonnes and mean grade against the cut-off grade.
 
-A simple first value is :math:`g_c = C / (R \, P)`, with the cost :math:`C` of the plant and of the offices for one tonne of ore, the part :math:`R` of the metal that the plant recovers, and the price :math:`P` of the metal.
+A simple first value comes from the costs, the recovery of the plant and the price: see :eq:`eq-cut-off`.
 
 Where to drill next
 -------------------
@@ -241,15 +241,11 @@ How the numbers are made
 ------------------------
 
 1. The chargeability over that of the ground without ore, and the resistivity, are read in each cell.
-2. The logarithm of the grade :math:`g` is a trend that follows both readings :math:`m_1` and :math:`m_2`, plus a rest :math:`e` that is linked in space:
-
-   .. math::
-
-      \log(g + g_0) = a + b_1 m_1 + b_2 m_2 + e, \qquad \operatorname{cov}(e_i, e_j) = \sigma^2 \exp(-h_{ij} / r)
-
-   This is kriging with an external drift. The small :math:`g_0` is 5 percent of the cut-off.
-3. Nobody knows :math:`b`, :math:`\sigma`, :math:`r` and the part that changes from one sample to the next. WATex tries many values and keeps each one as often as the boreholes support it. A few boreholes start from what sulfides usually do: a grade in proportion to the chargeability.
+2. The logarithm of the grade follows both, plus a rest that is linked in space. This is kriging with an external drift.
+3. A few boreholes can not give all the numbers of this model. WATex starts from what sulfides usually do, a grade in proportion to the chargeability, and keeps 15 models with the weight that the boreholes give them.
 4. Two hundred possible deposits are drawn. All agree with the boreholes. The ranges are those of their tonnes, grades and metal.
+
+The equations, the doubt that the range holds, and what separates it from a resource and a reserve are in :ref:`theory-ore-grade`.
 
 Test on simulated deposits
 --------------------------

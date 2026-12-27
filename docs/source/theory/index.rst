@@ -18,6 +18,8 @@ Scientific background
    inversion
    polarization
    bodies
+   quarry
+   ore_grade
    self_potential
    pumping
    validation

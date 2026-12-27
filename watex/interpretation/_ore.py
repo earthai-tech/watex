@@ -11,7 +11,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 from ..api.docs import SHARED_DOCS
-from ..api.registry import register
+from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..base import BaseSurveyModel
 from ..compat.sklearn import (
@@ -75,6 +75,15 @@ class _Site(NamedTuple):
         "The ore holds sulfides or other minerals that polarize, and "
         "ground that does not polarize has no ore. The relation of "
         "the grade with the chargeability is the same in the block."
+    ),
+    reference=Reference(
+        authors=("Journel, A. G.",),
+        year=1974,
+        title="Geostatistics for conditional simulation of ore bodies",
+        journal="Economic Geology",
+        volume="69",
+        pages="673-687",
+        doi="10.2113/gsecongeo.69.5.673",
     ),
 )
 @with_docs(SHARED_DOCS)
