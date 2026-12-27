@@ -134,6 +134,19 @@ in :ref:`guide-blasting`.
 
 These distances do not count the rocks that fly, which can kill much farther. The next figure does.
 
+.. _app-quarry-shift:
+
+Correct the free map with your GPS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The roads and houses of a free map can be some metres from their real place. Measure three crossings of roads or more with your GPS, four
+if you can, and write a table with ``easting`` and ``northing``. **Read marks of the GPS** then finds them on the map, and moves the roads
+and the houses of the same source.
+
+The figure *Map: its shift from the GPS* shows the shift and the marks to measure again. When two shifts are possible, SBC says so and
+does not move the map. For marks that you read on an image, add ``map_easting`` and ``map_northing``: SBC then shows the shift of this
+image, and leaves the free map where it is. The method and its tests are in :ref:`guide-blasting-shift`.
+
 .. _app-quarry-zones:
 
 Zones to empty before a blast
@@ -166,6 +179,34 @@ your quarry. The method and its tests are in :ref:`guide-blasting-zones`. The :r
    SBC advises. The person who signs the blast decides, and can only make a zone larger. A cave, a weak layer or a hole with too much
    explosive can throw a rock farther than any formula says.
 
+.. _app-quarry-plant:
+
+Places for the crusher, the stocks and the camp
+-----------------------------------------------
+
+The figure *Plant: crusher, stocks, camp and road* proposes where to put the plant, and the way of the trucks to the public road:
+
+.. figure:: /images/app/quarry_plant.png
+   :alt: SBC with the relief around a quarry, places for the crusher, the stocks and the camp, the way of the trucks, and their table.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The invented permit near Tiassalé. The full squares are the first places.
+
+#. Press **Read the houses around** (F5). It brings the relief of the ground too, and the project keeps both.
+#. Write the surfaces that you need, and where the wind comes from. The usual values are in grey.
+#. Write the plan of the holes in *Blast: zones to empty*. The crusher and the camp then stay outside of the zones of your blast.
+#. The **zones to avoid** of the permit count here too: a field, a sacred forest, or good rock to dig later.
+#. The tab **Interpretation** says why each place is good. *Stays good* is the part of the trials where the place is still among the best,
+   when the weights and the slopes change.
+#. ``File > Export results`` writes the places for Google Earth or a GPS (``.gpx``). The :ref:`map of the project <app-space>` shows them.
+
+.. important::
+
+   These are places **to go and see**. The maps do not know the soil, the owners, the fields and the sacred places, and the free relief can
+   be wrong by some metres. The method and its tests are in :ref:`guide-blasting-plant`.
+
 Settings
 --------
 
@@ -174,6 +215,8 @@ Settings
 .. sbc-settings:: Houses around, and blasts
 
 .. sbc-settings:: Zones to empty before a blast
+
+.. sbc-settings:: Places for the plant
 
 After the boreholes
 -------------------

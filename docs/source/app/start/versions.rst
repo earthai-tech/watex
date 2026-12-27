@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-38:
+
+       0.38
+     - 27
+     - :ref:`Places for the plant <app-quarry-plant>` of a quarry: the crusher, the stocks, the camp and the way of the trucks, away from
+       the houses, the steep ground and the valleys. :ref:`Marks of the GPS <app-quarry-shift>` correct the free map
    * - .. _app-0-37:
 
        0.37

@@ -383,6 +383,10 @@
   {
    "title": "Recorded blasts",
    "text": "A table with the <i>distance</i> (m), the <i>charge</i> that explodes at the same time (kg) and the <i>speed</i> that a seismograph measured (mm/s). They correct the usual law, and make the doubt on the charge smaller. Without them, SBC uses the standard with a wide doubt."
+  },
+  {
+   "title": "Marks of the GPS",
+   "text": "Go to three crossings of roads or more, four if you can, and measure them with the GPS. The table has <i>easting</i> and <i>northing</i>, and a <i>name</i> if you like. SBC finds them on the free map, moves the map, and says which mark to measure again. For marks read on an image, add <i>map_easting</i> and <i>map_northing</i>."
   }
  ],
  "Zones to empty before a blast": [
@@ -413,6 +417,32 @@
   {
    "title": "Recorded throws",
    "text": "Film your blasts, and measure the farthest rock. A table with <i>diameter</i> (mm), <i>burden</i> and <i>stemming</i> (m), and the <i>distance</i> of this rock (m). The <i>density</i> is optional."
+  }
+ ],
+ "Places for the plant": [
+  {
+   "title": "Surface of the crusher",
+   "text": "Ground for the crusher and its machines (ha). Empty is 1 ha, a usual choice."
+  },
+  {
+   "title": "Surface of the stocks",
+   "text": "Ground for the crushed rock that waits for the trucks (ha). Empty is 2 ha."
+  },
+  {
+   "title": "Surface of the camp",
+   "text": "Ground for the offices and the camp (ha). Empty is 0.5 ha. The camp stays outside of the zone of the people."
+  },
+  {
+   "title": "Crusher and stocks to a house",
+   "text": "Least distance to a house, for the noise and the dust (m). Empty is 500 m, from the guide of the State of Victoria, in Australia. Write the number of your country."
+  },
+  {
+   "title": "Main wind",
+   "text": "Where the wind comes from: 0 is the north, 90 the east, 180 the south, 225 the south-west. SBC then keeps the dust away from the houses and the camp."
+  },
+  {
+   "title": "Slope of the road",
+   "text": "The steepest slope that the trucks accept (%). Empty is 10."
   }
  ],
  "Blocks, known zones and limits": [

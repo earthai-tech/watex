@@ -29,15 +29,17 @@ def draw_plant(
     from matplotlib.collections import LineCollection
     from matplotlib.colors import LightSource
     from matplotlib.patches import Rectangle
+    from matplotlib.ticker import MaxNLocator
 
     ground, near = plant._ground, plant.near_
     half = ground.step / 2
-    limits = (
+    whole = (
         ground.x[0] - half,
         ground.x[-1] + half,
         ground.y[0] - half,
         ground.y[-1] + half,
     )
+    limits = _find_limits(plant, whole)
     credits = [c for c in (near._credit, plant._credit) if c]
     wide = (limits[1] - limits[0]) / (limits[3] - limits[2])
     ax = new_axes(ax, (7.6, float(np.clip(7 / wide, 4, 9))))
@@ -53,7 +55,7 @@ def draw_plant(
         )
         ax.imshow(
             light,
-            extent=limits,
+            extent=whole,
             origin="lower",
             cmap="gray",
             vmin=-0.6,
@@ -158,8 +160,28 @@ def draw_plant(
             color="#666666",
         )
     tidy(ax, "", below=None)
+    # Six digits need room.
+    ax.xaxis.set_major_locator(MaxNLocator(4))
     ax.grid(False)
     return ax
+
+
+def _find_limits(plant: PlantSites, whole: tuple) -> tuple:
+    """Return what to show: the plant, its road and the quarry."""
+    spots = [plant.near_._corners]
+    for table in (plant.sites_, plant.road_):
+        spots.append(table[["easting", "northing"]].to_numpy(float))
+    spots = np.vstack(spots)
+    low, high = spots.min(axis=0), spots.max(axis=0)
+    more = max(0.2 * (high - low).max(), 250.0)
+    # A square map keeps its size in any window.
+    more = more + ((high - low).max() - (high - low)) / 2
+    return (
+        max(low[0] - more[0], whole[0]),
+        min(high[0] + more[0], whole[1]),
+        max(low[1] - more[1], whole[2]),
+        min(high[1] + more[1], whole[3]),
+    )
 
 
 def draw_shift(found: MapShift, ax: Axes | None) -> Axes:
