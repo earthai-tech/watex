@@ -29,7 +29,7 @@ calculation lasts more than a second, and shows each of its steps.
    * - Log
      - One line for each iteration, then the result and its remarks
    * - Curve
-     - The misfit of each iteration
+     - The misfit of each iteration, with the last value. The green line is the goal, 1. The last point turns green when it is there
 
 Read a line of the log
 ----------------------
@@ -59,6 +59,25 @@ The curve begins again with the second part.
      - The error of the data is too large: reduce it to see more detail
    * - The last iteration still changes a lot
      - Increase *Iterations*
+
+.. _app-misfit-look:
+
+Choose the look of the curve
+----------------------------
+
+.. figure:: /images/app/misfit_looks.png
+   :alt: The same inversion with the four looks of the curve.
+   :align: center
+   :width: 100%
+
+   The same inversion with the four looks of ``View > Misfit of the inversions``.
+
+- **Line and points**: the simplest.
+- **Shade and goal**: the usual one, with the goal at 1.
+- **Logarithmic, with a goal zone**: the last iterations are easier to tell apart.
+- **With the change of the model**: bars under the curve say if the section still moves.
+
+SBC keeps your choice. A calculation that tries several models, and does not improve one, has no goal: its axis says *Model tried*.
 
 After the calculation
 ---------------------
