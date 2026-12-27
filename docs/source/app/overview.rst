@@ -151,9 +151,9 @@ Files
    * - :ref:`app-open`
      - The formats, and the choice of the columns
    * - :ref:`app-projects`
-     - Save your work, and find it again after an accident
+     - Save your work, see its history, and find it again after an accident
    * - :ref:`app-results`
-     - Figures for a report, and tables for Excel
+     - Figures, tables for Excel, and a complete report
    * - :ref:`app-problems`
      - What a message means, and what to do
    * - :ref:`app-license`

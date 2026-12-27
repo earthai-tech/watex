@@ -188,6 +188,8 @@ _UNIFIED = {
     "ip": "phase",
     "err": "error",
 }
+#: Units written in these files, as a part of the usual one.
+_PARTS = {"ma": 1e-3, "mv": 1e-3, "%": 1e-2}
 
 
 def _read_unified(
@@ -204,10 +206,15 @@ def _read_unified(
             f"{path.name!r} is not a file of pyGIMLi or BERT. It "
             "needs the electrodes, then the measurements."
         ) from error
+    if {"u", "i"} <= set(table) and not {"r", "rhoa"} & set(table):
+        table["r"] = table["u"] / table["i"]
     names = {c: _UNIFIED[c] for c in table if c in _UNIFIED}
     table = table[list(names)].rename(columns=names)
     if not {"resistance", "resistivity"} & set(table):
         raise SurveyError(f"{path.name!r} has no resistance.")
+    if "error" in table:
+        # The instrument writes 0 for a very small one.
+        table["error"] = table["error"].clip(lower=1e-6)
     if not {"a", "m"} <= set(table):
         raise SurveyError(f"{path.name!r} does not name A and M.")
     x = places["x"].to_numpy()
@@ -235,18 +242,27 @@ def _read_part(
 ) -> tuple[pd.DataFrame, list[str]]:
     """Read a number of rows, the names, and the rows."""
     count = int(lines[0].split("#")[0])
-    start, names = 1, usual
+    start, words = 1, []
     if lines[1].startswith("#"):
-        words = lines[1].lstrip("# ").split()
-        # "rhoa/Ohmm" names its unit too.
-        start, names = 2, [w.split("/")[0].lower() for w in words]
+        start, words = 2, lines[1].lstrip("# ").lower().split()
+    # Some instruments write several tabs at the end.
     rows = [
         [float(v) for v in one.split("#")[0].split()]
         for one in lines[start : start + count]
     ]
-    if len(rows) < count or {len(row) for row in rows} != {len(names)}:
+    width = min((len(row) for row in rows), default=0)
+    # The line can also be a sentence: "x z position of each one".
+    if width < len(words) or not {"x", "a"} & set(words):
+        words = usual
+    if len(rows) < count or width < len(words):
         raise ValueError("rows")
-    return pd.DataFrame(rows, columns=names), lines[start + count :]
+    part = {}
+    for number, word in enumerate(words):
+        # "u/mV" names its unit too.
+        name, _, unit = word.partition("/")
+        values = [row[number] for row in rows]
+        part[name] = np.array(values) * _PARTS.get(unit, 1)
+    return pd.DataFrame(part), lines[start + count :]
 
 
 def _read_wda(path: Path) -> pd.DataFrame:
@@ -316,6 +332,8 @@ def _parse(
         # Sub-array, a line of text, then 0 or 1.
         resistance = int(_numbers(lines[5])[0]) == 1
         at = 6
+        if lines[at].lower().startswith("type of geometric"):
+            at += 2
     elif kind not in _ARRAYS:
         names = ", ".join(f"{k} ({v[0]})" for k, v in _ARRAYS.items())
         raise SurveyError(
@@ -327,7 +345,9 @@ def _parse(
         at += 2
     count = int(_numbers(lines[at])[0])
     middle = int(_numbers(lines[at + 1])[0]) == 1
-    polarized = int(_numbers(lines[at + 2])[0]) == 1
+    # 11 is a chargeability in several windows of time.
+    polarized = int(_numbers(lines[at + 2])[0]) in (1, 11)
+    several = int(_numbers(lines[at + 2])[0]) == 11
     at += 3
     name = unit = ""
     window: list[float] = []
@@ -346,8 +366,9 @@ def _parse(
             "not all be read."
         )
     at += count
+    hill = None
     if kind == _GENERAL:
-        place, values = _general(rows)
+        place, values, hill = _general(rows)
     else:
         place, values = _usual(rows, kind, middle)
     table = pd.DataFrame(place, columns=list("abmn"))
@@ -358,24 +379,50 @@ def _parse(
         size = np.abs(values[:, 0])
         table["error"] = np.maximum(values[:, 1], 1e-6 * size) / size
         at_value = 2
+    if several:
+        window = _join_windows(values, at_value, window, log)
     if polarized:
         _add_polarization(
             table, values[:, at_value], name, unit, window, log
         )
     # For a phase, the second number is the frequency.
     spectral = "phase" in table and len(window) > 1 and window[1] > 0
-    return (
-        table,
-        *_ground(lines[at:]),
-        window[1] if spectral else None,
+    ground, slope = _ground(lines[at:])
+    if ground is None and hill is not None:
+        ground = hill
+        log.append(
+            "The elevations written beside the electrodes were read."
+        )
+    return table, ground, slope, window[1] if spectral else None
+
+
+def _join_windows(
+    values: NDArray, at: int, window: list[float], log: list[str]
+) -> list[float]:
+    """Put the mean of the windows of time in the first column.
+
+    The line has their number, the delay, and the length of each.
+    """
+    count = int(window[0])
+    length = np.array(window[2 : 2 + count])
+    parts = values[:, at : at + count]
+    if count < 1 or parts.shape[1] != count or len(length) != count:
+        raise ValueError("the windows of time do not agree")
+    values[:, at] = parts @ length / length.sum()
+    log.append(
+        f"The chargeability is the mean of {count} windows of time, "
+        f"{length.sum():g} s in all. Long windows count more."
     )
+    return [window[1], float(length.sum())]
 
 
-def _general(rows: list[list[float]]) -> tuple[NDArray, NDArray]:
+def _general(
+    rows: list[list[float]],
+) -> tuple[NDArray, NDArray, pd.DataFrame | None]:
     """Read lines: count, x and z of each electrode, then values."""
     place = np.full((len(rows), 4), np.nan)
     order = {2: (0, 2), 3: (0, 2, 3), 4: (0, 1, 2, 3)}
-    values = []
+    values, points = [], []
     for i, row in enumerate(rows):
         n = int(row[0])
         if n not in order:
@@ -383,8 +430,16 @@ def _general(rows: list[list[float]]) -> tuple[NDArray, NDArray]:
                 f"Measurement {i} has {n} electrodes. Expected 2 to 4."
             )
         place[i, order[n]] = row[1 : 1 + 2 * n : 2]
+        points += zip(
+            row[1 : 1 + 2 * n : 2], row[2 : 1 + 2 * n : 2], strict=True
+        )
         values.append(row[1 + 2 * n :])
-    return place, np.array(values, dtype=float)
+    hill = pd.DataFrame(points, columns=["x", "elevation"])
+    hill = hill.drop_duplicates().sort_values("x", ignore_index=True)
+    # Two heights at one place are electrodes in a borehole.
+    if hill["x"].duplicated().any() or np.ptp(hill["elevation"]) == 0:
+        hill = None
+    return place, np.array(values, dtype=float), hill
 
 
 def _usual(
@@ -453,7 +508,7 @@ def _ground(lines: list[str]) -> tuple[pd.DataFrame | None, bool]:
     if len(lines) < start + 2:
         return None, False
     flag, count = (_numbers(line) for line in lines[start : start + 2])
-    if not flag or int(flag[0]) not in (1, 2) or not count:
+    if not flag or int(flag[0]) not in (1, 2) or not any(count):
         return None, False
     n = int(count[0])
     points = [

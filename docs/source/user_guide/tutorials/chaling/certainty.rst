@@ -116,7 +116,7 @@ The report has another argument for zone 1: four short electromagnetic lines (S0
 Many sections
 -------------
 
-:meth:`~watex.ERT.explore` finds many sections that explain the same data. On G2010 it takes 3 to 4 minutes:
+:meth:`~watex.ERT.explore` finds many sections that explain the same data. On G2010 it takes about 5 minutes:
 
 .. code-block:: python
 
@@ -133,17 +133,16 @@ Many sections
      - Median
      - High
    * - 16 to 27
-     - 5
-     - 7
-     - 11
+     - 4
+     - 6
+     - 10
    * - 27 to 46
-     - 227
-     - 429
-     - 694
+     - 14
+     - 138
+     - 852
 
-From 16 to 27 m, all the sections are very conductive, as the test says. From 27 to 46 m, they all have rock, while the section of ``fit`` has
-6 ohm.m at the same place. Both explain the data. These sections prefer flat layers, and ``fit`` does not. When
-the answer changes with the preference, **it comes from the method and not from the ground**.
+From 16 to 27 m, all the sections are very conductive, as the test says. From 27 to 46 m, they go from a wet ground of 14 ohm.m to a solid rock of 852, and the section of
+``fit`` has 6 at the same place. All explain the data. When the answer changes this much, **it comes from the method and not from the ground**: the line says nothing about this depth.
 
 .. tip::
 

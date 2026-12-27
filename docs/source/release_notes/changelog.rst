@@ -47,7 +47,9 @@ Added
 - |Feature| :class:`~watex.ZoneWatch`: alarms on the zones of a line that is measured often, such as on a dam. Each zone learns its usual
   range, the effect of the rain on all the line is taken away, and ``write_report`` makes a page to check and sign. See :ref:`guide-monitoring-alarms`.
 - |New| ``TimeLapse.add``: one more date, without a new calculation of the others.
-- |New| :func:`~watex.read_ert` reads the files ``.data`` and ``.ohm`` of pyGIMLi and BERT.
+- |New| :func:`~watex.read_ert` reads the files ``.data`` and ``.ohm`` of pyGIMLi and BERT, with their units.
+- |New| :func:`~watex.read_ert` reads the chargeability in several windows of time that ABEM writes in Res2dinv files, and the elevations written
+  beside the electrodes.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 .. rubric:: SBC, the desktop application
@@ -73,6 +75,9 @@ Changed
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
 - |Fix| :class:`~watex.TimeLapse` stopped too early when the change was small, such as the drying of the soil. On a simulated dam, the largest misfit
   goes from 4.5 to 1.0 percent.
+- |Fix| The interval of :meth:`~watex.ERT.explore` was too sure on real ground, for ERT and IP. The comparison with probes in the ground showed it. It now holds two families of
+  sections, so it is wider where the data can not decide: see :ref:`the two beliefs <theory-two-beliefs>`. Calculate your intervals again before a report.
+- |Docs| :ref:`guide-real-boreholes`: the resistivity of WATex against the one measured in the ground, at 13 places of two sites.
 - |Docs| Theory: the :ref:`rock volume of a quarry <theory-quarry>` and the :ref:`grade and tonnage of an ore <theory-ore-grade>`, with their equations,
   their uncertainty and their references.
 - |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.

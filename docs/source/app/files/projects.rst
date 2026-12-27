@@ -35,6 +35,34 @@ line can be large, because it holds the recordings.
 
    A project contains your measurements. Send it only to the people who may see them.
 
+.. _app-history:
+
+History of the project
+----------------------
+
+``View > History of the project`` shows what was done, when, and with what. SBC writes it by itself, and it is saved with the project.
+
+.. figure:: /images/app/report_history.png
+   :alt: The history of a project: one line for the data that were added, and one for the calculation with all its settings.
+   :align: center
+   :width: 100%
+
+   Each calculation keeps its settings, its RMS and the versions.
+
+Two marks let another person check your work:
+
+- **SHA-256 of the file.** The same file always has the same one, so it proves which field file was read. On Windows, the command
+  ``certutil -hashfile line.dat SHA256`` gives it too.
+- **Mark of the data.** It changes as soon as a measurement changes. If the mark of a calculation is not the one of the data now, the result
+  is old, and the report says it.
+
+Press **Copy the history** to paste it in Excel. The history begins with SBC 0.41: a project made before has no trace of its first steps.
+
+.. note::
+
+   The history helps to do the work again. It does not stop a person who wants to change the project file. When it can be discussed in court,
+   print the report and sign it on the same day.
+
 Save
 ----
 
