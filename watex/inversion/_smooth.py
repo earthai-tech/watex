@@ -63,12 +63,16 @@ class Tuning:
     enough : float, optional
         Stop when the RMS difference to the data is below this value,
         in the unit of the data.
+    still : float, default=0.02
+        Stop when the model moves less than this in one iteration.
+        Small changes between two dates need a lower value.
     """
 
     n_known: int = 0
     scale: float = 1.0
     bounds: tuple[float, float] | None = None
     enough: float | None = None
+    still: float = 0.02
 
 
 @dataclass(frozen=True)
@@ -402,7 +406,7 @@ def invert_smooth(
             )
             # A shortened step gains little, even far from the end.
             slow = gain < _GAIN and part_of_step == 1.0
-            still = moved < 0.02 or slow
+            still = moved < tuning.still or slow
             if (
                 tuning.enough is not None
                 and sizes[-1] <= tuning.enough

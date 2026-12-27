@@ -607,6 +607,68 @@
    "text": "Write the distance from the first electrode along each line."
   }
  ],
+ "Monitoring": [
+  {
+   "title": "Open new dates",
+   "text": "Open the files that you measured since the last time, one for each date. The electrodes must be at the same places. SBC reads the date in the name of the file, such as 2026-12-27, and you can correct it in the table below."
+  },
+  {
+   "title": "Add the lines",
+   "text": "Add the lines of this project that are not in the table yet. Untick a date in the table to leave it out."
+  },
+  {
+   "title": "Error of a change",
+   "text": "Usual error of the difference between two dates. To know it, measure the line twice on the same day. 1% is usual when the electrodes stay in the ground."
+  },
+  {
+   "title": "Figure",
+   "text": "<i>State of the zones</i> has the last change with the zones on it, and the history of one zone. The other figures show all the zones in time, the change with or without what the errors can explain, or the resistivity."
+  },
+  {
+   "title": "Date",
+   "text": "The date of the section. The alarms follow all the dates."
+  },
+  {
+   "title": "Zone",
+   "text": "The zone whose history is under the section. <i>The worst one</i> is a zone in alarm, if there is one."
+  },
+  {
+   "title": "Zones to watch",
+   "text": "Rectangles under the line: from and to (m along the line), top and bottom (m deep). Put them where a leak can pass, such as the foot of the dam. With many zones, a false alarm is more often. <i>Limit</i> gives a zone its own limit."
+  },
+  {
+   "title": "Normal dates",
+   "text": "The first dates, that teach what is normal for each zone. There must be no leak in them. Take 10 or more, and a complete year when you have it: a season that they do not hold can raise a false alarm."
+  },
+  {
+   "title": "Limit (%)",
+   "text": "Difference with the normal dates that is too much. Leave it empty, and each zone learns its own limit from the normal dates. On two years of real measurements without a leak, a fixed limit of 20% gave many more false alarms than a learned one."
+  },
+  {
+   "title": "Look for",
+   "text": "Water and salt make the resistivity fall: this is the usual choice for a leak. A void, or ground that dries, makes it rise."
+  },
+  {
+   "title": "Compare with",
+   "text": "<i>The rest of the line</i> takes away what happens at the same depth everywhere, such as the rain and the temperature. Choose <i>itself only</i> if the change can cover most of the line."
+  },
+  {
+   "title": "Dates in a row",
+   "text": "An alarm needs this number of dates in a row outside of the usual range. Before, the zone is only to watch. With 1, the alarm comes earlier, and false ones are more often."
+  },
+  {
+   "title": "Study made by",
+   "text": "This name is on the report."
+  },
+  {
+   "title": "Checked by",
+   "text": "The engineer who read the results. Without a name, the report says that nobody has checked it."
+  },
+  {
+   "title": "Report",
+   "text": "One page for the last date: the state of each zone, the figures, the alarms, the quality of the measurements, and the place to sign. A browser opens it and prints it to paper or PDF."
+  }
+ ],
  "Recordings (SSIP)": [
   {
    "title": "Electrode B",

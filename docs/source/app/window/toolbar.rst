@@ -66,6 +66,12 @@ change the layers, then complete the line.
    * - Quarry
      - Estimates the rock of a :ref:`quarry <app-quarry>` as a range
      - 1 line or more
+   * - Ore
+     - Estimates the tonnes and the grade of an :ref:`ore <app-ore-grade>`
+     - 1 line or more
+   * - Monitor
+     - Follows a line at :ref:`several dates <app-monitoring>`, with alarms
+     - 2 lines or more
    * - Map
      - Shows all the project :ref:`on the Earth <app-space>`
      - Always

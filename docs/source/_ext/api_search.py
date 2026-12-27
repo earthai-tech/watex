@@ -34,6 +34,7 @@ WORDS = {
     "watex.SIP": "spectral induced frequency Cole-Cole",
     "watex.SSIP": "spectral induced srs SipProc",
     "watex.TimeLapse": "monitoring ERT",
+    "watex.ZoneWatch": "monitoring alarm dam tailings leak seepage",
     "watex.MADF": "anomaly detection leak landfill fuite outlier",
     "watex.PumpingTest": "Theis Cooper Jacob recovery pompage",
     "watex.StepDrawdownTest": "well loss pompage paliers",

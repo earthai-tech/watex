@@ -23,6 +23,8 @@ File formats
        there
    * - WDA resistivity meter, ``.WDA``
      - A Wenner line
+   * - pyGIMLi and BERT, ``.data`` or ``.ohm``
+     - A resistance, or a resistivity
    * - CSV or Excel table
      - The positions of A, B, M and N in metres, and the resistance or the apparent
        resistivity

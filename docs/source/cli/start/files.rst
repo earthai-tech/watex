@@ -24,6 +24,8 @@ Kinds of files
      - All the commands, with the package ``xlrd``
    * - ``.dat`` of Res2dinv
      - ``ert``, ``timelapse``, ``ip``, ``sip``
+   * - ``.data``, ``.ohm`` of pyGIMLi and BERT
+     - ``ert``, ``timelapse``
    * - ``.WDA``, Wenner array
      - ``ert``, ``timelapse``
    * - ``.SRS``
