@@ -137,10 +137,18 @@ change.
      - The :ref:`curve of the messages <app-misfit-look>`: line and points, shade and goal, logarithmic, or with the change of the model
    * - History of the project
      - :ref:`What was done <app-history>`, when, and with which file and settings
+   * - Holiday look
+     - The :ref:`snow and the hat <app-holiday>` of Christmas. It is in the menu from 15 December to 6 January
    * - Fold the project, Fold the settings, Fold the data and the messages
      - More place for the figure. The same action opens the panel again
    * - Figure alone
      - Folds the three panels together
+
+.. _app-holiday:
+
+From 15 December to 6 January, it snows on the opening picture, and the cube at the left of the menus wears a Christmas hat. Press the
+cube for a little snow over the window. It goes away after 8 seconds. Your figures, reports and files never have it. Without the check
+of ``Holiday look``, SBC keeps its usual look, also in the next years.
 
 Model
 -----
