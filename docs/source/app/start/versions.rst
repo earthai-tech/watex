@@ -18,6 +18,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-36:
+
+       0.36
+     - 26
+     - The :ref:`map in the field <app-space-field>`: keep an area on the computer before you leave, measure a distance or an area,
+       and place a line without a GPS. :ref:`Share the map <app-space-share>` with Google Earth, a GPS or QGIS
    * - .. _app-0-35:
 
        0.35
