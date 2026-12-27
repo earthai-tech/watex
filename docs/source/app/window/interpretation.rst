@@ -39,6 +39,9 @@ mean. It changes with the item and with its settings.
    * - :ref:`Quarry <app-quarry>`, after **Estimate the quarry**
      - The volume as a range, the ground to take away, the next boreholes with their coordinates, and those already drilled
      - *Quarry*
+   * - :ref:`Monitoring <app-monitoring>`, after **Follow the changes**
+     - The state of each zone, its difference and its usual range, and the alarms until now
+     - *Monitoring*
 
 Under the tables, the notes say what to check. Read them before you copy a number.
 

@@ -6,6 +6,9 @@ What is new in SBC
 ``Help > About SBC`` gives your version, and ``Help > What is new`` has this list without internet. From 0.25, SBC tells you
 when a new version is out: see :ref:`app-update`. Your projects stay.
 
+The versions from 0.31 to 0.40 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
+you all of them at once.
+
 .. note::
 
    Sections made before 0.13 can look a little different when you invert them again. SBC now keeps the good measurements of a strong
@@ -18,6 +21,23 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-41:
+
+       0.41
+     - 27
+     - A :ref:`report in Word or PDF <app-report-write>` with the figures, the tables, the settings and the signatures, and the
+       :ref:`history <app-history>` of each project. More files of ABEM and BERT open
+   * - .. _app-0-40:
+
+       0.40
+     - 27
+     - :ref:`Monitoring <app-monitoring>` of a dam, a tailings storage or a landfill: the changes between dates, the zones in alarm,
+       and a report to sign each month
+   * - .. _app-0-39:
+
+       0.39
+     - 27
+     - Four :ref:`looks for the curve of the misfit <app-misfit-look>` of an inversion, with its goal
    * - .. _app-0-38:
 
        0.38

@@ -39,7 +39,7 @@ _DOUBT = 0.5
 #: A body is this much stronger than the middle of the section, and a
 #: conductor this much less resistive.
 _STRONG, _CONDUCTOR = 4, 8
-_ENDS = {"ip_low": 5, "ip_median": 50, "ip_high": 95}
+_ENDS = "ip_low", "ip_median", "ip_high"
 
 
 @register(
@@ -338,7 +338,8 @@ class IP(OreIndicators, ERT):
         # From the least to the most polarized.
         size = np.exp(found.models)
         self.ip_sections_ = from_size(size, self.ip_)
-        for name, level in _ENDS.items():
+        self._spans[self.ip_] = found.span
+        for name, level in zip(_ENDS, found.span, strict=True):
             self.section_[name] = from_size(
                 np.percentile(size, level, axis=0), self.ip_
             )

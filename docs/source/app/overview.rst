@@ -128,6 +128,8 @@ Methods
      - The tonnes, the grade and the metal of an ore as ranges, from IP lines and boreholes with assays
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
+   * - :ref:`app-monitoring`
+     - The same line at several dates, on a dam, with an alarm when a zone changes
    * - :ref:`app-space`
      - All the project on the Earth, over a satellite image, streets or the relief
    * - :ref:`app-sip`
@@ -149,9 +151,9 @@ Files
    * - :ref:`app-open`
      - The formats, and the choice of the columns
    * - :ref:`app-projects`
-     - Save your work, and find it again after an accident
+     - Save your work, see its history, and find it again after an accident
    * - :ref:`app-results`
-     - Figures for a report, and tables for Excel
+     - Figures, tables for Excel, and a complete report
    * - :ref:`app-problems`
      - What a message means, and what to do
    * - :ref:`app-license`
@@ -192,6 +194,9 @@ continue in the other: SBC exports its results as tables.
    * - Estimate a quarry of hard rock, as a range
      - :ref:`Yes <app-quarry>`
      - :ref:`Yes <guide-quarry>`
+   * - Follow a dam in time, with alarms
+     - :ref:`Yes <app-monitoring>`
+     - :ref:`Yes <guide-monitoring-alarms>`
    * - Treat many sites in the same way
      - No
      - :ref:`Pipelines <guide-automation>`

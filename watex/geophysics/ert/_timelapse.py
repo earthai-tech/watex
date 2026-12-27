@@ -20,7 +20,7 @@ from ...exceptions import (
     SurveyError,
     ValidationError,
 )
-from ...inversion import SmoothInversion, invert_smooth
+from ...inversion import SmoothInversion, Tuning, invert_smooth
 from ...io import read_ert
 from ...survey import ElectricalSurvey
 from ...survey._survey import FAR, POLES
@@ -39,6 +39,9 @@ _CLEAR = 2.0
 # Smaller changes than this part are not shown as clear: the smoothing
 # also spreads a real change around it.
 _SMALL = 0.05
+# The calculation stops below this change of the model. A change
+# between two dates is much smaller than a whole section.
+_STILL = 0.002
 
 
 @register(
@@ -213,22 +216,73 @@ class TimeLapse(BaseSurveyModel):
         self.dates_ = names
         self.sections_ = place.assign(**{names[0]: before})
         self.changes_, self.clear_ = place.copy(), place.copy()
-        quality = {}
-        late = []
-        for name, line in zip(names[1:], lines[1:], strict=True):
-            found, effect, table = self._compare(name, line, log)
-            self.sections_[name] = before * np.exp(found.model)
-            self.changes_[name] = 100 * np.expm1(found.model)
-            self.clear_[name] = np.abs(found.model) > np.maximum(
-                _CLEAR * effect, _SMALL
-            )
-            quality[name] = table
-            if not found.converged:
-                late.append(name)
-        self.quality_ = pd.DataFrame(quality).T.astype(
-            {"n_data": int, "n_doubtful": int}
+        self.quality_ = pd.DataFrame()
+        late = [
+            name
+            for name, line in zip(names[1:], lines[1:], strict=True)
+            if not self._add(name, line, log)
+        ]
+        self._count(late)
+        return self._finish(log)
+
+    @with_docs(SHARED_DOCS)
+    def add(
+        self,
+        name: str,
+        survey: SurveyLike | ElectricalSurvey,
+        *,
+        topography: SurveyLike | None = None,
+        columns: Mapping[str, str] | None = None,
+        sheet: str | int | None = None,
+    ) -> TimeLapse:
+        """Add one later date. The others are not calculated again.
+
+        Parameters
+        ----------
+        name : str
+            The date, such as ``"2026-12-27"``.
+        survey : str, path-like, DataFrame or ElectricalSurvey
+            Its measurements.
+        topography : str, path-like or DataFrame, optional
+            A table with ``x`` and ``elevation`` (m).
+        %(columns)s
+        %(sheet)s
+
+        Returns
+        -------
+        TimeLapse
+            The same object, with one more date.
+        """
+        self._check_fitted()
+        name = str(name)
+        if name in {*self.dates_, "x", "depth", "elevation"}:
+            raise ValidationError(f"{name!r} is already a date.")
+        line = _read(survey, topography, columns, sheet)
+        log = list(self.fit_log_)
+        done = self._add(name, line, log)
+        self.dates_ = [*self.dates_, name]
+        self._count([] if done else [name])
+        return self._finish(log)
+
+    def _add(
+        self, name: str, line: ElectricalSurvey, log: list[str]
+    ) -> bool:
+        """Add one date to the tables. Return if it converged."""
+        found, effect, table = self._compare(name, line, log)
+        before = self.ert_.section_["resistivity"].to_numpy()
+        self.sections_[name] = before * np.exp(found.model)
+        self.changes_[name] = 100 * np.expm1(found.model)
+        self.clear_[name] = np.abs(found.model) > np.maximum(
+            _CLEAR * effect, _SMALL
         )
-        self.n_dates_ = len(names)
+        self.quality_ = pd.concat(
+            [self.quality_, pd.DataFrame(table, index=[name])]
+        )
+        return bool(found.converged)
+
+    def _count(self, late: list[str]) -> None:
+        """Update the numbers of the summary, and warn."""
+        self.n_dates_ = len(self.dates_)
         self.n_data_ = int(self.quality_["n_data"].min())
         self.misfit_ = float(self.quality_["misfit"].max())
         if late:
@@ -237,9 +291,8 @@ class TimeLapse(BaseSurveyModel):
                 f"iterations for {', '.join(late)}. Increase "
                 "`max_iter`.",
                 ConvergenceWarning,
-                stacklevel=3,
+                stacklevel=4,
             )
-        return self._finish(log)
 
     def _compare(
         self, name: str, line: ElectricalSurvey, log: list[str]
@@ -287,6 +340,7 @@ class TimeLapse(BaseSurveyModel):
             blocky=self.style == "blocky",
             max_iter=self.max_iter,
             stage=f"change in {name}",
+            tuning=Tuning(still=_STILL),
         )
         left = moved - (found.predicted - predict(nothing))
         misfit = np.sqrt(np.average(left**2, weights=found.weight))

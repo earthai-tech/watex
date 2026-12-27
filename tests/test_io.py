@@ -347,3 +347,94 @@ def test_boreholes_west_and_far():
     assert caught[1].filename == __file__
     assert found["longitude"].isna().tolist() == [False, False, True]
     assert found["flow"].isna().tolist() == [False, True, False]
+
+
+def test_file_of_pygimli(tmp_path):
+    path = tmp_path / "line.data"
+    path.write_text(
+        "5\n# x z\n0 0\n1 0.5\n2 1\n3 1\n4 1\n"
+        "2# measurements\n# a b m n rhoa/Ohmm err\n"
+        "1 4 2 3 100 0.02\n2 5 3 4 120 0.03\n0\n"
+    )
+    survey = wx.read_ert(path)
+    assert len(survey) == 2
+    assert survey.electrodes["x"].tolist() == [0, 1, 2, 3, 4]
+    assert np.ptp(survey.topography["elevation"]) == 1
+    assert survey.data["error"].tolist() == [0.02, 0.03]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Name of a line\n5\n",
+        "2\n# x z\n0 0\n1 0\n1\n# a b m n r\n1 9 1 2 3\n",
+        "2\n# x z\n0 0\n1 0\n1\n# a b m n i\n1 2 1 2 3\n",
+    ],
+)
+def test_wrong_file_of_pygimli(tmp_path, text):
+    path = tmp_path / "line.data"
+    path.write_text(text)
+    with pytest.raises(SurveyError, match=r"line\.data"):
+        wx.read_ert(path)
+
+
+BERT = """4# Number of electrodes
+# x z position for each electrode
+0 10
+5 11
+10 11.5
+15 12
+2# Number of data
+# a b m n i/mA u/mV err/%
+1 4 2 3 100 50 0
+1 2 3 4 200 -40 1.5 \t\t1
+"""
+
+
+def test_reads_the_units_of_bert(tmp_path):
+    path = tmp_path / "line.ohm"
+    path.write_text(BERT)
+    survey = wx.read_ert(path)
+    np.testing.assert_allclose(
+        np.abs(survey.data["resistance"]), [0.5, 0.2]
+    )
+    # An error of 0 is a very small one.
+    np.testing.assert_allclose(survey.data["error"], [1e-6, 0.015])
+    assert survey.topography["elevation"].iloc[-1] == 12
+
+
+WINDOWS = """Line of ABEM
+2.00
+11
+15
+Type of measurement (0=app.resistivity,1=resistance)
+1
+Type of geometric factor (0=Horizontal distance,1=Linear distance)
+0
+2
+2
+11
+Chargeability
+mV/V
+2 0.01 0.1 0.3 1.00 1.00
+4 0 5 6 8 2 6 4 7 2.5 8.0 4.0
+4 2 6 8 9 4 7 6 8 3.5 4.0 2.0
+"""
+
+
+def test_reads_the_windows_of_time_of_abem(tmp_path):
+    path = tmp_path / "line.dat"
+    path.write_text(WINDOWS + "1\n0\n")
+    survey = wx.read_ert(path)
+    # The second window is three times longer.
+    np.testing.assert_allclose(survey.data["chargeability"], [5, 2.5])
+    np.testing.assert_allclose(survey.data["resistance"], [2.5, 3.5])
+    assert survey.topography["elevation"].tolist() == [5, 6, 7, 8, 9]
+    assert "2 windows of time" in " ".join(survey.log)
+
+
+def test_windows_of_time_that_do_not_agree(tmp_path):
+    path = tmp_path / "line.dat"
+    path.write_text(WINDOWS.replace("2 0.01", "3 0.01"))
+    with pytest.raises(SurveyError, match="windows of time"):
+        wx.read_ert(path)

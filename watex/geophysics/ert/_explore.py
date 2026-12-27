@@ -17,8 +17,6 @@ from ...mesh import Mesh2D
 from ...utils.validation import check_option
 from ._blocks import Blocks
 
-# Percentiles of the interval that holds 90 percent of the sections.
-_SPAN = (5, 50, 95)
 # With fewer sections, the ends of the interval are only luck.
 _FEWEST = 20
 
@@ -96,8 +94,14 @@ class SectionExplorer:
         self
             With ``sections_``, one section in each row (ohm.m), and
             three more columns in ``section_``: ``low``, ``median``
-            and ``high``. 90 percent of the sections are between
-            ``low`` and ``high``.
+            and ``high``. At least 90 percent of the sections are
+            between ``low`` and ``high``.
+
+        Notes
+        -----
+        Real measurements can fit thin layers that go up and down
+        without reason. Then half of the sections suppose that a block
+        is like the one above it, and the range holds both families.
 
         Examples
         --------
@@ -144,7 +148,13 @@ class SectionExplorer:
             random=random,
         )
         self.sections_ = np.exp(found.models)
-        self._add_span("", self.sections_)
+        self._spans = {"resistivity": found.span}
+        for name, level in zip(
+            ("low", "median", "high"), found.span, strict=True
+        ):
+            self.section_[name] = np.percentile(
+                self.sections_, level, axis=0
+            )
 
     def _sample(
         self,
@@ -175,14 +185,6 @@ class SectionExplorer:
             count=count,
             random=random,
         )
-
-    def _add_span(self, name: str, values: NDArray) -> None:
-        for end, level in zip(
-            ("low", "median", "high"), _SPAN, strict=True
-        ):
-            self.section_[name + end] = np.percentile(
-                values, level, axis=0
-            )
 
     def _explored(self) -> dict[str, NDArray]:
         """Return the sections of each value that was explored."""
@@ -263,8 +265,8 @@ class SectionExplorer:
         Returns
         -------
         Series
-            ``low``, ``median`` and ``high``: 90 percent of the
-            sections are between ``low`` and ``high``.
+            ``low``, ``median`` and ``high``: at least 90 percent of
+            the sections are between ``low`` and ``high``.
         """
         values = self._pick(value)
         inside, area = self._inside(x, depth)
@@ -276,7 +278,7 @@ class SectionExplorer:
             )
         else:
             mean = np.average(values[:, inside], axis=1, weights=area)
-        size = np.percentile(np.abs(mean), _SPAN)
+        size = np.percentile(np.abs(mean), self._spans[value])
         sign = np.sign(np.median(mean)) or 1.0
         return pd.Series(
             sign * size, ("low", "median", "high"), name=value

@@ -57,7 +57,7 @@ the change is more than 5 percent, and more than twice what the errors can give:
           resistivity  change  clear
    date
    March        268.0     0.0    0.0
-   May          215.0   -20.0    1.0
+   May          216.0   -19.0    1.0
    July         177.0   -34.0    1.0
 
 In July the change is -34 percent, close to the true -40. In May it should be 0 at this
@@ -159,7 +159,7 @@ Graph of several zones
           0 to 5 m  6 to 12 m  14 to 20 m
    date
    March       0.0        0.0         0.0
-   May       -39.0      -20.0        -2.0
+   May       -39.0      -19.0        -3.0
    July      -41.0      -34.0       -13.0
    >>> ax = history.plot(marker="o")
 
@@ -185,7 +185,7 @@ Choice of the error
    ...     wet = other.zone(x=(60, 80), depth=(6, 12)).loc["July", "change"]
    ...     misfit = other.quality_.loc["July", "misfit"]
    ...     print(f"{error}: {wet:.0f} % in July, misfit {misfit:.1f} %")
-   0.003: -36 % in July, misfit 0.8 %
+   0.003: -38 % in July, misfit 0.8 %
    0.01: -34 % in July, misfit 1.0 %
    0.03: -29 % in July, misfit 2.8 %
 
@@ -256,6 +256,7 @@ Detailed guides
    :maxdepth: 1
 
    monitoring_plan
+   monitoring_alarms
 
 .. code-dropdown:: /../scripts/generate_user_guide_monitoring.py
    :language: python

@@ -86,13 +86,16 @@ File
      - An empty table, to write a sounding by hand
    * - Examples
      -
-     - Nine sets of data to try
+     - Eleven sets of data to try
    * - Save the figure
      -
      - PNG, PDF or SVG; a web page for lines in 3D
    * - Export results
      -
      - CSV or Excel; points for Surfer for a line
+   * - Write the report
+     -
+     - A :ref:`complete report <app-report-write>` in Word or PDF, with the results that you choose
    * - Quit
      - Ctrl+Q
      - Closes SBC, after a question if something is not saved
@@ -130,6 +133,10 @@ change.
      - Black, navy, green, red or gray
    * - Space under the distances
      - Between the line of the distances and a section: none, small, medium or large
+   * - Misfit of the inversions
+     - The :ref:`curve of the messages <app-misfit-look>`: line and points, shade and goal, logarithmic, or with the change of the model
+   * - History of the project
+     - :ref:`What was done <app-history>`, when, and with which file and settings
    * - Fold the project, Fold the settings, Fold the data and the messages
      - More place for the figure. The same action opens the panel again
    * - Figure alone

@@ -23,7 +23,7 @@ entries:
 2.2.0
 -----
 
-*In development*
+*27 December 2026*
 
 Added
 ~~~~~
@@ -44,7 +44,29 @@ Added
   part of the draws where each place stays among the best. :func:`~watex.load_relief` reads the elevation of the ground from a free map. See :ref:`guide-blasting-plant`.
 - |Feature| :class:`~watex.MapShift`: how far a map is from the GPS, from three marks or more, with the marks to measure again. It finds
   the crossings of roads by itself, and corrects the places. See :ref:`guide-blasting-shift`.
+- |Feature| :class:`~watex.ZoneWatch`: alarms on the zones of a line that is measured often, such as on a dam. Each zone learns its usual
+  range, the effect of the rain on all the line is taken away, and ``write_report`` makes a page to check and sign. See :ref:`guide-monitoring-alarms`.
+- |New| ``TimeLapse.add``: one more date, without a new calculation of the others.
+- |New| :func:`~watex.read_ert` reads the files ``.data`` and ``.ohm`` of pyGIMLi and BERT, with their units.
+- |New| :func:`~watex.read_ert` reads the chargeability in several windows of time that ABEM writes in Res2dinv files, and the elevations written
+  beside the electrodes.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
+
+.. rubric:: SBC, the desktop application
+
+- |Feature| SBC 0.41: a :ref:`report in Word or PDF <app-report-write>`, with the figures, the settings and the signatures, and the
+  :ref:`history <app-history>` of each project.
+- |Feature| SBC 0.40: :ref:`Monitoring <app-monitoring>` of a dam, a tailings storage or a landfill, with the zones in alarm and a report to sign.
+- |New| SBC 0.39: four :ref:`looks for the curve of the misfit <app-misfit-look>` of an inversion, with its goal.
+- |Feature| SBC 0.38: :ref:`places for the plant <app-quarry-plant>` of a quarry, and :ref:`marks of the GPS <app-quarry-shift>` that correct the free map.
+- |Feature| SBC 0.37: the :ref:`zones to empty before a blast <app-quarry-zones>`, with the rocks that fly and a report to sign.
+- |Feature| SBC 0.36: the :ref:`map in the field <app-space-field>`, kept on the computer, with a tool to measure and to place a line without a GPS.
+  :ref:`Share the map <app-space-share>` with Google Earth, a GPS or QGIS.
+- |Feature| SBC 0.35: the :ref:`map shows the results <app-space-ground>`, such as the ground at each depth and the places to drill.
+- |Feature| SBC 0.34: :ref:`Ore <app-ore-grade>`, the tonnes, the grade and the metal as ranges, with the next boreholes.
+- |Feature| SBC 0.33: the :ref:`map of the project <app-space>` on the Earth, and one :ref:`coordinate system <app-coordinates>` for all its data.
+- |Feature| SBC 0.31: :ref:`Quarry <app-quarry>`, the volume of the rock as a range, the houses and roads around, and the charge of the blasts.
+- |API Change| An SBC before 0.40 does not open a project that has a monitoring.
 
 Changed
 ~~~~~~~
@@ -53,6 +75,11 @@ Changed
   right within a factor of 1.5, so the interval is wider. ``limit_factor=1`` gives the old one.
 - |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+- |Fix| :class:`~watex.TimeLapse` stopped too early when the change was small, such as the drying of the soil. On a simulated dam, the largest misfit
+  goes from 4.5 to 1.0 percent.
+- |Fix| The interval of :meth:`~watex.ERT.explore` was too sure on real ground, for ERT and IP. The comparison with probes in the ground showed it. It now holds two families of
+  sections, so it is wider where the data can not decide: see :ref:`the two beliefs <theory-two-beliefs>`. Calculate your intervals again before a report.
+- |Docs| :ref:`guide-real-boreholes`: the resistivity of WATex against the one measured in the ground, at 13 places of two sites.
 - |Docs| Theory: the :ref:`rock volume of a quarry <theory-quarry>` and the :ref:`grade and tonnage of an ore <theory-ore-grade>`, with their equations,
   their uncertainty and their references.
 - |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.

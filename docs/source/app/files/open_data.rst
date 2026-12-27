@@ -35,7 +35,7 @@ Formats
      - CSV, text, Excel
      - Name and coordinates; flow, depths, water level
    * - ERT and IP lines
-     - Res2dinv ``.dat``, ``.WDA``, or a table
+     - Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` or ``.ohm``, or a table
      - A, B, M, N, and a resistance or a resistivity; chargeability or phase for IP
    * - SIP lines
      - One Res2dinv ``.dat`` for each frequency, or a table
@@ -98,7 +98,7 @@ a sounding.
 Try the examples
 ----------------
 
-``File > Examples`` has nine sets of data:
+``File > Examples`` has eleven sets of data:
 
 .. list-table::
    :header-rows: 1
@@ -126,6 +126,8 @@ Try the examples
      - Five IP lines and five boreholes with their copper, for the :ref:`tonnes and the grade <app-ore-grade>`
    * - Simulated quarry on the map
      - The same quarry at an invented place near Tiassalé, for the :ref:`map <app-space>`
+   * - Simulated dam with a leak
+     - A line measured in 14 months, for the :ref:`monitoring <app-monitoring>`
 
 The tutorial :ref:`tutorial-field-files` opens the files of an instrument, step by step.
 
