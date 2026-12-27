@@ -93,6 +93,10 @@
   {
    "title": "Sharp satellite image",
    "text": "One pixel of the free image is 10 m, so it is not sharp when you come close. Esri has better images for most places. Make a free account on <i>location.arcgis.com</i>, create an API key that can use the basemaps, and write it here. The key stays on this computer. Esri does not allow to keep its images, so they need the internet."
+  },
+  {
+   "title": "Share the map",
+   "text": "A .kmz file opens in Google Earth, with the lines, the sections and the ground at each depth. A .gpx file puts the places to drill and the ends of the lines in a GPS. A .geojson file is for QGIS. Each file says where the site is: choose who gets it."
   }
  ],
  "Lines of electrodes": [
