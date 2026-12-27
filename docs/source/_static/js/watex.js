@@ -580,3 +580,32 @@ if (users && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     { threshold: 0.3 },
   ).observe(users);
 }
+
+/* At Christmas, from 15 December to 6 January, the "ex" of the name
+   wears a hat. It comes and goes each year with the date of the reader.
+   Add ?hat to an address to see it on another day. */
+const brand = document.querySelector(".navbar-brand .logo__title");
+const day = new Date();
+const today = (day.getMonth() + 1) * 100 + day.getDate();
+const isChristmas = today >= 1215 || today <= 106;
+if (
+  brand?.textContent.trim() === "WATex" &&
+  (isChristmas || new URLSearchParams(location.search).has("hat"))
+) {
+  const end = document.createElement("span");
+  end.className = "wx-hat";
+  end.textContent = "ex";
+  end.insertAdjacentHTML(
+    "beforeend",
+    `<svg viewBox="0 0 64 44" aria-hidden="true">
+      <path fill="#c8202f" d="M9 33C12 15 24 3 38 4c10 1 17 8 19 19
+        l-7 1c-2-5-5-7-8-7 5 5 8 10 9 16z"/>
+      <path fill="#9c1421" d="M42 17c5 5 8 10 9 16h-9c1-6 0-11-4-16
+        1-1 3-1 4 0z"/>
+      <rect x="4" y="30" width="52" height="11" rx="5.5"
+        fill="#fff" stroke="#c3ccd6"/>
+      <circle cx="54" cy="25" r="6" fill="#fff" stroke="#c3ccd6"/>
+    </svg>`,
+  );
+  brand.replaceChildren("WAT", end);
+}

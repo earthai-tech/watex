@@ -113,6 +113,20 @@ html[data-theme="dark"] {
   font-weight: 800;
 }
 
+/* The hat of Christmas: see watex.js. */
+.wx-hat {
+  position: relative;
+}
+
+.wx-hat svg {
+  position: absolute;
+  bottom: 66%;
+  left: 0.12em;
+  width: 1.25em;
+  transform: rotate(9deg);
+  pointer-events: none;
+}
+
 .navbar-brand img {
   max-height: 40px;
 }
