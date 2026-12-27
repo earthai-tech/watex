@@ -302,7 +302,8 @@ Documentation and tools
 
 - |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
 - |Docs| The :ref:`examples <examples>` are cards with all the figures of each page. Move them inside the card, and click on one to open
-  the page at this figure. A search box and buttons keep the examples of one family.
+  the page at this figure. A search box and buttons keep the examples of one family. The figures
+  turn in a circle: the first one follows the last one.
 - |Docs| Five new studies: :ref:`example-road-hole`, :ref:`example-two-boreholes`, :ref:`example-latrine`, :ref:`example-nitrate` and
   :ref:`example-reservoir`.
 - |Docs| A landscape at the top of the home page: each step, from the measurement to the pump, lights its place, above and under
