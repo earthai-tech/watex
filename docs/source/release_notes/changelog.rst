@@ -44,6 +44,10 @@ Added
   part of the draws where each place stays among the best. :func:`~watex.load_relief` reads the elevation of the ground from a free map. See :ref:`guide-blasting-plant`.
 - |Feature| :class:`~watex.MapShift`: how far a map is from the GPS, from three marks or more, with the marks to measure again. It finds
   the crossings of roads by itself, and corrects the places. See :ref:`guide-blasting-shift`.
+- |Feature| :class:`~watex.ZoneWatch`: alarms on the zones of a line that is measured often, such as on a dam. Each zone learns its usual
+  range, the effect of the rain on all the line is taken away, and ``write_report`` makes a page to check and sign. See :ref:`guide-monitoring-alarms`.
+- |New| ``TimeLapse.add``: one more date, without a new calculation of the others.
+- |New| :func:`~watex.read_ert` reads the files ``.data`` and ``.ohm`` of pyGIMLi and BERT.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed
@@ -53,6 +57,8 @@ Changed
   right within a factor of 1.5, so the interval is wider. ``limit_factor=1`` gives the old one.
 - |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+- |Fix| :class:`~watex.TimeLapse` stopped too early when the change was small, such as the drying of the soil. On a simulated dam, the largest misfit
+  goes from 4.5 to 1.0 percent.
 - |Docs| Theory: the :ref:`rock volume of a quarry <theory-quarry>` and the :ref:`grade and tonnage of an ore <theory-ore-grade>`, with their equations,
   their uncertainty and their references.
 - |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.

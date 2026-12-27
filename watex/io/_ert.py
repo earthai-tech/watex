@@ -67,7 +67,8 @@ def read_ert(
         the electrodes ``a``, ``b``, ``m`` and ``n`` (m), and
         ``resistance`` or ``resistivity``. Files with a phase or a
         chargeability are read too, and those of a Syscal
-        (``.bin``).
+        (``.bin``), and those of pyGIMLi and BERT (``.data`` or
+        ``.ohm``).
     topography : str, path-like or DataFrame, optional
         A table with ``x`` and ``elevation`` (m), or the points of a
         GPS as :func:`read_waypoints` reads them. By default, the
@@ -100,6 +101,8 @@ def read_ert(
         table, ground, slope, frequency = _read_res2dinv(
             Path(data), log
         )
+    elif kind in (".data", ".ohm"):
+        table, ground = _read_unified(Path(data))
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
@@ -175,6 +178,75 @@ def read_ground(topography: SurveyLike) -> pd.DataFrame:
     found, _ = find_columns(frame, ["x", "elevation"], [])
     ground = frame[list(found.values())]
     return ground.set_axis(list(found), axis=1)
+
+
+#: Columns of a file of pyGIMLi or BERT, and their names in WATex.
+_UNIFIED = {
+    **{pole: pole for pole in "abmn"},
+    "r": "resistance",
+    "rhoa": "resistivity",
+    "ip": "phase",
+    "err": "error",
+}
+
+
+def _read_unified(
+    path: Path,
+) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+    """Read the electrodes and the measurements of pyGIMLi and BERT."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = [one.strip() for one in text.splitlines() if one.strip()]
+    try:
+        places, rest = _read_part(lines, ["x", "z"])
+        table, _ = _read_part(rest, [*"abmn", "rhoa"])
+    except (ValueError, IndexError) as error:
+        raise SurveyError(
+            f"{path.name!r} is not a file of pyGIMLi or BERT. It "
+            "needs the electrodes, then the measurements."
+        ) from error
+    names = {c: _UNIFIED[c] for c in table if c in _UNIFIED}
+    table = table[list(names)].rename(columns=names)
+    if not {"resistance", "resistivity"} & set(table):
+        raise SurveyError(f"{path.name!r} has no resistance.")
+    if not {"a", "m"} <= set(table):
+        raise SurveyError(f"{path.name!r} does not name A and M.")
+    x = places["x"].to_numpy()
+    for pole in table.columns.intersection([*"abmn"]):
+        number = table[pole].to_numpy().astype(int)
+        if number.max() > len(x):
+            raise SurveyError(
+                f"{path.name!r} uses the electrode {number.max()}, "
+                f"and has only {len(x)}."
+            )
+        # An electrode with the number 0 is far away.
+        table[pole] = np.where(number > 0, x[number - 1], np.nan)
+    if "y" in places and np.ptp(places["y"]) > 0 and "z" not in places:
+        places["z"] = places["y"]
+    ground = None
+    if "z" in places and np.ptp(places["z"]) > 0:
+        ground = places[["x", "z"]].set_axis(
+            ["x", "elevation"], axis=1
+        )
+    return table, ground
+
+
+def _read_part(
+    lines: list[str], usual: list[str]
+) -> tuple[pd.DataFrame, list[str]]:
+    """Read a number of rows, the names, and the rows."""
+    count = int(lines[0].split("#")[0])
+    start, names = 1, usual
+    if lines[1].startswith("#"):
+        words = lines[1].lstrip("# ").split()
+        # "rhoa/Ohmm" names its unit too.
+        start, names = 2, [w.split("/")[0].lower() for w in words]
+    rows = [
+        [float(v) for v in one.split("#")[0].split()]
+        for one in lines[start : start + count]
+    ]
+    if len(rows) < count or {len(row) for row in rows} != {len(names)}:
+        raise ValueError("rows")
+    return pd.DataFrame(rows, columns=names), lines[start + count :]
 
 
 def _read_wda(path: Path) -> pd.DataFrame:

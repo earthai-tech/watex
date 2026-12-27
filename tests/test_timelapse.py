@@ -100,3 +100,18 @@ def test_wrong_input(lines):
     other = other.with_data(resistivity=np.full(len(other), 100.0))
     with pytest.raises(SurveyError, match="in common"):
         model.fit([lines["dry"], other])
+
+
+def test_a_small_change_of_all_the_soil_is_explained():
+    """The calculation once stopped at a misfit of 4%."""
+    plan = wx.make_survey("wenner", n_electrodes=28, spacing=3)
+    mesh = wx.Mesh2D.from_survey(plan)
+    lines = {}
+    for seed, soil in enumerate((310, 250)):
+        ground = mesh.fill(120)
+        ground[mesh.box(depth=(0, 2))] = soil
+        lines[f"date {seed}"] = wx.Ground2D(mesh, ground).simulate(
+            plan, noise=0.007, random_state=seed
+        )
+    lapse = wx.TimeLapse().fit(lines)
+    assert lapse.quality_.loc["date 1", "misfit"] < 1.5

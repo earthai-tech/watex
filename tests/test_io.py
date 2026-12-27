@@ -347,3 +347,32 @@ def test_boreholes_west_and_far():
     assert caught[1].filename == __file__
     assert found["longitude"].isna().tolist() == [False, False, True]
     assert found["flow"].isna().tolist() == [False, True, False]
+
+
+def test_file_of_pygimli(tmp_path):
+    path = tmp_path / "line.data"
+    path.write_text(
+        "5\n# x z\n0 0\n1 0.5\n2 1\n3 1\n4 1\n"
+        "2# measurements\n# a b m n rhoa/Ohmm err\n"
+        "1 4 2 3 100 0.02\n2 5 3 4 120 0.03\n0\n"
+    )
+    survey = wx.read_ert(path)
+    assert len(survey) == 2
+    assert survey.electrodes["x"].tolist() == [0, 1, 2, 3, 4]
+    assert np.ptp(survey.topography["elevation"]) == 1
+    assert survey.data["error"].tolist() == [0.02, 0.03]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Name of a line\n5\n",
+        "2\n# x z\n0 0\n1 0\n1\n# a b m n r\n1 9 1 2 3\n",
+        "2\n# x z\n0 0\n1 0\n1\n# a b m n i\n1 2 1 2 3\n",
+    ],
+)
+def test_wrong_file_of_pygimli(tmp_path, text):
+    path = tmp_path / "line.data"
+    path.write_text(text)
+    with pytest.raises(SurveyError, match=r"line\.data"):
+        wx.read_ert(path)
