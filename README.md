@@ -46,6 +46,8 @@ Version 2.0 is a complete rewrite. Scripts of version 0.3 need changes: see [Com
 - 🧠 **Machine learning**: flow classes, expected flow and permeability, scored in areas that the model never saw.
 - 🎯 **Uncertainty**: intervals for layers, sections, flows and yields, and the chance that a site gives enough water.
 - 💧 **Hydrogeology**: specific capacity, pumping and step tests, long-term yield, water quality against the WHO limits, and possible treatments.
+- ⛏️ **Quarries and ores**: volume, tonnes and grade as ranges, the next places to drill, and the charge and the zones of a blast near houses.
+- 🚨 **Monitoring**: a dam or a landfill measured often, with alarms on its zones and a report to sign.
 - 🏘️ **Water supply**: villages that will lack water, and which ones to help first.
 - 🧪 **Planning**: simulate a survey before going to the field, to see whether it can find your target.
 - 🔗 **Pipelines and plug-ins**: chain the steps from field files to a model, and add your own methods.

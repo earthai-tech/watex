@@ -23,7 +23,7 @@ entries:
 2.2.0
 -----
 
-*In development*
+*27 December 2026*
 
 Added
 ~~~~~
@@ -51,6 +51,22 @@ Added
 - |New| :func:`~watex.read_ert` reads the chargeability in several windows of time that ABEM writes in Res2dinv files, and the elevations written
   beside the electrodes.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
+
+.. rubric:: SBC, the desktop application
+
+- |Feature| SBC 0.41: a :ref:`report in Word or PDF <app-report-write>`, with the figures, the settings and the signatures, and the
+  :ref:`history <app-history>` of each project.
+- |Feature| SBC 0.40: :ref:`Monitoring <app-monitoring>` of a dam, a tailings storage or a landfill, with the zones in alarm and a report to sign.
+- |New| SBC 0.39: four :ref:`looks for the curve of the misfit <app-misfit-look>` of an inversion, with its goal.
+- |Feature| SBC 0.38: :ref:`places for the plant <app-quarry-plant>` of a quarry, and :ref:`marks of the GPS <app-quarry-shift>` that correct the free map.
+- |Feature| SBC 0.37: the :ref:`zones to empty before a blast <app-quarry-zones>`, with the rocks that fly and a report to sign.
+- |Feature| SBC 0.36: the :ref:`map in the field <app-space-field>`, kept on the computer, with a tool to measure and to place a line without a GPS.
+  :ref:`Share the map <app-space-share>` with Google Earth, a GPS or QGIS.
+- |Feature| SBC 0.35: the :ref:`map shows the results <app-space-ground>`, such as the ground at each depth and the places to drill.
+- |Feature| SBC 0.34: :ref:`Ore <app-ore-grade>`, the tonnes, the grade and the metal as ranges, with the next boreholes.
+- |Feature| SBC 0.33: the :ref:`map of the project <app-space>` on the Earth, and one :ref:`coordinate system <app-coordinates>` for all its data.
+- |Feature| SBC 0.31: :ref:`Quarry <app-quarry>`, the volume of the rock as a range, the houses and roads around, and the charge of the blasts.
+- |API Change| An SBC before 0.40 does not open a project that has a monitoring.
 
 Changed
 ~~~~~~~
