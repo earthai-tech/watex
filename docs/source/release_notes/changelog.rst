@@ -54,6 +54,8 @@ Added
 
 .. rubric:: SBC, the desktop application
 
+- |Feature| SBC 0.41: a :ref:`report in Word or PDF <app-report-write>`, with the figures, the settings and the signatures, and the
+  :ref:`history <app-history>` of each project.
 - |Feature| SBC 0.40: :ref:`Monitoring <app-monitoring>` of a dam, a tailings storage or a landfill, with the zones in alarm and a report to sign.
 - |New| SBC 0.39: four :ref:`looks for the curve of the misfit <app-misfit-look>` of an inversion, with its goal.
 - |Feature| SBC 0.38: :ref:`places for the plant <app-quarry-plant>` of a quarry, and :ref:`marks of the GPS <app-quarry-shift>` that correct the free map.

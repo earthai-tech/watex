@@ -8,7 +8,8 @@ Version 2.2.0
 *27 December 2026*
 
 WATex 2.2 goes from the section of the ground to the decisions of a company: the volume of a quarry, the tonnes of an ore, the blasts
-near houses, and the alarms on a dam. Each number is a range, and each tool says which measurement would make it more exact.
+near houses, and the alarms on a dam. The volumes and the tonnes are ranges, and
+WATex says where to drill next to make them more exact.
 
 Highlights
 ----------
@@ -33,7 +34,8 @@ Highlights
 - |Enhancement| **Bad contacts in 3D.** :class:`~watex.IP3D` and :class:`~watex.ERT3D` name the electrodes to reject before the
   inversion. A single one can turn the slope of a body, and so the side of its borehole.
 - |Feature| **SBC with a map, quarries, ores and dams.** The desktop application has all these tools in its windows, and shows the project
-  :ref:`on the Earth <app-space>`: :ref:`quarry <app-quarry>`, :ref:`ore <app-ore-grade>` and :ref:`monitoring <app-monitoring>`. See
+  :ref:`on the Earth <app-space>`: :ref:`quarry <app-quarry>`, :ref:`ore <app-ore-grade>` and :ref:`monitoring <app-monitoring>`. It keeps the history of a
+  project, and writes the :ref:`report in Word or PDF <app-report-write>`. See
   :ref:`what each version brought <app-versions>`.
 
 What changes for you
@@ -42,6 +44,7 @@ What changes for you
 - |Enhancement| **Your code works without a change.** The code written with 2.1 still runs.
 - |API Change| **Wider volumes of bodies.** The interval of the volumes of :class:`~watex.TargetBodies` is wider when no borehole corrects
   the limits. ``limit_factor=1`` gives the interval of 2.1.
+- |Fix| **Wider ranges of the sections.** Those of ``explore``, for ERT and IP, were too narrow on real ground. Calculate them again before a report.
 - |Fix| **Changes with time.** :class:`~watex.TimeLapse` goes on until small changes fit too. Calculate all the dates of a site again with one
   version, and do not mix the two.
 - |API Change| **Projects of SBC.** SBC opens your older projects. An SBC before 0.40 does not open a project that has a monitoring.
@@ -49,6 +52,8 @@ What changes for you
 Known limits
 ------------
 
+- The new range of ``explore`` held the resistivity of the probe in 96 percent of the blocks at one real site and 79 percent at the other,
+  for a goal of 90. Do not read it as a certainty.
 - The volume of a quarry and the grade of an ore were tested on simulated ground. Follow the first months of the work, and compare what is
   taken out with the range.
 - *Mineral resource* and *ore reserve* are words of codes such as JORC and NI 43-101. Only a competent person can use them. WATex gives an
