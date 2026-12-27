@@ -270,11 +270,11 @@ def _fill(
     seen = ax.transData.transform(np.column_stack([x, y]))
     # The rest is for the numbers and the names of the axes.
     room = (
-        np.array([0.8, np.clip(1 - 1.4 / tall, 0.4, 0.7)])
+        np.array([0.8, np.clip(1 - 2 / tall, 0.4, 0.7)])
         * ax.figure.bbox.size
     )
     larger = float((room / np.ptp(seen, axis=0)).min())
-    ax.set_box_aspect(shape, zoom=np.clip(larger, 0.5, 2.5))
+    ax.set_box_aspect(shape, zoom=np.clip(larger, 0.2, 2.5))
 
 
 def _draw_box(ax: Axes3D, block: GroundBlock) -> None:

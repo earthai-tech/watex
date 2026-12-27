@@ -432,8 +432,8 @@ html[data-theme="dark"] {
   color: var(--wx-surface);
 }
 
-.wx-example:hover .wx-reel-move:not(:disabled),
-.wx-example:focus-within .wx-reel-move:not(:disabled) {
+.wx-example:hover .wx-reel-move,
+.wx-example:focus-within .wx-reel-move {
   opacity: 1;
 }
 

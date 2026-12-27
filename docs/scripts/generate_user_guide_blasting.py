@@ -44,6 +44,56 @@ def main():
         IMAGES / "blast_around.png", dpi=110, bbox_inches="tight"
     )
     plt.close(figure)
+    holes = {
+        "diameter": 89,
+        "density": 0.85,
+        "burden": 3,
+        "stemming": 2.5,
+        "charge": 60,
+    }
+    part = [(295800, 654160), (295900, 654160)]
+    part += [(295900, 654200), (295800, 654200)]
+    zones = wx.BlastZones().fit(near, holes, blast=part)
+    for kind, name in (("map", "zones"), ("throw", "throw")):
+        figure = zones.plot(kind).figure
+        dress(figure)
+        figure.savefig(
+            IMAGES / f"blast_{name}.png", dpi=110, bbox_inches="tight"
+        )
+        plt.close(figure)
+    draw_shift()
+    draw_plant(near, corners)
+
+
+def draw_shift():
+    """Draw four marks, the last one with a wrong GPS."""
+    marks = pd.DataFrame(
+        {
+            "name": ["crossing", "bridge", "school", "church"],
+            "easting": [512, 1009, 311, 860],
+            "northing": [408, 712, 1006, 180],
+            "map_easting": [500, 1000, 300, 800],
+            "map_northing": [400, 700, 1000, 180],
+        }
+    )
+    figure = wx.MapShift().fit(marks).plot().figure
+    dress(figure)
+    figure.savefig(
+        IMAGES / "blast_shift.png", dpi=110, bbox_inches="tight"
+    )
+    plt.close(figure)
+
+
+def draw_plant(near, corners):
+    """Draw the places for the plant of the invented quarry."""
+    relief = wx.load_relief(corners, crs=32630)
+    plant = wx.PlantSites(wind_from=225, random_state=0)
+    figure = plant.fit(near, relief).plot().figure
+    dress(figure)
+    figure.savefig(
+        IMAGES / "blast_plant.png", dpi=110, bbox_inches="tight"
+    )
+    plt.close(figure)
 
 
 if __name__ == "__main__":

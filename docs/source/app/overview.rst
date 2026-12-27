@@ -124,6 +124,8 @@ Methods
      - Several lines at their places, or inverted together, in one figure that turns
    * - :ref:`app-ore`
      - From several IP lines to the volume of an ore, its tonnage and the first borehole
+   * - :ref:`app-ore-grade`
+     - The tonnes, the grade and the metal of an ore as ranges, from IP lines and boreholes with assays
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
    * - :ref:`app-space`
@@ -184,6 +186,9 @@ continue in the other: SBC exports its results as tables.
    * - Find an ore body, its tonnage and a borehole
      - Yes
      - :ref:`Yes <tutorial-ore>`
+   * - Estimate the tonnes and the grade of an ore, as ranges
+     - :ref:`Yes <app-ore-grade>`
+     - :ref:`Yes <guide-ore>`
    * - Estimate a quarry of hard rock, as a range
      - :ref:`Yes <app-quarry>`
      - :ref:`Yes <guide-quarry>`

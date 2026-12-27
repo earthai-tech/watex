@@ -230,6 +230,9 @@ Ground in 3D
    ERT3D
    IP3D
    make_block
+   make_drillholes
+   Drillholes
+   OreEstimate
    View3D
    GroundBlock
    QuarryEstimate
@@ -246,7 +249,11 @@ Blasts of a quarry
 
    BlastVibration
    BlastSurroundings
+   BlastZones
+   PlantSites
+   MapShift
    load_places
+   load_relief
    BlastRules
    blast_rules
 

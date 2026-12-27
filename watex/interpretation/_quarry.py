@@ -13,7 +13,7 @@ from matplotlib.path import Path as Outline
 from scipy.spatial.distance import cdist
 
 from ..api.docs import SHARED_DOCS
-from ..api.registry import register
+from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..base import BaseSurveyModel
 from ..compat.sklearn import (
@@ -74,6 +74,15 @@ class _Site(NamedTuple):
     assumptions=(
         "The good rock is more resistive than the ground over it, "
         "and it continues down to the floor of the quarry."
+    ),
+    reference=Reference(
+        authors=("Handcock, Mark S.", "Stein, Michael L."),
+        year=1993,
+        title="A Bayesian analysis of kriging",
+        journal="Technometrics",
+        volume="35",
+        pages="403-410",
+        doi="10.1080/00401706.1993.10485354",
     ),
 )
 @with_docs(SHARED_DOCS)

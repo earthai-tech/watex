@@ -18,6 +18,36 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
    * - Version
      - December 2026
      - What it brought
+   * - .. _app-0-38:
+
+       0.38
+     - 27
+     - :ref:`Places for the plant <app-quarry-plant>` of a quarry: the crusher, the stocks, the camp and the way of the trucks, away from
+       the houses, the steep ground and the valleys. :ref:`Marks of the GPS <app-quarry-shift>` correct the free map
+   * - .. _app-0-37:
+
+       0.37
+     - 26
+     - :ref:`Zones to empty before a blast <app-quarry-zones>`: how far to take away the people and the machines, with the distance of
+       your national regulation, the rocks that fly, and a report to print and sign
+   * - .. _app-0-36:
+
+       0.36
+     - 26
+     - The :ref:`map in the field <app-space-field>`: keep an area on the computer before you leave, measure a distance or an area,
+       and place a line without a GPS. :ref:`Share the map <app-space-share>` with Google Earth, a GPS or QGIS
+   * - .. _app-0-35:
+
+       0.35
+     - 26
+     - The :ref:`map of the project <app-space-ground>` shows the results: the ground at each depth with a slider, the top of the
+       good rock, the places to drill, and the houses and roads around a permit. A click on a line opens its section
+   * - .. _app-0-34:
+
+       0.34
+     - 26
+     - :ref:`Ore <app-ore-grade>`: the tonnes, the grade and the metal of an ore as ranges, from several IP lines and boreholes with
+       assays. A slider changes the cut-off grade, the body turns in 3D, and SBC proposes the next boreholes
    * - .. _app-0-33:
 
        0.33

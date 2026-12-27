@@ -33,8 +33,17 @@ Added
   :meth:`~watex.QuarryEstimate.plan_boreholes` proposes the next places to drill, also when no borehole exists, and ``plot`` draws the rock and the pit in 3D. See :ref:`guide-quarry`.
 - |Feature| :class:`~watex.BlastVibration`: the speed of the ground after a blast, and the charge that keeps the next houses safe, with
   or without recorded blasts. :class:`~watex.BlastRules` has the limits of a country or a company, and :func:`~watex.blast_rules` those that WATex knows. See :ref:`guide-blasting`.
+- |Feature| :class:`~watex.OreEstimate`: the tonnes, the grade and the metal of an ore body as ranges, from IP lines and boreholes with
+  assays, for one cut-off grade or many. :meth:`~watex.OreEstimate.plan_boreholes` proposes the next boreholes, and :meth:`~watex.OreEstimate.hide_boreholes` tests the estimate. See :ref:`guide-ore`.
+- |New| :func:`~watex.make_drillholes` reads the collars, the directions and the assays of boreholes, and checks them.
 - |Feature| :func:`~watex.load_places` and :class:`~watex.BlastSurroundings`: the houses, roads and water around a quarry from free maps, their
   distance with its error, what the rules allow, and the places to check on the field. See :ref:`guide-blasting`.
+- |Feature| :class:`~watex.BlastZones`: how far to take away the people and the machines before a blast, for the rocks that fly, the
+  vibration and the air, and ``write_report``: a page to check and sign. :class:`~watex.BlastRules` has the new ``people_distance``, for the number of your national regulation. See :ref:`guide-blasting`.
+- |Feature| :class:`~watex.PlantSites`: places for the crusher, the stocks and the camp of a quarry, and the way of the trucks, with the
+  part of the draws where each place stays among the best. :func:`~watex.load_relief` reads the elevation of the ground from a free map. See :ref:`guide-blasting-plant`.
+- |Feature| :class:`~watex.MapShift`: how far a map is from the GPS, from three marks or more, with the marks to measure again. It finds
+  the crossings of roads by itself, and corrects the places. See :ref:`guide-blasting-shift`.
 - |New| ``limit_factor`` of :class:`~watex.TargetBodies`: how far your limits can be from the right ones.
 
 Changed
@@ -44,6 +53,8 @@ Changed
   right within a factor of 1.5, so the interval is wider. ``limit_factor=1`` gives the old one.
 - |Enhancement| :class:`~watex.ERT3D` and :class:`~watex.IP3D` name in ``fit_log_`` the electrodes that seem to have a bad contact. On
   simulated ore, a single one turned the slope of the body, and its proposed borehole started from the wrong side.
+- |Docs| Theory: the :ref:`rock volume of a quarry <theory-quarry>` and the :ref:`grade and tonnage of an ore <theory-ore-grade>`, with their equations,
+  their uncertainty and their references.
 - |Docs| A video at the top of the :ref:`user guide <user-guide>`. It opens in a box over the page.
 - |Docs| :ref:`publications` shows each paper as a card, with a button that copies its BibTeX entry.
 
@@ -297,7 +308,8 @@ Documentation and tools
 
 - |Docs| A thin banner tells the last release, and opens its part of this page. It stays closed once you close it.
 - |Docs| The :ref:`examples <examples>` are cards with all the figures of each page. Move them inside the card, and click on one to open
-  the page at this figure. A search box and buttons keep the examples of one family.
+  the page at this figure. A search box and buttons keep the examples of one family. The figures
+  turn in a circle: the first one follows the last one.
 - |Docs| Five new studies: :ref:`example-road-hole`, :ref:`example-two-boreholes`, :ref:`example-latrine`, :ref:`example-nitrate` and
   :ref:`example-reservoir`.
 - |Docs| A landscape at the top of the home page: each step, from the measurement to the pump, lights its place, above and under

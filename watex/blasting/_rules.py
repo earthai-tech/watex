@@ -45,6 +45,11 @@ class BlastRules:
         (m), without the agreement that the law asks for.
     sources : sequence of str, optional
         Where each value comes from.
+    people_distance : float, optional
+        Nobody outside a shelter closer than this to a blast (m), from
+        the regulation of your country. No country of WATex has it
+        yet. Without it, :class:`~watex.BlastZones` takes 500 m and
+        asks for yours.
 
     Examples
     --------
@@ -66,6 +71,7 @@ class BlastRules:
     house_distance: float = 0.0
     other_distance: float = 0.0
     sources: tuple[str, ...] = ()
+    people_distance: float | None = None
 
     def __post_init__(self) -> None:
         for name in ("speed", "air"):
@@ -74,11 +80,15 @@ class BlastRules:
                 raise ValidationError(
                     f"`{name}` must be over 0. Got {value}."
                 )
-        for name in ("house_distance", "other_distance"):
-            if not getattr(self, name) >= 0:
+        for name in (
+            "house_distance",
+            "other_distance",
+            "people_distance",
+        ):
+            value = getattr(self, name)
+            if value is not None and not value >= 0:
                 raise ValidationError(
-                    f"`{name}` must be 0 or more. Got "
-                    f"{getattr(self, name)}."
+                    f"`{name}` must be 0 or more. Got {value}."
                 )
         pairs = tuple((float(f), float(w)) for f, w in self.weights)
         if pairs and not (

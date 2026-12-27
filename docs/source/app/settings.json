@@ -93,6 +93,10 @@
   {
    "title": "Sharp satellite image",
    "text": "One pixel of the free image is 10 m, so it is not sharp when you come close. Esri has better images for most places. Make a free account on <i>location.arcgis.com</i>, create an API key that can use the basemaps, and write it here. The key stays on this computer. Esri does not allow to keep its images, so they need the internet."
+  },
+  {
+   "title": "Share the map",
+   "text": "A .kmz file opens in Google Earth, with the lines, the sections and the ground at each depth. A .gpx file puts the places to drill and the ends of the lines in a GPS. A .geojson file is for QGIS. Each file says where the site is: choose who gets it."
   }
  ],
  "Lines of electrodes": [
@@ -309,6 +313,44 @@
    "text": "In 3D, the top of the rock in the middle of the range, or for a small or a large volume."
   }
  ],
+ "Ore": [
+  {
+   "title": "Collars",
+   "text": "Where each borehole starts: a table with the columns hole, easting and northing. Azimuth (degrees from the north), dip (under the horizontal), length and elevation can follow. Without a dip, a borehole is vertical."
+  },
+  {
+   "title": "Assays",
+   "text": "The grades of the laboratory: a table with the columns hole, from and to (m, along the borehole), and one column for each metal. Give all the samples, also the poor ones. A value such as &lt;0.01 is read. The column density is optional."
+  },
+  {
+   "title": "Directions",
+   "text": "Directions measured down a borehole that bends: hole, depth, azimuth and dip. They take the place of those of the collars."
+  },
+  {
+   "title": "Metal",
+   "text": "The column of the assays with the grade to estimate."
+  },
+  {
+   "title": "Unit of the grade",
+   "text": "Percent for copper, lead or zinc, and grams in a tonne for gold or silver."
+  },
+  {
+   "title": "Highest grade",
+   "text": "No cell is richer than this. A few very rich samples, as in gold, can make the ore too rich: a lower value holds them."
+  },
+  {
+   "title": "A sample without grade is waste",
+   "text": "Tick it if the core was not sent to the laboratory because it had no ore. If the grade is only lost, leave it: the sample is then not used."
+  },
+  {
+   "title": "Estimate the ore",
+   "text": "Learns how the grade of the boreholes follows the polarization of the lines, and draws 200 possible deposits that agree with both. Their tonnes make the range. The lines must be inverted, or the block in 3D."
+  },
+  {
+   "title": "Cut-off grade",
+   "text": "Lowest grade that is worth mining. It depends on the price of the metal and on the costs. Move the slider: the figure and the tonnes follow at once."
+  }
+ ],
  "Houses around, and blasts": [
   {
    "title": "Read the houses around",
@@ -321,6 +363,10 @@
   {
    "title": "Rules of the country",
    "text": "Gives the usual values below. For another country or a company, write your own numbers: they take the place of those of the country. Ask the administration, because the law can change."
+  },
+  {
+   "title": "Distance of the people",
+   "text": "Nobody outside a shelter closer than this to a blast (m). Write the number of your national regulation: SBC does not have it. Empty is 500 m, and the report says that it is not the law of your country. The zone is larger when the holes can throw a rock farther."
   },
   {
    "title": "Least distance to a house",
@@ -337,6 +383,66 @@
   {
    "title": "Recorded blasts",
    "text": "A table with the <i>distance</i> (m), the <i>charge</i> that explodes at the same time (kg) and the <i>speed</i> that a seismograph measured (mm/s). They correct the usual law, and make the doubt on the charge smaller. Without them, SBC uses the standard with a wide doubt."
+  },
+  {
+   "title": "Marks of the GPS",
+   "text": "Go to three crossings of roads or more, four if you can, and measure them with the GPS. The table has <i>easting</i> and <i>northing</i>, and a <i>name</i> if you like. SBC finds them on the free map, moves the map, and says which mark to measure again. For marks read on an image, add <i>map_easting</i> and <i>map_northing</i>."
+  }
+ ],
+ "Zones to empty before a blast": [
+  {
+   "title": "Diameter of the holes",
+   "text": "Diameter of the holes of the blast (mm), such as 89. With the density of the explosive, it gives the charge in one metre of hole."
+  },
+  {
+   "title": "Smallest burden",
+   "text": "The rock in front of the first row of holes (m), where it is the thinnest. A small burden throws rocks much farther."
+  },
+  {
+   "title": "Stemming",
+   "text": "The top of the hole that is closed with gravel (m). When it is short, the rocks go up and fall far away."
+  },
+  {
+   "title": "Charge at the same time",
+   "text": "The explosive that fires in the same delay (kg). It gives the zones of the vibration and of the air."
+  },
+  {
+   "title": "Density of the explosive",
+   "text": "About 0.85 for ANFO, and 1.2 for an emulsion. Empty is 1.2, which gives larger zones."
+  },
+  {
+   "title": "Corners of this blast",
+   "text": "The part of the quarry to fire this time: a table with <i>easting</i> and <i>northing</i>, a .gpx or a .kml. The zones start from it. Without it, they start from all the permit."
+  },
+  {
+   "title": "Recorded throws",
+   "text": "Film your blasts, and measure the farthest rock. A table with <i>diameter</i> (mm), <i>burden</i> and <i>stemming</i> (m), and the <i>distance</i> of this rock (m). The <i>density</i> is optional."
+  }
+ ],
+ "Places for the plant": [
+  {
+   "title": "Surface of the crusher",
+   "text": "Ground for the crusher and its machines (ha). Empty is 1 ha, a usual choice."
+  },
+  {
+   "title": "Surface of the stocks",
+   "text": "Ground for the crushed rock that waits for the trucks (ha). Empty is 2 ha."
+  },
+  {
+   "title": "Surface of the camp",
+   "text": "Ground for the offices and the camp (ha). Empty is 0.5 ha. The camp stays outside of the zone of the people."
+  },
+  {
+   "title": "Crusher and stocks to a house",
+   "text": "Least distance to a house, for the noise and the dust (m). Empty is 500 m, from the guide of the State of Victoria, in Australia. Write the number of your country."
+  },
+  {
+   "title": "Main wind",
+   "text": "Where the wind comes from: 0 is the north, 90 the east, 180 the south, 225 the south-west. SBC then keeps the dust away from the houses and the camp."
+  },
+  {
+   "title": "Slope of the road",
+   "text": "The steepest slope that the trucks accept (%). Empty is 10."
   }
  ],
  "Blocks, known zones and limits": [

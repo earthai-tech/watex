@@ -1,7 +1,9 @@
 /* The cards of the examples: the pictures move in the card under the
- * mouse, and in no other. Then a search box and buttons that keep only
- * some cards. Without this script, the pictures move with a finger or
- * a wheel, and all the cards are there. */
+ * mouse, and in no other. They turn in a circle: after the last one
+ * comes the first one, always in the same direction. Then a search box
+ * and buttons that keep only some cards. Without this script, the
+ * pictures move with a finger or a wheel, and all the cards are
+ * there. */
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const PAUSE = 2200; // Milliseconds for each picture.
 
@@ -14,15 +16,34 @@ document.querySelectorAll(".wx-example").forEach((card) => {
     return;
   }
 
+  // A copy of the last picture stands before the first one, and a
+  // copy of the first one after the last. The track moves on to a
+  // copy, then goes without any movement to the real picture.
+  const copy = (picture) => {
+    const twin = picture.cloneNode(true);
+    twin.setAttribute("aria-hidden", "true");
+    return twin;
+  };
+  const [first, last] = [track.firstElementChild, track.lastElementChild];
+  track.prepend(copy(last));
+  track.append(copy(first));
+
   const count = document.createElement("span");
   count.className = "wx-reel-count";
   count.setAttribute("aria-hidden", "true");
+  // Places go from 0 to total + 1, and both ends are copies.
   const place = () => Math.round(track.scrollLeft / track.clientWidth);
-  const go = (number) =>
-    track.scrollTo({
-      left: number * track.clientWidth,
-      behavior: still.matches ? "instant" : "smooth",
-    });
+  const real = (number) => ((number - 1 + total) % total) + 1;
+  const go = (number, behavior) =>
+    track.scrollTo({ left: number * track.clientWidth, behavior });
+  const leaveCopy = () => {
+    const now = place();
+    if (now !== real(now)) go(real(now), "instant");
+  };
+  const turn = (side) => {
+    leaveCopy();
+    go(place() + side, still.matches ? "instant" : "smooth");
+  };
 
   let clock = 0;
   const stop = () => clearInterval(clock);
@@ -38,25 +59,36 @@ document.querySelectorAll(".wx-example").forEach((card) => {
     button.innerHTML = `<i class="fa-solid fa-chevron-${icon}"></i>`;
     button.addEventListener("click", () => {
       stop();
-      go(place() + side);
+      turn(side);
     });
     return button;
   });
+  let shown = 1;
+  let rest = 0;
   const mark = () => {
-    const now = place();
-    count.textContent = `${now + 1} / ${total}`;
-    buttons[0].disabled = now === 0;
-    buttons[1].disabled = now === total - 1;
+    if (!track.clientWidth) return; // The search hides this card.
+    shown = real(place());
+    count.textContent = `${shown} / ${total}`;
+    clearTimeout(rest);
+    rest = setTimeout(leaveCopy, 120); // When the movement ends.
   };
   track.addEventListener("scroll", mark, { passive: true });
+  // Also the first place, and after the search shows the card again.
+  new ResizeObserver(() => {
+    if (track.clientWidth) go(shown, "instant");
+  }).observe(track);
   reel.append(count, ...buttons);
   reel.classList.add("is-ready");
-  mark();
+  count.textContent = `1 / ${total}`;
 
   card.addEventListener("pointerenter", (event) => {
+    // A picture must be there before it comes in.
+    track
+      .querySelectorAll("img")
+      .forEach((picture) => (picture.loading = "eager"));
     if (event.pointerType !== "mouse" || still.matches) return;
     stop();
-    clock = setInterval(() => go((place() + 1) % total), PAUSE);
+    clock = setInterval(() => turn(1), PAUSE);
   });
   card.addEventListener("pointerleave", stop);
   // The reader has taken the control.
