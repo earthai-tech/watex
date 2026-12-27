@@ -24,6 +24,8 @@ Highlights
   steep ground and the valleys. :class:`~watex.MapShift` compares the free map with your GPS. See :ref:`guide-blasting-plant`.
 - |Feature| **Alarms on a dam.** :class:`~watex.ZoneWatch` follows the zones of a line that is measured each week or each month, and
   says which one leaves its usual range. It was tested on two years of real measurements. See :ref:`guide-monitoring-alarms`.
+- |Fix| **A range that holds on real ground.** The ranges of :meth:`~watex.ERT.explore` and :meth:`~watex.IP.explore` were too narrow at two places
+  where a probe measured the ground. They are now wider where the data can not decide: calculate them again before a report. See :ref:`guide-real-boreholes`.
 - |Fix| **Laterite over the rock.** :class:`~watex.TargetBodies` with boreholes no longer takes a resistive soil for the target below it.
 - |Enhancement| **Bad contacts in 3D.** :class:`~watex.IP3D` and :class:`~watex.ERT3D` name the electrodes to reject before the
   inversion. A single one can turn the slope of a body, and so the side of its borehole.

@@ -4,7 +4,7 @@ Figures and tables of results
 =============================
 
 The work ends in a report. SBC gives the figure as you see it, and the numbers behind it.
-:ref:`app-report` says what to do with them, with an example in Word.
+:ref:`app-report` says what to do with them, and ``File > Write the report`` makes :ref:`the whole document <app-report-write>`.
 
 Save the figure
 ---------------

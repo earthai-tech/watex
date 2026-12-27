@@ -7,6 +7,51 @@ The client did not see the field, and often does not know what an ohm.m is. The 
 where to drill, why, and what is still unknown. This page goes from the results of SBC to this
 document, with the village of the :ref:`complete study <app-study>`.
 
+.. _app-report-write:
+
+Let SBC write the report
+------------------------
+
+``File > Write the report`` makes a complete document in **Word** or **PDF**. You write what only you know. SBC adds the rest.
+
+.. figure:: /images/app/report_window.png
+   :alt: The window of the report, with the title, the client, the author, the reviewer, the conclusion, what is not sure, and the items to show.
+   :align: center
+   :width: 70%
+
+   Your part of the report. SBC keeps these words in the project for the next one.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Part
+     - What it holds
+   * - 1. Conclusion
+     - Your words. It says so if you left it empty
+   * - 2. What was measured
+     - Each item, with the measurements in use
+   * - 3. Results
+     - The figure of each item as its window shows it, and what the result can mean
+   * - 4. What is not sure
+     - Your words, and the limit of all electrical methods
+   * - 5. How it was calculated
+     - All the settings, the RMS and the versions
+   * - 6. History
+     - The steps, the files and their marks: see :ref:`app-history`
+   * - 7. Signatures
+     - A place for the author and the reviewer
+
+.. figure:: /images/app/report_written.png
+   :alt: The three pages of a report written by SBC, with two sections, the settings, the history and the signatures.
+   :align: center
+   :width: 100%
+
+   The report of the example *Simulated ERT and IP line*, in PDF.
+
+SBC warns in red when nobody has reviewed the report, and when the measurements changed after a calculation. Choose Word if you want to change
+the text, and PDF to send it. The rest of this page helps you to write a good conclusion.
+
 :download:`Download the example report </app/data/village_report.docx>` (Word, 3 pages). Its data are
 simulated. Keep its order, and replace every number and the words in [brackets].
 

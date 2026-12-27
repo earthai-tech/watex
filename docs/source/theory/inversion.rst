@@ -108,6 +108,14 @@ between the rows, because the ground is often in layers. They are not chosen onc
 many pairs are compared by the probability that they give to the data, and each
 section draws its own pair. A single amount would make the intervals too narrow.
 
+.. _theory-two-beliefs:
+
+This probability supposes that the errors are independent and that the ground is made of blocks. Real ground breaks both rules: it has details that are smaller than the
+blocks, and it changes across the line. The data then ask for thin layers whose resistivity goes up and down without reason, because these explain a little more. At a
+real site, the resistivity measured in the ground was in the interval for only 63 percent of the blocks, and for none near the surface. So when the most probable pairs leave the rows
+nearly free, half of the sections use the pairs where each block is like the one above it, and the interval goes from the 2.5th to the 97.5th percentile of all
+the sections. It then holds the interval of each belief. :ref:`guide-real-boreholes` tests it at two sites.
+
 The test on 24 simulated grounds, with 32 electrodes and 3 percent of noise, gives the
 part of the blocks whose true value is in the interval of 90 percent:
 
@@ -120,23 +128,23 @@ part of the blocks whose true value is in the interval of 90 percent:
      - Lower half
      - Zones of 20 by 5 m
    * - 1 to 3 blocks
-     - 91%
+     - 96%
      - 97%
-     - 85%
-     - 88%
+     - 93%
+     - 94%
    * - Gradual changes
      - 95%
-     - 100%
-     - 91%
-     - 98%
+     - 99%
+     - 86%
+     - 97%
    * - 3 layers
-     - 90%
-     - 95%
-     - 84%
-     - 85%
+     - 94%
+     - 91%
+     - 100%
+     - 92%
 
-The intervals are a little too narrow at depth and for whole zones, because a sharp
-limit is less likely for this method than for the geologist.
+The intervals are a little too narrow at depth for gradual changes. In real ground, which no simulation
+copies, they held the truth in 79 and 96 percent of the blocks (:ref:`guide-real-boreholes`).
 
 The method of Yan and others (2026) finds the sections without any smoothing, by
 moving 800 of them together. It does not blur the limits, but it takes hours for one line.

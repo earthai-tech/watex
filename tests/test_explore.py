@@ -167,3 +167,44 @@ def test_wrong_questions(explored):
         explored.zone((500, 600), (0, 5))
     with pytest.raises(ValidationError):
         explored.chance(above=1, value="phase")
+
+
+def test_the_range_holds_both_beliefs(monkeypatch):
+    """Two rows that the data hardly separate, as in real ground."""
+    links = np.zeros((4, 4))
+    for row, (a, b) in enumerate([(0, 1), (2, 3), (0, 2), (1, 3)]):
+        links[row, a], links[row, b] = -1, 1
+    # The sum of both rows is well known, and their difference is
+    # read with a mistake of 6 times its error.
+    matrix = np.array(
+        [[1, 0, 1, 0], [0, 1, 0, 1], [1, 0, -1, 0], [0, 1, 0, -1]],
+        dtype=float,
+    )
+    observed = np.array([2.0, 2.0, 6.0, 6.0])
+
+    def explore():
+        return explore_smooth(
+            lambda model: matrix @ model,
+            lambda model: (matrix @ model, matrix),
+            observed,
+            error=np.array([0.1, 0.1, 1.0, 1.0]),
+            links=links,
+            columns=2,
+            start=np.ones(4),
+            model=np.ones(4),
+            count=200,
+            random=np.random.default_rng(0),
+        )
+
+    both = explore()
+    assert both.span == (2.5, 50, 97.5)
+    monkeypatch.setattr(_ensemble, "_ALIKE", 1e9)
+    one = explore()
+    assert one.span == (5, 50, 95)
+    assert len(both.models) == len(one.models) == 200
+    low, high = np.percentile(both.models[:, 0], both.span[::2])
+    before = np.percentile(one.models[:, 0], one.span[::2])
+    # The best model of the data alone stays inside.
+    assert low < one.center[0] < high
+    # So do the sections where both rows are alike.
+    assert low < before[0]
