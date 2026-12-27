@@ -24,6 +24,12 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
      - 26
      - :ref:`Zones to empty before a blast <app-quarry-zones>`: how far to take away the people and the machines, with the distance of
        your national regulation, the rocks that fly, and a report to print and sign
+   * - .. _app-0-36:
+
+       0.36
+     - 26
+     - The :ref:`map in the field <app-space-field>`: keep an area on the computer before you leave, measure a distance or an area,
+       and place a line without a GPS. :ref:`Share the map <app-space-share>` with Google Earth, a GPS or QGIS
    * - .. _app-0-35:
 
        0.35
