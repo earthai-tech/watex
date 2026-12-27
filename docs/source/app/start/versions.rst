@@ -24,6 +24,11 @@ when a new version is out: see :ref:`app-update`. Your projects stay.
      - 27
      - :ref:`Monitoring <app-monitoring>` of a dam, a tailings storage or a landfill: the changes between dates, the zones in alarm,
        and a report to sign each month
+   * - .. _app-0-39:
+
+       0.39
+     - 27
+     - Four :ref:`looks for the curve of the misfit <app-misfit-look>` of an inversion, with its goal
    * - .. _app-0-38:
 
        0.38

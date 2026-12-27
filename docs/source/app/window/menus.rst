@@ -130,6 +130,8 @@ change.
      - Black, navy, green, red or gray
    * - Space under the distances
      - Between the line of the distances and a section: none, small, medium or large
+   * - Misfit of the inversions
+     - The :ref:`curve of the messages <app-misfit-look>`: line and points, shade and goal, logarithmic, or with the change of the model
    * - Fold the project, Fold the settings, Fold the data and the messages
      - More place for the figure. The same action opens the panel again
    * - Figure alone
