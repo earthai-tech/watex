@@ -614,7 +614,7 @@ if (
   );
   brand.replaceChildren("WAT", end);
 
-  /* The hat falls on the name once in a visit, not on each page. */
+  /* The hat comes down on the name once in a visit, not on each page. */
   const hat = end.querySelector("svg");
   try {
     if (!sessionStorage.getItem("wx-hat")) hat.classList.add("is-new");
@@ -623,12 +623,14 @@ if (
     /* The browser keeps nothing. The hat is there from the start. */
   }
 
-  hat.addEventListener("animationend", () =>
-    hat.classList.remove("is-new"),
-  );
+  hat.addEventListener("animationend", (event) => {
+    if (event.animationName === "wx-hat-land")
+      hat.classList.remove("is-new");
+  });
 
-  /* The snow and the swing stop after some seconds, so they do not
-     disturb the reading. The mouse on the logo starts them again. */
+  /* The snow and the swing begin slowly and become calm slowly after
+     some seconds, so they do not disturb the reading. The mouse on the
+     logo starts them again, but never in the middle. */
   const logo = brand.closest(".navbar-brand");
   const snow = document.createElement("span");
   snow.className = "wx-snow";
@@ -644,11 +646,10 @@ if (
     snow.append(flake);
   }
   logo.append(snow);
-  const play = () => {
-    logo.classList.remove("is-snowing");
-    void logo.offsetWidth;
-    logo.classList.add("is-snowing");
-  };
+  const play = () => logo.classList.add("is-snowing");
+  snow.addEventListener("animationend", (event) => {
+    if (event.target === snow) logo.classList.remove("is-snowing");
+  });
   logo.addEventListener("mouseenter", play);
   play();
 }
