@@ -580,3 +580,76 @@ if (users && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     { threshold: 0.3 },
   ).observe(users);
 }
+
+/* At Christmas, from 15 December to 6 January, the "ex" of the name
+   wears a hat, and a little snow falls on the logo. It comes and goes
+   each year with the date of the reader. Add ?hat to an address to see
+   it on another day. */
+const brand = document.querySelector(".navbar-brand .logo__title");
+const day = new Date();
+const today = (day.getMonth() + 1) * 100 + day.getDate();
+const isChristmas = today >= 1215 || today <= 106;
+if (
+  brand?.textContent.trim() === "WATex" &&
+  (isChristmas || new URLSearchParams(location.search).has("hat"))
+) {
+  const end = document.createElement("span");
+  end.className = "wx-hat";
+  end.textContent = "ex";
+  end.insertAdjacentHTML(
+    "beforeend",
+    `<svg viewBox="0 0 64 44" aria-hidden="true">
+      <path fill="#c8202f" d="M9 33C12 15 24 3 38 4c5 .5 9 3 12 7
+        L42 17c5 5 8 10 9 16z"/>
+      <path fill="#9c1421" d="M42 17c5 5 8 10 9 16h-9c1-6 0-11-4-16
+        1-1 3-1 4 0z"/>
+      <g class="wx-hat-tip">
+        <path fill="#c8202f" d="M38 4c10 1 17 8 19 19l-7 1
+          c-2-5-5-7-8-7l-6-6z"/>
+        <circle cx="54" cy="25" r="6" fill="#fff" stroke="#c3ccd6"/>
+      </g>
+      <rect x="4" y="30" width="52" height="11" rx="5.5"
+        fill="#fff" stroke="#c3ccd6"/>
+    </svg>`,
+  );
+  brand.replaceChildren("WAT", end);
+
+  /* The hat comes down on the name once in a visit, not on each page. */
+  const hat = end.querySelector("svg");
+  try {
+    if (!sessionStorage.getItem("wx-hat")) hat.classList.add("is-new");
+    sessionStorage.setItem("wx-hat", "1");
+  } catch {
+    /* The browser keeps nothing. The hat is there from the start. */
+  }
+
+  hat.addEventListener("animationend", (event) => {
+    if (event.animationName === "wx-hat-land")
+      hat.classList.remove("is-new");
+  });
+
+  /* The snow and the swing begin slowly and become calm slowly after
+     some seconds, so they do not disturb the reading. The mouse on the
+     logo starts them again, but never in the middle. */
+  const logo = brand.closest(".navbar-brand");
+  const snow = document.createElement("span");
+  snow.className = "wx-snow";
+  snow.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 14; i += 1) {
+    const flake = document.createElement("i");
+    flake.innerHTML =
+      '<svg viewBox="-5 -5 10 10"><path d="M0-4V4M-3.5-2 3.5 2M-3.5 2 3.5-2"/></svg>';
+    flake.style.cssText =
+      `left:${(i * 37 + 5) % 100}%;width:${6 + ((i * 7) % 4)}px;` +
+      `animation-duration:${3 + ((i * 5) % 7) * 0.35}s;` +
+      `animation-delay:${((i * 11) % 14) * 0.25}s`;
+    snow.append(flake);
+  }
+  logo.append(snow);
+  const play = () => logo.classList.add("is-snowing");
+  snow.addEventListener("animationend", (event) => {
+    if (event.target === snow) logo.classList.remove("is-snowing");
+  });
+  logo.addEventListener("mouseenter", play);
+  play();
+}
