@@ -208,3 +208,18 @@ def test_the_map_colors_what_to_do(zones):
     assert colors[320, 50] == "#f08c00"
     assert colors[100, 300] == "#7048e8"
     assert colors[200, 1500] == "#2b8a3e"
+
+
+@pytest.mark.parametrize("shift", [200, 700_000])
+def test_a_blast_outside_of_the_quarry_is_refused(shift):
+    """In another system, every house would look far away."""
+    part = np.array([(20, 20), (60, 20), (60, 50)])
+    with pytest.raises(SurveyError, match="same coordinate system"):
+        wx.BlastZones().fit(around(), HOLES, blast=part + shift)
+    one_wrong = part + [[0, 0], [0, 0], [shift, 0]]
+    with pytest.raises(SurveyError, match="outside of the"):
+        wx.BlastZones().fit(around(), HOLES, blast=one_wrong)
+    found = wx.BlastZones().fit(around(), HOLES, blast=part - [40, 0])
+    assert any("20 m outside" in note for note in found.fit_log_)
+    found = wx.BlastZones().fit(around(), HOLES, blast=part)
+    assert not any("outside of" in note for note in found.fit_log_)
