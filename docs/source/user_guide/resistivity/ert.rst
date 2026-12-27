@@ -95,12 +95,12 @@ hour, so save the figures that you need:
 
    >>> ert = ert.explore(random_state=0)
    >>> print(ert.zone(x=(70, 85), depth=(4, 15)).round(0).to_string())
-   low       64.0
+   low       62.0
    median    77.0
-   high      94.0
+   high      88.0
 
 ``zone`` gives the mean resistivity of a target with its :term:`interval <coverage>`:
-90 percent of the sections are between ``low`` and ``high``. ``chance`` answers a
+at least 90 percent of the sections are between ``low`` and ``high``. ``chance`` answers a
 question about a limit, such as the resistivity below which you expect a fractured
 rock:
 
@@ -112,8 +112,8 @@ rock:
    >>> for low, high in [(4, 10), (18, 26)]:
    ...     part = zone & section["depth"].between(low, high)
    ...     print(f"{low}-{high} m: {chance[part].mean():.0%}")
-   4-10 m: 77%
-   18-26 m: 14%
+   4-10 m: 83%
+   18-26 m: 35%
    >>> axes = ert.plot(["low", "high"])
    >>> ax = ert.plot_chance(below=100)
 
@@ -133,7 +133,7 @@ without other data.
 
    The sections share one supposition: neighbors are alike. A narrow or sharp
    zone can therefore have a stronger contrast than its interval says. Here the
-   true value is 60 ohm.m, below the low end of 66. The interval of one block is
+   true value is 60 ohm.m, below the low end of 62. The interval of one block is
    wider and does hold it.
 
 Choice of the views
@@ -267,12 +267,11 @@ Choice of a drilling point
    >>> along = chance[depth].groupby(table["x"][depth]).mean()
    >>> print(along[along > 0.3].round(2).to_string())
    x
-   71.25    0.34
-   73.75    0.72
-   76.25    0.90
-   78.75    0.92
-   81.25    0.77
-   83.75    0.40
+   73.75    0.77
+   76.25    0.96
+   78.75    0.96
+   81.25    0.84
+   83.75    0.36
 
 .. figure:: /images/user_guide/ert_drilling_point.png
    :alt: The chance of a low resistivity along the line.
@@ -388,6 +387,7 @@ Detailed guides
 .. toctree::
    :maxdepth: 1
 
+   real_boreholes
    ert_field_line
    ert_settings
    ert_blocks

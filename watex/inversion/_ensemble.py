@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.linalg import (
@@ -17,6 +18,10 @@ from ..api.typing import NDArray
 # Amounts of smoothing that are tried, sideways and downwards.
 _SIDEWAYS = np.geomspace(1, 1e5, 17)
 _DOWNWARDS = np.geomspace(1e-3, 1e2, 11)
+# From here on, a block is like the one above it. Real ground is never
+# as regular as the perfect layers that the data can ask for, so half
+# of the models keep this belief.
+_ALIKE = 1.0
 # Without data, a row of blocks stays this close to the usual value
 # (logarithm). It is for the row and not for each block: else a layer
 # that differs along the whole line would seem impossible.
@@ -42,11 +47,16 @@ class Ensemble:
         RMS difference to the data of each one, in errors.
     center : ndarray
         The most likely model.
+    span : tuple
+        The percentiles of the models that make a range of 90 percent.
+        They are farther out when the models come from two beliefs, so
+        that the range holds the one of each belief.
     """
 
     models: NDArray
     misfit: NDArray
     center: NDArray
+    span: tuple[float, float, float] = (5, 50, 95)
 
 
 class _Prior:
@@ -190,6 +200,11 @@ def explore_smooth(
     both got a random error of their own size (randomize, then
     optimize). The data choose how smooth the models are.
 
+    With the errors of real measurements, the data can choose thin
+    layers that go up and down, and nothing else. Then half of the
+    models come from the smoothings where neighbors are alike, so the
+    models do not all share the same mistake.
+
     Parameters
     ----------
     predict, derive : callable
@@ -261,12 +276,16 @@ def explore_smooth(
         return model, response
 
     def weigh(
-        square: NDArray, toward: NDArray, begin: tuple[int, int]
+        square: NDArray,
+        toward: NDArray,
+        begin: tuple[int, int],
+        least: int,
     ) -> dict[tuple[int, int], float]:
         """Return the log chance of the data for the likely pairs.
 
         It begins from one pair and goes on around those that are
-        likely, because each pair takes time.
+        likely, because each pair takes time. ``least`` is the first
+        amount downwards that is allowed.
         """
         out: dict[tuple[int, int], float] = {}
         ahead = {begin}
@@ -287,65 +306,95 @@ def explore_smooth(
                 for i, j in likely
                 for down, right in ((0, 1), (1, 0), (0, -1), (-1, 0))
                 if 0 <= i + down < len(_SIDEWAYS)
-                and 0 <= j + right < len(_DOWNWARDS)
+                and least <= j + right < len(_DOWNWARDS)
             } - set(out)
         return {pair: value - top for pair, value in out.items()}
 
-    pair = len(_SIDEWAYS) // 2, len(_DOWNWARDS) // 2
-    response, change = derive(model)
-    with current_tracker().stage(
-        "best section", _CENTER_ITER
-    ) as progress:
-        for turn in range(_CENTER_ITER + 1):
-            slope = change / error[:, None]
-            square = slope.T @ slope
-            aim = (observed - response) / error + slope @ (
-                model - start
-            )
-            chance = weigh(square, slope.T @ aim, pair)
-            if turn == _CENTER_ITER:
-                break
-            pair = max(chance, key=chance.__getitem__)
-            tied = prior.matrix(
-                prior.weight(_SIDEWAYS[pair[0]], _DOWNWARDS[pair[1]])
-            )
-            factor = cho_factor(square + tied, lower=True)
-            found, reply = follow(
-                model, response, slope, quiet, pull, tied, factor
-            )
-            moved = np.sqrt(np.mean(((reply - response) / error) ** 2))
-            progress.step(moved=float(moved))
-            far = np.abs(found - model).max()
-            if moved < _STILL and far < 2 * _STILL:
-                break
-            model = found
-            response, change = derive(model)
+    def settle(model: NDArray, least: int) -> tuple[Any, ...]:
+        """Find the most likely model, and what is around it."""
+        pair = (
+            len(_SIDEWAYS) // 2,
+            max(len(_DOWNWARDS) // 2, least),
+        )
+        response, change = derive(model)
+        with current_tracker().stage(
+            "best section", _CENTER_ITER
+        ) as progress:
+            for turn in range(_CENTER_ITER + 1):
+                slope = change / error[:, None]
+                square = slope.T @ slope
+                aim = (observed - response) / error + slope @ (
+                    model - start
+                )
+                chance = weigh(square, slope.T @ aim, pair, least)
+                if turn == _CENTER_ITER:
+                    break
+                pair = max(chance, key=chance.__getitem__)
+                tied = prior.matrix(
+                    prior.weight(
+                        _SIDEWAYS[pair[0]], _DOWNWARDS[pair[1]]
+                    )
+                )
+                factor = cho_factor(square + tied, lower=True)
+                found, reply = follow(
+                    model, response, slope, quiet, pull, tied, factor
+                )
+                moved = np.sqrt(
+                    np.mean(((reply - response) / error) ** 2)
+                )
+                progress.step(moved=float(moved))
+                far = np.abs(found - model).max()
+                if moved < _STILL and far < 2 * _STILL:
+                    break
+                model = found
+                response, change = derive(model)
+        return model, response, slope, square, chance
 
-    pairs = list(chance)
-    odds = np.exp([chance[pair] for pair in pairs])
-    picks = random.choice(len(pairs), count, p=odds / odds.sum())
-    models, misfit = [], []
-    with current_tracker().stage(
-        "sections", count, lines=False
-    ) as progress:
-        for pick in np.unique(picks):
-            i, j = pairs[pick]
-            weight = prior.weight(_SIDEWAYS[i], _DOWNWARDS[j])
-            tied = prior.matrix(weight)
-            factor = cho_factor(square + tied, lower=True)
-            for _ in range(int((picks == pick).sum())):
-                drawn, reply = follow(
-                    model,
-                    response,
-                    slope,
-                    random.standard_normal(len(observed)),
-                    prior.draw(weight, random) + pull,
-                    tied,
-                    factor,
-                )
-                models.append(drawn)
-                misfit.append(
-                    np.sqrt(np.mean(((observed - reply) / error) ** 2))
-                )
-                progress.step(misfit=float(misfit[-1]))
-    return Ensemble(np.array(models), np.array(misfit), model)
+    def draw(around: tuple[Any, ...], count: int) -> None:
+        """Add models around the most likely one."""
+        model, response, slope, square, chance = around
+        pairs = list(chance)
+        odds = np.exp([chance[pair] for pair in pairs])
+        picks = random.choice(len(pairs), count, p=odds / odds.sum())
+        with current_tracker().stage(
+            "sections", count, lines=False
+        ) as progress:
+            for pick in np.unique(picks):
+                i, j = pairs[pick]
+                weight = prior.weight(_SIDEWAYS[i], _DOWNWARDS[j])
+                tied = prior.matrix(weight)
+                factor = cho_factor(square + tied, lower=True)
+                for _ in range(int((picks == pick).sum())):
+                    drawn, reply = follow(
+                        model,
+                        response,
+                        slope,
+                        random.standard_normal(len(observed)),
+                        prior.draw(weight, random) + pull,
+                        tied,
+                        factor,
+                    )
+                    models.append(drawn)
+                    left = (observed - reply) / error
+                    misfit.append(np.sqrt(np.mean(left**2)))
+                    progress.step(misfit=float(misfit[-1]))
+
+    models: list[NDArray] = []
+    misfit: list[float] = []
+    free = settle(model, 0)
+    center, *_, chance = free
+    alike = int(np.searchsorted(_DOWNWARDS, _ALIKE * 0.99))
+    odds = {pair: np.exp(value) for pair, value in chance.items()}
+    apart = sum(value for (_, j), value in odds.items() if j < alike)
+    two = alike < len(_DOWNWARDS) and apart > sum(odds.values()) / 2
+    if two:
+        draw(free, count - count // 2)
+        draw(settle(model, alike), count // 2)
+    else:
+        draw(free, count)
+    return Ensemble(
+        np.array(models),
+        np.array(misfit),
+        center,
+        (2.5, 50, 97.5) if two else (5, 50, 95),
+    )

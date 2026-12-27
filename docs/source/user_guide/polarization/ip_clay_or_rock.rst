@@ -119,8 +119,8 @@ borehole would look for water:
    >>> for name, place in zones.items():
    ...     m = ip.zone(**place, value="chargeability")
    ...     print(f"{name}: {m['low']:.0f} to {m['high']:.0f} mV/V")
-   clay: 28 to 34 mV/V
-   under the clay: 7 to 14 mV/V
+   clay: 27 to 33 mV/V
+   under the clay: 4 to 16 mV/V
    ground: 3 to 5 mV/V
 
 The clay and the ground do not overlap, so the clay is real. Its true value of 25 mV/V is a

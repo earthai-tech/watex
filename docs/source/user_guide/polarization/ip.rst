@@ -216,7 +216,7 @@ Uncertainty of the polarization
    >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
    ...     zone = ip.zone(x=x, depth=(4, 12), value="chargeability")
    ...     print(f"{name}: {zone['low']:.0f} to {zone['high']:.0f} mV/V")
-   clay: 51 to 55 mV/V
+   clay: 51 to 58 mV/V
    salt: 5 to 6 mV/V
    >>> axes = ip.plot(["ip_low", "ip_high"])
 
