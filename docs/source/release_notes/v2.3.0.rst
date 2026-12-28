@@ -1,0 +1,29 @@
+.. _release-2-3-0:
+
+Version 2.3.0
+=============
+
+|Feature| |Docs|
+
+*Not released yet*
+
+WATex 2.3 goes further on landfills.
+
+Highlights
+----------
+
+- |Feature| **Leachate from two properties.** :class:`~watex.TargetSection` reads the resistivity and the chargeability together, so a clay that conducts as
+  well as leachate is not taken for it. It learns from your wells when you have some, and says how good it is with a well that it did not see.
+  See :ref:`guide-target`.
+
+What changes for you
+--------------------
+
+- |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
+
+Known limits
+------------
+
+- :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
+
+The complete list is in the :ref:`changelog <changelog-2-3-0>`.

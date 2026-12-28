@@ -19,6 +19,7 @@ First run
    ert                section of the resistivity under a line
    madf               unusual parts of a line, such as a leak
    ip                 section of the polarization, clay or water
+   target             leachate, from the resistivity and the IP
    sip                sections of the phase at several frequencies
    ssip               the same, from raw .SRS recordings
    timelapse          what changed under a line between two dates

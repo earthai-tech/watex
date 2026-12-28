@@ -304,6 +304,11 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": _value_or_name, "metavar": f"{unit} or NAME"}
     if annotation == "tuple[float, float]":
         return {"type": _two_values, "metavar": "NUMBER,NUMBER"}
+    if annotation.startswith("Limits"):
+        return {
+            "type": _limits,
+            "metavar": "LOW,HIGH",
+        }
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
     if name in ("step", "max_gap", "max_step", "hidden", "max_travel"):
@@ -338,6 +343,21 @@ def _two_values(text: str) -> tuple[float, float]:
         raise argparse.ArgumentTypeError(
             f"{text!r} is not two numbers, such as 1,5"
         ) from None
+
+
+def _limits(text: str) -> tuple[float | None, float | None]:
+    """Read two limits, where an empty one is no limit."""
+    try:
+        low, high = (
+            float(part) if part.strip() else None
+            for part in text.split(",")
+        )
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a lowest and a highest value, such as "
+            "2,10, or ,10 without a lowest one"
+        ) from None
+    return low, high
 
 
 def pair(convert: Callable[[str], Any]) -> Callable[[str], tuple]:

@@ -36,6 +36,7 @@ WORDS = {
     "watex.TimeLapse": "monitoring ERT",
     "watex.ZoneWatch": "monitoring alarm dam tailings leak seepage",
     "watex.MADF": "anomaly detection leak landfill fuite outlier",
+    "watex.TargetSection": "leachate landfill wells IP lixiviat clay",
     "watex.PumpingTest": "Theis Cooper Jacob recovery pompage",
     "watex.StepDrawdownTest": "well loss pompage paliers",
     "watex.specific_capacity": "drawdown yield debit",

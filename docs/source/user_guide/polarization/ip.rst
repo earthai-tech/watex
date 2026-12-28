@@ -54,6 +54,11 @@ the units and the noise.
    two bodies look the same in the first view. Only the clay appears in the
    second one.
 
+.. important::
+
+   This rule is for sand, clay and rock. In a landfill, :term:`leachate` is conductive **and** often polarized, because of the waste around it. There, a
+   low resistivity with a high chargeability can be leachate, and not clay. Use :ref:`guide-target`, and check with a well.
+
 The last view, the :term:`normalized chargeability`, answers another question.
 The chargeability depends on the resistivity as well as on the grains. Divided by
 the resistivity, it follows the surface of the grains, and so the amount of

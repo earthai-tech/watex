@@ -56,6 +56,9 @@ Section that answers the question
    * - Is this conductive zone clay or water?
      - *Polarization of the ground*
      - Clay is polarized. Clean sand with fresh water is not
+   * - In a landfill, is this conductive zone leachate?
+     - *Resistivity* and *Polarization of the ground* together
+     - Leachate is often conductive and polarized. A clay as polarized as it looks the same: check with a well
    * - The rock has a high chargeability everywhere. Is it clay?
      - *Normalized polarization*
      - It is low in a resistive rock without clay

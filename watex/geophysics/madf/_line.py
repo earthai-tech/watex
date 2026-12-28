@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -44,13 +44,19 @@ class Line:
     name: str
     #: "section" for the ground, "measured" for the measurements.
     source: str
+    #: Rows of the points in the table of the section.
+    kept: NDArray | None = None
+    #: Other properties of the points, such as the chargeability.
+    more: dict[str, NDArray] = field(default_factory=dict)
 
     def select(self, keep: NDArray) -> Line:
         """Return the line with only these points."""
         parts = {
             n: getattr(self, n)[keep]
-            for n in ("x", "depth", "resistivity", "row")
+            for n in ("x", "depth", "resistivity", "row", "kept")
+            if getattr(self, n) is not None
         }
+        parts["more"] = {n: v[keep] for n, v in self.more.items()}
         return Line(**{**vars(self), **parts})
 
     @property
@@ -151,6 +157,7 @@ def _from_table(
         None if ground is None else _hills(ground),
         "",
         "section",
+        np.flatnonzero(good),
     )
 
 
@@ -225,6 +232,7 @@ def _from_section(ert: ERT, name: str) -> Line:
         (mesh.x, mesh.elevation) if hills else None,
         name,
         "section",
+        np.flatnonzero(seen),
     )
 
 

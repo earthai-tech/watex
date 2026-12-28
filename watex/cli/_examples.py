@@ -66,6 +66,37 @@ def make_landfill() -> pd.DataFrame:
     )
 
 
+def make_target(part: str = "line") -> pd.DataFrame:
+    """Leachate, clay and metal in a waste, or logs of wells."""
+    if part == "wells":
+        rows = [
+            ("P1", 55, 0, 6, 0),
+            ("P1", 55, 6, 16, 1),
+            ("P1", 55, 16, 22, 0),
+            ("P2", 70, 0, 6, 0),
+            ("P2", 70, 6, 16, 1),
+            ("P2", 70, 16, 20, 0),
+            ("P3", 128, 0, 20, 0),
+            ("P4", 90, 0, 18, 0),
+        ]
+        names = ["site", "x", "top", "bottom", "target"]
+        return pd.DataFrame(rows, columns=names)
+    plan = make_survey("dipole_dipole", n_electrodes=48, spacing=5)
+    mesh = Mesh2D.from_survey(plan)
+    rho, ip = mesh.fill(250), mesh.fill(3)
+    waste = mesh.box(depth=(0, 18))
+    rho[waste], ip[waste] = 25, 8
+    for x, depth, value, size in (
+        ((40, 75), (6, 16), 3, 40),
+        ((110, 145), (5, 14), 5, 5),
+        ((175, 200), (4, 12), 25, 60),
+    ):
+        body = mesh.box(x=x, depth=depth)
+        rho[body], ip[body] = value, size
+    ground = Ground2D(mesh, rho, chargeability=ip)
+    return _table(ground.simulate(plan, random_state=0))
+
+
 def make_timelapse(date: str = "March") -> pd.DataFrame:
     """Water that enters the ground between 60 and 80 m."""
     plan = make_survey("dipole_dipole", n_electrodes=32, spacing=5)
@@ -480,6 +511,7 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "madf": make_landfill,
     "timelapse": make_timelapse,
     "ip": make_ip,
+    "target": make_target,
     "sip": make_sip,
     "sp": make_sp,
     "sp-section": make_sp_section,

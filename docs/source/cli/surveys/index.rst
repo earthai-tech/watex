@@ -14,6 +14,7 @@ Commands for surveys
    timelapse
    madf
    ip
+   target
    sip
    ssip
    sp

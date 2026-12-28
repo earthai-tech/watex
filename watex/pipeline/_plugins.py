@@ -26,6 +26,7 @@ _BUILT_IN = {
     "ert": "watex.geophysics.ert:ERT",
     "madf": "watex.geophysics.madf:MADF",
     "ip": "watex.geophysics.ip:IP",
+    "target": "watex.interpretation:TargetSection",
     "sip": "watex.geophysics.sip:SIP",
     "ssip": "watex.geophysics.ssip:SSIP",
     "sp": "watex.geophysics.sp:SelfPotential",

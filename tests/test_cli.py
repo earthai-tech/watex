@@ -86,6 +86,19 @@ def test_leak_of_a_landfill(capsys):
     assert run(f"{line} --cost 1") == 2
 
 
+def test_leachate_with_wells(capsys):
+    assert run("example target line.csv --part line") == 0
+    assert run("example target wells.csv --part wells") == 0
+    line = "target line.csv --resistivity ,8 --polarization 15,"
+    assert run(f"{line} --view all --figure a.png") == 0
+    found = capsys.readouterr().out
+    assert "n_zones   1" in found
+    assert "Usual limits" not in found
+    assert run("target line.csv --wells wells.csv") == 0
+    assert "predicted by the others" in capsys.readouterr().out
+    assert run("target line.csv --resistivity 8") == 2
+
+
 def test_changes_between_dates():
     line = FILES / "village_line.csv"
     code = run(

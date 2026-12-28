@@ -37,6 +37,7 @@ Sections of the ground
    TimeLapse
    ZoneWatch
    MADF
+   TargetSection
 
 Plan and simulate a survey
 --------------------------

@@ -18,6 +18,24 @@ entries:
 - |Docs| documentation
 - |Build| |Tests| tools of the project
 
+.. _changelog-2-3-0:
+
+2.3.0
+-----
+
+*Not released yet*
+
+Added
+~~~~~
+
+- |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
+  limits, with types of ground or with wells. :meth:`~watex.TargetSection.check_wells` hides each well in turn. ``watex target`` does it in a terminal. See :ref:`guide-target`.
+
+Fixed
+~~~~~
+
+- |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
+
 .. _changelog-2-2-0:
 
 2.2.0

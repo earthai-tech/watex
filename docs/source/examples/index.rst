@@ -209,6 +209,9 @@ Polarization and self-potential methods
    IP: induced polarization </user_guide/polarization/ip>
       Two places conduct equally well. The polarization says which one is clay.
 
+   Leachate from two properties </user_guide/polarization/target>
+      Leachate, clay and metal in one landfill. The resistivity and the chargeability together keep only the leachate.
+
    SIP: several frequencies </user_guide/polarization/sip>
       Several frequencies, and the relaxation time of each zone.
 

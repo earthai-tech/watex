@@ -30,6 +30,7 @@ METHODS = {
     "ert": ("ert", "section of the resistivity under a line"),
     "madf": ("madf", "unusual parts of a line, such as a leak"),
     "ip": ("ip", "section of the polarization, clay or water"),
+    "target": ("target", "leachate, from the resistivity and the IP"),
     "sip": ("sip", "sections of the phase at several frequencies"),
     "ssip": ("ssip", "the same, from raw .SRS recordings"),
     "timelapse": ("", "what changed under a line between two dates"),
@@ -525,6 +526,9 @@ def _run_method(values: argparse.Namespace) -> None:
         table = getattr(model, name, None)
         if table is not None and len(table):
             print(table.round(2).to_string(index=False))
+    if getattr(values, "wells", None):
+        print("Each well, predicted by the others:")
+        print(model.check_wells().round(0).to_string(na_rep="-"))
     drawn = model
     if getattr(values, "interpret", False):
         drawn = model.interpret()
@@ -908,10 +912,11 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--part",
-        choices=["known", "new", "tests", "line"],
+        choices=["known", "new", "tests", "line", "wells"],
         help="Part of bagoue: the boreholes with their flow (known), "
         "or 20 others without it (new). Part of hydraulic-section: "
-        "the pumping tests or the resistivity line.",
+        "the pumping tests or the resistivity line. Part of target: "
+        "the line or the wells.",
     )
     parser.add_argument(
         "--station",

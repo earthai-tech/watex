@@ -70,7 +70,9 @@ class IP(OreIndicators, ERT):
     the phase (frequency domain) of the survey.
 
     Clay and salt water both have a low resistivity, but only clay
-    is clearly polarized: ``normalized`` separates them.
+    is clearly polarized: ``normalized`` separates them. In a
+    landfill, leachate is often polarized too: see
+    :class:`~watex.TargetSection`.
 
     Parameters
     ----------

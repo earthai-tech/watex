@@ -512,6 +512,12 @@ def data_of(name):
         # Without any noise, all the ground would be the same.
         ground[mesh.box(x=(20, 30), depth=(1, 5))] = 20
         return wx.Ground2D(mesh, ground).simulate(survey), {}
+    if name == "target":
+        part = mesh.fill(5.0)
+        ground[mesh.box(x=(20, 30), depth=(1, 5))] = 3
+        part[mesh.box(x=(20, 30), depth=(1, 5))] = 40
+        made = wx.Ground2D(mesh, ground, chargeability=part)
+        return made.simulate(survey), {}
     phase = mesh.fill(-10.0)
     if name == "ip":
         return wx.Ground2D(mesh, ground, phase).simulate(survey), {}
@@ -531,6 +537,7 @@ def data_of(name):
         "ert",
         "madf",
         "ip",
+        "target",
         "sip",
     ],
 )
