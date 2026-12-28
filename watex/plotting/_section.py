@@ -17,6 +17,7 @@ from matplotlib.tri import LinearTriInterpolator, Triangulation
 from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import ConvexHull
 
+from ..api._look import read_dots
 from ..api.options import get_options
 from ..api.typing import ArrayLike, NDArray, Stations
 from ..exceptions import ValidationError
@@ -233,6 +234,7 @@ def plot_section(
     tight: bool = False,
     classes: Sequence[tuple[str, str]] = (),
     palette: Colormap | None = None,
+    measured: tuple[NDArray, NDArray] | None = None,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -281,6 +283,9 @@ def plot_section(
     palette : Colormap, optional
         Colors of values that are not those of the ground. By default,
         the option ``section_colors``.
+    measured : tuple of ndarray, optional
+        ``x`` and pseudo-depth of the measurements, when the values
+        are those of blocks, for the option ``section_dots``.
     """
     options = get_options()
     ax = new_axes(ax, (10, 3.4))
@@ -331,16 +336,25 @@ def plot_section(
             _clip(drawn, _edge(outline, height), ax)
         if seen is not None and options["section_veil"]:
             _veil(ax, x, depth, seen, outline, height)
-    if options["section_dots"] and not points:
-        dots = ax.scatter(
-            x,
-            height(x) - depth,
-            s=1.6,
-            c="white",
-            linewidths=0,
+    dots = read_dots(options["section_dots"])
+    if dots and not points:
+        side, down = x, depth
+        if measured is not None and dots["style"] == "measured":
+            side, down = measured
+        elif measured is not None and dots["style"] == "res2dinv":
+            side, down = _between(x, depth, electrodes)
+        drawn = ax.scatter(
+            side,
+            height(side) - down,
+            s=dots["size"] ** 2,
+            marker=dots["marker"],
+            c=[dots["color"]],
+            edgecolors=dots["edge"],
+            linewidths=dots["edge_width"],
+            alpha=dots["alpha"],
             zorder=3,
         )
-        _clip(dots, _edge(outline, height), ax)
+        _clip(drawn, _edge(outline, height), ax)
     left, right = electrodes.min(), electrodes.max()
     first, last, least = window or (left, right, 0.0)
     side = 0.02 * (last - first)
@@ -566,6 +580,20 @@ def draw_contours(
         side, height(side) - down, grid, levels=list(levels), **look
     )
     _clip(drawn, _edge(outline, height), ax)
+
+
+def _between(
+    x: NDArray, depth: NDArray, electrodes: NDArray
+) -> tuple[NDArray, NDArray]:
+    """Return one place between two electrodes, for each row."""
+    place = np.sort(electrodes)
+    middle = (place[:-1] + place[1:]) / 2
+    columns = np.unique(x)
+    middle = middle[(middle > columns[0]) & (middle < columns[-1])]
+    near = columns[np.abs(columns - middle[:, None]).argmin(axis=1)]
+    rows = [depth[x == column] for column in near]
+    side = np.repeat(middle, [len(row) for row in rows])
+    return side, np.concatenate([*rows, np.empty(0)])
 
 
 def _outline(x: NDArray, depth: NDArray) -> NDArray:

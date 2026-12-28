@@ -12,6 +12,7 @@ from ..exceptions import ValidationError
 from ._grid import check_color, read_axis_color, read_grid, read_shape
 from ._look import (
     LINE_COLOR,
+    read_dots,
     read_fit,
     read_look_option,
     read_points,
@@ -96,7 +97,12 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
         lambda v: v in SECTION_FILLS,
         "'contours' or 'blocks'",
     ),
-    "section_dots": (_yes_no, "True or False"),
+    "section_dots": (
+        _accepted_by(read_dots),
+        "True, False, 'blocks', 'res2dinv' or 'measured', or a dict "
+        "with 'style', 'marker', 'size', 'color', 'edge', "
+        "'edge_width' or 'alpha'",
+    ),
     "section_whole": (_yes_no, "True or False"),
     "section_veil": (_yes_no, "True or False"),
     "section_distance": (
@@ -202,9 +208,16 @@ def set_options(**options: Any) -> None:
     section_fill : {"contours", "blocks"}
         Draw a section as smooth zones, or as the blocks of the
         inversion with their exact values.
-    section_dots : bool
-        Mark the center of each block with a small white point, and
-        each measurement in the sections of the data.
+    section_dots : {"blocks", "res2dinv", "measured"}, bool or dict
+        Small points on a section, none by default. ``"blocks"``, or
+        True, marks the center of each block in white.
+        ``"res2dinv"`` has one white point between two electrodes in
+        each row of blocks, as the sections of RES2DINV.
+        ``"measured"`` has a dark point for each measurement, at its
+        pseudo-depth. The sections of the data always have one for
+        each measurement. A dict changes one of them, such as
+        ``{"style": "res2dinv", "color": "black"}``. Its keys are
+        ``style``, and those of ``points``.
     section_whole : bool
         Draw all the blocks, and not only the zone under the
         measurements. The sides are then mostly guessed.

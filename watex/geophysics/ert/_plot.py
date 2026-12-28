@@ -122,7 +122,7 @@ def _draw(
     options: dict[str, Any] = {"depth_name": "Pseudo-depth (m)"}
     if view.blocks:
         mesh, table = ert.mesh_, ert.section_
-        options = {"zone": _zone(ert)}
+        options = {"zone": _zone(ert), "measured": _covered(ert)}
         if _has_hills(ert):
             options["ground"] = mesh.x, mesh.elevation
         x, depth = table["x"].to_numpy(), table["depth"].to_numpy()

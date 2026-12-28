@@ -282,3 +282,53 @@ def test_small_ticks(hilly):
     with pytest.raises(ValidationError, match="'both' or 'top'"):
         wx.set_options(section_distance="bottom")
     plt.close("all")
+
+
+def _dots(ert, view="section", **options):
+    """Return the places of the small points of a section."""
+    with wx.option_context(**options):
+        ax = ert.plot(view)
+    ax = np.ravel(ax)[0]
+    found = [c for c in ax.collections if c.get_zorder() == 3]
+    plt.close(ax.figure)
+    return found[0] if found else None
+
+
+def test_dots_of_a_section(usual, hilly):
+    assert _dots(usual) is None
+    every = _dots(usual, section_dots=True)
+    assert np.allclose(every.get_facecolor(), 1)
+    same = _dots(usual, section_dots="blocks")
+    assert np.allclose(every.get_offsets(), same.get_offsets())
+    place = usual.survey_.electrodes["x"].to_numpy()
+    middle = (place[:-1] + place[1:]) / 2
+    for ert in usual, hilly:
+        few = _dots(ert, section_dots="res2dinv").get_offsets()
+        assert np.isin(few[:, 0].round(6), middle.round(6)).all()
+        assert len(few) < len(every.get_offsets())
+        _, count = np.unique(few[:, 0], return_counts=True)
+        assert len(set(count)) == 1
+    at = _dots(usual, section_dots="measured").get_offsets()
+    depth = usual.survey_.pseudo_position()["depth"]
+    assert np.allclose(-at[:, 1], depth)
+
+
+def test_dots_of_the_data_are_the_measurements(usual):
+    for style in "blocks", "res2dinv", "measured":
+        at = _dots(usual, "measured", section_dots=style)
+        assert len(at.get_offsets()) == usual.n_data_
+
+
+def test_own_dots(usual):
+    own = {"style": "res2dinv", "color": "black", "size": 3}
+    dots = _dots(usual, section_dots=own)
+    assert np.allclose(dots.get_facecolor()[0], [0, 0, 0, 1])
+    assert dots.get_sizes()[0] == 9
+
+
+@pytest.mark.parametrize(
+    "wrong", ["res2", 1, None, {"size": 0}, {"colour": "red"}]
+)
+def test_wrong_dots(wrong):
+    with pytest.raises(ValidationError, match="section_dots"):
+        wx.set_options(section_dots=wrong)

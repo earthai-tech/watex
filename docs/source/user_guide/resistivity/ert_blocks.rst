@@ -176,7 +176,7 @@ Six options of :func:`~watex.set_options` change all the sections:
    * - ``section_fill="blocks"``
      - The blocks with their exact values, in place of smooth colors
    * - ``section_dots=True``
-     - A small white point in each block, and at each measurement
+     - A small white point in each block. Other points are :ref:`below <guide-ert-dots>`
    * - ``section_whole=True``
      - All the blocks, with the sides that have no measurement
    * - ``section_veil=True``
@@ -194,6 +194,54 @@ Six options of :func:`~watex.set_options` change all the sections:
    :width: 95%
 
    With ``section_distance="both"``, then the usual axes, with small ticks each metre between the elevations.
+
+.. _guide-ert-dots:
+
+Points on a section
+-------------------
+
+``section_dots`` puts small points on the section. There are none by default:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Value
+     - Points
+   * - ``"res2dinv"``
+     - White, one between two electrodes in each row of blocks, as in RES2DINV
+   * - ``"blocks"`` or ``True``
+     - White, at the center of each block of WATex
+   * - ``"measured"``
+     - Dark, one for each measurement, at its pseudo-depth
+
+.. code-block:: pycon
+
+   >>> with wx.option_context(section_dots="res2dinv"):
+   ...     ax = guided.plot("section")
+
+.. figure:: /images/user_guide/ert_dots.png
+   :alt: The same section with the points of RES2DINV, of the blocks and of the measurements.
+   :align: center
+   :width: 95%
+
+   The three kinds of points on the same section.
+
+The white points show only how the ground was cut in blocks. ``"measured"`` says more: a part without points has no
+measurement, so be careful with what the section draws there. A pseudo-depth is only an approximate place, because each measurement
+sees a large volume of ground.
+
+A dictionary changes one of them. Its keys are ``style``, ``marker``, ``size``, ``color``, ``edge``, ``edge_width`` and
+``alpha``:
+
+.. code-block:: pycon
+
+   >>> own = {"style": "res2dinv", "color": "black", "size": 2}
+   >>> with wx.option_context(section_dots=own):
+   ...     ax = guided.plot("section")
+
+``wx.set_options(section_dots="res2dinv")`` keeps your choice for all the sections of the session. The sections of the data always have
+their points at the measurements.
 
 The same settings on other lines
 --------------------------------

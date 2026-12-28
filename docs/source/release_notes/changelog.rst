@@ -33,6 +33,8 @@ Added
 - |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
 - |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.
 - |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.
+- |New| ``section_dots`` of :func:`~watex.set_options` also draws the points of RES2DINV (``"res2dinv"``), those of the measurements
+  (``"measured"``), or your own. See :ref:`guide-ert-dots`.
 
 Changed
 ~~~~~~~
