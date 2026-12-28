@@ -302,15 +302,44 @@ def test_dots_of_a_section(usual, hilly):
     assert np.allclose(every.get_offsets(), same.get_offsets())
     place = usual.survey_.electrodes["x"].to_numpy()
     middle = (place[:-1] + place[1:]) / 2
-    for ert in usual, hilly:
-        few = _dots(ert, section_dots="res2dinv").get_offsets()
-        assert np.isin(few[:, 0].round(6), middle.round(6)).all()
-        assert len(few) < len(every.get_offsets())
-        _, count = np.unique(few[:, 0], return_counts=True)
-        assert len(set(count)) == 1
+    few = _dots(usual, section_dots="res2dinv").get_offsets()
+    assert np.allclose(np.unique(few[:, 0]), middle)
+    assert len(few) < len(every.get_offsets())
     at = _dots(usual, section_dots="measured").get_offsets()
     depth = usual.survey_.pseudo_position()["depth"]
     assert np.allclose(-at[:, 1], depth)
+
+
+def test_deep_rows_of_res2dinv_are_straight(hilly):
+    x, level = _dots(hilly, section_dots="res2dinv").get_offsets().T
+    rows = level.reshape(-1, len(np.unique(x)))
+    x = x[: rows.shape[1]]
+
+    def bumps(row):
+        return np.std(row - np.polyval(np.polyfit(x, row, 1), x))
+
+    assert bumps(rows[-1]) < 1e-6 < 1 < bumps(rows[0])
+
+
+def test_rows_of_elevation_and_depth(hilly, usual):
+    own = {"style": "elevation", "step": 5}
+    x, level = _dots(hilly, section_dots=own).get_offsets().T
+    assert np.allclose(level % 5, 0)
+    assert np.isin(x, hilly.survey_.electrodes["x"]).all()
+    own["style"] = "depth"
+    x, level = _dots(hilly, section_dots=own).get_offsets().T
+    mesh = hilly.mesh_
+    depth = np.interp(x, mesh.x, mesh.elevation) - level
+    assert np.allclose(depth, 5 * np.round(depth / 5))
+    with wx.option_context(section_dots=own):
+        ax = hilly.plot("section")
+    names = [text.get_text() for text in ax.texts]
+    assert "5 m" in names
+    # Without hills, both are the depths of the axis.
+    for style in "elevation", "depth":
+        dots = _dots(usual, section_dots=style)
+        rows = np.unique(dots.get_offsets()[:, 1])
+        assert np.isin(rows, dots.axes.get_yticks()).all()
 
 
 def test_dots_of_the_data_are_the_measurements(usual):
@@ -327,7 +356,16 @@ def test_own_dots(usual):
 
 
 @pytest.mark.parametrize(
-    "wrong", ["res2", 1, None, {"size": 0}, {"colour": "red"}]
+    "wrong",
+    [
+        "res2",
+        1,
+        None,
+        {"size": 0},
+        {"colour": "red"},
+        {"style": "depth", "step": 0},
+        {"style": "measured", "step": 5},
+    ],
 )
 def test_wrong_dots(wrong):
     with pytest.raises(ValidationError, match="section_dots"):

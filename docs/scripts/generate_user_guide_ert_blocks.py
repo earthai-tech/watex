@@ -74,7 +74,7 @@ def make_hills():
 def draw_dots(ert):
     """The same section with the three kinds of points."""
     figure = plt.figure(figsize=(10, 11))
-    styles = "res2dinv", "blocks", "measured"
+    styles = "elevation", "depth", "measured"
     for i, style in enumerate(styles):
         with wx.option_context(section_dots=style):
             ert.plot(

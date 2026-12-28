@@ -21,6 +21,7 @@ from ..api._look import read_dots
 from ..api.options import get_options
 from ..api.typing import ArrayLike, NDArray, Stations
 from ..exceptions import ValidationError
+from ._dots import draw_dots
 from ._frame import apply_look
 from ._style import SECTION, new_axes
 
@@ -338,21 +339,16 @@ def plot_section(
             _veil(ax, x, depth, seen, outline, height)
     dots = read_dots(options["section_dots"])
     if dots and not points:
-        side, down = x, depth
-        if measured is not None and dots["style"] == "measured":
-            side, down = measured
-        elif measured is not None and dots["style"] == "res2dinv":
-            side, down = _between(x, depth, electrodes)
-        drawn = ax.scatter(
-            side,
-            height(side) - down,
-            s=dots["size"] ** 2,
-            marker=dots["marker"],
-            c=[dots["color"]],
-            edgecolors=dots["edge"],
-            linewidths=dots["edge_width"],
-            alpha=dots["alpha"],
-            zorder=3,
+        drawn = draw_dots(
+            ax,
+            dots,
+            x,
+            depth,
+            height,
+            outline,
+            electrodes,
+            measured,
+            ground is not None,
         )
         _clip(drawn, _edge(outline, height), ax)
     left, right = electrodes.min(), electrodes.max()
@@ -580,20 +576,6 @@ def draw_contours(
         side, height(side) - down, grid, levels=list(levels), **look
     )
     _clip(drawn, _edge(outline, height), ax)
-
-
-def _between(
-    x: NDArray, depth: NDArray, electrodes: NDArray
-) -> tuple[NDArray, NDArray]:
-    """Return one place between two electrodes, for each row."""
-    place = np.sort(electrodes)
-    middle = (place[:-1] + place[1:]) / 2
-    columns = np.unique(x)
-    middle = middle[(middle > columns[0]) & (middle < columns[-1])]
-    near = columns[np.abs(columns - middle[:, None]).argmin(axis=1)]
-    rows = [depth[x == column] for column in near]
-    side = np.repeat(middle, [len(row) for row in rows])
-    return side, np.concatenate([*rows, np.empty(0)])
 
 
 def _outline(x: NDArray, depth: NDArray) -> NDArray:

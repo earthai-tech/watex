@@ -78,6 +78,14 @@ _CHOICES = {
     "grid": ("full", "light", "none"),
 }
 _POINTS = ("marker", "size", "color", "edge", "edge_width", "alpha")
+# White is not seen on the light colors without an edge.
+_READ = {
+    "marker": "o",
+    "size": 2.2,
+    "color": "white",
+    "edge": _INK,
+    "edge_width": 0.4,
+}
 # Where the points of a section are, and how they look.
 _DOTS: dict[str, dict[str, Any]] = {
     "blocks": {"marker": "o", "size": 1.265, "color": "white"},
@@ -89,6 +97,8 @@ _DOTS: dict[str, dict[str, Any]] = {
         "edge": "white",
         "edge_width": 0.5,
     },
+    "elevation": _READ,
+    "depth": _READ,
 }
 DOTS = tuple(_DOTS)
 _FIT = ("color", "width", "line", "equation", "r2", "place")
@@ -147,7 +157,10 @@ def read_dots(
     elif isinstance(dots, str):
         dots = {"style": dots}
     _check_keys(
-        dots, ("style", *_POINTS), "section_dots", "{'size': 2}"
+        dots,
+        ("style", "step", *_POINTS),
+        "section_dots",
+        "{'style': 'elevation', 'step': 10}",
     )
     style = dots.get("style", "blocks")
     if style not in DOTS:
@@ -156,8 +169,16 @@ def read_dots(
             f"{style!r}.{_closest(style, DOTS)}"
         )
     _check_marks(dots, "section_dots")
+    if dots.get("step") is not None:
+        _check_number(dots, "step", "section_dots")
+        if style not in ("elevation", "depth"):
+            raise ValidationError(
+                "`section_dots` key 'step' is for the styles "
+                f"'elevation' and 'depth', not for {style!r}."
+            )
     return {
         "style": style,
+        "step": None,
         "edge": "none",
         "edge_width": 0,
         "alpha": 1,

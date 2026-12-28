@@ -99,9 +99,9 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     ),
     "section_dots": (
         _accepted_by(read_dots),
-        "True, False, 'blocks', 'res2dinv' or 'measured', or a dict "
-        "with 'style', 'marker', 'size', 'color', 'edge', "
-        "'edge_width' or 'alpha'",
+        "True, False, 'elevation', 'depth', 'measured', 'res2dinv' "
+        "or 'blocks', or a dict with 'style', 'step', 'marker', "
+        "'size', 'color', 'edge', 'edge_width' or 'alpha'",
     ),
     "section_whole": (_yes_no, "True or False"),
     "section_veil": (_yes_no, "True or False"),
@@ -208,16 +208,17 @@ def set_options(**options: Any) -> None:
     section_fill : {"contours", "blocks"}
         Draw a section as smooth zones, or as the blocks of the
         inversion with their exact values.
-    section_dots : {"blocks", "res2dinv", "measured"}, bool or dict
-        Small points on a section, none by default. ``"blocks"``, or
-        True, marks the center of each block in white.
-        ``"res2dinv"`` has one white point between two electrodes in
-        each row of blocks, as the sections of RES2DINV.
-        ``"measured"`` has a dark point for each measurement, at its
-        pseudo-depth. The sections of the data always have one for
-        each measurement. A dict changes one of them, such as
-        ``{"style": "res2dinv", "color": "black"}``. Its keys are
-        ``style``, and those of ``points``.
+    section_dots : str, bool or dict
+        Rows of small points that help to read a section, none by
+        default. ``"elevation"``: straight across the section, at
+        round elevations. ``"depth"``: at round depths under the
+        ground surface. ``"measured"``: one for each measurement, at
+        its pseudo-depth. ``"res2dinv"``: as the sections of
+        RES2DINV, where the rows become straight with depth.
+        ``"blocks"``, or True: the center of each block. A dict
+        changes one of them, such as ``{"style": "elevation", "step":
+        10}``. Its keys are ``style``, ``step`` (metres between two
+        rows of elevation or depth), and those of ``points``.
     section_whole : bool
         Draw all the blocks, and not only the zone under the
         measurements. The sides are then mostly guessed.
