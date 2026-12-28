@@ -176,7 +176,7 @@ Six options of :func:`~watex.set_options` change all the sections:
    * - ``section_fill="blocks"``
      - The blocks with their exact values, in place of smooth colors
    * - ``section_dots=True``
-     - A small white point in each block, and at each measurement
+     - A small white point in each block. Other points help the interpretation: see :ref:`guide-ert-dots`
    * - ``section_whole=True``
      - All the blocks, with the sides that have no measurement
    * - ``section_veil=True``

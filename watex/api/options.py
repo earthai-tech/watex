@@ -12,6 +12,7 @@ from ..exceptions import ValidationError
 from ._grid import check_color, read_axis_color, read_grid, read_shape
 from ._look import (
     LINE_COLOR,
+    read_dots,
     read_fit,
     read_look_option,
     read_points,
@@ -96,7 +97,12 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
         lambda v: v in SECTION_FILLS,
         "'contours' or 'blocks'",
     ),
-    "section_dots": (_yes_no, "True or False"),
+    "section_dots": (
+        _accepted_by(read_dots),
+        "True, False, 'elevation', 'depth', 'measured', 'res2dinv' "
+        "or 'blocks', or a dict with 'style', 'step', 'marker', "
+        "'size', 'color', 'edge', 'edge_width' or 'alpha'",
+    ),
     "section_whole": (_yes_no, "True or False"),
     "section_veil": (_yes_no, "True or False"),
     "section_distance": (
@@ -202,9 +208,17 @@ def set_options(**options: Any) -> None:
     section_fill : {"contours", "blocks"}
         Draw a section as smooth zones, or as the blocks of the
         inversion with their exact values.
-    section_dots : bool
-        Mark the center of each block with a small white point, and
-        each measurement in the sections of the data.
+    section_dots : str, bool or dict
+        Rows of small points that help to read a section, none by
+        default. ``"elevation"``: straight across the section, at
+        round elevations. ``"depth"``: at round depths under the
+        ground surface. ``"measured"``: one for each measurement, at
+        its pseudo-depth. ``"res2dinv"``: as the sections of
+        RES2DINV, where the rows become straight with depth.
+        ``"blocks"``, or True: the center of each block. A dict
+        changes one of them, such as ``{"style": "elevation", "step":
+        10}``. Its keys are ``style``, ``step`` (metres between two
+        rows of elevation or depth), and those of ``points``.
     section_whole : bool
         Draw all the blocks, and not only the zone under the
         measurements. The sides are then mostly guessed.

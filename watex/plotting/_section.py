@@ -17,9 +17,11 @@ from matplotlib.tri import LinearTriInterpolator, Triangulation
 from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import ConvexHull
 
+from ..api._look import read_dots
 from ..api.options import get_options
 from ..api.typing import ArrayLike, NDArray, Stations
 from ..exceptions import ValidationError
+from ._dots import draw_dots
 from ._frame import apply_look
 from ._style import SECTION, new_axes
 
@@ -233,6 +235,7 @@ def plot_section(
     tight: bool = False,
     classes: Sequence[tuple[str, str]] = (),
     palette: Colormap | None = None,
+    measured: tuple[NDArray, NDArray] | None = None,
 ) -> Axes:
     """Draw values at points of a section as colored zones.
 
@@ -281,6 +284,9 @@ def plot_section(
     palette : Colormap, optional
         Colors of values that are not those of the ground. By default,
         the option ``section_colors``.
+    measured : tuple of ndarray, optional
+        ``x`` and pseudo-depth of the measurements, when the values
+        are those of blocks, for the option ``section_dots``.
     """
     options = get_options()
     ax = new_axes(ax, (10, 3.4))
@@ -331,16 +337,20 @@ def plot_section(
             _clip(drawn, _edge(outline, height), ax)
         if seen is not None and options["section_veil"]:
             _veil(ax, x, depth, seen, outline, height)
-    if options["section_dots"] and not points:
-        dots = ax.scatter(
+    dots = read_dots(options["section_dots"])
+    if dots and not points:
+        drawn = draw_dots(
+            ax,
+            dots,
             x,
-            height(x) - depth,
-            s=1.6,
-            c="white",
-            linewidths=0,
-            zorder=3,
+            depth,
+            height,
+            outline,
+            electrodes,
+            measured,
+            ground is not None,
         )
-        _clip(dots, _edge(outline, height), ax)
+        _clip(drawn, _edge(outline, height), ax)
     left, right = electrodes.min(), electrodes.max()
     first, last, least = window or (left, right, 0.0)
     side = 0.02 * (last - first)

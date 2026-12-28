@@ -28,6 +28,15 @@ entries:
 Added
 ~~~~~
 
+- |Feature| ``style="sharp"`` of :class:`~watex.ERT` and of the IP methods: few limits, of any contrast. A strong rock under a weathered
+  layer is no longer made weaker than the measurements say. See :ref:`guide-ert-strong-rock`.
+- |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
+- |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.
+- |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.
+- |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
+  (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
+  :ref:`guide-ert-dots`.
+- |Docs| :ref:`guide-ert-res2dinv`: five real lines beside their published sections, and the options of WATex that give each kind of section.
 - |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
   limits, with types of ground or with wells. :meth:`~watex.TargetSection.check_wells` hides each well in turn. ``watex target`` does it in a terminal. See :ref:`guide-target`.
 - |New| After ``ip.explore()``, :class:`~watex.TargetSection` gives the ``chance`` of each block and the range of the area, ``area_``. See :ref:`guide-target-chance`.
@@ -40,6 +49,7 @@ Added
 Changed
 ~~~~~~~
 
+- |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
 - |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.
 
 Fixed

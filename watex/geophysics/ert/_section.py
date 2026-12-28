@@ -17,9 +17,11 @@ from ...compat.sklearn import (
     COUNT,
     FRACTION,
     POSITIVE,
+    SEED,
     YES_NO,
     StrOptions,
     check_params,
+    validate_params,
 )
 from ...decorators import with_docs
 from ...exceptions import (
@@ -41,7 +43,14 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
-_STYLES = ("smooth", "blocky")
+_STYLES = ("smooth", "blocky", "sharp")
+# With ``error="auto"``, no measurement is better than this. Below it,
+# the mesh and the places of the electrodes count more.
+_BEST = 0.01
+# The sharp style and the automatic error need more iterations.
+_LONGER = 3
+# From this error, say that it may hide a part of the measurements.
+_LARGE = 0.04
 # More measurements than this repeat each other, and are slow.
 _MANY = 5000
 # Fewer than this can not make a section.
@@ -78,15 +87,19 @@ class ERT(SectionExplorer, BaseSurveyModel):
 
     Parameters
     ----------
-    style : {"smooth", "blocky"}, default="smooth"
+    style : {"smooth", "blocky", "sharp"}, default="smooth"
         ``"smooth"`` for gradual changes. ``"blocky"`` for sharp
         limits, such as fresh rock under a weathered layer.
+        ``"sharp"`` for few limits of any contrast: the best choice
+        for a strong rock at the bottom of the section.
     robust : bool, default=True
         Give less weight to measurements that do not fit the others.
-    error : float, default=0.03
+    error : float or "auto", default=0.03
         Usual error of the measurements, as a part of their value.
         The errors of the file are used where they are larger: no
-        section explains real data better than this.
+        section explains real data better than this. With a value too
+        large, the section loses the deep layers. ``"auto"`` finds it
+        from the measurements, from 0.01 up.
     flatness : float, default=1.0
         More than 1 for horizontal layers, less than 1 for vertical
         structures such as dikes and fractures.
@@ -94,7 +107,8 @@ class ERT(SectionExplorer, BaseSurveyModel):
         Depth of the section (m). By default, 1.5 times the deepest
         measurement.
     max_iter : int, default=10
-        Largest number of iterations.
+        Largest number of iterations. ``style="sharp"`` and
+        ``error="auto"`` do up to three times more.
     settings : SectionSettings, dict or path-like, optional
         Finer settings: the blocks, the hills, known zones, a fast
         inversion. See :class:`~watex.SectionSettings`.
@@ -110,6 +124,9 @@ class ERT(SectionExplorer, BaseSurveyModel):
     misfit_ : float
         Usual difference between the data and the section (%%), as the
         RMS error of Res2dinv. Doubtful measurements count less.
+    error_ : float
+        Error of the measurements that was used, or found with
+        ``"auto"`` (%%).
     abs_error_ : float
         Mean absolute difference (%%), with all the measurements.
     n_data_ : int
@@ -167,7 +184,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
     _parameter_constraints: ClassVar[dict[str, Any]] = {
         "style": [StrOptions(_STYLES)],
         "robust": YES_NO,
-        "error": FRACTION,
+        "error": [*FRACTION, StrOptions(["auto"])],
         "flatness": POSITIVE,
         "depth": [*POSITIVE, None],
         "max_iter": COUNT,
@@ -181,7 +198,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         *,
         style: str = "smooth",
         robust: bool = True,
-        error: float = 0.03,
+        error: float | str = 0.03,
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
@@ -270,11 +287,13 @@ class ERT(SectionExplorer, BaseSurveyModel):
             * solver.geometric_factor
         )
         observed = np.log(measured)
+        auto = self.error == "auto"
+        least = _BEST if auto else float(self.error)
         if "error" in survey.data:
-            error = np.maximum(survey.data["error"], self.error)
+            error = np.maximum(survey.data["error"], least)
             error = error.to_numpy()
         else:
-            error = np.full(len(survey), float(self.error))
+            error = np.full(len(survey), least)
 
         # An extreme step can give a wrong sign. It is not a number
         # then, and the inversion tries a shorter step.
@@ -310,9 +329,16 @@ class ERT(SectionExplorer, BaseSurveyModel):
             start=np.full(size, middle),
             robust=self.robust,
             blocky=self.style == "blocky",
-            max_iter=self.max_iter,
+            max_iter=self._limit,
             tuning=Tuning(
                 n_known=len(held),
+                cooling=settings.cooling,
+                careful=self._careful,
+                sharpness=settings.sharpness
+                if self.style == "sharp"
+                else None,
+                edge=np.log1p(settings.edge),
+                apart=blocks.apart if self.style == "sharp" else None,
                 scale=settings.smoothing,
                 bounds=bounds,
                 enough=settings.enough and settings.enough / 100,
@@ -338,6 +364,10 @@ class ERT(SectionExplorer, BaseSurveyModel):
         self.n_iter_ = len(found.history)
         self.steps_ = np.exp(np.array(found.models))
         self.blocks_, self.settings_ = blocks, settings
+        if auto:
+            # The section shows how large the errors really are.
+            error = np.maximum(error, self.misfit_ / 100)
+        self.error_ = float(100 * np.median(error))
         self._solver, self._error = solver, error
         self._known = value, doubt
         # The weight changes at each iteration, so does this RMS.
@@ -350,6 +380,15 @@ class ERT(SectionExplorer, BaseSurveyModel):
         )
         self._explain(log)
         return log, found.converged, change
+
+    @property
+    def _careful(self) -> bool:
+        return self.style == "sharp" or self.error == "auto"
+
+    @property
+    def _limit(self) -> int:
+        """Largest number of iterations."""
+        return self.max_iter * (_LONGER if self._careful else 1)
 
     def _cut(
         self, survey: ElectricalSurvey, settings: SectionSettings
@@ -391,7 +430,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
     def _warn(self, converged: bool) -> None:
         if not converged:
             warnings.warn(
-                f"The section still changed after {self.max_iter} "
+                f"The section still changed after {self._limit} "
                 "iterations. Increase `max_iter`.",
                 ConvergenceWarning,
                 stacklevel=4,
@@ -420,6 +459,16 @@ class ERT(SectionExplorer, BaseSurveyModel):
             log.append(
                 f"{part:.0%} of the measurements do not fit the "
                 "others. Look at them with plot('misfit')."
+            )
+        if (
+            self.error != "auto"
+            and self.error >= _LARGE
+            and self.misfit_ < 110 * self.error
+        ):
+            log.append(
+                f"The section stops at the error of {self.error:.0%} "
+                "that you gave. If the measurements are better than "
+                "this, it hides deep layers: try error='auto'."
             )
         if self.abs_error_ > 15:
             log.append(
@@ -515,6 +564,57 @@ class ERT(SectionExplorer, BaseSurveyModel):
             read_known(boreholes, soundings, rock),
             reach,
         )
+
+    @with_docs(SHARED_DOCS)
+    @validate_params({"part": FRACTION, "random_state": SEED})
+    def hide_measurements(
+        self, part: float = 0.1, *, random_state: Any = 0
+    ) -> pd.DataFrame:
+        """Hide some measurements, and predict them from the others.
+
+        Use it to choose between settings on your own line. A small
+        misfit is not a proof, because a section can also follow the
+        noise. A section that predicts measurements it has never seen
+        is nearer to the ground.
+
+        Parameters
+        ----------
+        part : float, default=0.1
+            Part of the measurements to hide.
+        %(random_state)s
+            With the same number, all the settings are compared on the
+            same measurements.
+
+        Returns
+        -------
+        DataFrame
+            One row for each hidden measurement: ``x`` and ``depth``
+            (m), the apparent resistivity ``measured`` and
+            ``expected`` (ohm.m), and their ``difference`` (%%).
+
+        Notes
+        -----
+        The line is inverted once more. The hidden measurements test
+        only what the line sees: two sections that differ in the deep
+        rock can predict them equally well.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> plan = wx.make_survey("wenner", n_electrodes=24)
+        >>> mesh = wx.Mesh2D.from_survey(plan)
+        >>> rho = mesh.fill(2000)
+        >>> rho[mesh.box(depth=(0, 8))] = 60
+        >>> ground = wx.Ground2D(mesh, rho)
+        >>> ert = wx.ERT().fit(ground.simulate(plan, random_state=0))
+        >>> hidden = ert.hide_measurements()
+        >>> bool(hidden["difference"].median() < 6)
+        True
+        """
+        from ._hidden import predict_hidden
+
+        self._check_fitted()
+        return predict_hidden(self, part, random_state)
 
     def _views(self, frequency: float | None = None) -> dict:
         """Return what can be drawn, by name."""
