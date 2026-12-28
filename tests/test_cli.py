@@ -104,7 +104,7 @@ def test_water_of_a_waste(capsys):
     assert run("example water-content s.csv --part samples") == 0
     line = "water-content line.csv --random-state 0"
     assert run(line) == 1
-    assert "water_resistivity" in capsys.readouterr().err
+    assert "--water-resistivity" in capsys.readouterr().err
     line += " --water-resistivity 0.4,0.7"
     assert run(f"{line} --temperature 25 --figure a.png") == 0
     assert "height" in capsys.readouterr().out
