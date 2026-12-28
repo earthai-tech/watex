@@ -15,10 +15,10 @@ or close, and SBC remembers your choice for the next time.
      - With the mouse
    * - Fold or open the project
      - Ctrl+1
-     - Double arrow at the left edge
+     - Double arrow or name at the left edge
    * - Fold or open the settings
      - Ctrl+2
-     - Double arrow at the right edge
+     - Double arrow or name at the right edge
    * - Fold or open the data
      - Ctrl+3
      - Double arrow at the bottom right

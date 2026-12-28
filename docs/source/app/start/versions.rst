@@ -26,8 +26,8 @@ you all of them at once.
        0.41
      - 27
      - A :ref:`report in Word or PDF <app-report-write>` with the figures, the tables, the settings and the signatures, and the
-       :ref:`history <app-history>` of each project. More files of ABEM and BERT open. Version 0.41.1 adds the
-       :ref:`holiday look <app-holiday>`
+       :ref:`history <app-history>` of each project. More files of ABEM and BERT open. Version 0.41.1 has a
+       clearer window, with the :ref:`tools in groups <app-toolbar>`, and the :ref:`holiday look <app-holiday>`
    * - .. _app-0-40:
 
        0.40
