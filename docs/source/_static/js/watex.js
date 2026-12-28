@@ -359,6 +359,71 @@ if (rows.length) {
   filter(); // The browser may keep the words after "Back".
 }
 
+/* The table of the versions scrolls in its own box. The field above it
+   keeps the versions that have all the words. */
+const versions = document.querySelector("table.wx-version-table");
+if (versions) {
+  const plain = (text) =>
+    text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const pane = versions.parentElement;
+  pane.tabIndex = 0;
+  pane.setAttribute("role", "region");
+  pane.setAttribute("aria-label", "All the versions");
+  const rows = [...versions.tBodies[0].rows].map((row) => ({
+    row,
+    text: plain(row.textContent),
+  }));
+
+  const box = document.createElement("div");
+  box.className = "wx-api-search wx-versions-search";
+  box.setAttribute("role", "search");
+  box.innerHTML = `
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" autocomplete="off" spellcheck="false"
+      aria-label="Search the versions"
+      placeholder="Search a version or a word, such as 0.29 or quarry">
+    <p role="status"></p>`;
+  const input = box.querySelector("input");
+  const status = box.querySelector("p");
+  pane.before(box);
+
+  const filter = () => {
+    const words = plain(input.value).split(/\s+/).filter(Boolean);
+    let count = 0;
+    rows.forEach(({ row, text }) => {
+      row.hidden = !words.every((word) => text.includes(word));
+      count += !row.hidden;
+    });
+    pane.hidden = !count;
+    status.textContent = words.length
+      ? `${count} of ${rows.length} versions`
+      : `${rows.length} versions`;
+    pane.scrollTop = 0;
+  };
+  input.addEventListener("input", filter);
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    input.value = "";
+    filter();
+  });
+  filter(); // The browser may keep the words after "Back".
+
+  // SBC and the changelog link to one version: bring it into view.
+  const show = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const row = id && document.getElementById(id)?.closest("tr");
+    if (!row || !versions.contains(row)) return;
+    if (row.hidden) {
+      input.value = "";
+      filter();
+    }
+    pane.scrollTop = row.offsetTop - versions.tHead.offsetHeight;
+    box.scrollIntoView({ block: "center" });
+  };
+  addEventListener("hashchange", show);
+  addEventListener("load", show);
+}
+
 /* The story of WATex opens in a box over the page, one chapter at a
    time. Without JavaScript, the link opens the page of the story. */
 const tale = document.querySelector(".wx-tale");

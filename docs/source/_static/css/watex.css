@@ -1087,6 +1087,59 @@ html[data-theme="dark"] .wx-snow svg {
   }
 }
 
+/* --- The versions of SBC, in a box that scrolls ------------------ */
+.wx-versions-search {
+  position: static;
+  margin: 1.5rem 0 0.75rem;
+  box-shadow: none;
+}
+
+.pst-scrollable-table-container:has(> .wx-version-table) {
+  position: relative;
+  max-height: min(34rem, 70vh);
+  margin-bottom: 1.5rem;
+  overflow: auto;
+  overscroll-behavior: auto;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+}
+
+.bd-article table.wx-version-table {
+  margin: 0;
+}
+
+.bd-article table.wx-version-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: -1px;
+  background: var(--wx-wash);
+  box-shadow: 0 1px 0 var(--wx-line);
+}
+
+.bd-article table.wx-version-table td:first-child {
+  font-weight: 700;
+}
+
+.bd-article table.wx-version-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .bd-article table.wx-version-table td:nth-child(2) {
+    white-space: normal;
+  }
+}
+
+.bd-article table.wx-version-table tr:has(:target) td {
+  background: rgb(247 147 30 / 16%);
+}
+
+@media print {
+  .pst-scrollable-table-container:has(> .wx-version-table) {
+    max-height: none;
+  }
+}
+
 dl.py > dt.sig {
   padding: 0.6rem 0.9rem;
   border-left: 4px solid var(--wx-orange-fill);
