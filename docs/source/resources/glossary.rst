@@ -15,6 +15,10 @@ Glossary
       Multifaceted anomaly detection framework: the mean score of three detectors that look
       for unusual points, from 0 to 1. See :ref:`guide-madf`.
 
+   leachate
+      Water that has crossed waste and carries its salts and its organic matter. It
+      conducts the current well. See :ref:`guide-target`.
+
    Piper diagram
       Two triangles and a diamond that place a water by its main ions. Samples of one
       origin are close together. See :ref:`guide-water`.
@@ -191,3 +195,7 @@ Glossary
    VES
       Vertical electrical sounding. The center stays and the current electrodes go farther
       away, to see deeper. See :ref:`guide-sounding`.
+
+   water content
+      Part of the volume of a soil or a waste that is water, from 0 to its porosity. See
+      :ref:`guide-water-content`.

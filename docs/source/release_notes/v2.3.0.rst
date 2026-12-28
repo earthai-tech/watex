@@ -3,9 +3,11 @@
 Version 2.3.0
 =============
 
-|Feature| |New| |Enhancement|
+|Feature| |New| |Enhancement| |Docs|
 
-*In development, not released yet*
+*Not released yet*
+
+WATex 2.3 sees a strong rock at depth better, and goes further on landfills.
 
 Highlights
 ----------
@@ -14,5 +16,27 @@ Highlights
   and without a borehole. On simulated lines with good measurements, the section is about twice as close to the true ground. See
   :ref:`guide-ert-strong-rock`.
 - |New| **Compare settings on your own line.** :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them from the others.
+- |New| **Points that help to read a section.** ``section_dots`` draws rows at round elevations or depths. See :ref:`guide-ert-dots`.
+- |Docs| **Beside RES2DINV.** Five real lines with their published sections, and the options that give each kind of section. See :ref:`guide-ert-res2dinv`.
+- |Feature| **Leachate from two properties.** :class:`~watex.TargetSection` reads the resistivity and the chargeability together, so a clay that conducts as
+  well as leachate is not taken for it. It learns from your wells when you have some, and says how good it is with a well that it did not see.
+  See :ref:`guide-target`.
+- |New| **How sure is the zone.** After ``ip.explore()``, each block has the chance to be leachate, and the area has a range. On 16 simulated landfills, the blocks above 90 % were
+  all leachate. See :ref:`guide-target-chance`.
+- |Feature| **Water content of a waste.** :class:`~watex.WaterContent` gives how much water a landfill holds, as a range. With two boreholes, the error of the mean was 1.5 % of the volume on 24
+  simulated landfills. See :ref:`guide-water-content`.
+- |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
-Nothing changes for the code written with 2.2. The complete list is in the :ref:`changelog <changelog-2-3-0>`.
+What changes for you
+--------------------
+
+- |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
+- |Enhancement| **Wider ranges of the polarization.** ``IP.explore`` now counts the error of the resistivity too, so the same line gives slightly other ranges than in 2.2.
+
+Known limits
+------------
+
+- :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
+- :class:`~watex.WaterContent` and the change of the polarization were tested on simulated ground only. Archie's law can be wrong in a waste with much clay, metal or ash.
+
+The complete list is in the :ref:`changelog <changelog-2-3-0>`.

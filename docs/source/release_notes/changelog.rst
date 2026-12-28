@@ -23,7 +23,7 @@ entries:
 2.3.0
 -----
 
-*In development*
+*Not released yet*
 
 Added
 ~~~~~
@@ -36,11 +36,26 @@ Added
 - |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
   (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
   :ref:`guide-ert-dots`.
+- |Docs| :ref:`guide-ert-res2dinv`: five real lines beside their published sections, and the options of WATex that give each kind of section.
+- |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
+  limits, with types of ground or with wells. :meth:`~watex.TargetSection.check_wells` hides each well in turn. ``watex target`` does it in a terminal. See :ref:`guide-target`.
+- |New| After ``ip.explore()``, :class:`~watex.TargetSection` gives the ``chance`` of each block and the range of the area, ``area_``. See :ref:`guide-target-chance`.
+- |Feature| :class:`~watex.WaterContent`: how much water a waste or a soil holds, with a range, from the resistivity, the leachate and the temperature. Samples from boreholes make the range smaller, and
+  :meth:`~watex.WaterContent.check_samples` hides each borehole in turn. ``watex water-content`` does it in a terminal. See :ref:`guide-water-content`.
+- |Feature| :class:`~watex.TimeLapse` follows the polarization too, with ``TimeLapse(IP())``, and :class:`~watex.ZoneWatch` raises alarms on it with ``value="polarization"``. See :ref:`guide-monitoring-landfill`.
+- |Feature| ``TimeLapse.fit(temperatures=)`` takes away the effect of the season. :func:`~watex.season_temperature` estimates the temperature of the ground at each date.
+- |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 
 Changed
 ~~~~~~~
 
 - |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
+- |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.
+
+Fixed
+~~~~~
+
+- |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
 
 .. _changelog-2-2-0:
 

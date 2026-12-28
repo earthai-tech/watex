@@ -208,3 +208,55 @@ def test_the_range_holds_both_beliefs(monkeypatch):
     assert low < one.center[0] < high
     # So do the sections where both rows are alike.
     assert low < before[0]
+
+
+def test_an_unsure_physics_makes_a_wider_range():
+    """The data are read with a scale that is known to 30 percent."""
+    matrix, observed, error, links = straight_problem()
+    scales = np.random.default_rng(5).normal(1, 0.3, 200).clip(0.3)
+
+    def explain(scale):
+        return (
+            lambda model: scale * matrix @ model,
+            lambda model: (scale * matrix @ model, scale * matrix),
+        )
+
+    def explore(vary):
+        return explore_smooth(
+            *explain(1),
+            observed,
+            error=error,
+            links=links,
+            columns=3,
+            start=np.zeros(6),
+            model=np.zeros(6),
+            count=200,
+            random=np.random.default_rng(0),
+            vary=vary,
+        ).models
+
+    sure = explore(None)
+    unsure = explore(lambda number: explain(scales[number]))
+    assert unsure[:, 4].std() > 1.5 * sure[:, 4].std()
+    # A larger scale needs a smaller model.
+    assert np.corrcoef(scales, unsure[:, 4])[0, 1] < -0.8
+
+
+def test_each_polarization_fits_with_its_own_resistivity(explored):
+    cell = explored.blocks_.cell
+    observed = explored.survey_.data["chargeability"].to_numpy()
+
+    def differ(rho, part):
+        _, change = explored._solver.sensitivity(rho[cell], cell)
+        return np.sqrt(np.mean((change @ part - observed) ** 2))
+
+    rows = range(5)
+    own = [
+        differ(explored.sections_[i], explored.ip_sections_[i])
+        for i in rows
+    ]
+    others = [
+        differ(explored.sections_[i + 5], explored.ip_sections_[i])
+        for i in rows
+    ]
+    assert np.mean(own) < np.mean(others)

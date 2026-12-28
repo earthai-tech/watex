@@ -112,6 +112,10 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
         "village",
         "villages",
     ),
+    # What a well met, one row for each part of it.
+    "top": ("from", "depthfrom", "topdepth"),
+    "bottom": ("to", "depthto", "bottomdepth"),
+    "target": ("leachate", "saturated", "wet", "lixiviat", "sature"),
     # The table of a drilling campaign.
     "district": (
         "sousprefecture",

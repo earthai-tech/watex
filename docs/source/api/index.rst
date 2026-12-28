@@ -37,6 +37,9 @@ Sections of the ground
    TimeLapse
    ZoneWatch
    MADF
+   TargetSection
+   WaterContent
+   season_temperature
 
 Plan and simulate a survey
 --------------------------

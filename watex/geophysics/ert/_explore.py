@@ -12,7 +12,7 @@ from ...api.typing import NDArray
 from ...compat.sklearn import NUMBER, SEED, validate_params, whole_from
 from ...exceptions import NotFittedError, ValidationError
 from ...forward import SectionSolver
-from ...inversion import Ensemble, explore_smooth
+from ...inversion import Ensemble, Vary, explore_smooth
 from ...mesh import Mesh2D
 from ...utils.validation import check_option
 from ._blocks import Blocks
@@ -168,6 +168,7 @@ class SectionExplorer:
         weight: NDArray,
         count: int,
         random: np.random.Generator,
+        vary: Vary | None = None,
     ) -> Ensemble:
         # If the best section fits worse than the errors allow, the
         # errors were too small.
@@ -184,6 +185,7 @@ class SectionExplorer:
             model=model,
             count=count,
             random=random,
+            vary=vary,
         )
 
     def _explored(self) -> dict[str, NDArray]:

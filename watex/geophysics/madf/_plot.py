@@ -154,7 +154,7 @@ def _draw(
     shown = values if rated else np.log(values)
     x, depth = line.x, line.depth
     if drawing.smooth > 0:
-        x, depth, shown = _spread(line, shown, drawing.smooth)
+        x, depth, shown = spread(line, shown, drawing.smooth)
     if rated:
         levels, unit = _SCORES, _SCORE
     else:
@@ -259,7 +259,7 @@ def _title(drawing: Drawing, kind: str) -> str:
     )
 
 
-def _spread(
+def spread(
     line: Line, values: NDArray, smooth: float
 ) -> tuple[NDArray, NDArray, NDArray]:
     """Return smooth values on a fine grid.
