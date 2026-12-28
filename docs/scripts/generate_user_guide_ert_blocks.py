@@ -55,8 +55,8 @@ def draw_known_zone():
     save(figure, "ert_known_zone.png")
 
 
-def make_hills():
-    """A clay under small hills, and its section."""
+def draw_axes():
+    """The same section with the usual axes, and with fewer lines."""
     plan = wx.make_survey("dipole_dipole", n_electrodes=32)
     x = plan.electrodes["x"]
     hills = 240 + 7 * np.sin(x / 26) + x / 20
@@ -68,24 +68,7 @@ def make_hills():
     rho[mesh.box(depth=(0, 5))] = 150
     rho[mesh.box(**CLAY)] = 40
     line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
-    return wx.ERT().fit(line)
-
-
-def draw_dots(ert):
-    """The same section with the three kinds of points."""
-    figure = plt.figure(figsize=(10, 11))
-    styles = "elevation", "depth", "measured"
-    for i, style in enumerate(styles):
-        with wx.option_context(section_dots=style):
-            ert.plot(
-                ax=figure.add_axes((0.07, 0.77 - 0.33 * i, 0.9, 0.2)),
-                title=f'section_dots="{style}"',
-            )
-    save(figure, "ert_dots.png")
-
-
-def draw_axes(ert):
-    """The same section with the usual axes, and with fewer lines."""
+    ert = wx.ERT().fit(line)
     figure = plt.figure(figsize=(10, 7.4))
     with wx.option_context(section_distance="both"):
         ert.plot(
@@ -102,6 +85,4 @@ def draw_axes(ert):
 
 if __name__ == "__main__":
     draw_known_zone()
-    hills = make_hills()
-    draw_axes(hills)
-    draw_dots(hills)
+    draw_axes()

@@ -62,8 +62,7 @@ def draw_dots(
             rows = _rows(low, ground.max(), dots["step"])
             side, level = np.meshgrid(place, rows)
         if style == "elevation" or not hills:
-            # Each row has its number on the axis.
-            ax.yaxis.set_major_locator(FixedLocator(rows))
+            ax.yaxis.set_major_locator(FixedLocator(_numbered(rows)))
     elif style == "measured" and measured is not None:
         side, level = measured[0], height(measured[0]) - measured[1]
     elif style == "res2dinv" and measured is not None:
@@ -94,6 +93,19 @@ def _rows(low: float, high: float, step: float | None) -> NDArray:
             np.ceil(low / step), np.floor(high / step) + 1
         )
     return rows[(rows >= low) & (rows <= high)]
+
+
+def _numbered(rows: NDArray) -> NDArray:
+    """Return the rows whose number is on the axis."""
+    if len(rows) < 12:
+        return rows
+    step = rows[1] - rows[0]
+    count = np.round(rows / step).astype(int)
+    # Numbers that touch can not be read.
+    every = next(
+        k for k in (2, 5, 10, 20, 50, 100, 1000) if len(rows) / k < 12
+    )
+    return rows[count % every == 0]
 
 
 def _straight_rows(

@@ -176,7 +176,7 @@ Six options of :func:`~watex.set_options` change all the sections:
    * - ``section_fill="blocks"``
      - The blocks with their exact values, in place of smooth colors
    * - ``section_dots=True``
-     - A small white point in each block. Other points are :ref:`below <guide-ert-dots>`
+     - A small white point in each block. Other points help the interpretation: see :ref:`guide-ert-dots`
    * - ``section_whole=True``
      - All the blocks, with the sides that have no measurement
    * - ``section_veil=True``
@@ -194,70 +194,6 @@ Six options of :func:`~watex.set_options` change all the sections:
    :width: 95%
 
    With ``section_distance="both"``, then the usual axes, with small ticks each metre between the elevations.
-
-.. _guide-ert-dots:
-
-Points on a section
--------------------
-
-``section_dots`` puts rows of small points on the section, to help you read it. There are none by default. Choose them by
-your question:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 24 38 38
-
-   * - Value
-     - Points
-     - What they tell you
-   * - ``"elevation"``
-     - Straight across the section, at round elevations
-     - Whether a layer is horizontal or inclined, and where the same elevation is on the other side
-   * - ``"depth"``
-     - At round depths under the ground surface, with their number
-     - How deep to drill at each place
-   * - ``"measured"``
-     - One for each measurement, at its pseudo-depth
-     - Where you have data. Be careful with a part without points
-   * - ``"res2dinv"``
-     - One between two electrodes, in rows that become straight with depth
-     - The same reading as on a section of RES2DINV
-   * - ``"blocks"`` or ``True``
-     - The center of each block
-     - How WATex cut the ground
-
-.. code-block:: pycon
-
-   >>> with wx.option_context(section_dots="elevation"):
-   ...     ax = guided.plot("section")
-
-.. figure:: /images/user_guide/ert_dots.png
-   :alt: The same section with points at fixed elevations, at fixed depths and at the measurements.
-   :align: center
-   :width: 95%
-
-   The same section with rows of elevation, rows of depth, and the measurements.
-
-With ``"elevation"`` and ``"depth"``, there is a point under each electrode, so you read the distance too. ``step`` is the
-space between two rows, in metres. On a flat ground, both give the depths. A pseudo-depth is only an approximate place, because each
-measurement sees a large volume of ground.
-
-.. note::
-
-   The deep rows of RES2DINV are straight, but not at one elevation. On five published sections with hills, they follow the
-   general slope of the line, so the same row is several metres higher at one end. To compare elevations, use
-   ``"elevation"``.
-
-A dictionary changes the points. Its keys are ``style``, ``step``, ``marker``, ``size``, ``color``, ``edge``,
-``edge_width`` and ``alpha``:
-
-.. code-block:: pycon
-
-   >>> own = {"style": "depth", "step": 5, "color": "black"}
-   >>> with wx.option_context(section_dots=own):
-   ...     ax = guided.plot("section")
-
-``wx.set_options(section_dots="elevation")`` keeps your choice for all the sections of the session.
 
 The same settings on other lines
 --------------------------------

@@ -391,6 +391,7 @@ Detailed guides
    ert_field_line
    ert_settings
    ert_strong_rock
+   ert_dots
    ert_blocks
    ert_rock_depth
    ert_lines
