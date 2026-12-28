@@ -12,3 +12,5 @@ Polarization and self-potential methods
    sip
    ssip
    self_potential
+   target
+   water_content

@@ -78,7 +78,8 @@ What to do, in this order
 1. **Compare with the plans.** If the bottom of the landfill has a valley along the trough, the first target loses most of its interest.
 2. **Look at the water.** The brown water came from the drain under the dam. Test the drain and the monitoring wells for ammonia and for conductivity, upstream and downstream.
 3. **Measure again on G2010 and G3010**, with a dipole-dipole array and chargeability. Dipole-dipole sees
-   narrow vertical bodies better than Wenner, and :class:`~watex.IP` helps to separate clay from leachate.
+   narrow vertical bodies better than Wenner, and with the chargeability, :ref:`TargetSection <guide-target>` can separate the leachate
+   from a clay that is less polarized.
 4. **Dig at the first point**, down to the drainage layer, and look at the membrane.
 5. **Repeat a few lines after the repair**, with the same electrodes, and compare them with :class:`~watex.TimeLapse`.
 

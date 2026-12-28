@@ -1,6 +1,6 @@
 """Inversion: find the ground that explains a survey."""
 
-from ._ensemble import Ensemble, explore_smooth
+from ._ensemble import Ensemble, Physics, Vary, explore_smooth
 from ._large import invert_large
 from ._least_squares import Inversion, invert
 from ._polarization import from_size, to_size
@@ -14,8 +14,10 @@ from ._smooth import (
 __all__ = [
     "Ensemble",
     "Inversion",
+    "Physics",
     "SmoothInversion",
     "Tuning",
+    "Vary",
     "explore_smooth",
     "from_size",
     "invert",

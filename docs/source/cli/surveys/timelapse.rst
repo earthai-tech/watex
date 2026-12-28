@@ -102,6 +102,12 @@ Add the dates in their order. The figure has one view for each, and all of them 
 
    The water in May, then in July, against March.
 
+Polarization and temperature
+----------------------------
+
+``--ip`` follows the chargeability or the phase too, if the files have one. ``--view ip_change`` draws it. ``--temperatures heat.csv`` takes away the effect of the season: a table with ``date``, ``depth`` (m) and
+``temperature`` (°C), where the dates are those written before the files. See :ref:`guide-monitoring-landfill`.
+
 Error of the change
 -------------------
 
