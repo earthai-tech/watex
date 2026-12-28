@@ -515,7 +515,8 @@ class TargetSection(BaseSurveyModel):
                 ]
             zones.insert(0, "line", name)
             parts.append(zones)
-        zones = pd.concat(parts)
+        # A line without any zone has no type of number.
+        zones = pd.concat([p for p in parts if len(p)] or parts[:1])
         weight = (zones["points"] * zones["score"]).to_numpy(float)
         zones = zones.iloc[np.argsort(-weight, kind="stable")]
         zones.index = pd.RangeIndex(1, len(zones) + 1, name="zone")

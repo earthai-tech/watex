@@ -87,7 +87,7 @@ of 0.7 percent that did not:
 
    The resistivity falls by about 2 percent when the ground warms by one degree. Near the
    surface, summer and winter can differ by more than the water does. Compare the same
-   season, or measure the temperature of the ground.
+   season, or give the temperature of the ground: :ref:`guide-monitoring-landfill`.
 
 Comparison with separate sections
 ---------------------------------
@@ -223,6 +223,9 @@ Options
    * - ``change_error``
      - 0.01
      - The difference between two surveys of the same day
+   * - ``fit(temperatures=)``
+     - none
+     - The dates are not in the same season
    * - ``style``
      - ``"blocky"``
      - ``"smooth"`` for a slow drying without limits
@@ -257,6 +260,7 @@ Detailed guides
 
    monitoring_plan
    monitoring_alarms
+   monitoring_landfill
 
 .. code-dropdown:: /../scripts/generate_user_guide_monitoring.py
    :language: python

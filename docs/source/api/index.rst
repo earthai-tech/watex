@@ -38,6 +38,8 @@ Sections of the ground
    ZoneWatch
    MADF
    TargetSection
+   WaterContent
+   season_temperature
 
 Plan and simulate a survey
 --------------------------

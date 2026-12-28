@@ -212,6 +212,9 @@ Polarization and self-potential methods
    Leachate from two properties </user_guide/polarization/target>
       Leachate, clay and metal in one landfill. The resistivity and the chargeability together keep only the leachate.
 
+   Water content of a waste </user_guide/polarization/water_content>
+      How much water a landfill holds, with a range that two boreholes make smaller.
+
    SIP: several frequencies </user_guide/polarization/sip>
       Several frequencies, and the relaxation time of each zone.
 

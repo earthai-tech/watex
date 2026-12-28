@@ -195,3 +195,7 @@ Glossary
    VES
       Vertical electrical sounding. The center stays and the current electrodes go farther
       away, to see deeper. See :ref:`guide-sounding`.
+
+   water content
+      Part of the volume of a soil or a waste that is water, from 0 to its porosity. See
+      :ref:`guide-water-content`.

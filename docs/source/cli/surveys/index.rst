@@ -15,6 +15,7 @@ Commands for surveys
    madf
    ip
    target
+   water_content
    sip
    ssip
    sp

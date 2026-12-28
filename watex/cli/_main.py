@@ -31,6 +31,10 @@ METHODS = {
     "madf": ("madf", "unusual parts of a line, such as a leak"),
     "ip": ("ip", "section of the polarization, clay or water"),
     "target": ("target", "leachate, from the resistivity and the IP"),
+    "water-content": (
+        "water_content",
+        "how much water a waste or a soil holds, with a range",
+    ),
     "sip": ("sip", "sections of the phase at several frequencies"),
     "ssip": ("ssip", "the same, from raw .SRS recordings"),
     "timelapse": ("", "what changed under a line between two dates"),
@@ -73,6 +77,8 @@ RIVERS = ("turbidity", "rating", "gaps", "flux", "contaminants")
 LOADS = ("flux", "contaminants")
 #: Arguments of ``fit`` that have their own word in a terminal.
 _ASKED = {"surveys", "samples", "outlet", "inputs", "substance"}
+#: Its samples come from boreholes, and not from a river.
+WASTE = "water-content"
 #: Methods that read several files.
 SEVERAL = {"sip", "ssip", "timelapse"}
 
@@ -207,8 +213,15 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
     fit = add_options(
         reading,
         method.fit,
-        skip=_ASKED,
+        # The samples of a river have their own words.
+        skip=_ASKED - ({"samples"} if name == WASTE else set()),
     )
+    if name == "timelapse":
+        reading.add_argument(
+            "--ip",
+            action="store_true",
+            help="Follow the chargeability or the phase too.",
+        )
     if name in GUIDED:
         _add_guide(reading, name)
     settings = parser.add_argument_group("settings of the method")
@@ -500,9 +513,13 @@ def _run_method(values: argparse.Namespace) -> None:
     _check_files(values)
     settings = given(values, names["init"])
     model = values._method(verbose=values.verbose, **settings)
+    if getattr(values, "ip", False):
+        from ..geophysics.ip import IP
+
+        model.set_params(ert=IP())
     if hasattr(values, "inputs"):
         _fit_budget(model, values)
-    elif hasattr(values, "samples"):
+    elif hasattr(values, "samples") and "samples" not in names["fit"]:
         river = _find_river(values)
         if getattr(values, "contents", None):
             river["samples"] = values.contents
@@ -526,6 +543,12 @@ def _run_method(values: argparse.Namespace) -> None:
         table = getattr(model, name, None)
         if table is not None and len(table):
             print(table.round(2).to_string(index=False))
+    if hasattr(model, "mean_") and hasattr(model, "zone"):
+        print("Water of the whole section:")
+        print(model.zone().round(3).to_string())
+        if model.samples_ is not None and _several(model.samples_):
+            print("Each borehole, predicted by the others:")
+            print(model.check_samples().round(2).to_string())
     if getattr(values, "wells", None):
         print("Each well, predicted by the others:")
         print(model.check_wells().round(0).to_string(na_rep="-"))
@@ -555,6 +578,10 @@ def _run_method(values: argparse.Namespace) -> None:
         if kind and "," in kind:
             drawing["kind"] = [k.strip() for k in kind.split(",")]
         _save_figure(lambda: drawn.plot(**drawing), values.figure)
+
+
+def _several(samples: Any) -> bool:
+    return samples["site"].nunique() > 1
 
 
 def _flux_from(month: int) -> Any:
@@ -912,11 +939,12 @@ def _build_example(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--part",
-        choices=["known", "new", "tests", "line", "wells"],
+        choices=["known", "new", "tests", "line", "wells", "samples"],
         help="Part of bagoue: the boreholes with their flow (known), "
         "or 20 others without it (new). Part of hydraulic-section: "
         "the pumping tests or the resistivity line. Part of target: "
-        "the line or the wells.",
+        "the line or the wells. Part of water-content: the line or "
+        "the samples.",
     )
     parser.add_argument(
         "--station",

@@ -99,6 +99,34 @@ def test_leachate_with_wells(capsys):
     assert run("target line.csv --resistivity 8") == 2
 
 
+def test_water_of_a_waste(capsys):
+    assert run("example water-content line.csv --part line") == 0
+    assert run("example water-content s.csv --part samples") == 0
+    line = "water-content line.csv --random-state 0"
+    assert run(line) == 1
+    assert "water_resistivity" in capsys.readouterr().err
+    line += " --water-resistivity 0.4,0.7"
+    assert run(f"{line} --temperature 25 --figure a.png") == 0
+    assert "height" in capsys.readouterr().out
+    assert run(f"{line} --samples s.csv --table out.csv") == 0
+    assert "predicted by the others" in capsys.readouterr().out
+    assert {"low", "high"} <= set(pd.read_csv("out.csv"))
+    assert run("water-content line.csv --water-resistivity a") == 2
+
+
+def test_polarization_and_temperature_between_dates(capsys):
+    assert run("example target line.csv --part line") == 0
+    table = "date,depth,temperature\nA,0,5\nA,9,10\nB,0,25\nB,9,10\n"
+    Path("heat.csv").write_text(table, encoding="utf8")
+    line = "timelapse A=line.csv B=line.csv --max-iter 1"
+    code = run(
+        f"{line} --ip --temperatures heat.csv --view ip_change "
+        "--figure a.png"
+    )
+    assert code == 0
+    assert run(f"{line} --view ip_change --figure a.png") == 1
+
+
 def test_changes_between_dates():
     line = FILES / "village_line.csv"
     code = run(

@@ -27,6 +27,7 @@ _BUILT_IN = {
     "madf": "watex.geophysics.madf:MADF",
     "ip": "watex.geophysics.ip:IP",
     "target": "watex.geophysics.target:TargetSection",
+    "water_content": "watex.geophysics.moisture:WaterContent",
     "sip": "watex.geophysics.sip:SIP",
     "ssip": "watex.geophysics.ssip:SSIP",
     "sp": "watex.geophysics.sp:SelfPotential",

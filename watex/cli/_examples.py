@@ -97,6 +97,31 @@ def make_target(part: str = "line") -> pd.DataFrame:
     return _table(ground.simulate(plan, random_state=0))
 
 
+def make_water_content(part: str = "line") -> pd.DataFrame:
+    """Waste with a wet base and a wet place, or samples of it."""
+    plan = make_survey("dipole_dipole", n_electrodes=36, spacing=5)
+    mesh = Mesh2D.from_survey(plan)
+    content = mesh.fill(0.22)
+    content[mesh.box(depth=(12, 100))] = 0.48
+    content[mesh.box(x=(50, 80), depth=(4, 9))] = 0.40
+    if part == "samples":
+        rows = [
+            (site, x, depth, value)
+            for site, x, values in (
+                ("B1", 40, (0.20, 0.25, 0.23, 0.46, 0.50)),
+                ("B2", 65, (0.24, 0.37, 0.27, 0.44, 0.49)),
+            )
+            for depth, value in zip(
+                (2, 6, 10, 14, 17), values, strict=True
+            )
+        ]
+        names = ["site", "x", "depth", "water_content"]
+        return pd.DataFrame(rows, columns=names)
+    # Leachate of 0.5 ohm.m, that is 20 000 microS/cm.
+    ground = Ground2D(mesh, 1.5 * 0.5 * content**-2.1)
+    return _table(ground.simulate(plan, random_state=0))
+
+
 def make_timelapse(date: str = "March") -> pd.DataFrame:
     """Water that enters the ground between 60 and 80 m."""
     plan = make_survey("dipole_dipole", n_electrodes=32, spacing=5)
@@ -512,6 +537,7 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "timelapse": make_timelapse,
     "ip": make_ip,
     "target": make_target,
+    "water-content": make_water_content,
     "sip": make_sip,
     "sp": make_sp,
     "sp-section": make_sp_section,

@@ -309,6 +309,8 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
             "type": _limits,
             "metavar": "LOW,HIGH",
         }
+    if annotation.startswith("Range"):
+        return {"type": _range, "metavar": "NUMBER or LOW,HIGH"}
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
     if name in ("step", "max_gap", "max_step", "hidden", "max_travel"):
@@ -342,6 +344,17 @@ def _two_values(text: str) -> tuple[float, float]:
     except ValueError:
         raise argparse.ArgumentTypeError(
             f"{text!r} is not two numbers, such as 1,5"
+        ) from None
+
+
+def _range(text: str) -> float | tuple[float, float]:
+    """Read one number, or the lowest and the highest ones."""
+    try:
+        return _two_numbers(text) if "," in text else float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a number, such as 0.5, or a lowest and "
+            "a highest one, such as 0.3,0.8"
         ) from None
 
 

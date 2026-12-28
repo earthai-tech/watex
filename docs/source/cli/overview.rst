@@ -81,6 +81,8 @@ These commands read what you measured at the surface. The first two need a profi
      - The :ref:`section of the polarization <guide-ip>`, to separate clay from water
    * - :ref:`watex target <cli-target>`
      - :ref:`Leachate or another target <guide-target>`, from the resistivity and the polarization together
+   * - :ref:`watex water-content <cli-water-content>`
+     - :ref:`Water content of a waste or a soil <guide-water-content>`, with a range
    * - :ref:`watex sip <cli-sip>`
      - The :ref:`phase at several frequencies <guide-sip>`
    * - :ref:`watex ssip <cli-ssip>`

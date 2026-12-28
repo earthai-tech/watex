@@ -31,6 +31,11 @@ Added
 - |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
   limits, with types of ground or with wells. :meth:`~watex.TargetSection.check_wells` hides each well in turn. ``watex target`` does it in a terminal. See :ref:`guide-target`.
 - |New| After ``ip.explore()``, :class:`~watex.TargetSection` gives the ``chance`` of each block and the range of the area, ``area_``. See :ref:`guide-target-chance`.
+- |Feature| :class:`~watex.WaterContent`: how much water a waste or a soil holds, with a range, from the resistivity, the leachate and the temperature. Samples from boreholes make the range smaller, and
+  :meth:`~watex.WaterContent.check_samples` hides each borehole in turn. ``watex water-content`` does it in a terminal. See :ref:`guide-water-content`.
+- |Feature| :class:`~watex.TimeLapse` follows the polarization too, with ``TimeLapse(IP())``, and :class:`~watex.ZoneWatch` raises alarms on it with ``value="polarization"``. See :ref:`guide-monitoring-landfill`.
+- |Feature| ``TimeLapse.fit(temperatures=)`` takes away the effect of the season. :func:`~watex.season_temperature` estimates the temperature of the ground at each date.
+- |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 
 Changed
 ~~~~~~~

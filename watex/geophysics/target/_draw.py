@@ -113,7 +113,11 @@ def draw(
         raise ValidationError("`kind` has no view to draw.")
     for name in kind:
         check_option(name, known, "kind")
-    axes = _panels(drawing, len(kind)) if ax is None else np.ravel(ax)
+    axes = (
+        panels(drawing.line, drawing.stations, len(kind))
+        if ax is None
+        else np.ravel(ax)
+    )
     if len(axes) != len(kind):
         raise ValidationError(
             f"{len(kind)} views need {len(kind)} axes, got "
@@ -124,12 +128,12 @@ def draw(
     return axes[0].figure
 
 
-def _panels(drawing: Drawing, count: int) -> list[Axes]:
+def panels(line: Line, stations: Stations, count: int) -> list[Axes]:
     """Return axes with the room that each view needs."""
     options = get_options()
-    hills = drawing.line.ground is not None
+    hills = line.ground is not None
     over = 0.68 + options["ruler_gap"] / 72
-    axis = drawing.stations or (
+    axis = stations or (
         hills and options["section_distance"] == "both"
     )
     under = (0.9 if hills and not axis else 1.25) + 0.5 * bool(axis)

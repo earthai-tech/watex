@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 from ...api.options import get_options
 from ...api.typing import ArrayLike, NDArray, Stations
@@ -369,6 +370,8 @@ def chance_view(
 
 def date_view(lapse: TimeLapse, name: str, kind: str) -> View:
     """Return the view of one date of a time-lapse survey."""
+    if kind.startswith("ip_"):
+        return _ip_date_view(lapse, name, kind)
     if kind == "section":
         return View(
             RHO,
@@ -376,17 +379,51 @@ def date_view(lapse: TimeLapse, name: str, kind: str) -> View:
             lambda ert: f"Resistivity, {name}",
             blocks=True,
         )
-    values = lapse.changes_[name]
-    if kind == "clear":
-        values = values.where(lapse.clear_[name], 0.0)
-    size = float(np.abs(lapse.changes_[lapse.dates_[1:]]).max().max())
+    clear = lapse.clear_[name] if kind == "clear" else None
+    return _change_view(
+        lapse, name, lapse.changes_, clear, "resistivity"
+    )
+
+
+def _ip_date_view(lapse: TimeLapse, name: str, kind: str) -> View:
+    if kind == "ip_section":
+        sign = -1 if lapse.ip_ == "phase" else 1
+        unit = (
+            "Minus phase (mrad)"
+            if sign < 0
+            else "Chargeability (mV/V)"
+        )
+        return View(
+            unit,
+            lambda ert: sign * lapse.ip_sections_[name],
+            lambda ert: f"{lapse.ip_.capitalize()}, {name}",
+            blocks=True,
+            log=False,
+        )
+    clear = lapse.ip_clear_[name] if kind == "ip_clear" else None
+    return _change_view(
+        lapse, name, lapse.ip_changes_, clear, lapse.ip_
+    )
+
+
+def _change_view(
+    lapse: TimeLapse,
+    name: str,
+    table: pd.DataFrame,
+    clear: pd.Series | None,
+    what: str,
+) -> View:
+    values = table[name]
+    if clear is not None:
+        values = values.where(clear, 0.0)
+    size = float(np.abs(table[lapse.dates_[1:]]).max().max())
     # Steps that are easy to read, the same on both sides of 0.
     step = max(1.0, _round(size / 6))
     ends = step * np.arange(1, 7)
     return View(
         f"Change since {lapse.dates_[0]} (%)",
         lambda ert: values,
-        lambda ert: f"Change of the resistivity, {name}",
+        lambda ert: f"Change of the {what}, {name}",
         blocks=True,
         log=False,
         levels=lambda ert: np.concatenate([-ends[::-1], ends]),

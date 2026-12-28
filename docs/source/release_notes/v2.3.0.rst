@@ -17,6 +17,9 @@ Highlights
   See :ref:`guide-target`.
 - |New| **How sure is the zone.** After ``ip.explore()``, each block has the chance to be leachate, and the area has a range. On 16 simulated landfills, the blocks above 90 % were
   all leachate. See :ref:`guide-target-chance`.
+- |Feature| **Water content of a waste.** :class:`~watex.WaterContent` gives how much water a landfill holds, as a range. With two boreholes, the error of the mean was 1.5 % of the volume on 24
+  simulated landfills. See :ref:`guide-water-content`.
+- |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
 What changes for you
 --------------------
@@ -28,5 +31,6 @@ Known limits
 ------------
 
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
+- :class:`~watex.WaterContent` and the change of the polarization were tested on simulated ground only. Archie's law can be wrong in a waste with much clay, metal or ash.
 
 The complete list is in the :ref:`changelog <changelog-2-3-0>`.
