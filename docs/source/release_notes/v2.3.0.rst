@@ -31,6 +31,8 @@ Known limits
 ------------
 
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
-- :class:`~watex.WaterContent` and the change of the polarization were tested on simulated ground only. Archie's law can be wrong in a waste with much clay, metal or ash.
+- On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
+  IP, and take samples. See :ref:`guide-water-content-real`.
+- The change of the polarization with time was tested on simulated ground only.
 
 The complete list is in the :ref:`changelog <changelog-2-3-0>`.

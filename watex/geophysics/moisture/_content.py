@@ -47,9 +47,11 @@ _FEWEST = 30
     summary="Water content of a waste or a soil, with a range",
     status="experimental",
     assumptions=(
-        "The water carries all the current, and its resistivity is "
-        "the same everywhere, except for the temperature. Clay, metal "
-        "and ash also conduct, and would look like water."
+        "The resistivity of the water is the same everywhere, except "
+        "for the temperature. The current along the grains is "
+        "estimated from the chargeability. Without it, the water "
+        "carries all the current, and clay or waste that conducts "
+        "looks like water."
     ),
     reference=Reference(
         authors=("Wang, L.", "Heimovaara, T. J."),
@@ -75,6 +77,10 @@ class WaterContent(BaseSurveyModel):
     answer is a range. ``samples`` in :meth:`fit` keep the laws that
     agree with your boreholes.
 
+    Clay and decayed waste also carry current along their surface,
+    which looks like water. With a chargeability, as from
+    :class:`~watex.IP`, this part is taken away first.
+
     Parameters
     ----------
     water_resistivity : float or (float, float)
@@ -89,6 +95,11 @@ class WaterContent(BaseSurveyModel):
         Factor of the law.
     exponent : float or (float, float), default=(1.8, 2.4)
         Exponent of the law.
+    polarization_ratio : float, (float, float) or None, \
+default=(0.05, 0.2)
+        Normalized chargeability divided by the conductivity along
+        the surface of the grains. It takes this conductivity away
+        when the data have a chargeability. ``None`` never does.
     largest : float, default=0.7
         Largest water content that is possible, which is the porosity.
     sample_error : float, default=0.05
@@ -162,6 +173,7 @@ class WaterContent(BaseSurveyModel):
         "temperature": "no_validation",
         "factor": "no_validation",
         "exponent": "no_validation",
+        "polarization_ratio": "no_validation",
         "largest": [Interval(Real, 0, 1, closed="right")],
         "sample_error": POSITIVE,
         "n_draws": [whole_from(100)],
@@ -175,6 +187,7 @@ class WaterContent(BaseSurveyModel):
         temperature: Range | pd.DataFrame = 25.0,
         factor: Range = (1.0, 2.2),
         exponent: Range = (1.8, 2.4),
+        polarization_ratio: Range | None = (0.05, 0.2),
         largest: float = 0.7,
         sample_error: float = 0.05,
         n_draws: int = 500,
@@ -185,6 +198,7 @@ class WaterContent(BaseSurveyModel):
         self.temperature = temperature
         self.factor = factor
         self.exponent = exponent
+        self.polarization_ratio = polarization_ratio
         self.largest = largest
         self.sample_error = sample_error
         self.n_draws = n_draws
@@ -210,7 +224,8 @@ class WaterContent(BaseSurveyModel):
             after :meth:`~watex.ERT.explore`, so that the range holds
             the error of the section too. A survey or a file is
             inverted first. A table with ``x``, ``depth`` and
-            ``resistivity`` is a section from another program.
+            ``resistivity`` is a section from another program. It can
+            also have a ``chargeability`` (mV/V).
         samples : str, path-like or DataFrame, optional
             Water contents measured in boreholes: ``x`` and ``depth``
             (m), and ``water_content``, a fraction of the volume.
@@ -250,6 +265,7 @@ class WaterContent(BaseSurveyModel):
         self._sections = line.drawn.get(
             "resistivity", line.resistivity[None]
         )
+        self._charges = self._read_charges(line, ranges, log)
         if len(self._sections) == 1:
             log.append(
                 "The range holds the error of the law, and not that "
@@ -269,6 +285,28 @@ class WaterContent(BaseSurveyModel):
             self._keep(self._laws.iloc[kept])
         self._explain(log)
         return self._finish(log)
+
+    def _read_charges(
+        self,
+        line: Line,
+        ranges: dict[str, tuple[float, float]],
+        log: list[str],
+    ) -> NDArray | None:
+        """Return the chargeability of each section, if it is used."""
+        if self.polarization_ratio is None:
+            return None
+        name = "polarization_ratio"
+        ranges[name] = _check_range(name, self.polarization_ratio)
+        if "chargeability" in line.more:
+            best = line.more["chargeability"][None]
+            return line.drawn.get("chargeability", best) / 1000
+        del ranges[name]
+        if "phase" in line.more:
+            log.append(
+                "The phase is not used. Give a chargeability (mV/V) "
+                "to take away the current along the grains."
+            )
+        return None
 
     def _draw(
         self,
@@ -293,8 +331,18 @@ class WaterContent(BaseSurveyModel):
         water = self._depth_factor(laws["warm"].to_numpy(), blocks)
         water = water * laws["water_resistivity"].to_numpy()[:, None]
         size = laws["factor"].to_numpy()[:, None] * water / rho
+        size = size * self._share(laws, blocks)
         out = size ** (1 / laws["exponent"].to_numpy()[:, None])
         return np.minimum(out, self.largest)
+
+    def _share(self, laws: pd.DataFrame, blocks: Any) -> Any:
+        """Return the part of the current that the water carries."""
+        if self._charges is None:
+            return 1.0
+        section = laws["section"].to_numpy()
+        ratio = laws["polarization_ratio"].to_numpy()[:, None]
+        surface = self._charges[section][:, blocks] / ratio
+        return np.clip(1 - surface, 0, 1)
 
     def _compare(
         self, samples: pd.DataFrame, log: list[str]
@@ -339,7 +387,9 @@ class WaterContent(BaseSurveyModel):
                 "high": high,
             }
         )
-        names = ["water_resistivity", "factor", "exponent"]
+        names = [
+            name for name in laws if name not in ("warm", "section")
+        ]
         self.law_ = pd.DataFrame(
             np.percentile(laws[names], _SPAN, axis=0).T,
             index=names,
@@ -360,6 +410,13 @@ class WaterContent(BaseSurveyModel):
                 self.samples_[new] = there
 
     def _explain(self, log: list[str]) -> None:
+        dry = (self._contents <= 0).mean(axis=0) > _SPAN[0] / 100
+        if dry.any():
+            log.append(
+                f"In {dry.mean():.0%} of the blocks, the grains could "
+                "carry all the current. The low end is 0 there, which "
+                "means not known. Samples help."
+            )
         full = (self._contents >= self.largest).mean(axis=0) > 0.5
         if full.mean() > 0.02:
             log.append(
@@ -367,6 +424,11 @@ class WaterContent(BaseSurveyModel):
                 f"ground full of this water (`largest`, "
                 f"{self.largest:g}). The water conducts better there, "
                 "or clay or metal conducts too."
+                + (
+                    ""
+                    if self._charges is not None
+                    else " A chargeability would tell."
+                )
             )
         if self.samples_ is None:
             log.append(

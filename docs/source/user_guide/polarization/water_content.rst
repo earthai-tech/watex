@@ -51,6 +51,8 @@ What you need
      - The conductivity of the leachate, from a pipe or a pond. It must be the one of your site. 20 000 µS/cm at 25 °C is 10 000 / 20 000 = 0.5 ohm.m. Give the lowest and the highest one
    * - ``temperature``
      - The temperature of the ground. A waste that decays can have 40 to 60 °C. Give a number, a range such as ``(20, 45)``, or a table with ``depth`` and ``temperature``
+   * - ``chargeability``
+     - Measure the :ref:`IP <guide-ip>` with the resistivity. In a real waste it changes the answer a lot: see :ref:`guide-water-content-grains`
    * - ``samples``
      - Optional, and the best help: water contents from one borehole or more
 
@@ -137,6 +139,53 @@ A few samples say which laws are possible on your site. Give a fraction of the *
 
 ``law_`` has the values of the law that agree with the samples. The three of them can replace each other, so do not read them as a measurement of the leachate.
 
+.. _guide-water-content-grains:
+
+When the waste itself conducts
+------------------------------
+
+Archie's law says that the water carries all the current. In an old waste, a part of it goes along the surface of the grains, as in clay. Without a correction, this part looks like water.
+
+The same surface makes the ground polarized. So when the section has a chargeability, WATex uses it to take this part away:
+
+.. math::
+   :label: eq-surface-current
+
+   \frac{1}{\rho} = \frac{\theta^{m}}{a \, \rho_w(T)} + \frac{m_n}{R}, \qquad m_n = \frac{m_a}{1000 \, \rho}
+
+:math:`m_n` is the :term:`normalized chargeability`, with :math:`m_a` in mV/V. Richard et al. (2026) give :math:`R = 0.10 \pm 0.02` for soils and sediments. An instrument sees only one part of the polarization, and a waste is not a
+soil, so WATex tries all the values from 0.05 to 0.2 (``polarization_ratio``).
+
+Give a fitted :class:`~watex.IP` in place of the ERT. Nothing else changes:
+
+.. code-block:: pycon
+
+   >>> part = mesh.fill(50.0)
+   >>> with_grains = wx.Ground2D(
+   ...     mesh, ground.resistivity * 0.5, chargeability=part
+   ... )
+   >>> ip = wx.IP().fit(with_grains.simulate(plan, random_state=0))
+   >>> for ratio in (None, 0.1):
+   ...     water = wx.WaterContent(
+   ...         0.5,
+   ...         temperature=heat,
+   ...         factor=1.5,
+   ...         exponent=2.1,
+   ...         polarization_ratio=ratio,
+   ...     ).fit(ip)
+   ...     mean = water.zone(x=(30, 140), depth=(0, 10)).loc["mean"]
+   ...     print(ratio, mean["median"].round(2))
+   None 0.34
+   0.1 0.24
+
+Here the grains carry half of the current. The first line takes it for water, and the second one finds the content of the example again.
+
+.. paper:: Richard et al. (2026)
+   :doi: 10.1093/gji/ggag067
+
+   Richard, J., Ghorbani, A., Revil, A., Pauw, P. S., Nijsten, G.-J., Delsman, J. R., Harting, R., Gunnink, J. L., Monney, J., Vaudelet, P. (2026). Induced polarization of soils and unconsolidated sediments.
+   *Geophysical Journal International*, **245** (1), ggag067.
+
 Is the range right?
 -------------------
 
@@ -162,7 +211,46 @@ We tested 24 simulated landfills. Each one had its own law and its own leachate,
 Two boreholes make the error three times smaller. The samples of one borehole are alike, so three of them count as one: without this rule, which was chosen on 24 other landfills, the range was too narrow. For one block, the range held the
 truth in 92 percent of the cases without samples, and in 88 percent with them. The temperature changed the mean less than the law did: with 25 °C everywhere, the error was the same.
 
-These landfills follow Archie's law, and a real waste follows it less well. We found no open data with a line, its leachate and its boreholes together, so **this method was not tested on a real landfill yet**.
+These landfills follow Archie's law, without a current along the grains. A real waste is harder.
+
+.. _guide-water-content-real:
+
+On a real landfill
+------------------
+
+The Heferlbach landfill, in Lower Austria, has three open lines with resistivity and polarization, and seven pits that reached the bottom of the waste, at 2.7 to 4.3 m. Steiner et al. (2022) calculated its water content
+from the seismic velocity and the resistivity together. We compared the waste around each pit with their result, with their water of 5 ohm.m and no sample. One pit is near two lines, so there are 8 places:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 22 22 22
+
+   * - WATex used
+     - Published value inside of the range
+     - Usual error
+     - Mean water content
+   * - Resistivity only
+     - 0 of 8
+     - 45 % of the volume
+     - 24 to 69 %
+   * - Resistivity and chargeability
+     - 7 of 8
+     - 17 %
+     - 19 to 47 %
+
+The published values go from 9 to 23 percent. So:
+
+- **Without the chargeability, the answer was wrong everywhere.** This waste has 40 to 90 mV/V, and it conducts by itself.
+- With it, the median is still too high at the 8 places, and the range is wide: from 7 to 59 percent in one of them. It says that the water is not well known, which is true. Take samples.
+
+The published values are a calculation too, with the same electrical data. The authors compared it with samples, and found a usual error of 17 percent of the value. The samples themselves are not in the open data, so we could not use them.
+This is one landfill only.
+
+.. paper:: Steiner et al. (2022)
+   :doi: 10.1016/j.wasman.2022.05.020
+
+   Steiner, M., Katona, T., Fellner, J., Flores Orozco, A. (2022). Quantitative water content estimation in landfills through joint inversion of seismic refraction and electrical resistivity data considering surface conduction.
+   *Waste Management*, **149**, 21-32. Data: `Zenodo 5788393 <https://doi.org/10.5281/zenodo.5788393>`__, CC BY 4.0.
 
 Options
 -------
@@ -177,6 +265,9 @@ Options
    * - ``factor``, ``exponent``
      - (1, 2.2), (1.8, 2.4)
      - You measured the law of your waste, for example with :class:`~watex.petrophysics.ArchieModel`. The usual ranges are ours, around the values of Dumont et al. (2016)
+   * - ``polarization_ratio``
+     - (0.05, 0.2)
+     - Your laboratory measured it. ``None`` leaves the chargeability out
    * - ``largest``
      - 0.7
      - You know the porosity of the waste. No water content passes it
@@ -190,7 +281,7 @@ Options
 Limits
 ------
 
-- **Clay, metal and ash conduct too.** They look like water. Look at the chargeability first, with :ref:`guide-target`.
+- **Clay, metal and ash conduct too.** Without a chargeability, they look like water. With one, metal is still a problem, because it is polarized for another reason.
 - The leachate often changes with the depth. Rain makes it fresher near the surface, and the water content there is then too low. Give a wide range, or treat the two parts apart.
 - A section is smooth. A thin wet layer looks thicker and drier than it is.
 - A plastic liner stops the current. What is below it can not be seen.
@@ -207,6 +298,10 @@ Complete script for your data
 .. code-dropdown:: /../scripts/check_water_content.py
    :language: python
    :title: View the script of the test
+
+.. code-dropdown:: /../scripts/check_real_landfill.py
+   :language: python
+   :title: View the script of the test on a real landfill
 
 .. code-dropdown:: /../scripts/generate_user_guide_water_content.py
    :language: python
