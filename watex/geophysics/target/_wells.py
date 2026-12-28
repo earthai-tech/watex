@@ -14,11 +14,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from ..api.typing import NDArray, SurveyLike
-from ..exceptions import SurveyError
-from ..geophysics.madf._line import Line
-from ..io._table import read_table
-from ..utils.validation import find_columns
+from ...api.typing import NDArray, SurveyLike
+from ...exceptions import SurveyError
+from ...io._table import read_table
+from ...utils.validation import find_columns
+from ..madf._line import Line
 
 #: Decades between a block and the most similar point of a well,
 #: above which the wells can not decide: a factor of 1.8.

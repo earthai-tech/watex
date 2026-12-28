@@ -70,7 +70,7 @@ _PUBLIC = {
     "SurveyFeatures": "pipeline",
     "SurveyPipeline": "pipeline",
     "TargetBodies": "interpretation",
-    "TargetSection": "interpretation",
+    "TargetSection": "geophysics.target",
     "TimeLapse": "geophysics.ert",
     "TurbidityCurve": "hydrology",
     "VerticalSounding": "geophysics.ves",

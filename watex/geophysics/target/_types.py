@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..api.typing import NDArray
-from ..exceptions import SurveyError
+from ...api.typing import NDArray
+from ...exceptions import SurveyError
 
 _STARTS = 5
 _STEPS = 200

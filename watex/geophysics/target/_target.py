@@ -12,25 +12,25 @@ from scipy.spatial import KDTree
 from scipy.special import expit
 from sklearn.utils import check_random_state
 
-from ..api.docs import SHARED_DOCS
-from ..api.progress import current_tracker
-from ..api.registry import Reference, register
-from ..api.typing import NDArray, Stations, SurveyLike
-from ..base import BaseSurveyModel
-from ..compat.sklearn import (
+from ...api.docs import SHARED_DOCS
+from ...api.progress import current_tracker
+from ...api.registry import Reference, register
+from ...api.typing import NDArray, Stations, SurveyLike
+from ...base import BaseSurveyModel
+from ...compat.sklearn import (
     FRACTION,
     SEED,
     Interval,
     StrOptions,
     whole_from,
 )
-from ..decorators import with_docs
-from ..exceptions import SurveyError, ValidationError
-from ..geophysics.madf._line import Line, join_zones
-from ..io import read_ert
-from ._target_read import read_one
-from ._target_types import find_types
-from ._target_wells import (
+from ...decorators import with_docs
+from ...exceptions import SurveyError, ValidationError
+from ...io import read_ert
+from ..madf._line import Line, join_zones
+from ._read import read_one
+from ._types import find_types
+from ._wells import (
     NEAR,
     choose_points,
     learn,
@@ -42,8 +42,8 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
-    from ..geophysics.ert import ERT
-    from ..survey import ElectricalSurvey
+    from ...survey import ElectricalSurvey
+    from ..ert import ERT
 
     Limits = tuple[float | None, float | None]
 
@@ -67,7 +67,7 @@ _NOISE = 0.5
 
 
 @register(
-    "interpretation.target_section",
+    "ert.target_section",
     summary="Leachate or another target, from resistivity and IP",
     status="experimental",
     assumptions=(
@@ -630,7 +630,7 @@ class TargetSection(BaseSurveyModel):
         -------
         matplotlib Axes for one view, Figure for several
         """
-        from ._draw_target import Drawing, draw
+        from ._draw import Drawing, draw
 
         self._check_fitted()
         lines, table = (

@@ -7,7 +7,7 @@ import pytest
 
 import watex as wx
 from watex.exceptions import SurveyError, ValidationError
-from watex.interpretation._target_types import find_types
+from watex.geophysics.target._types import find_types
 
 LEACHATE = {"x": (30, 55), "depth": (4, 12)}
 CLAY = {"x": (75, 95), "depth": (4, 12)}

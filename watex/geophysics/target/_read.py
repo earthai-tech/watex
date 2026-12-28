@@ -8,14 +8,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..api.progress import current_tracker
-from ..exceptions import SurveyError
-from ..geophysics.ert import ERT
-from ..geophysics.ip import IP
-from ..geophysics.madf._line import Line, read_line
-from ..io import read_ert
-from ..survey import ElectricalSurvey
-from ..utils.validation import find_columns
+from ...api.progress import current_tracker
+from ...exceptions import SurveyError
+from ...io import read_ert
+from ...survey import ElectricalSurvey
+from ...utils.validation import find_columns
+from ..ert import ERT
+from ..ip import IP
+from ..madf._line import Line, read_line
 
 #: What a survey can have measured beside the resistivity.
 MEASURED = ("chargeability", "phase")

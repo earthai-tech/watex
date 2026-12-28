@@ -13,13 +13,13 @@ from matplotlib import colormaps
 from matplotlib.colors import Colormap, LinearSegmentedColormap
 from scipy.spatial import KDTree
 
-from ..api.options import get_options
-from ..api.typing import NDArray, Stations
-from ..exceptions import ValidationError
-from ..geophysics.madf._line import Line
-from ..geophysics.madf._plot import spread
-from ..plotting import draw_contours, plot_section, section_levels
-from ..utils.validation import check_option
+from ...api.options import get_options
+from ...api.typing import NDArray, Stations
+from ...exceptions import ValidationError
+from ...plotting import draw_contours, plot_section, section_levels
+from ...utils.validation import check_option
+from ..madf._line import Line
+from ..madf._plot import spread
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
