@@ -37,6 +37,8 @@ _EDGE = 0.05
 # Residual that the first model leaves, as a part of the data, and how
 # much the smoothing can decrease at each iteration.
 _BEGIN, _COOLER = 0.7, 5.0
+# After a step that failed, more smoothing, then less but slower.
+_WARMER, _SLOW, _TRIES = 4.0, 2.0, 3
 # Largest change of a logarithm in one iteration.
 _STEP = 4.0
 # How much a model stays near a first guess, or near the result of
@@ -66,6 +68,20 @@ class Tuning:
     still : float, default=0.02
         Stop when the model moves less than this in one iteration.
         Small changes between two dates need a lower value.
+    cooling : float, default=5.0
+        Largest decrease of the smoothing in one iteration.
+    careful : bool, default=False
+        When no step makes the model better, go on with more
+        smoothing. By default, the inversion ends there.
+    sharpness : float, optional
+        From 0 to 1. The section is first smooth, then its changes
+        come together in a few limits. With 1, a limit costs the same
+        whatever its contrast, so a strong rock is not made weaker.
+    edge : float, default=0.1
+        With ``sharpness``: a change of the logarithm below this is
+        not a limit.
+    apart : ndarray, optional
+        With ``sharpness``: distance between the blocks of each link.
     """
 
     n_known: int = 0
@@ -73,6 +89,29 @@ class Tuning:
     bounds: tuple[float, float] | None = None
     enough: float | None = None
     still: float = 0.02
+    cooling: float = _COOLER
+    careful: bool = False
+    sharpness: float | None = None
+    edge: float = 0.1
+    apart: NDArray | None = None
+
+    @property
+    def stages(self) -> list[tuple[float, float]]:
+        """Power of the changes, and the smallest one, by stage.
+
+        A power of 2 is the smooth style. The number of limits, which
+        a power of 0 counts, has many solutions: the result depends on
+        the start, so each stage begins from the one before.
+        """
+        if self.sharpness is None:
+            return []
+        power = 1 - self.sharpness
+        return [
+            (2.0, 1.0),
+            (1.0, _EDGE),
+            (power, 3 * self.edge),
+            (power, self.edge),
+        ]
 
 
 @dataclass(frozen=True)
@@ -292,6 +331,16 @@ def invert_smooth(
             weight[real] = _trust(left[real])
         return weight
 
+    stages = tuning.stages
+    if stages:
+        # The size of a link, to read the change that it sees.
+        wide = np.sqrt(
+            np.maximum(links.multiply(links).sum(axis=1) / 2, 1e-300)
+        )
+        apart = np.ones(len(wide))
+        if tuning.apart is not None:
+            apart = tuning.apart / np.median(tuning.apart)
+    number, since, lost, cooler = 0, 0, 0, tuning.cooling
     model, history, models, sizes = start, [], [], []
     response, change = derive(model)
     converged = False
@@ -301,12 +350,15 @@ def invert_smooth(
             left = (observed - response) / error
             weight = trust(left)
             steep = links @ model
-            tie = (
-                1 / np.sqrt(steep**2 + _EDGE**2)
-                if blocky
-                else np.ones(len(steep))
-            )
-            if blocky or not count:
+            tie = np.ones(len(steep))
+            if stages:
+                power, edge = stages[number]
+                if power < 2:
+                    away = (steep / wide) ** 2 + edge**2
+                    tie = apart * away ** (power / 2 - 1)
+            elif blocky:
+                tie = 1 / np.sqrt(steep**2 + _EDGE**2)
+            if blocky or stages or not count:
                 rough = links.T @ diags_array(tie) @ links
                 rough /= rough.diagonal().mean()
                 # It keeps blocks that no data see near the start.
@@ -334,7 +386,7 @@ def invert_smooth(
             # The derivatives are those of the previous model, so
             # detail comes little by little.
             if not refine:
-                least = amount / _COOLER
+                least = amount / cooler
             # Extreme changes come from the linear problem, not data.
             step = start + aim - model
             if refine:
@@ -374,10 +426,18 @@ def invert_smooth(
                 progress.step(
                     misfit=size, change=0.0, smoothing=amount
                 )
+                if tuning.careful and lost < _TRIES:
+                    lost += 1
+                    least, cooler = _WARMER * amount, _SLOW
+                    continue
                 if count < _WARM:
+                    continue
+                if number + 1 < len(stages):
+                    number, since, lost = number + 1, count, 0
                     continue
                 converged = True
                 break
+            lost = 0
             moved = np.sqrt(np.mean((tried - model) ** 2))
             progress.debug(
                 f"{part_of_step:.0%} of the step was kept, cost "
@@ -413,6 +473,11 @@ def invert_smooth(
             ):
                 converged = True
                 break
+            if still and number + 1 < len(stages):
+                wait = 1 if number else _WARM
+                if count - since >= wait or history[-1] <= 1:
+                    number, since = number + 1, count
+                continue
             if still and (count >= _WARM or history[-1] <= 1):
                 converged = True
                 break

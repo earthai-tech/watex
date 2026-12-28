@@ -122,7 +122,7 @@ def test_uniform_ground():
 
 def test_checks(measured):
     with pytest.raises(ValidationError, match="style"):
-        wx.ERT(style="sharp").fit(measured)
+        wx.ERT(style="round").fit(measured)
     with pytest.raises(ValidationError, match="3 percent"):
         wx.ERT(error=3).fit(measured)
     with pytest.raises(ValidationError, match="max_iter"):

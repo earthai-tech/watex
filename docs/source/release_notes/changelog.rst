@@ -18,6 +18,27 @@ entries:
 - |Docs| documentation
 - |Build| |Tests| tools of the project
 
+.. _changelog-2-3-0:
+
+2.3.0
+-----
+
+*In development*
+
+Added
+~~~~~
+
+- |Feature| ``style="sharp"`` of :class:`~watex.ERT` and of the IP methods: few limits, of any contrast. A strong rock under a weathered
+  layer is no longer made weaker than the measurements say. See :ref:`guide-ert-strong-rock`.
+- |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
+- |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.
+- |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.
+
+Changed
+~~~~~~~
+
+- |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
+
 .. _changelog-2-2-0:
 
 2.2.0

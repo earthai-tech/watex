@@ -74,6 +74,7 @@ Choice of the settings
 - ``style``: keep ``"smooth"`` for a ground that changes slowly, such as a weathered layer
   that becomes rock. Use ``"blocky"`` when the geology has sharp limits, such as a dike or
   a fault. Here the ground was made of blocks, and ``"blocky"`` comes nearest to the truth.
+  ``"sharp"`` goes further, for a strong rock at depth: see :ref:`guide-ert-strong-rock`.
 - ``flatness``: 1 has no preference. Use 2 or 3 for sediments, and 0.3 or 0.5 to look for a
   vertical fracture. Say so in the report, because it favors what you look for.
 - ``depth``: the default is 1.5 times the deepest measurement. A deeper section does not see
@@ -109,7 +110,7 @@ measurement, WATex uses it where it is larger than ``error``.
 
 To know the real error, measure some points twice by exchanging AB and MN. The two
 resistances should be equal, and their usual difference, as a part of the value, is a
-careful choice for ``error``.
+careful choice for ``error``. If you do not know it, ``error="auto"`` finds it from the line.
 
 .. important::
 

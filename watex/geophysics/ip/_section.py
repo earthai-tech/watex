@@ -479,7 +479,7 @@ def find_rules(
     settings = ert.settings_
     style = settings.ip_style or ert.style
     out: dict[str, Any] = {
-        "blocky": style == "blocky",
+        "blocky": style != "smooth",
         "scale": settings.ip_smoothing,
     }
     if settings.ip_bounds is not None:

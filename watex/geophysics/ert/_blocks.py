@@ -46,6 +46,16 @@ class Blocks:
         columns, rows = np.meshgrid(x, depth)
         return columns.ravel(), rows.ravel()
 
+    @property
+    def apart(self) -> NDArray:
+        """Distance between the two blocks of each link."""
+        x, depth = self.centers
+        first = self.links.argmin(axis=1)
+        second = self.links.argmax(axis=1)
+        return np.hypot(
+            x[first] - x[second], depth[first] - depth[second]
+        )
+
 
 def make_blocks(
     mesh: Mesh2D,

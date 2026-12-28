@@ -1,0 +1,18 @@
+.. _release-2-3-0:
+
+Version 2.3.0
+=============
+
+|Feature| |New| |Enhancement|
+
+*In development, not released yet*
+
+Highlights
+----------
+
+- |Feature| **A strong rock at depth.** ``wx.ERT(style="sharp", error="auto")`` finds the fresh rock under a weathered layer, with a clear top
+  and without a borehole. On simulated lines with good measurements, the section is about twice as close to the true ground. See
+  :ref:`guide-ert-strong-rock`.
+- |New| **Compare settings on your own line.** :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them from the others.
+
+Nothing changes for the code written with 2.2. The complete list is in the :ref:`changelog <changelog-2-3-0>`.

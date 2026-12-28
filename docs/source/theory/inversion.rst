@@ -63,7 +63,8 @@ Effect of the options
 ``style="smooth"`` uses squares, as written above. They dislike one big jump more
 than many small steps, so limits come out gradual. ``style="blocky"`` uses absolute
 values, which accept a few big jumps. Res2dinv
-offers the same choice. Neither is more true. If a structure exists in one style only, the data
+offers the same choice. ``style="sharp"`` counts the limits and not their contrast, so a strong
+rock is not made weaker (:ref:`guide-ert-strong-rock`). None is more true. If a structure exists in one style only, the data
 do not prove it.
 
 ``robust=True`` treats in the same spirit the measurements that do not fit. A bad
