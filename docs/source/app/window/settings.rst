@@ -102,6 +102,18 @@ Of a line after **Invert**. See :ref:`app-madf`.
 
 .. sbc-settings:: MADF, unusual ground
 
+Leachate, for a landfill
+------------------------
+
+Of a line after **Invert**. See :ref:`app-landfill`.
+
+.. sbc-settings:: Leachate, for a landfill
+
+Water content, for a landfill
+-----------------------------
+
+.. sbc-settings:: Water content, for a landfill
+
 Kinds of ground, for ore
 ------------------------
 

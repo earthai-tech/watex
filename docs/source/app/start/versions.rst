@@ -22,6 +22,13 @@ you all of them at once.
    * - Version
      - Date
      - What it brought
+   * - .. _app-0-44:
+
+       0.44
+     - 28 Dec 2026
+     - :ref:`Landfills <app-landfill>`: the leachate from the resistivity and the polarization, with your limits or your wells, its chance, and
+       the water of the waste as a range. :ref:`Monitoring <app-monitoring>` follows the polarization, and takes away the effect of the
+       temperature
    * - .. _app-0-43:
 
        0.43

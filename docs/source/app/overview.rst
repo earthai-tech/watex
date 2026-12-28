@@ -128,6 +128,8 @@ Methods
      - The tonnes, the grade and the metal of an ore as ranges, from IP lines and boreholes with assays
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
+   * - :ref:`app-landfill`
+     - The leachate and the water of a landfill, from the resistivity and the polarization
    * - :ref:`app-monitoring`
      - The same line at several dates, on a dam, with an alarm when a zone changes
    * - :ref:`app-space`
@@ -194,6 +196,9 @@ continue in the other: SBC exports its results as tables.
    * - Estimate a quarry of hard rock, as a range
      - :ref:`Yes <app-quarry>`
      - :ref:`Yes <guide-quarry>`
+   * - Find the leachate and the water of a landfill
+     - :ref:`Yes <app-landfill>`
+     - :ref:`Yes <guide-target>`
    * - Follow a dam in time, with alarms
      - :ref:`Yes <app-monitoring>`
      - :ref:`Yes <guide-monitoring-alarms>`

@@ -247,6 +247,66 @@
    "text": "Draw a thin line at each 0.1, and a thick one around the anomalies."
   }
  ],
+ "Leachate, for a landfill": [
+  {
+   "title": "Show the leachate",
+   "text": "Leachate conducts well, as clay does, but it is also polarized. SBC reads the resistivity and the polarization of each block together, and gives a score: 1 is like leachate, 0 is not. The black line is the border at 0.5."
+  },
+  {
+   "title": "Decide with",
+   "text": "<i>Limits</i> compares each block with the two limits below. <i>Types of ground</i> first groups the blocks that are alike, then keeps the groups inside of the limits. <i>Your wells</i>, the best choice, learns from what the wells met."
+  },
+  {
+   "title": "Resistivity under",
+   "text": "Highest resistivity of the leachate (ohm.m). 10 is usual, and an old or diluted leachate can need more."
+  },
+  {
+   "title": "Polarized over",
+   "text": "Least polarization of the leachate (mV/V, or mrad for a phase). Write 0 to use the resistivity alone. If all the waste is over this limit, raise it."
+  },
+  {
+   "title": "Wells",
+   "text": "A table with one row for each part of a well: <i>x</i> (m along the line), <i>top</i> and <i>bottom</i> (m deep), and <i>target</i>: 1 with leachate, 0 without. <i>site</i> is the name of the well, and <i>line</i> that of its line. The wells must show both. With two or more, SBC hides each one in turn and says if the others find it."
+  },
+  {
+   "title": "Find the ranges",
+   "text": "Many sections explain the same measurements. This looks for 60 of them, in about one minute. The part of them with leachate at a place is its chance. The area of the leachate and the water content get a range too. Do it again after each <i>Invert</i>."
+  }
+ ],
+ "Water content, for a landfill": [
+  {
+   "title": "Show the water",
+   "text": "How much of the volume is water, from the resistivity and a law with a wide doubt. Tick the low and the high end in <i>Sections to show</i>: the true value is between them 9 times out of 10, if the law is good for your waste."
+  },
+  {
+   "title": "Water: least (ohm.m)",
+   "text": "Lowest resistivity of the leachate, or of the water in the ground, at 25 °C. A meter gives its conductivity: the resistivity is 10 000 divided by the µS/cm. So 10 000 µS/cm is 1 ohm.m. Without this number there is no water content."
+  },
+  {
+   "title": "Water: most (ohm.m)",
+   "text": "Highest resistivity of the same water. Leave it empty if you have only one value."
+  },
+  {
+   "title": "Ground: coldest",
+   "text": "Lowest temperature of the ground when you measured. A waste that decays can be at 30 to 50 °C."
+  },
+  {
+   "title": "Ground: warmest",
+   "text": "Highest temperature of the ground when you measured."
+  },
+  {
+   "title": "Most water",
+   "text": "Largest water content that is possible, which is the part of the volume that is not solid."
+  },
+  {
+   "title": "Take away the current of the grains",
+   "text": "Clay and decayed waste conduct along their grains, and look like water. The polarization shows this part, and SBC takes it away. It needs a chargeability. In one real landfill, the water was much too high without it."
+  },
+  {
+   "title": "Samples",
+   "text": "Water measured in boreholes: a table with <i>x</i> (m along the line), <i>depth</i> (m) and <i>water_content</i>, a part or a percent of the volume, and not of the weight. SBC keeps the laws that agree with them, so the range becomes smaller."
+  }
+ ],
  "Kinds of ground, for ore": [
   {
    "title": "Polarized over",
@@ -655,6 +715,30 @@
   {
    "title": "Error of a change",
    "text": "Usual error of the difference between two dates. To know it, measure the line twice on the same day. 1% is usual when the electrodes stay in the ground."
+  },
+  {
+   "title": "Follow",
+   "text": "With the polarization, SBC also finds how it changed. It takes about two times longer. All the dates need it."
+  },
+  {
+   "title": "Read the temperatures",
+   "text": "Warm ground conducts better, about 2% for each degree, and this looks like a leak. A probe in the ground is the best correction: a table with <i>date</i>, <i>depth</i> (m) and <i>temperature</i> (°C), for each date in use."
+  },
+  {
+   "title": "Mean of the year",
+   "text": "Without a probe, SBC estimates the temperature of the ground from the season. Write the mean temperature of the air in the year, and the swing below. Leave both empty for no correction."
+  },
+  {
+   "title": "Swing",
+   "text": "Half of the difference between the warmest and the coldest month (°C). It is about 10 in the south of Europe, and 2 near the equator."
+  },
+  {
+   "title": "Warmest day",
+   "text": "Month and day, such as 07-20. In the south of the equator, it is often in January."
+  },
+  {
+   "title": "Watch the",
+   "text": "What raises the alarms. New leachate often makes the polarization of a landfill rise, so choose <i>a rise</i> with it. Rain changes the resistivity more."
   },
   {
    "title": "Figure",

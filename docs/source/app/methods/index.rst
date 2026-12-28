@@ -26,6 +26,7 @@ Methods in SBC
    ore
    ore_grade
    quarry
+   landfill
    monitoring
    space
    sip
