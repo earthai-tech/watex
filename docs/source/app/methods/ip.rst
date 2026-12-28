@@ -89,7 +89,7 @@ Settings of the polarization alone
 They are in ``Line > Blocks, known zones and limits`` (F9), and they do not change the resistivity:
 
 - **Smoothing of the IP**: try 0.3 if an ore looks too weak. Small spots are only noise.
-- **Style of the IP**: *Sharp limits* suits an ore body or a lens of clay.
+- **Style of the IP**: *Blocky, flat zones* suits an ore body or a lens of clay.
 - **Limits of the IP**: the lowest and the highest value that the ground can have, for example ``0 100`` from core samples.
 - A **known zone** can have an IP too, measured on core samples.
 

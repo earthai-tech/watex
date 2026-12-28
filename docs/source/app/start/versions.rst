@@ -22,6 +22,13 @@ you all of them at once.
    * - Version
      - Date
      - What it brought
+   * - .. _app-0-43:
+
+       0.43
+     - Not released yet
+     - Ready :ref:`kinds of sections <app-section-kinds>`, with a strong rock at depth, and the error found in the data.
+       :ref:`A comparison <app-compare-kinds>` with hidden measurements says which one is best on your line. :ref:`Points on the
+       section <app-points>` at round elevations or depths, at the measurements, or as in RES2DINV
    * - .. _app-0-41:
 
        0.41

@@ -143,7 +143,7 @@ sections are the same.
    * - *Select robust inversion*, for the data
      - *Less weight to doubtful data*, on from the start
    * - *Select robust inversion*, for the model
-     - *Limits of the zones*: *Sharp*
+     - *Limits of the zones*: *Blocky, flat zones*. :ref:`app-section-kinds` has the nearest choice to its sections
    * - *Vertical to horizontal flatness filter ratio*
      - *Flatness*, **in the other direction**: see below
    * - *Number of iterations*
@@ -173,7 +173,7 @@ sections are the same.
    * - Number of the iteration to display
      - The list of iterations, under *Sections to show*
    * - Display as blocks, and data points as white dots
-     - *Look of the sections*: *Blocks*, *Small white points*
+     - *Look of the sections*: *Blocks*, and *Points on the section*: *As in RES2DINV*
    * - Save in XYZ or Surfer format
      - ``File > Export results``, *Points for Surfer*
    * - *Model sensitivity*

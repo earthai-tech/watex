@@ -36,7 +36,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
    * - Model
      - Layers to edit by hand, split, delete, equivalent models
    * - Line
-     - Topography, :ref:`blocks, known zones and limits <app-line-settings>`, :ref:`errors of the measurements and RMS after
+     - Topography, :ref:`blocks, known zones and limits <app-line-settings>`, :ref:`compare kinds of sections <app-compare-kinds>`, :ref:`errors of the measurements and RMS after
        each iteration <app-line-checks>`
    * - Section
      - Section between soundings, :ref:`several lines on one page <app-compare>`, and lines in 3D

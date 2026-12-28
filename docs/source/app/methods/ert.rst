@@ -31,10 +31,10 @@ SBC looks at the file and offers only what it allows.
 Settings to try first
 ---------------------
 
-Most lines need only these three. :ref:`app-settings` explains all of them, and :ref:`app-line-settings` shows how to choose
+Begin with the :ref:`kind of section <app-section-kinds>`, a ready choice of these three settings. Then change one if you need. :ref:`app-settings` explains all of them, and :ref:`app-line-settings` shows how to choose
 the blocks and to write what a borehole found.
 
-- **Limits of the zones**: *Smooth* for weathering, *Sharp* for a dyke or the top of the rock.
+- **Limits of the zones**: *Smooth* for weathering, *Blocky* for flat layers with clear limits, *Sharp* for a strong rock.
 - **Error of the data**: 3% on good ground, 5% or more where the contacts are poor. If the section
   shows many small spots, increase it.
 - **Flatness**: more than 1 for horizontal layers, less than 1 for fractures.
@@ -42,7 +42,7 @@ the blocks and to write what a borehole found.
 What they change
 ----------------
 
-The first inversion compares :ref:`smooth and sharp limits <app-first-line>`. Here is the flatness, on the
+The first inversion compares :ref:`smooth and blocky limits <app-first-line>`. Here is the flatness, on the
 same example:
 
 .. figure:: /images/app/line_flatness.png
@@ -76,8 +76,8 @@ These settings change the figure at once, and not the result:
      - What it does
    * - Colors: *Smooth colors* or *Blocks*
      - *Blocks* shows the exact values of the calculation, and its true detail
-   * - Small white points
-     - One in the middle of each block, and one at each measurement
+   * - Points on the section
+     - Rows of points at round elevations or depths, at the measurements, or as in RES2DINV: :ref:`app-points`
    * - All the blocks
      - Also draws the sides and the bottom, where nothing was measured
    * - Pale where the data see little
@@ -95,7 +95,7 @@ These settings change the figure at once, and not the result:
    :width: 100%
    :figclass: wx-window
 
-   Smooth colors, then blocks with small white points, then all the blocks with the least known ones pale.
+   Smooth colors, then blocks with their points, then all the blocks with the least known ones pale.
 
 In the third figure, the yellow zones at both ends have no measurement. A reader can take them for a real change
 of the ground, so do not put this figure in a report.

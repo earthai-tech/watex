@@ -87,15 +87,15 @@ The RMS is 2.9%, for an error of 3%: the section explains the data. Read both zo
 
 The best station of the profile is on the clay. Clay holds water but does not give it to a borehole.
 
-Is the second zone real? Ask again with *Sharp* limits:
+Is the second zone real? Ask again with *Blocky* limits:
 
 .. figure:: /images/app/study_sharp.png
-   :alt: The same line with sharp limits. The two conductive zones are still there.
+   :alt: The same line with blocky limits. The two conductive zones are still there.
    :align: center
    :width: 100%
    :figclass: wx-window
 
-   With sharp limits, both zones stay at the same places.
+   With blocky limits, both zones stay at the same places.
 
 It stays, from the weathered layer to the bottom of the section. The bottom is at about 25 m, and
 nothing in these data says what is below.
