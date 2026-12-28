@@ -15,11 +15,14 @@ Highlights
 - |Feature| **Leachate from two properties.** :class:`~watex.TargetSection` reads the resistivity and the chargeability together, so a clay that conducts as
   well as leachate is not taken for it. It learns from your wells when you have some, and says how good it is with a well that it did not see.
   See :ref:`guide-target`.
+- |New| **How sure is the zone.** After ``ip.explore()``, each block has the chance to be leachate, and the area has a range. On 16 simulated landfills, the blocks above 90 % were
+  all leachate. See :ref:`guide-target-chance`.
 
 What changes for you
 --------------------
 
 - |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
+- |Enhancement| **Wider ranges of the polarization.** ``IP.explore`` now counts the error of the resistivity too, so the same line gives slightly other ranges than in 2.2.
 
 Known limits
 ------------

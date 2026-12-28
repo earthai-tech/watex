@@ -212,6 +212,11 @@ if __name__ == "__main__":
     print(wells.check_wells().round(0).to_string())
     save(wells.plot("score").figure, "target_wells.png")
 
+    line.explore(40, random_state=0)
+    sure = wx.TargetSection().fit(line)
+    print(sure.area_.round(-1).to_string())
+    save(sure.plot(["score", "chance"]), "target_chance.png")
+
     if "test" in sys.argv:
         found = Parallel(-1)(
             delayed(try_one)(seed) for seed in range(100, 148)

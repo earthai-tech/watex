@@ -75,7 +75,8 @@ class Drawing:
         types = (
             ("type", "membership") if self.types is not None else ()
         )
-        return ("score", "resistivity", *more, *types)
+        chance = ("chance",) if "chance" in self.table else ()
+        return ("score", *chance, "resistivity", *more, *types)
 
     @property
     def palette(self) -> Colormap:
@@ -150,7 +151,7 @@ def _draw(drawing: Drawing, kind: str, ax: Axes | None) -> Axes:
     values = table[column].to_numpy(dtype=float)
     x, depth, shown = line.x, line.depth, values
     options: dict[str, object] = {}
-    share = kind in ("score", "membership")
+    share = kind in ("score", "membership", "chance")
     if kind == "polarization":
         shown = np.abs(values)
         levels = section_levels(shown, log=False)
@@ -173,6 +174,10 @@ def _draw(drawing: Drawing, kind: str, ax: Axes | None) -> Axes:
     elif kind == "membership":
         levels, unit = _STEPS, "How much a block is of its type"
         text = "Membership"
+    elif kind == "chance":
+        levels = _STEPS
+        unit = "Part of the sections where the block is found"
+        text = f"Chance of {drawing.target}"
     else:
         levels, unit = _STEPS, "Score (0: other ground, 1: target)"
         part = 100 * table["found"].mean()

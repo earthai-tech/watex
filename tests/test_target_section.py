@@ -267,3 +267,44 @@ def test_wells_on_the_figure(drilled):
     ax = drilled.plot()
     assert len([a for a in ax.lines if a.get_gid() == "well"]) == 6
     plt.close("all")
+
+
+@pytest.fixture(scope="module")
+def explored():
+    return wx.IP().fit(measure()).explore(20, random_state=0)
+
+
+def test_chance_and_area_after_explore(explored):
+    model = wx.TargetSection().fit(explored)
+    table, area = model.table_, model.area_.loc["line"]
+    assert table["chance"].between(0, 1).all()
+    inside = table["x"].between(35, 50) & table["depth"].between(5, 9)
+    clay = table["x"].between(*CLAY["x"])
+    assert table["chance"][inside].mean() > 0.7
+    assert table["chance"][clay].mean() < 0.1
+    assert 0 < area["low"] <= area["median"] <= area["high"]
+    assert area["found"] > 0
+    assert model.zones_.loc[1, "chance"] > 0.5
+    # The two properties of a row are one possible ground.
+    both = (explored.sections_ < 10) & (explored.ip_sections_ > 10)
+    kept = model._lines["line"].kept
+    assert table["chance"].mean() == pytest.approx(
+        both[:, kept].mean()
+    )
+    ax = model.plot("chance")
+    assert "Chance" in ax.get_title(loc="left")
+    plt.close("all")
+
+
+def test_chance_with_wells_types_and_another_line(ip, explored):
+    drilled = wx.TargetSection().fit(explored, wells=make_wells())
+    assert (drilled.table_["chance"] > 0.5).any()
+    types = wx.TargetSection(method="types", random_state=0)
+    assert (types.fit(explored).table_["chance"] > 0.5).any()
+    plain = wx.TargetSection().fit(ip)
+    assert plain.area_ is None
+    assert "chance" not in plain.table_
+    assert "chance" in plain.predict(explored)
+    mixed = wx.TargetSection().fit({"A": ip, "B": explored})
+    assert list(mixed.area_.index) == ["B"]
+    assert mixed.table_.groupby("line")["chance"].count()["A"] == 0

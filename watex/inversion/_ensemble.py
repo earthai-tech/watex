@@ -34,6 +34,13 @@ _RARE = 7.0
 _LONGEST = 3.0
 _PARTS = (1, 0.5, 0.2, 0.05)
 
+# Two functions, `predict` and `derive`.
+Physics = tuple[
+    Callable[[NDArray], NDArray],
+    Callable[[NDArray], tuple[NDArray, NDArray]],
+]
+Vary = Callable[[int], Physics]
+
 
 @dataclass(frozen=True)
 class Ensemble:
@@ -193,6 +200,7 @@ def explore_smooth(
     model: NDArray,
     count: int,
     random: np.random.Generator,
+    vary: Vary | None = None,
 ) -> Ensemble:
     """Find many models that explain the same data.
 
@@ -222,6 +230,10 @@ def explore_smooth(
     count : int
         Number of models.
     random : numpy.random.Generator
+    vary : callable, optional
+        For a physics that is not sure itself: gives the ``predict``
+        and the ``derive`` of the model of this number, from 0. So
+        what the physics does not know is in the range too.
 
     Returns
     -------
@@ -239,6 +251,7 @@ def explore_smooth(
         push: NDArray,
         tied: NDArray,
         factor: tuple[NDArray, bool],
+        predict: Callable[[NDArray], NDArray] = predict,
     ) -> tuple[NDArray, NDArray]:
         """Go down to the best model for this noise and this push."""
         enough = max(1.0, _STILL**2 * len(observed))
@@ -365,6 +378,14 @@ def explore_smooth(
                 tied = prior.matrix(weight)
                 factor = cho_factor(square + tied, lower=True)
                 for _ in range(int((picks == pick).sum())):
+                    own = predict
+                    if vary is not None:
+                        own, derive_own = vary(len(models))
+                        response, change = derive_own(model)
+                        slope = change / error[:, None]
+                        factor = cho_factor(
+                            slope.T @ slope + tied, lower=True
+                        )
                     drawn, reply = follow(
                         model,
                         response,
@@ -373,6 +394,7 @@ def explore_smooth(
                         prior.draw(weight, random) + pull,
                         tied,
                         factor,
+                        own,
                     )
                     models.append(drawn)
                     left = (observed - reply) / error

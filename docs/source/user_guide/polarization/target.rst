@@ -182,6 +182,66 @@ With ``method="types"``, the blocks that are alike are joined first, with fuzzy 
 Type 1 is the leachate, type 2 the clay, type 3 the border of the leachate, and type 4 the metal. A block can belong to several types, and ``membership`` says how much it belongs to the
 main one. Use this view to understand a ground that you do not know, or to choose your limits. To only find the leachate, the limits did as well: see below.
 
+.. _guide-target-chance:
+
+How sure is the zone
+--------------------
+
+The section is only one of those that explain the data. ``explore`` finds others, each with its own resistivity and its own polarization. Give them to ``TargetSection``, and it looks for the target in each one:
+
+.. code-block:: pycon
+
+   >>> ip = ip.explore(40, random_state=0)
+   >>> sure = wx.TargetSection().fit(ip)
+   >>> sure.area_.round(-1).astype(int)
+         found  low  median  high
+   line
+   line    440  280     310   380
+
+``area_`` is the area of the leachate under the line (m2): on the best section, then its range. The true one is 350 m2. The best section is smooth, so it can be outside of the range, as here. The column ``chance`` of ``table_`` is the part of the sections where a block is found, and
+``sure.plot(["score", "chance"])`` draws it:
+
+.. figure:: /images/user_guide/target_chance.png
+   :alt: The score of the leachate, and its chance, which is high in the middle and lower at the borders.
+   :align: center
+   :width: 100%
+
+   The middle of the leachate is there in almost all the sections. Its borders are not sure.
+
+We compared the chance with the truth on 16 simulated landfills:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 22 44
+
+   * - Chance
+     - Blocks
+     - Part that is really leachate
+   * - above 90 %
+     - 131
+     - 100 %
+   * - 70 to 90 %
+     - 74
+     - 86 %
+   * - 50 to 70 %
+     - 62
+     - 82 %
+   * - 30 to 50 %
+     - 78
+     - 76 %
+   * - 10 to 30 %
+     - 144
+     - 29 %
+   * - 0.1 to 10 %
+     - 742
+     - 3 %
+   * - almost 0
+     - 5073
+     - less than 1 %
+
+So a high chance can be trusted, and a middle one is careful: **30 percent already deserves a well.** In four of these landfills the best section showed no leachate at all, and the chance still showed its place.
+The true area was inside the range in 11 landfills of 16, and larger than the range in the 5 others. Smooth sections make a body weaker than it is, so read ``high`` as a value that the truth can pass.
+
 .. _guide-target-test:
 
 Which way to choose
@@ -298,6 +358,10 @@ Without files, it uses the ground of this page.
 .. code-dropdown:: /../scripts/study_target.py
    :language: python
    :title: View the script: study_target.py
+
+.. code-dropdown:: /../scripts/check_target_range.py
+   :language: python
+   :title: View the script that tests the chance
 
 .. code-dropdown:: /../scripts/generate_user_guide_target.py
    :language: python

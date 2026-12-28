@@ -48,15 +48,28 @@ class Line:
     kept: NDArray | None = None
     #: Other properties of the points, such as the chargeability.
     more: dict[str, NDArray] = field(default_factory=dict)
+    #: The same properties in other sections that explain the data,
+    #: one section in each row.
+    drawn: dict[str, NDArray] = field(default_factory=dict)
+    #: Area of the block of each point (m2), for a section of WATex.
+    area: NDArray | None = None
 
     def select(self, keep: NDArray) -> Line:
         """Return the line with only these points."""
         parts = {
             n: getattr(self, n)[keep]
-            for n in ("x", "depth", "resistivity", "row", "kept")
+            for n in (
+                "x",
+                "depth",
+                "resistivity",
+                "row",
+                "kept",
+                "area",
+            )
             if getattr(self, n) is not None
         }
         parts["more"] = {n: v[keep] for n, v in self.more.items()}
+        parts["drawn"] = {n: v[:, keep] for n, v in self.drawn.items()}
         return Line(**{**vars(self), **parts})
 
     @property

@@ -50,6 +50,14 @@ def read_one(
     for each in MEASURED:
         if each in table:
             line.more[each] = table[each].to_numpy(float)[line.kept]
+    if hasattr(data, "sections_"):
+        blocks = data.blocks_
+        area = np.outer(np.diff(blocks.depth), np.diff(blocks.x))
+        line.area = area.ravel()[line.kept]
+        line.drawn = {
+            each: values[:, line.kept]
+            for each, values in data._explored().items()
+        }
     return line
 
 

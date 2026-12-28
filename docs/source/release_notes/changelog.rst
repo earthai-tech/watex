@@ -30,6 +30,12 @@ Added
 
 - |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
   limits, with types of ground or with wells. :meth:`~watex.TargetSection.check_wells` hides each well in turn. ``watex target`` does it in a terminal. See :ref:`guide-target`.
+- |New| After ``ip.explore()``, :class:`~watex.TargetSection` gives the ``chance`` of each block and the range of the area, ``area_``. See :ref:`guide-target-chance`.
+
+Changed
+~~~~~~~
+
+- |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.
 
 Fixed
 ~~~~~

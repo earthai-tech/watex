@@ -88,8 +88,8 @@ in the middle of the values instead of 60, for the same reason.
 
 ``ip.explore()`` gives intervals for both, as for :ref:`ERT <guide-ert-explore>`. Ask
 for the polarization with ``ip.zone(..., value="chargeability")``, and draw it with
-``ip.plot(["ip_low", "ip_high"])``. Its intervals leave out the error of the
-resistivity, so they are a little too narrow.
+``ip.plot(["ip_low", "ip_high"])``. Each polarization is found with its own
+resistivity, so its interval holds the error of both.
 
 .. warning::
 
@@ -221,7 +221,7 @@ Uncertainty of the polarization
    >>> for name, x in {"clay": (35, 60), "salt": (95, 120)}.items():
    ...     zone = ip.zone(x=x, depth=(4, 12), value="chargeability")
    ...     print(f"{name}: {zone['low']:.0f} to {zone['high']:.0f} mV/V")
-   clay: 51 to 58 mV/V
+   clay: 48 to 60 mV/V
    salt: 5 to 6 mV/V
    >>> axes = ip.plot(["ip_low", "ip_high"])
 
@@ -234,6 +234,22 @@ Uncertainty of the polarization
 
 The intervals of the two bodies are far from each other, so the answer does not depend on the choice of one section. On a real line,
 if the intervals of two zones touch, say that they cannot be separated.
+
+The resistivity says where the current goes, and it is not sure either. So each row of ``ip.ip_sections_`` is found with the resistivity of the same row of
+``ip.sections_``, and the two rows together are one possible ground. To ask for a place that is conductive **and** polarized, count the rows where both are true:
+
+.. code-block:: pycon
+
+   >>> both = (ip.sections_ < 80) & (ip.ip_sections_ > 20)
+   >>> chance = both.mean(axis=0)
+   >>> place = ip.section_["depth"].between(5, 11)
+   >>> for name, x in {"clay": (40, 55), "salt": (100, 115)}.items():
+   ...     inside = place & ip.section_["x"].between(*x)
+   ...     print(f"{name}: {chance[inside].mean():.0%}")
+   clay: 99%
+   salt: 0%
+
+:class:`~watex.TargetSection` does it for you: see :ref:`guide-target-chance`.
 
 Error of the measurements
 -------------------------

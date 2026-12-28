@@ -64,6 +64,9 @@ _UNITS = {
 _SOFT = 0.1
 # Below this, a polarization is only noise (mV/V or mrad).
 _NOISE = 0.5
+# Percentiles of the sections. They are wide because the sections can
+# come from two beliefs, as in `Ensemble`.
+_SPAN = 2.5, 50, 97.5
 
 
 @register(
@@ -142,11 +145,18 @@ class TargetSection(BaseSurveyModel):
         With wells, ``known`` is False where the ground looks like
         nothing that a well met: the wells can not decide there. With
         types, ``type`` is the main type of the block, and
-        ``membership`` how much it belongs to it.
+        ``membership`` how much it belongs to it. After
+        :meth:`~watex.ERT.explore`, ``chance`` is the part of the
+        sections where the block is found.
     zones_ : DataFrame
         Blocks found that touch, the strongest zone first: its line,
         its limits (m), its number of points, its mean score and
-        properties.
+        properties, and its mean ``chance`` if there is one.
+    area_ : DataFrame or None
+        After ``explore``, the area of the target on each line (m2):
+        ``found`` on the best section, and ``low``, ``median`` and
+        ``high``. At least 90 percent of the sections are between
+        ``low`` and ``high``.
     types_ : DataFrame or None
         For each type of ground: its mean properties, its ``share`` of
         the blocks, and if it is the ``target``.
@@ -299,6 +309,7 @@ class TargetSection(BaseSurveyModel):
                 if self.method == "types":
                     self._group(table, features, log)
         self._rate(table, features)
+        self.area_ = self._explore(self._lines, table)
         self.table_ = table
         self.zones_ = self._join_zones(table)
         self.n_points_ = len(table)
@@ -434,21 +445,61 @@ class TargetSection(BaseSurveyModel):
 
     def _rate(self, table: pd.DataFrame, features: NDArray) -> None:
         """Add the score of each point, and what comes with it."""
-        known = np.ones(len(table), dtype=bool)
-        if self._rule is not None:
-            score = self._rule(features)
-            known = _near(features, self._met)
-        elif self.types_ is not None:
+        if self._rule is None and self.types_ is not None:
             share = self._types.share(features)
-            score = share[:, self._is_target].sum(axis=1)
             table["type"] = share.argmax(axis=1) + 1
             table["membership"] = share.max(axis=1)
-        else:
-            score = self._compare(features)
-        table["score"] = score
+        table["score"] = self._score(features)
+        table["found"] = table["score"] > self.threshold
         if self._rule is not None:
-            table["known"] = known
-        table["found"] = (score > self.threshold) & known
+            table["known"] = _near(features, self._met)
+            table["found"] &= table["known"]
+
+    def _score(self, features: NDArray) -> NDArray:
+        if self._rule is not None:
+            return self._rule(features)
+        if self.types_ is None:
+            return self._compare(features)
+        share = self._types.share(features)
+        return share[:, self._is_target].sum(axis=1)
+
+    def _explore(
+        self, lines: dict[str, Line], table: pd.DataFrame
+    ) -> pd.DataFrame | None:
+        """Look for the target in each section that is possible."""
+        lines = {n: line for n, line in lines.items() if line.drawn}
+        if not lines:
+            return None
+        chance = pd.Series(np.nan, table.index)
+        rows = {}
+        for name, line in lines.items():
+            here = (table["line"] == name).to_numpy()
+            found = np.array(
+                [
+                    self._find_in(
+                        dict(zip(line.drawn, each, strict=True))
+                    )
+                    for each in zip(*line.drawn.values(), strict=True)
+                ]
+            )
+            chance[here] = found.mean(axis=0)
+            best = table.loc[here, "found"] @ line.area
+            ends = np.percentile(found @ line.area, _SPAN)
+            rows[name] = [best, *ends]
+        table["chance"] = chance
+        out = pd.DataFrame.from_dict(
+            rows,
+            orient="index",
+            columns=["found", "low", "median", "high"],
+        )
+        return out.rename_axis("line")
+
+    def _find_in(self, section: Mapping[str, NDArray]) -> NDArray:
+        features = self._features(pd.DataFrame(section))
+        found = self._score(features) > self.threshold
+        if self._rule is not None:
+            found &= _near(features, self._met)
+        return found
 
     def _join_zones(self, table: pd.DataFrame) -> pd.DataFrame:
         parts = []
@@ -456,7 +507,8 @@ class TargetSection(BaseSurveyModel):
             own = table[table["line"] == name].reset_index(drop=True)
             own = own.assign(anomaly=own["found"], ratio=1.0)
             zones = join_zones(line, own).drop(columns="ratio")
-            for each in self._names[1:]:
+            more = ["chance"] if "chance" in own else []
+            for each in [*self._names[1:], *more]:
                 zones[each] = [
                     own.loc[_in_zone(own, zone), each].mean()
                     for _, zone in zones.iterrows()
@@ -528,6 +580,7 @@ class TargetSection(BaseSurveyModel):
                 "none."
             )
         self._rate(table, self._features(table))
+        self._explore(lines, table)
         return lines, table
 
     def check_wells(
@@ -605,7 +658,8 @@ class TargetSection(BaseSurveyModel):
         kind : str or list of str, default="score"
             ``"score"``; ``"resistivity"``; ``"polarization"``;
             ``"normalized"``; or, for ``method="types"``, ``"type"``
-            and ``"membership"``. Give a list to draw several of
+            and ``"membership"``. After :meth:`~watex.ERT.explore`,
+            ``"chance"``. Give a list to draw several of
             them. ``"all"`` draws the properties above the score.
         ax : matplotlib Axes or sequence of them, optional
             Axes to draw on, one for each view. New ones are created
