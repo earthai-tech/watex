@@ -120,7 +120,7 @@ measurements, inverts the others, and predicts the hidden ones.
    3 %
    1 %
 
-Keep the settings with the smallest difference.
+Keep the settings with the smallest difference. :ref:`guide-ert-res2dinv` does this on five real lines.
 
 Other controls
 --------------
