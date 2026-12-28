@@ -149,6 +149,9 @@ The picture stays a few seconds, and longer the first time. If you do not want i
 
    SBC at its first start. Many buttons are gray, because nothing is open yet.
 
+While nothing is open, the middle of the window shows four large buttons: open your data, open a project, try an example, or go to the
+map. They go away with the first item, and come back when all is closed.
+
 Check in one minute that all is well:
 
 1. Choose ``File > Examples > Simulated ERT and IP line``. Two sections of the measurements appear.

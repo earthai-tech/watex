@@ -113,6 +113,240 @@ html[data-theme="dark"] {
   font-weight: 800;
 }
 
+/* The hat of Christmas and its snow: see watex.js. */
+.navbar-brand:has(.wx-snow) {
+  position: relative;
+  isolation: isolate;
+}
+
+.wx-hat {
+  position: relative;
+}
+
+.wx-hat svg {
+  position: absolute;
+  bottom: 66%;
+  left: 0.12em;
+  width: 1.25em;
+  overflow: visible;
+  transform: rotate(9deg);
+  transform-origin: 45% 90%;
+  pointer-events: none;
+}
+
+.wx-hat-tip {
+  transform-origin: 40px 9px;
+}
+
+.wx-snow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -0.4rem;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wx-snow i {
+  position: absolute;
+  top: -10px;
+  opacity: 0;
+}
+
+.wx-snow svg {
+  display: block;
+  fill: none;
+  stroke: #4aa3d8;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+html[data-theme="dark"] .wx-snow svg {
+  stroke: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wx-hat svg.is-new {
+    animation: wx-hat-land 2.4s ease-in-out both;
+  }
+
+  .is-snowing .wx-hat svg:not(.is-new) {
+    animation: wx-hat-swing 14s ease-in-out;
+  }
+
+  .is-snowing .wx-hat svg:not(.is-new) .wx-hat-tip {
+    animation: wx-hat-tip 14s ease-in-out;
+  }
+
+  .is-snowing .wx-snow {
+    animation: wx-snow-sky 17s ease-in-out;
+  }
+
+  .is-snowing .wx-snow i {
+    animation: wx-snow 4s linear infinite both;
+  }
+}
+
+@keyframes wx-hat-land {
+  0% {
+    opacity: 0;
+    transform: translate(-0.3em, -1.5em) rotate(-10deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(0.22em, -0.95em) rotate(16deg);
+  }
+
+  70% {
+    transform: translate(-0.08em, -0.3em) rotate(3deg);
+  }
+
+  100% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes wx-hat-swing {
+  0% {
+    transform: rotate(9deg);
+  }
+
+  8% {
+    transform: rotate(7.5deg);
+  }
+
+  16% {
+    transform: rotate(12deg);
+  }
+
+  25% {
+    transform: rotate(5deg);
+  }
+
+  34% {
+    transform: rotate(13.5deg);
+  }
+
+  43% {
+    transform: rotate(4.5deg);
+  }
+
+  52% {
+    transform: rotate(13.5deg);
+  }
+
+  61% {
+    transform: rotate(5.5deg);
+  }
+
+  70% {
+    transform: rotate(12deg);
+  }
+
+  79% {
+    transform: rotate(7deg);
+  }
+
+  88% {
+    transform: rotate(10.2deg);
+  }
+
+  95% {
+    transform: rotate(8.6deg);
+  }
+
+  100% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes wx-hat-tip {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  11% {
+    transform: rotate(-3deg);
+  }
+
+  20% {
+    transform: rotate(5deg);
+  }
+
+  29% {
+    transform: rotate(-9deg);
+  }
+
+  38% {
+    transform: rotate(9deg);
+  }
+
+  47% {
+    transform: rotate(-10deg);
+  }
+
+  56% {
+    transform: rotate(9deg);
+  }
+
+  65% {
+    transform: rotate(-7deg);
+  }
+
+  74% {
+    transform: rotate(6deg);
+  }
+
+  83% {
+    transform: rotate(-3deg);
+  }
+
+  92% {
+    transform: rotate(1.5deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes wx-snow-sky {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  18%,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes wx-snow {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  12% {
+    opacity: 0.95;
+  }
+
+  50% {
+    transform: translate(5px, 35px) rotate(60deg);
+  }
+
+  85% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-3px, 72px) rotate(120deg);
+  }
+}
+
 .navbar-brand img {
   max-height: 40px;
 }
@@ -850,6 +1084,59 @@ html[data-theme="dark"] {
 @media (max-width: 575px) {
   .wx-api-search kbd {
     display: none;
+  }
+}
+
+/* --- The versions of SBC, in a box that scrolls ------------------ */
+.wx-versions-search {
+  position: static;
+  margin: 1.5rem 0 0.75rem;
+  box-shadow: none;
+}
+
+.pst-scrollable-table-container:has(> .wx-version-table) {
+  position: relative;
+  max-height: min(34rem, 70vh);
+  margin-bottom: 1.5rem;
+  overflow: auto;
+  overscroll-behavior: auto;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+}
+
+.bd-article table.wx-version-table {
+  margin: 0;
+}
+
+.bd-article table.wx-version-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: -1px;
+  background: var(--wx-wash);
+  box-shadow: 0 1px 0 var(--wx-line);
+}
+
+.bd-article table.wx-version-table td:first-child {
+  font-weight: 700;
+}
+
+.bd-article table.wx-version-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .bd-article table.wx-version-table td:nth-child(2) {
+    white-space: normal;
+  }
+}
+
+.bd-article table.wx-version-table tr:has(:target) td {
+  background: rgb(247 147 30 / 16%);
+}
+
+@media print {
+  .pst-scrollable-table-container:has(> .wx-version-table) {
+    max-height: none;
   }
 }
 
