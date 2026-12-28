@@ -344,6 +344,8 @@ Limits
 ------
 
 - **A clay as polarized as the leachate looks the same.** With such a clay, neither the limits nor the wells separate them. Only a well can.
+- **The waste can be polarized everywhere.** On the three lines of the real landfill of :ref:`guide-water-content-real`, all the blocks were above 10 mV/V, also under the waste. There, the lower limit of the polarization
+  removes nothing, and only the resistivity decides. Look at the values of your line first, and choose your own limits.
 - Metal, such as a sheet or a pipe near the line, changes the chargeability around it. Keep the line away from it when you can.
 - The polarization is less sure than the resistivity. Look at ``ip.plot("ip_misfit")`` before you believe a zone, and at ``ip.plot("coverage")`` for its depth.
 - Dry waste and gas are resistive. This method does not look for them.

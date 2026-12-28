@@ -85,6 +85,51 @@ def test_samples_make_the_range_smaller(table, found):
     assert check.attrs["inside"] > 70
 
 
+def make_waste(ratio=0.1):
+    """A waste whose grains carry a part of the current."""
+    table = make_table()
+    water = 1 / table["resistivity"]
+    grains = np.where(table["depth"] < 10, 3.0, 0.5) * water
+    table["resistivity"] = 1 / (water + grains)
+    part = ratio * grains * table["resistivity"]
+    return table.assign(chargeability=1000 * part)
+
+
+def test_the_polarization_takes_the_grains_away():
+    waste = make_waste()
+    known = {
+        "factor": 1.5,
+        "exponent": 2.1,
+        "random_state": 0,
+    }
+    right = wx.WaterContent(0.5, polarization_ratio=0.1, **known)
+    right = right.fit(waste)
+    truth = waste["content"]
+    assert np.allclose(right.table_["water_content"], truth)
+    blind = wx.WaterContent(0.5, polarization_ratio=None, **known)
+    blind = blind.fit(waste).table_["water_content"]
+    assert (blind > 1.15 * truth).all()
+    range_ = wx.WaterContent((0.4, 0.6), random_state=0).fit(waste)
+    ends = range_.table_
+    inside = (ends["low"] <= truth) & (truth <= ends["high"])
+    assert inside.mean() > 0.9
+    assert "polarization_ratio" in range_.law_.index
+
+
+def test_grains_that_could_carry_everything():
+    water = wx.WaterContent(0.5, random_state=0)
+    water.fit(make_waste().assign(chargeability=90.0))
+    assert "means not known" in " ".join(water.fit_log_)
+    assert (water.table_["low"] == 0).all()
+
+
+def test_a_phase_is_not_used(table):
+    water = wx.WaterContent(0.5, random_state=0)
+    water.fit(table.assign(phase=-20.0))
+    assert "The phase is not used" in " ".join(water.fit_log_)
+    assert "polarization_ratio" not in water.law_.index
+
+
 def test_warm_ground_looks_wetter(table):
     laws = {"factor": 1.5, "exponent": 2.1}
     cold = wx.WaterContent(0.5, **laws).fit(table)
