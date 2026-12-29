@@ -31,7 +31,7 @@ you all of them at once.
    * - .. _app-0-45:
 
        0.45
-     - Not released yet
+     - 29 Dec 2026
      - :ref:`Water over the electrodes <app-water>`: lines on the bottom of a river, a lake or the sea. It is also read from a
        RES2DINV file. :ref:`Electrodes in boreholes or beside the line <app-borehole-electrodes>`, :ref:`parts of a line that are
        joined <app-join-parts>`, the :ref:`top of the rock <app-top-of-rock>`, the conductivity, and a grid for Surfer
@@ -45,14 +45,14 @@ you all of them at once.
    * - .. _app-0-43:
 
        0.43
-     - Not released yet
+     - 28 Dec 2026
      - Ready :ref:`kinds of sections <app-section-kinds>`, with a strong rock at depth, and the error found in the data.
        :ref:`A comparison <app-compare-kinds>` with hidden measurements says which one is best on your line. :ref:`Points on the
        section <app-points>` at round elevations or depths, at the measurements, or as in RES2DINV
    * - .. _app-0-42:
 
        0.42
-     -
+     - 27 Dec 2026
      - Two :ref:`licenses <app-license>`: academic, for one year and for any academic institution, and company, for paid work. One key can be
        for several computers, and SBC tells you 30 days before it ends. SBC writes the request for you. The figures of the trial say it.
        The license is in French and in English. The keys that you have stay good
