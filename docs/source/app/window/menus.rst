@@ -40,13 +40,15 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
        each iteration <app-line-checks>`, :ref:`join the parts of a line <app-join-parts>`
    * - Section
      - Section between soundings, :ref:`several lines on one page <app-compare>`, and lines in 3D
+   * - Boreholes
+     - :ref:`Open the tables of boreholes <app-boreholes>`, choose the figure, and the colors of the rocks
    * - Window
      - Tabs or separate windows, tile, cascade, previous and next item
    * - Help
      - Each page of the help, :ref:`Check for updates <app-update>`, *What is new* and *About SBC*
 
 .. figure:: /images/app/all_the_menus.png
-   :alt: The menus Edit, View, Calculate, Model, Line, Section, Window and Help.
+   :alt: The menus Edit, View, Calculate, Model, Line, Section, Boreholes, Window and Help.
    :align: center
    :width: 100%
    :figclass: wx-window
