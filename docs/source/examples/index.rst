@@ -27,6 +27,12 @@ at this figure.
    latrine_and_well
    nitrate_and_latrines
    life_of_a_reservoir
+   water_under_the_hills
+   piers_of_a_bridge
+   cavity_between_two_boreholes
+   leachate_to_pump
+   waste_to_dig_out
+   boreholes_against_a_section
 
 Complete studies
 ----------------
@@ -81,6 +87,24 @@ From the data to a decision. Each study joins several methods on one page.
 
    Life of a reservoir on a muddy river <life_of_a_reservoir>
       The years before the soil fills it, and what open gates can win.
+
+   Fracture under the hills <water_under_the_hills>
+      A long line in three parts, over hills. The lowest place is only clay.
+
+   Piers of a bridge <piers_of_a_bridge>
+      Electrodes on the bottom of a river find its old bed, hidden under the mud.
+
+   Cavity between two boreholes <cavity_between_two_boreholes>
+      Two good boreholes, and clay between them that a line on the ground does not see.
+
+   Leachate to pump from a landfill <leachate_to_pump>
+      Where to put the well, how much liquid can come out, and in how many days.
+
+   Buried waste to dig out <waste_to_dig_out>
+      A grid of electrodes gives the pit in 3D, and the number of trucks.
+
+   Boreholes against a section <boreholes_against_a_section>
+      One borehole of four does not agree with the line. Which one is wrong?
 
 Step-by-step tutorials
 ----------------------

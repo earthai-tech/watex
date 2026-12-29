@@ -44,6 +44,8 @@ Highlights
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 - |Feature| **SBC by kind of work.** The desktop application shows the tools of :ref:`your work <app-works>`, such as a landfill or a quarry. It has the new methods of
   this version for lines, and the :ref:`self-potential <app-sp>`. See :ref:`what each version brought <app-versions>`.
+- |Docs| **Six more studies.** A line over hills, a bridge, a cavity, the leachate of a landfill, buried waste and boreholes, each one from the data to a decision. See the
+  :ref:`examples <examples>`.
 
 What changes for you
 --------------------
