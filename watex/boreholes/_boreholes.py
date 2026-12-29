@@ -980,6 +980,7 @@ class Boreholes:
         height: float = 7.0,
         title: str | None = None,
         vertical: bool = False,
+        figure: Figure | None = None,
     ) -> Figure:
         """Draw the log of a borehole.
 
@@ -1025,6 +1026,9 @@ class Boreholes:
             Title. By default, the name of the borehole.
         vertical : bool, default=False
             Draw vertical depths, and not those along the borehole.
+        figure : matplotlib Figure, optional
+            Draw in this figure, such as that of a window. Its size
+            stays, and ``height`` is not used.
 
         Returns
         -------
@@ -1074,7 +1078,7 @@ class Boreholes:
         return draw_log(
             *(self.tables, hole, shown),
             *(self._paint(shown, colors, patterns), top["length"]),
-            *(style, turn),
+            *(style, turn, figure),
         )
 
     @validate_params(
@@ -1231,6 +1235,7 @@ class Boreholes:
         patterns: Mapping[str, str] | bool = True,
         title: str | None = None,
         height: float = 8.0,
+        figure: Figure | None = None,
     ) -> Figure:
         """Draw the technical sheet of a water borehole.
 
@@ -1262,6 +1267,9 @@ class Boreholes:
             Title. By default, the name of the borehole.
         height : float, default=8.0
             Height of the figure (inches).
+        figure : matplotlib Figure, optional
+            Draw in this figure, such as that of a window. Its size
+            stays, and ``height`` is not used.
 
         Returns
         -------
@@ -1312,6 +1320,7 @@ class Boreholes:
             info=info or {},
             title=title,
             height=height,
+            figure=figure,
         )
 
 

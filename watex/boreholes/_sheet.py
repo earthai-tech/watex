@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
@@ -15,7 +14,13 @@ from ..exceptions import ValidationError
 from ..plotting import apply_look
 from ..plotting._arrows import set_arrows
 from ..utils.validation import normalize_name
-from ._plot import _draw_words, fill_layer, set_font, show_paint
+from ._plot import (
+    _draw_words,
+    fill_layer,
+    make_axes,
+    set_font,
+    show_paint,
+)
 from ._rocks import Paint
 from ._well import is_open, read_parts
 
@@ -56,6 +61,7 @@ def draw_sheet(
     info: Mapping[str, object],
     title: str | None,
     height: float,
+    figure: Figure | None = None,
 ) -> Figure:
     """Draw the rocks, the tubes, the inflows and the main numbers."""
     if tables["tubes"].empty:
@@ -64,14 +70,7 @@ def draw_sheet(
         )
     end = float(top["length"])
     widths = [1.0, 2.2, 2.6] if column is not None else [2.2, 2.6]
-    figure, axes = plt.subplots(
-        1,
-        len(widths),
-        figsize=(sum(widths) + 1.7, height),
-        gridspec_kw={"width_ratios": widths},
-        layout="constrained",
-    )
-    axes = list(axes)
+    figure, axes = make_axes(figure, widths, height)
     handles = {}
     if column is not None:
         found = _draw_words(

@@ -53,6 +53,31 @@ class LogStyle(NamedTuple):
     vertical: bool = False
 
 
+def make_axes(
+    figure: Figure | None, widths: Sequence[float], height: float
+) -> tuple[Figure, list[Axes]]:
+    """Return axes side by side, with these widths (inches).
+
+    In a figure of the user, a part that is too wide stays empty.
+    """
+    total = sum(widths) + 0.9
+    count, ratios = len(widths), list(widths)
+    if figure is None:
+        figure = plt.figure(
+            figsize=(total, height), layout="constrained"
+        )
+    else:
+        if figure.get_layout_engine() is None:
+            figure.set_layout_engine("constrained")
+        free = figure.get_figwidth() - total
+        if free > 0.2:
+            ratios.append(free)
+    grid = figure.add_gridspec(1, len(ratios), width_ratios=ratios)
+    return figure, [
+        figure.add_subplot(grid[0, i]) for i in range(count)
+    ]
+
+
 def fill_layer(
     ax: Axes,
     box: tuple[float, float, float, float],
@@ -91,6 +116,7 @@ def draw_log(
     length: float,
     style: LogStyle,
     turn: Callable[[ArrayLike], NDArray],
+    figure: Figure | None = None,
 ) -> Figure:
     """Draw columns of a borehole, side by side."""
     first, last = _read_limits(style.limits, length, turn)
@@ -102,16 +128,8 @@ def draw_log(
     ]
     legend = bool(paints) and style.names != "inside"
     every = [*widths, _LEGEND] if legend else widths
-    figure, axes = plt.subplots(
-        1,
-        len(every),
-        figsize=(sum(every) + 0.9, style.height),
-        gridspec_kw={"width_ratios": every},
-        layout="constrained",
-        squeeze=False,
-    )
+    figure, axes = make_axes(figure, every, style.height)
     figure.get_layout_engine().set(wspace=0.04, w_pad=0.03)
-    axes = axes[0]
     held = {}
     for ax, (name, column) in zip(axes, shown, strict=False):
         table = tables[name]

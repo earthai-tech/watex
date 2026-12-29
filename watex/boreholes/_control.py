@@ -198,8 +198,13 @@ class AssayControl:
         names = ["kind", "samples", "failed", "error"]
         return pd.DataFrame(out, columns=names).set_index("kind")
 
-    def plot(self) -> Figure:
+    def plot(self, figure: Figure | None = None) -> Figure:
         """Draw the control samples, in the order of the laboratory.
+
+        Parameters
+        ----------
+        figure : matplotlib Figure, optional
+            Draw in this figure, such as that of a window.
 
         Returns
         -------
@@ -207,13 +212,11 @@ class AssayControl:
             One panel for each kind. The samples that fail are red.
         """
         kinds = list(self.summary.index)
-        figure, axes = plt.subplots(
-            1,
-            len(kinds),
-            figsize=(4.4 * len(kinds), 3.8),
-            layout="constrained",
-            squeeze=False,
-        )
+        if figure is None:
+            figure = plt.figure(
+                figsize=(4.4 * len(kinds), 3.8), layout="constrained"
+            )
+        axes = figure.subplots(1, len(kinds), squeeze=False)
         for ax, kind in zip(axes[0], kinds, strict=True):
             rows = self.samples[self.samples["kind"] == kind]
             if kind == "duplicate":

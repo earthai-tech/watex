@@ -691,3 +691,24 @@ def test_a_machine_that_moves():
 def test_wrong_control_samples(change, text):
     with pytest.raises((SurveyError, ValidationError), match=text):
         wx.AssayControl(controls(**change), limit=0.01)
+
+
+def test_figures_go_in_a_window():
+    from matplotlib.figure import Figure
+
+    table = pd.DataFrame(
+        {"hole": "F1", "from": [0, 10], "to": [10, 40]}
+    ).assign(rock=["clay", "granite"])
+    tubes = pd.DataFrame(
+        {"hole": "F1", "from": [0, 20], "to": [20, 40]}
+    ).assign(part=["casing", "screen"])
+    holes = wx.Boreholes({"rocks": table, "construction": tubes})
+    controls = pd.DataFrame(
+        {"kind": "blank", "value": [0.01, 0.2], "expected": 0.0}
+    )
+    control = wx.AssayControl(controls, limit=0.01)
+    for draw in (holes.plot, holes.plot_well, control.plot):
+        mine = Figure(figsize=(12, 5))
+        assert draw(figure=mine) is mine
+        assert mine.axes
+        assert tuple(mine.get_size_inches()) == (12, 5)
