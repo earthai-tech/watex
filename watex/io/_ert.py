@@ -21,6 +21,8 @@ from ..utils.validation import find_columns
 from ._res2dinv import Res2dinvFile, read_res2dinv
 from ._table import read_table
 
+#: These files have one line, or a reader of their own.
+_ONE_LINE = {".dat", ".data", ".ohm", ".wda"}
 _OPTIONAL = [
     "b",
     "n",
@@ -30,6 +32,7 @@ _OPTIONAL = [
     "chargeability",
     "error",
     "phase_error",
+    "chargeability_error",
     *BEYOND,
 ]
 
@@ -39,6 +42,7 @@ def read_ert(
     data: SurveyLike,
     *,
     topography: SurveyLike | None = None,
+    line: str | float | None = None,
     columns: Mapping[str, str] | None = None,
     sheet: str | int | None = None,
 ) -> ElectricalSurvey:
@@ -54,12 +58,15 @@ def read_ert(
         boreholes, ``a_depth``, ``b_depth``, ``m_depth`` and
         ``n_depth`` are their depths under the ground (m). Files with
         a phase or a chargeability are read too, and those of a Syscal
-        (``.bin``), and those of pyGIMLi and BERT (``.data`` or
-        ``.ohm``).
+        (``.bin`` or ``.binx``), and those of pyGIMLi and BERT
+        (``.data`` or ``.ohm``).
     topography : str, path-like or DataFrame, optional
         A table with ``x`` and ``elevation`` (m), or the points of a
         GPS as :func:`read_waypoints` reads them. By default, the
         one of the Res2dinv file, if there is one.
+    line : str or float, optional
+        Line to read when the file of a Syscal holds several ones: the
+        ``y`` of its electrodes (m).
     %(columns)s
     %(sheet)s
 
@@ -90,6 +97,11 @@ def read_ert(
         if isinstance(data, (str, Path))
         else ""
     )
+    if line is not None and kind in _ONE_LINE:
+        raise SurveyError(
+            "`line` is for the files of a Syscal that hold several "
+            "lines."
+        )
     if kind == ".dat" and _is_unified(Path(data)):
         kind = ".ohm"
     if kind == ".dat":
@@ -106,7 +118,9 @@ def read_ert(
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
-        frame, log = read_table(data, sheet=sheet, wanted="line")
+        frame, log = read_table(
+            data, sheet=sheet, wanted="line", line=line
+        )
         found, renamed = find_columns(
             frame, ["a", "m"], _OPTIONAL, columns=columns
         )

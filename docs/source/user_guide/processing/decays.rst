@@ -21,7 +21,7 @@ curve shows:
 Read the curves
 ---------------
 
-:func:`~watex.read_ert` takes the windows of a Syscal from its ``.bin`` file. The text that Prosys exports is read without them. In
+:func:`~watex.read_ert` takes the windows of a Syscal from its ``.bin`` file, or from the ``.binx`` file of Prosys III. The text that Prosys exports is read without them. In
 a table, name the columns with the start and the end of each window in milliseconds, such as ``decay_60_100``, in mV/V:
 
 .. code-block:: pycon
@@ -74,6 +74,63 @@ Clean them
 - ``decay_shape`` compares each curve with a smooth one, and rejects it when the usual distance is more than 10% of the curve. A steep
   start is smooth, so the coupling alone does not reject a curve if there are 8 windows or more. The resistivity goes too.
 - ``decay_window`` calculates the chargeability again from the windows between ``start`` and ``end`` (ms).
+
+.. _guide-processing-ip-errors:
+
+Keep the resistivity of a poor chargeability
+--------------------------------------------
+
+The IP signal is a small part of the voltage, so it is often poor where the resistivity is still good. ``decay_shape`` rejects both. When
+many curves are irregular, give each chargeability its own error instead, then join the repeats:
+
+.. code-block:: pycon
+
+   >>> data = wx.DataProcessor().fit(wx.read_ert(table))
+   >>> data = data.apply("ip_errors").apply("average_repeats")
+   >>> "chargeability_error" in data.data_.data
+   True
+   >>> ip = wx.IP().fit(data.data_)
+
+- ``ip_errors`` finds the error of each value (mV/V) from the scatter of its curve. All the measurements stay.
+- ``average_repeats`` then gives less weight to the poor repeats.
+- :class:`~watex.IP` follows the good values, and the poor ones count little.
+
+This was compared on 12 simulated lines of 30 electrodes, each measured three times, with a polarized body. The numbers are the usual
+ratio between the chargeability found and the true one (1 is perfect):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 20 20 20
+
+   * - Noise of the IP
+     - Repeats joined only
+     - ``decay_shape``
+     - ``ip_errors``
+   * - Low
+     - 1.12
+     - 1.07
+     - 1.08
+   * - Medium
+     - 1.13
+     - 1.11
+     - 1.08
+   * - High
+     - 1.45
+     - 1.15
+     - 1.08
+
+With a high noise, ``decay_shape`` also rejected 40 % of the resistivities.
+
+A noisy line can still give a few blocks with an impossible chargeability. ``ip.fit_log_`` then says so: give the highest value that you
+expect with ``settings={"ip_bounds": (0, 60)}``. If the misfit hardly changes, the strong values were not in the data.
+
+.. note::
+
+   With IP, the deviation that a Syscal writes in its ``.bin`` file is that of the chargeability (``ip_deviation``, in mV/V). A large one
+   does not say that the resistivity is poor.
+
+How well the steps work
+-----------------------
 
 On the line of the figure, ``decay_shape`` rejected the 15 poor contacts and no other measurement. The largest error of the
 chargeability fell from 10.4 to 1.4 mV/V, and to 0.2 mV/V without the windows before 80 ms.

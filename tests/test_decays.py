@@ -138,3 +138,78 @@ def test_curves_of_a_syscal(tmp_path, line):
     # Without IP the instrument writes the widths alone.
     path = write_syscal(tmp_path / "ert.bin", line, polarized=False)
     assert find_windows(wx.read_syscal(path)).empty
+
+
+@pytest.fixture(scope="module")
+def noisy():
+    """A line measured three times, with a poor IP and a good rho."""
+    plan = wx.make_survey("dipole_dipole", n_electrodes=20, spacing=2)
+    mesh = wx.Mesh2D.from_survey(plan)
+    m = mesh.fill(5.0)
+    m[mesh.box(x=(14, 24), depth=(1, 4))] = 30
+    ground = wx.Ground2D(mesh, mesh.fill(20.0), chargeability=m)
+    table = ground.simulate(plan, random_state=0).to_frame()
+    table = table.loc[table.index.repeat(3)].reset_index(drop=True)
+    random = np.random.default_rng(1)
+    size = 0.03 / table["resistance"].abs().to_numpy()
+    size *= np.exp(random.normal(0, 0.8, len(table)))
+    ends = np.arange(320, 1921, 80)
+    wave = random.normal(size=len(table)) * size
+    curves = {}
+    for end in ends:
+        fall = table["chargeability"] * (end / 1000) ** -0.6
+        own = random.normal(size=len(table)) * size / 1.4
+        curves[f"decay_{end - 80}_{end}"] = fall + wave + own
+    table = table.assign(**curves)
+    table["true"] = table["chargeability"]
+    table["chargeability"] = table[list(curves)].mean(axis=1)
+    return table
+
+
+def test_poor_ip_counts_less_and_the_resistivity_stays(noisy):
+    first = wx.DataProcessor().fit(noisy)
+    data = first.apply("ip_errors").apply("average_repeats").data_
+    plain = first.reset().apply("average_repeats").data_
+    assert len(data) == len(noisy) / 3 == len(plain)
+    true = noisy["true"].to_numpy()[::3]
+    true = true * np.mean((np.arange(320, 1921, 80) / 1000) ** -0.6)
+
+    def miss(survey):
+        away = np.abs(survey.data["chargeability"].to_numpy() - true)
+        return float(np.mean(away))
+
+    assert miss(data) < 0.7 * miss(plain)
+    known = data.data["chargeability_error"]
+    away = np.abs(data.data["chargeability"].to_numpy() - true)
+    # The errors are of the right size.
+    assert 0.5 < np.median(away / known) / 0.67 < 2
+    good = wx.IP().fit(data).section_
+    poor = wx.IP().fit(plain).section_
+
+    def ratio(section):
+        middle = section["x"].between(15, 23)
+        middle &= section["depth"].between(1.2, 3)
+        side = section["x"].between(28, 36) & (section["depth"] < 3)
+        value = section["chargeability"]
+        return value[middle].median() / value[side].median()
+
+    assert abs(np.log(ratio(good) / 6)) < abs(np.log(ratio(poor) / 6))
+
+
+def test_extreme_chargeability_is_said():
+    from watex.geophysics.ip._section import _warn_extreme
+
+    log = []
+    good = -np.log1p(-np.array([5.0, 20.0]) / 1000)
+    _warn_extreme(np.array([6.0, 90.0]), good, "chargeability", log)
+    assert not log
+    _warn_extreme(np.array([6.0, 400.0]), good, "chargeability", log)
+    assert "reaches 400 mV/V" in log[0] and "(0, 40)" in log[0]
+
+
+@pytest.mark.parametrize(
+    "name", ["phase_error", "chargeability_error"]
+)
+def test_errors_can_be_drawn(line, name):
+    survey = wx.read_ert(line.assign(**{name: 0.5}))
+    assert survey.plot(name) is not None

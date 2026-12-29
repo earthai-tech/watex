@@ -36,6 +36,7 @@ _SHORT = {
     "chargeability": "Chargeability",
     "error": "Error",
     "phase_error": "Error of phase",
+    "chargeability_error": "Error of chargeability",
     "depth": "Depth",
     "position": "Distance",
     "spacing": "Length of MN",
@@ -45,6 +46,7 @@ _SHORT = {
     "voltage": "Voltage",
     "contact": "Contact",
     "deviation": "Deviation",
+    "ip_deviation": "Deviation of chargeability",
     "stack": "Stacks",
     "sp": "Self-potential",
 }

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import numpy as np
+import pandas as pd
 
 from ..api.typing import NDArray
 from ..exceptions import ValidationError
@@ -22,6 +23,9 @@ from ._lines_tools import (
 from ._work import POLES, Option, Work, step
 
 _MOVED = ("line", "spectral")
+_IP_ERROR = "chargeability_error"
+#: Smallest error of a chargeability that is joined (mV/V).
+_SURE = 0.1
 _KNOWN = Option(
     "known",
     "Errors of the file",
@@ -114,6 +118,8 @@ def average_repeats(
     ]
     old = table.loc[use, "resistivity"]
     mean = table.loc[use, names].groupby(keys).transform(middle)
+    if _IP_ERROR in table and "chargeability" in table:
+        _join_chargeability(table[use], keys, mean)
     # With two values, half of the variance is lost in their mean.
     level = mean["resistivity"].abs().replace(0, np.nan)
     gap = (old - mean["resistivity"]) / level
@@ -135,6 +141,22 @@ def average_repeats(
         f"{len(extra)} repeat(s) joined. One value has an error of "
         f"about {100 * usual:.2g} %."
     )
+
+
+def _join_chargeability(
+    table: pd.DataFrame, keys: pd.Series, mean: pd.DataFrame
+) -> None:
+    """Join the chargeabilities, where a poor repeat counts less."""
+    value = table["chargeability"]
+    # Without a floor, one curve could count as if it had no error.
+    error = table[_IP_ERROR].clip(lower=_SURE)
+    weight = 1 / error**2
+    total = weight.groupby(keys).transform("sum")
+    joined = (weight * value).groupby(keys).transform("sum") / total
+    away = weight * (value - joined) ** 2
+    scatter = np.sqrt(away.groupby(keys).transform("sum") / total)
+    mean["chargeability"] = joined
+    mean[_IP_ERROR] = np.maximum(1 / np.sqrt(total), scatter)
 
 
 @step(

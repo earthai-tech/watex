@@ -44,7 +44,7 @@ Formats
      - ``.SRS`` recordings, or their folder
      -
    * - Soundings, profiles and lines of a Syscal
-     - ``.bin``, or the text that Prosys exports
+     - ``.bin``, ``.binx``, or the text that Prosys exports
      - None to choose: the electrodes say what it is
    * - Topography
      - CSV, text, Excel, or Garmin GPS text, in :ref:`its own window <app-topography>`
