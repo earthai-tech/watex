@@ -60,10 +60,19 @@ Added
 - |New| :func:`~watex.read_ert` reads the metal factor of a Res2dinv file, as a chargeability.
 - |New| :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, and :class:`~watex.TimeLapse` takes it.
 - |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
+- |Feature| :class:`~watex.ERT3D` takes electrodes in all directions: on a grid, on crooked paths, anywhere on the map. :func:`~watex.make_site_survey`, :class:`~watex.Ground3D` and
+  :func:`~watex.join_sites` prepare such a :class:`~watex.SiteSurvey`. See :ref:`guide-volume-sites`.
+- |Feature| :func:`~watex.read_ert3d`, :func:`~watex.read_ert3d_dates` and :func:`~watex.write_ert3d` read and write the files of RES3DINV, with their known regions, limits, water, tank, casings and IP.
+- |Feature| :class:`~watex.VolumeSettings` and :class:`~watex.KnownVolume`: known zones, top of the rock and faults, layers, smoothing and limits of a 3D inversion. See :ref:`guide-volume-settings`.
+- |New| :meth:`ERT3D.find_reach <watex.ERT3D.find_reach>` tells how deep the measurements decide the volume, and ``block_`` has its ``resolution``.
+- |Feature| Boreholes, metal casings, water and tanks in 3D. See :ref:`guide-volume-boreholes`.
+- |Feature| :class:`~watex.TimeLapse3D` follows a site from one date to the next, for the resistivity and the IP. See :ref:`guide-volume-dates`.
+- |New| :meth:`GroundBlock.plot_depths <watex.GroundBlock.plot_depths>` draws maps of a volume at several depths.
 
 Changed
 ~~~~~~~
 
+- |Enhancement| :class:`~watex.ERT3D` can invert large sites over hills: one with 577 electrodes, which did not fit in 15 GB, now needs 8 GB and about 5 minutes. See :ref:`guide-volume-large`.
 - |Enhancement| :class:`~watex.ERT` needs less memory for long lines: 1.4 GB instead of 3.3 GB for 200 electrodes, and a little less time. The sections are the same.
 - |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
 - |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.

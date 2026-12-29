@@ -79,7 +79,7 @@ Know the limits
 - **The water has one resistivity.** Where fresh water lies over salt water, take the value near the bottom.
 - **The river does not change across the line.** Close to a bend or a bridge pier, be careful.
 - **Dates of monitoring need the same water.** :class:`~watex.TimeLapse` refuses two dates whose water is not the same. Invert each one with :class:`~watex.ERT`.
-- **Only the solver of WATex counts the water.** The solvers of pyGIMLi and SimPEG, and :class:`~watex.ERT3D`, refuse these lines.
+- **Only the solver of WATex counts the water.** The solvers of pyGIMLi and SimPEG refuse these lines. :class:`~watex.ERT3D` counts it too, see :ref:`guide-volume-boreholes`.
 
 If the electrodes **float**, do not use ``with_water``: they are on the surface, and the water is the first layer of the section. Give it as a
 :class:`~watex.KnownZone`, or let the file say it (:ref:`guide-ert-res2dinv-file`).

@@ -75,6 +75,9 @@ A current goes into the ground between two electrodes, and two others measure a 
    * - See the ground in 3D, from one inversion of all the lines
      - Parallel lines, at most 4 electrode spacings apart
      - :doc:`resistivity/volume`
+   * - The same, with electrodes on a grid, in boreholes or under water, or with a file of RES3DINV
+     - A grid of electrodes, or any places on the map
+     - :doc:`resistivity/volume_sites`
    * - Follow what changes from one date to the next
      - The same line at two dates or more
      - :doc:`resistivity/monitoring`

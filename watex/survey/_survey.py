@@ -381,25 +381,10 @@ class ElectricalSurvey:
             np.nanmean(place[:, :2], axis=1)
             + np.nanmean(place[:, 2:], axis=1)
         ) / 2
-        pairs = self._pairs()
-        total = sum(s / d for s, _, d in pairs)
-
-        def above(depth: NDArray) -> NDArray:
-            deep = sum(
-                s / np.sqrt(d**2 + 4 * depth**2) for s, _, d in pairs
-            )
-            return 1 - deep / total
-
-        low = np.zeros(len(self))
-        size = np.ptp(x[:-1]) + self.depth.max()
-        high = np.full(len(self), 2 * size)
-        for _ in range(50):
-            depth = (low + high) / 2
-            less = above(depth) < 0.5
-            low, high = (
-                np.where(less, depth, low),
-                np.where(less, high, depth),
-            )
+        depth = find_middle_depth(
+            [(s, d) for s, _, d in self._pairs()],
+            np.ptp(x[:-1]) + self.depth.max(),
+        )
         if self.buried:
             deep = np.append(self.depth, np.nan)[rows]
             deep = np.nanmean(deep, axis=1)
@@ -780,6 +765,37 @@ class ElectricalSurvey:
             # Those of boreholes are too many at one place for zones.
             points=style == "points" or self.buried,
         )
+
+
+def find_middle_depth(
+    pairs: list[tuple[int, NDArray]], size: float
+) -> NDArray[np.float64]:
+    """Return the depth above which half of the signal comes.
+
+    Parameters
+    ----------
+    pairs : list of (int, ndarray)
+        Sign and distance of each pair of a current and a potential
+        electrode, for all the measurements.
+    size : float
+        Length of the survey (m).
+    """
+    total = sum(s / d for s, d in pairs)
+
+    def above(depth: NDArray) -> NDArray:
+        deep = sum(s / np.sqrt(d**2 + 4 * depth**2) for s, d in pairs)
+        return 1 - deep / total
+
+    low = np.zeros(len(total))
+    high = np.full(len(total), 2 * size)
+    for _ in range(50):
+        depth = (low + high) / 2
+        less = above(depth) < 0.5
+        low, high = (
+            np.where(less, depth, low),
+            np.where(less, high, depth),
+        )
+    return depth
 
 
 def find_null(table: pd.DataFrame) -> NDArray[np.bool_]:

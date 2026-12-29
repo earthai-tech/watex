@@ -5,12 +5,13 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.interpolate import RBFInterpolator, RegularGridInterpolator
+from scipy.interpolate import RegularGridInterpolator
 from scipy.spatial import Delaunay, QhullError, cKDTree
 
 from ..api.typing import ArrayLike, NDArray
 from ..compat.sklearn import NOT_NEGATIVE, POSITIVE, validate_params
 from ..exceptions import SurveyError, ValidationError
+from ..survey._surface import make_surface
 from ..utils.validation import find_columns
 from . import _kriging
 from ._block import GroundBlock, Known, Sheet
@@ -447,17 +448,7 @@ def _find_ground(
             z = np.interp(x, ground["x"], ground["elevation"])
             points.append(np.column_stack([track.locate(x), z]))
         points = np.vstack(points)
-    if np.ptp(points[:, 2]) == 0:
-        return lambda place: np.full(len(place), points[0, 2])
-    middle, size = points[:, :2].mean(axis=0), np.ptp(points[:, :2])
-    surface = RBFInterpolator(
-        (points[:, :2] - middle) / size,
-        points[:, 2],
-        kernel="linear",
-        neighbors=min(len(points), 60),
-        smoothing=1e-6,
-    )
-    return lambda place: surface((place - middle) / size)
+    return make_surface(points)
 
 
 def _compare(

@@ -101,7 +101,7 @@ Know the limits
 - **Two sides, one section.** The boreholes and the line are in one vertical plane, and the ground is the same before and behind it.
 - **Check the bad electrodes with reciprocals.** The steps that compare neighbours do not work here. Leave out an electrode with its distance and its depth:
   ``work.apply("bad_electrodes", places="10:3")``.
-- SimPEG and :class:`~watex.ERT3D` refuse these lines. pyGIMLi calculates them.
+- SimPEG refuses these lines. pyGIMLi calculates them. For three boreholes or more that are not on one line, use :class:`~watex.ERT3D`: see :ref:`guide-volume-boreholes`.
 
 Compare on real boreholes
 -------------------------

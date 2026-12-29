@@ -7,7 +7,7 @@ import pytest
 
 import watex as wx
 from watex.exceptions import SurveyError, ValidationError
-from watex.geophysics._temperature import factor, read_temperature
+from watex.processing._temperature import factor, read_temperature
 
 
 def make_table(water=0.5, warm=25.0):

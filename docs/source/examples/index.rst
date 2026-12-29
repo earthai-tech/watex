@@ -193,6 +193,12 @@ Electrical resistivity methods
    3D inversion of close lines </user_guide/resistivity/volume>
       One inversion of many parallel lines, and a block with an open corner.
 
+   Rain that goes down a slope </user_guide/resistivity/volume_dates>
+      The same grid of electrodes at five dates, and where the water went.
+
+   A slag heap in 3D </user_guide/resistivity/volume_large>
+      577 electrodes over real hills, in one inversion.
+
    Time-lapse ERT </user_guide/resistivity/monitoring>
       The same line on several dates, and what changed under it.
 
