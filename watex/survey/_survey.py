@@ -58,6 +58,8 @@ _LABELS = {
     "chargeability": "Apparent chargeability (mV/V)",
     "error": "Error (part of the value)",
     "resistance": "Resistance (ohm)",
+    "phase_error": "Error of the phase (mrad)",
+    "chargeability_error": "Error of the chargeability (mV/V)",
 }
 
 

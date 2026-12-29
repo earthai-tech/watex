@@ -205,3 +205,11 @@ def test_extreme_chargeability_is_said():
     assert not log
     _warn_extreme(np.array([6.0, 400.0]), good, "chargeability", log)
     assert "reaches 400 mV/V" in log[0] and "(0, 40)" in log[0]
+
+
+@pytest.mark.parametrize(
+    "name", ["phase_error", "chargeability_error"]
+)
+def test_errors_can_be_drawn(line, name):
+    survey = wx.read_ert(line.assign(**{name: 0.5}))
+    assert survey.plot(name) is not None
