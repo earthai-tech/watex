@@ -6,7 +6,7 @@ What is new in SBC
 ``Help > About SBC`` gives your version, and ``Help > What is new`` has this list without internet. From 0.25, SBC tells you
 when a new version is out: see :ref:`app-update`. Your projects stay.
 
-The versions from 0.31 to 0.40 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
+The versions from 0.31 to 0.45 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
 you all of them at once.
 
 .. note::

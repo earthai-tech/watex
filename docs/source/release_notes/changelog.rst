@@ -23,7 +23,7 @@ entries:
 2.3.0
 -----
 
-*Not released yet*
+*1 January 2027*
 
 Added
 ~~~~~
@@ -68,6 +68,17 @@ Added
 - |Feature| Boreholes, metal casings, water and tanks in 3D. See :ref:`guide-volume-boreholes`.
 - |Feature| :class:`~watex.TimeLapse3D` follows a site from one date to the next, for the resistivity and the IP. See :ref:`guide-volume-dates`.
 - |New| :meth:`GroundBlock.plot_depths <watex.GroundBlock.plot_depths>` draws maps of a volume at several depths.
+
+.. rubric:: SBC, the desktop application
+
+- |Feature| SBC 0.46: a column of :ref:`kinds of work <app-works>`, each with its own tools and examples, and the :ref:`self-potential <app-sp>`.
+- |Feature| SBC 0.45: :ref:`water over the electrodes <app-water>`, :ref:`electrodes in boreholes or beside the line <app-borehole-electrodes>`,
+  :ref:`joined parts of a line <app-join-parts>`, and the :ref:`top of the rock <app-top-of-rock>`.
+- |Feature| SBC 0.44: :ref:`landfills <app-landfill>`, with the leachate, the water of the waste and the ranges.
+- |Feature| SBC 0.43: :ref:`kinds of sections <app-section-kinds>` and their :ref:`comparison <app-compare-kinds>` with hidden measurements.
+- |New| SBC 0.42: an academic and a company :ref:`license <app-license>`.
+- |Enhancement| SBC 0.41.1: a clearer window, with the :ref:`tools in groups <app-toolbar>`.
+- |API Change| An older SBC does not open a project that uses the new methods.
 
 Changed
 ~~~~~~~

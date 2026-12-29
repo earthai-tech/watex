@@ -10,7 +10,7 @@ WATex: water exploration in Python
      <div class="wx-wrap wx-hero-body">
        <div class="wx-hero-copy">
          <ul class="wx-badges">
-           <li>Version 2.2</li>
+           <li>Version 2.3</li>
            <li>Python 3.11+</li>
            <li>Open source, BSD-3</li>
          </ul>
