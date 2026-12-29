@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+from scipy.integrate import trapezoid
 from scipy.special import j0
 
 import watex as wx
@@ -31,7 +32,7 @@ def exact(survey, water, first, second, limit):
 
     def potential(source, probe):
         r = np.abs(source - probe)[:, None]
-        value = np.trapezoid(j0(r * waves) * rest, np.log(waves))
+        value = trapezoid(j0(r * waves) * rest, np.log(waves))
         value = value + 1 / (ends * r[:, 0])
         return np.nan_to_num(value / (2 * np.pi))
 
