@@ -22,6 +22,12 @@ you all of them at once.
    * - Version
      - Date
      - What it brought
+   * - .. _app-0-46:
+
+       0.46
+     - Jan 2027
+     - A column of :ref:`kinds of work <app-works>`: soundings, ERT, IP, landfill, quarry, ore and monitoring, each with its own tools,
+       settings and examples. The :ref:`self-potential <app-sp>`, with the places where water leaves or arrives
    * - .. _app-0-45:
 
        0.45

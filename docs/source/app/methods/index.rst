@@ -31,5 +31,6 @@ Methods in SBC
    space
    sip
    ssip
+   self_potential
    topography
    boreholes_and_parts

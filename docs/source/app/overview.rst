@@ -205,7 +205,10 @@ continue in the other: SBC exports its results as tables.
    * - Treat many sites in the same way
      - No
      - :ref:`Pipelines <guide-automation>`
-   * - Self-potential, pumping tests, water quality
+   * - Find where water leaves or arrives, with the self-potential
+     - :ref:`Yes <app-sp>`
+     - :ref:`Yes <guide-self-potential>`
+   * - Pumping tests, water quality
      - Not yet
      - Yes
    * - Predict the flow and rank the sites
