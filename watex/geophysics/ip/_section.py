@@ -14,6 +14,7 @@ from ...compat.sklearn import POSITIVE
 from ...decorators import with_docs
 from ...exceptions import SurveyError
 from ...inversion import (
+    Physics,
     SmoothInversion,
     Tuning,
     from_size,
@@ -70,7 +71,9 @@ class IP(OreIndicators, ERT):
     the phase (frequency domain) of the survey.
 
     Clay and salt water both have a low resistivity, but only clay
-    is clearly polarized: ``normalized`` separates them.
+    is clearly polarized: ``normalized`` separates them. In a
+    landfill, leachate is often polarized too: see
+    :class:`~watex.TargetSection`.
 
     Parameters
     ----------
@@ -117,8 +120,10 @@ class IP(OreIndicators, ERT):
         Chargeability or phase that the section gives.
     ip_sections_ : ndarray of shape (n_sections, n_blocks)
         After :meth:`~watex.ERT.explore`: many polarizations that
-        explain the data, for the resistivity of ``section_``. So
-        their intervals leave out the error of the resistivity.
+        explain the data. Each row was found with the resistivity of
+        the same row of ``sections_``, so the intervals hold the
+        error of the resistivity too, and the two rows together are
+        one possible ground.
         ``section_`` then has ``ip_low``, ``ip_median`` and
         ``ip_high`` too, from the least to the most polarized.
     misfit_, abs_error_, n_data_, n_doubtful_, n_iter_
@@ -312,19 +317,33 @@ class IP(OreIndicators, ERT):
         held, value, doubt = self._known_ip or nothing
         rows = np.eye(change.shape[1])[held]
 
-        def predict(model: NDArray) -> NDArray:
-            return np.append(change @ np.exp(model), model[held])
+        def explain(change: NDArray) -> Physics:
+            def predict(model: NDArray) -> NDArray:
+                return np.append(change @ np.exp(model), model[held])
 
-        def derive(model: NDArray) -> tuple[NDArray, NDArray]:
-            seen, part = _along(change, model)
-            return (
-                np.append(seen, model[held]),
-                np.vstack([part, rows]),
+            def derive(model: NDArray) -> tuple[NDArray, NDArray]:
+                seen, part = _along(change, model)
+                return (
+                    np.append(seen, model[held]),
+                    np.vstack([part, rows]),
+                )
+
+            return predict, derive
+
+        # Where the current goes depends on the resistivity, which is
+        # not sure. So each polarization has its own resistivity, in
+        # any order: a smooth one does not go with a smooth one.
+        order = random.permutation(count)
+        cell = self.blocks_.cell
+
+        def vary(number: int) -> Physics:
+            rho = self.sections_[order[number]]
+            return explain(
+                self._solver.sensitivity(rho[cell], cell)[1]
             )
 
         found = self._sample(
-            predict,
-            derive,
+            *explain(change),
             np.append(observed, value),
             model=np.log(np.maximum(best, 1e-9)),
             usual=float(np.log(np.median(observed))),
@@ -334,9 +353,10 @@ class IP(OreIndicators, ERT):
             weight=np.append(self.ip_weight_, np.ones(len(held))),
             count=count,
             random=random,
+            vary=vary,
         )
-        # From the least to the most polarized.
-        size = np.exp(found.models)
+        # Each row goes with the same row of `sections_`.
+        size = np.exp(found.models)[np.argsort(order)]
         self.ip_sections_ = from_size(size, self.ip_)
         self._spans[self.ip_] = found.span
         for name, level in zip(_ENDS, found.span, strict=True):
@@ -479,7 +499,7 @@ def find_rules(
     settings = ert.settings_
     style = settings.ip_style or ert.style
     out: dict[str, Any] = {
-        "blocky": style == "blocky",
+        "blocky": style != "smooth",
         "scale": settings.ip_smoothing,
     }
     if settings.ip_bounds is not None:

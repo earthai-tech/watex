@@ -226,7 +226,7 @@ class Neighbours:
 
 def enough(work: Work, column: str = "resistivity") -> bool:
     """Say if there are neighbours to compare with."""
-    if column not in work.table:
+    if column not in work.table or work.is_buried:
         return False
     values = work.table[column].to_numpy(dtype=float)
     good = work.use & np.isfinite(values)
@@ -283,7 +283,7 @@ def _places(work: Work) -> NDArray:
         return work.table["station"].to_numpy(float)[:, None]
     survey = work.survey()
     place = survey.pseudo_position()
-    step = np.median(np.diff(survey.electrodes["x"]))
+    step = survey.spacing
     return np.column_stack(
         [place["x"] / step, 6 * np.log(place["depth"])]
     )

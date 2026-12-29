@@ -78,6 +78,29 @@ _CHOICES = {
     "grid": ("full", "light", "none"),
 }
 _POINTS = ("marker", "size", "color", "edge", "edge_width", "alpha")
+# White is not seen on the light colors without an edge.
+_READ = {
+    "marker": "o",
+    "size": 2.2,
+    "color": "white",
+    "edge": _INK,
+    "edge_width": 0.4,
+}
+# Where the points of a section are, and how they look.
+_DOTS: dict[str, dict[str, Any]] = {
+    "blocks": {"marker": "o", "size": 1.265, "color": "white"},
+    "res2dinv": {"marker": "o", "size": 1.6, "color": "white"},
+    "measured": {
+        "marker": "o",
+        "size": 2.6,
+        "color": _INK,
+        "edge": "white",
+        "edge_width": 0.5,
+    },
+    "elevation": _READ,
+    "depth": _READ,
+}
+DOTS = tuple(_DOTS)
 _FIT = ("color", "width", "line", "equation", "r2", "place")
 _PLACES = ("upper left", "upper right", "lower left", "lower right")
 
@@ -119,6 +142,53 @@ def read_points(points: Mapping[str, Any] | None) -> dict[str, Any]:
     if points is None:
         return {}
     _check_keys(points, _POINTS, "points", "{'marker': 's'}")
+    _check_marks(points, "points")
+    return dict(points)
+
+
+def read_dots(
+    dots: bool | str | Mapping[str, Any],
+) -> dict[str, Any] | None:
+    """Return the points of a section, or None without points."""
+    if isinstance(dots, bool):
+        if not dots:
+            return None
+        dots = {}
+    elif isinstance(dots, str):
+        dots = {"style": dots}
+    _check_keys(
+        dots,
+        ("style", "step", *_POINTS),
+        "section_dots",
+        "{'style': 'elevation', 'step': 10}",
+    )
+    style = dots.get("style", "blocks")
+    if style not in DOTS:
+        raise ValidationError(
+            f"`section_dots` must be one of {', '.join(DOTS)}, got "
+            f"{style!r}.{_closest(style, DOTS)}"
+        )
+    _check_marks(dots, "section_dots")
+    if dots.get("step") is not None:
+        _check_number(dots, "step", "section_dots")
+        if style not in ("elevation", "depth"):
+            raise ValidationError(
+                "`section_dots` key 'step' is for the styles "
+                f"'elevation' and 'depth', not for {style!r}."
+            )
+    return {
+        "style": style,
+        "step": None,
+        "edge": "none",
+        "edge_width": 0,
+        "alpha": 1,
+        **_DOTS[style],
+        **dots,
+    }
+
+
+def _check_marks(points: Mapping[str, Any], option: str) -> None:
+    """Check the marker, the size and the colors of points."""
     if "marker" in points:
         from matplotlib.markers import MarkerStyle
 
@@ -126,22 +196,21 @@ def read_points(points: Mapping[str, Any] | None) -> dict[str, Any]:
             MarkerStyle(points["marker"])
         except ValueError:
             raise ValidationError(
-                "`points` key 'marker' must be a marker of "
+                f"`{option}` key 'marker' must be a marker of "
                 "Matplotlib, such as 'o', 's' or '^', got "
                 f"{points['marker']!r}."
             ) from None
     for name in ("color", "edge"):
         if name in points:
-            check_color(points[name], f"`points` key {name!r}")
-    _check_number(points, "size", "points")
-    _check_number(points, "edge_width", "points", zero=True)
-    _check_number(points, "alpha", "points")
+            check_color(points[name], f"`{option}` key {name!r}")
+    _check_number(points, "size", option)
+    _check_number(points, "edge_width", option, zero=True)
+    _check_number(points, "alpha", option)
     if points.get("alpha", 1) > 1:
         raise ValidationError(
-            "`points` key 'alpha' must be at most 1, got "
+            f"`{option}` key 'alpha' must be at most 1, got "
             f"{points['alpha']!r}."
         )
-    return dict(points)
 
 
 def read_fit(fit: bool | Mapping[str, Any]) -> dict[str, Any] | None:

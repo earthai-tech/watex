@@ -76,6 +76,36 @@ What you can give
 For a layer other than the rock, a fault or a zone of any shape, write a :class:`~watex.KnownZone` or a border: see
 :ref:`guide-ert-blocks`.
 
+.. _guide-ert-find-rock:
+
+Find the rock without a borehole
+--------------------------------
+
+:meth:`~watex.ERT.find_rock` draws the top of the rock from the section alone. Use the sharp style, because the usual one makes every limit gradual:
+
+.. code-block:: python
+
+   ert = wx.ERT(style="sharp", error="auto").fit(line)
+   rock = ert.find_rock()
+   ax = ert.plot()
+   ax.plot(rock["x"], rock["elevation"], color="black")
+
+.. figure:: /images/user_guide/ert_find_rock.png
+   :alt: A section with a boulder near the surface. The line that was found follows the true top of the rock, a little too deep.
+   :align: center
+   :width: 100%
+
+   Simulated line, with a soil of 80 ohm.m over a rock of 1,000 ohm.m. The boulder at 60 m is not taken for the rock. The usual error of the depth is 8 percent.
+
+- The limit is the middle, in logarithm, between the cover and the rock. If you know a better one, give it: ``ert.find_rock(300)``. For a layer that conducts better than its cover,
+  use ``conductive=True``.
+- The depth is missing where the measurements do not reach the rock, often at both ends of the line.
+- After ``ert.explore()``, the table has ``low`` and ``high``, from the likely sections.
+
+On five kinds of simulated ground, the usual error was 4 to 12 percent with the sharp style, and 11 to 17 percent with the usual one. On hills, for lines of 500 m to 1 km,
+it was 7 to 14 percent with the sharp style, and up to 30 percent for one place in ten. A weathered rock changes slowly, so its top depends
+on the limit that you choose. If you have a borehole, compare with it.
+
 Before you trust the result
 ---------------------------
 
@@ -96,3 +126,7 @@ In SBC, a small window takes the same depths: see :ref:`app-rock`.
 .. code-dropdown:: /../scripts/generate_user_guide_ert_rock_depth.py
    :language: python
    :title: View the script of the figure on this page
+
+.. code-dropdown:: /../scripts/generate_user_guide_ert_find_rock.py
+   :language: python
+   :title: View the script of the rock found without a borehole

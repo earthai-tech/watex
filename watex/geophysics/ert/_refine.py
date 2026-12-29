@@ -30,9 +30,9 @@ def add_rock(
     deepest: float,
 ) -> SectionSettings:
     """Return settings with a border at the known depths."""
-    place = survey.electrodes["x"].to_numpy()
+    place = survey.stations
     first, last = place.min(), place.max()
-    spacing = _spacing(survey)
+    spacing = survey.spacing
     outside = known["x"][~known["x"].between(first, last)]
     if len(outside):
         raise ValidationError(
@@ -91,7 +91,7 @@ def refine_section(
     out = clone(ert).set_params(settings=settings)
     out.fit(data)
     out._name = ert._name
-    spacing = _spacing(ert.survey_)
+    spacing = ert.survey_.spacing
     known["before"] = _read_rock(ert, known, spacing)
     known["after"] = _read_rock(out, known, spacing)
     out.guides_ = known
@@ -106,11 +106,6 @@ def refine_section(
             "Check them, and their places on the line."
         )
     return out
-
-
-def _spacing(survey: ElectricalSurvey) -> float:
-    place = np.sort(survey.electrodes["x"].to_numpy())
-    return float(np.median(np.diff(place)))
 
 
 def read_known(

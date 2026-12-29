@@ -46,15 +46,28 @@ class Blocks:
         columns, rows = np.meshgrid(x, depth)
         return columns.ravel(), rows.ravel()
 
+    @property
+    def apart(self) -> NDArray:
+        """Distance between the two blocks of each link."""
+        x, depth = self.centers
+        first = self.links.argmin(axis=1)
+        second = self.links.argmax(axis=1)
+        return np.hypot(
+            x[first] - x[second], depth[first] - depth[second]
+        )
+
 
 def make_blocks(
     mesh: Mesh2D,
     width: float,
     flatness: float,
     settings: SectionSettings | None = None,
+    even: float = 0.0,
 ) -> Blocks:
     """Group the cells under the survey in blocks.
 
+    Down to the depth ``even`` of the deepest electrode, the rows have
+    the height ``width``: the detail is lost only below.
     The cells around the survey belong to the nearest block.
     """
     inside = mesh.inside.reshape(mesh.shape)
@@ -62,7 +75,10 @@ def make_blocks(
     rows = np.flatnonzero(inside.any(axis=1))
     x = _group(mesh.x[columns[0] : columns[-1] + 2], width, 1.0)
     levels = mesh.depth[rows[0] : rows[-1] + 2]
-    if settings is None:
+    if even and (settings is None or settings.rows is None):
+        growth = _THICKER if settings is None else settings.row_growth
+        depth = _group(levels, width, growth, even)
+    elif settings is None:
         depth = _group(levels, _FIRST * width, _THICKER)
     elif settings.rows is None:
         unit = width / settings.block_width
@@ -153,13 +169,18 @@ def _cross(
     )
 
 
-def _group(limits: NDArray, size: float, growth: float) -> NDArray:
-    """Keep the limits that are at least ``size`` apart."""
+def _group(
+    limits: NDArray, size: float, growth: float, even: float = 0.0
+) -> NDArray:
+    """Keep the limits that are at least ``size`` apart.
+
+    The size grows after each one that is deeper than ``even``.
+    """
     out = [limits[0]]
     for limit in limits[1:]:
         if limit - out[-1] >= 0.99 * size:
             out.append(limit)
-            size *= growth
+            size *= growth if limit > even else 1.0
     # The rest is too small for a block of its own.
     out[-1] = limits[-1]
     return np.array(out)

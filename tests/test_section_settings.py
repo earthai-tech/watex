@@ -282,3 +282,91 @@ def test_small_ticks(hilly):
     with pytest.raises(ValidationError, match="'both' or 'top'"):
         wx.set_options(section_distance="bottom")
     plt.close("all")
+
+
+def _dots(ert, view="section", **options):
+    """Return the places of the small points of a section."""
+    with wx.option_context(**options):
+        ax = ert.plot(view)
+    ax = np.ravel(ax)[0]
+    found = [c for c in ax.collections if c.get_zorder() == 3]
+    plt.close(ax.figure)
+    return found[0] if found else None
+
+
+def test_dots_of_a_section(usual, hilly):
+    assert _dots(usual) is None
+    every = _dots(usual, section_dots=True)
+    assert np.allclose(every.get_facecolor(), 1)
+    same = _dots(usual, section_dots="blocks")
+    assert np.allclose(every.get_offsets(), same.get_offsets())
+    place = usual.survey_.electrodes["x"].to_numpy()
+    middle = (place[:-1] + place[1:]) / 2
+    few = _dots(usual, section_dots="res2dinv").get_offsets()
+    assert np.allclose(np.unique(few[:, 0]), middle)
+    assert len(few) < len(every.get_offsets())
+    at = _dots(usual, section_dots="measured").get_offsets()
+    depth = usual.survey_.pseudo_position()["depth"]
+    assert np.allclose(-at[:, 1], depth)
+
+
+def test_deep_rows_of_res2dinv_are_straight(hilly):
+    x, level = _dots(hilly, section_dots="res2dinv").get_offsets().T
+    rows = level.reshape(-1, len(np.unique(x)))
+    x = x[: rows.shape[1]]
+
+    def bumps(row):
+        return np.std(row - np.polyval(np.polyfit(x, row, 1), x))
+
+    assert bumps(rows[-1]) < 1e-6 < 1 < bumps(rows[0])
+
+
+def test_rows_of_elevation_and_depth(hilly, usual):
+    own = {"style": "elevation", "step": 5}
+    x, level = _dots(hilly, section_dots=own).get_offsets().T
+    assert np.allclose(level % 5, 0)
+    assert np.isin(x, hilly.survey_.electrodes["x"]).all()
+    own["style"] = "depth"
+    x, level = _dots(hilly, section_dots=own).get_offsets().T
+    mesh = hilly.mesh_
+    depth = np.interp(x, mesh.x, mesh.elevation) - level
+    assert np.allclose(depth, 5 * np.round(depth / 5))
+    with wx.option_context(section_dots=own):
+        ax = hilly.plot("section")
+    names = [text.get_text() for text in ax.texts]
+    assert "5 m" in names
+    # Without hills, both are the depths of the axis.
+    for style in "elevation", "depth":
+        dots = _dots(usual, section_dots=style)
+        rows = np.unique(dots.get_offsets()[:, 1])
+        assert np.isin(rows, dots.axes.get_yticks()).all()
+
+
+def test_dots_of_the_data_are_the_measurements(usual):
+    for style in "blocks", "res2dinv", "measured":
+        at = _dots(usual, "measured", section_dots=style)
+        assert len(at.get_offsets()) == usual.n_data_
+
+
+def test_own_dots(usual):
+    own = {"style": "res2dinv", "color": "black", "size": 3}
+    dots = _dots(usual, section_dots=own)
+    assert np.allclose(dots.get_facecolor()[0], [0, 0, 0, 1])
+    assert dots.get_sizes()[0] == 9
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        "res2",
+        1,
+        None,
+        {"size": 0},
+        {"colour": "red"},
+        {"style": "depth", "step": 0},
+        {"style": "measured", "step": 5},
+    ],
+)
+def test_wrong_dots(wrong):
+    with pytest.raises(ValidationError, match="section_dots"):
+        wx.set_options(section_dots=wrong)

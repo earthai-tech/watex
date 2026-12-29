@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -12,31 +13,14 @@ from ..api.typing import NDArray, SurveyLike
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..survey import ElectricalSurvey
+from ..survey._ground import from_tape, move_known
 from ..survey._names import leave_far
 from ..survey._operation import find_operation
+from ..survey._survey import ASIDE, BEYOND, DEPTHS, find_null
 from ..utils.validation import find_columns
+from ._res2dinv import Res2dinvFile, read_res2dinv
 from ._table import read_table
 
-_NAN = float("nan")
-_GENERAL = 11
-# Res2dinv number of an array: its positions a, b, m and n, for the
-# first electrode at 0, a dipole s and a separation n.
-_ARRAYS = {
-    1: ("Wenner", lambda s, n: (0, 3 * s, s, 2 * s)),
-    2: ("pole-pole", lambda s, n: (0, _NAN, s, _NAN)),
-    3: (
-        "dipole-dipole",
-        lambda s, n: (s, 0, s + n * s, 2 * s + n * s),
-    ),
-    4: ("Wenner beta", lambda s, n: (s, 0, 2 * s, 3 * s)),
-    5: ("Wenner gamma", lambda s, n: (0, 2 * s, s, 3 * s)),
-    6: ("pole-dipole", lambda s, n: (0, _NAN, n * s, n * s + s)),
-    7: (
-        "Wenner-Schlumberger",
-        lambda s, n: (0, 2 * n * s + s, n * s, n * s + s),
-    ),
-}
-_WITHOUT_N = (1, 2, 4, 5)
 _OPTIONAL = [
     "b",
     "n",
@@ -46,6 +30,7 @@ _OPTIONAL = [
     "chargeability",
     "error",
     "phase_error",
+    *BEYOND,
 ]
 
 
@@ -65,8 +50,10 @@ def read_ert(
         A Res2dinv file (``.dat``), a file of a WDA resistivity meter
         (``.WDA``, Wenner array), or a table with the positions of
         the electrodes ``a``, ``b``, ``m`` and ``n`` (m), and
-        ``resistance`` or ``resistivity``. Files with a phase or a
-        chargeability are read too, and those of a Syscal
+        ``resistance`` or ``resistivity``. For electrodes in
+        boreholes, ``a_depth``, ``b_depth``, ``m_depth`` and
+        ``n_depth`` are their depths under the ground (m). Files with
+        a phase or a chargeability are read too, and those of a Syscal
         (``.bin``), and those of pyGIMLi and BERT (``.data`` or
         ``.ohm``).
     topography : str, path-like or DataFrame, optional
@@ -79,7 +66,13 @@ def read_ert(
     Returns
     -------
     ElectricalSurvey
-        What WATex decided is listed in ``survey.log``.
+        What WATex decided is listed in ``survey.log``. The regions
+        and the limits that a Res2dinv file gives are in
+        ``survey.known``, and :class:`~watex.ERT` uses them.
+
+    See Also
+    --------
+    read_ert_dates : For a Res2dinv file with several dates.
 
     Examples
     --------
@@ -91,18 +84,25 @@ def read_ert(
     >>> wx.read_ert(field, columns={"R": "resistance"})
     ElectricalSurvey(2 measurements, 5 electrodes from 0 to 20 m)
     """
-    ground, slope, frequency, log = None, False, None, []
+    ground, file, log = None, None, []
     kind = (
         Path(data).suffix.lower()
         if isinstance(data, (str, Path))
         else ""
     )
+    if kind == ".dat" and _is_unified(Path(data)):
+        kind = ".ohm"
     if kind == ".dat":
-        table, ground, slope, frequency = _read_res2dinv(
-            Path(data), log
-        )
+        file = read_res2dinv(Path(data))
+        if file.dates:
+            raise SurveyError(
+                f"{Path(data).name!r} has {len(file.dates)} dates. "
+                "Give it to TimeLapse().fit, or read them with "
+                "read_ert_dates."
+            )
+        table, ground, log = file.table, file.ground, file.log
     elif kind in (".data", ".ohm"):
-        table, ground = _read_unified(Path(data))
+        table, ground = _read_unified(Path(data), topography)
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
@@ -120,30 +120,188 @@ def read_ert(
                 "The table has no resistance or resistivity. Name it "
                 "with columns={'your column': 'resistance'}."
             )
+    tape = ground_tape = False
+    if file is not None:
+        tape, ground_tape = file.tape, file.ground_tape
     if topography is not None:
-        ground, slope = read_ground(topography), False
-    table = _same_sign(leave_far(table, log), log)
-    if slope:
-        # Without the hill, the file has the distances of the tape.
-        survey = ElectricalSurvey(table).with_topography(
-            ground, along_ground=True
+        ground, tape = read_ground(topography), False
+        ground_tape = False
+    return _make(table, ground, tape, ground_tape, file, log)
+
+
+@with_docs(SHARED_DOCS)
+def read_ert_dates(
+    data: SurveyLike,
+    *,
+    topography: SurveyLike | None = None,
+) -> dict[str, ElectricalSurvey]:
+    """Read a Res2dinv file that has several dates.
+
+    Parameters
+    ----------
+    data : str or path-like
+        A Res2dinv file (``.dat``) with "Time sequence data".
+    topography : str, path-like or DataFrame, optional
+        As in :func:`read_ert`.
+
+    Returns
+    -------
+    dict of ElectricalSurvey
+        One survey for each date, in the order of the file, such as
+        ``"0 Hours"`` and ``"10 Hours"``. Give it to
+        :class:`~watex.TimeLapse`. A measurement that is missing at a
+        date, 0 in the file, is left out of this date.
+
+    See Also
+    --------
+    read_ert : For a file with one date.
+
+    Examples
+    --------
+    >>> import watex as wx
+    >>> dates = wx.read_ert_dates("dam.dat")  # doctest: +SKIP
+    >>> wx.TimeLapse().fit(dates)  # doctest: +SKIP
+    """
+    if (
+        not isinstance(data, (str, Path))
+        or Path(data).suffix.lower() != ".dat"
+    ):
+        raise SurveyError(
+            "Only a Res2dinv file (.dat) has several dates. Give one "
+            "file for each date to TimeLapse().fit."
         )
+    file = read_res2dinv(Path(data))
+    if not file.dates:
+        raise SurveyError(
+            f"{Path(data).name!r} has one date. Read it with "
+            "read_ert, or give one file for each date to TimeLapse."
+        )
+    tape, ground_tape = file.tape, file.ground_tape
+    ground = file.ground
+    if topography is not None:
+        ground, tape = read_ground(topography), False
+        ground_tape = False
+    name = (
+        "resistance" if "resistance" in file.table else "resistivity"
+    )
+    out = {}
+    for date, values in file.dates.items():
+        log = list(file.log)
+        there = values != 0
+        if not there.all():
+            log.append(
+                f"{(~there).sum()} measurement(s) are missing at this "
+                "date."
+            )
+        table = file.table.assign(**{name: values})[there]
+        out[date] = _make(
+            table.reset_index(drop=True),
+            ground,
+            tape,
+            ground_tape,
+            file,
+            log,
+        )
+    return out
+
+
+def _make(
+    table: pd.DataFrame,
+    ground: pd.DataFrame | None,
+    tape: bool,
+    ground_tape: bool,
+    file: Res2dinvFile | None,
+    log: list[str],
+) -> ElectricalSurvey:
+    """Return the survey, with horizontal distances."""
+    buried = [name for name in DEPTHS if name in table]
+    aside = [name for name in ASIDE if name in table]
+    if (table[buried] > 0).any(axis=None) or (
+        table[aside].fillna(0) != 0
+    ).any(axis=None):
+        table = _leave_null(table, log)
+    else:
+        table = leave_far(table, log)
+    table = _same_sign(table, log)
+    known: dict[str, Any] = {} if file is None else file.known
+    if ground is not None and ground_tape:
+        # Without the hill, the file has the distances of the tape.
+        survey = ElectricalSurvey(table)
+        survey.known = known
+        survey = survey.with_topography(ground, along_ground=True)
         log.append(
             "The distances of this file follow the slope. They were "
             "changed into horizontal ones."
         )
+    elif ground is not None and tape and np.ptp(ground["elevation"]):
+        flat = ElectricalSurvey(table)
+        start = float(flat.electrodes["x"].min())
+        move = from_tape(ground, start)
+        frame = flat.to_frame().drop(columns="resistivity")
+        for pole in "abmn":
+            frame[pole] = move(frame[pole])
+        survey = ElectricalSurvey(frame, ground)
+        survey.known = move_known(known, move)
+        log.append(
+            "In this file, the topography has horizontal distances, "
+            "and the electrodes those of a tape on the slope, as "
+            "Res2dinv asks. Those of the electrodes were changed into "
+            "horizontal ones."
+        )
     else:
         survey = ElectricalSurvey(table, ground)
+        survey.known = known
     survey.log[:0] = log
-    survey.frequency = frequency
+    if file is not None and file.under_water and survey.water:
+        survey = _from_water(survey)
+    if file is not None:
+        survey.frequency = file.frequency
+        survey.coordinates = file.coordinates
     return survey
+
+
+def _from_water(survey: ElectricalSurvey) -> ElectricalSurvey:
+    """Change resistivities that already count the water."""
+    x, height = survey.electrodes[["x", "elevation"]].to_numpy().T
+    if (survey.water.depth(x, height) <= 0).any():
+        raise SurveyError(
+            "Some electrodes of this file are on dry ground, and its "
+            "resistivities were calculated for electrodes that are "
+            "all under water. Write the resistances in the file, or "
+            "the resistivities with the usual geometric factor."
+        )
+    value = survey.data["resistivity"].to_numpy()
+    survey = survey.with_data(
+        resistance=value / survey.water.geometric_factor(survey)
+    )
+    survey.log.append(
+        "The resistivities of this file already count the water. They "
+        "were changed into those of the usual geometric factor."
+    )
+    return survey
+
+
+def _leave_null(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
+    """Leave out what can not be measured between boreholes."""
+    null = find_null(table)
+    if not null.any():
+        return table
+    if null.all():
+        raise SurveyError(
+            "No measurement can have a voltage: check the depths."
+        )
+    log.append(
+        f"{null.sum()} measurement(s) were left out: over a uniform "
+        "ground, their voltage is 0."
+    )
+    return table[~null].reset_index(drop=True)
 
 
 def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     """Exchange M and N where the expected voltage is negative."""
     if "resistance" not in table or "n" not in table:
         return table
-    poles = table.columns.intersection([*"abmn"])
+    poles = table.columns.intersection([*"abmn", *BEYOND])
     probe = ElectricalSurvey(table[poles])
     turned = probe.geometric_factor < 0
     if not turned.any():
@@ -152,6 +310,12 @@ def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     table.loc[turned, ["m", "n"]] = table.loc[
         turned, ["n", "m"]
     ].to_numpy()
+    for kind in ("depth", "aside"):
+        one, other = f"m_{kind}", f"n_{kind}"
+        if {one, other} & set(table):
+            both = table.reindex(columns=[one, other]).fillna(0.0)
+            both[turned] = both.loc[turned, [other, one]].to_numpy()
+            table[[one, other]] = both
     # Many instruments write the size of the voltage without its sign.
     signed = (table["resistance"] < 0).any()
     if signed:
@@ -192,8 +356,18 @@ _UNIFIED = {
 _PARTS = {"ma": 1e-3, "mv": 1e-3, "%": 1e-2}
 
 
+def _is_unified(path: Path) -> bool:
+    """Tell if a file begins with the number of its electrodes."""
+    with open(path, encoding="utf-8", errors="replace") as file:
+        first, second = file.readline(), file.readline()
+    return (
+        re.match(r"\s*\d+\s*(#|$)", first) is not None
+        and re.match(r"\s*#\s*x\b", second) is not None
+    )
+
+
 def _read_unified(
-    path: Path,
+    path: Path, topography: SurveyLike | None = None
 ) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     """Read the electrodes and the measurements of pyGIMLi and BERT."""
     text = path.read_text(encoding="utf-8", errors="replace")
@@ -217,7 +391,10 @@ def _read_unified(
         table["error"] = table["error"].clip(lower=1e-6)
     if not {"a", "m"} <= set(table):
         raise SurveyError(f"{path.name!r} does not name A and M.")
+    if _is_height(places):
+        places["z"] = places.pop("y")
     x = places["x"].to_numpy()
+    under = _find_depths(places, topography)
     for pole in table.columns.intersection([*"abmn"]):
         number = table[pole].to_numpy().astype(int)
         if number.max() > len(x):
@@ -227,14 +404,59 @@ def _read_unified(
             )
         # An electrode with the number 0 is far away.
         table[pole] = np.where(number > 0, x[number - 1], np.nan)
-    if "y" in places and np.ptp(places["y"]) > 0 and "z" not in places:
-        places["z"] = places["y"]
+        if under is not None:
+            table[f"{pole}_depth"] = np.where(
+                number > 0, under[number - 1], np.nan
+            )
     ground = None
-    if "z" in places and np.ptp(places["z"]) > 0:
+    if under is None and "z" in places and np.ptp(places["z"]) > 0:
         ground = places[["x", "z"]].set_axis(
             ["x", "elevation"], axis=1
         )
     return table, ground
+
+
+def _is_height(places: pd.DataFrame) -> bool:
+    """Tell if the second column is the elevation of a line.
+
+    BERT writes a line as x, y and z, with its elevation in y and only
+    zeros in z.
+    """
+    if "y" not in places or np.ptp(places["y"]) == 0:
+        return False
+    if "z" not in places:
+        return True
+    once = places["x"].round(3).nunique() == len(places)
+    return once and np.ptp(places["z"]) == 0
+
+
+def _find_depths(
+    places: pd.DataFrame, topography: SurveyLike | None
+) -> NDArray | None:
+    """Return the depths of electrodes that are in boreholes.
+
+    These files give the elevation of each electrode, and do not say
+    where the ground is. Several elevations at one distance are a
+    borehole. The ground is then at 0, or the topography says it.
+    """
+    if "z" not in places:
+        return None
+    if "y" in places and np.ptp(places["y"]) > 0:
+        return None
+    if places["x"].round(3).nunique() == len(places):
+        return None
+    ground = 0.0
+    if topography is not None:
+        hill = read_ground(topography).sort_values("x")
+        ground = np.interp(places["x"], hill["x"], hill["elevation"])
+    under = (ground - places["z"]).to_numpy()
+    if (under < -1e-6).any():
+        raise SurveyError(
+            "The electrodes of this file are in boreholes, and some "
+            "are higher than the ground. Give its elevation with "
+            "`topography`."
+        )
+    return np.maximum(under, 0.0)
 
 
 def _read_part(
@@ -302,221 +524,3 @@ def _read_wda(path: Path) -> pd.DataFrame:
             "instrument, and read the .dat file."
         )
     return table
-
-
-def _read_res2dinv(
-    path: Path, log: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame | None, bool, float | None]:
-    """Read the format of Res2dinv, with IP, errors and topography."""
-    text = path.read_text(encoding="utf-8", errors="replace")
-    lines = [line.strip() for line in text.splitlines()]
-    try:
-        return _parse(lines, log)
-    except (IndexError, ValueError) as error:
-        if isinstance(error, SurveyError):
-            raise
-        raise SurveyError(
-            f"{path.name!r} does not follow the Res2dinv format: "
-            f"{error}."
-        ) from error
-
-
-def _parse(
-    lines: list[str], log: list[str]
-) -> tuple[pd.DataFrame, pd.DataFrame | None, bool, float | None]:
-    # Title, spacing, then the number of the array.
-    kind = int(_numbers(lines[2])[0])
-    at = 3
-    resistance = False
-    if kind == _GENERAL:
-        # Sub-array, a line of text, then 0 or 1.
-        resistance = int(_numbers(lines[5])[0]) == 1
-        at = 6
-        if lines[at].lower().startswith("type of geometric"):
-            at += 2
-    elif kind not in _ARRAYS:
-        names = ", ".join(f"{k} ({v[0]})" for k, v in _ARRAYS.items())
-        raise SurveyError(
-            f"Array number {kind} of Res2dinv is not read yet. WATex "
-            f"reads {names} and {_GENERAL} (general)."
-        )
-    elif lines[at].lower().startswith("type of measurement"):
-        resistance = int(_numbers(lines[at + 1])[0]) == 1
-        at += 2
-    count = int(_numbers(lines[at])[0])
-    middle = int(_numbers(lines[at + 1])[0]) == 1
-    # 11 is a chargeability in several windows of time.
-    polarized = int(_numbers(lines[at + 2])[0]) in (1, 11)
-    several = int(_numbers(lines[at + 2])[0]) == 11
-    at += 3
-    name = unit = ""
-    window: list[float] = []
-    if polarized:
-        name, unit = lines[at].lower(), lines[at + 1].lower()
-        window = _numbers(lines[at + 2])
-        at += 3
-    errors = lines[at].lower().startswith("error estimate")
-    if errors:
-        # The errors have the unit of the data.
-        at += 3
-    rows = [_numbers(line) for line in lines[at : at + count]]
-    if len(rows) < count or len({len(r) for r in rows if r}) > 2:
-        raise SurveyError(
-            f"The file announces {count} measurements, but they could "
-            "not all be read."
-        )
-    at += count
-    hill = None
-    if kind == _GENERAL:
-        place, values, hill = _general(rows)
-    else:
-        place, values = _usual(rows, kind, middle)
-    table = pd.DataFrame(place, columns=list("abmn"))
-    value = "resistance" if resistance else "resistivity"
-    table[value] = values[:, 0]
-    at_value = 1
-    if errors:
-        size = np.abs(values[:, 0])
-        table["error"] = np.maximum(values[:, 1], 1e-6 * size) / size
-        at_value = 2
-    if several:
-        window = _join_windows(values, at_value, window, log)
-    if polarized:
-        _add_polarization(
-            table, values[:, at_value], name, unit, window, log
-        )
-    # For a phase, the second number is the frequency.
-    spectral = "phase" in table and len(window) > 1 and window[1] > 0
-    ground, slope = _ground(lines[at:])
-    if ground is None and hill is not None:
-        ground = hill
-        log.append(
-            "The elevations written beside the electrodes were read."
-        )
-    return table, ground, slope, window[1] if spectral else None
-
-
-def _join_windows(
-    values: NDArray, at: int, window: list[float], log: list[str]
-) -> list[float]:
-    """Put the mean of the windows of time in the first column.
-
-    The line has their number, the delay, and the length of each.
-    """
-    count = int(window[0])
-    length = np.array(window[2 : 2 + count])
-    parts = values[:, at : at + count]
-    if count < 1 or parts.shape[1] != count or len(length) != count:
-        raise ValueError("the windows of time do not agree")
-    values[:, at] = parts @ length / length.sum()
-    log.append(
-        f"The chargeability is the mean of {count} windows of time, "
-        f"{length.sum():g} s in all. Long windows count more."
-    )
-    return [window[1], float(length.sum())]
-
-
-def _general(
-    rows: list[list[float]],
-) -> tuple[NDArray, NDArray, pd.DataFrame | None]:
-    """Read lines: count, x and z of each electrode, then values."""
-    place = np.full((len(rows), 4), np.nan)
-    order = {2: (0, 2), 3: (0, 2, 3), 4: (0, 1, 2, 3)}
-    values, points = [], []
-    for i, row in enumerate(rows):
-        n = int(row[0])
-        if n not in order:
-            raise SurveyError(
-                f"Measurement {i} has {n} electrodes. Expected 2 to 4."
-            )
-        place[i, order[n]] = row[1 : 1 + 2 * n : 2]
-        points += zip(
-            row[1 : 1 + 2 * n : 2], row[2 : 1 + 2 * n : 2], strict=True
-        )
-        values.append(row[1 + 2 * n :])
-    hill = pd.DataFrame(points, columns=["x", "elevation"])
-    hill = hill.drop_duplicates().sort_values("x", ignore_index=True)
-    # Two heights at one place are electrodes in a borehole.
-    if hill["x"].duplicated().any() or np.ptp(hill["elevation"]) == 0:
-        hill = None
-    return place, np.array(values, dtype=float), hill
-
-
-def _usual(
-    rows: list[list[float]], kind: int, middle: bool
-) -> tuple[NDArray, NDArray]:
-    """Read lines: position, dipole, separation if any, values."""
-    table = np.array(rows, dtype=float)
-    first, dipole = table[:, 0], table[:, 1]
-    n = np.ones(len(table))
-    values = table[:, 2:]
-    if kind not in _WITHOUT_N:
-        n, values = table[:, 2], table[:, 3:]
-    place = np.column_stack(
-        np.broadcast_arrays(*_ARRAYS[kind][1](dipole, np.abs(n)))
-    ).astype(float)
-    # A negative separation is a line measured the other way.
-    place[n < 0] *= -1
-    start = np.nanmin(place, axis=1)
-    if middle:
-        start = (start + np.nanmax(place, axis=1)) / 2
-    return place + (first - start)[:, None], values
-
-
-def _add_polarization(
-    table: pd.DataFrame,
-    values: NDArray,
-    name: str,
-    unit: str,
-    window: list[float],
-    log: list[str],
-) -> None:
-    if "mrad" in unit or "phase" in name:
-        # Res2dinv counts a polarized ground as positive.
-        table["phase"] = -values
-        log.append(
-            "The sign of the phase was changed: in WATex it is "
-            "negative for a polarized ground."
-        )
-        return
-    if "mv/v" in unit.replace(" ", ""):
-        table["chargeability"] = values
-        return
-    if unit.startswith("ms") and len(window) > 1 and window[1] > 0:
-        # The file gives the area under the decay curve: its mean
-        # height is this area divided by the length of the window.
-        table["chargeability"] = values / window[1]
-        log.append(
-            "The chargeability was changed from ms to mV/V with the "
-            f"window of {window[1]:g} s written in the file."
-        )
-        return
-    log.append(
-        f"The column {name!r} ({unit}) was not read. WATex reads a "
-        "phase in mrad and a chargeability in mV/V or ms."
-    )
-
-
-def _ground(lines: list[str]) -> tuple[pd.DataFrame | None, bool]:
-    """Read the topography after the measurements, if there is one.
-
-    Tell also if its distances are measured along the slope.
-    """
-    start = 0
-    if lines and lines[0].lower().startswith("topography"):
-        start = 1
-    if len(lines) < start + 2:
-        return None, False
-    flag, count = (_numbers(line) for line in lines[start : start + 2])
-    if not flag or int(flag[0]) not in (1, 2) or not any(count):
-        return None, False
-    n = int(count[0])
-    points = [
-        _numbers(line)[:2] for line in lines[start + 2 : start + 2 + n]
-    ]
-    ground = pd.DataFrame(points, columns=["x", "elevation"])
-    return ground, int(flag[0]) == 2
-
-
-def _numbers(line: str) -> list[float]:
-    return [float(part) for part in re.split(r"[,;\s]+", line) if part]

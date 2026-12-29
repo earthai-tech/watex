@@ -1,0 +1,57 @@
+.. _release-2-3-0:
+
+Version 2.3.0
+=============
+
+|Feature| |New| |Enhancement| |Docs|
+
+*Not released yet*
+
+WATex 2.3 sees a strong rock at depth better, and goes further on landfills.
+
+Highlights
+----------
+
+- |Feature| **A strong rock at depth.** ``wx.ERT(style="sharp", error="auto")`` finds the fresh rock under a weathered layer, with a clear top
+  and without a borehole. On simulated lines with good measurements, the section is about twice as close to the true ground. See
+  :ref:`guide-ert-strong-rock`.
+- |New| **Compare settings on your own line.** :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them from the others.
+- |New| **Points that help to read a section.** ``section_dots`` draws rows at round elevations or depths. See :ref:`guide-ert-dots`.
+- |Docs| **Beside RES2DINV.** Five real lines with their published sections, and the options that give each kind of section. See :ref:`guide-ert-res2dinv`.
+- |Feature| **Leachate from two properties.** :class:`~watex.TargetSection` reads the resistivity and the chargeability together, so a clay that conducts as
+  well as leachate is not taken for it. It learns from your wells when you have some, and says how good it is with a well that it did not see.
+  See :ref:`guide-target`.
+- |New| **How sure is the zone.** After ``ip.explore()``, each block has the chance to be leachate, and the area has a range. On 16 simulated landfills, the blocks above 90 % were
+  all leachate. See :ref:`guide-target-chance`.
+- |Feature| **Water content of a waste.** :class:`~watex.WaterContent` gives how much water a landfill holds, as a range. With two boreholes, the error of the mean was 1.5 % of the volume on 24
+  simulated landfills. See :ref:`guide-water-content`.
+- |Feature| **Under a river or a lake.** Say how deep the water is and how well it conducts, and the section begins at the bottom, without a false conductive layer. See :ref:`guide-ert-water`.
+- |Feature| **Electrodes in boreholes.** Put electrodes down two boreholes, and see between them at a depth that a line on the ground can not reach. See
+  :ref:`guide-ert-electrodes-in-boreholes`.
+- |Feature| **Electrodes beside the line.** Give their distance from it, and the section counts it: useful for the IP and in narrow streets. See :ref:`guide-ert-electrodes-beside`.
+- |New| **Long lines.** :func:`~watex.join_surveys` puts the parts of a line together, and long lines need less memory. ``ert.save_section`` writes a section for Surfer. See
+  :ref:`guide-ert-long-lines`.
+- |New| **The top of the rock.** ``ert.find_rock()`` gives its depth all along a line, without a borehole. See :ref:`guide-ert-find-rock`.
+- |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
+
+What changes for you
+--------------------
+
+- |Fix| **Files of BERT.** The topography of a line written with ``x``, ``y`` and ``z`` was ignored, without a message. Read such lines again. See :ref:`guide-ert-real-hills`.
+- |Fix| **Files of Res2dinv.** WATex uses what they say after the measurements: fixed regions, known layers, water. A line whose file has one of them, or a topography
+  with horizontal distances, gives another section than in 2.2. See :ref:`guide-ert-res2dinv-file`.
+- |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
+- |Enhancement| **Wider ranges of the polarization.** ``IP.explore`` now counts the error of the resistivity too, so the same line gives slightly other ranges than in 2.2.
+
+Known limits
+------------
+
+- Electrodes beside the line were tested on calculated grounds only.
+- Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
+- Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
+- :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
+- On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
+  IP, and take samples. See :ref:`guide-water-content-real`.
+- The change of the polarization with time was tested on simulated ground only.
+
+The complete list is in the :ref:`changelog <changelog-2-3-0>`.

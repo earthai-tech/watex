@@ -10,12 +10,14 @@ import numpy as np
 import scipy.sparse as sp
 
 from ..api.typing import NDArray
+from ..exceptions import ValidationError
 from ..mesh import Mesh2D
 from ..survey import ElectricalSurvey
 from ..utils.optional import import_optional
 from ..utils.validation import check_option
 from ._section import (
     SectionSolver,
+    add_water,
     combine,
     find_electrodes,
     find_factor,
@@ -33,7 +35,7 @@ class _OtherSolver(ABC):
 
     def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
         self.mesh, self.survey = mesh, survey
-        self._sources = find_electrodes(mesh, survey)
+        self._sources, _ = find_electrodes(mesh, survey)
         self._each = np.arange(mesh.n_cells)
         self._ready: dict[bytes, Any] = {}
         self._uniform = self._voltage(np.ones(mesh.n_cells))
@@ -221,6 +223,21 @@ def make_solver(
         :class:`~watex.forward.SectionSolver`.
     """
     check_option(name, SOLVERS, "solver")
+    if name != "watex" and add_water(mesh, survey) is not None:
+        raise ValidationError(
+            f"solver={name!r} does not calculate electrodes under "
+            "water. Use solver='watex'."
+        )
+    if name != "watex" and survey.beside:
+        raise ValidationError(
+            f"solver={name!r} does not calculate electrodes beside "
+            "the line. Use solver='watex'."
+        )
+    if name == "simpeg" and survey.buried:
+        raise ValidationError(
+            "solver='simpeg' does not calculate electrodes in "
+            "boreholes. Use solver='watex'."
+        )
     return _SOLVERS[name](mesh, survey)
 
 

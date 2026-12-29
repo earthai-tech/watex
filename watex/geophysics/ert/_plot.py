@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 from ...api.options import get_options
 from ...api.typing import ArrayLike, NDArray, Stations
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
+    from ...survey import ElectricalSurvey
     from ._section import ERT
     from ._timelapse import TimeLapse
 
@@ -66,8 +68,14 @@ class View:
 
 def _covered(ert: ERT) -> tuple[NDArray, NDArray]:
     """Return the zone that the measurements describe."""
-    place = ert.survey_.pseudo_position()
-    return place["x"].to_numpy(), place["depth"].to_numpy()
+    survey = ert.survey_
+    place = survey.pseudo_position()
+    x, depth = place["x"].to_numpy(), place["depth"].to_numpy()
+    if survey.buried:
+        # The ground between the boreholes, and around the electrodes.
+        x = np.append(x, survey.electrodes["x"])
+        depth = np.append(depth, survey.depth)
+    return x, depth
 
 
 def _zone(ert: ERT) -> tuple[NDArray, NDArray]:
@@ -118,17 +126,23 @@ def _draw(
     tight: bool = False,
 ) -> Axes:
     name, text = title or ert._name, view.title(ert)
-    x, depth = _covered(ert)
+    survey = ert.survey_
+    pseudo = survey.pseudo_position()
+    x, depth = pseudo["x"].to_numpy(), pseudo["depth"].to_numpy()
     options: dict[str, Any] = {"depth_name": "Pseudo-depth (m)"}
     if view.blocks:
         mesh, table = ert.mesh_, ert.section_
-        options = {"zone": _zone(ert)}
-        if _has_hills(ert):
+        options = {"zone": _zone(ert), "measured": (x, depth)}
+        water = ert.survey_.water
+        if _has_hills(ert) or water is not None:
             options["ground"] = mesh.x, mesh.elevation
+        if water is not None:
+            options["water"] = water.depth
         x, depth = table["x"].to_numpy(), table["depth"].to_numpy()
-    place = ert.survey_.electrodes["x"].to_numpy()
+    place = survey.stations
     values = np.asarray(view.values(ert), dtype=float)
-    points = view.points
+    # Between boreholes, many measurements have the same place.
+    points = view.points or (survey.buried and not view.blocks)
     whole = view.blocks
     if view.blocks and points:
         # Only what is known is drawn, as zones if it is everything.
@@ -155,9 +169,7 @@ def _draw(
         title=f"{name}: {text}" if name else text,
         electrodes=place,
         note=(
-            f"Electrode spacing {np.median(np.diff(place)):g} m"
-            if scale
-            else ""
+            f"Electrode spacing {survey.spacing:g} m" if scale else ""
         ),
         points=points,
         scale=scale,
@@ -171,7 +183,28 @@ def _draw(
     if view.blocks and get_options()["section_boreholes"]:
         ground = options.get("ground", (place, np.zeros(len(place))))
         draw_boreholes(ax, *ground, ert.settings_.boreholes)
+    if view.blocks:
+        draw_buried(ax, survey)
     return ax
+
+
+def draw_buried(ax: Axes, survey: ElectricalSurvey) -> None:
+    """Draw the electrodes of the boreholes."""
+    if not survey.buried:
+        return
+    under = survey.electrodes[survey.depth > 0]
+    ax.plot(
+        under["x"],
+        under["elevation"],
+        linestyle="none",
+        marker="o",
+        markersize=3.5,
+        markerfacecolor="#222222",
+        markeredgecolor="white",
+        markeredgewidth=0.6,
+        zorder=5,
+        gid="electrodes",
+    )
 
 
 def draw_boreholes(
@@ -369,6 +402,8 @@ def chance_view(
 
 def date_view(lapse: TimeLapse, name: str, kind: str) -> View:
     """Return the view of one date of a time-lapse survey."""
+    if kind.startswith("ip_"):
+        return _ip_date_view(lapse, name, kind)
     if kind == "section":
         return View(
             RHO,
@@ -376,17 +411,51 @@ def date_view(lapse: TimeLapse, name: str, kind: str) -> View:
             lambda ert: f"Resistivity, {name}",
             blocks=True,
         )
-    values = lapse.changes_[name]
-    if kind == "clear":
-        values = values.where(lapse.clear_[name], 0.0)
-    size = float(np.abs(lapse.changes_[lapse.dates_[1:]]).max().max())
+    clear = lapse.clear_[name] if kind == "clear" else None
+    return _change_view(
+        lapse, name, lapse.changes_, clear, "resistivity"
+    )
+
+
+def _ip_date_view(lapse: TimeLapse, name: str, kind: str) -> View:
+    if kind == "ip_section":
+        sign = -1 if lapse.ip_ == "phase" else 1
+        unit = (
+            "Minus phase (mrad)"
+            if sign < 0
+            else "Chargeability (mV/V)"
+        )
+        return View(
+            unit,
+            lambda ert: sign * lapse.ip_sections_[name],
+            lambda ert: f"{lapse.ip_.capitalize()}, {name}",
+            blocks=True,
+            log=False,
+        )
+    clear = lapse.ip_clear_[name] if kind == "ip_clear" else None
+    return _change_view(
+        lapse, name, lapse.ip_changes_, clear, lapse.ip_
+    )
+
+
+def _change_view(
+    lapse: TimeLapse,
+    name: str,
+    table: pd.DataFrame,
+    clear: pd.Series | None,
+    what: str,
+) -> View:
+    values = table[name]
+    if clear is not None:
+        values = values.where(clear, 0.0)
+    size = float(np.abs(table[lapse.dates_[1:]]).max().max())
     # Steps that are easy to read, the same on both sides of 0.
     step = max(1.0, _round(size / 6))
     ends = step * np.arange(1, 7)
     return View(
         f"Change since {lapse.dates_[0]} (%)",
         lambda ert: values,
-        lambda ert: f"Change of the resistivity, {name}",
+        lambda ert: f"Change of the {what}, {name}",
         blocks=True,
         log=False,
         levels=lambda ert: np.concatenate([-ends[::-1], ends]),
@@ -421,6 +490,12 @@ VIEWS = {
         RHO,
         lambda ert: ert.section_["resistivity"],
         _headline,
+        blocks=True,
+    ),
+    "conductivity": View(
+        "Conductivity (mS/m)",
+        lambda ert: 1000 / ert.section_["resistivity"],
+        lambda ert: "Conductivity",
         blocks=True,
     ),
     "coverage": View(

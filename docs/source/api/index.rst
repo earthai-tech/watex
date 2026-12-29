@@ -37,6 +37,9 @@ Sections of the ground
    TimeLapse
    ZoneWatch
    MADF
+   TargetSection
+   WaterContent
+   season_temperature
 
 Plan and simulate a survey
 --------------------------
@@ -47,6 +50,8 @@ Plan and simulate a survey
    :toctree: generated/
    :nosignatures:
 
+   make_borehole_survey
+   join_surveys
    make_survey
    ElectricalSurvey
    Mesh2D
@@ -190,6 +195,7 @@ Read files
    read_ves
    read_soundings
    read_ert
+   read_ert_dates
    read_sip
    read_srs
    read_syscal

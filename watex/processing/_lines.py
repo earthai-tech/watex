@@ -22,7 +22,7 @@ from ._lines_tools import (
     reciprocal_keys,
     spread,
 )
-from ._work import POLES, Option, Work, step
+from ._work import DEPTHS, POLES, Option, Work, step
 
 _LOW = Option("low", "From", None, unit="m", empty="start")
 _HIGH = Option("high", "To", None, unit="m", empty="end")
@@ -60,8 +60,7 @@ def geometry(work: Work, *, most: float | None) -> str:
     if most is None:
         # A dipole-dipole with a separation of 10 has a factor of 4147
         # times its dipole.
-        places = survey.electrodes["x"].to_numpy()
-        most = 5000 * float(np.median(np.diff(places)))
+        most = 5000 * survey.spacing
     count = work.reject(np.abs(survey.geometric_factor) > most)
     return f"{count} measurement(s) with a factor over {most:g} m."
 
@@ -157,7 +156,8 @@ def line_spikes(
             "text",
             unit="m",
             tip="Distances of the electrodes to leave out, such as "
-            "10, 45. Leave it empty to find them.",
+            "10, 45. Leave it empty to find them. In a borehole, add "
+            "the depth: 10:3 is 3 m deep.",
             empty="found from the data",
         ),
         Option(
@@ -181,6 +181,8 @@ def bad_electrodes(
     x = work.table[list(POLES)].to_numpy()
     if places is None:
         found = find_electrodes(work, times)
+    elif work.is_buried:
+        return _leave_buried(work, places)
     else:
         found = read_places(work, places)
     if not found:
@@ -188,6 +190,34 @@ def bad_electrodes(
     count = work.reject(np.isin(x, found).any(axis=1))
     names = ", ".join(f"{one:g}" for one in found)
     return f"Electrode(s) at {names} m: {count} value(s) rejected."
+
+
+def _leave_buried(work: Work, text: str) -> str:
+    """Reject electrodes at a distance and a depth, as ``10:3``."""
+    x = work.table[list(POLES)].to_numpy(float)
+    deep = work.table[list(DEPTHS)].fillna(0).to_numpy(float)
+    wrong = np.zeros(len(x), dtype=bool)
+    names = text.replace(";", ",").split(",")
+    for name in names:
+        try:
+            place, _, depth = name.partition(":")
+            place, depth = float(place), float(depth or 0)
+        except ValueError:
+            raise ValidationError(
+                "Write the electrodes as a distance and a depth, such "
+                f"as '10:3, 10:4', not {text!r}."
+            ) from None
+        here = np.abs(x - place) < 0.01
+        here &= np.abs(deep - depth) < 0.01
+        if not here.any():
+            raise ValidationError(
+                f"There is no electrode at {place:g} m, {depth:g} m "
+                "deep."
+            )
+        wrong |= here.any(axis=1)
+    count = work.reject(wrong)
+    names = ", ".join(name.strip() for name in names)
+    return f"Electrode(s) at {names}: {count} value(s) rejected."
 
 
 def find_electrodes(work: Work, times: float = 3.0) -> list[float]:

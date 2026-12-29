@@ -19,8 +19,8 @@ File formats
    * - File
      - What it must contain
    * - Res2dinv, ``.dat``
-     - The usual arrays or the general format, with the topography and the IP if they are
-       there
+     - The usual arrays or the general format, with the topography, the IP and the other
+       parts of :ref:`guide-ert-res2dinv-file`
    * - WDA resistivity meter, ``.WDA``
      - A Wenner line
    * - pyGIMLi and BERT, ``.data`` or ``.ohm``
@@ -57,6 +57,80 @@ high.
 Give the resistance when you have it. The apparent resistivity of the instrument was
 calculated with a :term:`geometric factor` for the distances that somebody typed, and
 WATex cannot see if they were wrong.
+
+.. _guide-ert-res2dinv-file:
+
+Parts of a Res2dinv file
+------------------------
+
+After its measurements, a Res2dinv file can say what is known of the ground. WATex reads
+these parts, and ``ERT().fit`` uses them:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Part of the file
+     - What WATex does with it
+   * - Fixed regions, rectangles or triangles
+     - The section stays near their resistivity. A large weight in the file gives a small
+       ``error`` of the :class:`~watex.KnownZone`
+   * - "Sharp layers present"
+     - Nothing is smoothed across these limits, as with ``borders`` of
+       :class:`~watex.SectionSettings`
+   * - Floating electrodes
+     - The water keeps its resistivity down to the bottom, and the ground begins there
+   * - Electrodes on the bottom of the water
+     - The calculation counts the water: see :ref:`guide-ert-water`
+   * - Topography
+     - With the number 2, all the distances follow the slope. With 1, only those of the
+       electrodes do. Both become horizontal
+   * - Global coordinates
+     - They are in ``survey.coordinates``
+   * - Remote electrodes B and N
+     - The apparent resistivity is corrected for their places. The section is then
+       calculated as if they were infinitely far
+   * - "Time sequence data"
+     - :class:`~watex.TimeLapse` takes the file, and :func:`~watex.read_ert_dates` gives
+       one survey for each date
+   * - IP as a percent frequency effect
+     - It becomes a chargeability in mV/V
+
+This line has a borehole at 25 m, where the rock was measured from 6 to 9 m deep:
+
+.. code-block:: pycon
+
+   >>> from pathlib import Path
+   >>> from tempfile import mkdtemp
+   >>> plan = wx.make_survey("wenner", n_electrodes=24, spacing=2, dipoles=range(1, 8))
+   >>> mesh = wx.Mesh2D.from_survey(plan)
+   >>> rho = mesh.fill(1000)
+   >>> rho[mesh.box(depth=(0, 4))] = 100
+   >>> line = wx.Ground2D(mesh, rho).simulate(plan, noise=0.01, random_state=0)
+   >>> table = line.to_frame()
+   >>> table["spacing"] = table["m"] - table["a"]
+   >>> values = table[["a", "spacing", "resistivity"]].to_string(header=False, index=False)
+   >>> start = ["Village line", "2", "1", str(len(line)), "0", "0"]
+   >>> region = ["0", "1", "R", "22,6", "28,9", "1000", "5", "0", "0"]
+   >>> file = Path(mkdtemp()) / "village.dat"
+   >>> _ = file.write_text("\n".join([*start, values, *region]))
+   >>> survey = wx.read_ert(file)
+   >>> survey.known["zones"]
+   [{'x': (22.0, 28.0), 'depth': (6.0, 9.0), 'resistivity': 1000.0, 'error': 0.1}]
+   >>> def rock(ert):
+   ...     table = ert.section_
+   ...     part = table["x"].between(18, 32) & table["depth"].between(6, 9)
+   ...     return round(table[part]["resistivity"].median(), -1)
+   >>> known, usual = wx.ERT().fit(survey), wx.ERT().fit(line)
+   >>> print(f"with the borehole {rock(known):.0f}, without it {rock(usual):.0f} ohm.m")
+   with the borehole 730, without it 500 ohm.m
+
+The true rock has 1000 ohm.m. To see the section without what the file says, write
+``survey.known = {}`` before the fit.
+
+.. warning::
+
+   Files with electrodes in boreholes (arrays 12 and 13) are read too. See :ref:`guide-ert-electrodes-in-boreholes`.
 
 Effect of the topography
 ------------------------

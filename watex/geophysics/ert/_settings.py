@@ -149,6 +149,19 @@ class SectionSettings:
     deep_smoothing : float, default=1.0
         Each row is smoothed this many times more than the one above.
         With 1.1, false zones at depth are rarer.
+    cooling : float, default=5.0
+        Largest decrease of the smoothing in one iteration. The first
+        section is very simple, and detail comes little by little.
+        With 2 or 3, a ground with strong contrasts is found more
+        safely, in more iterations.
+    sharpness : float, default=1.0
+        Only for ``style="sharp"``, from 0 to 1. With 1, a limit
+        between two layers costs the same whatever its contrast. With
+        0, a strong contrast costs more, so it comes out weaker.
+    edge : float, default=0.1
+        Only for ``style="sharp"``. A change of the resistivity below
+        this part, from a block to the next, is not a limit and stays
+        smooth.
     bounds : (float, float), optional
         Lowest and highest resistivity of the section (ohm.m).
     start : float, optional
@@ -194,6 +207,9 @@ class SectionSettings:
     terrain: str = "follow"
     smoothing: float = 1.0
     deep_smoothing: float = 1.0
+    cooling: float = 5.0
+    sharpness: float = 1.0
+    edge: float = 0.1
     bounds: tuple[float, float] | None = None
     start: float | None = None
     enough: float | None = None
@@ -214,6 +230,8 @@ class SectionSettings:
                 "terrain": [StrOptions(TERRAINS)],
                 "smoothing": POSITIVE,
                 "deep_smoothing": POSITIVE,
+                "cooling": POSITIVE,
+                "edge": POSITIVE,
                 "start": [*POSITIVE, None],
                 "enough": [*POSITIVE, None],
                 "ip_smoothing": POSITIVE,
@@ -225,6 +243,20 @@ class SectionSettings:
             raise ValidationError(
                 "`row_growth` must be 1 or more: the data see less "
                 "detail with depth."
+            )
+        if self.cooling <= 1:
+            raise ValidationError(
+                "`cooling` must be more than 1: the smoothing has to "
+                "decrease."
+            )
+        try:
+            fair = 0 <= self.sharpness <= 1
+        except TypeError:
+            fair = False
+        if not fair:
+            raise ValidationError(
+                "`sharpness` must be from 0 to 1, got "
+                f"{self.sharpness!r}."
             )
         if self.cells < 2:
             raise ValidationError("`cells` must be 2 or more.")
@@ -310,6 +342,39 @@ class SectionSettings:
     def change(self, **values: Any) -> SectionSettings:
         """Return the same settings with some other values."""
         return replace(self, **values)
+
+    def with_known(self, survey: ElectricalSurvey) -> SectionSettings:
+        """Return settings with what the file says of the ground.
+
+        A file of Res2dinv can give known regions and known limits.
+        They are in ``survey.known``, and come after those of these
+        settings. :class:`~watex.ERT` does it by itself.
+
+        Parameters
+        ----------
+        survey : ElectricalSurvey
+            The line that :func:`~watex.read_ert` gave.
+
+        Returns
+        -------
+        SectionSettings
+        """
+        known = dict(getattr(survey, "known", None) or {})
+        # The water is over the ground, not a part of the section.
+        known.pop("water", None)
+        if not known:
+            return self
+        more = SectionSettings(**known)
+        return self.change(
+            zones=[
+                *self.zones,
+                *(z for z in more.zones if z not in self.zones),
+            ],
+            borders=[
+                *self.borders,
+                *(b for b in more.borders if b not in self.borders),
+            ],
+        )
 
     def with_rock(
         self,

@@ -8,7 +8,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-__version__ = "2.2.0"
+__version__ = "2.3.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
@@ -70,7 +70,9 @@ _PUBLIC = {
     "SurveyFeatures": "pipeline",
     "SurveyPipeline": "pipeline",
     "TargetBodies": "interpretation",
+    "TargetSection": "geophysics.target",
     "TimeLapse": "geophysics.ert",
+    "WaterContent": "geophysics.moisture",
     "TurbidityCurve": "hydrology",
     "VerticalSounding": "geophysics.ves",
     "View3D": "interpretation",
@@ -83,16 +85,20 @@ _PUBLIC = {
     "collect_features": "learning",
     "flow_classes": "learning",
     "get_options": "api.options",
+    "join_surveys": "processing",
+    "make_borehole_survey": "survey",
     "make_survey": "survey",
     "option_context": "api.options",
     "permeability_classes": "learning",
     "plot_lines": "geophysics.ert",
+    "season_temperature": "geophysics.ert",
     "plot_map": "plotting",
     "apply_look": "plotting",
     "plot_soundings": "geophysics.ves",
     "read_boreholes": "io",
     "read_erp": "io",
     "read_ert": "io",
+    "read_ert_dates": "io",
     "read_flow_tests": "io",
     "read_gradient": "io",
     "read_syscal": "io",

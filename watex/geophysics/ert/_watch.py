@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 _LOOK_FOR = ("fall", "rise", "both")
 _COMPARE = ("line", "alone")
+_VALUES = ("resistivity", "polarization")
 #: Chances in 100 that a normal date stays inside of its limits.
 _CHANCE = 0.99
 #: A normal range from fewer dates is hardly known.
@@ -103,6 +104,10 @@ class ZoneWatch(BaseSurveyModel):
         ``"line"`` takes away what the rest of the line does at the
         same depth, such as the effect of the rain and of the
         temperature. ``"alone"`` keeps it.
+    value : {"resistivity", "polarization"}, default="resistivity"
+        What to follow. ``"polarization"`` needs a ``TimeLapse`` made
+        with :class:`~watex.IP`. In a landfill, new leachate often
+        makes it rise: use ``look_for="rise"``.
     repeat : int, default=2
         Number of dates in a row outside of the limits that make an
         alarm. Before, the zone is only to watch.
@@ -111,11 +116,11 @@ class ZoneWatch(BaseSurveyModel):
     Attributes
     ----------
     history_ : DataFrame
-        One row for each date and zone: the ``resistivity`` (ohm.m),
-        its ``change`` since the first date (%), the ``difference``
-        with the normal dates (%), its limits ``low`` and ``high``
-        (%), and the ``state``: ``"learning"``, ``"normal"``,
-        ``"watch"`` or ``"alarm"``.
+        One row for each date and zone: the ``resistivity`` (ohm.m)
+        or the polarization that is followed, its ``change`` since
+        the first date (%), the ``difference`` with the normal dates
+        (%), its limits ``low`` and ``high`` (%), and the ``state``:
+        ``"learning"``, ``"normal"``, ``"watch"`` or ``"alarm"``.
     zones_ : DataFrame
         One row for each zone: its place, its state at the last date,
         the smallest ``fall`` and ``rise`` that it can show (%),
@@ -160,6 +165,7 @@ class ZoneWatch(BaseSurveyModel):
         "limit": [*POSITIVE, None],
         "look_for": [StrOptions(_LOOK_FOR)],
         "compare": [StrOptions(_COMPARE)],
+        "value": [StrOptions(_VALUES)],
         "repeat": [whole_from(1)],
     }
 
@@ -171,6 +177,7 @@ class ZoneWatch(BaseSurveyModel):
         limit: float | None = None,
         look_for: str = "fall",
         compare: str = "line",
+        value: str = "resistivity",
         repeat: int = 2,
         verbose: int | bool | None = None,
     ) -> None:
@@ -179,6 +186,7 @@ class ZoneWatch(BaseSurveyModel):
         self.limit = limit
         self.look_for = look_for
         self.compare = compare
+        self.value = value
         self.repeat = repeat
         self.verbose = verbose
 
@@ -201,6 +209,11 @@ class ZoneWatch(BaseSurveyModel):
                 "TimeLapse().fit(surveys)."
             )
         lapse._check_fitted()
+        if self.value == "polarization" and lapse.ip_ is None:
+            raise ValidationError(
+                "This TimeLapse has no polarization. Make it with "
+                "TimeLapse(IP())."
+            )
         dates, count = lapse.dates_, self.n_normal
         if len(dates) <= count:
             raise ValidationError(
@@ -268,11 +281,14 @@ class ZoneWatch(BaseSurveyModel):
         """Return the history of one zone, with its limits."""
         x, depth = (zone.x1, zone.x2), (zone.depth1, zone.depth2)
         found = lapse.zone(x, depth)
-        logs = np.log(found["resistivity"].to_numpy())
+        polarized = self.value == "polarization"
+        name = lapse.ip_ if polarized else "resistivity"
+        table = lapse.ip_sections_ if polarized else lapse.sections_
+        logs = np.log(np.abs(found[name].to_numpy()))
         moved = logs - logs[0]
         value = moved
         if self.compare == "line":
-            rest = _move_of_rest(lapse, x, depth)
+            rest = _move_of_rest(table, lapse.dates_, x, depth)
             if rest is None:
                 log.append(
                     f"{zone.zone}: the line is too short to compare "
@@ -303,8 +319,8 @@ class ZoneWatch(BaseSurveyModel):
             {
                 "date": lapse.dates_,
                 "zone": zone.zone,
-                "resistivity": found["resistivity"].to_numpy(),
-                "change": found["change"].to_numpy(),
+                name: found[name].to_numpy(),
+                "change": 100 * np.expm1(moved),
                 "difference": 100 * np.expm1(value),
                 "low": 100 * np.expm1(low),
                 "high": 100 * np.expm1(high),
@@ -496,7 +512,8 @@ def _see(lapse: TimeLapse, zone: Any) -> float:
 
 
 def _move_of_rest(
-    lapse: TimeLapse,
+    table: pd.DataFrame,
+    dates: list[str],
     x: tuple[float, float],
     depth: tuple[float, float],
 ) -> NDArray | None:
@@ -505,14 +522,13 @@ def _move_of_rest(
     It is a logarithm, for each date. The blocks near the zone are not
     used: a change in the zone spreads there.
     """
-    table = lapse.sections_
     margin = (x[1] - x[0]) / 2
     beside = ~table["x"].between(x[0] - margin, x[1] + margin)
     rest = table[beside & table["depth"].between(*depth)]
     span = table["x"].max() - table["x"].min()
     if len(rest) < _MANY or np.ptp(rest["x"]) < span / 4:
         return None
-    logs = np.log(rest[lapse.dates_].to_numpy())
+    logs = np.log(np.abs(rest[dates].to_numpy()))
     # The median forgets another leak elsewhere on the line.
     return np.median(logs - logs[:, :1], axis=0)
 

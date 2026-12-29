@@ -6,7 +6,7 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..mesh import Mesh2D
-from ._section import SectionSolver
+from ._section import Links, SectionSolver
 
 __all__ = ["FlowSolver"]
 
@@ -43,7 +43,10 @@ class FlowSolver(SectionSolver):
         observed: NDArray,
     ) -> None:
         self.mesh = mesh
-        self._pumped, self._observed = pumped, observed
+        rows = np.arange(len(pumped))
+        self._links = Links(
+            len(rows), [(1, rows, 0 * rows, observed, pumped)]
+        )
         x, depth = place.T
         self._sources = np.abs(mesh.x[:, None] - x).argmin(axis=0)
         rows = np.abs(mesh.depth[:, None] - depth).argmin(axis=0)
@@ -56,7 +59,3 @@ class FlowSolver(SectionSolver):
             self._potentials(np.ones(mesh.n_cells))
         )
         self.factor = (1 / direct + 1 / mirror) / (4 * np.pi)
-
-    def _combine(self, table: NDArray) -> NDArray:
-        """Return the drawdown of each measurement."""
-        return table[..., self._observed, self._pumped]

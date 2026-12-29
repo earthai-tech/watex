@@ -457,7 +457,7 @@ The tear is between the two largest zones: MADF shows where the leachate is, and
 Limits
 ------
 
-- An anomaly is unusual. MADF does not know if it is a leak, clay, a pipe or a bad electrode. :ref:`IP <guide-ip>` separates water from clay, and
+- An anomaly is unusual. MADF does not know if it is a leak, clay, a pipe or a bad electrode. :ref:`IP <guide-ip>` separates clean water from clay, :ref:`guide-target` looks for leachate with both properties, and
   ``ert.plot("misfit")`` shows the bad measurements.
 - MADF can not see more than the section does. Where ``ert.plot("coverage")`` is low, its answer is not sure.
 - The first points and the last ones have few neighbors, so check a zone at the end of the line twice.

@@ -8,6 +8,7 @@ import numpy as np
 
 from ..api.typing import NDArray
 from ..exceptions import ValidationError
+from ..survey._ground import move_known
 from ..survey._operation import find_windows
 from ._lines_tools import (
     FEW_PAIRS,
@@ -194,8 +195,13 @@ def scale_electrodes(work: Work, *, spacing: float | None) -> str:
     """Give the true spacing of the electrodes, when the instrument had
     another one. The first electrode stays at its place.
     """
-    x = work.survey().electrodes["x"].to_numpy()
-    before = float(np.median(np.diff(x)))
+    if work.is_buried:
+        raise ValidationError(
+            "The electrodes of a borehole have their own spacing. "
+            "Correct their depths in the file."
+        )
+    survey = work.survey()
+    x, before = survey.stations, survey.spacing
     if spacing is None:
         return f"The spacing is {before:g} m. Nothing changed."
     ratio = spacing / before
@@ -228,6 +234,12 @@ def _place(
     for name in POLES:
         places = move(work.table[name].to_numpy(dtype=float))
         work.table[name] = np.round(places, 6)
+    if ground and work.known:
+        work.known = move_known(work.known, move)
+    if ground and work.coordinates is not None:
+        work.coordinates = work.coordinates.assign(
+            x=move(work.coordinates["x"].to_numpy(dtype=float))
+        ).sort_values("x", ignore_index=True)
     if ground and work.topography is not None:
         x = np.round(move(work.topography["x"].to_numpy()), 6)
         work.topography = work.topography.assign(x=x).sort_values(

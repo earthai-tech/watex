@@ -119,13 +119,12 @@ borehole would look for water:
    >>> for name, place in zones.items():
    ...     m = ip.zone(**place, value="chargeability")
    ...     print(f"{name}: {m['low']:.0f} to {m['high']:.0f} mV/V")
-   clay: 27 to 33 mV/V
-   under the clay: 4 to 16 mV/V
-   ground: 3 to 5 mV/V
+   clay: 23 to 32 mV/V
+   under the clay: 4 to 17 mV/V
+   ground: 2 to 5 mV/V
 
-The clay and the ground do not overlap, so the clay is real. Its true value of 25 mV/V is a
-little below its interval: these intervals leave out the error of the resistivity, so they are
-too narrow. Use them to compare zones, and not as exact numbers.
+The clay and the ground do not overlap, so the clay is real. Its true value of 25 mV/V is
+inside its interval, near the low end. Use the intervals to compare zones, and not as exact numbers.
 
 Under the clay, the values are between the two. The true ground there has 4 mV/V, less than
 the whole interval, because the section mixes it with the clay above. Do not write that the clay continues, and do not

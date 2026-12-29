@@ -21,6 +21,8 @@ from ..survey import (
 from ..utils.validation import check_option
 
 POLES = ("a", "b", "m", "n")
+DEPTHS = tuple(f"{pole}_depth" for pole in POLES)
+ASIDE = tuple(f"{pole}_aside" for pole in POLES)
 #: What can be processed, and its name for a person.
 KINDS = {
     "sounding": "Sounding (VES)",
@@ -64,6 +66,10 @@ class Work:
     recordings : SpreadSpectrumSurvey or None
         For ``"recordings"``. The table is calculated from them. A
         step gives a new object here, it never changes this one.
+    known : dict
+        Zones and borders of the ground that the file of a line gives.
+    coordinates : DataFrame or None
+        Places on the Earth that the file of a line gives.
     note : str
         What the last step did.
     """
@@ -75,6 +81,8 @@ class Work:
     recordings: SpreadSpectrumSurvey | None = None
     frequency: float | None = None
     log: list[str] = field(default_factory=list)
+    known: dict[str, Any] = field(default_factory=dict)
+    coordinates: pd.DataFrame | None = None
     note: str = ""
 
     @property
@@ -84,6 +92,12 @@ class Work:
     @property
     def is_line(self) -> bool:
         return self.kind in ("line", "spectral", "recordings")
+
+    @property
+    def is_buried(self) -> bool:
+        """Say if some electrodes are in boreholes."""
+        names = [name for name in DEPTHS if name in self.table]
+        return bool((self.table[names] > 0).any(axis=None))
 
     def copy(self) -> Work:
         """Return the same data, that can be changed alone."""
@@ -128,7 +142,7 @@ class Work:
             for name, array in self.spectra.items()
             if name != "frequency"
         }
-        table = self.table[list(POLES)].assign(**values)
+        table = self.table[_poles(self.table)].assign(**values)
         table = ElectricalSurvey(table, self.topography).to_frame()
         return replace(
             self,
@@ -159,6 +173,7 @@ class Work:
         out = ElectricalSurvey(table, self.topography)
         out.frequency = self.frequency
         out.log = list(self.log)
+        out.known, out.coordinates = self.known, self.coordinates
         return out
 
     def build(self, *, all_rows: bool = False) -> Any:
@@ -178,7 +193,7 @@ class Work:
         return drop_channels(self.recordings, self.table[~rows])
 
     def _build_spectral(self) -> SpectralSurvey:
-        table = self.table[list(POLES)]
+        table = self.table[_poles(self.table)]
         surveys = {}
         for i, frequency in enumerate(self.spectra["frequency"]):
             values = {
@@ -192,6 +207,9 @@ class Work:
             survey.frequency = float(frequency)
             surveys[float(frequency)] = survey
         out = SpectralSurvey(surveys)
+        for survey in out.surveys:
+            survey.known = self.known
+            survey.coordinates = self.coordinates
         out.log = list(self.log)
         return out
 
@@ -240,6 +258,13 @@ class Work:
         self.table["use"] = [
             key not in lost for key in _keys(self.table)
         ]
+
+
+def _poles(table: pd.DataFrame) -> list[str]:
+    """Return the columns that place the electrodes."""
+    return [
+        name for name in (*POLES, *DEPTHS, *ASIDE) if name in table
+    ]
 
 
 def _same(one: Any, other: Any) -> bool:
