@@ -107,12 +107,12 @@ A good rock must also make a good stone. The laboratory measures how fast it wea
 .. code-block:: pycon
 
    >>> stone = cores.find_sound_rock(
-   ...     {"rqd": 25}, {"LA": 30}, missing="ignore"
+   ...     {"rqd": 25}, {"LA": 30}, optional="LA"
    ... )
    >>> stone[["hole", "top"]].set_index("hole")["top"].to_dict()
    {'SC1': 4.5, 'SC2': 9.0, 'SC3': 3.0, 'SC4': nan, 'SC5': 9.0, 'SC6': 4.5}
 
-SC4 has a good RQD, but its stone wears too fast, so it has no good rock for this use. ``missing="ignore"`` keeps the parts where the laboratory made no test.
+SC4 has a good RQD, but its stone wears too fast, so it has no good rock for this use. ``optional`` keeps the parts where the laboratory made no test.
 
 .. important::
 
@@ -145,10 +145,55 @@ the good rock begins in each one, from the cores in their hands.
 - With the default limit, an RQD of 25, WATex gives the same depth in 3 boreholes. In 4 others, it begins 1.2 to 3.1 m deeper, because the engineers accepted the first broken runs. In the last one, it begins 0.5 m higher.
 - With the recovery alone, the rock of one borehole would begin 11 m too high. The core came back complete, but in small pieces. Never use the recovery alone.
 
-The report belongs to its authors, so its tables are not in WATex. The strength, the fractures and the laboratory limits of this page were tested on invented boreholes only.
+The report belongs to its authors, so its tables are not in WATex. The strength and the fractures of this page were tested on invented boreholes only.
 
 The report: Wood Environment & Infrastructure Solutions (2020), *Geotechnical investigation of granular and bedrock sources*, Rev 1, for the Government of the Northwest Territories.
 It is in the `public registry of the Mackenzie Valley Land and Water Board <https://mvlwb.com/registry/S21Q-004>`__.
+
+.. _guide-coring-ivory-coast:
+
+Granites of Côte d'Ivoire
+-------------------------
+
+Yapo (2024) cored five sites of possible quarries in the Birimian of Côte d'Ivoire, down to 5 or 10 m, and measured the wear of the stone. The thesis compares it with the limits of the
+LBTP, the national laboratory of public works (1977): for a road, a Los Angeles of 35 or less, and a Micro-Deval of 10 or less.
+
+.. code-block:: pycon
+
+   >>> table = pd.DataFrame(
+   ...     [
+   ...         ("Grobiassoumé", 0, 5, 38, None),
+   ...         ("Grobiassoumé", 5, 10, 37, None),
+   ...         ("Gnipi 2", 0, 5, 21, 6),
+   ...         ("Gbamakro", 0, 5, 34, 10),
+   ...         ("Gbamakro", 5, 10, 31, 7),
+   ...         ("Kobadjan", 0, 5, 34, 11),
+   ...         ("Kobadjan", 5, 10, 32, 10),
+   ...         ("Linguésso SC1", 0, 5, 24, 7),
+   ...         ("Linguésso SC2", 0, 5, 37, 14),
+   ...     ],
+   ...     columns=["hole", "from", "to", "LA", "MDE"],
+   ... )
+   >>> road = wx.Boreholes(table).find_sound_rock(
+   ...     most={"LA": 35, "MDE": 10}, optional="MDE"
+   ... )
+   >>> road[["hole", "top", "sound"]]
+               hole  top  sound
+   0   Grobiassoumé  NaN    0.0
+   1        Gnipi 2  0.0    5.0
+   2       Gbamakro  0.0   10.0
+   3       Kobadjan  5.0    5.0
+   4  Linguésso SC1  0.0    5.0
+   5  Linguésso SC2  NaN    0.0
+
+- The stone of Gnipi 2, of Gbamakro and of the first core of Linguésso is good for a road from the surface. That of Kobadjan is good from 5 m only, because its Micro-Deval is 11 above.
+- The two cores of Linguésso are 50 m apart, and only one is good. One core does not describe a site.
+- Grobiassoumé passes only with the limit of the other concretes, a Los Angeles of 40. Its Micro-Deval was not measured, so ``optional`` lets the Los Angeles decide alone.
+
+This agrees with what the thesis says of each site. It has no recovery and no RQD, so it does not test them.
+
+The thesis: Yapo, A. M. (2024), *Caractérisation géophysique et géotechnique de sites potentiels de carrières de roches granitiques dans le Birimien ivoirien, essai de modélisation 3D*,
+Université Félix Houphouët-Boigny, Abidjan, tables XI and XXI. It is `open to read on HAL <https://theses.hal.science/tel-04680685>`__.
 
 .. paper:: Deere and Deere (1988)
    :doi: 10.1520/STP48465S

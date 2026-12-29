@@ -24,7 +24,7 @@ from ..interpretation._drillholes import _follow, _read_directions
 from ..utils.validation import check_option
 from ._check import OVER, find_problems
 from ._core import find_intervals, measure_core
-from ._coring import describe_runs, find_sound, put_on_runs
+from ._coring import describe_runs, find_sound, judge_core, put_on_runs
 from ._plot import LogStyle, Trace, draw_along, draw_log
 from ._read import (
     COLLAR,
@@ -786,7 +786,7 @@ class Boreholes:
             "most": [dict, None],
             "min_length": NOT_NEGATIVE,
             "max_gap": NOT_NEGATIVE,
-            "missing": [StrOptions(["poor", "ignore"])],
+            "optional": ["array-like", str],
             "max_distance": [*POSITIVE, None],
         }
     )
@@ -797,7 +797,7 @@ class Boreholes:
         *,
         min_length: float = 3.0,
         max_gap: float = 1.5,
-        missing: str = "poor",
+        optional: Sequence[str] | str = (),
         line: ArrayLike | None = None,
         max_distance: float | None = None,
     ) -> pd.DataFrame:
@@ -824,10 +824,11 @@ class Boreholes:
         max_gap : float, default=1.5
             Poor rock that can stay inside this length (m), such as
             one bad run.
-        missing : {"poor", "ignore"}, default="poor"
-            A part without one of the values is poor, or this value is
-            not asked there. Laboratory tests are often made on the
-            first metres only: use ``"ignore"`` for them.
+        optional : list of str, default=()
+            Tests that were not made everywhere, such as those of a
+            laboratory: ``["LA"]``. A part without them is judged by
+            the others. A part without another test is poor, because
+            nobody knows what it is.
         line : array-like of (easting, northing), optional
             As in :meth:`find_top`.
         max_distance : float, optional
@@ -849,6 +850,17 @@ class Boreholes:
         your country. Those of WATex are only a start: 25 is the RQD
         under which Deere calls a rock "very poor".
         """
+        judged = self._judge_core(least, most, optional)
+        out = find_sound(judged, max_gap, min_length)
+        return self._put_down(out, line, max_distance)
+
+    def _judge_core(
+        self,
+        least: Mapping[str, float] | None,
+        most: Mapping[str, float] | None,
+        optional: Sequence[str] | str,
+    ) -> pd.DataFrame:
+        """Say if each part of the core agrees with the limits."""
         if not least and not most:
             held = [
                 f"{name}.{column}"
@@ -862,24 +874,30 @@ class Boreholes:
                     "`most`, such as least={'recovery': 75}."
                 )
             least = {held[0]: 25.0}
+        optional = _list(optional)
+        given = [*(least or {}), *(most or {})]
+        for name in optional:
+            if name not in given:
+                raise ValidationError(
+                    f"`optional` has {name!r}, which has no limit in "
+                    "`least` or `most`."
+                )
         tests = []
         for limits, lowest in ((least, True), (most, False)):
-            for given, limit in (limits or {}).items():
-                name, short = self._need_numbers(given)
+            for column, limit in (limits or {}).items():
+                name, short = self._need_numbers(column)
                 self._refuse(name)
                 if not np.isfinite(limit):
                     raise ValidationError(
-                        f"The limit of {given!r} must be a number."
+                        f"The limit of {column!r} must be a number."
                     )
-                tests.append((name, short, float(limit), lowest))
-        out = find_sound(
-            self.tables,
-            tests,
-            missing == "ignore",
-            max_gap,
-            min_length,
-        )
-        return self._put_down(out, line, max_distance)
+                tests.append(
+                    (
+                        *(name, short, float(limit), lowest),
+                        column in optional,
+                    )
+                )
+        return judge_core(self.tables, tests)
 
     # Ore.
 

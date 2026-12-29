@@ -836,8 +836,19 @@ def test_sound_rock_with_the_laboratory():
     limits = {"RQD": 25}, {"LA": 30}
     strict = read.find_sound_rock(*limits, min_length=2)
     assert strict["top"][0] == 4 and strict["sound"][0] == 2
-    free = read.find_sound_rock(*limits, missing="ignore")
+    free = read.find_sound_rock(*limits, optional="LA")
     assert free["top"][0] == 4 and free["sound"][0] == 4
+    # An unknown RQD does not become good, and nor does no test.
+    core["RQD"] = [0.0, 80, 80, np.nan]
+    read = wx.Boreholes({"core": core, "tests": wear})
+    free = read.find_sound_rock(*limits, min_length=2, optional="LA")
+    assert free["top"][0] == 4 and free["sound"][0] == 2
+    free = read.find_sound_rock(
+        *limits, min_length=1, optional=["RQD", "LA"]
+    )
+    assert free["sound"][0] == 2
+    with pytest.raises(ValidationError, match="has no limit"):
+        read.find_sound_rock(*limits, optional="MDE")
 
 
 def test_sound_rock_of_an_inclined_borehole():
@@ -858,3 +869,26 @@ def test_sound_rock_of_an_inclined_borehole():
     )
     # The metres and the waste stay those of the core.
     assert found["sound"] == 4 and found["waste"] == 0
+
+
+def test_granites_of_ivory_coast():
+    """Yapo (2024), table XXI, with the limits of the LBTP."""
+    table = pd.DataFrame(
+        [
+            ("Grobiassoumé", 0, 5, 38, np.nan),
+            ("Grobiassoumé", 5, 10, 37, np.nan),
+            ("Gbamakro", 0, 5, 34, 10),
+            ("Gbamakro", 5, 10, 31, 7),
+            ("Kobadjan", 0, 5, 34, 11),
+            ("Kobadjan", 5, 10, 32, 10),
+        ],
+        columns=["hole", "from", "to", "LA", "MDE"],
+    )
+    read = wx.Boreholes(table)
+    found = read.find_sound_rock(
+        most={"LA": 35, "MDE": 10}, optional="MDE"
+    )
+    assert np.isnan(found["top"][0])
+    assert found["top"][1:].tolist() == [0, 5]
+    strict = read.find_sound_rock(most={"LA": 40, "MDE": 10})
+    assert np.isnan(strict["top"][0])

@@ -79,39 +79,54 @@ def put_on_runs(
     return out
 
 
-def find_sound(
+def judge_core(
     tables: Mapping[str, pd.DataFrame],
-    tests: Sequence[tuple[str, str, float, bool]],
-    keep_missing: bool,
-    max_gap: float,
-    min_length: float,
+    tests: Sequence[tuple[str, str, float, bool, bool]],
 ) -> pd.DataFrame:
-    """Return where the sound rock begins along each borehole."""
+    """Say if each part of the boreholes agrees with all the tests.
+
+    A test is a table, its column, the limit, if it is the lowest one
+    accepted, and if the test can be missing.
+    """
     # Short names, because two tables can have the same column.
     parts: dict[str, pd.DataFrame] = {}
-    for i, (name, column, _, _) in enumerate(tests):
+    for i, (name, column, *_) in enumerate(tests):
         table = tables[name]
         depths = ["from", "to"] if "from" in table else ["depth"]
         part = parts.setdefault(name, table[["hole", *depths]].copy())
         part[f"test{i}"] = table[column].astype(float)
     joined = join_tables(parts)
     sound = np.ones(len(joined), dtype=bool)
-    for i, (_, _, limit, lowest) in enumerate(tests):
+    known = np.zeros(len(joined), dtype=bool)
+    for i, (_, _, limit, lowest, optional) in enumerate(tests):
         values = joined[f"test{i}"].to_numpy(float)
         good = values >= limit if lowest else values <= limit
-        if keep_missing:
-            good |= np.isnan(values)
-        sound &= good
-    rows = []
-    for hole, at in joined.groupby("hole", sort=False).indices.items():
-        start = joined["from"].to_numpy()[at]
-        end = joined["to"].to_numpy()[at]
-        rows.append(
-            (
-                hole,
-                *_follow(start, end, sound[at], max_gap, min_length),
-            )
+        lost = np.isnan(values)
+        known |= ~lost
+        sound &= good | lost if optional else good
+    # Without any test, nobody knows if the rock is good.
+    out = joined[["hole", "from", "to"]].copy()
+    out["sound"] = sound & known
+    return out
+
+
+def find_sound(
+    judged: pd.DataFrame, max_gap: float, min_length: float
+) -> pd.DataFrame:
+    """Return where the sound rock begins along each borehole."""
+    start, end = judged["from"].to_numpy(), judged["to"].to_numpy()
+    sound = judged["sound"].to_numpy()
+    rows = [
+        (
+            hole,
+            *_follow(
+                start[at], end[at], sound[at], max_gap, min_length
+            ),
         )
+        for hole, at in judged.groupby(
+            "hole", sort=False
+        ).indices.items()
+    ]
     names = ["hole", "top", "bottom", "sound", "waste"]
     return pd.DataFrame(rows, columns=names)
 

@@ -14,7 +14,7 @@ are read in the same way.
 
    An invented borehole for water. The two inflows are in front of the screen.
 
-To try it, choose ``File > Examples > Invented boreholes for water``, or ``Invented boreholes for ore``.
+To try it, choose ``File > Examples > Invented boreholes for water``, ``Invented boreholes for ore`` or ``Invented cores of a quarry``.
 
 Open the tables
 ---------------
@@ -48,7 +48,11 @@ SBC knows what a table holds from its columns. Only the name of the borehole and
    * - Assays
      - ``hole``, ``from``, ``to``, and one column for each metal
    * - Core
-     - ``hole``, ``from``, ``to``, ``recovery`` and ``RQD`` (%)
+     - ``hole``, ``from``, ``to``, ``recovery`` and ``RQD`` (percent, or metres of core), and ``fractures``: their number in the run
+   * - Strength of the rock
+     - ``hole``, ``depth``, and ``UCS`` or ``Is50`` (MPa)
+   * - Laboratory tests
+     - ``hole``, ``from``, ``to``, ``LA`` and ``MDE`` (%)
    * - Measured logs
      - ``hole``, ``depth``, and one column for each log
    * - Control samples
@@ -91,13 +95,36 @@ For ore
 3. Look at the quality of the core: a grade is less sure where a part of the rock is lost.
 4. With the **detection limit**, ``Control`` shows if the laboratory can be trusted.
 
+.. _app-boreholes-quarry:
+
+For a quarry
+------------
+
+The rock of a quarry is cored before it opens (*carottage géotechnique* in French). A granite can be broken over its first metres, so its name does not say where the good stone begins.
+
+.. figure:: /images/app/boreholes_quarry.png
+   :alt: The log of a cored borehole with its recovery, its RQD, its strength and its Los Angeles value, and the table of the good rock.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   Invented cores. In SC5, the granite begins at 3 m and the good rock at 9 m. The stone of SC4 wears too much.
+
+1. Open the cores with the places, or choose ``File > Examples > Invented cores of a quarry``.
+2. Tick **Find the good rock**, and say if the recovery and the RQD are in percent or in metres of core.
+3. Write your limits: the lowest RQD, recovery and strength, and the highest Los Angeles and Micro-Deval. Take them from the rules of your project.
+4. Read the depth of the good rock and the poor part under it in the tab **Interpretation**.
+5. In **Use in another study**, choose the quarry and ``Good rock of the cores``. The quarry then says how much poor rock to count in the rock that can not be sold.
+
+Do not use the recovery alone: crushed rock can come up complete, in small pieces. See :ref:`guide-borehole-quarry` for the method and its test on a real quarry project.
+
 Use them in another study
 -------------------------
 
 **Use in another study** gives the boreholes to what is in the project:
 
 - a line of electrodes receives the depth of a rock, for its next inversion. The line needs its :ref:`coordinates <app-coordinates>`;
-- a :ref:`quarry <app-quarry>` and :ref:`lines in 3D <app-fence>` receive the rocks;
+- a :ref:`quarry <app-quarry>` and :ref:`lines in 3D <app-fence>` receive the rocks, or the good rock of the cores;
 - an :ref:`ore <app-ore-grade>` receives the places, the directions and the assays.
 
 The boreholes are on the :ref:`map of the project <app-space>` too, once the project knows the system of its coordinates.

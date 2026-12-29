@@ -199,6 +199,38 @@
    "text": "A run of core with less recovery than this is poor. Its grade is less sure, because a part of the rock is lost."
   },
   {
+   "title": "Find the good rock",
+   "text": "For a quarry. SBC follows the core of each borehole down to the rock that agrees with your limits, and gives its depth in the tab Interpretation. A granite can be broken over its first metres."
+  },
+  {
+   "title": "Recovery and RQD in",
+   "text": "A field sheet often has the metres of core of each run. A report has the percent of the run. SBC guesses it when you open the tables."
+  },
+  {
+   "title": "RQD, at least (%)",
+   "text": "The part of the core in pieces of 10 cm or more. Under 25 the rock is very poor, and over 75 it is good."
+  },
+  {
+   "title": "Recovery, at least (%)",
+   "text": "The part of the core that came up. Never use it alone: crushed rock can come up complete, in small pieces."
+  },
+  {
+   "title": "Strength, at least (MPa)",
+   "text": "Compressive strength of the rock. A run without a test is judged by the other limits."
+  },
+  {
+   "title": "Strength from the point load",
+   "text": "The strength is the point load index Is50 multiplied by this number, usually from 20 to 25. Measure it on a few samples in a laboratory."
+  },
+  {
+   "title": "Los Angeles, at most (%)",
+   "text": "How much of the stone wears in this test. A low value is a better stone. Take the limit from the rules of your project: the LBTP of Côte d'Ivoire (1977) asked for 35 for a road. A part without a test is judged by the other limits."
+  },
+  {
+   "title": "Micro-Deval, at most (%)",
+   "text": "Wear of the stone with water. A low value is a better stone. Take the limit from the rules of your project: the LBTP of Côte d'Ivoire (1977) asked for 10 for a road."
+  },
+  {
    "title": "Detection limit",
    "text": "The smallest grade that the laboratory can see. The control samples need it: a blank fails above five times this value."
   },
@@ -220,11 +252,11 @@
   },
   {
    "title": "Use in another study",
-   "text": "A line of electrodes receives the depth of a rock, and keeps it at the next inversion. A quarry and a view in 3D receive the rocks. An ore receives the places, the directions and the assays."
+   "text": "A line of electrodes receives the depth of a rock, and keeps it at the next inversion. A quarry and a view in 3D receive the rocks, or the good rock of the cores. An ore receives the places, the directions and the assays."
   },
   {
-   "title": "Rock of a line",
-   "text": "The rock whose top the boreholes give to a line of electrodes. The line needs its coordinates."
+   "title": "Rock",
+   "text": "The rock whose top the boreholes give to a line of electrodes. The line needs its coordinates. A quarry receives all the rocks, except with <b>Good rock of the cores</b>: it then receives the rock that agrees with your limits."
   }
  ],
  "Maps": [
