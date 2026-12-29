@@ -128,7 +128,7 @@ def make_piers(ert):
         ylabel="Depth under the river level (m)",
         ylim=(18, 0),
     )
-    ax.legend(frameon=False, loc="lower left")
+    ax.legend(frameon=False, loc="lower left", markerscale=0.5)
     save(figure, "examples/bridge_piers.png")
 
 

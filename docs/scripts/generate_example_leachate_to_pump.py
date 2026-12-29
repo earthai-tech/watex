@@ -78,7 +78,7 @@ def make_place(found):
 def make_water(contents):
     """The mean water content, before and after the samples."""
     figure, ax = plt.subplots(figsize=(7.5, 3.2), layout="constrained")
-    for i, (name, mean) in enumerate(contents.items()):
+    for i, mean in enumerate(contents.values()):
         ax.plot(
             [mean["low"], mean["high"]],
             [i, i],
@@ -96,7 +96,7 @@ def make_water(contents):
     ax.set(
         xlim=(0.15, 0.65),
         ylim=(-0.5, 1.7),
-        xlabel="Water content of the leachate zone (part of the volume)",
+        xlabel="Water in the leachate zone (part of the volume)",
     )
     save(figure, "examples/leachate_water.png")
 

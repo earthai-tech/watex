@@ -36,29 +36,31 @@ def fit():
 
 def make_maps(site, block):
     """The ground at three depths, with the true limits."""
-    figure = block.plot_depths([1, 4, 7], electrodes=site.points)
-    for ax in figure.axes:
-        if ax.get_xlabel().startswith("East"):
-            ax.add_patch(
-                Rectangle((14, 9), 16, 12, fill=False, lw=2, ls="--")
-            )
+    figure, axes = plt.subplots(
+        1, 3, figsize=(13, 4), layout="constrained", sharey=True
+    )
+    block.plot_depths([1, 4, 7], electrodes=site.points, axes=axes)
+    for ax in axes:
+        ax.add_patch(
+            Rectangle((14, 9), 16, 12, fill=False, lw=2, ls="--")
+        )
     save(figure, "examples/waste_maps.png")
 
 
 def make_view(block):
     """The body in 3D."""
-    pit = wx.TargetBodies(resistivity=(None, 48)).fit(block)
+    pit = wx.TargetBodies(resistivity=(None, 49)).fit(block)
     ax = pit.plot()
     save(ax.figure, "examples/waste_body.png")
 
 
 def make_limits(block):
     """The volume for several limits of the resistivity."""
-    limits = (30, 38, 48, 60, 75)
+    limits = (30, 38, 49, 60, 75)
     figure, ax = plt.subplots(figsize=(7.5, 4.4), layout="constrained")
     for i, limit in enumerate(limits):
         pit = wx.TargetBodies(resistivity=(None, limit)).fit(block)
-        color = "#0b6e99" if limit == 48 else "#9db3bf"
+        color = "#0b6e99" if limit == 49 else "#9db3bf"
         ax.plot(
             [i, i],
             [pit.volume_low_, pit.volume_high_],
