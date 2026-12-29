@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -8,13 +9,14 @@ import numpy as np
 import pandas as pd
 
 from ..api.docs import SHARED_DOCS
-from ..api.typing import SurveyLike
+from ..api.typing import NDArray, SurveyLike
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..survey import ElectricalSurvey
 from ..survey._ground import from_tape, move_known
 from ..survey._names import leave_far
 from ..survey._operation import find_operation
+from ..survey._survey import DEPTHS, find_null
 from ..utils.validation import find_columns
 from ._res2dinv import Res2dinvFile, read_res2dinv
 from ._table import read_table
@@ -28,6 +30,7 @@ _OPTIONAL = [
     "chargeability",
     "error",
     "phase_error",
+    *DEPTHS,
 ]
 
 
@@ -47,8 +50,10 @@ def read_ert(
         A Res2dinv file (``.dat``), a file of a WDA resistivity meter
         (``.WDA``, Wenner array), or a table with the positions of
         the electrodes ``a``, ``b``, ``m`` and ``n`` (m), and
-        ``resistance`` or ``resistivity``. Files with a phase or a
-        chargeability are read too, and those of a Syscal
+        ``resistance`` or ``resistivity``. For electrodes in
+        boreholes, ``a_depth``, ``b_depth``, ``m_depth`` and
+        ``n_depth`` are their depths under the ground (m). Files with
+        a phase or a chargeability are read too, and those of a Syscal
         (``.bin``), and those of pyGIMLi and BERT (``.data`` or
         ``.ohm``).
     topography : str, path-like or DataFrame, optional
@@ -85,6 +90,8 @@ def read_ert(
         if isinstance(data, (str, Path))
         else ""
     )
+    if kind == ".dat" and _is_unified(Path(data)):
+        kind = ".ohm"
     if kind == ".dat":
         file = read_res2dinv(Path(data))
         if file.dates:
@@ -95,7 +102,7 @@ def read_ert(
             )
         table, ground, log = file.table, file.ground, file.log
     elif kind in (".data", ".ohm"):
-        table, ground = _read_unified(Path(data))
+        table, ground = _read_unified(Path(data), topography)
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
@@ -207,7 +214,12 @@ def _make(
     log: list[str],
 ) -> ElectricalSurvey:
     """Return the survey, with horizontal distances."""
-    table = _same_sign(leave_far(table, log), log)
+    buried = [name for name in DEPTHS if name in table]
+    if buried and (table[buried] > 0).any(axis=None):
+        table = _leave_null(table, log)
+    else:
+        table = leave_far(table, log)
+    table = _same_sign(table, log)
     known: dict[str, Any] = {} if file is None else file.known
     if ground is not None and ground_tape:
         # Without the hill, the file has the distances of the tape.
@@ -266,11 +278,27 @@ def _from_water(survey: ElectricalSurvey) -> ElectricalSurvey:
     return survey
 
 
+def _leave_null(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
+    """Leave out what can not be measured between boreholes."""
+    null = find_null(table)
+    if not null.any():
+        return table
+    if null.all():
+        raise SurveyError(
+            "No measurement can have a voltage: check the depths."
+        )
+    log.append(
+        f"{null.sum()} measurement(s) were left out: over a uniform "
+        "ground, their voltage is 0."
+    )
+    return table[~null].reset_index(drop=True)
+
+
 def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     """Exchange M and N where the expected voltage is negative."""
     if "resistance" not in table or "n" not in table:
         return table
-    poles = table.columns.intersection([*"abmn"])
+    poles = table.columns.intersection([*"abmn", *DEPTHS])
     probe = ElectricalSurvey(table[poles])
     turned = probe.geometric_factor < 0
     if not turned.any():
@@ -279,6 +307,10 @@ def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     table.loc[turned, ["m", "n"]] = table.loc[
         turned, ["n", "m"]
     ].to_numpy()
+    if {"m_depth", "n_depth"} <= set(table):
+        table.loc[turned, ["m_depth", "n_depth"]] = table.loc[
+            turned, ["n_depth", "m_depth"]
+        ].to_numpy()
     # Many instruments write the size of the voltage without its sign.
     signed = (table["resistance"] < 0).any()
     if signed:
@@ -319,8 +351,18 @@ _UNIFIED = {
 _PARTS = {"ma": 1e-3, "mv": 1e-3, "%": 1e-2}
 
 
+def _is_unified(path: Path) -> bool:
+    """Tell if a file begins with the number of its electrodes."""
+    with open(path, encoding="utf-8", errors="replace") as file:
+        first, second = file.readline(), file.readline()
+    return (
+        re.match(r"\s*\d+\s*(#|$)", first) is not None
+        and re.match(r"\s*#\s*x\b", second) is not None
+    )
+
+
 def _read_unified(
-    path: Path,
+    path: Path, topography: SurveyLike | None = None
 ) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     """Read the electrodes and the measurements of pyGIMLi and BERT."""
     text = path.read_text(encoding="utf-8", errors="replace")
@@ -344,7 +386,10 @@ def _read_unified(
         table["error"] = table["error"].clip(lower=1e-6)
     if not {"a", "m"} <= set(table):
         raise SurveyError(f"{path.name!r} does not name A and M.")
+    if "y" in places and np.ptp(places["y"]) > 0 and "z" not in places:
+        places["z"] = places["y"]
     x = places["x"].to_numpy()
+    under = _find_depths(places, topography)
     for pole in table.columns.intersection([*"abmn"]):
         number = table[pole].to_numpy().astype(int)
         if number.max() > len(x):
@@ -354,14 +399,45 @@ def _read_unified(
             )
         # An electrode with the number 0 is far away.
         table[pole] = np.where(number > 0, x[number - 1], np.nan)
-    if "y" in places and np.ptp(places["y"]) > 0 and "z" not in places:
-        places["z"] = places["y"]
+        if under is not None:
+            table[f"{pole}_depth"] = np.where(
+                number > 0, under[number - 1], np.nan
+            )
     ground = None
-    if "z" in places and np.ptp(places["z"]) > 0:
+    if under is None and "z" in places and np.ptp(places["z"]) > 0:
         ground = places[["x", "z"]].set_axis(
             ["x", "elevation"], axis=1
         )
     return table, ground
+
+
+def _find_depths(
+    places: pd.DataFrame, topography: SurveyLike | None
+) -> NDArray | None:
+    """Return the depths of electrodes that are in boreholes.
+
+    These files give the elevation of each electrode, and do not say
+    where the ground is. Several elevations at one distance are a
+    borehole. The ground is then at 0, or the topography says it.
+    """
+    if "z" not in places:
+        return None
+    if "y" in places and np.ptp(places["y"]) > 0:
+        return None
+    if places["x"].round(3).nunique() == len(places):
+        return None
+    ground = 0.0
+    if topography is not None:
+        hill = read_ground(topography).sort_values("x")
+        ground = np.interp(places["x"], hill["x"], hill["elevation"])
+    under = (ground - places["z"]).to_numpy()
+    if (under < -1e-6).any():
+        raise SurveyError(
+            "The electrodes of this file are in boreholes, and some "
+            "are higher than the ground. Give its elevation with "
+            "`topography`."
+        )
+    return np.maximum(under, 0.0)
 
 
 def _read_part(

@@ -586,6 +586,12 @@ class _Line:
             )
         if "resistivity" not in survey.data:
             raise SurveyError(f"Line {name!r} has no measurements.")
+        if survey.buried:
+            raise SurveyError(
+                f"Line {name!r} has electrodes in boreholes, which "
+                "ERT3D does not calculate. Invert each line with ERT, "
+                "and join them with make_block."
+            )
         if survey.water is not None:
             raise SurveyError(
                 f"Line {name!r} has electrodes under water, which "

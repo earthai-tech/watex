@@ -26,6 +26,8 @@ Highlights
 - |Feature| **Water content of a waste.** :class:`~watex.WaterContent` gives how much water a landfill holds, as a range. With two boreholes, the error of the mean was 1.5 % of the volume on 24
   simulated landfills. See :ref:`guide-water-content`.
 - |Feature| **Under a river or a lake.** Say how deep the water is and how well it conducts, and the section begins at the bottom, without a false conductive layer. See :ref:`guide-ert-water`.
+- |Feature| **Electrodes in boreholes.** Put electrodes down two boreholes, and see between them at a depth that a line on the ground can not reach. See
+  :ref:`guide-ert-electrodes-in-boreholes`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
 What changes for you
@@ -39,7 +41,8 @@ What changes for you
 Known limits
 ------------
 
-- Electrodes in boreholes or beside the line are not calculated yet.
+- Electrodes beside the line are not calculated yet.
+- Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
 - Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
 - On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the

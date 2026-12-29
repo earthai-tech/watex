@@ -329,7 +329,7 @@ def test_remote_electrodes(path):
         assert "infinitely far" in " ".join(read.log)
 
 
-@pytest.mark.parametrize("kind", [8, 10, 12, 13])
+@pytest.mark.parametrize("kind", [8, 10])
 def test_electrodes_that_are_not_on_the_line(path, flat, kind):
     write(path, flat, END, kind=kind, array=["1.5"])
     with pytest.raises(SurveyError, match="along one line"):

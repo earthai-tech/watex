@@ -168,6 +168,8 @@ def find_missing(work: Work) -> pd.DataFrame:
         if not out:
             return empty
         return pd.DataFrame({"x": np.concatenate(out), "depth": 0.0})
+    if work.is_buried:
+        return empty
     survey = work.survey()
     rows = _join_reciprocals(survey.data[list("abmn")].to_numpy())
     number, start = patterns(rows)

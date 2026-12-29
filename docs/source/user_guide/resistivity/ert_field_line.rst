@@ -130,7 +130,7 @@ The true rock has 1000 ohm.m. To see the section without what the file says, wri
 
 .. warning::
 
-   WATex does not calculate electrodes in boreholes yet. Such a file is refused.
+   Files with electrodes in boreholes (arrays 12 and 13) are read too. See :ref:`guide-ert-electrodes-in-boreholes`.
 
 Effect of the topography
 ------------------------

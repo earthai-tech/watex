@@ -390,6 +390,7 @@ Detailed guides
    real_boreholes
    ert_field_line
    ert_water
+   ert_electrodes_in_boreholes
    ert_settings
    ert_strong_rock
    ert_res2dinv

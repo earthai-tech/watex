@@ -48,6 +48,9 @@ Added
   electrodes, the coordinates, the remote electrodes and the percent frequency effect. :class:`~watex.ERT` uses what the file says of the ground. See :ref:`guide-ert-res2dinv-file`.
 - |Feature| Electrodes on the bottom of a river, a lake or the sea: :meth:`ElectricalSurvey.with_water <watex.ElectricalSurvey.with_water>` says where the water is, and
   :class:`~watex.ERT`, the IP methods and :class:`~watex.Ground2D` count it. Files of Res2dinv give it by themselves. See :ref:`guide-ert-water`.
+- |Feature| Electrodes in boreholes, alone or with electrodes on the ground: :func:`~watex.read_ert` reads them from a table, Res2dinv or pyGIMLi,
+  :func:`~watex.make_borehole_survey` prepares the measurements, and :class:`~watex.ERT`, the IP methods, :class:`~watex.TimeLapse` and :class:`~watex.Ground2D` count their
+  depths. See :ref:`guide-ert-electrodes-in-boreholes`.
 - |New| :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, and :class:`~watex.TimeLapse` takes it.
 - |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 
@@ -63,7 +66,7 @@ Fixed
 - |Fix| :func:`~watex.read_ert` left out the fixed regions, the known limits and the water of a Res2dinv file without saying it. It uses them now.
 - |Fix| When the topography of a Res2dinv file has horizontal distances (number 1), those of the electrodes follow the slope, as the manual of Res2dinv says. WATex took
   them as horizontal. On a slope of 10 degrees, the line was 1.5 % too long.
-- |Fix| A file with electrodes in a borehole is refused with a clear message. Some were read as if all the electrodes were on the ground.
+- |Fix| Some Res2dinv files with electrodes in a borehole were read as if all the electrodes were on the ground.
 - |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
 
 .. _changelog-2-2-0:

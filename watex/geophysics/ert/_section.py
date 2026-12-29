@@ -34,6 +34,7 @@ from ...inversion import Tuning, invert_smooth
 from ...io import read_ert
 from ...mesh import Mesh2D
 from ...survey import ElectricalSurvey
+from ...survey._survey import WEAK
 from ._blocks import Blocks, make_blocks, true_places
 from ._checks import draw_blocks, draw_errors, draw_progress
 from ._explore import SectionExplorer
@@ -399,9 +400,14 @@ class ERT(SectionExplorer, BaseSurveyModel):
     ) -> tuple[Mesh2D, Blocks]:
         """Cut the ground in cells and in blocks."""
         mesh = _make_mesh(survey, self.depth, settings)
-        unit = float(np.median(np.diff(survey.electrodes["x"])))
-        width = settings.block_width * unit
-        return mesh, make_blocks(mesh, width, self.flatness, settings)
+        width = settings.block_width * survey.spacing
+        return mesh, make_blocks(
+            mesh,
+            width,
+            self.flatness,
+            settings,
+            even=survey.depth.max(),
+        )
 
     def _hold(
         self, predict: Callable, derive: Callable
@@ -806,6 +812,15 @@ def _usable(
             "contact."
         )
         survey = survey.select(good)
+    if survey.buried:
+        strong = survey.signal >= WEAK
+        if not strong.all():
+            log.append(
+                f"{(~strong).sum()} measurement(s) in the boreholes "
+                "were left out: over a uniform ground their voltage "
+                "is nearly 0, so the noise decides it."
+            )
+            survey = survey.select(strong)
     if len(survey) > _MANY:
         every = len(survey)
         survey = survey.independent()

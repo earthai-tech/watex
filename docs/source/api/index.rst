@@ -50,6 +50,7 @@ Plan and simulate a survey
    :toctree: generated/
    :nosignatures:
 
+   make_borehole_survey
    make_survey
    ElectricalSurvey
    Mesh2D

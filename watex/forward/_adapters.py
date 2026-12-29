@@ -35,7 +35,7 @@ class _OtherSolver(ABC):
 
     def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
         self.mesh, self.survey = mesh, survey
-        self._sources = find_electrodes(mesh, survey)
+        self._sources, _ = find_electrodes(mesh, survey)
         self._each = np.arange(mesh.n_cells)
         self._ready: dict[bytes, Any] = {}
         self._uniform = self._voltage(np.ones(mesh.n_cells))
@@ -227,6 +227,11 @@ def make_solver(
         raise ValidationError(
             f"solver={name!r} does not calculate electrodes under "
             "water. Use solver='watex'."
+        )
+    if name == "simpeg" and survey.buried:
+        raise ValidationError(
+            "solver='simpeg' does not calculate electrodes in "
+            "boreholes. Use solver='watex'."
         )
     return _SOLVERS[name](mesh, survey)
 

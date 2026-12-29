@@ -62,13 +62,16 @@ class SectionSolver:
     def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
         self.mesh, self.survey = mesh, survey
         self._water = add_water(mesh, survey)
-        place = survey.electrodes["x"].to_numpy()
-        self._sources = find_electrodes(mesh, survey)
-        self._prepare(
-            np.zeros(len(place), dtype=int),
-            near=np.diff(place).min(),
-            far=np.ptp(place),
-        )
+        self._sources, rows = find_electrodes(mesh, survey)
+        if survey.buried:
+            near = survey._nearest().min()
+            size = np.ptp(survey.stations), survey.depth.max()
+            # The mirror of an electrode is above the surface.
+            far = float(np.hypot(size[0], 2 * size[1]))
+        else:
+            near = np.diff(survey.stations).min()
+            far = np.ptp(survey.stations)
+        self._prepare(rows, near=near, far=far)
         self._uniform = self._combine(
             self._potentials(np.ones(mesh.n_cells))
         )
@@ -277,8 +280,10 @@ class SectionSolver:
         return combine(self.survey, table)
 
 
-def find_electrodes(mesh: Mesh2D, survey: ElectricalSurvey) -> NDArray:
-    """Return the column of the mesh under each electrode."""
+def find_electrodes(
+    mesh: Mesh2D, survey: ElectricalSurvey
+) -> tuple[NDArray, NDArray]:
+    """Return the column and the level of each electrode."""
     place = survey.electrodes["x"].to_numpy()
     found = np.abs(mesh.x[:, None] - place).argmin(axis=0)
     off = np.abs(mesh.x[found] - place)
@@ -287,7 +292,17 @@ def find_electrodes(mesh: Mesh2D, survey: ElectricalSurvey) -> NDArray:
             f"The electrode at {place[off.argmax()]:g} m is not "
             "on a node of the mesh. Use Mesh2D.from_survey."
         )
-    return found
+    under = survey.depth
+    rows = np.abs(mesh.depth[:, None] - under).argmin(axis=0)
+    off = np.abs(mesh.depth[rows] - under)
+    if off.max() > 1e-6 * np.ptp(mesh.x) or (
+        mesh.deep is not None and under.any()
+    ):
+        raise ValidationError(
+            f"The electrode {under[off.argmax()]:g} m deep is not "
+            "on a row of the mesh. Use Mesh2D.from_survey."
+        )
+    return found, rows
 
 
 class Wet:
@@ -374,7 +389,7 @@ def find_factor(
         return survey.water.geometric_factor(survey)
     # On flat ground the exact response of a uniform earth is known.
     # Elsewhere the mesh gives it.
-    flat = np.ptp(survey.electrodes["elevation"]) == 0
+    flat = np.ptp(survey.electrodes["elevation"] + survey.depth) == 0
     return survey.geometric_factor if flat else 1 / uniform
 
 
@@ -402,7 +417,8 @@ def combine(survey: ElectricalSurvey, table: NDArray) -> NDArray:
     status="experimental",
     assumptions=(
         "The ground does not change across the line.",
-        "Electrodes are points on the ground, dry or under water.",
+        "Electrodes are points on the ground, dry or under water, "
+        "or in boreholes that do not guide the current.",
     ),
     reference=Reference(
         authors=("Dey, A.", "Morrison, H. F."),

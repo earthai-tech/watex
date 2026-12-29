@@ -21,6 +21,7 @@ from ..survey import (
 from ..utils.validation import check_option
 
 POLES = ("a", "b", "m", "n")
+DEPTHS = tuple(f"{pole}_depth" for pole in POLES)
 #: What can be processed, and its name for a person.
 KINDS = {
     "sounding": "Sounding (VES)",
@@ -91,6 +92,12 @@ class Work:
     def is_line(self) -> bool:
         return self.kind in ("line", "spectral", "recordings")
 
+    @property
+    def is_buried(self) -> bool:
+        """Say if some electrodes are in boreholes."""
+        names = [name for name in DEPTHS if name in self.table]
+        return bool((self.table[names] > 0).any(axis=None))
+
     def copy(self) -> Work:
         """Return the same data, that can be changed alone."""
         spectra = self.spectra and {
@@ -134,7 +141,7 @@ class Work:
             for name, array in self.spectra.items()
             if name != "frequency"
         }
-        table = self.table[list(POLES)].assign(**values)
+        table = self.table[_poles(self.table)].assign(**values)
         table = ElectricalSurvey(table, self.topography).to_frame()
         return replace(
             self,
@@ -185,7 +192,7 @@ class Work:
         return drop_channels(self.recordings, self.table[~rows])
 
     def _build_spectral(self) -> SpectralSurvey:
-        table = self.table[list(POLES)]
+        table = self.table[_poles(self.table)]
         surveys = {}
         for i, frequency in enumerate(self.spectra["frequency"]):
             values = {
@@ -250,6 +257,11 @@ class Work:
         self.table["use"] = [
             key not in lost for key in _keys(self.table)
         ]
+
+
+def _poles(table: pd.DataFrame) -> list[str]:
+    """Return the columns that place the electrodes."""
+    return [name for name in (*POLES, *DEPTHS) if name in table]
 
 
 def _same(one: Any, other: Any) -> bool:

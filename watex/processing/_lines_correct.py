@@ -195,8 +195,13 @@ def scale_electrodes(work: Work, *, spacing: float | None) -> str:
     """Give the true spacing of the electrodes, when the instrument had
     another one. The first electrode stays at its place.
     """
-    x = work.survey().electrodes["x"].to_numpy()
-    before = float(np.median(np.diff(x)))
+    if work.is_buried:
+        raise ValidationError(
+            "The electrodes of a borehole have their own spacing. "
+            "Correct their depths in the file."
+        )
+    survey = work.survey()
+    x, before = survey.stations, survey.spacing
     if spacing is None:
         return f"The spacing is {before:g} m. Nothing changed."
     ratio = spacing / before

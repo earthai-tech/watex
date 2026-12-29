@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
     from matplotlib.figure import Figure
 
+    from ...survey import ElectricalSurvey
     from ._section import ERT
     from ._timelapse import TimeLapse
 
@@ -67,8 +68,14 @@ class View:
 
 def _covered(ert: ERT) -> tuple[NDArray, NDArray]:
     """Return the zone that the measurements describe."""
-    place = ert.survey_.pseudo_position()
-    return place["x"].to_numpy(), place["depth"].to_numpy()
+    survey = ert.survey_
+    place = survey.pseudo_position()
+    x, depth = place["x"].to_numpy(), place["depth"].to_numpy()
+    if survey.buried:
+        # The ground between the boreholes, and around the electrodes.
+        x = np.append(x, survey.electrodes["x"])
+        depth = np.append(depth, survey.depth)
+    return x, depth
 
 
 def _zone(ert: ERT) -> tuple[NDArray, NDArray]:
@@ -119,20 +126,23 @@ def _draw(
     tight: bool = False,
 ) -> Axes:
     name, text = title or ert._name, view.title(ert)
-    x, depth = _covered(ert)
+    survey = ert.survey_
+    pseudo = survey.pseudo_position()
+    x, depth = pseudo["x"].to_numpy(), pseudo["depth"].to_numpy()
     options: dict[str, Any] = {"depth_name": "Pseudo-depth (m)"}
     if view.blocks:
         mesh, table = ert.mesh_, ert.section_
-        options = {"zone": _zone(ert), "measured": _covered(ert)}
+        options = {"zone": _zone(ert), "measured": (x, depth)}
         water = ert.survey_.water
         if _has_hills(ert) or water is not None:
             options["ground"] = mesh.x, mesh.elevation
         if water is not None:
             options["water"] = water.depth
         x, depth = table["x"].to_numpy(), table["depth"].to_numpy()
-    place = ert.survey_.electrodes["x"].to_numpy()
+    place = survey.stations
     values = np.asarray(view.values(ert), dtype=float)
-    points = view.points
+    # Between boreholes, many measurements have the same place.
+    points = view.points or (survey.buried and not view.blocks)
     whole = view.blocks
     if view.blocks and points:
         # Only what is known is drawn, as zones if it is everything.
@@ -159,9 +169,7 @@ def _draw(
         title=f"{name}: {text}" if name else text,
         electrodes=place,
         note=(
-            f"Electrode spacing {np.median(np.diff(place)):g} m"
-            if scale
-            else ""
+            f"Electrode spacing {survey.spacing:g} m" if scale else ""
         ),
         points=points,
         scale=scale,
@@ -175,7 +183,28 @@ def _draw(
     if view.blocks and get_options()["section_boreholes"]:
         ground = options.get("ground", (place, np.zeros(len(place))))
         draw_boreholes(ax, *ground, ert.settings_.boreholes)
+    if view.blocks:
+        draw_buried(ax, survey)
     return ax
+
+
+def draw_buried(ax: Axes, survey: ElectricalSurvey) -> None:
+    """Draw the electrodes of the boreholes."""
+    if not survey.buried:
+        return
+    under = survey.electrodes[survey.depth > 0]
+    ax.plot(
+        under["x"],
+        under["elevation"],
+        linestyle="none",
+        marker="o",
+        markersize=3.5,
+        markerfacecolor="#222222",
+        markeredgecolor="white",
+        markeredgewidth=0.6,
+        zorder=5,
+        gid="electrodes",
+    )
 
 
 def draw_boreholes(

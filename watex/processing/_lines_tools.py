@@ -37,9 +37,16 @@ def gaps(
     smallest gap counts. Returns the gaps, and the usual one of
     each place, from the median of the absolute gaps.
     """
+    if work.is_buried:
+        raise ValidationError(
+            "With electrodes in boreholes, two measurements at one "
+            "place see different grounds, so they are not compared "
+            "with their neighbours. Use the reciprocals, or "
+            "hide_measurements() after an inversion."
+        )
     survey = work.survey()
     place = survey.pseudo_position().to_numpy()[rows]
-    unit = np.median(np.diff(survey.electrodes["x"]))
+    unit = survey.spacing
     # The resolution of the ground is lost with the depth.
     place = np.column_stack(
         [place[:, 0] / unit, 3 * np.log(place[:, 1] / unit)]

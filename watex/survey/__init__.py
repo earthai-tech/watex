@@ -1,6 +1,6 @@
 """Electrodes, arrays and measurements of an electrical survey."""
 
-from ._arrays import make_survey
+from ._arrays import make_borehole_survey, make_survey
 from ._gradient import gradient_factor
 from ._shots import Shot, SpreadSpectrumSurvey
 from ._spectral import SpectralSurvey
@@ -14,5 +14,6 @@ __all__ = [
     "SpectralSurvey",
     "Water",
     "gradient_factor",
+    "make_borehole_survey",
     "make_survey",
 ]

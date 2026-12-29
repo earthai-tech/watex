@@ -27,6 +27,10 @@ _DEEPER = 1.12
 _OUTSIDE = 1.5
 # The grid goes this many times the length of the line around it.
 _MARGIN = 5.0
+# Electrode spacings to study on the other side of a borehole.
+_BESIDE = 4
+# The margin is this many times larger for pole-pole measurements.
+_LONE = 10.0
 # How the rows go under the hills.
 TERRAINS = ("follow", "flatten", "slope")
 
@@ -148,10 +152,20 @@ class Mesh2D:
         Returns
         -------
         Mesh2D
+
+        Notes
+        -----
+        With electrodes in boreholes, the cells have the same size
+        down to the deepest one, and the part to study goes some
+        electrode spacings beyond the first and the last borehole.
         """
+        ground = survey.topography
+        if survey.buried:
+            return cls._around_boreholes(
+                survey, cells, depth, terrain, rows
+            )
         if depth is None:
             depth = 1.5 * survey.pseudo_position()["depth"].max()
-        ground = survey.topography
         return cls.from_stations(
             survey.electrodes["x"],
             depth=depth,
@@ -160,6 +174,74 @@ class Mesh2D:
             terrain=terrain,
             rows=rows,
         )
+
+    @classmethod
+    def _around_boreholes(
+        cls,
+        survey: ElectricalSurvey,
+        cells: int,
+        depth: float | None,
+        terrain: str,
+        rows: ArrayLike,
+    ) -> Mesh2D:
+        """Make a mesh with a node at each electrode."""
+        if cells < 1:
+            raise ValidationError("`cells` must be 1 or more.")
+        if terrain != "follow":
+            raise ValidationError(
+                f"`terrain`={terrain!r} is not for electrodes in "
+                "boreholes: the rows must meet them. Use 'follow'."
+            )
+        place, under = survey.stations, np.unique(survey.depth)
+        if len(place) < 2:
+            raise ValidationError(
+                "All the electrodes are in one borehole, so nothing "
+                "tells the left from the right. Add electrodes on "
+                "the ground or in another borehole."
+            )
+        deepest, step = under[-1], survey.spacing / cells
+        if depth is None:
+            depth = 1.25 * deepest
+            up = (survey.depth[survey.data[[*"abmn"]]] == 0).all(
+                axis=1
+            )
+            if up.any():
+                seen = survey.pseudo_position()["depth"][up].max()
+                depth = max(depth, 1.5 * seen)
+        depth = max(depth, deepest + survey.spacing)
+        # Two poles alone depend on the ground very far away.
+        lone = (survey.data[["b", "n"]] == -1).all(axis=1).any()
+        far = max(np.ptp(place), deepest)
+        far *= _MARGIN * (_LONE if lone else 1)
+        # An electrode of a borehole sees both sides of it.
+        more = min(_BESIDE * survey.spacing, np.ptp(place) / 2)
+        holes = survey.electrodes["x"][survey.depth > 0].to_numpy()
+        ends = [
+            place[0] - more * (holes.min() == place[0]),
+            place[-1] + more * (holes.max() == place[-1]),
+        ]
+        inner = _between(np.unique([ends[0], *place, ends[1]]), step)
+        side = _growing(step, _OUTSIDE, far)[1:]
+        x = np.concatenate(
+            [inner[0] - side[::-1], inner, inner[-1] + side]
+        )
+        levels = _between(np.unique([0.0, *under]), step)
+        more = _growing(step, _DEEPER, depth - levels[-1])[1:]
+        levels = np.append(levels, levels[-1] + more)
+        bottom = levels[-1]
+        last = levels[-1] - levels[-2]
+        under_all = _growing(last, _OUTSIDE, far)[1:]
+        levels = np.append(levels, bottom + under_all)
+        levels = through(levels, rows, fixed=under)
+        wanted = depth if np.isin(depth, rows) else bottom
+        bottom = levels[np.abs(levels - wanted).argmin()]
+        ground = survey.topography
+        height = np.interp(x, ground["x"], ground["elevation"])
+        mesh = cls(x, levels, elevation=height)
+        middle = (x[1:] + x[:-1]) / 2
+        across = (middle > ends[0]) & (middle < ends[1])
+        mesh.inside = np.outer(levels[1:] <= bottom, across).ravel()
+        return mesh
 
     @classmethod
     @validate_params(
@@ -393,19 +475,41 @@ def _growing(step: float, factor: float, end: float) -> NDArray:
     return np.array(out)
 
 
-def through(levels: NDArray, wanted: ArrayLike) -> NDArray:
-    """Move the nearest limits to the depths that are wanted."""
+def _between(places: NDArray, step: float) -> NDArray:
+    """Cut the gaps in two parts or more, of ``step`` at most."""
+    parts = [
+        np.linspace(
+            left,
+            right,
+            max(2, int(np.ceil((right - left) / step - 0.01))),
+            endpoint=False,
+        )
+        for left, right in zip(places[:-1], places[1:], strict=True)
+    ]
+    return np.concatenate([*parts, places[-1:]])
+
+
+def through(
+    levels: NDArray, wanted: ArrayLike, *, fixed: ArrayLike = (0.0,)
+) -> NDArray:
+    """Move the nearest limits to the depths that are wanted.
+
+    The limits at the depths ``fixed`` stay where they are.
+    """
     out = levels.copy()
-    fixed = [0]
+    kept = [0.0, *np.asarray(fixed, dtype=float)]
     for depth in np.unique(np.asarray(wanted, dtype=float)):
         if not 0 < depth < levels[-1]:
             continue
         near = int(np.abs(out - depth).argmin())
-        if near in fixed:
+        if out[near] == depth:
+            kept.append(depth)
+            continue
+        if np.isin(out[near], kept):
             near = int(np.searchsorted(out, depth))
             out = np.insert(out, near, depth)
         out[near] = depth
-        fixed.append(near)
+        kept.append(depth)
     return out
 
 

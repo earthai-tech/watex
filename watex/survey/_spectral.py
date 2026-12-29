@@ -12,7 +12,7 @@ from ..api.typing import ArrayLike, NDArray
 from ..compat.sklearn import POSITIVE, YES_NO, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
-from ._survey import POLES, ElectricalSurvey
+from ._survey import DEPTHS, POLES, ElectricalSurvey
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -80,7 +80,7 @@ class SpectralSurvey:
         first = self.surveys[0]
         same = all(
             len(s) == len(first)
-            and s.electrodes["x"].equals(first.electrodes["x"])
+            and s.electrodes.equals(first.electrodes)
             and (s.data[list(POLES)] == first.data[list(POLES)]).all(
                 axis=None
             )
@@ -272,5 +272,7 @@ class SpectralSurvey:
 
 def _places(survey: ElectricalSurvey) -> pd.MultiIndex:
     """Return the positions of the electrodes, to compare surveys."""
-    places = survey.to_frame()[list(POLES)].round(3)
+    table = survey.to_frame()
+    names = [*POLES, *(DEPTHS if survey.buried else ())]
+    places = table[names].round(3)
     return pd.MultiIndex.from_frame(places.fillna(np.inf))
