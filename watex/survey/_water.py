@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import numpy as np
+import pandas as pd
 
 from ..api.typing import ArrayLike, NDArray
 from ..exceptions import ValidationError
@@ -66,6 +67,34 @@ class Water:
             x = np.asarray(x)
             out = np.where((x < self.x[0]) | (x > self.x[1]), 0.0, out)
         return out
+
+    def shores(self, ground: pd.DataFrame) -> NDArray:
+        """Return the distances where the water ends (m).
+
+        Parameters
+        ----------
+        ground : DataFrame
+            The topography, with ``x`` and ``elevation``.
+
+        Returns
+        -------
+        ndarray
+            In order. It is empty if all is under water.
+        """
+        x, z = ground[["x", "elevation"]].to_numpy(float).T
+        over = z - self.level
+        cross = np.flatnonzero(over[1:] * over[:-1] < 0)
+        part = over[cross] / (over[cross] - over[cross + 1])
+        out = [
+            *(x[cross] + part * np.diff(x)[cross]),
+            # The ground can have a point just there.
+            *x[over == 0],
+        ]
+        if self.x is not None:
+            out = [p for p in out if self.x[0] < p < self.x[1]]
+            wet = self.depth(self.x, np.interp(self.x, x, z)) > 0
+            out += [p for p, w in zip(self.x, wet, strict=True) if w]
+        return np.unique(out)
 
     def geometric_factor(self, survey: ElectricalSurvey) -> NDArray:
         """Return the geometric factors when all is under water.

@@ -66,9 +66,20 @@ class SectionSolver:
 
     _water: Wet | None = None
     _beside: Beside | None = None
+    # Least number of waves to solve together.
+    _least = _WAVES
 
-    def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
+    def __init__(
+        self,
+        mesh: Mesh2D,
+        survey: ElectricalSurvey,
+        *,
+        exact: bool = True,
+    ) -> None:
         self.mesh, self.survey = mesh, survey
+        # It has four times the cells: fewer waves at the same time.
+        if not exact:
+            self._least = 1
         self._water = add_water(mesh, survey)
         self._sources, rows = find_electrodes(mesh, survey)
         self._links = link(survey) if not survey.beside else None
@@ -92,6 +103,25 @@ class SectionSolver:
         self.geometric_factor = find_factor(
             survey, self._uniform, self._water
         )
+        if exact and self._is_rough():
+            # Twice the cells tell how far this mesh is from the
+            # voltages of a uniform ground, and so do four times:
+            # the error falls with the square of the cells.
+            fine = SectionSolver(mesh.halved(), survey, exact=False)
+            best = fine._uniform + (fine._uniform - self._uniform) / 3
+            self.geometric_factor = 1 / best
+
+    def _is_rough(self) -> bool:
+        """If the cells are too large for the voltages.
+
+        It is so in a borehole through a slope, whose cells are
+        inclined, and where the water ends.
+        """
+        if self._water:
+            return bool(self._water.dry.any())
+        height = self.survey.electrodes["elevation"].to_numpy()
+        ground = height + self.survey.depth
+        return self.survey.buried and np.ptp(ground) > 0
 
     def _prepare(self, rows: NDArray, near: float, far: float) -> None:
         """Keep what depends only on the mesh and on the points.
@@ -253,7 +283,7 @@ class SectionSolver:
         )
         nodes = self._corners.max() + 1
         size = nodes * len(self._sources) * conductivity.itemsize
-        together = max(_WAVES, int(_MEMORY / size))
+        together = max(self._least, int(_MEMORY / size))
         for start in range(0, len(self._waves), together):
             some = slice(start, start + together)
             waves = self._waves[some]
@@ -584,6 +614,8 @@ def add_water(mesh: Mesh2D, survey: ElectricalSurvey) -> Wet | None:
     if survey.water is None:
         return None
     thickness = survey.water.depth(mesh.x, mesh.elevation)
+    # The errors of the numbers are not water.
+    thickness[thickness < 1e-6 * mesh.depth[1]] = 0
     if not thickness.any():
         return None
     return Wet(mesh, survey.water.resistivity, thickness)

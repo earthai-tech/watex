@@ -53,5 +53,7 @@ Know the limits
 - The section is still that of the line: the ground is the same on both sides of it. If it is not, measure several lines and use :class:`~watex.ERT3D`.
 - An electrode can be up to 10 times farther across the line than along it. Beyond that, and for two electrodes at the same distance along the line, the measurement is refused.
 - pyGIMLi, SimPEG and :class:`~watex.ERT3D` refuse these surveys here.
+- With a topography, an electrode beside the line has the elevation of the line at its distance. On slopes of 10 to 25 degrees, the largest difference with the
+  exact solution was 1 percent.
 - It was tested on calculated grounds only. Over two flat layers, the largest difference with the exact solution was 2 percent, and usually less than 1 percent, for electrodes up to 8 times
   the spacing beside the line.

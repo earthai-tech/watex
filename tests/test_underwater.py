@@ -210,3 +210,43 @@ def test_the_figure_shows_the_water(lake):
     assert top == pytest.approx(2)
     assert ax.get_ylim()[1] >= 2
     plt.close("all")
+
+
+def test_the_shores_have_their_columns():
+    water = wx.survey.Water(20, 0.0)
+    shores = water.shores(RIVER)
+    height = np.interp(shores, RIVER["x"], RIVER["elevation"])
+    np.testing.assert_allclose(height, 0, atol=1e-9)
+    assert len(shores) == 2
+    # An end that is given, over ground that is under water.
+    middle = float(shores.mean())
+    half = wx.survey.Water(20, 0.0, (middle, 1e4))
+    np.testing.assert_allclose(half.shores(RIVER), [middle, shores[1]])
+    plan = wx.make_survey("dipole_dipole", n_electrodes=16, spacing=3)
+    river = plan.with_topography(RIVER).with_water(20, level=0)
+    mesh = wx.Mesh2D.from_survey(river)
+    assert np.isclose(mesh.x[:, None], shores).any(axis=0).all()
+    assert np.isclose(mesh.x[:, None], plan.stations).any(axis=0).all()
+    assert np.diff(mesh.x).min() > 0.04 * 3 / 4
+    assert len(mesh.inside) == mesh.n_cells
+    fine = mesh.halved()
+    assert fine.n_cells == 4 * mesh.n_cells
+    assert fine.inside.sum() == 4 * mesh.inside.sum()
+
+
+def test_a_river_with_dry_sides_is_exact_enough():
+    x = np.arange(-30, 80, 3.0)
+    hills = pd.DataFrame(
+        {"x": x, "elevation": 6 * np.sin(2 * np.pi * x / 45)}
+    )
+    plan = wx.make_survey("dipole_dipole", n_electrodes=16, spacing=3)
+    line = plan.with_topography(hills).with_water(20, level=0)
+
+    def measure(cells):
+        mesh = wx.Mesh2D.from_survey(line, cells=cells, depth=20)
+        ground = wx.Ground2D(mesh, mesh.fill(100))
+        return ground.simulate(line, noise=0).data["resistance"]
+
+    apart = np.abs(measure(4) / measure(9) - 1)
+    # Before, it was 3 % for half of them, and 12 % at worst.
+    assert np.median(apart) < 0.01 and apart.max() < 0.04

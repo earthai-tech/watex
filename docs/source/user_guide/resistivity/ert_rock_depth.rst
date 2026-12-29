@@ -102,7 +102,8 @@ Find the rock without a borehole
 - The depth is missing where the measurements do not reach the rock, often at both ends of the line.
 - After ``ert.explore()``, the table has ``low`` and ``high``, from the likely sections.
 
-On five kinds of simulated ground, the usual error was 4 to 12 percent with the sharp style, and 11 to 17 percent with the usual one. A weathered rock changes slowly, so its top depends
+On five kinds of simulated ground, the usual error was 4 to 12 percent with the sharp style, and 11 to 17 percent with the usual one. On hills, for lines of 500 m to 1 km,
+it was 7 to 14 percent with the sharp style, and up to 30 percent for one place in ten. A weathered rock changes slowly, so its top depends
 on the limit that you choose. If you have a borehole, compare with it.
 
 Before you trust the result

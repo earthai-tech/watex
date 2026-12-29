@@ -414,3 +414,50 @@ def test_water_over_the_boreholes(plan):
 
 def test_plan_is_plain(plan):
     json.dumps(plan.arrays)
+
+
+@pytest.mark.parametrize("slope", [0.2, 0.5])
+@pytest.mark.parametrize("aside", [0, 4])
+def test_uniform_slope(slope, aside):
+    """On a slope without an end, the voltages are known."""
+    if aside:
+        plan = wx.make_survey(
+            "dipole_dipole", n_electrodes=12, spacing=3
+        )
+        table = plan.to_frame()
+        for pole in "abmn":
+            table[f"{pole}_aside"] = aside * float(pole in "mn")
+        plan = wx.ElectricalSurvey(table)
+    else:
+        plan = wx.make_borehole_survey(
+            {4: range(1, 8), 10: range(1, 8)}, stations=range(0, 15, 2)
+        )
+    ground = pd.DataFrame({"x": [-300.0, 300.0]})
+    ground["elevation"] = slope * ground["x"]
+    line = plan.with_topography(ground)
+    mesh = wx.Mesh2D.from_survey(line)
+    found = wx.Ground2D(mesh, mesh.fill(100)).simulate(line, noise=0)
+    table, turn = line.to_frame(), np.arctan(slope)
+
+    def place(pole):
+        x = table[pole].to_numpy()
+        down = np.zeros(len(x))
+        if f"{pole}_depth" in table:
+            down = table[f"{pole}_depth"].fillna(0).to_numpy()
+        y = aside * float(pole in "mn")
+        z = slope * x - down
+        along = x * np.cos(turn) + z * np.sin(turn)
+        return along, y, x * np.sin(turn) - z * np.cos(turn)
+
+    def potential(source, probe):
+        (x, y, z), (u, v, w) = place(source), place(probe)
+        flat = (x - u) ** 2 + (y - v) ** 2
+        # The mirror of the source is over the slope.
+        both = 1 / np.sqrt(flat + (z - w) ** 2)
+        both = both + 1 / np.sqrt(flat + (z + w) ** 2)
+        return 100 * both / (4 * np.pi)
+
+    true = potential("a", "m") - potential("a", "n")
+    true += potential("b", "n") - potential("b", "m")
+    apart = np.abs(found.data["resistance"] / true - 1)
+    assert np.median(apart) < 0.005 and apart.max() < 0.02

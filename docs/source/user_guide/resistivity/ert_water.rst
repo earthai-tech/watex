@@ -141,6 +141,9 @@ Over flat layers, the response has an exact solution. With 0.3 to 60 m of water,
 a simulated river with two dry sides and for the section of the real lake, pyGIMLi calculated the same voltages within 0.2 percent for most measurements, and 2.3 percent for the
 worst.
 
+The mesh has a column just where the water ends, so a river can have dry sides, and several arms between hills. Against a mesh with cells 3 to 4 times smaller, the
+largest difference was 1 percent for a river, and 6 percent for three arms between hills with slopes of 40 degrees. If the water is very salty, use more cells there, such as ``settings={"cells": 6}``.
+
 .. seealso::
 
    The data of the lake: W. Südekum and T. Günther, Leibniz Institute for Applied Geophysics, in the `example data of pyGIMLi

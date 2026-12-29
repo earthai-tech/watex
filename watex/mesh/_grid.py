@@ -29,6 +29,8 @@ _OUTSIDE = 1.5
 _MARGIN = 5.0
 # Electrode spacings to study on the other side of a borehole.
 _BESIDE = 4
+# A column thinner than this part of its neighbor is not made.
+_THIN = 0.05
 # The margin is this many times larger for pole-pole measurements.
 _LONE = 10.0
 # How the rows go under the hills.
@@ -160,19 +162,28 @@ class Mesh2D:
         electrode spacings beyond the first and the last borehole.
         """
         ground = survey.topography
+        line = ground["x"], ground["elevation"]
         if survey.buried:
-            return cls._around_boreholes(
+            mesh = cls._around_boreholes(
                 survey, cells, depth, terrain, rows
             )
-        if depth is None:
-            depth = 1.5 * survey.pseudo_position()["depth"].max()
-        return cls.from_stations(
-            survey.stations,
-            depth=depth,
-            topography=(ground["x"], ground["elevation"]),
-            cells=cells,
-            terrain=terrain,
-            rows=rows,
+        else:
+            if depth is None:
+                depth = 1.5 * survey.pseudo_position()["depth"].max()
+            mesh = cls.from_stations(
+                survey.stations,
+                depth=depth,
+                topography=line,
+                cells=cells,
+                terrain=terrain,
+                rows=rows,
+            )
+        if survey.water is None:
+            return mesh
+        # Without a column just there, the water would end too soon
+        # or too far.
+        return mesh._with_columns(
+            survey.water.shores(ground), survey.stations, line
         )
 
     @classmethod
@@ -333,6 +344,68 @@ class Mesh2D:
         across = (middle > place[0]) & (middle < place[-1])
         mesh.inside = np.outer(levels[1:] <= bottom, across).ravel()
         return mesh
+
+    def _with_columns(
+        self,
+        places: NDArray,
+        fixed: NDArray,
+        ground: tuple[ArrayLike, ArrayLike],
+    ) -> Mesh2D:
+        """Return the mesh with a limit of columns at each place.
+
+        A limit that is very close moves there, if it is not one of
+        the ``fixed`` ones: very thin cells are not exact.
+        """
+        x = self.x.copy()
+        for place in places:
+            if not x[0] < place < x[-1]:
+                continue
+            right = int(np.searchsorted(x, place))
+            thin = _THIN * (x[right] - x[right - 1])
+            near = int(np.abs(x - place).argmin())
+            if abs(x[near] - place) > thin:
+                x = np.insert(x, right, place)
+            elif not np.isclose(x[near], fixed).any():
+                x[near] = place
+        return self._on_columns(x, np.interp(x, *ground))
+
+    def _on_columns(self, x: NDArray, elevation: NDArray) -> Mesh2D:
+        """Return the same rows, with other columns."""
+        deep = None
+        if self.deep is not None:
+            deep = np.interp(x, self.x, self.deep)
+        mesh = Mesh2D(
+            x,
+            self.depth,
+            elevation=elevation,
+            deep=deep,
+            fade=self.fade,
+        )
+        middle = (x[1:] + x[:-1]) / 2
+        old = np.searchsorted(self.x[1:-1], middle)
+        inside = self.inside.reshape(self.shape)[:, old]
+        mesh.inside = inside.ravel()
+        return mesh
+
+    def halved(self) -> Mesh2D:
+        """Return the same ground with four cells in each one."""
+        x, depth = (
+            np.sort(np.append(v, (v[1:] + v[:-1]) / 2))
+            for v in (self.x, self.depth)
+        )
+        mesh = self._on_columns(
+            x, np.interp(x, self.x, self.elevation)
+        )
+        out = Mesh2D(
+            x,
+            depth,
+            elevation=mesh.elevation,
+            deep=mesh.deep,
+            fade=mesh.fade,
+        )
+        inside = mesh.inside.reshape(mesh.shape)
+        out.inside = np.repeat(inside, 2, axis=0).ravel()
+        return out
 
     def __repr__(self) -> str:
         rows, columns = self.shape
