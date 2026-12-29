@@ -54,6 +54,8 @@ Do not try them all. Start from what you see:
      - *Limits of the resistivity*, in :ref:`app-line-settings`
    * - A borehole gives the depth of the rock
      - A *Known zone*, in the same window
+   * - You expect a strong rock under a weathered layer
+     - *Kind of section*: *Detailed*. :ref:`app-compare-kinds` tests it on your line
    * - You expect layers, or fractures
      - *Flatness* above 1, or below 1. :ref:`app-ert` shows the difference
    * - A clay or an ore looks too weak on the section of the polarization

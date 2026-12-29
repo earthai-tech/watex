@@ -81,10 +81,10 @@ values.
 ------------------------------
 
 One inversion gives one ground, but others can explain the same data. Ask for another one: in the
-settings, change ``Limits of the zones`` from *Smooth* to *Sharp*, and press **Invert** again.
+settings, change ``Limits of the zones`` from *Smooth* to *Blocky, flat zones*, and press **Invert** again.
 
 .. figure:: /images/app/line_smooth_and_sharp.png
-   :alt: The same line inverted with smooth limits, then with sharp limits.
+   :alt: The same line inverted with smooth limits, then with blocky limits.
    :align: center
    :width: 100%
    :figclass: wx-window
@@ -100,7 +100,7 @@ This ground is simulated, so the truth is known, and you can compare:
    * - Place
      - True
      - Smooth
-     - Sharp
+     - Blocky
    * - Fracture, from 40 to 52 m
      - 45 ohm.m
      - 58
@@ -142,7 +142,7 @@ Now your own line
 1. Drop the file on the window. If SBC asks for the columns, see :ref:`app-open`.
 2. Look at the measured section and at the quality (F8), and :ref:`correct <app-processing>` what is clearly wrong.
 3. Give the :ref:`topography <app-topography>` if the ground is not flat.
-4. Invert with the usual settings, then with sharp limits.
+4. Invert with the usual settings, then with blocky limits.
 5. Make the three checks, look at the :ref:`errors of the measurements <app-line-checks>`, and save the project.
 
 :ref:`app-study` puts a profile, a line and a sounding together to choose one place.

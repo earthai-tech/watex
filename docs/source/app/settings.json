@@ -109,12 +109,24 @@
    "text": "What to find in the ground. <b>ERT</b>: the resistivity. <b>IP</b>: the resistivity and one polarization. <b>SIP</b>: the polarization at each frequency. <b>SSIP</b>: the same, from the recordings of a spread-spectrum current, with the coupling between the cables removed. SBC only offers what your data allow."
   },
   {
+   "title": "Kind of section",
+   "text": "Ready settings of the limits, the error and the flatness. <i>Simple</i> shows only the main zones. <i>Clear flat layers</i> is the nearest to usual RES2DINV sections. <i>Detailed</i> finds a strong rock under a conductive layer better, but takes several times longer. To choose, use <i>Line > Compare kinds of sections</i>."
+  },
+  {
    "title": "Limits of the zones",
-   "text": "<i>Smooth</i> for gradual changes, such as weathering. <i>Sharp</i> for clear limits, such as a dyke or the top of the rock. The data often allow both, so compare them."
+   "text": "<i>Smooth</i> for gradual changes, such as weathering. <i>Blocky</i> for flat zones with clear limits. <i>Sharp</i> for few limits of any contrast, such as the top of a strong rock. The data often allow all of them, so compare them."
   },
   {
    "title": "Error of the data",
    "text": "Usual error of a resistivity, in percent of its value. With a small error, the result follows the data closely, also their noise. With a large one, it is simpler. 3 to 5% is usual in the field. If the repeats of your instrument differ by more, write that."
+  },
+  {
+   "title": "Find the error in the data",
+   "text": "SBC starts from an error of 1% and hides some measurements to find how closely the section can follow the others. Use it if you do not know the error. An error that is too large makes a deep strong rock too weak. It takes longer."
+  },
+  {
+   "title": "Compare kinds of sections",
+   "text": "SBC inverts the line with each kind, then again without 12% of the measurements, and looks how well the section predicts them. The smallest difference is the best. It shows if the small details are in the data or are only noise, but it can not tell which section is right below the measurements."
   },
   {
    "title": "Error of the phase",
@@ -161,8 +173,20 @@
    "text": "<i>Smooth colors</i> is easier to read. <i>Blocks</i> shows the exact result of the calculation, and its true detail."
   },
   {
-   "title": "Small white points",
-   "text": "Mark the center of each block, and the place of each measurement in the measured and calculated sections."
+   "title": "Points on the section",
+   "text": "Rows of small points that help to read the section. <i>At round elevations</i>: is a layer flat or inclined? <i>At round depths</i>: how deep to drill at each place. <i>At the measurements</i>: where there are data. <i>As in RES2DINV</i>: deep rows that are straight and inclined, to compare with its sections. <i>In each block</i>: the blocks of the calculation."
+  },
+  {
+   "title": "Between rows",
+   "text": "Distance between two rows of points (m), for the elevations and the depths. Leave it empty for a round number."
+  },
+  {
+   "title": "Size of the points",
+   "text": "In points of a printer, from 0.2 to 20. The usual one is between 1 and 3."
+  },
+  {
+   "title": "Color of the points",
+   "text": "Another color has a thin edge, so that the points stay clear on all the colors of the section."
   },
   {
    "title": "All the blocks",
@@ -479,6 +503,18 @@
    "text": "Each row is smoothed this many times more than the one above. Try 1.05 to 1.1 if false zones appear at the bottom."
   },
   {
+   "title": "Speed of the detail",
+   "text": "Largest decrease of the smoothing in one iteration, 5 usually. Try 2 or 3 if the ground has very strong contrasts: it is safer, and takes more iterations."
+  },
+  {
+   "title": "Strength of the sharp limits",
+   "text": "Only for <i>Sharp</i>, from 0 to 1. With 1, a strong contrast costs the same as a weak one. With 0, it costs more, so a strong rock comes out weaker."
+  },
+  {
+   "title": "Smallest sharp limit",
+   "text": "Only for <i>Sharp</i>. A change below this part, from a block to the next, stays smooth. 0.1 is a change of 10%."
+  },
+  {
    "title": "First resistivity",
    "text": "The calculation starts from this uniform ground (ohm.m). Try two different values: the zones that change are not known."
   },
@@ -500,7 +536,7 @@
   },
   {
    "title": "Style of the IP",
-   "text": "<i>Sharp limits</i> suits an ore body or a lens of clay, also when the resistivity changes slowly."
+   "text": "<i>Blocky</i> suits an ore body or a lens of clay, also when the resistivity changes slowly."
   },
   {
    "title": "Rock found in boreholes",

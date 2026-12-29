@@ -18,6 +18,7 @@ Methods in SBC
    ert
    ip
    madf
+   section_kinds
    line_settings
    line_checks
    compare
