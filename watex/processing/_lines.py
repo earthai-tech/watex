@@ -353,6 +353,39 @@ def _usual_difference(pairs: pd.DataFrame, part: pd.Series) -> Any:
 
 
 @step(
+    "weak_signal",
+    "Weak signal",
+    group="Reject",
+    kinds=LINES,
+    options=(
+        Option("voltage", "Least voltage", 0.5, low=0, unit="mV"),
+        Option(
+            "current",
+            "Least current",
+            None,
+            low=0,
+            unit="mA",
+            empty="no limit",
+        ),
+    ),
+    needs=("voltage",),
+)
+def weak_signal(
+    work: Work, *, voltage: float, current: float | None
+) -> str:
+    """Reject the values with a voltage or a current that is too small.
+    The noise of the ground is then as large as the signal, and the
+    repeated cycles do not always show it.
+    """
+    weak = work.table["voltage"].abs().to_numpy() < voltage
+    if current is not None:
+        if "current" not in work.table:
+            raise ValidationError("These data have no current.")
+        weak = weak | (work.table["current"].to_numpy() < current)
+    return f"{work.reject(weak)} value(s) with a weak signal."
+
+
+@step(
     "largest_error",
     "Largest error",
     group="Reject",

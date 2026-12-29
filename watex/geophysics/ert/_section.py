@@ -582,6 +582,77 @@ class ERT(SectionExplorer, BaseSurveyModel):
             reach,
         )
 
+    @validate_params(
+        {
+            "most": [*POSITIVE, None],
+            "keep_neighbors": ["boolean"],
+            "rounds": COUNT,
+        }
+    )
+    def trim(
+        self,
+        most: float | None = None,
+        *,
+        keep_neighbors: bool = True,
+        rounds: int = 3,
+    ) -> ERT:
+        """Leave out what no ground explains, and invert again.
+
+        A bad contact or a weak voltage gives a value that no ground
+        explains. A few of them make most of a high RMS. This is the
+        work done with the RMS error statistics of Res2dinv.
+
+        Parameters
+        ----------
+        most : float, optional
+            Largest difference (%) with the section. By default, 5
+            times the usual difference of the line, and at least 10.
+        keep_neighbors : bool, default=True
+            Keep a value over the limit when a neighbor is over it on
+            the same side, because the ground can be the cause.
+        rounds : int, default=3
+            Largest number of times to leave out and invert again.
+
+        Returns
+        -------
+        ERT
+            A new model of the same class. This one does not change.
+            ``left_out_`` is the table of the measurements left out,
+            by row of this survey, with their ``difference`` (%).
+
+        Notes
+        -----
+        The RMS always falls, because the worst values are gone. It
+        does not prove that the section is better. Look at
+        ``left_out_``, and compare the two sections: a zone that
+        disappears came from a few measurements only.
+
+        A bad electrode spoils several neighbors, which are then
+        kept. Remove it with the step ``bad_electrodes`` of
+        :class:`~watex.DataProcessor`.
+
+        See Also
+        --------
+        plot_errors : See the measurements that are far.
+        hide_measurements : Test the section in a harder way.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> plan = wx.make_survey("wenner", n_electrodes=24)
+        >>> ground = wx.Ground2D(wx.Mesh2D.from_survey(plan), 100)
+        >>> line = ground.simulate(plan, random_state=0).to_frame()
+        >>> line.loc[[20, 50], "resistance"] *= 3
+        >>> table = line[["a", "b", "m", "n", "resistance"]]
+        >>> clean = wx.ERT().fit(table).trim()
+        >>> clean.left_out_.index.tolist()
+        [20, 50]
+        """
+        from ._trim import trim_section
+
+        self._check_fitted()
+        return trim_section(self, most, keep_neighbors, rounds)
+
     @with_docs(SHARED_DOCS)
     @validate_params({"part": FRACTION, "random_state": SEED})
     def hide_measurements(

@@ -41,6 +41,9 @@ Added
 - |Enhancement| :func:`~watex.make_drillholes` understands ``XCOLLAR``, ``YCOLLAR``, ``ZCOLLAR``, ``AZ`` and ``TD``.
 - |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
 - |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.
+- |New| :meth:`~watex.ERT.trim` leaves out the measurements that no ground explains, for ERT, IP and SIP, and inverts again. See
+  :ref:`guide-processing-trim`.
+- |New| Step ``weak_signal`` of :class:`~watex.DataProcessor` rejects the values with a small voltage or current.
 - |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.
 - |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
   (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
