@@ -55,7 +55,11 @@ Plan and simulate a survey
    make_survey
    ElectricalSurvey
    Mesh2D
+   make_site_survey
+   join_sites
+   SiteSurvey
    Ground2D
+   Ground3D
    SpectralGround2D
 
 Earth rods of a pylon or a building
@@ -196,6 +200,9 @@ Read files
    read_soundings
    read_ert
    read_ert_dates
+   read_ert3d
+   read_ert3d_dates
+   write_ert3d
    read_sip
    read_srs
    read_syscal
@@ -236,6 +243,9 @@ Ground in 3D
 
    ERT3D
    IP3D
+   VolumeSettings
+   KnownVolume
+   TimeLapse3D
    make_block
    make_drillholes
    Drillholes

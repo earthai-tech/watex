@@ -29,6 +29,9 @@ _ASKED = 0.4
 # Steps of the linear problem, and when it is solved.
 _STEPS, _SMALL = 60, 3e-3
 _JUMP = 2.5
+# When a step explains much less than the linear problem promised, the
+# next ones decrease the smoothing less: it stays simpler.
+_PROMISE, _GENTLY = 1.15, 2.5
 # Weight of a known value for each part of smoothing.
 _HELD = 0.1
 
@@ -159,6 +162,7 @@ def _search(
     model, history = start, []
     response, change = derive(model)
     amount, converged, slow = np.inf, False, 0
+    pace = cooler
     with current_tracker().stage("inversion", max_iter) as progress:
         for count in range(max_iter):
             left = (observed - response) / error
@@ -179,7 +183,7 @@ def _search(
             if count == 0:
                 amount = first * problem.balance
             else:
-                amount = amount / cooler
+                amount = amount / pace
             target = max(np.sqrt(hold.scale), _ASKED * size)
             step = model - start
             for _ in range(8):
@@ -207,6 +211,8 @@ def _search(
                 )
                 break
             model, response, change = tried, answer, slopes
+            good = after <= _PROMISE * max(found, target)
+            pace = cooler if good else min(cooler, _GENTLY)
             left = gap
             weight = _trust(left) if robust else np.ones(len(left))
             history.append(_size(left, weight))

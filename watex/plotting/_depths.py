@@ -128,7 +128,9 @@ def draw_depths(
         ticks=levels,
         spacing="uniform",
     )
-    bar.ax.set_yticks(levels, [f"{v:.3g}" for v in levels])
+    bar.ax.set_yticks(
+        levels, [f"{float(f'{v:.3g}'):g}" for v in levels]
+    )
     bar.ax.minorticks_off()
     return figure
 

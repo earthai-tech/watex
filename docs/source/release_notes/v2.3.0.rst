@@ -31,6 +31,8 @@ Highlights
 - |Feature| **Electrodes beside the line.** Give their distance from it, and the section counts it: useful for the IP and in narrow streets. See :ref:`guide-ert-electrodes-beside`.
 - |New| **Long lines.** :func:`~watex.join_surveys` puts the parts of a line together, and long lines need less memory. ``ert.save_section`` writes a section for Surfer. See
   :ref:`guide-ert-long-lines`.
+- |Feature| **Whole sites in 3D.** :class:`~watex.ERT3D` takes electrodes on a grid, in boreholes, under water or in a tank, reads the files of RES3DINV, uses what you know of the ground, and follows a site from one date to
+  the next. See :ref:`guide-volume-sites`.
 - |New| **The top of the rock.** ``ert.find_rock()`` gives its depth all along a line, without a borehole. See :ref:`guide-ert-find-rock`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
@@ -47,6 +49,7 @@ Known limits
 
 - Electrodes beside the line were tested on calculated grounds only.
 - Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
+- In 3D, water, tanks and metal casings were tested on calculated grounds only, and the files of RES3DINV against its manual.
 - Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
 - On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
