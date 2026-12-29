@@ -36,6 +36,8 @@ your work.
      - The :ref:`volume <app-quarry>`, the pit, the plant and the blast
    * - Ore
      - The :ref:`tonnes and the grade <app-ore-grade>`
+   * - Boreholes
+     - The :ref:`logs, the technical sheets and the rich intervals <app-boreholes>`, for water and for ore
    * - Monitor
      - The :ref:`changes and the alarms <app-monitoring>` of a line at several dates
 

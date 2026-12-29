@@ -22,6 +22,8 @@ WORDS = {
     "watex.load_relief": "DEM SRTM topography elevation MNT",
     "watex.QuarryEstimate": "quarry carriere reserves tonnage P90",
     "watex.OreEstimate": "resource reserve grade minerai teneur",
+    "watex.Boreholes": "drillhole log casing screen forage sondage",
+    "watex.AssayControl": "QAQC standard blank duplicate laboratory",
     "watex.make_drillholes": "assay collar borehole sondage teneur",
     "watex.VerticalSounding": "VES sounding layers sondage",
     "watex.plot_soundings": "VES curves compare sondages",

@@ -1,0 +1,19 @@
+hole,from,to,part,diameter
+F1,0,6,surface casing,219
+F1,0,15,casing,125
+F1,15,24,screen,125
+F1,24,62,casing,125
+F2,0,6,surface casing,219
+F2,0,24,casing,125
+F2,24,36,screen,125
+F2,36,70,casing,125
+F3,0,6,surface casing,219
+F3,0,18,casing,125
+F3,18,30,screen,125
+F3,30,60,casing,125
+F3,60,66,screen,125
+F3,66,75,casing,125
+F4,0,6,surface casing,219
+F4,0,18,casing,125
+F4,18,27,screen,125
+F4,27,58,casing,125

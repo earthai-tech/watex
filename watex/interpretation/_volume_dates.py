@@ -750,11 +750,11 @@ def _match(
     away, near = cKDTree(first.points).query(other.points)
     same = np.where(away <= _SAME * first.spacing, near, -2)
     # Last, the electrode that is far away.
-    same = np.append(same, -1)
+    same = np.append(same, np.int64(-1))
     count = len(first.points) + 2
     tables = []
     for survey, number in (
-        (first, np.append(np.arange(count - 2), -1)),
+        (first, np.append(np.arange(count - 2), np.int64(-1))),
         (other, same),
     ):
         rows = number[survey.data[_POLES].to_numpy()]

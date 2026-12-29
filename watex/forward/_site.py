@@ -303,7 +303,7 @@ def _find_lines(survey: SiteSurvey) -> list[NDArray]:
     names = survey.electrodes["line"].to_numpy()
     codes = np.unique(names.astype(str), return_inverse=True)[1]
     rows = survey.data[list(POLES)].to_numpy()
-    own = np.append(codes, -1)[rows]
+    own = np.append(codes, np.int64(-1))[rows]
     high = own.max(axis=1, keepdims=True)
     if ((own != high) & (own >= 0)).any():
         return []

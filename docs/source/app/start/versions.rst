@@ -27,7 +27,8 @@ you all of them at once.
        0.46
      - Jan 2027
      - A column of :ref:`kinds of work <app-works>`: soundings, ERT, IP, landfill, quarry, ore and monitoring, each with its own tools,
-       settings and examples. The :ref:`self-potential <app-sp>`, with the places where water leaves or arrives
+       settings and examples. The :ref:`self-potential <app-sp>`, with the places where water leaves or arrives. :ref:`Boreholes
+       <app-boreholes>`, for water and for ore: logs, technical sheets, rich intervals and the control of the laboratory
    * - .. _app-0-45:
 
        0.45
