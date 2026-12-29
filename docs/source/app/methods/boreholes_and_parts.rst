@@ -76,7 +76,7 @@ passes the limit, without a borehole.
      - Finds a clay or salt water under a dry sand
 
 Choose *Detailed, strong rock at depth* as the kind of section, or sharp limits. On simulated grounds, the usual error of the depth
-was then 4 to 12%, and 11 to 17% with smooth limits. The line stops where the measurements do not reach the rock.
+was then 4 to 12%, and 11 to 17% with smooth limits. On long lines over hills, it was 7 to 14%, and about 30% at the worst places. The line stops where the measurements do not reach the rock.
 
 .. warning::
 
