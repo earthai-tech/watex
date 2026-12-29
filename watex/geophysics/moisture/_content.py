@@ -19,7 +19,11 @@ from ...compat.sklearn import POSITIVE, SEED, Interval, whole_from
 from ...decorators import with_docs
 from ...exceptions import ValidationError
 from ...io import read_ert
-from .._temperature import at_depth, factor, read_temperature
+from ...processing._temperature import (
+    at_depth,
+    factor,
+    read_temperature,
+)
 from ..madf._line import Line
 from ..target._read import read_one
 from ._samples import read_samples, weigh

@@ -7,7 +7,7 @@ import pytest
 
 import watex as wx
 from watex.exceptions import SurveyError, ValidationError
-from watex.geophysics._temperature import factor
+from watex.processing._temperature import factor
 
 ZONE = {"x": (14, 24), "depth": (1, 5)}
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.sparse import csr_array
@@ -12,7 +12,7 @@ from ..api.progress import current_tracker
 from ..api.typing import NDArray
 from ._smooth import _EDGE, _GAIN, _TIE, _WARM, SmoothInversion, _trust
 
-__all__ = ["invert_large"]
+__all__ = ["Hold", "describe_large", "invert_large"]
 
 # The first amount of smoothing, compared with the data, and how much
 # it can decrease at each iteration.
@@ -29,6 +29,36 @@ _ASKED = 0.4
 # Steps of the linear problem, and when it is solved.
 _STEPS, _SMALL = 60, 3e-3
 _JUMP = 2.5
+# Weight of a known value for each part of smoothing.
+_HELD = 0.1
+
+
+@dataclass(frozen=True)
+class Hold:
+    """What is known before a large inversion.
+
+    Attributes
+    ----------
+    value, error : ndarray, optional
+        For each block, a known logarithm and its error, infinite
+        where nothing is known.
+    stay : float, default=0
+        How strongly the model stays near the first one, compared
+        with the smoothing.
+    bounds : tuple of float, optional
+        Lowest and highest logarithm.
+    scale : float, default=1
+        Smoothing, compared with the amount that the data choose.
+    enough : float, optional
+        Stop when the usual difference to the data is below this.
+    """
+
+    value: NDArray | None = None
+    error: NDArray | None = None
+    stay: float = 0.0
+    bounds: tuple[float, float] | None = None
+    scale: float = 1.0
+    enough: float | None = None
 
 
 def invert_large(
@@ -41,6 +71,7 @@ def invert_large(
     robust: bool = True,
     blocky: bool = False,
     max_iter: int = 10,
+    hold: Hold | None = None,
 ) -> SmoothInversion:
     """Find the smoothest volume that explains the data.
 
@@ -61,7 +92,10 @@ def invert_large(
         First model.
     robust, blocky, max_iter
         As in :func:`invert_smooth`.
+    hold : Hold, optional
+        What is known of the ground, and finer settings.
     """
+    hold = hold or Hold()
 
     def search(
         first: float, cooler: float, lost: float = np.inf
@@ -78,6 +112,7 @@ def invert_large(
             first,
             cooler,
             lost,
+            hold,
         )
 
     found = search(_FIRST, _COOLER, _LOST)
@@ -92,6 +127,9 @@ def invert_large(
             found, observed, error
         ):
             found = again
+        else:
+            again = None
+            found = replace(found, change=derive(found.model)[1])
     return found
 
 
@@ -115,6 +153,7 @@ def _search(
     first: float,
     cooler: float,
     lost: float,
+    hold: Hold,
 ) -> SmoothInversion:
     """Decrease the smoothing until the data are explained."""
     model, history = start, []
@@ -132,7 +171,8 @@ def _search(
                 if blocky
                 else np.ones(len(steep))
             )
-            problem = _Problem(change, part, links, tie)
+            problem = _Problem(change, part, links, tie, hold)
+            known = problem.aim(start)
             aim = part * (
                 observed - response + change @ (model - start)
             )
@@ -140,10 +180,10 @@ def _search(
                 amount = first * problem.balance
             else:
                 amount = amount / cooler
-            target = max(1.0, _ASKED * size)
+            target = max(np.sqrt(hold.scale), _ASKED * size)
             step = model - start
             for _ in range(8):
-                step = problem.solve(aim, amount, step)
+                step = problem.solve(aim, amount, step, known)
                 gap = aim - part * (change @ step.astype(np.float32))
                 found = float(np.sqrt(gap @ gap / weight.sum()))
                 if found >= 0.95 * target:
@@ -153,6 +193,8 @@ def _search(
             step = np.clip(start + step - model, -_JUMP, _JUMP)
             for reduced in (1.0, 0.5, 0.2):
                 tried = model + reduced * step
+                if hold.bounds is not None:
+                    tried = np.clip(tried, *hold.bounds)
                 answer, slopes = derive(tried)
                 gap = (observed - answer) / error
                 after = _size(gap, weight)
@@ -178,8 +220,12 @@ def _search(
             # A shortened step says nothing about the next ones. Far
             # from the data, a slow step can come before a fast one.
             slow = slow + 1 if gain < _GAIN and reduced == 1 else 0
+            rest = _size(left * error, weight)
+            if hold.enough is not None and rest <= hold.enough:
+                converged = True
+                break
             enough = 2 if history[-1] > _CLOSE else 1
-            if history[-1] <= 1.05 or (
+            if history[-1] <= 1.05 * np.sqrt(hold.scale) or (
                 slow >= enough and count >= _WARM
             ):
                 converged = True
@@ -212,8 +258,15 @@ class _Problem:
         part: NDArray,
         links: csr_array,
         tie: NDArray,
+        hold: Hold,
     ) -> None:
         self.change, self.part = change, part
+        self.tie = _TIE + hold.stay
+        self.known = np.zeros(change.shape[1])
+        self.value = self.known
+        if hold.value is not None:
+            self.known = 1 / hold.error**2
+            self.value = np.where(self.known > 0, hold.value, 0.0)
         rough = (links.T @ (links * tie[:, None])).tocsr()
         self.rough = rough / rough.diagonal().mean()
         self.own = np.zeros(change.shape[1])
@@ -223,19 +276,35 @@ class _Problem:
             self.own += (some**2).sum(axis=0)
         self.balance = float(self.own.mean())
 
+    def aim(self, start: NDArray) -> NDArray:
+        """Return what pulls the blocks to their known values."""
+        return self.known * (self.value - start)
+
     def solve(
-        self, aim: NDArray, amount: float, start: NDArray
+        self,
+        aim: NDArray,
+        amount: float,
+        start: NDArray,
+        known: NDArray | float = 0.0,
     ) -> NDArray:
         """Return the model for an amount of smoothing."""
-        ease = 1 / (self.own + amount * (self.rough.diagonal() + _TIE))
+        # A known value must also be stronger than the smoothing.
+        held = 1 + _HELD * amount
+        fixed = held * self.known
+        ease = 1 / (
+            self.own
+            + fixed
+            + amount * (self.rough.diagonal() + self.tie)
+        )
 
         def push(model: NDArray) -> NDArray:
             seen = self.change @ model.astype(np.float32)
             back = self.change.T @ (self.part**2 * seen)
-            smooth = self.rough @ model + _TIE * model
-            return back + amount * smooth
+            smooth = self.rough @ model + self.tie * model
+            return back + fixed * model + amount * smooth
 
         right = self.change.T @ (self.part * aim).astype(np.float32)
+        right = right + held * known
         out = start.astype(float)
         left = right - push(out)
         way = near = ease * left
@@ -252,3 +321,69 @@ class _Problem:
             power, before = left @ near, power
             way = near + power / before * way
         return out
+
+
+def describe_large(
+    found: SmoothInversion,
+    error: NDArray,
+    links: csr_array,
+    group: NDArray,
+    *,
+    blocky: bool = False,
+    hold: Hold | None = None,
+) -> tuple[NDArray, NDArray, NDArray]:
+    """Return how well a large inversion knows each part.
+
+    Parameters
+    ----------
+    found : SmoothInversion
+        What :func:`invert_large` found.
+    error, links, blocky, hold
+        As for the inversion.
+    group : ndarray of int
+        Part of each block. All the parts together must be few enough
+        for a full matrix.
+
+    Returns
+    -------
+    spread : ndarray
+        For each part, the standard deviation of its logarithm, if the
+        ground is as smooth as the model.
+    resolution : ndarray
+        How much of a change of this part the inversion would find at
+        its place, from 0 to 1.
+    noise : ndarray
+        How much the errors of the data alone move the logarithm.
+    """
+    steep = links @ found.model
+    tie = (
+        1 / np.sqrt(steep**2 + _EDGE**2)
+        if blocky
+        else np.ones(len(steep))
+    )
+    part = (np.sqrt(found.weight) / error).astype(np.float32)
+    # More is left than the errors say: they were too small.
+    left = found.history[-1] if found.history else 1.0
+    part = part / np.float32(max(left, 1.0))
+    problem = _Problem(found.change, part, links, tie, hold or Hold())
+    count = int(group.max()) + 1
+    join = csr_array(
+        (np.ones(len(group)), (np.arange(len(group)), group)),
+        shape=(len(group), count),
+    )
+    known = np.zeros((count, count))
+    for i in range(0, len(part), 2000):
+        rows = slice(i, i + 2000)
+        some = (found.change[rows] * part[rows, None]) @ join
+        known += some.T.astype(np.float32) @ some
+    whole = join.T @ problem.rough @ join
+    whole = found.amount * whole.toarray()
+    whole[np.diag_indices(count)] += join.T @ (
+        (1 + _HELD * found.amount) * problem.known
+        + found.amount * problem.tie
+    )
+    inverse = np.linalg.inv(known + whole)
+    spread = np.sqrt(np.diag(inverse))
+    resolution = np.clip((inverse * known).sum(axis=1), 0, 1)
+    moved = ((inverse @ known) * inverse).sum(axis=1)
+    return spread, resolution, np.sqrt(np.maximum(moved, 0))

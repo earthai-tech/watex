@@ -1,5 +1,6 @@
 """Colors, axes and sections shared by all the figures."""
 
+from ._depths import draw_depths
 from ._frame import apply_look, draw_fit, points_style
 from ._grid import plain_axes, style_axes
 from ._look import set_plot_style
@@ -13,6 +14,7 @@ from ._section import (
     section_levels,
     station_names,
 )
+from ._site import draw_site
 from ._style import (
     FORBIDDEN,
     MARK,
@@ -36,8 +38,10 @@ __all__ = [
     "curve_size",
     "data_color",
     "draw_contours",
+    "draw_depths",
     "draw_fit",
     "draw_scale",
+    "draw_site",
     "fit_log_axis",
     "fit_profile_axis",
     "new_axes",

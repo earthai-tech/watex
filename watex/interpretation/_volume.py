@@ -1,17 +1,17 @@
-"""One inversion for all the lines of a site."""
+"""One inversion for all the electrodes of a site."""
 
 from __future__ import annotations
 
+import os
 import warnings
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 import pandas as pd
-from scipy.interpolate import RegularGridInterpolator
-from scipy.sparse import csr_array, diags_array, kron, vstack
+from scipy.spatial import cKDTree
 
 from ..api.docs import SHARED_DOCS
 from ..api.progress import current_tracker
@@ -31,15 +31,34 @@ from ..exceptions import (
     SurveyError,
     ValidationError,
 )
-from ..forward import VolumeSolver
-from ..inversion import from_size, invert_large, to_size
-from ..io import read_ert
-from ..mesh import Mesh3D
+from ..forward import SiteGrid
+from ..inversion import (
+    Hold,
+    SmoothInversion,
+    describe_large,
+    from_size,
+    invert_large,
+    to_size,
+)
+from ..io import read_ert, read_ert3d
 from ..processing import DataProcessor
 from ..processing._lines import find_electrodes
-from ..survey import ElectricalSurvey
+from ..survey import ElectricalSurvey, SiteSurvey
 from ._block import GroundBlock
-from ._build import _pair, _read_places, _round, make_block
+from ._build import _pair, _read_places
+from ._volume_parts import (
+    APART,
+    DOUBT,
+    Blocks,
+    add_trust,
+    describe_mesh,
+    find_layers,
+    join_block,
+    judge,
+    judge_electrodes,
+    make_table,
+)
+from ._volume_settings import VolumeSettings
 
 if TYPE_CHECKING:
     from mpl_toolkits.mplot3d import Axes3D
@@ -48,19 +67,24 @@ if TYPE_CHECKING:
 _FEW = 50
 # More than this repeat each other, and need much memory.
 _MANY = 20000
-# Electrodes between two lines: more leave the ground unknown there.
-_APART = 4
-_DOUBT = 0.5
+# How strongly a volume stays near its first guess, to see where the
+# data do not decide.
+_STAY = 0.1
 # Usual error of the polarization, as a part of the middle value.
 _IP_ERROR = 0.1
-# No electrode is between the lines, so a layer must go on from one
-# line to the next. Without this, thin layers stop there.
-_FLAT = 4.0
+# The voltages of the electrodes nearly cancel where moving them by a
+# hundredth of the spacing changes the value by more than this part.
+# Its apparent resistivity can be negative.
+_WEAK = 0.1
+# Values below this part of the middle one are not taken as logarithms.
+_NEAR_ZERO = 0.1
+# Part of the memory of the computer that the derivatives can take.
+_MEMORY = 0.35
 
 
 @register(
     "ert.volume",
-    summary="Resistivity in 3D from parallel or crossing lines",
+    summary="Resistivity in 3D from lines, grids or boreholes",
     status="experimental",
     assumptions=(
         "Lines are not more than about four electrode spacings "
@@ -82,12 +106,13 @@ _FLAT = 4.0
 )
 @with_docs(SHARED_DOCS)
 class ERT3D(BaseSurveyModel):
-    """Find the resistivity of a volume under many lines.
+    """Find the resistivity of a volume under a site.
 
-    All the lines are inverted together, with a ground that changes in
-    all directions. Use it for lines that are close to each other. For
-    a few lines far apart, use :class:`~watex.ERT` on each one, then
-    :func:`~watex.make_block`.
+    All the measurements are inverted together, with a ground that
+    changes in all directions. The electrodes can be on lines, on a
+    grid, anywhere on the map, in boreholes, under water or in a tank.
+    For a few lines far apart, use :class:`~watex.ERT` on each one,
+    then :func:`~watex.make_block`.
 
     Parameters
     ----------
@@ -103,17 +128,23 @@ class ERT3D(BaseSurveyModel):
         More than 1 for horizontal layers, less than 1 for vertical
         structures.
     depth : float, optional
-        Depth of the volume (m). By default, 1.5 times the deepest
-        measurement.
+        Depth of the volume (m). By default, it is calculated down to
+        1.5 times the deepest measurement, and ``block_`` ends at the
+        deepest one.
     max_iter : int, default=10
         Largest number of iterations.
+    settings : VolumeSettings or dict, optional
+        Finer settings: known zones, limits, layers.
     %(verbose)s
 
     Attributes
     ----------
     block_ : GroundBlock
         The volume, to draw, to save, or for
-        :class:`~watex.TargetBodies`.
+        :class:`~watex.TargetBodies`. Its ``sensitivity``,
+        ``resolution`` and ``voi`` tell where it can be trusted.
+    survey_ : SiteSurvey
+        The measurements used, with the places of all the electrodes.
     misfit_ : float
         Usual difference between the data and the volume (%%).
         Doubtful measurements count less.
@@ -128,15 +159,20 @@ class ERT3D(BaseSurveyModel):
     lines_ : DataFrame
         For each line, its measurements, its misfit (%%) and the part
         of them that is doubtful (%%).
+    electrodes_ : DataFrame
+        For each electrode, its place, its measurements and the part
+        of them that is doubtful (%%).
     data_ : DataFrame
-        For each measurement, its ``line``, ``x`` and ``depth`` (m),
-        and the apparent resistivity ``measured`` and ``calculated``
+        For each measurement, its ``line``, its place and ``depth``
+        (m), ``x`` along the line, and the apparent resistivity
+        ``measured`` and ``calculated``
         (ohm.m), with its ``weight``.
     fit_log_ : list of str
         What WATex decided, and what to check.
 
     See Also
     --------
+    read_ert3d : Read the file of a site.
     make_block : Join lines that were inverted one by one.
     TargetBodies : Find rock, water or ore in the volume.
 
@@ -157,6 +193,16 @@ class ERT3D(BaseSurveyModel):
     >>> under = model.block_.at(15, 25)["resistivity"]
     >>> bool(under.iloc[0] > 200 and under.iloc[-1] < 100)
     True
+
+    A grid of electrodes, measured in all directions:
+
+    >>> plan = wx.make_site_survey(rows=5, columns=8, spacing=5)
+    >>> clay = wx.KnownVolume(20, easting=(10, 25), depth=(2, 9))
+    >>> ground = wx.Ground3D(300, zones=[clay])
+    >>> site = ground.simulate(plan, random_state=0)
+    >>> model = wx.ERT3D().fit(site)
+    >>> bool(model.block_.at(17, 10)["resistivity"].min() < 60)
+    True
     """
 
     _kind = "Electrical resistivity tomography in 3D"
@@ -176,6 +222,7 @@ class ERT3D(BaseSurveyModel):
         "flatness": POSITIVE,
         "depth": [*POSITIVE, None],
         "max_iter": COUNT,
+        "settings": [VolumeSettings, dict, None],
     }
 
     def __init__(
@@ -187,6 +234,7 @@ class ERT3D(BaseSurveyModel):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        settings: VolumeSettings | Mapping[str, Any] | None = None,
         verbose: int | bool | None = None,
     ) -> None:
         self.style = style
@@ -195,11 +243,12 @@ class ERT3D(BaseSurveyModel):
         self.flatness = flatness
         self.depth = depth
         self.max_iter = max_iter
+        self.settings = settings
         self.verbose = verbose
 
     def fit(
         self,
-        lines: Mapping[str, tuple[Any, ArrayLike]],
+        lines: SiteSurvey | Mapping[str, tuple[Any, ArrayLike]],
         *,
         topography: pd.DataFrame | None = None,
         cell: float | None = None,
@@ -208,15 +257,17 @@ class ERT3D(BaseSurveyModel):
 
         Parameters
         ----------
-        lines : mapping
-            For each name, a survey and its path: ``(survey, path)``.
-            The survey is an ElectricalSurvey, or a file that
+        lines : SiteSurvey or mapping
+            A :class:`~watex.SiteSurvey`, such as
+            :func:`~watex.read_ert3d` gives. Or for each line, its
+            name with a survey and its path: ``(survey, path)``. This
+            survey is an ElectricalSurvey, or a file that
             :func:`~watex.read_ert` reads. The path has the points
             (easting, northing) from the first electrode to the last
             one, in metres. Two are enough for a straight line.
         topography : DataFrame, optional
             ``easting``, ``northing`` and ``elevation`` of points of
-            the ground (m). By default, that of the lines.
+            the ground (m). By default, that of the survey.
         cell : float, optional
             Side of the cells of ``block_`` (m). By default, half of
             the distance between two electrodes, or more on a large
@@ -228,70 +279,34 @@ class ERT3D(BaseSurveyModel):
             The fitted object.
         """
         log: list[str] = []
-        tracks = [
-            _Line(str(name), *_pair(name, item), log)
-            for name, item in lines.items()
-        ]
-        if len(tracks) < 2:
-            raise SurveyError(
-                "A volume needs two lines or more. For one line, use "
-                "ERT."
-            )
-        _find_bad_contacts(tracks, log)
-        total = sum(len(t.survey) for t in tracks)
-        if total > _MANY:
-            for track in tracks:
-                track.survey = track.survey.independent()
-            few = sum(len(t.survey) for t in tracks)
-            log.append(
-                f"{few} of the {total} measurements were used. The "
-                "others are sums of these."
-            )
-            total = few
-        if total < _FEW:
-            raise SurveyError(
-                f"{total} usable measurements are not enough for a "
-                f"volume. At least {_FEW} are needed."
-            )
-        self._check_tracks(tracks)
-        site = _Site(tracks, self.depth)
-        site.check(log)
+        settings = VolumeSettings.make(self.settings)
+        survey = self._read_site(lines, settings, log)
+        if topography is not None:
+            survey = survey.with_topography(topography)
+        settings = settings.with_known(survey.known)
+        self._check_survey(survey)
+        self.survey_ = survey
         tracker = current_tracker()
         with tracker.stage("mesh and solver"):
-            solver, factor = site.prepare(topography)
-        blocks = _Blocks(solver.mesh, self.flatness)
-        data = pd.concat([t.survey.data for t in tracks])
-        # The mesh knows the effect of the hills.
-        measured = data["resistance"].to_numpy() * factor
-        error = np.full(total, float(self.error))
-        if "error" in data:
-            known = data["error"].fillna(self.error).to_numpy()
-            error = np.maximum(known, self.error)
-        good = measured > 0
-        if not good.all():
-            # Steep hills can turn the sign of a weak measurement.
-            error = np.where(good, error, 1e3)
-            measured = np.where(good, measured, np.median(measured))
-        tracker.info(f"{total} measurements, {blocks.count} blocks")
-
-        def derive(model: NDArray) -> tuple[NDArray, NDArray]:
-            found, change = solver.sensitivity(
-                np.exp(model)[blocks.cell], blocks.cell, blocks.count
-            )
-            ratio = np.maximum(found / solver.uniform, 1e-12)
-            return np.log(ratio), change
-
-        observed = np.log(measured)
-        found = invert_large(
-            derive,
-            observed,
-            error=error,
-            links=blocks.links,
-            start=np.full(blocks.count, np.median(observed)),
-            robust=self.robust,
-            blocky=self.style == "blocky",
-            max_iter=self.max_iter,
+            grid, blocks = self._prepare(survey, settings, log)
+        _check_gaps(grid, log)
+        measured = survey.data["resistance"].to_numpy() * grid.factor
+        tracker.info(
+            f"{len(survey)} measurements, {blocks.count} blocks, "
+            f"{describe_mesh(grid.mesh)}"
         )
+        self._grid, self._blocks = grid, blocks
+        self._data = _Data(
+            measured, *self._find_errors(survey), survey, settings
+        )
+        bad = int((~self._data.good).sum())
+        if bad:
+            log.append(
+                f"{bad} measurement(s) with a negative apparent "
+                "resistivity were left out."
+            )
+        hold = _hold(settings, blocks)
+        found = self._search(self._find_start(settings, blocks), hold)
         if not found.converged:
             warnings.warn(
                 f"The volume still changed after {self.max_iter} "
@@ -299,32 +314,274 @@ class ERT3D(BaseSurveyModel):
                 ConvergenceWarning,
                 stacklevel=2,
             )
-        left = found.predicted - observed
+        data = self._data
+        found = replace(found, weight=found.weight * data.good)
+        calculated = data.back(found.predicted)
+        left = found.predicted - data.observed
         self.misfit_ = float(
             100 * np.sqrt(np.average(left**2, weights=found.weight))
         )
         self.abs_error_ = float(
-            100 * np.expm1(np.mean(np.abs(left[good])))
+            100 * np.expm1(np.mean(np.abs(left[data.good])))
         )
-        self.n_data_, self.n_lines_ = total, len(tracks)
-        self.n_doubtful_ = int((found.weight < _DOUBT).sum())
+        self.n_data_ = len(survey)
+        self.data_ = make_table(
+            survey, grid, measured, calculated, found.weight
+        )
+        self.lines_ = judge(self.data_)
+        self.electrodes_ = judge_electrodes(survey, self.data_)
+        self.n_lines_ = (
+            survey.electrodes["line"].nunique()
+            if "line" in survey.electrodes
+            else 0
+        )
+        self.n_doubtful_ = int((found.weight < DOUBT)[data.good].sum())
         self.n_iter_ = len(found.history)
-        self.data_ = _table(tracks, measured, found)
-        self.lines_ = _judge(self.data_)
+        self._model = found.model
         reads = {"resistivity": blocks.read(found.model)}
-        reads |= self._polarize(found.change, tracks, blocks, log)
-        self.block_ = site.join(reads, topography, cell, log)
+        reads |= self._polarize(found.change, survey, blocks, log)
+        self.block_ = join_block(grid, reads, cell, log, self.depth)
+        if settings.trust:
+            self._add_trust(found, hold)
         self._explain(log)
         return self._finish(log)
+
+    def _read_site(
+        self, lines: Any, settings: VolumeSettings, log: list[str]
+    ) -> SiteSurvey:
+        """Return the measurements of the site, ready to use."""
+        if hasattr(lines, "survey_"):
+            lines = lines.survey_
+        if isinstance(lines, (str, Path, pd.DataFrame)):
+            lines = read_ert3d(lines)
+        if isinstance(lines, SiteSurvey):
+            survey = lines
+            if "resistance" not in survey.data:
+                raise SurveyError("This site has no measurements.")
+            log.extend(survey.log)
+        elif isinstance(lines, Mapping):
+            tracks = [
+                _Line(str(name), *_pair(name, item), settings, log)
+                for name, item in lines.items()
+            ]
+            if len(tracks) < 2:
+                raise SurveyError(
+                    "A volume needs two lines or more. For one line, "
+                    "use ERT."
+                )
+            _find_bad_contacts(tracks, log)
+            _thin(tracks, log)
+            self._check_tracks(tracks)
+            survey = SiteSurvey.from_lines(
+                {t.name: (t.survey, t.path) for t in tracks}
+            )
+        else:
+            raise ValidationError(
+                "ERT3D needs a SiteSurvey, or a mapping of lines. Got "
+                f"{type(lines).__name__}."
+            )
+        if len(survey) < _FEW:
+            raise SurveyError(
+                f"{len(survey)} usable measurements are not enough "
+                f"for a volume. At least {_FEW} are needed."
+            )
+        return survey
 
     def _check_tracks(self, tracks: list[_Line]) -> None:
         """Check what the lines measured."""
 
+    def _prepare(
+        self,
+        survey: SiteSurvey,
+        settings: VolumeSettings,
+        log: list[str],
+    ) -> tuple[SiteGrid, Blocks]:
+        """Return the cells and the blocks."""
+        options = {
+            "depth": self.depth,
+            "cells": settings.cells,
+            "part_size": settings.part_size,
+        }
+        layers = settings.layers
+        if layers is None and (
+            settings.first_layer or settings.layer_growth
+        ):
+            unit = survey.spacing
+            deep = self.depth
+            if deep is None:
+                where = survey.pseudo_position()["depth"]
+                deep = 1.5 * float(where.max())
+            layers = find_layers(settings, unit, deep)
+        grid = SiteGrid(
+            survey, **options, levels=settings.levels, layers=layers
+        )
+        if grid.parts > 1:
+            log.append(
+                "The site is large: it was calculated in "
+                f"{grid.parts} parts, and inverted as one."
+            )
+        room = _MEMORY * _find_memory()
+        while True:
+            blocks = Blocks(grid, settings, self.flatness, layers)
+            need = 4.0 * len(survey) * blocks.count
+            if need <= room:
+                return grid, blocks
+            wider = 1.25 * np.sqrt(need / room)
+            settings = settings.change(
+                block_width=settings.block_width * wider
+            )
+            log.append(
+                "The site is large for the memory of this computer. "
+                f"The blocks are {settings.block_width:.2g} spacings "
+                "wide."
+            )
+
+    def _find_errors(
+        self, survey: SiteSurvey
+    ) -> tuple[NDArray, NDArray]:
+        """Return the errors of the values, and of the places."""
+        error = np.full(len(survey), float(self.error))
+        if "error" in survey.data:
+            known = survey.data["error"].fillna(self.error)
+            error = np.maximum(known.to_numpy(), self.error)
+        shift = self._blocks.settings.place_error
+        if shift == 0 or (shift is None and self._grid.lines):
+            return error, np.zeros(len(survey))
+        # A small mistake of the places counts where the voltages
+        # nearly cancel.
+        place = survey.position_error(shift)
+        return error, np.where(np.isfinite(place), place, 1e3)
+
+    def _find_start(
+        self, settings: VolumeSettings, blocks: Blocks
+    ) -> NDArray:
+        """Return the first volume."""
+        start = settings.start
+        data = self._data
+        middle = float(np.median(np.log(data.ratio[data.ratio > 0])))
+        if start is None:
+            out = np.full(blocks.count, middle)
+        elif isinstance(start, GroundBlock):
+            frame = start.to_frame()
+            names = ["easting", "northing", "depth"]
+            near = cKDTree(frame[names]).query(blocks.centers)[1]
+            out = np.log(frame["resistivity"].to_numpy()[near])
+        else:
+            out = np.full(blocks.count, np.log(float(start)))
+        known = blocks.hold("resistivity")
+        if known is not None:
+            inside = np.isfinite(known[1])
+            out[inside] = np.log(known[0][inside])
+        return out
+
+    def _search(
+        self, start: NDArray, hold: Hold | None = None
+    ) -> SmoothInversion:
+        """Find the volume from a first one."""
+        blocks, data = self._blocks, self._data
+        solver = self._grid.solver
+
+        def derive(model: NDArray) -> tuple[NDArray, NDArray]:
+            found, change = solver.sensitivity(
+                np.exp(model)[blocks.cell], blocks.cell, blocks.count
+            )
+            return data.compare(found / solver.uniform, change)
+
+        return invert_large(
+            derive,
+            data.observed,
+            error=data.error,
+            links=blocks.links,
+            start=start,
+            robust=self.robust,
+            blocky=self.style == "blocky",
+            max_iter=self.max_iter,
+            hold=hold,
+        )
+
+    def _add_trust(
+        self, found: SmoothInversion, hold: Hold | None
+    ) -> None:
+        """Find how well each part of the volume is known."""
+        blocks, error = self._blocks, self._data.error
+        part = np.sqrt(found.weight) / error
+        seen = np.zeros(blocks.count)
+        for i in range(0, len(part), 2000):
+            rows = slice(i, i + 2000)
+            some = np.abs(found.change[rows]) * part[rows, None]
+            seen += some.sum(axis=0)
+        # For the same volume, whatever the size of the blocks.
+        size = np.bincount(
+            blocks.cell, _sizes(self._grid.mesh), blocks.count
+        )
+        seen = seen / size
+        seen = seen / np.percentile(seen, 95)
+        group = blocks.group()
+        spread, resolution, _ = describe_large(
+            found,
+            error,
+            blocks.links,
+            group,
+            blocky=self.style == "blocky",
+            hold=hold,
+        )
+        block = self.block_
+        add_trust(block, blocks, "sensitivity", seen)
+        add_trust(block, blocks, "resolution", resolution[group])
+        if not self._grid.lines:
+            block.error["resistivity"] = add_trust(
+                block, blocks, "_spread", spread[group]
+            )
+
+    def find_reach(self, factor: float = 5.0) -> GroundBlock:
+        """Find how deep the measurements decide the volume.
+
+        The inversion is done two more times, from a first volume that
+        is more and less resistive, and that stays there where the data
+        say nothing. Where the two results differ, the volume comes
+        from the first guess. This is the index of the volume of
+        investigation of Oldenburg and Li (1999).
+
+        Parameters
+        ----------
+        factor : float, default=5.0
+            The first volumes are this many times more and less
+            resistive than the middle of the data.
+
+        Returns
+        -------
+        GroundBlock
+            ``block_``, with the index in ``voi``: near 0 where the
+            data decide, near 1 where the first guess does. A usual
+            limit is 0.2. :meth:`~watex.GroundBlock.trusted` uses it.
+        """
+        self._check_fitted()
+        if not factor > 1:
+            raise ValidationError("`factor` must be more than 1.")
+        settings = VolumeSettings.make(self.settings)
+        settings = settings.with_known(self.survey_.known)
+        middle = self._find_start(
+            settings.change(start=None), self._blocks
+        )
+        hold = _hold(settings, self._blocks) or Hold()
+        hold = replace(hold, stay=max(hold.stay, _STAY))
+        step = np.log(factor)
+        high, low = (
+            self._search(middle + way * step, hold).model
+            for way in (1, -1)
+        )
+        index = np.clip(np.abs(high - low) / (2 * step), 0, 1)
+        add_trust(self.block_, self._blocks, "voi", index)
+        return self.block_
+
+    def _check_survey(self, survey: SiteSurvey) -> None:
+        """Check what the site measured."""
+
     def _polarize(
         self,
         change: NDArray,
-        tracks: list[_Line],
-        blocks: _Blocks,
+        survey: SiteSurvey,
+        blocks: Blocks,
         log: list[str],
     ) -> dict[str, Any]:
         """Return functions that read other properties."""
@@ -337,6 +594,17 @@ class ERT3D(BaseSurveyModel):
                 f"{bad['doubtful'][name]:.0f} % of the measurements "
                 f"of line {name!r} do not fit the others. Check its "
                 "place and its direction."
+            )
+        some = self.electrodes_
+        bad = some[(some["doubtful"] > 50) & (some["n_data"] >= 5)]
+        if 0 < len(bad) <= max(3, 0.2 * len(some)):
+            names = ", ".join(
+                f"{i} ({row.easting:g}, {row.northing:g})"
+                for i, row in bad.iterrows()
+            )
+            log.append(
+                "Most measurements of these electrodes do not fit the "
+                f"others: {names}. Check their contact and place."
             )
         if self.abs_error_ > 15:
             log.append(
@@ -374,14 +642,14 @@ class ERT3D(BaseSurveyModel):
 class IP3D(ERT3D):
     """Find the resistivity and the polarization of a volume.
 
-    As :class:`~watex.ERT3D`, for lines that also measured a
+    As :class:`~watex.ERT3D`, for a site that also measured a
     chargeability or a phase. The volume of the resistivity comes
     first, then that of the polarization. Give the ``block_`` to
     :class:`~watex.TargetBodies` to find an ore body or clay.
 
     Parameters
     ----------
-    style, robust, error, flatness, depth, max_iter
+    style, robust, error, flatness, depth, max_iter, settings
         As in :class:`~watex.ERT3D`.
     ip_error : float, optional
         Usual error of the chargeability (mV/V) or of the phase
@@ -456,6 +724,7 @@ class IP3D(ERT3D):
         flatness: float = 1.0,
         depth: float | None = None,
         max_iter: int = 10,
+        settings: VolumeSettings | Mapping[str, Any] | None = None,
         verbose: int | bool | None = None,
     ) -> None:
         super().__init__(
@@ -465,6 +734,7 @@ class IP3D(ERT3D):
             flatness=flatness,
             depth=depth,
             max_iter=max_iter,
+            settings=settings,
             verbose=verbose,
         )
         self.ip_error = ip_error
@@ -474,15 +744,18 @@ class IP3D(ERT3D):
             without = [
                 t.name for t in tracks if name not in t.survey.data
             ]
-            if not without:
-                self.ip_ = name
-                return
-            if len(without) < len(tracks):
+            if 0 < len(without) < len(tracks):
                 raise SurveyError(
                     f"Line {without[0]!r} has no {name}, and others "
                     "do. Leave it out, or use ERT3D for the "
                     "resistivity only."
                 )
+
+    def _check_survey(self, survey: SiteSurvey) -> None:
+        for name in ("chargeability", "phase"):
+            if name in survey.data:
+                self.ip_ = name
+                return
         raise SurveyError(
             "These lines have no chargeability and no phase. Use "
             "ERT3D for the resistivity only."
@@ -491,20 +764,20 @@ class IP3D(ERT3D):
     def _polarize(
         self,
         change: NDArray,
-        tracks: list[_Line],
-        blocks: _Blocks,
+        survey: SiteSurvey,
+        blocks: Blocks,
         log: list[str],
     ) -> dict[str, Any]:
-        measured = np.concatenate(
-            [t.survey.data[self.ip_].to_numpy(float) for t in tracks]
-        )
-        observed = to_size(measured, self.ip_)
-        good = np.isfinite(observed)
-        if not good.all():
-            log.append(
-                f"{(~good).sum()} measurement(s) have no {self.ip_}."
-            )
-        middle = float(np.median(observed[good]))
+        settings = blocks.settings
+        measured = survey.data[self.ip_].to_numpy(float)
+        # Where the voltages nearly cancel, both sides count less.
+        part = self._data.slope(self.data_["calculated"].to_numpy())
+        observed = to_size(measured, self.ip_) * part
+        good = np.isfinite(observed) & self._data.good
+        missing = int((~np.isfinite(observed)).sum())
+        if missing:
+            log.append(f"{missing} measurement(s) have no {self.ip_}.")
+        middle = float(np.median(observed[good & (part > 0.5)]))
         if middle <= 0:
             raise SurveyError(
                 f"Most {self.ip_} values have the wrong sign for a "
@@ -520,6 +793,7 @@ class IP3D(ERT3D):
             part = change * np.exp(model).astype(change.dtype)
             return part.sum(axis=1, dtype=float), part
 
+        style = settings.ip_style or self.style
         found = invert_large(
             derive,
             np.where(good, observed, middle),
@@ -527,19 +801,22 @@ class IP3D(ERT3D):
             links=blocks.links,
             start=np.full(blocks.count, np.log(middle)),
             robust=self.robust,
-            blocky=self.style == "blocky",
+            blocky=style == "blocky",
             max_iter=2 * self.max_iter,
+            hold=_hold_ip(settings, blocks, self.ip_),
         )
         weight = np.where(good, found.weight, 0)
-        calculated = from_size(found.predicted, self.ip_)
-        left = np.where(good, calculated - measured, 0)
+        part = np.where(np.abs(part) > 1e-3, part, 1e-3)
+        calculated = from_size(found.predicted / part, self.ip_)
+        left = np.where(good, (calculated - measured) * part, 0)
         self.ip_misfit_ = float(
             np.sqrt(np.average(left**2, weights=weight))
         )
-        self.n_ip_doubtful_ = int((weight[good] < _DOUBT).sum())
+        self.n_ip_doubtful_ = int((weight[good] < DOUBT).sum())
         self.data_["ip_measured"] = measured
         self.data_["ip_calculated"] = calculated
         self.data_["ip_weight"] = weight
+        self._ip_model = found.model
         inside = blocks.read(found.model)
         sign = -1 if self.ip_ == "phase" else 1
 
@@ -572,7 +849,12 @@ class _Line:
     """The measurements of a line, and its path on the map."""
 
     def __init__(
-        self, name: str, survey: Any, path: Any, log: list[str]
+        self,
+        name: str,
+        survey: Any,
+        path: Any,
+        settings: VolumeSettings,
+        log: list[str],
     ) -> None:
         self.name = name
         if hasattr(survey, "survey_"):
@@ -586,26 +868,21 @@ class _Line:
             )
         if "resistivity" not in survey.data:
             raise SurveyError(f"Line {name!r} has no measurements.")
-        if survey.buried or survey.beside:
-            where = "in boreholes" if survey.buried else "beside it"
-            raise SurveyError(
-                f"Line {name!r} has electrodes {where}, which "
-                "ERT3D does not calculate. Invert each line with ERT, "
-                "and join them with make_block."
-            )
-        if survey.water is not None:
-            raise SurveyError(
-                f"Line {name!r} has electrodes under water, which "
-                "ERT3D does not calculate. Invert each line with ERT, "
-                "and join them with make_block."
-            )
         good = (survey.data["resistivity"] > 0).to_numpy()
-        if not good.all():
+        if not good.all() and not settings.negative:
             log.append(
                 f"{(~good).sum()} measurement(s) of line {name!r} "
                 "with a negative or zero resistivity were left out."
             )
             survey = survey.select(good)
+        for zone in ("zones", "borders"):
+            if getattr(survey, "known", {}).get(zone):
+                log.append(
+                    f"The known zones of line {name!r} are for a "
+                    "section, and were not used. Give them to "
+                    "VolumeSettings."
+                )
+                break
         self.survey = survey
         self.path = _read_places(name, path)
         parts = np.linalg.norm(np.diff(self.path, axis=0), axis=1)
@@ -613,310 +890,172 @@ class _Line:
             raise ValidationError(
                 f"Line {name!r} needs the places of both ends."
             )
-        x = survey.electrodes["x"].to_numpy()
-        along = np.append(0, np.cumsum(parts))
-        # The map and the tape can differ a little. make_block says
-        # when the difference is large.
-        along *= np.ptp(x) / along[-1]
-        self.place = np.column_stack(
-            [
-                np.interp(x - x[0], along, self.path[:, i])
-                for i in (0, 1)
-            ]
+
+
+def _thin(tracks: list[_Line], log: list[str]) -> None:
+    """Leave out the sums of other measurements, if there are many."""
+    total = sum(len(t.survey) for t in tracks)
+    if total <= _MANY:
+        return
+    for track in tracks:
+        track.survey = track.survey.independent()
+    few = sum(len(t.survey) for t in tracks)
+    log.append(
+        f"{few} of the {total} measurements were used. The others are "
+        "sums of these."
+    )
+
+
+def _check_gaps(grid: SiteGrid, log: list[str]) -> None:
+    """Say when the lines are too far from each other."""
+    if not grid.parallel or len(grid.lines) < 2:
+        return
+    middle = np.sort([grid.place[r, 1].mean() for r in grid.lines])
+    gap = float(np.diff(middle).max())
+    if gap > 1.01 * APART * grid.unit:
+        log.append(
+            f"Two lines are {gap:.0f} m apart, which is "
+            f"{gap / grid.unit:.0f} times the distance between "
+            "electrodes. More than "
+            f"{APART} leaves the ground between them unknown."
         )
-        self.unit = float(np.median(np.diff(x)))
 
 
-class _Site:
-    """All the lines, in a frame that follows the longest one."""
+def _sizes(mesh: Any) -> NDArray:
+    """Return the volume of the cells of the ground (m3)."""
+    u, v, w = (
+        np.diff(a) for a in (mesh.along, mesh.across, mesh.depth)
+    )
+    return (u[:, None, None] * v[:, None] * w).ravel()
+
+
+def _find_memory() -> float:
+    """Return the memory of the computer (bytes)."""
+    try:
+        return float(
+            os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        )
+    except (AttributeError, ValueError, OSError):
+        # Windows does not tell it so easily.
+        return 8e9
+
+
+def _hold(settings: VolumeSettings, blocks: Blocks) -> Hold:
+    """Return what is known of the resistivity."""
+    known = blocks.hold("resistivity")
+    return Hold(
+        value=None if known is None else _log(known[0]),
+        error=None if known is None else known[1],
+        stay=settings.stay,
+        bounds=None
+        if settings.bounds is None
+        else tuple(np.log(settings.bounds)),
+        scale=settings.smoothing,
+        enough=None
+        if settings.enough is None
+        else settings.enough / 100,
+    )
+
+
+def _hold_ip(
+    settings: VolumeSettings, blocks: Blocks, name: str
+) -> Hold:
+    """Return what is known of the polarization."""
+
+    def size(value: Any) -> NDArray:
+        sign = -1 if name == "phase" else 1
+        return _log(to_size(sign * np.asarray(value, float), name))
+
+    known = blocks.hold("polarization")
+    return Hold(
+        value=None if known is None else size(known[0]),
+        error=None if known is None else known[1],
+        bounds=None
+        if settings.ip_bounds is None
+        else tuple(size(settings.ip_bounds)),
+        scale=settings.ip_smoothing,
+    )
+
+
+def _log(values: NDArray) -> NDArray:
+    return np.log(np.where(values > 0, values, 1.0))
+
+
+class _Data:
+    """The measurements, as the inversion compares them.
+
+    They are logarithms, but a value near 0 or negative has none. An
+    inverse hyperbolic sine takes its place: it is the same for large
+    values, and goes through 0.
+    """
 
     def __init__(
-        self, lines: list[_Line], depth: float | None
-    ) -> None:
-        self.lines = lines
-        ends = [t.path[-1] - t.path[0] for t in lines]
-        way = max(ends, key=np.linalg.norm)
-        way = way / np.linalg.norm(way)
-        self.turn = np.array([way, [-way[1], way[0]]])
-        self.origin = lines[0].path[0]
-        self.unit = float(np.median([t.unit for t in lines]))
-        self.place = self.move(np.vstack([t.place for t in lines]))
-        self.group = np.repeat(
-            range(len(lines)), [len(t.place) for t in lines]
-        )
-        turned = [self.turn @ (e / np.linalg.norm(e)) for e in ends]
-        self.parallel = all(abs(t[1]) < 0.1 for t in turned)
-        if depth is None:
-            depth = 1.5 * max(
-                t.survey.pseudo_position()["depth"].max()
-                for t in lines
-            )
-        self.depth = depth
-        first = np.cumsum([0, *(len(t.place) for t in lines)])
-        rows = []
-        for start, line in zip(first, lines, strict=False):
-            some = line.survey.data[list("abmn")].to_numpy()
-            rows.append(np.where(some < 0, -1, some + start))
-        self.abmn = np.vstack(rows)
-
-    def move(self, place: NDArray) -> NDArray:
-        """Return distances along and across, from a map."""
-        return (place - self.origin) @ self.turn.T
-
-    def check(self, log: list[str]) -> None:
-        """Say when the lines are too far from each other."""
-        if not self.parallel:
-            return
-        middle = np.sort(
-            [
-                self.place[self.group == i, 1].mean()
-                for i in range(len(self.lines))
-            ]
-        )
-        gap = float(np.diff(middle).max())
-        if gap > 1.01 * _APART * self.unit:
-            log.append(
-                f"Two lines are {gap:.0f} m apart, which is "
-                f"{gap / self.unit:.0f} times the distance between "
-                "electrodes. More than "
-                f"{_APART} leaves the ground between them unknown."
-            )
-
-    def prepare(
-        self, topography: pd.DataFrame | None
-    ) -> tuple[VolumeSolver, NDArray]:
-        """Return the solver and the geometric factors."""
-        # The potential changes less across the lines.
-        across = 1.0 if self.parallel else 0.5
-        mesh = Mesh3D.from_places(
-            self.place,
-            (self.unit / 2, across * self.unit),
-            self.depth,
-        )
-        arguments = self.place, self.group, self.abmn
-        solver = VolumeSolver(mesh, *arguments)
-        factor = _flat_factor(self.place, self.abmn)
-        ground = self.ground(topography)
-        if ground is None:
-            return solver, factor
-        u, v = np.meshgrid(mesh.along, mesh.across, indexing="ij")
-        # Outside of the lines, the ground stays as at their limit.
-        low, high = self.place.min(axis=0), self.place.max(axis=0)
-        where = np.clip(
-            np.column_stack([u.ravel(), v.ravel()]), low, high
-        )
-        hills = VolumeSolver(
-            mesh.with_elevation(ground(where)), *arguments
-        )
-        # The small error of the mesh is the same in both.
-        return hills, factor * solver.uniform / hills.uniform
-
-    def ground(self, topography: pd.DataFrame | None) -> Any:
-        """Return the elevation in the frame of the site."""
-        from ._build import _find_ground
-
-        tracks = {}
-        for line in self.lines:
-            x = line.survey.electrodes["x"].to_numpy()
-            tracks[line.name] = SimpleNamespace(
-                model=SimpleNamespace(survey_=line.survey),
-                start=x[0],
-                end=x[-1],
-                locate=lambda at, x=x, line=line: np.column_stack(
-                    [np.interp(at, x, p) for p in line.place.T]
-                ),
-            )
-        found = _find_ground(tracks, topography)
-        every = found(np.vstack([t.place for t in self.lines]))
-        if np.ptp(every) == 0:
-            return None
-        return lambda place: found(place @ self.turn + self.origin)
-
-    def join(
         self,
-        reads: dict[str, Any],
-        topography: pd.DataFrame | None,
-        cell: float | None,
-        log: list[str],
-    ) -> GroundBlock:
-        """Return the volume in cells that follow the map."""
-        cut = {}
-        deep = max(
-            t.survey.pseudo_position()["depth"].max()
-            for t in self.lines
+        ratio: NDArray,
+        error: NDArray,
+        place: NDArray,
+        survey: SiteSurvey,
+        settings: VolumeSettings,
+    ) -> None:
+        self.ratio = ratio
+        weak = ~(survey.position_error() < _WEAK)
+        if "x" in survey.electrodes:
+            weak[:] = False
+        good = ratio > 0
+        if settings.negative:
+            good[:] = True
+        elif settings.negative is None:
+            good |= weak
+        self.good = good & np.isfinite(ratio)
+        if self.good.sum() < _FEW:
+            raise SurveyError(
+                f"Only {self.good.sum()} measurements have a positive "
+                "apparent resistivity. Check the places of the "
+                "electrodes, and the sign of the values."
+            )
+        ratio = np.where(np.isfinite(ratio), ratio, 0.0)
+        size = float(np.median(np.abs(ratio[self.good])))
+        self.near = _NEAR_ZERO * size
+        self.linear = weak | (ratio <= 0)
+        away = np.hypot(ratio, 2 * self.near)
+        self.error = np.where(
+            self.linear,
+            np.hypot(error * ratio, np.hypot(place, 0.01) * size)
+            / away,
+            np.hypot(error, place),
         )
-        depth = np.linspace(0, deep, 41)
-        for line in self.lines:
-            x = line.survey.electrodes["x"].to_numpy()
-            at = self.move(line.place)
-            down, along = np.meshgrid(depth, x, indexing="ij")
-            table = pd.DataFrame(
-                {
-                    "x": along.ravel(),
-                    "depth": down.ravel(),
-                }
-                | {
-                    # A section holds the phase itself, negative.
-                    name: (-1 if name == "phase" else 1)
-                    * read(at, depth).ravel()
-                    for name, read in reads.items()
-                }
-            )
-            cut[line.name] = (
-                SimpleNamespace(section_=table, survey_=line.survey),
-                line.path,
-            )
-        if cell is None:
-            size = np.ptp(self.place, axis=0)
-            cell = max(self.unit / 2, _round(size.max() / 60))
-        block = make_block(cut, topography=topography, cell=cell)
-        place = np.stack(
-            np.meshgrid(block.easting, block.northing), axis=-1
-        ).reshape(-1, 2)
-        known = np.isfinite(block.values["resistivity"])
-        for name, read in reads.items():
-            values = read(self.move(place), block.depth)
-            block.values[name] = np.where(
-                known, values.reshape(block.shape), np.nan
-            )
-        block.reach = _APART * self.unit
-        log.extend(block.log)
-        block.log = list(log)
-        return block
+        self.error[~self.good] = 1e3
+        self.observed = self.bend(ratio)
 
-
-class _Blocks:
-    """Groups of cells that have the same resistivity."""
-
-    def __init__(self, mesh: Mesh3D, flatness: float) -> None:
-        limits = []
-        axes = mesh.along, mesh.across, mesh.depth
-        wide = [
-            np.median(np.diff(a[s.start : s.stop + 1]))
-            for a, s in zip(axes[:2], mesh.inside[:2], strict=True)
-        ]
-        for axis, some, size in zip(
-            axes,
-            mesh.inside,
-            (2 * wide[0], 2 * wide[0], 0),
-            strict=True,
-        ):
-            limits.append(
-                _join(axis[some.start : some.stop + 1], size)
-            )
-        # The two first layers are thinner than what the data see.
-        limits[2] = np.delete(limits[2], 1)
-        self.shape = tuple(len(v) - 1 for v in limits)
-        self.count = int(np.prod(self.shape))
-        self.middle = [(v[1:] + v[:-1]) / 2 for v in limits]
-        # The cells around belong to the nearest block.
-        place = [
-            np.searchsorted(v[1:-1], c)
-            for v, c in zip(limits, mesh.centers.T, strict=True)
-        ]
-        self.cell = np.ravel_multi_index(place, self.shape)
-        self.links = _links(limits, flatness)
-
-    def read(self, model: NDArray) -> Any:
-        """Return a function that reads the volume."""
-        field = RegularGridInterpolator(
-            self.middle, model.reshape(self.shape)
+    def bend(self, ratio: NDArray) -> NDArray:
+        """Return the logarithms, or what takes their place."""
+        near = self.near
+        return np.where(
+            self.linear,
+            np.arcsinh(ratio / (2 * near)) + np.log(near),
+            np.log(np.maximum(ratio, 1e-12)),
         )
 
-        def read(place: NDArray, depth: NDArray) -> NDArray:
-            """Return resistivities, one row for each depth."""
-            some = np.empty((len(depth), len(place), 3))
-            some[..., :2], some[..., 2] = place, depth[:, None]
-            low, high = zip(
-                *((v[0], v[-1]) for v in self.middle), strict=True
-            )
-            return np.exp(field(np.clip(some, low, high)))
+    def back(self, values: NDArray) -> NDArray:
+        """Return the ratios from ``bend``."""
+        near = self.near
+        flat = np.where(self.linear, values - np.log(near), 0.0)
+        return np.where(
+            self.linear,
+            2 * near * np.sinh(np.clip(flat, -50, 50)),
+            np.exp(values),
+        )
 
-        return read
+    def slope(self, ratio: NDArray) -> NDArray:
+        """Return the change of ``bend`` for one of the logarithm."""
+        return np.where(
+            self.linear, ratio / np.hypot(ratio, 2 * self.near), 1.0
+        )
 
-
-def _join(limits: NDArray, size: float) -> NDArray:
-    """Keep the limits that are at least ``size`` apart."""
-    out = [limits[0]]
-    for limit in limits[1:]:
-        if limit - out[-1] >= 0.99 * size:
-            out.append(limit)
-    out[-1] = limits[-1]
-    return np.array(out)
-
-
-def _links(limits: list[NDArray], flatness: float) -> csr_array:
-    """Return the differences, whose squares add up to a slope."""
-    sizes = [np.diff(v) for v in limits]
-    out = []
-    for axis in range(3):
-        parts = []
-        for i, size in enumerate(sizes):
-            if i != axis:
-                parts.append(diags_array(np.sqrt(size)))
-                continue
-            apart = 1 / np.sqrt((size[1:] + size[:-1]) / 2)
-            parts.append(
-                diags_array(
-                    [-apart, apart],
-                    offsets=[0, 1],
-                    shape=(len(apart), len(size)),
-                )
-            )
-        some = kron(kron(parts[0], parts[1]), parts[2])
-        out.append(some * (1.0 if axis == 2 else _FLAT * flatness))
-    return csr_array(vstack(out))
-
-
-def _flat_factor(place: NDArray, abmn: NDArray) -> NDArray:
-    """Return the geometric factors on a flat ground."""
-    total = np.zeros(len(abmn))
-    for one, two, sign in (
-        (0, 2, 1),
-        (0, 3, -1),
-        (1, 2, -1),
-        (1, 3, 1),
-    ):
-        near = (abmn[:, one] >= 0) & (abmn[:, two] >= 0)
-        gap = place[abmn[near, one]] - place[abmn[near, two]]
-        total[near] += sign / np.linalg.norm(gap, axis=1)
-    return 2 * np.pi / total
-
-
-def _table(
-    lines: list[_Line], measured: NDArray, found: Any
-) -> pd.DataFrame:
-    where = pd.concat([t.survey.pseudo_position() for t in lines])
-    return pd.DataFrame(
-        {
-            "line": np.repeat(
-                [t.name for t in lines], [len(t.survey) for t in lines]
-            ),
-            "x": where["x"].to_numpy(),
-            "depth": where["depth"].to_numpy(),
-            "measured": measured,
-            "calculated": np.exp(found.predicted),
-            "weight": found.weight,
-        }
-    )
-
-
-def _judge(data: pd.DataFrame) -> pd.DataFrame:
-    """Return how well the volume explains each line."""
-    left = np.log(data["calculated"] / data["measured"])
-    some = pd.DataFrame(
-        {
-            "line": data["line"],
-            "weight": data["weight"],
-            "part": data["weight"] * left**2,
-            "doubtful": 100.0 * (data["weight"] < _DOUBT),
-        }
-    ).groupby("line", sort=False)
-    total = some[["weight", "part"]].sum()
-    return pd.DataFrame(
-        {
-            "n_data": some.size(),
-            "misfit": 100 * np.sqrt(total["part"] / total["weight"]),
-            "doubtful": some["doubtful"].mean(),
-        }
-    )
+    def compare(
+        self, ratio: NDArray, change: NDArray
+    ) -> tuple[NDArray, NDArray]:
+        """Return a response and its derivatives."""
+        if self.linear.any():
+            change *= self.slope(ratio)[:, None].astype(change.dtype)
+        return self.bend(ratio), change

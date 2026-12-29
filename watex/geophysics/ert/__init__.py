@@ -1,6 +1,6 @@
 """Electrical resistivity tomography: a section of the ground."""
 
-from .._temperature import season_temperature
+from ...processing._temperature import season_temperature
 from ._lines import plot_lines
 from ._section import ERT
 from ._settings import KnownZone, SectionSettings
