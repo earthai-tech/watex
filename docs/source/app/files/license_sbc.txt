@@ -1,7 +1,6 @@
 LICENCE DE SBC / SBC LICENSE
 
-Copyright (c) 2026 Université Félix Houphouët-Boigny (UFHB), Abidjan,
-UFR des Sciences de la Terre et des Ressources Minières (UFR STRM).
+Copyright (c) 2026 earthai-tech.
 Tous droits réservés / All rights reserved.
 
 Développeur principal / Lead developer: earthai-tech.
@@ -18,8 +17,7 @@ Le texte français fait foi. / The French text prevails.
 
 Cette licence concerne SBC, Geophysical Imaging (« SBC »), à partir de la
 version 0.42.0 : le programme et le code dont il est fait. « Le
-titulaire » est l'UFHB, UFR STRM. Les clés sont délivrées pour lui par
-le développeur principal.
+titulaire » est earthai-tech, qui délivre les clés.
 
 1. Essai. Vous pouvez installer SBC et l'essayer pendant 30 jours, sans
    clé, pour juger s'il vous convient. Toutes les fonctions marchent. Les
@@ -94,7 +92,7 @@ le développeur principal.
 
 This license is for SBC, Geophysical Imaging ("SBC"), from version
 0.42.0: the program and the code that it is built from. "The owner" is
-UFHB, UFR STRM. The lead developer gives the keys on its behalf.
+earthai-tech, who gives the keys.
 
 1. Trial. You may install SBC and try it for 30 days, without a key, to
    see if it suits you. Everything works. The figures say "SBC trial".

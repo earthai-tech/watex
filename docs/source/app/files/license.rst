@@ -131,9 +131,8 @@ but not your key.
 The text of the license
 -----------------------
 
-It is in French and in English, and the French text prevails. SBC belongs to the Université Félix
-Houphouët-Boigny, UFR des Sciences de la Terre et des Ressources Minières. Its lead developer is
-earthai-tech. The installer shows this text, and it stays beside the program in ``LICENSE.txt``.
+It is in French and in English, and the French text prevails. SBC belongs to earthai-tech. The
+installer shows this text, and it stays beside the program in ``LICENSE.txt``.
 
 .. code-dropdown:: license_sbc.txt
    :language: text
