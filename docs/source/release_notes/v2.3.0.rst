@@ -33,6 +33,8 @@ Highlights
   :ref:`guide-ert-long-lines`.
 - |Feature| **Whole sites in 3D.** :class:`~watex.ERT3D` takes electrodes on a grid, in boreholes, under water or in a tank, reads the files of RES3DINV, uses what you know of the ground, and follows a site from one date to
   the next. See :ref:`guide-volume-sites`.
+- |Docs| **Real lines over hills.** Two published lines, of 940 m with 154 m of relief and of 146 electrodes, beside the sections of pyGIMLi. See :ref:`guide-ert-real-hills`.
+- |New| **Several dates in one file.** :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, for :class:`~watex.TimeLapse`.
 - |New| **The top of the rock.** ``ert.find_rock()`` gives its depth all along a line, without a borehole. See :ref:`guide-ert-find-rock`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 - |Feature| **SBC by kind of work.** The desktop application shows the tools of :ref:`your work <app-works>`, such as a landfill or a quarry. It has the new methods of
@@ -54,6 +56,7 @@ Known limits
 - Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
 - In 3D, water, tanks and metal casings were tested on calculated grounds only, and the files of RES3DINV against its manual.
 - Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
+- The top of the rock was tested on simulated ground only. The usual error was 4 to 12 %, and on long lines over hills 7 to 14 %, with about 30 % at the worst places.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
 - On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
   IP, and take samples. See :ref:`guide-water-content-real`.

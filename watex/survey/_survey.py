@@ -115,6 +115,16 @@ class ElectricalSurvey:
         ``x`` along the line of some points, with their ``longitude``
         and ``latitude``, or ``easting`` and ``northing``, if the file
         gives them.
+    water : Water or None
+        The water over the electrodes, from :meth:`with_water` or from
+        a file of Res2dinv.
+    buried, beside : bool
+        Whether some electrodes are in boreholes, or beside the line.
+    depth, aside : ndarray
+        Depth of each electrode under the ground, and its distance
+        from the line (m).
+    spacing : float
+        Usual distance between two neighbors (m).
     log : list of str
         What WATex decided when it read the data.
 
