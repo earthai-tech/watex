@@ -32,6 +32,7 @@ _DEFAULTS: dict[str, Any] = {
     "section_distance": "top",
     "section_ticks": False,
     "section_boreholes": True,
+    "fine_drawing": False,
     "curve_grid": "dotted",
     "curve_shape": "tall",
     "profile_scale": "linear",
@@ -111,6 +112,7 @@ _CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     ),
     "section_ticks": (_yes_no, "True or False"),
     "section_boreholes": (_yes_no, "True or False"),
+    "fine_drawing": (_yes_no, "True or False"),
     "curve_grid": (
         _accepted_by(read_grid),
         "'dotted', 'paper', 'gray', 'light' or 'none', or a dict "
@@ -235,6 +237,13 @@ def set_options(**options: Any) -> None:
     section_boreholes : bool
         Draw the boreholes that refined a section, from the ground to
         the rock.
+    fine_drawing : bool
+        Draw the limits of the colors and the ground as smooth
+        curves, on sections and on the maps of
+        :func:`~watex.plot_map`, for a large print. The ground still
+        goes through each electrode, and no color appears that its
+        neighbors do not have. It is slower, and it changes the
+        drawing only, never the results.
     curve_grid : {"dotted", "paper", "gray", "light", "none"} or dict
         Grid of the sounding curves. ``"dotted"`` has dark lines with
         dots between them, ``"paper"`` is the brown logarithmic

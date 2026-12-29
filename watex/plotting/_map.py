@@ -12,6 +12,7 @@ from matplotlib import colors, patheffects, ticker
 from matplotlib.tri import Triangulation
 
 from ..api._look import LINE_COLOR
+from ..api.options import get_options
 from ..compat.sklearn import (
     POSITIVE,
     YES_NO,
@@ -21,6 +22,7 @@ from ..compat.sklearn import (
 from ..exceptions import SurveyError, ValidationError, WatexWarning
 from ..utils.validation import check_series, find_columns
 from ._background import find_background, load_background
+from ._fine import close_gaps, fine_map
 from ._frame import apply_look, point_color, scatter_style
 from ._style import data_color, new_axes
 
@@ -426,8 +428,13 @@ def _fill(ax, x, y, values, log, cmap, on_image):
     low, high = np.percentile(values, [2, 98])
     if not high > low:
         low, high = values.min(), values.max() * (1 + 1e-6) + 1e-12
+    fine = get_options()["fine_drawing"]
+    if fine:
+        shown = np.log(values) if log else values
+        mesh, shown = fine_map(mesh, shown)
+        values = np.exp(shown) if log else shown
     space = np.geomspace if log else np.linspace
-    return ax.tricontourf(
+    drawn = ax.tricontourf(
         mesh,
         values,
         levels=space(low, high, 24),
@@ -437,6 +444,9 @@ def _fill(ax, x, y, values, log, cmap, on_image):
         alpha=0.7 if on_image else 1,
         zorder=1.5,
     )
+    if fine and not on_image:
+        close_gaps(drawn)
+    return drawn
 
 
 def _write(ax, text, place, on_image) -> None:

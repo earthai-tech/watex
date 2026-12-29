@@ -22,6 +22,7 @@ from ..api.options import get_options
 from ..api.typing import ArrayLike, NDArray, Stations
 from ..exceptions import ValidationError
 from ._dots import draw_dots
+from ._fine import close_gaps, fine_ground, fine_section
 from ._frame import apply_look
 from ._style import SECTION, new_axes
 
@@ -306,6 +307,8 @@ def plot_section(
     if ground is None:
         height = np.zeros_like
     else:
+        if options["fine_drawing"]:
+            ground = fine_ground(ground, electrodes)
 
         def height(place: ArrayLike) -> NDArray:
             return np.interp(place, *ground)
@@ -576,14 +579,18 @@ def draw_contours(
     *,
     zone: tuple[NDArray, NDArray],
     ground: tuple[NDArray, NDArray] | None = None,
+    electrodes: NDArray | None = None,
     **look: Any,
 ) -> None:
     """Draw lines of equal value on a section.
 
-    ``zone`` and ``ground`` are those of :func:`plot_section`, and
-    ``look`` goes to :meth:`matplotlib.axes.Axes.contour`.
+    ``zone``, ``ground`` and ``electrodes`` are those of
+    :func:`plot_section`, and ``look`` goes to
+    :meth:`matplotlib.axes.Axes.contour`.
     """
     outline = _outline(*zone)
+    if ground is not None and get_options()["fine_drawing"]:
+        ground = fine_ground(ground, electrodes)
 
     def height(place: ArrayLike) -> NDArray:
         if ground is None:
@@ -642,14 +649,21 @@ def _fine_grid(
     # triangles to be regular.
     stretch = np.ptp(x) / max(np.ptp(depth), 1e-9) / 3
     find = _interpolate(x, depth * stretch, values)
-    across = np.linspace(outline[:, 0].min(), outline[:, 0].max(), 500)
-    down = np.linspace(0, outline[:, 1].max(), 160)
+    fine = get_options()["fine_drawing"]
+    wide, tall = (1000, 320) if fine else (500, 160)
+    across = np.linspace(
+        outline[:, 0].min(), outline[:, 0].max(), wide
+    )
+    down = np.linspace(0, outline[:, 1].max(), tall)
     grid_x, grid_depth = np.meshgrid(across, down)
-    grid = find(
+    place = (
         np.clip(grid_x, x.min(), x.max()),
         np.clip(grid_depth, depth.min(), depth.max()) * stretch,
     )
-    return grid_x, grid_depth, _extend(np.ma.filled(grid, np.nan))
+    grid = np.ma.filled(find(*place), np.nan)
+    if fine:
+        grid = fine_section(x, depth * stretch, values, place, grid)
+    return grid_x, grid_depth, _extend(grid)
 
 
 def _veil(ax, x, depth, seen, outline, height) -> None:
@@ -707,6 +721,8 @@ def _contours(
         levels=ends,
         colors=[colors(i) for i in range(len(levels) + 1)],
     )
+    if get_options()["fine_drawing"]:
+        close_gaps(drawn)
     _clip(drawn, _edge(outline, height), ax)
 
 

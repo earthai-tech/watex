@@ -191,7 +191,11 @@ def _draw(
         palette=drawing.palette if rated else None,
     )
     if rated and drawing.contours:
-        place = {"zone": line.zone, "ground": line.ground}
+        place = {
+            "zone": line.zone,
+            "ground": line.ground,
+            "electrodes": line.electrodes,
+        }
         draw_contours(
             ax,
             x,
