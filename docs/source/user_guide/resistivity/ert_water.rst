@@ -84,15 +84,72 @@ Know the limits
 If the electrodes **float**, do not use ``with_water``: they are on the surface, and the water is the first layer of the section. Give it as a
 :class:`~watex.KnownZone`, or let the file say it (:ref:`guide-ert-res2dinv-file`).
 
+Compare on a real lake
+----------------------
+
+The Leibniz Institute for Applied Geophysics (Hannover, Germany) put 48 electrodes on the bottom of the Feldungel lake, near Osnabrück, from one shore to the
+other. The water is up to 2.6 m deep, and has 22.5 ohm.m.
+
+.. code-block:: python
+
+   lake = wx.read_ert("lake.ohm").with_water(22.5, level=0)
+   ert = wx.ERT(error="auto", flatness=2).fit(lake)
+
+.. figure:: /images/user_guide/ert_real_lake.png
+   :alt: Two sections of the lake. With the water, the sediments have 20 to 40 ohm.m. Without it, they have 10 to 20.
+   :align: center
+   :width: 100%
+
+   658 real measurements. Top: with the water. Bottom: taken as dry ground, where the water becomes a false layer of about 10 to 20 ohm.m in the sediments.
+
+The misfit is 1.3 percent in both sections. In the middle of the lake:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 24 24 24
+
+   * - Depth under the bottom
+     - Water of 22.5 ohm.m
+     - Taken as dry ground
+     - Water of 35 ohm.m
+   * - 0 to 1 m
+     - 29 ohm.m
+     - 11 ohm.m
+     - 19 ohm.m
+   * - 1 to 2 m
+     - 40 ohm.m
+     - 19 ohm.m
+     - 29 ohm.m
+   * - 2 to 4 m
+     - 74 ohm.m
+     - 55 ohm.m
+     - 66 ohm.m
+   * - 4 to 8 m
+     - 107 ohm.m
+     - 115 ohm.m
+     - 110 ohm.m
+
+The last column has a wrong resistivity of the water, and the misfit is again 1.3 percent. So the line can not find this value by itself: measure it in the field.
+
+Nobody drilled in this lake, so the true ground is not known. We gave the same line and the same water to pyGIMLi. Its inversion is close to that of WATex: the correlation
+is 0.97, and the resistivities usually differ by 10 percent. The tutorial of BERT, by the authors of the measurements, shows the same soft sediments over a more resistive ground.
+
 How it was tested
 -----------------
 
 Over flat layers, the response has an exact solution. With 0.3 to 60 m of water, from 0.3 to 300 ohm.m, and four arrays, the largest difference was 0.8 percent. For
-a river with two dry sides, no exact solution exists: pyGIMLi, on the same ground, gave the same values within 0.2 percent for most measurements, and 2.1 percent for the worst.
+a simulated river with two dry sides and for the section of the real lake, pyGIMLi calculated the same voltages within 0.2 percent for most measurements, and 2.3 percent for the
+worst.
 
-.. note::
+.. seealso::
 
-   These are calculated lines. No line measured under a real river was tested yet.
+   The data of the lake: W. Südekum and T. Günther, Leibniz Institute for Applied Geophysics, in the `example data of pyGIMLi
+   <https://github.com/gimli-org/example-data>`__, CC BY 4.0. Günther, T. and Rücker, C.: *Boundless Electrical Resistivity Tomography: the user tutorial*, "The lake
+   case".
+
+.. code-dropdown:: /../scripts/check_real_lake.py
+   :language: python
+   :title: View the script of the real lake
 
 .. code-dropdown:: /../scripts/generate_user_guide_ert_water.py
    :language: python

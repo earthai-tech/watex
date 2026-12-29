@@ -40,7 +40,7 @@ Known limits
 ------------
 
 - Electrodes in boreholes or beside the line are not calculated yet.
-- Electrodes under water were tested on calculated lines only, not on a real river. A very conductive water hides the ground.
+- Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
 - On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
   IP, and take samples. See :ref:`guide-water-content-real`.
