@@ -343,3 +343,14 @@ def test_surveyed_electrodes_move_the_known_regions(path, flat):
     places = pd.DataFrame({"x": 100 + 1.5 * np.arange(24)})
     moved = line.with_electrodes(places)
     assert moved.known["zones"][0]["x"] == pytest.approx((107.5, 115))
+
+
+def test_surveys_stored_before_this_version(flat):
+    old = object.__new__(type(flat))
+    for name, value in vars(flat).items():
+        if name not in ("known", "coordinates"):
+            setattr(old, name, value)
+    half = old.select(np.arange(len(old)) % 2 == 0)
+    assert len(half) and not half.known
+    assert half.coordinates is None
+    assert not old.with_data(phase=1.0).known

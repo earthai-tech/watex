@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -106,6 +107,10 @@ class ElectricalSurvey:
     [100.5]
     """
 
+    # A survey that was stored before watex 2.3 has none of its own.
+    known: dict[str, Any] = MappingProxyType({})
+    coordinates: pd.DataFrame | None = None
+
     def __init__(
         self,
         table: pd.DataFrame,
@@ -113,8 +118,8 @@ class ElectricalSurvey:
     ) -> None:
         self.log: list[str] = []
         self.frequency: float | None = None
-        self.known: dict[str, Any] = {}
-        self.coordinates: pd.DataFrame | None = None
+        self.known = {}
+        self.coordinates = None
         places = _places(table)
         x = np.unique(places[np.isfinite(places)])
         rows = np.searchsorted(x, places)
