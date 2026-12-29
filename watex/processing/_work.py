@@ -22,6 +22,7 @@ from ..utils.validation import check_option
 
 POLES = ("a", "b", "m", "n")
 DEPTHS = tuple(f"{pole}_depth" for pole in POLES)
+ASIDE = tuple(f"{pole}_aside" for pole in POLES)
 #: What can be processed, and its name for a person.
 KINDS = {
     "sounding": "Sounding (VES)",
@@ -261,7 +262,9 @@ class Work:
 
 def _poles(table: pd.DataFrame) -> list[str]:
     """Return the columns that place the electrodes."""
-    return [name for name in (*POLES, *DEPTHS) if name in table]
+    return [
+        name for name in (*POLES, *DEPTHS, *ASIDE) if name in table
+    ]
 
 
 def _same(one: Any, other: Any) -> bool:

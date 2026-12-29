@@ -228,6 +228,11 @@ def make_solver(
             f"solver={name!r} does not calculate electrodes under "
             "water. Use solver='watex'."
         )
+    if name != "watex" and survey.beside:
+        raise ValidationError(
+            f"solver={name!r} does not calculate electrodes beside "
+            "the line. Use solver='watex'."
+        )
     if name == "simpeg" and survey.buried:
         raise ValidationError(
             "solver='simpeg' does not calculate electrodes in "

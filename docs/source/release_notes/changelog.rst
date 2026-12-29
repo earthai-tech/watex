@@ -51,6 +51,8 @@ Added
 - |Feature| Electrodes in boreholes, alone or with electrodes on the ground: :func:`~watex.read_ert` reads them from a table, Res2dinv or pyGIMLi,
   :func:`~watex.make_borehole_survey` prepares the measurements, and :class:`~watex.ERT`, the IP methods, :class:`~watex.TimeLapse` and :class:`~watex.Ground2D` count their
   depths. See :ref:`guide-ert-electrodes-in-boreholes`.
+- |Feature| Electrodes beside the line, as in the equatorial dipole-dipole and the offset pole-dipole: columns ``a_aside`` to ``n_aside`` of a table, or arrays 8 and 10 of
+  Res2dinv. See :ref:`guide-ert-electrodes-beside`.
 - |New| :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, and :class:`~watex.TimeLapse` takes it.
 - |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 

@@ -71,7 +71,7 @@ def test_a_river_with_two_dry_sides(river):
         rho = mesh.fill(100)
         rho[mesh.box(depth=(0, 5))] = 30
         found.append(solver.response(rho))
-        table = solver._potentials(1 / rho, 1 / 20)
+        table = solver._potentials(1 / rho, 1 / 20)[0]
         # A and M can be exchanged.
         np.testing.assert_allclose(table, table.T, rtol=1e-9)
     np.testing.assert_allclose(*found, rtol=0.03)

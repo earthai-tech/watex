@@ -36,6 +36,10 @@ POLES = ("a", "b", "m", "n")
 FAR = -1
 #: Columns of a table with the depth of buried electrodes (m).
 DEPTHS = tuple(f"{pole}_depth" for pole in POLES)
+#: Columns with the distance of electrodes beside the line (m).
+ASIDE = tuple(f"{pole}_aside" for pole in POLES)
+#: What places an electrode, besides its distance along the line.
+BEYOND = (*DEPTHS, *ASIDE)
 # Under this part of the voltage of its nearest pair, a measurement
 # in boreholes has almost no signal: all the parts cancel.
 WEAK = 0.02
@@ -81,6 +85,9 @@ class ElectricalSurvey:
         For electrodes in boreholes, ``a_depth``, ``b_depth``,
         ``m_depth`` and ``n_depth`` are their depths under the ground
         (m). Without them, the electrodes are on the ground.
+        For electrodes beside the line, ``a_aside``, ``b_aside``,
+        ``m_aside`` and ``n_aside`` are their distances from it (m),
+        negative on the other side.
     topography : DataFrame, optional
         ``x`` and ``elevation`` of points of the ground (m). It is
         flat by default.
@@ -89,7 +96,8 @@ class ElectricalSurvey:
     ----------
     electrodes : DataFrame
         ``x`` and ``elevation`` of each electrode, and its ``depth``
-        under the ground if some are in boreholes.
+        under the ground if some are in boreholes, and its distance
+        ``aside`` if some are beside the line.
     topography : DataFrame
         ``x`` and ``elevation`` of the ground, also between and around
         the electrodes.
@@ -146,7 +154,7 @@ class ElectricalSurvey:
         for name, column in find_operation(_as_columns(table)).items():
             self.data[name] = column.to_numpy()
         self.topography = self.electrodes
-        if self.buried:
+        if self.buried or self.beside:
             self.topography = pd.DataFrame(
                 {"x": self.stations, "elevation": 0.0}
             )
@@ -158,9 +166,10 @@ class ElectricalSurvey:
         """Find the electrodes, and number them in the data."""
         places = _places(table)
         under = _depths(table)
-        _check_apart(places, under)
-        if under.any():
-            self.electrodes, rows = _number(places, under)
+        aside = _read_aside(table)
+        _check_apart(places, under, aside)
+        if under.any() or aside.any():
+            self.electrodes, rows = _number(places, under, aside)
         else:
             x = np.unique(places[np.isfinite(places)])
             rows = np.searchsorted(x, places)
@@ -213,13 +222,25 @@ class ElectricalSurvey:
         return np.zeros(len(self.electrodes))
 
     @property
+    def beside(self) -> bool:
+        """Whether some electrodes are beside the line."""
+        return "aside" in self.electrodes
+
+    @property
+    def aside(self) -> NDArray[np.float64]:
+        """Distance of each electrode from the line (m)."""
+        if self.beside:
+            return self.electrodes["aside"].to_numpy()
+        return np.zeros(len(self.electrodes))
+
+    @property
     def stations(self) -> NDArray[np.float64]:
         """Distances along the line that have electrodes (m).
 
         In increasing order. A borehole counts once.
         """
         x = self.electrodes["x"].to_numpy()
-        return np.unique(x) if self.buried else x
+        return np.unique(x) if self.buried or self.beside else x
 
     @property
     def spacing(self) -> float:
@@ -229,8 +250,12 @@ class ElectricalSurvey:
         return float(np.median(self._nearest()))
 
     def _nearest(self) -> NDArray[np.float64]:
-        """Return the distance of each electrode to the nearest."""
+        """Return the distance of each electrode to the nearest.
+
+        It is measured in the vertical plane of the line.
+        """
         place = self.electrodes[["x", "elevation"]].to_numpy()
+        place = np.unique(place, axis=0)
         return cKDTree(place).query(place, k=2)[0][:, 1]
 
     @property
@@ -265,8 +290,12 @@ class ElectricalSurvey:
         rows = self.data[list(POLES)].to_numpy()
         names = np.full(len(self), "borehole", dtype=object)
         under = np.append(self.depth, 0.0)[rows].any(axis=1)
-        if not under.all():
-            names[~under] = name_arrays(x[rows[~under]])
+        aside = np.append(self.aside, np.nan)[rows]
+        aside = np.nanmax(aside, axis=1) > np.nanmin(aside, axis=1)
+        names[aside & ~under] = "beside the line"
+        usual = ~(under | aside)
+        if usual.any():
+            names[usual] = name_arrays(x[rows[usual]])
         return {
             str(name): int(count)
             for name, count in pd.Series(names).value_counts().items()
@@ -303,13 +332,18 @@ class ElectricalSurvey:
         nearest = np.min([d for *_, d in pairs], axis=0)
         return np.abs(total) * nearest
 
+    def _points(self) -> NDArray[np.float64]:
+        """Return the place of each electrode in three dimensions."""
+        place = self.electrodes[["x", "elevation"]].to_numpy()
+        return np.column_stack([place, self.aside])
+
     def _pairs(self) -> list[tuple[int, str, NDArray]]:
         """Return sign, names and distance of the four pairs.
 
         For electrodes in boreholes, it is the distance that gives the
         same voltage on the ground.
         """
-        place = self.electrodes[["x", "elevation"]].to_numpy()
+        place = self._points()
         under = self.depth
         out = []
         for current, potential, sign in (
@@ -397,8 +431,7 @@ class ElectricalSurvey:
         rows = self.data[list(POLES)].to_numpy()
         gaps = np.array([d for *_, d in self._pairs()])
         away = gaps.min(axis=0)
-        place = self.electrodes[["x", "elevation"]].to_numpy()
-        place = np.vstack([place, [np.inf, 0.0]])
+        place = np.vstack([self._points(), [np.inf, 0.0, 0.0]])
         dipole = place[rows[:, 2]] - place[rows[:, 3]]
         dipole = np.linalg.norm(dipole, axis=1)
         with np.errstate(divide="ignore"):
@@ -600,10 +633,10 @@ class ElectricalSurvey:
         3  6.0       52.0
         4  8.0       53.0
         """
-        if self.buried:
+        if self.buried or self.beside:
             raise SurveyError(
-                "Some electrodes are in boreholes, so `places` can "
-                "not give one row for each electrode of the line. "
+                "Some electrodes are in boreholes or beside the "
+                "line, so `places` can not give one row for each. "
                 "Write the distances in the table of the survey."
             )
         names = ["x", "easting", "northing", "elevation"]
@@ -688,6 +721,10 @@ class ElectricalSurvey:
             under = np.append(self.depth, np.nan)
             for name, column in zip(POLES, DEPTHS, strict=True):
                 out[column] = under[self.data[name]]
+        if self.beside:
+            aside = np.append(self.aside, np.nan)
+            for name, column in zip(POLES, ASIDE, strict=True):
+                out[column] = aside[self.data[name]]
         return out
 
     @with_docs(SHARED_DOCS)
@@ -786,7 +823,7 @@ def _depths(table: pd.DataFrame) -> NDArray[np.float64]:
     for i, name in enumerate(DEPTHS):
         if name in table:
             values = table[name].to_numpy(dtype=float)
-            out[:, i] = np.nan_to_num(values, nan=0.0)
+            out[:, i] = np.where(np.isnan(values), 0.0, values)
     if (out < 0).any() or not np.isfinite(out).all():
         raise SurveyError(
             "The depths of the electrodes must be 0 on the ground, "
@@ -795,12 +832,31 @@ def _depths(table: pd.DataFrame) -> NDArray[np.float64]:
     return out
 
 
-def _check_apart(places: NDArray, under: NDArray) -> None:
+def _read_aside(table: pd.DataFrame) -> NDArray[np.float64]:
+    """Return the distances of a, b, m and n from the line."""
+    table = _as_columns(table)
+    out = np.zeros((len(table), 4))
+    for i, name in enumerate(ASIDE):
+        if name in table:
+            values = table[name].to_numpy(dtype=float)
+            out[:, i] = np.where(np.isnan(values), 0.0, values)
+    if not np.isfinite(out).all():
+        raise SurveyError(
+            "The distances of the electrodes from the line must be "
+            "numbers."
+        )
+    return out
+
+
+def _check_apart(
+    places: NDArray, under: NDArray, aside: NDArray
+) -> None:
     """Refuse two electrodes at one place."""
     for i in range(4):
         for j in range(i):
             same = places[:, i] == places[:, j]
             same &= under[:, i] == under[:, j]
+            same &= aside[:, i] == aside[:, j]
             if same.any():
                 row = int(np.flatnonzero(same)[0])
                 deep = under[row, i]
@@ -812,18 +868,24 @@ def _check_apart(places: NDArray, under: NDArray) -> None:
 
 
 def _number(
-    places: NDArray, under: NDArray
+    places: NDArray, under: NDArray, aside: NDArray
 ) -> tuple[pd.DataFrame, NDArray]:
-    """Return the electrodes of boreholes, and their rows."""
+    """Return electrodes that are not all on a line on the ground."""
     near = np.isfinite(places)
     # A depth such as 0.1 + 0.2 is the one of 0.3.
-    points = np.column_stack([places[near], under[near]]).round(6)
+    points = np.column_stack(
+        [places[near], under[near], aside[near]]
+    ).round(6)
     each, number = np.unique(points, axis=0, return_inverse=True)
     rows = np.full(places.shape, FAR)
     rows[near] = number.ravel()
     table = pd.DataFrame({"x": each[:, 0]})
     table["elevation"] = 0 - each[:, 1]
-    return table.assign(depth=each[:, 1]), rows
+    if under.any():
+        table["depth"] = each[:, 1]
+    if aside.any():
+        table["aside"] = each[:, 2]
+    return table, rows
 
 
 def _as_columns(table: Any) -> pd.DataFrame:

@@ -37,6 +37,9 @@ _TRIANGLES = ((0, 1, 2), (1, 3, 2), (0, 1, 3), (0, 3, 2))
 _MEMORY = 2e8
 # Cells, times waves, whose derivatives are found together.
 _CELLS = 4000
+# With electrodes beside the line: the farthest from the line, for a
+# distance of 1 along it.
+_ASIDE = 10
 # Rows of water grow by this factor above the bottom.
 _HIGHER = 1.3
 
@@ -58,12 +61,17 @@ class SectionSolver:
     """
 
     _water: Wet | None = None
+    _beside: Beside | None = None
 
     def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
         self.mesh, self.survey = mesh, survey
         self._water = add_water(mesh, survey)
         self._sources, rows = find_electrodes(mesh, survey)
-        if survey.buried:
+        if survey.beside:
+            self._beside = Beside(survey, self._sources, rows)
+            self._sources, rows = self._beside.points
+            near, far = self._beside.near, self._beside.far
+        elif survey.buried:
             near = survey._nearest().min()
             size = np.ptp(survey.stations), survey.depth.max()
             # The mirror of an electrode is above the surface.
@@ -98,7 +106,10 @@ class SectionSolver:
             [0, 1, columns + 1, columns + 2]
         )
         self._stiff, self._mass = _elements(mesh.nodes[self._corners])
-        self._waves, self._weights = _transform(near, far)
+        if self._beside:
+            self._waves, self._weights = self._beside.transform()
+        else:
+            self._waves, self._weights = _transform(near, far)
         middle = mesh.x[self._sources].mean()
         self._edges = _outer_edges(mesh, middle)
 
@@ -141,13 +152,17 @@ class SectionSolver:
         element_of = current[order]
         # Change of the potential between each pair of electrodes. It
         # does not depend on the number of measurements.
-        pairs = np.zeros((len(ends), size, size), current.dtype)
+        sides = self._sides(slice(None))
+        pairs = np.zeros(
+            (len(sides), len(ends), size, size), current.dtype
+        )
         table = 0.0
-        for weights, element, fields in self._solve(
+        for some, element, fields in self._solve(
             current, self._current()
         ):
+            weights, sides = self._weights[some], self._sides(some)
             table = table + np.tensordot(
-                weights, fields[:, self._nodes], 1
+                weights * sides, fields[:, self._nodes], 1
             )
             element = (
                 element[:, self._first :]
@@ -176,12 +191,17 @@ class SectionSolver:
                         (ends[block - 1] if block else 0) - start,
                         ends[block] - start,
                     )
-                    pairs[block] += near[one].reshape(
-                        -1, size
-                    ).T @ push[one].reshape(-1, size)
+                    left = near[one].reshape(-1, size).T
+                    for k, side in enumerate(sides):
+                        right = push[one]
+                        if self._beside:
+                            right = right * side[:, None, None]
+                        pairs[k, block] += left @ right.reshape(
+                            -1, size
+                        )
                 first = last
         voltage = self._combine(table)
-        change = self._combine(pairs).T
+        change = self._combine(pairs.swapaxes(0, 1)).T
         change *= 2 / voltage[:, None]
         return voltage / self._uniform, change
 
@@ -192,16 +212,30 @@ class SectionSolver:
     def _potentials(
         self, conductivity: NDArray, water: float = 1.0
     ) -> NDArray:
-        """Return the potential at each electrode for each source."""
+        """Return the potential at each electrode for each source.
+
+        There is one table for each distance across the line.
+        """
         return sum(
-            np.tensordot(weights, fields[:, self._nodes], 1)
-            for weights, _, fields in self._solve(conductivity, water)
+            np.tensordot(
+                self._weights[some] * self._sides(some),
+                fields[:, self._nodes],
+                1,
+            )
+            for some, _, fields in self._solve(conductivity, water)
         )
+
+    def _sides(self, some: slice) -> NDArray:
+        """Return the part of some waves at each distance across."""
+        waves = self._waves[some]
+        if self._beside:
+            return np.cos(np.outer(self._beside.sides, waves))
+        return np.ones((1, len(waves)))
 
     def _solve(
         self, conductivity: NDArray, water: float
-    ) -> Iterator[tuple[float, NDArray, NDArray]]:
-        """Yield weights, element matrices and fields of some waves."""
+    ) -> Iterator[tuple[slice, NDArray, NDArray]]:
+        """Yield some waves, their element matrices and fields."""
         conductivity = np.append(
             np.full(self._first, water), conductivity
         )
@@ -209,7 +243,8 @@ class SectionSolver:
         size = nodes * len(self._sources) * conductivity.itemsize
         together = max(1, int(_MEMORY / size))
         for start in range(0, len(self._waves), together):
-            waves = self._waves[start : start + together]
+            some = slice(start, start + together)
+            waves = self._waves[some]
             element = (
                 self._stiff
                 + waves[:, None, None, None] ** 2 * self._mass
@@ -225,11 +260,7 @@ class SectionSolver:
                             1 + (i == j)
                         )
             fields = self._sweep(element * conductivity[:, None, None])
-            yield (
-                self._weights[start : start + together],
-                element,
-                fields,
-            )
+            yield some, element, fields
 
     def _sweep(self, element: NDArray) -> NDArray:
         """Solve for all the waves and sources at once.
@@ -277,7 +308,100 @@ class SectionSolver:
 
     def _combine(self, table: NDArray) -> NDArray:
         """Return the voltage of each measurement."""
-        return combine(self.survey, table)
+        if self._beside:
+            return self._beside.combine(table)
+        return combine(self.survey, table[..., 0, :, :])
+
+
+class Beside:
+    """Electrodes beside the line, for the inverse transform.
+
+    The ground is the same across the line, so an electrode beside it
+    has the field of the line, multiplied by ``cos(k * distance)`` for
+    each wavenumber k.
+
+    Parameters
+    ----------
+    survey : ElectricalSurvey
+    columns, rows : ndarray of int
+        Node of the mesh of each electrode, in the plane of the line.
+    """
+
+    def __init__(
+        self, survey: ElectricalSurvey, columns: NDArray, rows: NDArray
+    ) -> None:
+        nodes, point = np.unique(
+            np.column_stack([rows, columns]),
+            axis=0,
+            return_inverse=True,
+        )
+        #: Those that are needed: some electrodes share their node.
+        self.points = nodes[:, 1], nodes[:, 0]
+        point = point.ravel()
+        place = survey.electrodes[["x", "elevation"]].to_numpy()
+        far, aside = [], []
+        self._pairs = []
+        for sign, pair, _ in survey._pairs():
+            i, j = (survey.data[name].to_numpy() for name in pair)
+            use = np.flatnonzero((i >= 0) & (j >= 0))
+            i, j = i[use], j[use]
+            along = np.linalg.norm(place[i] - place[j], axis=1)
+            side = np.abs(survey.aside[i] - survey.aside[j]).round(6)
+            self._check(survey, use, along, side)
+            far.append(along)
+            aside.append(side)
+            self._pairs.append((sign, use, point[i], point[j]))
+        along, side = np.concatenate(far), np.concatenate(aside)
+        self.count = len(survey)
+        self.sides, which = np.unique(side, return_inverse=True)
+        ends = np.cumsum([len(one) for one in far])[:-1]
+        self._which = np.split(which.ravel(), ends)
+        self.near = along.min()
+        deep = 2 * survey.depth.max()
+        self.far = float(np.hypot(along.max() + deep, side.max()))
+
+    @staticmethod
+    def _check(
+        survey: ElectricalSurvey,
+        use: NDArray,
+        along: NDArray,
+        side: NDArray,
+    ) -> None:
+        wrong = side > _ASIDE * along * (1 + 1e-9)
+        if wrong.any():
+            row = int(np.flatnonzero(wrong)[0])
+            raise ValidationError(
+                f"In measurement {use[row]}, two electrodes are "
+                f"{side[row]:g} m apart across the line, but only "
+                f"{along[row]:g} m along it. The section "
+                f"needs {side[row] / _ASIDE:g} m or more along it."
+            )
+
+    def transform(self) -> tuple[NDArray, NDArray]:
+        """Return wavenumbers and weights of the inverse transform.
+
+        The farther the electrodes are from the line, the faster the
+        cosine changes, so the more points it needs.
+        """
+        limit = 8 / self.near
+        count = 4 + 6 * np.log10(max(self.far / self.near, 10))
+        count += 0.6 * self.sides.max() * limit
+        t, first = np.polynomial.legendre.leggauss(int(np.ceil(count)))
+        t = (t + 1) / 2
+        return limit * t**3, 3 / np.pi * limit * t**2 * first
+
+    def combine(self, table: NDArray) -> NDArray:
+        """Return the voltage of each measurement.
+
+        ``table`` has the potentials for each distance across, at each
+        node and for each source.
+        """
+        out = np.zeros((*table.shape[:-3], self.count), table.dtype)
+        for (sign, use, source, probe), which in zip(
+            self._pairs, self._which, strict=True
+        ):
+            out[..., use] += sign * table[..., which, probe, source]
+        return out
 
 
 def find_electrodes(

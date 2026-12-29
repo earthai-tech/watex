@@ -329,13 +329,6 @@ def test_remote_electrodes(path):
         assert "infinitely far" in " ".join(read.log)
 
 
-@pytest.mark.parametrize("kind", [8, 10])
-def test_electrodes_that_are_not_on_the_line(path, flat, kind):
-    write(path, flat, END, kind=kind, array=["1.5"])
-    with pytest.raises(SurveyError, match="along one line"):
-        wx.read_ert(path)
-
-
 def test_electrodes_in_a_borehole(path):
     rows = ["4 0 0 6 0 2 0 4 0 100", "4 0 0 6 0 2 0 4 -5 90"]
     head = ["T", "2", "11", "0", "Type", "0", "2", "1", "0"]

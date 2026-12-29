@@ -12,7 +12,7 @@ from ..api.typing import ArrayLike, NDArray
 from ..compat.sklearn import POSITIVE, YES_NO, validate_params
 from ..decorators import with_docs
 from ..exceptions import SurveyError
-from ._survey import DEPTHS, POLES, ElectricalSurvey
+from ._survey import ASIDE, DEPTHS, POLES, ElectricalSurvey
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -273,6 +273,10 @@ class SpectralSurvey:
 def _places(survey: ElectricalSurvey) -> pd.MultiIndex:
     """Return the positions of the electrodes, to compare surveys."""
     table = survey.to_frame()
-    names = [*POLES, *(DEPTHS if survey.buried else ())]
+    names = [
+        *POLES,
+        *(DEPTHS if survey.buried else ()),
+        *(ASIDE if survey.beside else ()),
+    ]
     places = table[names].round(3)
     return pd.MultiIndex.from_frame(places.fillna(np.inf))

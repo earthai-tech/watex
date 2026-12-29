@@ -167,7 +167,7 @@ class Mesh2D:
         if depth is None:
             depth = 1.5 * survey.pseudo_position()["depth"].max()
         return cls.from_stations(
-            survey.electrodes["x"],
+            survey.stations,
             depth=depth,
             topography=(ground["x"], ground["elevation"]),
             cells=cells,

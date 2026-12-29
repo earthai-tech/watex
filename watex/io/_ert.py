@@ -16,7 +16,7 @@ from ..survey import ElectricalSurvey
 from ..survey._ground import from_tape, move_known
 from ..survey._names import leave_far
 from ..survey._operation import find_operation
-from ..survey._survey import DEPTHS, find_null
+from ..survey._survey import ASIDE, BEYOND, DEPTHS, find_null
 from ..utils.validation import find_columns
 from ._res2dinv import Res2dinvFile, read_res2dinv
 from ._table import read_table
@@ -30,7 +30,7 @@ _OPTIONAL = [
     "chargeability",
     "error",
     "phase_error",
-    *DEPTHS,
+    *BEYOND,
 ]
 
 
@@ -215,7 +215,10 @@ def _make(
 ) -> ElectricalSurvey:
     """Return the survey, with horizontal distances."""
     buried = [name for name in DEPTHS if name in table]
-    if buried and (table[buried] > 0).any(axis=None):
+    aside = [name for name in ASIDE if name in table]
+    if (table[buried] > 0).any(axis=None) or (
+        table[aside].fillna(0) != 0
+    ).any(axis=None):
         table = _leave_null(table, log)
     else:
         table = leave_far(table, log)
@@ -298,7 +301,7 @@ def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     """Exchange M and N where the expected voltage is negative."""
     if "resistance" not in table or "n" not in table:
         return table
-    poles = table.columns.intersection([*"abmn", *DEPTHS])
+    poles = table.columns.intersection([*"abmn", *BEYOND])
     probe = ElectricalSurvey(table[poles])
     turned = probe.geometric_factor < 0
     if not turned.any():
@@ -307,10 +310,12 @@ def _same_sign(table: pd.DataFrame, log: list[str]) -> pd.DataFrame:
     table.loc[turned, ["m", "n"]] = table.loc[
         turned, ["n", "m"]
     ].to_numpy()
-    if {"m_depth", "n_depth"} <= set(table):
-        table.loc[turned, ["m_depth", "n_depth"]] = table.loc[
-            turned, ["n_depth", "m_depth"]
-        ].to_numpy()
+    for kind in ("depth", "aside"):
+        one, other = f"m_{kind}", f"n_{kind}"
+        if {one, other} & set(table):
+            both = table.reindex(columns=[one, other]).fillna(0.0)
+            both[turned] = both.loc[turned, [other, one]].to_numpy()
+            table[[one, other]] = both
     # Many instruments write the size of the voltage without its sign.
     signed = (table["resistance"] < 0).any()
     if signed:

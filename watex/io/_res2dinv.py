@@ -36,13 +36,16 @@ _ARRAYS = {
         "Wenner-Schlumberger",
         lambda s, n: (0, 2 * n * s + s, n * s, n * s + s),
     ),
+    8: ("equatorial dipole-dipole", lambda s, n: (0, 0, s, s)),
+    10: (
+        "offset pole-dipole",
+        lambda s, n: (0, _NAN, n * s, n * s + s),
+    ),
 }
-_WITHOUT_N = (1, 2, 4, 5)
-# These arrays need electrodes that are not on the line.
-_LATER = {
-    8: "equatorial dipole-dipole, with two parallel dipoles",
-    10: "pole-dipole, with the current beside the line",
-}
+_WITHOUT_N = (1, 2, 4, 5, 8)
+# These arrays have electrodes beside the line, at the distance that
+# the file gives.
+_BESIDE = {8: ("b", "n"), 10: ("a",)}
 # Electrodes in boreholes: True if the values are resistances.
 _BOREHOLES = {12: False, 13: True}
 # Two heights at one place that differ by less than this part of the
@@ -162,17 +165,25 @@ def _parse(lines: _Lines) -> Res2dinvFile:
     unit = lines.numbers()[0]
     kind = lines.count()
     resistance, remote, exact = False, {}, True
+    array, aside = kind, 0.0
     if kind == _GENERAL:
-        if lines.count() == 10:
-            raise _not_yet(10)
+        array = lines.count()
+        if array == 8:
+            raise SurveyError(
+                "The general format of Res2dinv does not say which "
+                "electrodes of an equatorial dipole-dipole are "
+                "beside the line. Write the file with the array "
+                "number 8, or as a table with the columns a_aside, "
+                "b_aside, m_aside and n_aside."
+            )
+        if array in _BESIDE:
+            aside = lines.numbers()[0]
         # A line of text, then 0 or 1.
         lines.next()
         resistance = lines.count() == 1
         if lines.says("type of geometric"):
             lines.next()
             lines.next()
-    elif kind in _LATER:
-        raise _not_yet(kind)
     elif kind in _BOREHOLES:
         resistance = _BOREHOLES[kind]
     elif kind not in _ARRAYS:
@@ -183,6 +194,8 @@ def _parse(lines: _Lines) -> Res2dinvFile:
             "(boreholes)."
         )
     else:
+        if kind in _BESIDE:
+            aside = lines.numbers()[0]
         if lines.says("remote electrode"):
             remote, exact = _read_remote(lines)
         if lines.says("type of measurement"):
@@ -238,6 +251,13 @@ def _parse(lines: _Lines) -> Res2dinvFile:
     if under is not None:
         for i, pole in enumerate("abmn"):
             table[f"{pole}_depth"] = under[:, i]
+    if aside:
+        for pole in _BESIDE[array]:
+            table[f"{pole}_aside"] = aside
+        log.append(
+            f"This array has electrodes {aside:g} m beside the line. "
+            "The calculation counts it."
+        )
     value = "resistance" if resistance else "resistivity"
     table[value] = values[:, 0]
     if remote and not resistance:
@@ -347,14 +367,6 @@ def _between_boreholes(
     under = np.full(place.shape, np.nan)
     under[near] = deep
     return place, values, under
-
-
-def _not_yet(kind: int) -> SurveyError:
-    return SurveyError(
-        f"Array number {kind} of Res2dinv ({_LATER[kind]}) is not "
-        "read yet. All the electrodes must be on the ground, along "
-        "one line."
-    )
 
 
 def _read_dates(lines: _Lines) -> list[str]:

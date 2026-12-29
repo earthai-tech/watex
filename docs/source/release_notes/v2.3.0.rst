@@ -28,6 +28,7 @@ Highlights
 - |Feature| **Under a river or a lake.** Say how deep the water is and how well it conducts, and the section begins at the bottom, without a false conductive layer. See :ref:`guide-ert-water`.
 - |Feature| **Electrodes in boreholes.** Put electrodes down two boreholes, and see between them at a depth that a line on the ground can not reach. See
   :ref:`guide-ert-electrodes-in-boreholes`.
+- |Feature| **Electrodes beside the line.** Give their distance from it, and the section counts it: useful for the IP and in narrow streets. See :ref:`guide-ert-electrodes-beside`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
 What changes for you
@@ -41,7 +42,7 @@ What changes for you
 Known limits
 ------------
 
-- Electrodes beside the line are not calculated yet.
+- Electrodes beside the line were tested on calculated grounds only.
 - Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
 - Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.

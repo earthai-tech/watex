@@ -41,7 +41,7 @@ from ...inversion import (
 )
 from ...io import read_ert, read_ert_dates
 from ...survey import ElectricalSurvey
-from ...survey._survey import DEPTHS, FAR, POLES
+from ...survey._survey import ASIDE, DEPTHS, FAR, POLES
 from ...utils.validation import check_option
 from .._temperature import read_dates_of
 from ._section import ERT
@@ -759,6 +759,10 @@ def _same(
             under = np.append(survey.depth, 0.0).round(2)
             table[list(DEPTHS)] = under[rows]
             names += DEPTHS
+        if first.beside or other.beside:
+            aside = np.append(survey.aside, 0.0).round(2)
+            table[list(ASIDE)] = aside[rows]
+            names += ASIDE
         table["row"] = np.arange(len(table))
         good = (survey.data["resistivity"] > 0).to_numpy()
         tables.append(table[good].drop_duplicates(names))
