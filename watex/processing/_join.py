@@ -11,8 +11,8 @@ import pandas as pd
 
 from ..api.typing import ArrayLike, NDArray, SurveyLike
 from ..exceptions import SurveyError, ValidationError
-from ._ground import move_known
-from ._survey import POLES, ElectricalSurvey
+from ..survey._ground import move_known
+from ..survey._survey import POLES, ElectricalSurvey
 
 # Two grounds can differ by this part of the electrode spacing where
 # the lines overlap.

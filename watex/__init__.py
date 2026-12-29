@@ -85,7 +85,7 @@ _PUBLIC = {
     "collect_features": "learning",
     "flow_classes": "learning",
     "get_options": "api.options",
-    "join_surveys": "survey",
+    "join_surveys": "processing",
     "make_borehole_survey": "survey",
     "make_survey": "survey",
     "option_context": "api.options",
