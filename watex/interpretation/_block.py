@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import copy
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -9,18 +10,23 @@ import pandas as pd
 from scipy.stats import norm
 
 from ..api.typing import ArrayLike, NDArray, PathLike
-from ..compat.sklearn import StrOptions, validate_params
+from ..compat.sklearn import POSITIVE, StrOptions, validate_params
 from ..exceptions import SurveyError, ValidationError
 from . import _kriging
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
 
 UNITS = {
     "resistivity": "Resistivity (ohm.m)",
     "chargeability": "Chargeability (mV/V)",
     "phase": "Minus phase (mrad)",
 }
+
+
+# What tells where a volume can be trusted.
+_TRUST = ("sensitivity", "resolution", "voi")
 
 
 class Sheet(NamedTuple):
@@ -71,11 +77,21 @@ class GroundBlock:
     reach : float or None
         Distance from the lines (m) after which the ground is only a
         guess. The figures are pale there, and the maps are empty.
+    sensitivity, resolution, voi : ndarray or None
+        Only from :class:`~watex.ERT3D`, with the shape of the values.
+        ``sensitivity`` is how much the data see each cell, 1 for the
+        best ones. ``resolution`` is how much of a change there would
+        be found at its place, from 0 to 1. ``voi`` comes from
+        :meth:`ERT3D.find_reach <watex.ERT3D.find_reach>`: 0 where the
+        data decide, 1 where the first guess does.
     log : list of str
         What WATex decided, and what to check.
     """
 
     reach: float | None = None
+    sensitivity: NDArray | None = None
+    resolution: NDArray | None = None
+    voi: NDArray | None = None
 
     def __init__(
         self,
@@ -156,6 +172,72 @@ class GroundBlock:
                     self.shape[1:]
                 )
         return out & np.isfinite(self.values["resistivity"])
+
+    @validate_params(
+        {
+            "voi": [*POSITIVE, None],
+            "sensitivity": [*POSITIVE, None],
+            "resolution": [*POSITIVE, None],
+        }
+    )
+    def trusted(
+        self,
+        *,
+        voi: float | None = None,
+        sensitivity: float | None = None,
+        resolution: float | None = None,
+    ) -> GroundBlock:
+        """Return the block without what the data do not tell.
+
+        Without an option, ``voi=0.2`` is used if
+        :meth:`ERT3D.find_reach <watex.ERT3D.find_reach>` was called,
+        and ``sensitivity=0.05`` otherwise.
+
+        Parameters
+        ----------
+        voi : float, optional
+            Keep the cells whose ``voi`` is less than this.
+        sensitivity, resolution : float, optional
+            Keep the cells where they are more than this.
+
+        Returns
+        -------
+        GroundBlock
+            A copy, empty in the other cells.
+        """
+        if voi is sensitivity is resolution is None:
+            if self.voi is not None:
+                voi = 0.2
+            else:
+                sensitivity = 0.05
+        keep = np.isfinite(self.values["resistivity"])
+        for name, limit in (
+            ("voi", voi),
+            ("sensitivity", sensitivity),
+            ("resolution", resolution),
+        ):
+            if limit is None:
+                continue
+            values = getattr(self, name)
+            if values is None:
+                how = (
+                    "`ERT3D.find_reach`" if name == "voi" else "ERT3D"
+                )
+                raise ValidationError(
+                    f"This block has no {name!r}. It comes from {how}."
+                )
+            with np.errstate(invalid="ignore"):
+                keep &= (
+                    values < limit if name == "voi" else values > limit
+                )
+        if not keep.any():
+            raise SurveyError("No cell is within these limits.")
+        out = copy(self)
+        out.values = {
+            n: np.where(keep, v, np.nan)
+            for n, v in self.values.items()
+        }
+        return out
 
     @property
     def cell(self) -> tuple[float, float]:
@@ -300,6 +382,10 @@ class GroundBlock:
         for name, values in self.values.items():
             out[name] = values.ravel()
             out[f"{name}_error"] = self.error[name].ravel()
+        for name in _TRUST:
+            values = getattr(self, name)
+            if values is not None:
+                out[name] = values.ravel()
         frame = pd.DataFrame(out)
         keep = frame["resistivity"].notna()
         return frame[keep].reset_index(drop=True)
@@ -336,7 +422,12 @@ class GroundBlock:
                 frame[name] = values[keep]
             frame.round(4).to_csv(path, index=False)
         elif path.suffix.lower() == ".vtk":
-            _write_vtk(path, self, {**self.values, **extra})
+            trust = {
+                n: getattr(self, n)
+                for n in _TRUST
+                if getattr(self, n) is not None
+            }
+            _write_vtk(path, self, {**self.values, **trust, **extra})
         else:
             raise ValidationError(
                 f"{path.name!r}: use a name that ends with .vtk or "
@@ -411,6 +502,55 @@ class GroundBlock:
             return fence.plot(ax=ax, lines=lines, view=view)
         return draw_block(
             self, ax, name, levels, cut, height, view or (28, -60)
+        )
+
+    @validate_params({"name": [StrOptions(UNITS)]})
+    def plot_depths(
+        self,
+        depths: ArrayLike | None = None,
+        *,
+        name: str = "resistivity",
+        levels: ArrayLike | None = None,
+        electrodes: ArrayLike | None = None,
+        axes: Sequence[Axes] | None = None,
+    ) -> Figure:
+        """Draw maps of the volume at several depths.
+
+        Parameters
+        ----------
+        depths : array-like, optional
+            Depths of the maps (m). By default, WATex chooses three.
+        name : str, default="resistivity"
+            The property to draw.
+        levels : array-like, optional
+            Limits between the colors.
+        electrodes : array-like, optional
+            Easting and northing of points to draw (m), such as
+            ``site.points``.
+        axes : sequence of matplotlib Axes, optional
+            Axes to draw on, one for each depth. New ones are created
+            by default.
+
+        Returns
+        -------
+        matplotlib Figure
+        """
+        from ..plotting import draw_depths
+
+        title = name.capitalize()
+        if name == "phase":
+            title = "Minus phase"
+        return draw_depths(
+            self,
+            {title: self._get(name)},
+            depths=depths,
+            levels=levels,
+            label=UNITS[name],
+            log=name == "resistivity",
+            electrodes=None
+            if electrodes is None
+            else np.asarray(electrodes, dtype=float),
+            axes=axes,
         )
 
 

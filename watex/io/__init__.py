@@ -4,6 +4,7 @@ from ._boreholes import read_boreholes
 from ._contaminants import read_contaminants
 from ._erp import read_erp, read_profiles
 from ._ert import read_ert, read_ert_dates
+from ._ert3d import read_ert3d, read_ert3d_dates, write_ert3d
 from ._flow import read_flow_tests
 from ._geosoft import read_geosoft
 from ._gradient import read_gradient
@@ -32,6 +33,8 @@ __all__ = [
     "read_contaminants",
     "read_erp",
     "read_ert",
+    "read_ert3d",
+    "read_ert3d_dates",
     "read_ert_dates",
     "read_flow_tests",
     "read_gradient",
@@ -46,4 +49,5 @@ __all__ = [
     "read_ves",
     "read_water",
     "read_waypoints",
+    "write_ert3d",
 ]

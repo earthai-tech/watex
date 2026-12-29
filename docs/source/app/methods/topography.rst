@@ -78,5 +78,52 @@ Then invert again
 The voltages that you measured do not change, but the apparent resistivities do, because the distances
 between the electrodes are not the same. SBC removes the old section: press **Invert** again.
 
+.. _app-water:
+
+Water over the electrodes
+-------------------------
+
+Electrodes can lie on the bottom of a river, a lake or the sea. The current then also goes through the
+water. Open the line, then use ``Line > Water over the electrodes``, or ``Open or change`` in the
+settings.
+
+.. figure:: /images/app/water_window.png
+   :alt: The resistivity and the level of the water, and the lake with its electrodes.
+   :align: center
+   :width: 90%
+   :figclass: wx-window
+
+   A line of 48 electrodes across the Feldungel lake, in Germany. The data come with pyGIMLi (CC BY 4.0).
+
+1. Give the topography first. Here it is the **bottom**, where the electrodes are.
+2. Tick ``The electrodes lie on the bottom``.
+3. Write the **resistivity of the water**. Measure it at the place: 10,000 divided by the conductivity in
+   µS/cm gives ohm.m.
+4. Write the **elevation of its surface**, in the same system as the topography. Over a flat bottom, you
+   can write the depth of the water instead.
+5. Press **Invert**.
+
+Electrodes that are higher than the surface are on dry ground, as on the two sides of a river. The ends of
+the water can stay empty. Write them if some low ground is dry, for instance behind a dyke.
+
+.. figure:: /images/app/water_section.png
+   :alt: The section under the lake, with the water in light blue.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   The section of this lake in SBC.
+
+With the usual settings, the first metre of this bottom has 36 ohm.m. If the water is forgotten, it has 13,
+and the RMS is as good: 2.8% instead of 2.9%. A wrong resistivity of the water does not show in the RMS
+either, so measure it.
+
+A RES2DINV file can already have the water. SBC then uses it, and you can change it or take it away.
+
+.. note::
+
+   This is not for electrodes that float on the water, for the recordings of SSIP, or for the inversion of
+   several lines together in 3D. An SBC before 0.45 does not open a project where a line has water.
+
 For soundings, write the **Elevation** of each one in its settings. The :ref:`section between
 soundings <app-section>` uses them.

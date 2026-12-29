@@ -14,7 +14,7 @@ from watex.exceptions import (
     ValidationError,
 )
 from watex.forward import VolumeSolver
-from watex.interpretation._volume import _flat_factor
+from watex.forward._site import _flat_factor
 from watex.mesh import Mesh3D
 from watex.survey import ElectricalSurvey
 

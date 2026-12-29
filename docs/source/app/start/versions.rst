@@ -6,7 +6,7 @@ What is new in SBC
 ``Help > About SBC`` gives your version, and ``Help > What is new`` has this list without internet. From 0.25, SBC tells you
 when a new version is out: see :ref:`app-update`. Your projects stay.
 
-The versions from 0.31 to 0.40 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
+The versions from 0.31 to 0.45 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
 you all of them at once.
 
 .. note::
@@ -22,6 +22,40 @@ you all of them at once.
    * - Version
      - Date
      - What it brought
+   * - .. _app-0-46:
+
+       0.46
+     - Jan 2027
+     - A column of :ref:`kinds of work <app-works>`: soundings, ERT, IP, landfill, quarry, ore and monitoring, each with its own tools,
+       settings and examples. The :ref:`self-potential <app-sp>`, with the places where water leaves or arrives
+   * - .. _app-0-45:
+
+       0.45
+     - 29 Dec 2026
+     - :ref:`Water over the electrodes <app-water>`: lines on the bottom of a river, a lake or the sea. It is also read from a
+       RES2DINV file. :ref:`Electrodes in boreholes or beside the line <app-borehole-electrodes>`, :ref:`parts of a line that are
+       joined <app-join-parts>`, the :ref:`top of the rock <app-top-of-rock>`, the conductivity, and a grid for Surfer
+   * - .. _app-0-44:
+
+       0.44
+     - 28 Dec 2026
+     - :ref:`Landfills <app-landfill>`: the leachate from the resistivity and the polarization, with your limits or your wells, its chance, and
+       the water of the waste as a range. :ref:`Monitoring <app-monitoring>` follows the polarization, and takes away the effect of the
+       temperature
+   * - .. _app-0-43:
+
+       0.43
+     - 28 Dec 2026
+     - Ready :ref:`kinds of sections <app-section-kinds>`, with a strong rock at depth, and the error found in the data.
+       :ref:`A comparison <app-compare-kinds>` with hidden measurements says which one is best on your line. :ref:`Points on the
+       section <app-points>` at round elevations or depths, at the measurements, or as in RES2DINV
+   * - .. _app-0-42:
+
+       0.42
+     - 27 Dec 2026
+     - Two :ref:`licenses <app-license>`: academic, for one year and for any academic institution, and company, for paid work. One key can be
+       for several computers, and SBC tells you 30 days before it ends. SBC writes the request for you. The figures of the trial say it.
+       The license is in French and in English. The keys that you have stay good
    * - .. _app-0-41:
 
        0.41

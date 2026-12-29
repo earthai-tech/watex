@@ -40,10 +40,10 @@ from ...inversion import (
     to_size,
 )
 from ...io import read_ert, read_ert_dates
+from ...processing._temperature import read_dates_of
 from ...survey import ElectricalSurvey
 from ...survey._survey import ASIDE, DEPTHS, FAR, POLES
 from ...utils.validation import check_option
-from .._temperature import read_dates_of
 from ._section import ERT
 
 if TYPE_CHECKING:

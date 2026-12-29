@@ -27,6 +27,8 @@ When to use it
      - :class:`~watex.ERT3D`
    * - A grid of lines in two directions, as close as that
      - :class:`~watex.ERT3D`
+   * - Electrodes anywhere: on a grid, in boreholes, under water, in a tank
+     - :class:`~watex.ERT3D`, see :ref:`guide-volume-sites`
    * - Far from each other, or only two or three that cross
      - :class:`~watex.ERT` for each line, then :func:`~watex.make_block` (:ref:`guide-block`) or :class:`~watex.View3D` (:ref:`guide-view3d`)
 
@@ -59,15 +61,15 @@ Inversion
 
    >>> model = wx.ERT3D(style="blocky").fit(lines)
    >>> round(model.misfit_, 1), model.n_data_
-   (2.9, 210)
+   (3.1, 210)
    >>> model.lines_.round(1)
          n_data  misfit  doubtful
    line
-   L0        42     2.7       0.0
-   L1        42     3.1       2.4
-   L2        42     2.8       0.0
-   L3        42     2.9       0.0
-   L4        42     3.1       0.0
+   L0        42     2.9       0.0
+   L1        42     3.5       2.4
+   L2        42     2.9       0.0
+   L3        42     3.0       0.0
+   L4        42     3.2       0.0
 
 ``lines_`` has one row for each line. If one of them has a larger misfit or more doubtful measurements than the others, check its place, its direction and its contacts first.
 
@@ -79,7 +81,7 @@ Inversion
    ...     under = model.block_.at(east, 47)
    ...     return round(float(np.interp(7, under["depth"], under["resistivity"])))
    >>> read(0), read(40)
-   (311, 60)
+   (358, 61)
 
 Chargeability in 3D
 -------------------
@@ -101,9 +103,8 @@ The file ``.vtk`` opens in ParaView. For the volume of a body, see :ref:`guide-b
 Time and memory
 ---------------
 
-The time grows with the number of measurements, and with the cube of the short side of the site. The 13 lines of the tutorial, with 12,246 measurements, take one to three minutes and less than 3 GB of memory.
-With more than 20,000 measurements, those that are sums of others are left out.
-A grid of lines in two directions takes much more: 12 field lines of 300 m took 20 minutes and 12 GB. See :ref:`tutorial-chaling-volume`.
+The time grows with the number of electrodes and of measurements. The 13 lines of the tutorial, with 12,246 measurements, take one to three minutes and less than 3 GB of memory. A site with 577 electrodes over
+hills takes about 5 minutes and 8 GB. See :ref:`guide-volume-large` for larger ones. With more than 20,000 measurements, those that are sums of others are left out.
 
 Noisy field lines can stop the calculation far from the data. WATex then begins again from a smoother ground, and says so with ``verbose=2``. Take out the bad measurements first, with :class:`~watex.DataProcessor`.
 
@@ -118,10 +119,23 @@ What it does not do
 Method
 ------
 
-Finite elements calculate the potential in 3D, with the topography, one plane of the mesh after the other. The inversion looks for the smoothest ground that explains the data, as :class:`~watex.ERT` does. It favors
+Finite elements calculate the potential in 3D, with the topography. A site is cut in halves again and again, so that a large one stays possible. The inversion looks for the smoothest ground that explains the data, as :class:`~watex.ERT` does. It favors
 layers that go on from one line to the next, because no electrode is between them. ``flatness`` changes this: use less than 1 for a dike.
 
 .. paper:: Loke and Barker (1996)
    :doi: 10.1111/j.1365-2478.1996.tb00162.x
 
    Loke, M. H., and Barker, R. D. (1996). Practical techniques for 3D resistivity surveys and data inversion. *Geophysical Prospecting*, **44**, 499–523.
+
+Detailed guides
+---------------
+
+.. toctree::
+   :maxdepth: 1
+
+   volume_sites
+   volume_settings
+   volume_boreholes
+   volume_large
+   volume_dates
+   volume_res3dinv

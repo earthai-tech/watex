@@ -7,6 +7,7 @@ Parts of the window
    :maxdepth: 3
    :class: wx-outline
 
+   works
    menus
    toolbar
    project_panel

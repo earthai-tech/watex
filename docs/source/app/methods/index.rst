@@ -18,6 +18,7 @@ Methods in SBC
    ert
    ip
    madf
+   section_kinds
    line_settings
    line_checks
    compare
@@ -25,8 +26,11 @@ Methods in SBC
    ore
    ore_grade
    quarry
+   landfill
    monitoring
    space
    sip
    ssip
+   self_potential
    topography
+   boreholes_and_parts

@@ -13,7 +13,7 @@ What SBC does
 
 SBC inverts resistivity and polarization surveys in a window, without any code. Open the
 files of the field, press **Invert**, and read the layers or the section of the ground. The
-calculations are those of WATex. SBC is free for 30 days, then it needs a :ref:`license key <app-license>`.
+calculations are those of WATex. You can try SBC for 30 days, then it needs a :ref:`license key <app-license>`.
 
 .. container:: wx-app-actions
 
@@ -128,6 +128,8 @@ Methods
      - The tonnes, the grade and the metal of an ore as ranges, from IP lines and boreholes with assays
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
+   * - :ref:`app-landfill`
+     - The leachate and the water of a landfill, from the resistivity and the polarization
    * - :ref:`app-monitoring`
      - The same line at several dates, on a dam, with an alarm when a zone changes
    * - :ref:`app-space`
@@ -157,7 +159,7 @@ Files
    * - :ref:`app-problems`
      - What a message means, and what to do
    * - :ref:`app-license`
-     - The free month, and the key that comes after it
+     - The free month, the academic license and the company license
 
 SBC or Python
 -------------
@@ -194,13 +196,19 @@ continue in the other: SBC exports its results as tables.
    * - Estimate a quarry of hard rock, as a range
      - :ref:`Yes <app-quarry>`
      - :ref:`Yes <guide-quarry>`
+   * - Find the leachate and the water of a landfill
+     - :ref:`Yes <app-landfill>`
+     - :ref:`Yes <guide-target>`
    * - Follow a dam in time, with alarms
      - :ref:`Yes <app-monitoring>`
      - :ref:`Yes <guide-monitoring-alarms>`
    * - Treat many sites in the same way
      - No
      - :ref:`Pipelines <guide-automation>`
-   * - Self-potential, pumping tests, water quality
+   * - Find where water leaves or arrives, with the self-potential
+     - :ref:`Yes <app-sp>`
+     - :ref:`Yes <guide-self-potential>`
+   * - Pumping tests, water quality
      - Not yet
      - Yes
    * - Predict the flow and rank the sites
@@ -214,7 +222,7 @@ SBC carries the initials of Professor **Sombo Boko Célestin**, an eminent profe
 Côte d'Ivoire, who died on 5 October 2026.
 
 At the Université Félix Houphouët-Boigny, in Abidjan, he founded and directed the Laboratory of Applied
-Geophysics. He trained generations of Ivorian geophysicists, and the author of SBC is one of them.
+Geophysics. He trained generations of Ivorian geophysicists, and the lead developer of SBC is one of them.
 
 His laboratory, part of the LGRME since 2022, and his students carry on his work. This software is
 dedicated to him, with respect and gratitude.

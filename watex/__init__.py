@@ -8,7 +8,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-__version__ = "2.3.0.dev0"
+__version__ = "2.3.0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
@@ -24,9 +24,12 @@ _PUBLIC = {
     "ERT": "geophysics.ert",
     "ERT3D": "interpretation",
     "IP3D": "interpretation",
+    "VolumeSettings": "interpretation",
     "IP": "geophysics.ip",
     "ElectricalSurvey": "survey",
     "Ground2D": "forward",
+    "Ground3D": "forward",
+    "KnownVolume": "mesh",
     "ContaminantFlux": "hydrology",
     "DataProcessor": "processing",
     "DataStatistics": "statistics",
@@ -48,6 +51,7 @@ _PUBLIC = {
     "SIP": "geophysics.sip",
     "SPSection": "geophysics.sp",
     "SSIP": "geophysics.ssip",
+    "SiteSurvey": "survey",
     "SeawaterMixing": "water",
     "SedimentFlux": "hydrology",
     "SedimentQuality": "hydrology",
@@ -70,6 +74,7 @@ _PUBLIC = {
     "SurveyFeatures": "pipeline",
     "SurveyPipeline": "pipeline",
     "TargetBodies": "interpretation",
+    "TimeLapse3D": "interpretation",
     "TargetSection": "geophysics.target",
     "TimeLapse": "geophysics.ert",
     "WaterContent": "geophysics.moisture",
@@ -88,6 +93,8 @@ _PUBLIC = {
     "join_surveys": "processing",
     "make_borehole_survey": "survey",
     "make_survey": "survey",
+    "join_sites": "survey",
+    "make_site_survey": "survey",
     "option_context": "api.options",
     "permeability_classes": "learning",
     "plot_lines": "geophysics.ert",
@@ -98,6 +105,9 @@ _PUBLIC = {
     "read_boreholes": "io",
     "read_erp": "io",
     "read_ert": "io",
+    "read_ert3d": "io",
+    "read_ert3d_dates": "io",
+    "write_ert3d": "io",
     "read_ert_dates": "io",
     "read_flow_tests": "io",
     "read_gradient": "io",

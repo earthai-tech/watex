@@ -74,7 +74,7 @@ The other options are in *Look of the sections*, at the bottom of the settings:
    * - See the exact result of the calculation
      - Colors: *Blocks*
    * - Show where the measurements are
-     - *Small white points*
+     - *Points on the section*: *At the measurements*. :ref:`app-points` has the others
    * - Warn the reader about the zones that are little known
      - *Pale where the data see little*
    * - Find an electrode in the field

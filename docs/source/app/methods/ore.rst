@@ -89,14 +89,14 @@ depends on your choices more than on the ground. In the tutorial, the true ore h
      - 130,000 m³
      - 92%
 
-With sharp limits and 25 mV/V, SBC gives 1,300,000 m³. So write an interval in the report, and never one number.
+With blocky limits and 25 mV/V, SBC gives 1,300,000 m³. So write an interval in the report, and never one number.
 
 .. important::
 
    Do these three checks before you propose a borehole:
 
    - ``Measured`` is over 50%. Under it, the body is mostly a guess.
-   - The body stays with *Smooth* and with *Sharp*, and with a limit a little higher.
+   - The body stays with *Smooth* and with *Blocky*, and with a limit a little higher.
    - Nothing else explains it: graphite, pyrite without value, clay, a pipe or a fence are polarized too.
 
 Give the boreholes to the driller

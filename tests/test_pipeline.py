@@ -574,6 +574,7 @@ def test_every_method_has_a_name():
         wx.ERT3D,
         wx.IP3D,
         wx.TimeLapse,
+        wx.TimeLapse3D,
         # It reads the changes of a TimeLapse.
         wx.ZoneWatch,
         # They prepare the data of all the methods.

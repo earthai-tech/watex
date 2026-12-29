@@ -67,6 +67,36 @@
    "text": "<i>Points only</i> removes the line."
   }
  ],
+ "Self-potential": [
+  {
+   "title": "Number of sources",
+   "text": "How many simple bodies to look for. <i>Automatic</i> adds one only if the data really need it."
+  },
+  {
+   "title": "Shape",
+   "text": "Shape of the sources. The potential alone often can not choose between a sphere and a horizontal cylinder. If you know a channel or a fracture that the line crosses, choose the horizontal cylinder."
+  },
+  {
+   "title": "Greatest depth (m)",
+   "text": "No source is deeper than this. Leave it empty for the usual limit, which follows the length of the profile."
+  },
+  {
+   "title": "Line of the same place",
+   "text": "The ERT, IP or SIP line that gives the resistivity of the ground. Its distances must start at the same place as those of this profile. SBC inverts it first if that was not done."
+  },
+  {
+   "title": "Resistivity without a line (ohm.m)",
+   "text": "One value for all the ground, when you have no line. The water flow is then less exact. It is not used with a line."
+  },
+  {
+   "title": "Error of the data",
+   "text": "Usual error of a potential, in millivolts. Measure some stations two times to know it. 2 mV is usual."
+  },
+  {
+   "title": "Figure",
+   "text": "What to draw. Blue is where water leaves, such as a leak, and red is where it arrives, such as a spring."
+  }
+ ],
  "Maps": [
   {
    "title": "Quantity to show",
@@ -105,16 +135,36 @@
    "text": "SBC recognizes the array from the places of the electrodes: Wenner (alpha, beta or gamma), Schlumberger, gradient, dipole-dipole, pole-dipole or pole-pole. There is nothing to choose, and a line can have several arrays."
   },
   {
+   "title": "Electrodes",
+   "text": "Electrodes in boreholes, or beside the line. A table can have them: write their depths under the ground in the columns <i>a_depth</i>, <i>b_depth</i>, <i>m_depth</i> and <i>n_depth</i>, or how far they are beside the line in <i>a_aside</i> and the others (m). The files of Res2dinv for boreholes and for these arrays open too. The section is that of the ground under the line."
+  },
+  {
+   "title": "Join the parts of a line",
+   "text": "A long line is often measured in parts, with a few cables that move along it. One section of all the parts is better than one for each: the ground under the ends is seen from both sides. Write where each part starts on the whole line. Tick <i>Backwards</i> if a part was measured towards the start. SBC tells how much the parts differ where they repeat a measurement: more than a few percent often means a wrong start, or another season."
+  },
+  {
    "title": "Method",
    "text": "What to find in the ground. <b>ERT</b>: the resistivity. <b>IP</b>: the resistivity and one polarization. <b>SIP</b>: the polarization at each frequency. <b>SSIP</b>: the same, from the recordings of a spread-spectrum current, with the coupling between the cables removed. SBC only offers what your data allow."
   },
   {
+   "title": "Kind of section",
+   "text": "Ready settings of the limits, the error and the flatness. <i>Simple</i> shows only the main zones. <i>Clear flat layers</i> is the nearest to usual RES2DINV sections. <i>Detailed</i> finds a strong rock under a conductive layer better, but takes several times longer. To choose, use <i>Line > Compare kinds of sections</i>."
+  },
+  {
    "title": "Limits of the zones",
-   "text": "<i>Smooth</i> for gradual changes, such as weathering. <i>Sharp</i> for clear limits, such as a dyke or the top of the rock. The data often allow both, so compare them."
+   "text": "<i>Smooth</i> for gradual changes, such as weathering. <i>Blocky</i> for flat zones with clear limits. <i>Sharp</i> for few limits of any contrast, such as the top of a strong rock. The data often allow all of them, so compare them."
   },
   {
    "title": "Error of the data",
    "text": "Usual error of a resistivity, in percent of its value. With a small error, the result follows the data closely, also their noise. With a large one, it is simpler. 3 to 5% is usual in the field. If the repeats of your instrument differ by more, write that."
+  },
+  {
+   "title": "Find the error in the data",
+   "text": "SBC starts from an error of 1% and hides some measurements to find how closely the section can follow the others. Use it if you do not know the error. An error that is too large makes a deep strong rock too weak. It takes longer."
+  },
+  {
+   "title": "Compare kinds of sections",
+   "text": "SBC inverts the line with each kind, then again without 12% of the measurements, and looks how well the section predicts them. The smallest difference is the best. It shows if the small details are in the data or are only noise, but it can not tell which section is right below the measurements."
   },
   {
    "title": "Error of the phase",
@@ -161,8 +211,20 @@
    "text": "<i>Smooth colors</i> is easier to read. <i>Blocks</i> shows the exact result of the calculation, and its true detail."
   },
   {
-   "title": "Small white points",
-   "text": "Mark the center of each block, and the place of each measurement in the measured and calculated sections."
+   "title": "Points on the section",
+   "text": "Rows of small points that help to read the section. <i>At round elevations</i>: is a layer flat or inclined? <i>At round depths</i>: how deep to drill at each place. <i>At the measurements</i>: where there are data. <i>As in RES2DINV</i>: deep rows that are straight and inclined, to compare with its sections. <i>In each block</i>: the blocks of the calculation."
+  },
+  {
+   "title": "Between rows",
+   "text": "Distance between two rows of points (m), for the elevations and the depths. Leave it empty for a round number."
+  },
+  {
+   "title": "Size of the points",
+   "text": "In points of a printer, from 0.2 to 20. The usual one is between 1 and 3."
+  },
+  {
+   "title": "Color of the points",
+   "text": "Another color has a thin edge, so that the points stay clear on all the colors of the section."
   },
   {
    "title": "All the blocks",
@@ -221,6 +283,84 @@
   {
    "title": "Lines of equal score",
    "text": "Draw a thin line at each 0.1, and a thick one around the anomalies."
+  }
+ ],
+ "Top of the rock": [
+  {
+   "title": "Top of the rock",
+   "text": "A line on the section, where the resistivity passes the limit, without a borehole. On simulated grounds the usual error of the depth was 4 to 12% with sharp limits, and 11 to 17% with smooth ones. A weathered rock changes slowly, so its top depends on the limit. Compare with a borehole when you have one."
+  },
+  {
+   "title": "Limit of the rock",
+   "text": "The resistivity (ohm.m) that separates the rock and its cover. Leave it empty: SBC then takes the middle between the two. Write one if you know the rocks of the place."
+  },
+  {
+   "title": "Look under",
+   "text": "Leave out the ground above this depth (m), for example a dry crust or a road that is as resistive as the rock."
+  },
+  {
+   "title": "It conducts better than its cover",
+   "text": "Find the top of a layer that is less resistive than what is over it, such as clay or salt water under dry sand."
+  }
+ ],
+ "Leachate, for a landfill": [
+  {
+   "title": "Show the leachate",
+   "text": "Leachate conducts well, as clay does, but it is also polarized. SBC reads the resistivity and the polarization of each block together, and gives a score: 1 is like leachate, 0 is not. The black line is the border at 0.5."
+  },
+  {
+   "title": "Decide with",
+   "text": "<i>Limits</i> compares each block with the two limits below. <i>Types of ground</i> first groups the blocks that are alike, then keeps the groups inside of the limits. <i>Your wells</i>, the best choice, learns from what the wells met."
+  },
+  {
+   "title": "Resistivity under",
+   "text": "Highest resistivity of the leachate (ohm.m). 10 is usual, and an old or diluted leachate can need more."
+  },
+  {
+   "title": "Polarized over",
+   "text": "Least polarization of the leachate (mV/V, or mrad for a phase). Write 0 to use the resistivity alone. If all the waste is over this limit, raise it."
+  },
+  {
+   "title": "Wells",
+   "text": "A table with one row for each part of a well: <i>x</i> (m along the line), <i>top</i> and <i>bottom</i> (m deep), and <i>target</i>: 1 with leachate, 0 without. <i>site</i> is the name of the well, and <i>line</i> that of its line. The wells must show both. With two or more, SBC hides each one in turn and says if the others find it."
+  },
+  {
+   "title": "Find the ranges",
+   "text": "Many sections explain the same measurements. This looks for 60 of them, in about one minute. The part of them with leachate at a place is its chance. The area of the leachate and the water content get a range too. Do it again after each <i>Invert</i>."
+  }
+ ],
+ "Water content, for a landfill": [
+  {
+   "title": "Show the water",
+   "text": "How much of the volume is water, from the resistivity and a law with a wide doubt. Tick the low and the high end in <i>Sections to show</i>: the true value is between them 9 times out of 10, if the law is good for your waste."
+  },
+  {
+   "title": "Water: least (ohm.m)",
+   "text": "Lowest resistivity of the leachate, or of the water in the ground, at 25 °C. A meter gives its conductivity: the resistivity is 10 000 divided by the µS/cm. So 10 000 µS/cm is 1 ohm.m. Without this number there is no water content."
+  },
+  {
+   "title": "Water: most (ohm.m)",
+   "text": "Highest resistivity of the same water. Leave it empty if you have only one value."
+  },
+  {
+   "title": "Ground: coldest",
+   "text": "Lowest temperature of the ground when you measured. A waste that decays can be at 30 to 50 °C."
+  },
+  {
+   "title": "Ground: warmest",
+   "text": "Highest temperature of the ground when you measured."
+  },
+  {
+   "title": "Most water",
+   "text": "Largest water content that is possible, which is the part of the volume that is not solid."
+  },
+  {
+   "title": "Take away the current of the grains",
+   "text": "Clay and decayed waste conduct along their grains, and look like water. The polarization shows this part, and SBC takes it away. It needs a chargeability. In one real landfill, the water was much too high without it."
+  },
+  {
+   "title": "Samples",
+   "text": "Water measured in boreholes: a table with <i>x</i> (m along the line), <i>depth</i> (m) and <i>water_content</i>, a part or a percent of the volume, and not of the weight. SBC keeps the laws that agree with them, so the range becomes smaller."
   }
  ],
  "Kinds of ground, for ore": [
@@ -479,6 +619,18 @@
    "text": "Each row is smoothed this many times more than the one above. Try 1.05 to 1.1 if false zones appear at the bottom."
   },
   {
+   "title": "Speed of the detail",
+   "text": "Largest decrease of the smoothing in one iteration, 5 usually. Try 2 or 3 if the ground has very strong contrasts: it is safer, and takes more iterations."
+  },
+  {
+   "title": "Strength of the sharp limits",
+   "text": "Only for <i>Sharp</i>, from 0 to 1. With 1, a strong contrast costs the same as a weak one. With 0, it costs more, so a strong rock comes out weaker."
+  },
+  {
+   "title": "Smallest sharp limit",
+   "text": "Only for <i>Sharp</i>. A change below this part, from a block to the next, stays smooth. 0.1 is a change of 10%."
+  },
+  {
    "title": "First resistivity",
    "text": "The calculation starts from this uniform ground (ohm.m). Try two different values: the zones that change are not known."
   },
@@ -500,7 +652,7 @@
   },
   {
    "title": "Style of the IP",
-   "text": "<i>Sharp limits</i> suits an ore body or a lens of clay, also when the resistivity changes slowly."
+   "text": "<i>Blocky</i> suits an ore body or a lens of clay, also when the resistivity changes slowly."
   },
   {
    "title": "Rock found in boreholes",
@@ -621,6 +773,30 @@
    "text": "Usual error of the difference between two dates. To know it, measure the line twice on the same day. 1% is usual when the electrodes stay in the ground."
   },
   {
+   "title": "Follow",
+   "text": "With the polarization, SBC also finds how it changed. It takes about two times longer. All the dates need it."
+  },
+  {
+   "title": "Read the temperatures",
+   "text": "Warm ground conducts better, about 2% for each degree, and this looks like a leak. A probe in the ground is the best correction: a table with <i>date</i>, <i>depth</i> (m) and <i>temperature</i> (°C), for each date in use."
+  },
+  {
+   "title": "Mean of the year",
+   "text": "Without a probe, SBC estimates the temperature of the ground from the season. Write the mean temperature of the air in the year, and the swing below. Leave both empty for no correction."
+  },
+  {
+   "title": "Swing",
+   "text": "Half of the difference between the warmest and the coldest month (°C). It is about 10 in the south of Europe, and 2 near the equator."
+  },
+  {
+   "title": "Warmest day",
+   "text": "Month and day, such as 07-20. In the south of the equator, it is often in January."
+  },
+  {
+   "title": "Watch the",
+   "text": "What raises the alarms. New leachate often makes the polarization of a landfill rise, so choose <i>a rise</i> with it. Rain changes the resistivity more."
+  },
+  {
    "title": "Figure",
    "text": "<i>State of the zones</i> has the last change with the zones on it, and the history of one zone. The other figures show all the zones in time, the change with or without what the errors can explain, or the resistivity."
   },
@@ -691,6 +867,24 @@
   {
    "title": "Distances measured on the slope",
    "text": "Tick this box if the distances come from a tape laid on the ground. SBC changes them into horizontal ones, also those of the electrodes. Leave it empty for distances of a GPS, a total station or a map."
+  }
+ ],
+ "Water over the electrodes": [
+  {
+   "title": "Water over the electrodes",
+   "text": "For electrodes that lie on the bottom of a river, a lake or the sea. The topography is then the bottom. The current also goes through the water, so without it the first metres of the ground come out false. Do not use it for electrodes that float. A Res2dinv file can already have it."
+  },
+  {
+   "title": "Resistivity of the water",
+   "text": "Measure it at the place, with a conductivity meter: 10,000 divided by the conductivity in µS/cm gives ohm.m. A wrong value gives a false section, and the RMS does not show it."
+  },
+  {
+   "title": "Surface of the water",
+   "text": "Its elevation, in the same system as the topography. Electrodes that are higher are on dry ground, as on the sides of a river. Over a flat bottom you can write the depth of the water."
+  },
+  {
+   "title": "Ends of the water",
+   "text": "Leave them empty: all the ground below the surface is then under water. Write them if some low ground is dry, for instance behind a dyke."
   }
  ]
 }

@@ -76,7 +76,16 @@ They change all the line at the same time. SBC takes away what the rest of the l
 
    *History of all the zones*. The green band is the usual range.
 
+In a season, the temperature alone can move the resistivity by a third near the surface. Since 0.44, **Temperature of the ground** takes this
+effect away: write the mean of the year and its swing, or read the table of a probe with ``date``, ``depth`` and ``temperature``.
+
 If all the dam can change at the same time, such as when the water behind it rises, choose *Itself only* in **Compare with**.
+
+Polarization
+------------
+
+When all the dates have the IP, SBC follows it too. **Watch the** chooses what raises the alarms. For new leachate in a :ref:`landfill
+<app-landfill>`, take the polarization and look for a rise.
 
 Settings
 --------
@@ -92,4 +101,5 @@ What SBC does not do
 - It was tested on two years of real measurements without a leak, and on leaks that we added in them: :ref:`guide-monitoring-alarms` has the results.
   A real leak in a dam has not been compared yet.
 
-An SBC before 0.40 does not open a project that has a monitoring.
+An SBC before 0.40 does not open a project that has a monitoring, and one before 0.44 does not open it with the polarization or the
+temperature.

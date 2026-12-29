@@ -30,6 +30,9 @@ mean. It changes with the item and with its settings.
    * - :ref:`Line <app-madf>`, when its MADF is shown
      - The unusual zones with their place, depth, score and resistivity
      - *MADF, unusual ground*
+   * - :ref:`Line <app-landfill>`, when its leachate or its water is shown
+     - The zones of leachate with their area, what the wells say, and the water of the section with a low and a high end
+     - *Leachate, for a landfill* and *Water content, for a landfill*
    * - :ref:`Lines in 3D <app-bodies>`, after **Find the bodies**
      - The bodies with their volume, tonnage, depth and measured part, then the boreholes to begin with
      - *Bodies to drill*
@@ -45,7 +48,7 @@ mean. It changes with the item and with its settings.
 
 Under the tables, the notes say what to check. Read them before you copy a number.
 
-A line without MADF has no table here. Its interpretation is in its sections: *Kinds of ground, for ore* for the :ref:`IP <app-ip>`, and the
+A line that shows none of these has no table here. Its interpretation is in its sections: *Kinds of ground, for ore* for the :ref:`IP <app-ip>`, and the
 :ref:`median of a zone <app-report>` for a report.
 
 Use it in a report
