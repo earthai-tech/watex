@@ -36,6 +36,7 @@ Added
 - |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
   (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
   :ref:`guide-ert-dots`.
+- |Docs| :ref:`guide-ert-real-hills`: two long lines with topography, from published data, beside the sections of pyGIMLi.
 - |Docs| :ref:`guide-ert-res2dinv`: five real lines beside their published sections, and the options of WATex that give each kind of section.
 - |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
   limits, with types of ground or with wells. :meth:`~watex.TargetSection.check_wells` hides each well in turn. ``watex target`` does it in a terminal. See :ref:`guide-target`.
@@ -74,6 +75,7 @@ Fixed
 - |Fix| When the topography of a Res2dinv file has horizontal distances (number 1), those of the electrodes follow the slope, as the manual of Res2dinv says. WATex took
   them as horizontal. On a slope of 10 degrees, the line was 1.5 % too long.
 - |Fix| Some Res2dinv files with electrodes in a borehole were read as if all the electrodes were on the ground.
+- |Fix| A line of BERT with its elevation in ``y`` and only zeros in ``z`` was read as flat ground. :func:`~watex.read_ert` now reads its topography.
 - |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
 
 .. _changelog-2-2-0:

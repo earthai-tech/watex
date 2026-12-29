@@ -438,3 +438,14 @@ def test_windows_of_time_that_do_not_agree(tmp_path):
     path.write_text(WINDOWS.replace("2 0.01", "3 0.01"))
     with pytest.raises(SurveyError, match="windows of time"):
         wx.read_ert(path)
+
+
+def test_reads_the_elevation_in_y_of_bert(tmp_path):
+    # BERT writes the elevation of a line in y, and zeros in z.
+    lines = BERT.replace("x z position", "x y z position")
+    for row in ("0 10", "5 11", "10 11.5", "15 12"):
+        lines = lines.replace(f"\n{row}\n", f"\n{row} 0\n")
+    path = tmp_path / "line.ohm"
+    path.write_text(lines)
+    height = wx.read_ert(path).electrodes["elevation"]
+    assert height.tolist() == [10, 11, 11.5, 12]
