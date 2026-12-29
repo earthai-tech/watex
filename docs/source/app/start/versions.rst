@@ -29,6 +29,13 @@ you all of them at once.
      - Ready :ref:`kinds of sections <app-section-kinds>`, with a strong rock at depth, and the error found in the data.
        :ref:`A comparison <app-compare-kinds>` with hidden measurements says which one is best on your line. :ref:`Points on the
        section <app-points>` at round elevations or depths, at the measurements, or as in RES2DINV
+   * - .. _app-0-42:
+
+       0.42
+     -
+     - Two :ref:`licenses <app-license>`: academic, for one year and for any academic institution, and company, for paid work. One key can be
+       for several computers, and SBC tells you 30 days before it ends. SBC writes the request for you. The figures of the trial say it.
+       The license is in French and in English. The keys that you have stay good
    * - .. _app-0-41:
 
        0.41
