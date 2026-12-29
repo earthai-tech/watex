@@ -50,6 +50,7 @@ _VALUES = (
     "chargeability",
     "error",
     "phase_error",
+    "chargeability_error",
 )
 _LABELS = {
     "resistivity": "Apparent resistivity (ohm.m)",
@@ -77,7 +78,8 @@ class ElectricalSurvey:
         (apparent, ohm.m), ``phase`` of the resistivity (mrad,
         negative when the ground is polarized), ``chargeability``
         (mV/V) and ``error`` of the resistance (part of the value:
-        0.03 is 3%%) and ``phase_error`` (mrad). What the instrument
+        0.03 is 3%%), ``phase_error`` (mrad) and
+        ``chargeability_error`` (mV/V). What the instrument
         says is kept too: ``current`` (mA), ``voltage`` and ``sp``
         (mV), ``deviation`` of the repeats (%%), ``stack``,
         ``contact`` (kohm) and ``date``, and each window of the IP

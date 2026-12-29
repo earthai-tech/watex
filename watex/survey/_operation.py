@@ -12,6 +12,7 @@ OPERATION = {
     "voltage": "mV",
     "sp": "mV",
     "deviation": "%",
+    "ip_deviation": "mV/V",
     "stack": "",
     "contact": "kohm",
     "date": "",

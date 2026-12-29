@@ -5,8 +5,12 @@ import pandas as pd
 import pytest
 
 import watex as wx
-from watex.exceptions import SurveyError, WatexWarning
-from watex.io._syscal import _RECORD
+from watex.exceptions import (
+    SurveyError,
+    ValidationError,
+    WatexWarning,
+)
+from watex.io._syscal import _RECORD, _RECORD_X
 
 
 def write(path, places, rho, *, y=0.0, voltage=None, deviation=0.1):
@@ -249,3 +253,76 @@ def test_waypoints_in_degrees(tmp_path):
     path.write_text(GPS)
     with pytest.raises(SurveyError, match="no waypoint"):
         wx.read_waypoints(path)
+
+
+def dipoles(rows, size=5.0):
+    """Four electrodes for each row: B, A, M, N with a gap."""
+    first = np.arange(rows)[:, None] * size
+    return np.vstack(
+        [first + size * np.array([1, 0, 1 + n, 2 + n]) for n in (1, 2)]
+    )
+
+
+def write_binx(path, places, rho, y, *, polarized=8.0):
+    """Write what Prosys III saves, with 2 windows of the decay."""
+    data = np.zeros(len(places), _RECORD_X)
+    for i, pole in enumerate("abmn"):
+        data[pole], data[f"y{pole}"] = places[:, i], y
+    data["resistivity"], data["current"] = rho, 100
+    k = wx.ElectricalSurvey(
+        pd.DataFrame(places, columns=list("abmn")).assign(
+            resistivity=rho
+        )
+    ).geometric_factor
+    data["voltage"] = data["resistivity"] / k * 100
+    data["chargeability"], data["stack"] = polarized, 4
+    data["window"][:, :2] = [1.2 * polarized, 0.8 * polarized]
+    data["width"][:, :2], data["delay"] = 80, 240
+    data["deviation"], data["date"] = 30.0, 46000.25
+    name = b"export Prosys III"
+    header = bytes(12) + len(name).to_bytes(4, "little") + name
+    header += bytes(12) + len(places).to_bytes(4, "little")
+    path.write_bytes(header + data.tobytes())
+    return path
+
+
+def test_binx_with_several_lines(tmp_path):
+    places = np.vstack([dipoles(6)] * 2)
+    rho = np.arange(50.0, 74.0)
+    y = np.repeat([4.0, 6.0], 12)
+    path = write_binx(tmp_path / "site.binx", places, rho, y)
+    with pytest.warns(WatexWarning, match="can still be good"):
+        field = wx.read_syscal(path)
+    assert field["resistivity"].tolist() == rho.tolist()
+    assert field["decay_240_320"].tolist() == [9.6] * 24
+    assert field["date"][0] == pd.Timestamp("2025-12-09 06:00")
+    # With IP, the deviation is that of the chargeability.
+    assert field["ip_deviation"].tolist() == [30.0] * 24
+    assert "deviation" not in field
+    with pytest.raises(SurveyError, match="step 'ip_errors'"):
+        wx.read_syscal(path, max_deviation=5)
+    with pytest.warns(WatexWarning, match="12 of 12"):
+        line = wx.read_ert(path, line=6)
+    assert line.data["resistivity"].tolist() == rho[12:].tolist()
+    assert line.data["chargeability"].tolist() == [8.0] * 12
+    with pytest.raises(SurveyError, match="2 lines, at y = 4, 6 m"):
+        wx.read_ert(field)
+    with pytest.raises(ValidationError, match="must be one of"):
+        wx.read_ert(path, line="5")
+    # A damaged file is refused, not read as something else.
+    path.write_bytes(path.read_bytes()[:-7])
+    with pytest.raises(SurveyError, match="Export it as text"):
+        wx.read_syscal(path)
+
+
+def test_line_beside_the_zero_of_the_site(tmp_path):
+    places = dipoles(6)
+    path = tmp_path / "L4.bin"
+    write(path, places, np.full(12, 80.0), y=0.0)
+    raw = bytearray(path.read_bytes())
+    data = np.frombuffer(raw, _RECORD, len(places), 1029)
+    data["y"][:] = 4
+    path.write_bytes(raw)
+    assert len(wx.read_ert(path)) == 12
+    with pytest.raises(SurveyError, match="`line` is for"):
+        wx.read_ert("L4.dat", line=4)

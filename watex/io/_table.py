@@ -24,12 +24,14 @@ def read_table(
     *,
     sheet: str | int | None = None,
     wanted: str | None = None,
+    line: str | float | None = None,
 ) -> tuple[pd.DataFrame, list[str]]:
     """Return the table and a log of what was decided.
 
     ``wanted`` is ``"sounding"``, ``"profile"``, ``"map"`` or
     ``"line"``. The files of a Syscal have the places of the
-    electrodes, and it says which columns to make from them.
+    electrodes, and it says which columns to make from them. ``line``
+    is the one to take there, if there are several sections.
 
     Text files may use a comma, semicolon, tab or spaces between
     columns, and a decimal comma. A title above the column names is
@@ -41,7 +43,7 @@ def read_table(
         frame = source.copy()
         if wanted is not None and _syscal.is_syscal(frame):
             log += frame.attrs["log"]
-            frame = _syscal.arrange(frame, wanted, log)
+            frame = _syscal.arrange(frame, wanted, log, line)
     else:
         try:
             path = Path(source)
@@ -58,7 +60,7 @@ def read_table(
                 "one."
             )
         else:
-            frame = _read_instrument(path, wanted, log)
+            frame = _read_instrument(path, wanted, log, line)
             if frame is None:
                 frame = _read_text(path, log)
 
@@ -76,7 +78,10 @@ def read_table(
 
 
 def _read_instrument(
-    path: Path, wanted: str | None, log: list[str]
+    path: Path,
+    wanted: str | None,
+    log: list[str],
+    line: str | float | None = None,
 ) -> pd.DataFrame | None:
     """Read a file without usual columns. None for a usual table."""
     if path.suffix.lower() == ".ws3":
@@ -94,12 +99,15 @@ def _read_instrument(
         return None
     log.append("This is a file of a Syscal resistivity meter.")
     log += frame.attrs["log"]
+    if wanted == "line":
+        # What follows is about this line, not the others.
+        frame = _syscal.choose_line(frame, line, log)
     for text in _syscal.find_doubts(frame):
         log.append(text)
         warnings.warn(text, WatexWarning, stacklevel=5)
     if wanted is None:
         return frame
-    return _syscal.arrange(frame, wanted, log)
+    return _syscal.arrange(frame, wanted, log, line)
 
 
 def _read_excel(

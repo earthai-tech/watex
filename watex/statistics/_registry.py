@@ -19,6 +19,7 @@ VALUES = {
     "chargeability": "Chargeability (mV/V)",
     "error": "Error (part of the value)",
     "phase_error": "Error of the phase (mrad)",
+    "chargeability_error": "Error of the chargeability (mV/V)",
 }
 
 

@@ -24,6 +24,7 @@ INSTRUMENT = {
     "voltage": "Voltage (mV)",
     "contact": "Contact resistance (kohm)",
     "deviation": "Deviation of the stacks (%)",
+    "ip_deviation": "Deviation of the chargeability (mV/V)",
     "stack": "Number of stacks",
     "sp": "Self-potential (mV)",
 }
@@ -46,6 +47,7 @@ _POSITIVE = (
     *("resistivity", "resistance", "error", "phase_error", "depth"),
     *("spacing", "geometric_factor", "neighbours", "current"),
     *("voltage", "contact", "deviation"),
+    *("chargeability_error", "ip_deviation"),
 )
 
 

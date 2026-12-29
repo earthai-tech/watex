@@ -22,6 +22,7 @@ EDITABLE = {
     "chargeability": False,
     "error": True,
     "phase_error": True,
+    "chargeability_error": True,
 }
 
 
@@ -133,6 +134,9 @@ def write(work: Work, *, rows: Any, column: str, value: float) -> str:
                 "chargeability": "Chargeability (mV/V)",
                 "error": "Error (part of the value)",
                 "phase_error": "Error of the phase (mrad)",
+                "chargeability_error": (
+                    "Error of the chargeability (mV/V)"
+                ),
             },
         ),
         Option("low", "Least", None, empty="no limit"),

@@ -137,6 +137,51 @@ def decay_shape(work: Work, *, scatter: float, rising: bool) -> str:
 
 
 @step(
+    "ip_errors",
+    "Error of each chargeability",
+    group="Errors",
+    kinds=("line",),
+    options=(
+        Option(
+            "times",
+            "Size",
+            1.4,
+            low=0.1,
+            unit="times the scatter of the curve",
+            tip="The noise moves all the windows together, so the "
+            "mean of a curve is no better than one window.",
+        ),
+        Option(
+            "least",
+            "Smallest error",
+            0.2,
+            low=0,
+            unit="mV/V",
+        ),
+    ),
+    when=has_decays,
+)
+def ip_errors(work: Work, *, times: float, least: float) -> str:
+    """Give each chargeability an error, from the scatter of its decay
+    curve. A poor chargeability then counts less, and its resistivity,
+    which is often good, stays. Do it before you average the repeats.
+    """
+    _need_decays(work)
+    table = judge_decays(work)
+    size = table["scatter_percent"] * table["mean"].abs() / 100
+    error = np.maximum(times * size, least)
+    if "chargeability_error" in work.table:
+        error = np.maximum(error, work.table["chargeability_error"])
+    work.table["chargeability_error"] = error
+    # Without a curve, nothing tells how good the value is.
+    good = error[work.use].dropna()
+    return (
+        f"The middle error is {good.median():.2g} mV/V, and a tenth "
+        f"of the values have more than {good.quantile(0.9):.2g}."
+    )
+
+
+@step(
     "decay_window",
     "Chargeability from chosen windows",
     group="Correct",

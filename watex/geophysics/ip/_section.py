@@ -40,6 +40,9 @@ _DOUBT = 0.5
 #: A body is this much stronger than the middle of the section, and a
 #: conductor this much less resistive.
 _STRONG, _CONDUCTOR = 4, 8
+#: Nothing measured supports a block this many times stronger than
+#: the strongest good measurement.
+_EXTREME = 5
 _ENDS = "ip_low", "ip_median", "ip_high"
 
 
@@ -87,7 +90,9 @@ class IP(OreIndicators, ERT):
         errors of the file are used where they are larger.
     ip_error : float, optional
         Usual error of the chargeability (mV/V) or of the phase
-        (mrad). By default, a tenth of its middle value.
+        (mrad). By default, a tenth of its middle value. The errors of
+        the survey (``chargeability_error``) are used where they are
+        larger.
     flatness : float, default=1.0
         More than 1 for horizontal layers, less than 1 for vertical
         structures.
@@ -235,7 +240,11 @@ class IP(OreIndicators, ERT):
         """Find the polarization of each block."""
         measured = self.survey_.data[self.ip_].to_numpy()
         observed = to_size(measured, self.ip_)
-        wrong = (observed < 0).mean()
+        known = np.zeros(len(observed))
+        if f"{self.ip_}_error" in self.survey_.data:
+            known = self.survey_.data[f"{self.ip_}_error"].to_numpy()
+            known = np.nan_to_num(known) / 1000
+        wrong = (observed < -2 * known).mean()
         if wrong > 0.05:
             log.append(
                 f"{wrong:.0%} of the {self.ip_} values have the sign "
@@ -243,7 +252,8 @@ class IP(OreIndicators, ERT):
                 "near the surface. Many are noise or coupling "
                 "between the cables."
             )
-        middle = np.median(observed)
+        # The poor values say little about the usual one.
+        middle = np.median(observed[known <= np.median(known)])
         if middle <= 0:
             raise SurveyError(
                 f"Most {self.ip_} values have the wrong sign for a "
@@ -254,7 +264,8 @@ class IP(OreIndicators, ERT):
         else:
             size = self.ip_error / 1000
 
-        self._change, self._ip_error = change, size
+        error = np.maximum(size, known)
+        self._change, self._ip_error = change, error
         convert = (
             _chargeability_size
             if self.ip_ == "chargeability"
@@ -265,7 +276,7 @@ class IP(OreIndicators, ERT):
         found = invert_polarization(
             change,
             observed,
-            error=np.full(len(observed), size),
+            error=error,
             links=self.blocks_.links,
             start=np.full(change.shape[1], np.log(middle)),
             robust=self.robust,
@@ -286,13 +297,15 @@ class IP(OreIndicators, ERT):
         if not any(z.sharp for z in self.settings_.zones):
             columns = len(self.blocks_.x) - 1
             _warn_under_conductor(self.section_, value, columns, log)
+        fair = (found.weight >= _DOUBT) & (observed > 3 * error)
+        _warn_extreme(value, observed[fair], self.ip_, log)
         self.ip_predicted_ = from_size(found.predicted, self.ip_)
         self.ip_weight_ = found.weight
         self.ip_misfit_ = float(
             np.sqrt(
                 np.average(
                     (self.ip_predicted_ - measured) ** 2,
-                    weights=found.weight,
+                    weights=found.weight * (size / error) ** 2,
                 )
             )
         )
@@ -347,9 +360,7 @@ class IP(OreIndicators, ERT):
             np.append(observed, value),
             model=np.log(np.maximum(best, 1e-9)),
             usual=float(np.log(np.median(observed))),
-            error=np.append(
-                np.full(len(observed), self._ip_error), doubt
-            ),
+            error=np.append(self._ip_error, doubt),
             weight=np.append(self.ip_weight_, np.ones(len(held))),
             count=count,
             random=random,
@@ -530,6 +541,24 @@ def _along(change: NDArray, model: NDArray) -> tuple[NDArray, NDArray]:
     """Return the polarizations measured, and their derivatives."""
     part = change * np.exp(model)
     return part.sum(axis=1), part
+
+
+def _warn_extreme(
+    value: NDArray, good: NDArray, kind: str, log: list[str]
+) -> None:
+    """Say it when a block is far stronger than all the good data."""
+    if not good.size:
+        return
+    most = abs(float(from_size(good.max(), kind)))
+    top = float(np.abs(value).max())
+    if top > _EXTREME * most:
+        log.append(
+            f"The section reaches {top:.3g} {_UNITS[kind]}, and the "
+            f"strongest good measurement has {most:.3g}. Such values "
+            "often come from noise. Give the highest one that you "
+            f"expect, such as settings={{'ip_bounds': (0, "
+            f"{2 * most:.2g})}}, and see if the misfit changes."
+        )
 
 
 def _warn_under_conductor(

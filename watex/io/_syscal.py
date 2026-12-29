@@ -14,6 +14,7 @@ from ..compat.sklearn import POSITIVE, validate_params
 from ..exceptions import SurveyError, WatexWarning
 from ..survey._names import find_far, leave_far
 from ..survey._operation import OPERATION, find_windows, name_window
+from ..utils.validation import check_option
 
 # One measurement of a Syscal Pro. The electrodes are A, B, M and N.
 _RECORD = np.dtype(
@@ -44,6 +45,43 @@ _RECORD = np.dtype(
     ]
 )
 _HEADER = 1029
+
+
+def _pole(name: str, start: int) -> tuple[tuple[str, str, int], ...]:
+    """Return where a ``.binx`` file has the x and y of a pole."""
+    return (name, "<f8", start), (f"y{name}", "<f8", start + 8)
+
+
+# One measurement in a .binx file of Prosys III: name, type, place.
+_FIELDS = (
+    ("date", "<f8", 4),
+    ("stack", "<i4", 24),
+    ("sp", "<f8", 28),
+    ("voltage", "<f8", 36),
+    ("current", "<f8", 44),
+    ("chargeability", "<f8", 52),
+    ("window", ("<f8", 20), 60),
+    ("resistivity", "<f8", 228),
+    ("deviation", "<f8", 244),
+    ("contact", "<f8", 252),
+    ("delay", "<i4", 3540),
+    ("width", ("<i4", 20), 3544),
+    *_pole("a", 3726),
+    *_pole("b", 3777),
+    *_pole("m", 3828),
+    *_pole("n", 3879),
+)
+_RECORD_X = np.dtype(
+    {
+        "names": [name for name, _, _ in _FIELDS],
+        "formats": [kind for _, kind, _ in _FIELDS],
+        "offsets": [place for _, _, place in _FIELDS],
+        "itemsize": 4434,
+    }
+)
+# In a .binx file, the name of the software starts here, after its
+# length. Its number of measurements comes this many bytes later.
+_NAME_X, _AFTER_NAME = 16, 12
 # "Created" is for the files that Prosys made from a text.
 _MARKS = (b"SYSCAL", b"Prosys", b"Created at")
 # Days are counted from here, as in Excel.
@@ -78,6 +116,8 @@ _COLUMNS = [
     *("chargeability", "deviation", "stack", "contact", "date"),
 ]
 _NEAR = 1e-3
+#: Say it when more than this part of the chargeabilities are poor.
+_MANY_WEAK = 0.1
 #: No delay or window of the decay is longer (ms).
 _LONGEST = 1e5
 _READERS = {
@@ -94,16 +134,18 @@ def read_syscal(
 ) -> pd.DataFrame:
     """Read a file of a Syscal resistivity meter.
 
-    It can be the ``.bin`` file of the instrument, or the text that
-    the Prosys software exports.
+    It can be the ``.bin`` file of the instrument, the ``.binx`` file
+    of Prosys III, or the text that Prosys exports.
 
     Parameters
     ----------
     path : str or path-like
-        The ``.bin`` or ``.txt`` file.
+        The ``.bin``, ``.binx`` or ``.txt`` file.
     max_deviation : float, optional
         Remove the readings whose repeats differ by more than this
-        value (%). By default all are kept.
+        value (%). By default all are kept. A file with IP does not
+        give the deviation of the resistivity: use the step
+        ``ip_errors`` of :class:`~watex.DataProcessor` instead.
 
     Returns
     -------
@@ -112,10 +154,13 @@ def read_syscal(
         ``n`` (m) and their distances from the line ``ya``, ``yb``,
         ``ym``, ``yn`` (m), then ``resistivity`` (ohm.m), ``voltage``
         and ``sp`` (mV), ``current`` (mA), ``chargeability`` (mV/V)
-        and ``deviation`` (%). A ``.bin`` file also has ``stack``,
-        ``contact`` (kohm) and ``date``. With IP, it has the whole
-        decay: ``decay_60_100`` is the chargeability (mV/V) from 60 to
-        100 ms after the current stops. ``frame.attrs["kind"]`` is
+        and ``deviation`` (%). With IP, a ``.bin`` or ``.binx`` file
+        gives the deviation of the chargeability instead:
+        ``ip_deviation`` (mV/V). A ``.bin`` or ``.binx`` file also has
+        ``stack``, ``contact`` (kohm) and ``date``. With IP, it has
+        the whole decay: ``decay_60_100`` is the chargeability (mV/V)
+        from 60 to 100 ms after the current stops.
+        ``frame.attrs["kind"]`` is
         ``"sounding"``, ``"profile"``, ``"map"`` or ``"line"``, and
         ``frame.attrs["log"]`` lists what WATex decided.
 
@@ -123,7 +168,7 @@ def read_syscal(
     -----
     WatexWarning
         If a voltage has the wrong sign, or if repeats differ by more
-        than 5 %.
+        than 5 %, or if many chargeabilities are poor.
 
     See Also
     --------
@@ -147,6 +192,14 @@ def read_syscal(
             "that Prosys exported."
         )
     if max_deviation is not None:
+        if "deviation" not in frame:
+            raise SurveyError(
+                "This file has the deviation of the chargeability "
+                "(mV/V), not of the resistivity. Leave out "
+                "`max_deviation`, and use the step 'ip_errors' of "
+                "DataProcessor: a poor chargeability then counts "
+                "less, and its resistivity stays."
+            )
         poor = frame["deviation"] > max_deviation
         if poor.all():
             raise SurveyError(
@@ -200,6 +253,9 @@ def load(path: Path) -> pd.DataFrame | None:
 
 
 def _read_binary(raw: bytes, name: str) -> pd.DataFrame:
+    new = _open_binx(raw)
+    if new is not None:
+        return _tabulate(new, {c: new[c] for c in _COLUMNS[:-1]})
     count, rest = divmod(len(raw) - _HEADER, _RECORD.itemsize)
     if count < 1:
         raise SurveyError(f"{name!r} has no reading.")
@@ -213,13 +269,33 @@ def _read_binary(raw: bytes, name: str) -> pd.DataFrame:
             "the Syscal Pro that WATex knows. Export it as text with "
             "Prosys, and read that file."
         )
-    # Decimal numbers: 0.6 and not 0.6000000238.
     out = {}
     for i, pole in enumerate("abmn"):
         out[pole] = data["x"][:, i]
         out[f"y{pole}"] = data["y"][:, i]
     for column in _COLUMNS[8:-1]:
         out[column] = data[column]
+    return _tabulate(data, out)
+
+
+def _open_binx(raw: bytes) -> np.ndarray | None:
+    """Return the measurements of a ``.binx`` file, or None."""
+    size = int.from_bytes(raw[_NAME_X - 4 : _NAME_X], "little")
+    place = _NAME_X + size + _AFTER_NAME
+    count = int.from_bytes(raw[place : place + 4], "little")
+    # A file of another version has another size.
+    if not count or len(raw) != place + 4 + count * _RECORD_X.itemsize:
+        return None
+    data = np.frombuffer(raw, _RECORD_X, count, place + 4)
+    values = np.stack([data[c] for c in (*"abmn", "resistivity")])
+    fair = np.isfinite(values).all() and np.abs(values[:4]).max() < 1e6
+    return data if fair else None
+
+
+def _tabulate(
+    data: np.ndarray, out: dict[str, np.ndarray]
+) -> pd.DataFrame:
+    # Decimal numbers: 0.6 and not 0.6000000238.
     frame = pd.DataFrame(
         {
             c: [float(str(v)) for v in values]
@@ -229,7 +305,13 @@ def _read_binary(raw: bytes, name: str) -> pd.DataFrame:
     frame["date"] = pd.to_datetime(
         data["date"].astype(float), unit="D", origin=_FIRST_DAY
     ).round("s")
-    return pd.concat([frame[_COLUMNS], _read_decays(data)], axis=1)
+    frame = frame[_COLUMNS]
+    decays = _read_decays(data)
+    if len(decays.columns):
+        # With IP, this is the deviation of the chargeability, and the
+        # file does not have that of the resistivity.
+        frame = frame.rename(columns={"deviation": "ip_deviation"})
+    return pd.concat([frame, decays], axis=1)
 
 
 def _read_decays(data: np.ndarray) -> pd.DataFrame:
@@ -338,7 +420,7 @@ def _find_kind(frame: pd.DataFrame) -> str:
         places = places[:, ~far]
         if _is_half(frame, far):
             return "sounding"
-        if np.abs(places[..., 1]).max() > _NEAR:
+        if np.ptp(places[..., 1]) > _NEAR:
             return "line"
         moved = _same(places - places[:, :1])
         return "profile" if moved else "line"
@@ -349,7 +431,8 @@ def _find_kind(frame: pd.DataFrame) -> str:
         half = np.abs(np.diff(sources[0, :, 0]))[0] / 2
         if (inside < half).all():
             return "map"
-    if np.abs(places[..., 1]).max() > _NEAR:
+    # A whole line can be beside the zero of the site.
+    if np.ptp(places[..., 1]) > _NEAR:
         return "line"
     if _same(middle[0]) and _same(middle[1] - middle[0][0]):
         apart = np.abs(middle[1] - middle[0]).max()
@@ -396,6 +479,17 @@ def find_doubts(frame: pd.DataFrame) -> list[str]:
                 "wrong sign, so their resistivity is not reliable: "
                 f"{_list_rows(turned)}."
             )
+    if "ip_deviation" in frame:
+        weak = frame["ip_deviation"] > frame["chargeability"].abs()
+        if weak.mean() > _MANY_WEAK:
+            out.append(
+                f"{weak.sum()} of {len(frame)} chargeabilities "
+                "differ between the stacks by more than their own "
+                "value. Their resistivity can still be good: use the "
+                "step 'ip_errors' of DataProcessor, so that they "
+                "count less."
+            )
+        return out
     poor = (frame["deviation"] > 5).to_numpy()
     if poor.any():
         out.append(
@@ -417,8 +511,43 @@ def is_syscal(frame: pd.DataFrame) -> bool:
     return "kind" in frame.attrs and "ya" in frame
 
 
+def choose_line(
+    frame: pd.DataFrame, line: str | float | None, log: list[str]
+) -> pd.DataFrame:
+    """Return one line of a file that can hold several ones."""
+    if frame.attrs["kind"] not in ("line", "profile"):
+        return frame
+    far = find_far(_points(frame))
+    offsets = frame[["ya", "yb", "ym", "yn"]].loc[:, ~far]
+    if np.ptp(offsets.to_numpy(), axis=1).max() > _NEAR:
+        raise SurveyError(
+            "The electrodes of this file are not on one line."
+        )
+    names = offsets.iloc[:, 0].map("{:g}".format)
+    lines = list(names.unique())
+    if line is None:
+        if len(lines) > 1:
+            some = ", ".join(lines[:9])
+            raise SurveyError(
+                f"This file has {len(lines)} lines, at y = {some}"
+                f"{' and others' if len(lines) > 9 else ''} m. "
+                f"Choose one with line={lines[0]}."
+            )
+        return frame
+    wanted = line if isinstance(line, str) else f"{line:g}"
+    chosen = names == check_option(wanted, lines, "line")
+    if len(lines) > 1:
+        log.append(f"Line {wanted}: {chosen.sum()} reading(s).")
+    out = frame[chosen].reset_index(drop=True)
+    out.attrs = dict(frame.attrs)
+    return out
+
+
 def arrange(
-    frame: pd.DataFrame, wanted: str, log: list[str]
+    frame: pd.DataFrame,
+    wanted: str,
+    log: list[str],
+    line: str | float | None = None,
 ) -> pd.DataFrame:
     """Give the columns that the reader of ``wanted`` needs."""
     kind = frame.attrs["kind"]
@@ -435,11 +564,7 @@ def arrange(
     a, b, m, n = (frame[c].to_numpy(float) for c in "abmn")
     far = find_far(_points(frame))
     if wanted == "line":
-        offsets = frame[["ya", "yb", "ym", "yn"]].loc[:, ~far]
-        if offsets.abs().max().max() > _NEAR:
-            raise SurveyError(
-                "The electrodes of this file are not on one line."
-            )
+        frame = choose_line(frame, line, log)
         out = frame[
             [*"abmn", "resistivity"]
             + ["chargeability"] * _has_ip(frame)
