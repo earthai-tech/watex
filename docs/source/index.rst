@@ -200,6 +200,34 @@ WATex: water exploration in Python
 
    <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
+       <h2>Turn the ground in 3D</h2>
+       <p class="wx-lead">Seven simulated lines at their places. One line of code
+         saves such a page: anyone can open it, without internet and without
+         WATex.</p>
+       <figure class="wx-turn">
+         <div class="wx-turn-view">
+           <img src="_static/home/view3d.webp" width="1300" height="832"
+                loading="lazy" alt="Seven resistivity sections in three
+                dimensions. One of them crosses the six others.">
+           <button class="wx-turn-start" type="button" hidden><i
+             class="fa-solid fa-hand-pointer" aria-hidden="true"></i>
+             Turn it yourself</button>
+         </div>
+         <figcaption>
+           <span class="wx-turn-switch" role="group" aria-label="Sections">
+             <a href="_static/view3d/parallel_resistivity.html"
+                aria-current="true">Resistivity</a>
+             <a href="_static/view3d/parallel_chargeability.html">Chargeability</a></span>
+           <code>wx.View3D(lines).save("lines.html")</code>
+           <span><a href="user_guide/resistivity/view3d.html">How to make it</a>
+             <a href="examples/parallel_lines.html">The study of these lines</a></span>
+         </figcaption>
+       </figure>
+     </div>
+   </section>
+
+   <section class="wx-band">
+     <div class="wx-wrap">
        <h2>From the field to the borehole</h2>
        <p class="wx-lead">One village, money for one borehole. The ground is
          simulated, and WATex computes each step.</p>
@@ -294,7 +322,7 @@ WATex: water exploration in Python
      </div>
    </section>
 
-   <section class="wx-band">
+   <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
        <h2>Methods Gallery</h2>
        <p class="wx-lead">Twelve plots, computed by WATex. Press the button of a
@@ -436,7 +464,7 @@ WATex: water exploration in Python
      </div>
    </section>
 
-   <section class="wx-band wx-band--wash">
+   <section class="wx-band">
      <div class="wx-wrap">
        <h2>Proven in the field</h2>
        <p class="wx-lead">Four real places. Each result was compared with
@@ -564,7 +592,7 @@ WATex: water exploration in Python
      </div>
    </section>
 
-   <section class="wx-band">
+   <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
        <h2>See it in ten lines</h2>
        <p class="wx-lead">Hide a fracture in the rock, measure it, and find
@@ -594,7 +622,7 @@ WATex: water exploration in Python
      </div>
    </section>
 
-   <section class="wx-band wx-band--wash">
+   <section class="wx-band">
      <div class="wx-wrap">
        <h2>Who uses WATex</h2>
        <p class="wx-lead">Born in a university in China, at work today for
@@ -763,7 +791,7 @@ WATex: water exploration in Python
      </nav>
    </dialog>
 
-   <section class="wx-band">
+   <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
        <div class="wx-columns">
          <div><h3>Learn</h3><ul>

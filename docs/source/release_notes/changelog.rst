@@ -41,6 +41,9 @@ Added
 - |Enhancement| :func:`~watex.make_drillholes` understands ``XCOLLAR``, ``YCOLLAR``, ``ZCOLLAR``, ``AZ`` and ``TD``.
 - |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
 - |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.
+- |New| :meth:`~watex.ERT.trim` leaves out the measurements that no ground explains, for ERT, IP and SIP, and inverts again. See
+  :ref:`guide-processing-trim`.
+- |New| Step ``weak_signal`` of :class:`~watex.DataProcessor` rejects the values with a small voltage or current.
 - |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.
 - |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
   (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
@@ -48,6 +51,8 @@ Added
 - |Docs| Six more studies in the :ref:`examples <examples>`: a long line :ref:`over hills <example-hills>`, the :ref:`piers of a bridge <example-bridge>` in a river, a
   :ref:`cavity between two boreholes <example-cavity>`, the :ref:`leachate to pump <example-leachate>` from a landfill, a pit of :ref:`buried waste <example-waste>` in 3D, and
   :ref:`boreholes against a section <example-boreholes>`.
+- |Docs| The 3D pages of :class:`~watex.View3D` that turn with the mouse are on the home page, at the top of :ref:`guide-view3d`, and in the new study
+  :ref:`example-parallel`, with the resistivity and the chargeability of the same lines.
 - |Docs| :ref:`guide-ert-real-hills`: two long lines with topography, from published data, beside the sections of pyGIMLi.
 - |Docs| :ref:`guide-ert-res2dinv`: five real lines beside their published sections, and the options of WATex that give each kind of section.
 - |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
@@ -112,6 +117,7 @@ Fixed
 ~~~~~
 
 - |Fix| :func:`~watex.read_ert` refused the ``.bin`` file of a Syscal when its line was not at y = 0.
+- |Fix| The figure of a processed line failed for an error that a step had given, because it did not exist before.
 - |API Change| With IP, the deviation in a Syscal file is that of the chargeability in mV/V. WATex took it for that of the resistivity in %, and said that good readings were poor. The column is now
   ``ip_deviation``, and ``max_deviation`` is refused for these files.
 - |Fix| :func:`~watex.read_ert` left out the fixed regions, the known limits and the water of a Res2dinv file without saying it. It uses them now.

@@ -6,12 +6,17 @@ Sections of several lines in 3D
 When you have several lines, one figure for each is hard to follow. :class:`~watex.View3D` puts them at their places on the map, as a fence. It can also cut them at some
 depths, as maps one over the other. You turn the figure with the mouse, and save it as a picture or as a web page.
 
-.. figure:: /images/user_guide/view3d_fence.png
-   :alt: Four sections that cross on a map, with two boreholes, the top of the rock and a road.
-   :align: center
-   :width: 100%
+Drag this one to turn it, and use the wheel to enlarge it. Its buttons show the maps at some depths and the whole site:
 
-   Four lines over a buried valley, with all the options of this page.
+.. raw:: html
+
+   <iframe class="wx-view3d" src="../../_static/view3d/valley.html" title="Four lines over a buried valley" loading="lazy"></iframe>
+
+These are four lines over a buried valley, with all the options of this page. The page is one file that anyone can open, without internet and without WATex. One line of code makes it:
+
+.. code-block:: python
+
+   wx.View3D(lines).save("lines.html")
 
 Lines and their places
 ----------------------
@@ -238,11 +243,24 @@ Pictures and web pages
    >>> file = view.save("maps.pdf", "slices", depths=[2, 6, 10, 14])
    >>> file = view.save("lines.html", title="Buried valley")
 
-The web page is one file of about 1 MB, with the sections, the maps and the whole site. Anyone can turn it on a computer or a phone, without internet and without WATex. This is the one of this page:
+The web page is one file of 1 to 3 MB, with the sections, the maps and the whole site. Send it by mail, or put it on a site: it turns on a computer or a phone. It is the one at the top of this page.
 
-.. raw:: html
+For the polarization, fit the lines with :class:`~watex.IP` and give ``name="chargeability"``:
 
-   <iframe class="wx-view3d" src="../../_static/view3d/valley.html" title="Four lines over a buried valley" loading="lazy"></iframe>
+.. code-block:: python
+
+   wx.View3D(lines, name="chargeability").save("chargeability.html")
+
+The study :ref:`example-parallel` has both pages for the same lines.
+
+The picture has the same options as the page:
+
+.. figure:: /images/user_guide/view3d_fence.png
+   :alt: Four sections that cross on a map, with two boreholes, the top of the rock and a road.
+   :align: center
+   :width: 100%
+
+   The same four lines, saved as a picture.
 
 Script for your own lines
 -------------------------

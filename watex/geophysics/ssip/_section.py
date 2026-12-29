@@ -150,7 +150,8 @@ class SSIP(SIP):
     def _source(self) -> Any:
         raise ValidationError(
             "SSIP does not keep the recordings. Give them again: "
-            "refine(..., data=recordings)."
+            "refine(..., data=recordings). trim() can not do it: "
+            "take them out with SpreadSpectrumProcessor."
         )
 
     def fit(

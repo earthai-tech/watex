@@ -33,6 +33,7 @@ at this figure.
    leachate_to_pump
    waste_to_dig_out
    boreholes_against_a_section
+   parallel_lines
 
 Complete studies
 ----------------
@@ -105,6 +106,9 @@ From the data to a decision. Each study joins several methods on one page.
 
    Boreholes against a section <boreholes_against_a_section>
       One borehole of four does not agree with the line. Which one is wrong?
+
+   Ore zone across parallel lines <parallel_lines>
+      Six lines and one across them, in 3D pages that you can turn. Where does the zone stop?
 
 Step-by-step tutorials
 ----------------------

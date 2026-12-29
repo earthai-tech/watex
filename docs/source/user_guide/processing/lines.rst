@@ -146,6 +146,22 @@ lot. Look at the figure after this step.
    Pearson, R. K., Neuvo, Y., Astola, J., Gabbouj, M. (2016). Generalized Hampel filters. *EURASIP Journal on Advances
    in Signal Processing*, **2016**, 87.
 
+Weak signal
+-----------
+
+Far from the current, the voltage can be smaller than the noise of the ground. The cycles of the instrument often agree
+all the same, so its error does not show it. When the file has the voltage, ``weak_signal`` rejects the values under
+0.5 mV. Give another ``voltage``, or the smallest ``current`` (mA):
+
+.. code-block:: pycon
+
+   >>> small = exact.assign(voltage=50 * exact["resistance"])
+   >>> weak = wx.DataProcessor().fit(small).apply("weak_signal")
+   >>> weak.history_["note"][0]
+   '37 value(s) with a weak signal.'
+
+If many values are weak, the remedy is in the field: water at the electrodes, and more current.
+
 Reciprocals, repeats and errors
 -------------------------------
 
@@ -201,6 +217,45 @@ by default. ``largest_error`` rejects the values over a limit, 10 percent by def
    Tso, C.-H. M., Kuras, O., Wilkinson, P. B., Uhlemann, S., Chambers, J. E., Meldrum, P. I., Graham, J., Sherlock, E. F.,
    Binley, A. (2017). Improved characterisation and modelling of measurement errors in electrical resistivity tomography
    (ERT) surveys. *Journal of Applied Geophysics*, **146**, 103-119.
+
+.. _guide-processing-trim:
+
+After a first inversion: a high RMS
+-----------------------------------
+
+A few wrong values can make most of a high RMS. Look at ``differences_`` before you change the settings: if the middle
+difference is small and the RMS is large, the section is good and some values are not. :meth:`~watex.ERT.trim` leaves out
+the values that are far from the section, and inverts the line again. It is the work done with *RMS error statistics* in
+RES2DINV. In this line, the clay is deeper, and three values are wrong:
+
+.. code-block:: pycon
+
+   >>> deep = mesh.box(x=(60, 95), depth=(6, 16))
+   >>> rho = mesh.fill(300)
+   >>> rho[deep] = 30
+   >>> line = wx.Ground2D(mesh, rho).simulate(plan, random_state=0)
+   >>> line = line.to_frame()[[*poles, "resistance"]]
+   >>> line.loc[[20, 60, 130], "resistance"] *= [3, 0.4, 2.5]
+   >>> model = wx.ERT().fit(line)
+   >>> clean = model.trim()
+   >>> clean.left_out_["difference"].round().to_dict()
+   {20: 179.0, 43: 11.0, 60: -61.0, 130: 142.0, 172: 10.0}
+   >>> before = (model.differences_**2).mean() ** 0.5
+   >>> after = (clean.differences_**2).mean() ** 0.5
+   >>> print(f"{before:.0f}% before, {after:.0f}% after")
+   12% before, 3% after
+
+- The limit is 5 times the middle difference, and at least 10 percent. ``trim(20)`` sets it to 20 percent.
+- By default, two neighbours that are far on the same side are kept, because the ground can be the cause. The edge of a
+  shallow body, narrower than the blocks, does this. ``keep_neighbors=False`` leaves out these good values too.
+  Prefer ``bad_electrodes`` when all of them share one electrode.
+- ``left_out_`` is the table of these values. Read it: our simulated good lines lost less than 2 percent. When more than 30 percent
+  would go, ``trim`` stops, because the positions or the settings are then the likely cause.
+
+.. warning::
+
+   The RMS always falls after this, so it proves nothing. Compare the two sections. A zone that is in both does not
+   depend on the wrong values. A zone that is lost, or that is where many values were left out, must be measured again.
 
 Parts of the line
 -----------------

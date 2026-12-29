@@ -170,6 +170,18 @@ is a bad contact. A shape around the target means that the section is too smooth
    * - ``"section"``, ``"measured_resistivity"``, ``"calculated_resistivity"``, ``"misfit"``, ``"coverage"``
      - The resistivity, as in :ref:`ERT <guide-ert>`
 
+Several lines in 3D
+-------------------
+
+With two lines or more, :class:`~watex.View3D` puts their sections at their places on the map, and saves a web page that turns with the mouse:
+
+.. code-block:: python
+
+   lines = {"L1": (first, [(0, 0), (310, 0)]), "L2": (second, [(0, 60), (310, 60)])}
+   wx.View3D(lines, name="chargeability").save("lines.html")
+
+:ref:`guide-view3d` explains the options, and :ref:`example-parallel` follows a polarized zone from line to line.
+
 Clay, water and rock on one figure
 ----------------------------------
 

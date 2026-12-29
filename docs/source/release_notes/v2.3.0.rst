@@ -16,6 +16,8 @@ Highlights
   and without a borehole. On simulated lines with good measurements, the section is about twice as close to the true ground. See
   :ref:`guide-ert-strong-rock`.
 - |New| **Compare settings on your own line.** :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them from the others.
+- |New| **A high RMS, explained.** :meth:`~watex.ERT.trim` leaves out the few measurements that no ground explains, and says which ones. See
+  :ref:`guide-processing-trim`.
 - |New| **Points that help to read a section.** ``section_dots`` draws rows at round elevations or depths. See :ref:`guide-ert-dots`.
 - |Docs| **Beside RES2DINV.** Five real lines with their published sections, and the options that give each kind of section. See :ref:`guide-ert-res2dinv`.
 - |Feature| **Leachate from two properties.** :class:`~watex.TargetSection` reads the resistivity and the chargeability together, so a clay that conducts as
