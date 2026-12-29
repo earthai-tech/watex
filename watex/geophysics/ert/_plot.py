@@ -492,6 +492,12 @@ VIEWS = {
         _headline,
         blocks=True,
     ),
+    "conductivity": View(
+        "Conductivity (mS/m)",
+        lambda ert: 1000 / ert.section_["resistivity"],
+        lambda ert: "Conductivity",
+        blocks=True,
+    ),
     "coverage": View(
         "Coverage (1 is the best seen block)",
         lambda ert: ert.section_["coverage"],

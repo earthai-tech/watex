@@ -2,6 +2,7 @@
 
 from ._arrays import make_borehole_survey, make_survey
 from ._gradient import gradient_factor
+from ._join import join_surveys
 from ._shots import Shot, SpreadSpectrumSurvey
 from ._spectral import SpectralSurvey
 from ._survey import ElectricalSurvey
@@ -14,6 +15,7 @@ __all__ = [
     "SpectralSurvey",
     "Water",
     "gradient_factor",
+    "join_surveys",
     "make_borehole_survey",
     "make_survey",
 ]

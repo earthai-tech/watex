@@ -11,7 +11,13 @@ import pandas as pd
 from ...api.docs import SHARED_DOCS
 from ...api.progress import current_tracker
 from ...api.registry import Reference, register
-from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
+from ...api.typing import (
+    ArrayLike,
+    NDArray,
+    PathLike,
+    Stations,
+    SurveyLike,
+)
 from ...base import BaseSurveyModel
 from ...compat.sklearn import (
     COUNT,
@@ -649,6 +655,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         kind : str or list of str, default="section"
             ``"section"`` for the ground; ``"measured"`` or
             ``"calculated"`` for the apparent resistivity;
+            ``"conductivity"``, the inverse of the resistivity;
             ``"misfit"``, to find bad measurements; or
             ``"coverage"``. After :meth:`explore`: ``"low"``,
             ``"median"``, ``"high"`` and ``"uncertainty"``. Give
@@ -681,6 +688,45 @@ class ERT(SectionExplorer, BaseSurveyModel):
             title,
             stations,
         )
+
+    def save_section(
+        self,
+        path: PathLike,
+        *,
+        value: str = "resistivity",
+        step: float | None = None,
+    ) -> Path:
+        """Write the section for Surfer, or as a table.
+
+        Parameters
+        ----------
+        path : str or path-like
+            ``.grd`` for a grid of Surfer, whose axes are the distance
+            and the elevation, or minus the depth on flat ground. It
+            is empty outside of the measurements. ``.xyz``, ``.csv``
+            or ``.xlsx`` for a table with one row for each block: its
+            place, its resistivity (ohm.m), its conductivity (mS/m)
+            and the other columns of ``section_``, with the
+            coordinates if the survey has them.
+        value : str, default="resistivity"
+            Column of ``section_`` of the grid, or ``"conductivity"``.
+        step : float, optional
+            Between two points of the grid (m). By default, a quarter
+            of the electrode spacing.
+
+        Returns
+        -------
+        Path
+            The file.
+
+        Examples
+        --------
+        >>> ert.save_section("line.grd")  # doctest: +SKIP
+        """
+        from ._export import save_section
+
+        self._check_fitted()
+        return save_section(self, path, value, step)
 
     @with_docs(SHARED_DOCS)
     def plot_chance(

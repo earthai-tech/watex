@@ -51,6 +51,7 @@ Plan and simulate a survey
    :nosignatures:
 
    make_borehole_survey
+   join_surveys
    make_survey
    ElectricalSurvey
    Mesh2D

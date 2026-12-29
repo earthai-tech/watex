@@ -53,12 +53,15 @@ Added
   depths. See :ref:`guide-ert-electrodes-in-boreholes`.
 - |Feature| Electrodes beside the line, as in the equatorial dipole-dipole and the offset pole-dipole: columns ``a_aside`` to ``n_aside`` of a table, or arrays 8 and 10 of
   Res2dinv. See :ref:`guide-ert-electrodes-beside`.
+- |New| :func:`~watex.join_surveys` joins the parts of a line that were measured one after the other. See :ref:`guide-ert-long-lines`.
+- |New| :meth:`ERT.save_section <watex.ERT.save_section>` writes a section as a grid of Surfer or as a table, and ``ert.plot("conductivity")`` draws the conductivity. See :ref:`guide-ert-export`.
 - |New| :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, and :class:`~watex.TimeLapse` takes it.
 - |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 
 Changed
 ~~~~~~~
 
+- |Enhancement| :class:`~watex.ERT` needs less memory for long lines: 1.4 GB instead of 3.3 GB for 200 electrodes, and a little less time. The sections are the same.
 - |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
 - |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.
 
