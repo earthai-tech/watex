@@ -16,7 +16,7 @@ from ..utils.validation import (
     check_series,
     find_columns,
 )
-from ._ground import check_ground, flatten
+from ._ground import check_ground, flatten, move_known
 from ._names import name_arrays
 from ._operation import find_operation
 
@@ -81,6 +81,14 @@ class ElectricalSurvey:
         ``electrodes``, or -1 for a far electrode.
     frequency : float or None
         Frequency of the current (Hz), if the file gives it.
+    known : dict
+        What a file of Res2dinv says of the ground: ``zones`` and
+        ``borders``, as in :class:`~watex.SectionSettings`. The
+        inversion uses them. Empty it to leave them out.
+    coordinates : DataFrame or None
+        ``x`` along the line of some points, with their ``longitude``
+        and ``latitude``, or ``easting`` and ``northing``, if the file
+        gives them.
     log : list of str
         What WATex decided when it read the data.
 
@@ -105,6 +113,8 @@ class ElectricalSurvey:
     ) -> None:
         self.log: list[str] = []
         self.frequency: float | None = None
+        self.known: dict[str, Any] = {}
+        self.coordinates: pd.DataFrame | None = None
         places = _places(table)
         x = np.unique(places[np.isfinite(places)])
         rows = np.searchsorted(x, places)
@@ -341,11 +351,12 @@ class ElectricalSurvey:
         >>> plan.with_topography(hill, along_ground=True)
         ElectricalSurvey(7 measurements, 8 electrodes from 0 to 28 m)
         """
-        table = self.to_frame()
+        table, known = self.to_frame(), self.known
         if along_ground:
             topography, move = flatten(topography)
             for name in POLES:
                 table[name] = move(table[name])
+            known = move_known(known, move)
         if "resistance" in table:
             table = table.drop(columns="resistivity", errors="ignore")
         new = ElectricalSurvey(table, topography)
@@ -356,6 +367,7 @@ class ElectricalSurvey:
             if not note.startswith("The topography goes")
         ]
         new.frequency = self.frequency
+        new.known, new.coordinates = known, self.coordinates
         return new
 
     def with_electrodes(
@@ -439,6 +451,15 @@ class ElectricalSurvey:
             table, pd.DataFrame({"x": x, "elevation": height})
         )
         new.frequency = self.frequency
+        before = self.electrodes["x"].to_numpy()
+
+        def move(places: NDArray) -> NDArray:
+            # The same way outside of the line as at its ends.
+            return np.interp(places, before, x) + (
+                places - np.clip(places, before[0], before[-1])
+            )
+
+        new.known = move_known(self.known, move)
         moved = np.abs(
             x - x[0] - self.electrodes["x"] + self.electrodes["x"][0]
         )
@@ -456,6 +477,7 @@ class ElectricalSurvey:
         new.data = data.reset_index(drop=True)
         new.log = list(self.log)
         new.frequency = self.frequency
+        new.known, new.coordinates = self.known, self.coordinates
         new._complete()
         return new
 

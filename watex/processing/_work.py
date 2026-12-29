@@ -64,6 +64,10 @@ class Work:
     recordings : SpreadSpectrumSurvey or None
         For ``"recordings"``. The table is calculated from them. A
         step gives a new object here, it never changes this one.
+    known : dict
+        Zones and borders of the ground that the file of a line gives.
+    coordinates : DataFrame or None
+        Places on the Earth that the file of a line gives.
     note : str
         What the last step did.
     """
@@ -75,6 +79,8 @@ class Work:
     recordings: SpreadSpectrumSurvey | None = None
     frequency: float | None = None
     log: list[str] = field(default_factory=list)
+    known: dict[str, Any] = field(default_factory=dict)
+    coordinates: pd.DataFrame | None = None
     note: str = ""
 
     @property
@@ -159,6 +165,7 @@ class Work:
         out = ElectricalSurvey(table, self.topography)
         out.frequency = self.frequency
         out.log = list(self.log)
+        out.known, out.coordinates = self.known, self.coordinates
         return out
 
     def build(self, *, all_rows: bool = False) -> Any:
@@ -192,6 +199,9 @@ class Work:
             survey.frequency = float(frequency)
             surveys[float(frequency)] = survey
         out = SpectralSurvey(surveys)
+        for survey in out.surveys:
+            survey.known = self.known
+            survey.coordinates = self.coordinates
         out.log = list(self.log)
         return out
 

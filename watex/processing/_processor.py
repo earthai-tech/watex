@@ -401,9 +401,14 @@ def from_survey(survey: Any, kind: str | None = None) -> Work:
         table = survey.to_frame()
         options["topography"] = survey.topography
         options["frequency"] = survey.frequency
+        options["known"] = survey.known
+        options["coordinates"] = survey.coordinates
     elif kind == "spectral":
         table = spectral_table(survey)
-        options["topography"] = survey.surveys[0].topography
+        first = survey.surveys[0]
+        options["topography"] = first.topography
+        options["known"] = first.known
+        options["coordinates"] = first.coordinates
         spectra = {
             "frequency": survey.frequency,
             "resistance": survey.resistance,

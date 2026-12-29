@@ -277,6 +277,8 @@ class ERT(SectionExplorer, BaseSurveyModel):
         survey = _usable(survey, log)
 
         settings = SectionSettings.make(self.settings)
+        chosen = len(settings.zones)
+        settings = settings.with_known(survey)
         tracker = current_tracker()
         with tracker.stage("mesh and solver"):
             mesh, blocks = self._cut(survey, settings)
@@ -309,7 +311,9 @@ class ERT(SectionExplorer, BaseSurveyModel):
             with np.errstate(invalid="ignore"):
                 return np.log(response)
 
-        held, value, doubt = _known_blocks(blocks, mesh, settings, log)
+        held, value, doubt = _known_blocks(
+            blocks, mesh, settings, log, chosen
+        )
         size = blocks.links.shape[1]
         middle = np.median(observed)
         if settings.start is not None:
@@ -750,6 +754,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
                 self.settings_,
             )
         settings = SectionSettings.make(self.settings)
+        settings = settings.with_known(data)
         return draw_blocks(
             ax, data, *self._cut(data, settings), settings
         )
@@ -843,13 +848,24 @@ def _known_blocks(
     mesh: Mesh2D,
     settings: SectionSettings,
     log: list[str],
+    chosen: int,
 ) -> tuple[NDArray, NDArray, NDArray]:
-    """Return the blocks that are known, their values and errors."""
+    """Return the blocks that are known, their values and errors.
+
+    The person gave the first ``chosen`` zones, and the file the rest.
+    """
     place = true_places(blocks, mesh)
     value = np.full(len(place[0]), np.nan)
     error = value.copy()
     for number, zone in enumerate(settings.zones, 1):
         inside = zone.contains(*place)
+        if not inside.any() and number > chosen:
+            log.append(
+                "A known region of the file has no block of the "
+                "section, so it was not used. Smaller blocks can "
+                "follow it: see `block_width` and `first_row`."
+            )
+            continue
         if not inside.any():
             raise ValidationError(
                 f"The known zone {number} has no block of the "

@@ -193,6 +193,7 @@ Read files
    read_ves
    read_soundings
    read_ert
+   read_ert_dates
    read_sip
    read_srs
    read_syscal

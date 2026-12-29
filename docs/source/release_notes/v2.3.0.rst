@@ -30,12 +30,15 @@ Highlights
 What changes for you
 --------------------
 
+- |Fix| **Files of Res2dinv.** WATex uses what they say after the measurements: fixed regions, known layers, floating electrodes. A line whose file has one of them, or a topography
+  with horizontal distances, gives another section than in 2.2. See :ref:`guide-ert-res2dinv-file`.
 - |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
 - |Enhancement| **Wider ranges of the polarization.** ``IP.explore`` now counts the error of the resistivity too, so the same line gives slightly other ranges than in 2.2.
 
 Known limits
 ------------
 
+- Electrodes on the bottom of a river, in boreholes or beside the line are not calculated yet.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
 - On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
   IP, and take samples. See :ref:`guide-water-content-real`.

@@ -12,7 +12,13 @@ from sklearn.base import clone
 
 from ...api.docs import SHARED_DOCS
 from ...api.registry import Reference, register
-from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
+from ...api.typing import (
+    ArrayLike,
+    NDArray,
+    PathLike,
+    Stations,
+    SurveyLike,
+)
 from ...base import BaseSurveyModel
 from ...compat.sklearn import (
     COUNT,
@@ -33,7 +39,7 @@ from ...inversion import (
     invert_smooth,
     to_size,
 )
-from ...io import read_ert
+from ...io import read_ert, read_ert_dates
 from ...survey import ElectricalSurvey
 from ...survey._survey import FAR, POLES
 from ...utils.validation import check_option
@@ -210,7 +216,8 @@ class TimeLapse(BaseSurveyModel):
     def fit(
         self,
         surveys: Mapping[str, SurveyLike | ElectricalSurvey]
-        | Sequence[SurveyLike | ElectricalSurvey],
+        | Sequence[SurveyLike | ElectricalSurvey]
+        | PathLike,
         *,
         temperatures: SurveyLike | Mapping[str, Any] | None = None,
         topography: SurveyLike | None = None,
@@ -221,11 +228,12 @@ class TimeLapse(BaseSurveyModel):
 
         Parameters
         ----------
-        surveys : mapping or sequence
+        surveys : mapping, sequence, str or path-like
             The surveys in the order of time, at least two: files that
             :func:`~watex.read_ert` reads, or ElectricalSurvey. The
             keys of a mapping are the dates. Without them, the names
-            of the files are used.
+            of the files are used. One Res2dinv file with several
+            dates is read with :func:`~watex.read_ert_dates`.
         temperatures : str, path-like, DataFrame or mapping, optional
             Temperature of the ground at each date (°C). Either a
             table with ``date``, ``depth`` (m) and ``temperature``, as
@@ -242,6 +250,12 @@ class TimeLapse(BaseSurveyModel):
         TimeLapse
             The fitted object.
         """
+        if (
+            isinstance(surveys, (str, Path))
+            and Path(surveys).is_file()
+        ):
+            surveys = read_ert_dates(surveys, topography=topography)
+            topography = None
         names, surveys = _named(surveys)
         lines = [
             _read(survey, topography, columns, sheet)

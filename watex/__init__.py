@@ -96,6 +96,7 @@ _PUBLIC = {
     "read_boreholes": "io",
     "read_erp": "io",
     "read_ert": "io",
+    "read_ert_dates": "io",
     "read_flow_tests": "io",
     "read_gradient": "io",
     "read_syscal": "io",
