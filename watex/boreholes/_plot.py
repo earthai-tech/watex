@@ -199,13 +199,17 @@ def _read_limits(
     return first, last
 
 
+def _write_title(name: str) -> str:
+    return "RQD" if name == "rqd" else name[:1].upper() + name[1:]
+
+
 def _finish(
     ax: Axes, column: str, style: LogStyle, left: bool, words: bool
 ) -> None:
     unit = style.units.get(column)
     name = str(column).replace("_", " ")
     name = textwrap.fill(
-        name[:1].upper() + name[1:],
+        _write_title(name),
         9 if words else 18,
         break_long_words=False,
     )
@@ -376,7 +380,7 @@ def _add_legend(
         titles.append(len(labels))
         handles.append(Patch(alpha=0))
         name = str(column).replace("_", " ")
-        labels.append(name[:1].upper() + name[1:])
+        labels.append(_write_title(name))
         for word, paint in paints.items():
             handles.append(show_paint(paint))
             labels.append(str(word))

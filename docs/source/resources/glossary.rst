@@ -18,6 +18,10 @@ Glossary
       Rock quality designation: part of the core in pieces longer than 10 cm, in percent.
       Under 50, the rock is poor. See :ref:`guide-borehole-core`.
 
+   run of core
+      Length that a driller cores before pulling the core out, often 1.5 m or 3 m.
+      See :ref:`guide-core-runs`.
+
    true thickness
       Thickness of a body at a right angle to it. A borehole that crosses it at another
       angle shows a longer length. See :ref:`guide-borehole-intervals`.

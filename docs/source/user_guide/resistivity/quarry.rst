@@ -67,7 +67,7 @@ On this page, the ground is simulated: soft ground of 90 ohm.m over a rock of 40
    ... )
    >>> holes["top"] = find_top(holes["easting"], holes["northing"])
 
-If a borehole met no good rock, leave ``top`` empty and give the depth where it stopped in ``bottom``. This is useful too: the rock is deeper there.
+:ref:`guide-borehole-quarry` finds this depth from the cores. If a borehole met no good rock, leave ``top`` empty and give the depth where it stopped in ``bottom``. This is useful too: the rock is deeper there.
 
 Estimate and its range
 ----------------------

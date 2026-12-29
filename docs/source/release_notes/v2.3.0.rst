@@ -36,6 +36,8 @@ Highlights
 - |Feature| **Boreholes for water and for ore.** :class:`~watex.Boreholes` holds all the tables of your boreholes, says what is wrong in them, draws them, and gives them to
   the other methods. For water, it shows if the screens are in front of the inflows. For ore, it finds the rich intervals and their true thickness, and
   :class:`~watex.AssayControl` checks the laboratory. See :ref:`guide-boreholes`.
+- |Feature| **Cores of a quarry.** The recovery, the RQD, the strength and the laboratory tests of the cores say where the good rock begins, and what part of it is poor. See
+  :ref:`guide-borehole-quarry`.
 - |Docs| **Real lines over hills.** Two published lines, of 940 m with 154 m of relief and of 146 electrodes, beside the sections of pyGIMLi. See :ref:`guide-ert-real-hills`.
 - |New| **Several dates in one file.** :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, for :class:`~watex.TimeLapse`.
 - |New| **The top of the rock.** ``ert.find_rock()`` gives its depth all along a line, without a borehole. See :ref:`guide-ert-find-rock`.
@@ -66,6 +68,7 @@ Known limits
   IP, and take samples. See :ref:`guide-water-content-real`.
 - The logs and the places of :class:`~watex.Boreholes` were tested on real published boreholes. The screens, the true thickness and the control samples were tested on invented or
   generated boreholes only.
+- The depth of the good rock in cores was compared with the engineers of one real quarry project: the same in 3 boreholes, 1.2 to 3.1 m deeper in 4, and 0.5 m higher in one.
 - The change of the polarization with time was tested on simulated ground only.
 
 The complete list is in the :ref:`changelog <changelog-2-3-0>`.

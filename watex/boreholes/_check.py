@@ -49,6 +49,7 @@ def find_problems(
         _check_holes(first, table, name, out)
         if "from" in table:
             _check_layers(first, table, name, out)
+            _check_core(table, name, out)
         else:
             _check_readings(first, table, name, out)
         _check_codes(table, name, out)
@@ -137,6 +138,25 @@ def _check_layers(
             rows["hole"], rows["from"], strict=True
         ):
             out.append(_say(hole, name, level, text, depth))
+
+
+def _check_core(table: pd.DataFrame, name: str, out: list) -> None:
+    """Compare the recovery with the RQD, which is a part of it."""
+    found = {}
+    for column in table.select_dtypes("number"):
+        short = normalize_name(str(column))
+        if short.startswith(("recovery", "tcr")):
+            found.setdefault("recovery", table[column])
+        elif short.startswith("rqd"):
+            found.setdefault("rqd", table[column])
+    if len(found) < 2:
+        return
+    # Drillers round each length to the centimetre.
+    wrong = found["rqd"] > found["recovery"] * 1.01 + ROUNDED
+    for row in table[wrong].index:
+        hole, depth = table.loc[row, ["hole", "from"]]
+        text = "the RQD is more than the core recovery"
+        out.append(_say(hole, name, "warning", text, depth))
 
 
 def _check_readings(

@@ -10,3 +10,4 @@ Boreholes
    tables
    water
    ore
+   quarry

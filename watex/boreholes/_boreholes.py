@@ -24,6 +24,7 @@ from ..interpretation._drillholes import _follow, _read_directions
 from ..utils.validation import check_option
 from ._check import OVER, find_problems
 from ._core import find_intervals, measure_core
+from ._coring import describe_runs, find_sound, put_on_runs
 from ._plot import LogStyle, Trace, draw_along, draw_log
 from ._read import (
     COLLAR,
@@ -43,6 +44,12 @@ if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
     from ..hydrogeology import PumpingTest
+
+# Columns that describe_core makes.
+_DESCRIBED = (
+    *("length", "recovery", "solid", "rqd", "rqd_class"),
+    *("fractures_per_m", "strength", "strength_class"),
+)
 
 
 class Boreholes:
@@ -629,6 +636,15 @@ class Boreholes:
                     f"{closest(rock, words)}"
                 )
         out = find_first(table, column, rocks, min_thickness)
+        return self._put_down(out, line, max_distance)
+
+    def _put_down(
+        self,
+        out: pd.DataFrame,
+        line: ArrayLike | None,
+        max_distance: float | None,
+    ) -> pd.DataFrame:
+        """Turn depths along the boreholes into places."""
         at = out["top"].fillna(out["bottom"]).to_numpy()
         move = self._go_down(out["hole"], at)
         last = self._go_down(out["hole"], out["bottom"].to_numpy())
@@ -643,6 +659,227 @@ class Boreholes:
         if max_distance is not None:
             raise ValidationError("`max_distance` needs `line`.")
         return out
+
+    # Geotechnical coring.
+
+    def _need_numbers(self, column: str) -> tuple[str, str]:
+        name, short = self._find(column)
+        if not pd.api.types.is_numeric_dtype(self.tables[name][short]):
+            raise ValidationError(f"{column!r} has no numbers.")
+        return name, short
+
+    @validate_params(
+        {
+            "recovery": [str],
+            "rqd": [str, None],
+            "solid": [str, None],
+            "fractures": [str, None],
+            "strength": [str, None],
+            "point_load": [str, None],
+            "factor": POSITIVE,
+            "unit": [StrOptions(["percent", "m"])],
+        }
+    )
+    def describe_core(
+        self,
+        recovery: str = "recovery",
+        rqd: str | None = None,
+        *,
+        solid: str | None = None,
+        fractures: str | None = None,
+        strength: str | None = None,
+        point_load: str | None = None,
+        factor: float = 24.0,
+        unit: str = "percent",
+    ) -> pd.DataFrame:
+        """Describe each run of core, for a quarry or a foundation.
+
+        A run is the length that the driller cores before pulling the
+        core out. The recovery, the RQD and the fractures say how
+        broken the rock is, and the strength how hard it is.
+
+        Parameters
+        ----------
+        recovery : str, default="recovery"
+            Column with the core recovered in each run.
+        rqd : str, optional
+            Column with the core in pieces of 10 cm or more.
+        solid : str, optional
+            Column with the core in full cylinders, of any length.
+        fractures : str, optional
+            Column with the number of natural fractures in the run.
+        strength : str, optional
+            Column with the compressive strength (MPa). It can be in
+            another table, with ``depth`` or with layers. The mean of
+            each run is used.
+        point_load : str, optional
+            Column with the point load index Is50 (MPa), if there is
+            no ``strength``. It is multiplied by ``factor``.
+        factor : float, default=24.0
+            Strength divided by the point load index. It changes with
+            the rock, usually from 20 to 25: measure it on a few
+            samples.
+        unit : {"percent", "m"}, default="percent"
+            Unit of ``recovery``, ``rqd`` and ``solid``. With
+            ``"m"``, they are divided by the length of the run.
+
+        Returns
+        -------
+        DataFrame
+            One row for each run: ``hole``, ``from``, ``to`` and
+            ``length`` (m), ``recovery``, ``solid`` and ``rqd``
+            (percent), ``rqd_class``, ``fractures_per_m``,
+            ``strength`` (MPa) and its ``strength_class``. Only what
+            you gave is there, then the columns with words of the same
+            table, such as the rock.
+
+        See Also
+        --------
+        core_quality : One row for each borehole.
+        find_sound_rock : The depth where the good rock begins.
+        """
+        if strength is not None and point_load is not None:
+            raise ValidationError(
+                "Give `strength` or `point_load`, not both."
+            )
+        name, column = self._need_numbers(recovery)
+        self._need_layers(name)
+        wanted = {"recovery": column}
+        for key, given in (
+            ("rqd", rqd),
+            ("solid", solid),
+            ("fractures", fractures),
+        ):
+            if given is None:
+                continue
+            other, short = self._need_numbers(given)
+            if other != name:
+                raise ValidationError(
+                    f"{given!r} must be in the table of {recovery!r}, "
+                    "because it belongs to the same runs."
+                )
+            wanted[key] = short
+        self._refuse(name)
+        table = self.tables[name]
+        kept = [
+            c
+            for c in table.columns.drop(["hole", "from", "to"])
+            if not pd.api.types.is_numeric_dtype(table[c])
+            and c not in _DESCRIBED
+        ]
+        runs = table[["hole", "from", "to", *kept]].copy()
+        for key, short in wanted.items():
+            runs[key] = table[short]
+        hard = None
+        given = point_load if strength is None else strength
+        if given is not None:
+            other, short = self._need_numbers(given)
+            self._refuse(other)
+            hard = put_on_runs(runs, self.tables[other], short)
+            if strength is None:
+                hard = hard * factor
+        return describe_runs(runs, unit == "m", hard)
+
+    @validate_params(
+        {
+            "least": [dict, None],
+            "most": [dict, None],
+            "min_length": NOT_NEGATIVE,
+            "max_gap": NOT_NEGATIVE,
+            "missing": [StrOptions(["poor", "ignore"])],
+            "max_distance": [*POSITIVE, None],
+        }
+    )
+    def find_sound_rock(
+        self,
+        least: Mapping[str, float] | None = None,
+        most: Mapping[str, float] | None = None,
+        *,
+        min_length: float = 3.0,
+        max_gap: float = 1.5,
+        missing: str = "poor",
+        line: ArrayLike | None = None,
+        max_distance: float | None = None,
+    ) -> pd.DataFrame:
+        """Find where the good rock begins, from tests on the core.
+
+        The name of a rock does not say if it is good: a granite can
+        be broken over its first metres. Here, the rock is good where
+        the tests agree with your limits. The table goes to
+        ``boreholes=`` of :class:`~watex.QuarryEstimate`.
+
+        Parameters
+        ----------
+        least : dict, optional
+            Lowest values of a good rock: ``{"recovery": 75, "RQD":
+            25, "strength": 50}``. By default, the RQD must be 25 or
+            more, if a column has this name.
+        most : dict, optional
+            Highest values, such as those of the laboratory for
+            aggregates: ``{"LA": 30, "MDE": 20}``.
+        min_length : float, default=3.0
+            Shortest length of good rock that counts (m, along the
+            borehole). A thinner one can be a boulder. A borehole that
+            stops in the good rock has reached it.
+        max_gap : float, default=1.5
+            Poor rock that can stay inside this length (m), such as
+            one bad run.
+        missing : {"poor", "ignore"}, default="poor"
+            A part without one of the values is poor, or this value is
+            not asked there. Laboratory tests are often made on the
+            first metres only: use ``"ignore"`` for them.
+        line : array-like of (easting, northing), optional
+            As in :meth:`find_top`.
+        max_distance : float, optional
+            As in :meth:`find_top`.
+
+        Returns
+        -------
+        DataFrame
+            ``hole``, ``easting``, ``northing``, ``top`` and
+            ``bottom`` as in :meth:`find_top`, then ``sound``: the
+            metres of good rock under the top, along the borehole, and
+            ``waste``: the part of the rock under the top that is poor
+            (from 0 to 1). The top is empty when the borehole did not
+            meet the good rock.
+
+        Notes
+        -----
+        The limits depend on what the rock is for, and on the rules of
+        your country. Those of WATex are only a start: 25 is the RQD
+        under which Deere calls a rock "very poor".
+        """
+        if not least and not most:
+            held = [
+                f"{name}.{column}"
+                for name, table in self.tables.items()
+                for column in table.columns
+                if str(column).lower() == "rqd"
+            ]
+            if len(held) != 1:
+                raise ValidationError(
+                    "Give the limits of a good rock in `least` or "
+                    "`most`, such as least={'recovery': 75}."
+                )
+            least = {held[0]: 25.0}
+        tests = []
+        for limits, lowest in ((least, True), (most, False)):
+            for given, limit in (limits or {}).items():
+                name, short = self._need_numbers(given)
+                self._refuse(name)
+                if not np.isfinite(limit):
+                    raise ValidationError(
+                        f"The limit of {given!r} must be a number."
+                    )
+                tests.append((name, short, float(limit), lowest))
+        out = find_sound(
+            self.tables,
+            tests,
+            missing == "ignore",
+            max_gap,
+            min_length,
+        )
+        return self._put_down(out, line, max_distance)
 
     # Ore.
 

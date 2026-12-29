@@ -712,3 +712,149 @@ def test_figures_go_in_a_window():
         assert draw(figure=mine) is mine
         assert mine.axes
         assert tuple(mine.get_size_inches()) == (12, 5)
+
+
+def runs(**change):
+    """Four runs of 2 m: soil, broken rock, then two good runs."""
+    table = {
+        "hole": "S1",
+        "from": [0.0, 2, 4, 6],
+        "to": [2.0, 4, 6, 8],
+        "rock": ["soil", "granite", "granite", "granite"],
+        "recovery": [1.0, 1.8, 2.0, 1.9],
+        "RQD": [0.0, 0.2, 1.8, 1.5],
+        "fractures": [np.nan, 24, 4, 6],
+    }
+    return pd.DataFrame(table | change)
+
+
+def test_describe_core():
+    load = pd.DataFrame(
+        {"hole": "S1", "depth": [2.5, 3.5, 4.0], "Is50": [1.0, 3, 5]}
+    )
+    read = wx.Boreholes({"core": runs(), "load": load})
+    found = read.describe_core(
+        *("recovery", "RQD"),
+        fractures="fractures",
+        point_load="Is50",
+        factor=20,
+        unit="m",
+    )
+    assert found["recovery"].tolist() == pytest.approx(
+        [50, 90, 100, 95]
+    )
+    assert found["rqd"].tolist() == pytest.approx([0, 10, 90, 75])
+    names = ["very poor", "very poor", "excellent", "good"]
+    assert found["rqd_class"].tolist() == names
+    assert found["fractures_per_m"][1:].tolist() == [12, 2, 3]
+    # A reading at a limit belongs to the run under it.
+    assert found["strength"][1:3].tolist() == [40, 100]
+    assert found["strength_class"][1] == "medium strong"
+    assert found["strength_class"].isna().tolist() == [
+        *(True, False, False, True)
+    ]
+    assert found["rock"][3] == "granite"
+    again = wx.Boreholes(found).describe_core("recovery", "rqd")
+    assert again["rqd"].equals(found["rqd"])
+
+
+def test_strength_in_layers():
+    hard = pd.DataFrame(
+        {
+            "hole": "S1",
+            "from": [2.0, 3.5],
+            "to": [3.5, 8],
+            "UCS": [20, 60],
+        }
+    )
+    read = wx.Boreholes({"core": runs(), "hard": hard})
+    found = read.describe_core(strength="UCS")["strength"]
+    assert np.isnan(found[0])
+    assert found[1:].tolist() == pytest.approx([30, 60, 60])
+
+
+def test_wrong_core():
+    read = wx.Boreholes({"core": runs(), "rocks": runs(UCS=3.0)})
+    with pytest.raises(ValidationError, match="not both"):
+        read.describe_core(
+            "core.recovery", strength="UCS", point_load="UCS"
+        )
+    with pytest.raises(ValidationError, match="same runs"):
+        read.describe_core("core.recovery", "rocks.RQD")
+    with pytest.raises(ValidationError, match="no numbers"):
+        read.describe_core("core.rock")
+    with pytest.raises(ValidationError, match="Give the limits"):
+        read.find_sound_rock()
+    with pytest.raises(ValidationError, match="must be a number"):
+        read.find_sound_rock({"core.RQD": np.nan})
+
+
+def test_rqd_over_the_recovery():
+    wrong = runs(RQD=[0.0, 1.9, 1.8, 1.5])
+    found = wx.Boreholes(wrong).check()
+    assert found["depth"].tolist() == [2]
+    assert "more than the core recovery" in found["problem"][0]
+    assert wx.Boreholes(runs()).check().empty
+
+
+def test_sound_rock():
+    good = np.array([0, 1, 0, 0, 1, 1, 0, 1, 1, 1])
+    table = pd.DataFrame(
+        {
+            "hole": "S1",
+            "from": np.arange(10.0),
+            "to": np.arange(1, 11.0),
+            "RQD": good * 80.0,
+        }
+    )
+    read = wx.Boreholes(table)
+    # The run at 1 m is alone, so it can be a boulder.
+    found = read.find_sound_rock().iloc[0]
+    assert found["top"] == 4 and found["bottom"] == 10
+    assert found["sound"] == 5
+    assert found["waste"] == pytest.approx(1 / 6)
+    assert read.find_sound_rock(max_gap=0)["top"][0] == 7
+    assert read.find_sound_rock(min_length=1)["top"][0] == 1
+    # The end of the borehole is in the good rock.
+    assert read.find_sound_rock(min_length=30)["top"][0] == 4
+    none = read.find_sound_rock({"RQD": 90})
+    assert np.isnan(none["top"][0]) and none["bottom"][0] == 10
+    assert none["sound"][0] == 0
+
+
+def test_sound_rock_with_the_laboratory():
+    core = runs(RQD=[0.0, 80, 80, 80])
+    wear = pd.DataFrame(
+        {
+            "hole": "S1",
+            "from": [2.0, 4],
+            "to": [4.0, 6],
+            "LA": [40, 20],
+        }
+    )
+    read = wx.Boreholes({"core": core, "tests": wear})
+    limits = {"RQD": 25}, {"LA": 30}
+    strict = read.find_sound_rock(*limits, min_length=2)
+    assert strict["top"][0] == 4 and strict["sound"][0] == 2
+    free = read.find_sound_rock(*limits, missing="ignore")
+    assert free["top"][0] == 4 and free["sound"][0] == 4
+
+
+def test_sound_rock_of_an_inclined_borehole():
+    place = pd.DataFrame(
+        {
+            "hole": ["S1"],
+            "easting": [100.0],
+            "northing": [50.0],
+            "azimuth": [90.0],
+            "dip": [30.0],
+        }
+    )
+    read = wx.Boreholes(runs(RQD=[0.0, 0, 80, 80]), place)
+    found = read.find_sound_rock().iloc[0]
+    assert found["top"] == pytest.approx(2)
+    assert found["easting"] == pytest.approx(
+        100 + 4 * np.cos(np.pi / 6)
+    )
+    # The metres and the waste stay those of the core.
+    assert found["sound"] == 4 and found["waste"] == 0

@@ -1,7 +1,8 @@
 """Write the invented files of the pages about boreholes.
 
 The water boreholes are those of a village on granite. The ore is a
-vein that goes down to the east, with copper and gold.
+vein that goes down to the east, with copper and gold. The quarry is
+a granite that is broken at its top.
 """
 
 from pathlib import Path
@@ -226,7 +227,81 @@ def make_controls(draw):
     return pd.concat([standards, blanks, pairs], ignore_index=True)
 
 
+def write_quarry():
+    """Core six boreholes in a granite, in runs of 1.5 m."""
+    draw = np.random.default_rng(11)
+    # Places, then where the granite begins, and the sound one.
+    sites = {
+        "SC1": (120, 80, 214.0, 3.0, 4.5),
+        "SC2": (180, 84, 217.5, 4.5, 9.0),
+        "SC3": (240, 78, 219.0, 1.5, 3.0),
+        "SC4": (125, 140, 212.5, 6.0, 7.5),
+        "SC5": (184, 138, 216.0, 3.0, 9.0),
+        "SC6": (243, 142, 218.0, 1.5, 4.5),
+    }
+    end, long = 24.0, 1.5
+    core, loads, tests = [], [], []
+    for hole, (_, _, _, top, good) in sites.items():
+        for a in np.arange(0, end, long):
+            b = a + long
+            # A crushed zone crosses the borehole SC5.
+            crushed = hole == "SC5" and 15 <= a < 18
+            if a < top:
+                name, back, part, load = "laterite", 0.55, 0.0, 0.0
+                breaks = np.nan
+            elif a < good or crushed:
+                name, back, part, load = "granite", 0.86, 0.1, 2.2
+                breaks = draw.integers(16, 26)
+            else:
+                name, back, part, load = "granite", 0.98, 0.78, 5.6
+                breaks = draw.integers(2, 8)
+            back = min(back + draw.normal(0, 0.03), 1)
+            part = min(max(part + draw.normal(0, 0.05), 0), back)
+            part = part if a >= top else 0
+            core.append(
+                (
+                    *(hole, a, b, name, round(back * long, 2)),
+                    *(round(part * long, 2), breaks),
+                )
+            )
+            if load:
+                for depth in (a + 0.4, a + 1.1):
+                    loads.append(
+                        (
+                            *(hole, round(depth, 1)),
+                            round(load * draw.lognormal(0, 0.2), 2),
+                        )
+                    )
+        # One sample of the laboratory for half of the good rock.
+        half = good + round((end - good) / 2 / long) * long
+        for a, b in ((good, half), (half, end)):
+            soft = 9 if hole == "SC4" else 0
+            wear = 24 + soft + draw.normal(0, 1)
+            rub = 13 + soft / 2 + draw.normal(0, 0.7)
+            tests.append((hole, a, b, round(wear), round(rub)))
+    names = ["easting", "northing", "elevation"]
+    collars = pd.DataFrame(
+        [(h, *row[:3]) for h, row in sites.items()],
+        columns=["hole", *names],
+    )
+    depths = ["hole", "from", "to"]
+    tables = {
+        "collars": collars,
+        "core": pd.DataFrame(
+            core,
+            columns=[*depths, "rock", "recovery", "RQD", "fractures"],
+        ).astype({"fractures": "Int64"}),
+        "point_load": pd.DataFrame(
+            loads, columns=["hole", "depth", "Is50"]
+        ),
+        "tests": pd.DataFrame(tests, columns=[*depths, "LA", "MDE"]),
+    }
+    for name, table in tables.items():
+        table.to_csv(DATA / f"quarry_{name}.csv", index=False)
+
+
 if __name__ == "__main__":
     DATA.mkdir(parents=True, exist_ok=True)
     write_water()
     write_ore()
+    write_quarry()

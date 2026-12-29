@@ -265,6 +265,9 @@ Boreholes for water and for ore
    Rich intervals and laboratory </user_guide/boreholes/ore>
       Inclined boreholes, true thickness, and control samples.
 
+   Cores of a quarry </user_guide/boreholes/quarry>
+      The granite begins at 3 m, and the good granite at 9 m.
+
 Hydrogeology and water quality
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

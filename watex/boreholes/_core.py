@@ -91,9 +91,7 @@ def _measure(
     if "rqd" in rows:
         rqd = _average(rows["rqd"], long)
         out["rqd"] = rqd
-        out["rock"] = next(
-            (name for low, name in _CLASSES if rqd >= low), ""
-        )
+        out["rock"] = name_quality(rqd) or ""
     if "grade" in rows:
         grade = rows["grade"].astype(float)
         out["grade_good"] = _average(grade[~poor], long[~poor])
@@ -105,6 +103,11 @@ def _measure(
             found = spearmanr(both["recovery"], both["g"])
             out["correlation"] = float(found.statistic)
     return out
+
+
+def name_quality(rqd: float) -> str | None:
+    """Return the class of a rock quality designation."""
+    return next((name for low, name in _CLASSES if rqd >= low), None)
 
 
 def _average(values: pd.Series, long: pd.Series) -> float:

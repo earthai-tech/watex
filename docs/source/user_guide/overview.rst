@@ -159,6 +159,9 @@ A borehole says what the ground is really made of, at one place. Its tables are 
    * - Find the rich intervals and check the laboratory
      - Samples, directions and control samples
      - :doc:`boreholes/ore`
+   * - Know where the good rock begins, for a quarry
+     - Cored boreholes: recovery, RQD, strength, laboratory tests
+     - :doc:`boreholes/quarry`
 
 Hydrogeology and water quality
 ------------------------------
