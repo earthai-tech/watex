@@ -85,6 +85,8 @@ Changed
 ~~~~~~~
 
 - |Enhancement| :class:`~watex.ERT3D` can invert large sites over hills: one with 577 electrodes, which did not fit in 15 GB, now needs 8 GB and about 5 minutes. See :ref:`guide-volume-large`.
+- |Enhancement| When a ground is difficult, :class:`~watex.ERT3D` decreases the smoothing in smaller steps. Its volumes differ a little from those of 2.2, and are simpler. In the tutorial :ref:`tutorial-gravel`, the base of the
+  gravel is 0.5 to 2 m too deep instead of 2 to 4 m.
 - |Enhancement| :class:`~watex.ERT` needs less memory for long lines: 1.4 GB instead of 3.3 GB for 200 electrodes, and a little less time. The sections are the same.
 - |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
 - |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.

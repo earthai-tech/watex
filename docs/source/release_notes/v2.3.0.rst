@@ -43,6 +43,7 @@ Highlights
 What changes for you
 --------------------
 
+- |Enhancement| **3D volumes are a little different.** :class:`~watex.ERT3D` goes more slowly where the ground is difficult. The volume is simpler, and the base of a layer is often nearer to the true one.
 - |Fix| **Files of BERT.** The topography of a line written with ``x``, ``y`` and ``z`` was ignored, without a message. Read such lines again. See :ref:`guide-ert-real-hills`.
 - |Fix| **Files of Res2dinv.** WATex uses what they say after the measurements: fixed regions, known layers, water. A line whose file has one of them, or a topography
   with horizontal distances, gives another section than in 2.2. See :ref:`guide-ert-res2dinv-file`.

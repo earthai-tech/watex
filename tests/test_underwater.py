@@ -191,13 +191,20 @@ def test_wrong_water(river):
         flat.with_water(-2, depth=1)
 
 
+def test_a_volume_counts_the_water(lake):
+    lines = {
+        name: (lake, [(0, y), (46, y)])
+        for name, y in (("one", 0), ("two", 4), ("three", 8))
+    }
+    # The noise of these lines is 2 %.
+    under = wx.ERT3D(error=0.02).fit(lines).block_.at(23, 4)
+    first = under[under["depth"] < 2]["resistivity"]
+    assert first.median() == pytest.approx(60, rel=0.3)
+
+
 def test_what_does_not_calculate_the_water(lake):
     with pytest.raises(ValidationError, match="solver='watex'"):
         wx.ERT(solver="pygimli").fit(lake)
-    path = [(0, 0), (46, 0)]
-    other = [(0, 5), (46, 5)]
-    with pytest.raises(SurveyError, match="under water"):
-        wx.ERT3D().fit({"one": (lake, path), "two": (lake, other)})
     dry = lake.select(np.ones(len(lake), bool))
     dry.known = {}
     with pytest.raises(SurveyError, match="same water"):
