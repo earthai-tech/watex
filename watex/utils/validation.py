@@ -76,13 +76,16 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     # "AB" alone is not here: it can mean the full or the half spacing.
     "ab2": ("ab/2",),
     "mn2": ("mn/2",),
-    "easting": ("east", "x", "utmx"),
-    "northing": ("north", "y", "utmy"),
+    "easting": ("east", "x", "utmx", "xcollar", "collarx"),
+    "northing": ("north", "y", "utmy", "ycollar", "collary"),
     "longitude": ("lon", "long"),
     "latitude": ("lat",),
     "x": ("distance", "station", "position", "pk", "chainage", "里程"),
     "elevation": (
         "z",
+        "zcollar",
+        "collarz",
+        "rl",
         "elev",
         "altitude",
         "alt",
@@ -132,7 +135,13 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     ),
     "bedrock": ("socle", "rock"),
     "inflow": ("ae", "arrivéesdeau", "arrivéedeau", "inflows"),
-    "static_level": ("ns", "niveaustatique", "staticlevel"),
+    "static_level": (
+        "ns",
+        "niveaustatique",
+        "staticlevel",
+        "staticwaterlevel",
+        "swl",
+    ),
     "pump_x": ("pumpx", "xpump", "pumpedx", "xpumped"),
     "pump_depth": (
         "pumpdepth",

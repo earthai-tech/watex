@@ -6,6 +6,26 @@ Glossary
 .. glossary::
    :sorted:
 
+   collar
+      Top of a borehole: its place on the map and its elevation. See
+      :ref:`guide-borehole-tables`.
+
+   core recovery
+      Part of the core that came out of the ground, in percent of the length drilled. See
+      :ref:`guide-borehole-core`.
+
+   RQD
+      Rock quality designation: part of the core in pieces longer than 10 cm, in percent.
+      Under 50, the rock is poor. See :ref:`guide-borehole-core`.
+
+   true thickness
+      Thickness of a body at a right angle to it. A borehole that crosses it at another
+      angle shows a longer length. See :ref:`guide-borehole-intervals`.
+
+   control samples
+      Samples with a known answer, sent to a laboratory with the real ones: standards,
+      blanks and duplicates. See :ref:`guide-assay-control`.
+
    ionic balance
       Difference between the positive and the negative ions of a water analysis, in
       percent of their sum. A large one means a wrong analysis, not a bad water. See

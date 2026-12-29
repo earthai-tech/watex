@@ -30,6 +30,8 @@ _PUBLIC = {
     "Ground2D": "forward",
     "Ground3D": "forward",
     "KnownVolume": "mesh",
+    "AssayControl": "boreholes",
+    "Boreholes": "boreholes",
     "ContaminantFlux": "hydrology",
     "DataProcessor": "processing",
     "DataStatistics": "statistics",

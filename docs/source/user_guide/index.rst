@@ -24,6 +24,7 @@ User guide
    resistivity/index
    polarization/index
    planning/index
+   boreholes/index
    hydrogeology/index
    rivers/index
    prediction/index

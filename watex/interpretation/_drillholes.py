@@ -19,11 +19,20 @@ _NAMES = {
         *("holeid", "bhid", "borehole", "drillhole", "dhid", "id"),
         *("name", "site", "sondage", "forage", "trou", "well"),
     ),
-    "from": ("top", "start", "de", "depthfrom", "fromm"),
-    "to": ("bottom", "base", "end", "a", "à", "depthto", "tom"),
+    "from": (
+        *("top", "start", "de", "depthfrom", "fromm", "fromdepth"),
+        *("depthtop", "topdepth"),
+    ),
+    "to": (
+        *("bottom", "base", "end", "a", "à", "depthto", "tom"),
+        *("todepth", "depthbottom", "bottomdepth"),
+    ),
     "density": ("sg", "specificgravity", "densite", "densité"),
-    "length": ("depth", "totaldepth", "eoh", "maxdepth", "profondeur"),
-    "azimuth": ("azi", "bearing", "azimut"),
+    "length": (
+        *("depth", "totaldepth", "td", "eoh", "maxdepth"),
+        "profondeur",
+    ),
+    "azimuth": ("azi", "az", "bearing", "azimut"),
     "dip": ("inclination", "plunge", "pendage", "inclinaison"),
     "depth": ("at", "surveydepth", "profondeur"),
 }
@@ -289,6 +298,36 @@ def _open(table: Any, name: str) -> pd.DataFrame:
     return table
 
 
+def match_names(
+    table: pd.DataFrame,
+    wanted: list[str],
+    columns: Mapping[str, str] | None,
+) -> dict[Any, str]:
+    """Return the name of WATex for each column that has one."""
+    given = {
+        yours: ours
+        for yours, ours in (columns or {}).items()
+        if yours in table.columns and ours in wanted
+    }
+    names = dict(given)
+    plain = {normalize_name(c): c for c in table.columns}
+    for one in wanted:
+        if one in names.values():
+            continue
+        for other in (one, *_NAMES.get(one, ())):
+            yours = plain.get(other)
+            if yours is not None and yours not in names:
+                names[yours] = one
+                break
+    if "easting" in wanted:
+        # The usual spellings of coordinates are known elsewhere.
+        for ours in ("easting", "northing", "elevation"):
+            if ours in wanted and ours not in names.values():
+                found, _ = find_columns(table, [], [ours])
+                names |= {yours: o for o, yours in found.items()}
+    return names
+
+
 def _find(
     table: pd.DataFrame,
     name: str,
@@ -297,27 +336,7 @@ def _find(
     columns: Mapping[str, str] | None,
 ) -> pd.DataFrame:
     """Return the columns with the names of WATex, as numbers."""
-    given = {
-        yours: ours
-        for yours, ours in (columns or {}).items()
-        if yours in table.columns and ours in (*needed, *optional)
-    }
-    names = dict(given)
-    plain = {normalize_name(c): c for c in table.columns}
-    for one in (*needed, *optional):
-        if one in names.values():
-            continue
-        for other in (one, *_NAMES.get(one, ())):
-            yours = plain.get(other)
-            if yours is not None and yours not in names:
-                names[yours] = one
-                break
-    if "easting" in needed:
-        # The usual spellings of coordinates are known elsewhere.
-        for ours in ("easting", "northing", "elevation"):
-            if ours not in names.values():
-                found, _ = find_columns(table, [], [ours])
-                names |= {yours: o for o, yours in found.items()}
+    names = match_names(table, [*needed, *optional], columns)
     lost = [one for one in needed if one not in names.values()]
     if lost:
         raise SurveyError(

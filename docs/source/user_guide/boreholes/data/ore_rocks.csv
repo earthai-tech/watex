@@ -1,0 +1,63 @@
+BHID,FROM,TO,rock,alteration
+D1,0.0,6.0,saprolite,propylitic
+D1,6.0,117.7,andesite,propylitic
+D1,117.7,120.0,andesite,sericitic
+D2,0.0,6.0,saprolite,propylitic
+D2,6.0,172.1,andesite,propylitic
+D2,172.1,183.9,andesite,sericitic
+D2,183.9,186.2,breccia,sericitic
+D2,186.2,188.6,breccia,silicic
+D2,188.6,190.0,quartz vein,silicic
+D3,0.0,6.0,saprolite,propylitic
+D3,6.0,228.8,andesite,propylitic
+D3,228.8,240.7,andesite,sericitic
+D3,240.7,243.1,breccia,sericitic
+D3,243.1,245.4,breccia,silicic
+D3,245.4,255.4,quartz vein,silicic
+D3,255.4,257.7,breccia,silicic
+D3,257.7,260.0,breccia,sericitic
+D4,0.0,6.0,saprolite,propylitic
+D4,6.0,107.3,andesite,propylitic
+D4,107.3,119.4,andesite,sericitic
+D4,119.4,120.0,breccia,sericitic
+D5,0.0,6.0,saprolite,propylitic
+D5,6.0,160.1,andesite,propylitic
+D5,160.1,171.8,andesite,sericitic
+D5,171.8,174.1,breccia,sericitic
+D5,174.1,176.4,breccia,silicic
+D5,176.4,188.8,quartz vein,silicic
+D5,188.8,190.0,breccia,silicic
+D6,0.0,6.0,saprolite,propylitic
+D6,6.0,215.2,andesite,propylitic
+D6,215.2,226.8,andesite,sericitic
+D6,226.8,229.1,breccia,sericitic
+D6,229.1,231.4,breccia,silicic
+D6,231.4,244.1,quartz vein,silicic
+D6,244.1,246.4,breccia,silicic
+D6,246.4,248.7,breccia,sericitic
+D6,248.7,260.0,andesite,sericitic
+D7,0.0,6.0,saprolite,propylitic
+D7,6.0,97.3,andesite,propylitic
+D7,97.3,109.2,andesite,sericitic
+D7,109.2,111.6,breccia,sericitic
+D7,111.6,114.0,breccia,silicic
+D7,114.0,120.0,quartz vein,silicic
+D8,0.0,6.0,saprolite,propylitic
+D8,6.0,151.5,andesite,propylitic
+D8,151.5,163.5,andesite,sericitic
+D8,163.5,166.0,breccia,sericitic
+D8,166.0,168.4,breccia,silicic
+D8,168.4,181.6,quartz vein,silicic
+D8,181.6,184.0,breccia,silicic
+D8,184.0,186.4,breccia,sericitic
+D8,186.4,190.0,andesite,sericitic
+D9,0.0,6.0,saprolite,propylitic
+D9,6.0,206.7,andesite,propylitic
+D9,206.7,218.6,andesite,sericitic
+D9,218.6,220.9,breccia,sericitic
+D9,220.9,223.3,breccia,silicic
+D9,223.3,236.5,quartz vein,silicic
+D9,236.5,238.9,breccia,silicic
+D9,238.9,241.2,breccia,sericitic
+D9,241.2,253.0,andesite,sericitic
+D9,253.0,260.0,andesite,propylitic

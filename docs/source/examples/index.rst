@@ -249,6 +249,22 @@ Survey planning and rock physics
    Check with pyGIMLi and SimPEG </user_guide/planning/solvers>
       One line, three programs, the same section.
 
+Boreholes for water and for ore
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. example-cards::
+   :family: Boreholes
+   :columns: 3
+
+   Logs and lines of boreholes </user_guide/boreholes/tables>
+      Find the errors of the tables, draw a log, and guide a section.
+
+   Sheet of a water borehole </user_guide/boreholes/water>
+      The tubes, the gravel, and the screens that miss the main inflow.
+
+   Rich intervals and laboratory </user_guide/boreholes/ore>
+      Inclined boreholes, true thickness, and control samples.
+
 Hydrogeology and water quality
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
