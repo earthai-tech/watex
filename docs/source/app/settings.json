@@ -67,6 +67,36 @@
    "text": "<i>Points only</i> removes the line."
   }
  ],
+ "Self-potential": [
+  {
+   "title": "Number of sources",
+   "text": "How many simple bodies to look for. <i>Automatic</i> adds one only if the data really need it."
+  },
+  {
+   "title": "Shape",
+   "text": "Shape of the sources. The potential alone often can not choose between a sphere and a horizontal cylinder. If you know a channel or a fracture that the line crosses, choose the horizontal cylinder."
+  },
+  {
+   "title": "Greatest depth (m)",
+   "text": "No source is deeper than this. Leave it empty for the usual limit, which follows the length of the profile."
+  },
+  {
+   "title": "Line of the same place",
+   "text": "The ERT, IP or SIP line that gives the resistivity of the ground. Its distances must start at the same place as those of this profile. SBC inverts it first if that was not done."
+  },
+  {
+   "title": "Resistivity without a line (ohm.m)",
+   "text": "One value for all the ground, when you have no line. The water flow is then less exact. It is not used with a line."
+  },
+  {
+   "title": "Error of the data",
+   "text": "Usual error of a potential, in millivolts. Measure some stations two times to know it. 2 mV is usual."
+  },
+  {
+   "title": "Figure",
+   "text": "What to draw. Blue is where water leaves, such as a leak, and red is where it arrives, such as a spring."
+  }
+ ],
  "Maps": [
   {
    "title": "Quantity to show",
@@ -103,6 +133,14 @@
   {
    "title": "Array",
    "text": "SBC recognizes the array from the places of the electrodes: Wenner (alpha, beta or gamma), Schlumberger, gradient, dipole-dipole, pole-dipole or pole-pole. There is nothing to choose, and a line can have several arrays."
+  },
+  {
+   "title": "Electrodes",
+   "text": "Electrodes in boreholes, or beside the line. A table can have them: write their depths under the ground in the columns <i>a_depth</i>, <i>b_depth</i>, <i>m_depth</i> and <i>n_depth</i>, or how far they are beside the line in <i>a_aside</i> and the others (m). The files of Res2dinv for boreholes and for these arrays open too. The section is that of the ground under the line."
+  },
+  {
+   "title": "Join the parts of a line",
+   "text": "A long line is often measured in parts, with a few cables that move along it. One section of all the parts is better than one for each: the ground under the ends is seen from both sides. Write where each part starts on the whole line. Tick <i>Backwards</i> if a part was measured towards the start. SBC tells how much the parts differ where they repeat a measurement: more than a few percent often means a wrong start, or another season."
   },
   {
    "title": "Method",
@@ -245,6 +283,24 @@
   {
    "title": "Lines of equal score",
    "text": "Draw a thin line at each 0.1, and a thick one around the anomalies."
+  }
+ ],
+ "Top of the rock": [
+  {
+   "title": "Top of the rock",
+   "text": "A line on the section, where the resistivity passes the limit, without a borehole. On simulated grounds the usual error of the depth was 4 to 12% with sharp limits, and 11 to 17% with smooth ones. A weathered rock changes slowly, so its top depends on the limit. Compare with a borehole when you have one."
+  },
+  {
+   "title": "Limit of the rock",
+   "text": "The resistivity (ohm.m) that separates the rock and its cover. Leave it empty: SBC then takes the middle between the two. Write one if you know the rocks of the place."
+  },
+  {
+   "title": "Look under",
+   "text": "Leave out the ground above this depth (m), for example a dry crust or a road that is as resistive as the rock."
+  },
+  {
+   "title": "It conducts better than its cover",
+   "text": "Find the top of a layer that is less resistive than what is over it, such as clay or salt water under dry sand."
   }
  ],
  "Leachate, for a landfill": [
