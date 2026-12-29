@@ -95,7 +95,7 @@ Here the rock moves by less than a metre, and the old bed stays at its place. Th
 Decision
 --------
 
-1. Put the pier of the river between 66 and 78 m, where the rock is 3 to 4 m under the mud.
+1. Put the pier of the river between 66 and 78 m, where the rock is under 3 to 4 m of mud.
 2. Cross the part from 80 to 100 m with one span, without a pier in the old bed.
 3. Use the first borehole at 72 m, to confirm the rock and its strength. Use the second one near 90 m, to check the old bed: if the rock is shallow there, the section is wrong and all the plan must be seen again.
 4. Give the depth of these two boreholes to :meth:`~watex.ERT.refine`, and draw the rock again.

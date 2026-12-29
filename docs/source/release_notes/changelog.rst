@@ -43,6 +43,9 @@ Added
 - |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
   (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
   :ref:`guide-ert-dots`.
+- |Docs| Six more studies in the :ref:`examples <examples>`: a long line :ref:`over hills <example-hills>`, the :ref:`piers of a bridge <example-bridge>` in a river, a
+  :ref:`cavity between two boreholes <example-cavity>`, the :ref:`leachate to pump <example-leachate>` from a landfill, a pit of :ref:`buried waste <example-waste>` in 3D, and
+  :ref:`boreholes against a section <example-boreholes>`.
 - |Docs| :ref:`guide-ert-real-hills`: two long lines with topography, from published data, beside the sections of pyGIMLi.
 - |Docs| :ref:`guide-ert-res2dinv`: five real lines beside their published sections, and the options of WATex that give each kind of section.
 - |Feature| :class:`~watex.TargetSection`: leachate in a landfill, or another target, from the resistivity and the polarization together, with
