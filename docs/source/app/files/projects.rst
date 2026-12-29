@@ -23,7 +23,7 @@ What a project holds
      - The data, the steps and the settings. Press **Find the station** again after you open it: it takes less
        than a second
    * - Lines
-     - The data, the steps, the settings with the known zones, the topography, and the inverted sections with their
+     - The data, the steps, the settings with the known zones, the topography, the water over the electrodes, and the inverted sections with their
        iterations
    * - Several lines together
      - The places of the lines, the boreholes, the settings, the order and the angle

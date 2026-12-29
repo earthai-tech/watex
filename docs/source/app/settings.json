@@ -812,5 +812,23 @@
    "title": "Distances measured on the slope",
    "text": "Tick this box if the distances come from a tape laid on the ground. SBC changes them into horizontal ones, also those of the electrodes. Leave it empty for distances of a GPS, a total station or a map."
   }
+ ],
+ "Water over the electrodes": [
+  {
+   "title": "Water over the electrodes",
+   "text": "For electrodes that lie on the bottom of a river, a lake or the sea. The topography is then the bottom. The current also goes through the water, so without it the first metres of the ground come out false. Do not use it for electrodes that float. A Res2dinv file can already have it."
+  },
+  {
+   "title": "Resistivity of the water",
+   "text": "Measure it at the place, with a conductivity meter: 10,000 divided by the conductivity in µS/cm gives ohm.m. A wrong value gives a false section, and the RMS does not show it."
+  },
+  {
+   "title": "Surface of the water",
+   "text": "Its elevation, in the same system as the topography. Electrodes that are higher are on dry ground, as on the sides of a river. Over a flat bottom you can write the depth of the water."
+  },
+  {
+   "title": "Ends of the water",
+   "text": "Leave them empty: all the ground below the surface is then under water. Write them if some low ground is dry, for instance behind a dyke."
+  }
  ]
 }

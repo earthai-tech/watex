@@ -22,6 +22,12 @@ you all of them at once.
    * - Version
      - Date
      - What it brought
+   * - .. _app-0-45:
+
+       0.45
+     - Not released yet
+     - :ref:`Water over the electrodes <app-water>`: lines on the bottom of a river, a lake or the sea. It is also read from a
+       RES2DINV file
    * - .. _app-0-44:
 
        0.44
