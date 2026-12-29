@@ -125,8 +125,11 @@ def test_what_is_refused():
         ElectricalSurvey(table)
     path = pd.DataFrame({"easting": [0, 19], "northing": [0, 0]})
     values = near.with_data(resistivity=np.full(len(near), 50.0))
-    with pytest.raises(SurveyError, match="beside it"):
-        wx.ERT3D().fit({"L1": (values, path), "L2": (values, path)})
+    # In a volume, the electrodes have their true places.
+    lines = {"L1": (values, path), "L2": (values, path + [0, 5])}
+    volume = wx.ERT3D().fit(lines)
+    found = volume.block_.at(10, 2)["resistivity"]
+    assert np.allclose(found, 50, rtol=0.02)
 
 
 @pytest.fixture(scope="module")

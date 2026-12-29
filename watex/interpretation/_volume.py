@@ -833,6 +833,9 @@ def _find_bad_contacts(tracks: list[_Line], log: list[str]) -> None:
     volume that fits the data does not show it.
     """
     for track in tracks:
+        if track.survey.buried:
+            # Its measurements have no neighbours to compare with.
+            continue
         work = DataProcessor().fit(track.survey).work_
         found = find_electrodes(work)
         if found:

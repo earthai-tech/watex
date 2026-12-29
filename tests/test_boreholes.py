@@ -390,15 +390,17 @@ def test_processing_between_boreholes(line):
         work.apply("scale_electrodes", spacing=2)
 
 
-def test_one_volume_refuses_boreholes(line):
+def test_one_volume_takes_boreholes(line):
     path = pd.DataFrame({"easting": [0, 14], "northing": [0, 0]})
-    with pytest.raises(SurveyError, match="in boreholes"):
-        wx.ERT3D().fit(
-            {
-                "L1": (line, path),
-                "L2": (line, path.assign(northing=5)),
-            }
-        )
+    lines = {
+        name: (line, path.assign(northing=north))
+        for name, north in (("L1", 0), ("L2", 4), ("L3", 8))
+    }
+    model = wx.ERT3D(error=0.02).fit(lines)
+    assert model.survey_.buried
+    under = model.block_.at(7, 4)
+    rho = np.interp([1.5, 6], under["depth"], under["resistivity"])
+    assert rho[0] > 250 and rho[1] < 150
 
 
 def test_water_over_the_boreholes(plan):

@@ -21,6 +21,7 @@ from _look import dress
 import watex as wx
 
 IMAGES = Path(__file__).parents[1] / "source" / "images"
+LEVELS = [-45, -35, -25, -15, -5, 5, 15, 25, 35, 45]
 SURVEYS = (0, 1, 4, 10, 40)
 PLACES = {
     "rain": (1.2, 2.6),
@@ -93,7 +94,7 @@ def do_water(folder):
         for name, easting in PLACES.items():
             zone = lapse.zone(easting, (0.8, 2), depth)
             print(name, depth, zone["change"].round().to_dict())
-    figure = lapse.plot(depths=[0.1, 0.4, 0.8])
+    figure = lapse.plot(depths=[0.1, 0.4, 0.8], levels=LEVELS)
     save(figure, "volume_infiltration.png")
 
 
