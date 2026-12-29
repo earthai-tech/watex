@@ -322,7 +322,7 @@ def _sort(
     group: NDArray, abmn: NDArray
 ) -> tuple[list[NDArray], list[NDArray]]:
     names = np.unique(group)
-    first = np.append(group, -1)[abmn].max(axis=1)
+    first = np.append(group, np.int64(-1))[abmn].max(axis=1)
     return (
         [np.flatnonzero(group == n) for n in names],
         [np.flatnonzero(first == n) for n in names],

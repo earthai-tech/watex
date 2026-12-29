@@ -598,7 +598,7 @@ class SiteSurvey:
         some = grouped.mean(numeric_only=True)
         for name in names:
             some[name] = grouped[name].first()
-        new = np.append(group.to_numpy(), FAR)
+        new = np.append(group.to_numpy(), np.int64(FAR))
         rows = new[self.data[list(POLES)].to_numpy()]
         data = self.data.copy()
         data[list(POLES)] = rows
@@ -1042,7 +1042,7 @@ def join_sites(
     )
     table = pd.concat(data, ignore_index=True)
     poles = table[list(POLES)].to_numpy()
-    table[list(POLES)] = np.append(new, FAR)[poles]
+    table[list(POLES)] = np.append(new, np.int64(FAR))[poles]
     if "resistance" in table and table["resistance"].notna().all():
         table = table.drop(columns="resistivity", errors="ignore")
     out = SiteSurvey(
