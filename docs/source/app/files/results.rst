@@ -68,7 +68,8 @@ the number of measurements in use, the settings, the RMS, and the versions of SB
 
 A line can also go to Surfer and to other programs that make grids. Choose *Points for Surfer* (``.dat``): one row for
 each block of the figure, with ``x``, the height ``z``, the resistivity, the conductivity (mS/m) and the polarization if
-there is one. Without topography, ``z`` is minus the depth.
+there is one. Without topography, ``z`` is minus the depth. *Grid for Surfer* (``.grd``) has the resistivity at regular places,
+ready to draw.
 
 In the table of a line, ``x`` is the distance along the line. To put several lines on a map, add the
 coordinates of each line first. In Python, ``pandas.read_csv`` reads these tables.

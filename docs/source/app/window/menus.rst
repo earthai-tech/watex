@@ -37,7 +37,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
      - Layers to edit by hand, split, delete, equivalent models
    * - Line
      - Topography, :ref:`water over the electrodes <app-water>`, :ref:`blocks, known zones and limits <app-line-settings>`, :ref:`compare kinds of sections <app-compare-kinds>`, :ref:`errors of the measurements and RMS after
-       each iteration <app-line-checks>`
+       each iteration <app-line-checks>`, :ref:`join the parts of a line <app-join-parts>`
    * - Section
      - Section between soundings, :ref:`several lines on one page <app-compare>`, and lines in 3D
    * - Window
@@ -92,7 +92,7 @@ File
      - PNG, PDF or SVG; a web page for lines in 3D
    * - Export results
      -
-     - CSV or Excel; points for Surfer for a line
+     - CSV or Excel; points or a grid for Surfer for a line
    * - Write the report
      -
      - A :ref:`complete report <app-report-write>` in Word or PDF, with the results that you choose

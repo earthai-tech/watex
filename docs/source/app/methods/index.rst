@@ -32,3 +32,4 @@ Methods in SBC
    sip
    ssip
    topography
+   boreholes_and_parts

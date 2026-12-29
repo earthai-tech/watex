@@ -27,7 +27,8 @@ you all of them at once.
        0.45
      - Not released yet
      - :ref:`Water over the electrodes <app-water>`: lines on the bottom of a river, a lake or the sea. It is also read from a
-       RES2DINV file
+       RES2DINV file. :ref:`Electrodes in boreholes or beside the line <app-borehole-electrodes>`, :ref:`parts of a line that are
+       joined <app-join-parts>`, the :ref:`top of the rock <app-top-of-rock>`, the conductivity, and a grid for Surfer
    * - .. _app-0-44:
 
        0.44

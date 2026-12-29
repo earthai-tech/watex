@@ -175,7 +175,13 @@ sections are the same.
    * - Display as blocks, and data points as white dots
      - *Look of the sections*: *Blocks*, and *Points on the section*: *As in RES2DINV*
    * - Save in XYZ or Surfer format
-     - ``File > Export results``, *Points for Surfer*
+     - ``File > Export results``, *Points for Surfer* or *Grid for Surfer*
+   * - Electrodes under water
+     - ``Line > Water over the electrodes``: see :ref:`app-water`
+   * - Electrodes in boreholes
+     - Open the file: see :ref:`app-borehole-electrodes`
+   * - Join several files of one line
+     - ``Line > Join the parts of a line``: see :ref:`app-join-parts`
    * - *Model sensitivity*
      - *What the measurements see*
    * - *Topography options*
@@ -244,9 +250,6 @@ What SBC does not have
      - Not in SBC. Change it by hand after the inversion, and look at the RMS
    * - Smooth model with many layers for a sounding (Occam)
      - Not in SBC
-   * - Electrodes under water, or a water layer over the line
-     - Not in SBC. A *Known zone* with the resistivity of the water helps, if all the electrodes are at the bottom
-       of shallow water
    * - IP, MT or TEM soundings
      - Not in SBC. For MT, see `pyCSAMT <https://github.com/earthai-tech/pycsamt>`__
    * - Two dates of the same line
