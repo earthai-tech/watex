@@ -99,8 +99,9 @@ def test_two_ways_to_the_derivatives_agree(plan, monkeypatch):
         monkeypatch.setattr("watex.forward._volume._GATHER", most)
         monkeypatch.setattr("watex.forward._volume._SPARSE", few)
         found.append(grid.solver.sensitivity(rho, blocks, 50)[1])
-    assert np.allclose(found[0], found[1], atol=1e-5)
-    assert np.allclose(found[0], found[2], atol=1e-5)
+    # In single precision, some processors differ by 2e-5.
+    assert np.allclose(found[0], found[1], atol=5e-5)
+    assert np.allclose(found[0], found[2], atol=5e-5)
     # The same change everywhere multiplies all by it.
     assert np.allclose(found[0].sum(axis=1), 1, atol=1e-4)
 
