@@ -1,0 +1,17 @@
+hole,from,to,rock
+F1,0,4,laterite
+F1,4,16,weathered granite
+F1,16,21,fractured granite
+F1,21,62,granite
+F2,0,5,laterite
+F2,5,24,weathered granite
+F2,24,33,fractured granite
+F2,33,70,granite
+F3,0,3,laterite
+F3,3,31,weathered granite
+F3,31,46,fractured granite
+F3,46,75,granite
+F4,0,4,laterite
+F4,4,19,weathered granite
+F4,19,23,fractured granite
+F4,23,58,granite

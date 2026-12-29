@@ -1,0 +1,17 @@
+hole,from,to,fill
+F1,0,6,cement
+F1,6,11,cuttings
+F1,11,14,clay
+F1,14,62,gravel
+F2,0,6,cement
+F2,6,11,cuttings
+F2,11,14,clay
+F2,14,70,gravel
+F3,0,6,cement
+F3,6,11,cuttings
+F3,11,14,clay
+F3,14,75,gravel
+F4,0,6,cement
+F4,6,11,cuttings
+F4,11,14,clay
+F4,14,58,gravel

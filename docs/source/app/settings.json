@@ -97,6 +97,168 @@
    "text": "What to draw. Blue is where water leaves, such as a leak, and red is where it arrives, such as a spring."
   }
  ],
+ "Boreholes": [
+  {
+   "title": "Table under the figure",
+   "text": "The table to read and to correct, in the tab Data. Write in a cell to change it. Your file does not change."
+  },
+  {
+   "title": "Add or replace tables",
+   "text": "SBC knows what a table holds from its columns: places, rocks, tubes, inflows, assays, core or control samples. A new table takes the place of the one that holds the same thing."
+  },
+  {
+   "title": "Remove this table",
+   "text": "SBC forgets the table that is under the figure, such as a sheet of results in a workbook. Your file does not change."
+  },
+  {
+   "title": "Boreholes in use",
+   "text": "Untick a borehole to leave it out of the figures and of the results, for example while its table has an error."
+  },
+  {
+   "title": "Figure",
+   "text": "The log has all the columns of one borehole. The technical sheet needs the tubes and the screens. The line puts the rocks of several boreholes side by side. The control samples judge the laboratory."
+  },
+  {
+   "title": "Borehole",
+   "text": "The borehole of the log or of the technical sheet. Ctrl+Right shows the next one."
+  },
+  {
+   "title": "Columns",
+   "text": "What the log draws, from left to right. The tubes and what is around them are in the technical sheet, so the log hides them at first."
+  },
+  {
+   "title": "From the depth (m)",
+   "text": "The log begins at this depth. Leave it empty to begin at the top."
+  },
+  {
+   "title": "To the depth (m)",
+   "text": "The log ends at this depth. Leave it empty to go to the bottom."
+  },
+  {
+   "title": "Vertical depths",
+   "text": "Depths are along the borehole, as drillers measure them. Tick this for the vertical depth of an inclined borehole."
+  },
+  {
+   "title": "Grades as bars",
+   "text": "One bar for each sample. Without it, a grade is a line with steps."
+  },
+  {
+   "title": "Logarithmic grades",
+   "text": "Useful for a metal such as gold, where few samples are very rich."
+  },
+  {
+   "title": "Column of the rocks",
+   "text": "The column that the technical sheet and the line draw, and that the other studies receive."
+  },
+  {
+   "title": "Names of the rocks",
+   "text": "Beside the log, in a legend, or in the layers themselves. A thin layer has no room for its name."
+  },
+  {
+   "title": "Patterns of the rocks",
+   "text": "Marks such as dots for sand and crosses for granite. They help when the figure is printed in gray."
+  },
+  {
+   "title": "Colors and patterns",
+   "text": "SBC gives a usual color and pattern to each rock. Choose yours here. A rock has the same look in all the boreholes."
+  },
+  {
+   "title": "Unit of the flow",
+   "text": "The unit of the inflows in your table. SBC only writes it: it does not change the numbers."
+  },
+  {
+   "title": "Grade",
+   "text": "The column of the assays to compare with the cut-off."
+  },
+  {
+   "title": "Unit of the grade",
+   "text": "The unit of this column in your table. SBC only writes it."
+  },
+  {
+   "title": "Cut-off grade",
+   "text": "SBC lists the rich intervals above this grade in the tab Interpretation, and colors them in the log."
+  },
+  {
+   "title": "Poor ground inside, up to",
+   "text": "Two rich parts become one interval when the poor ground between them is not longer than this. It lowers the mean grade."
+  },
+  {
+   "title": "Shortest interval",
+   "text": "Shorter intervals are left out."
+  },
+  {
+   "title": "Strike of the body (°)",
+   "text": "Direction of the body on the map, from the north. The body goes down to the right of it. With its dip, SBC gives the true thickness."
+  },
+  {
+   "title": "Dip of the body (°)",
+   "text": "Angle of the body under the horizontal. 90 is a vertical body."
+  },
+  {
+   "title": "Poor core under",
+   "text": "A run of core with less recovery than this is poor. Its grade is less sure, because a part of the rock is lost."
+  },
+  {
+   "title": "Find the good rock",
+   "text": "For a quarry. SBC follows the core of each borehole down to the rock that agrees with your limits, and gives its depth in the tab Interpretation. A granite can be broken over its first metres."
+  },
+  {
+   "title": "Recovery and RQD in",
+   "text": "A field sheet often has the metres of core of each run. A report has the percent of the run. SBC guesses it when you open the tables."
+  },
+  {
+   "title": "RQD, at least (%)",
+   "text": "The part of the core in pieces of 10 cm or more. Under 25 the rock is very poor, and over 75 it is good."
+  },
+  {
+   "title": "Recovery, at least (%)",
+   "text": "The part of the core that came up. Never use it alone: crushed rock can come up complete, in small pieces."
+  },
+  {
+   "title": "Strength, at least (MPa)",
+   "text": "Compressive strength of the rock. A run without a test is judged by the other limits."
+  },
+  {
+   "title": "Strength from the point load",
+   "text": "The strength is the point load index Is50 multiplied by this number, usually from 20 to 25. Measure it on a few samples in a laboratory."
+  },
+  {
+   "title": "Los Angeles, at most (%)",
+   "text": "How much of the stone wears in this test. A low value is a better stone. Take the limit from the rules of your project: the LBTP of Côte d'Ivoire (1977) asked for 35 for a road. A part without a test is judged by the other limits."
+  },
+  {
+   "title": "Micro-Deval, at most (%)",
+   "text": "Wear of the stone with water. A low value is a better stone. Take the limit from the rules of your project: the LBTP of Côte d'Ivoire (1977) asked for 10 for a road."
+  },
+  {
+   "title": "Detection limit",
+   "text": "The smallest grade that the laboratory can see. The control samples need it: a blank fails above five times this value."
+  },
+  {
+   "title": "From the borehole",
+   "text": "Start of the line. Automatic takes the two boreholes that are the farthest from each other."
+  },
+  {
+   "title": "To the borehole",
+   "text": "End of the line. The other boreholes are put on the line where they are the nearest."
+  },
+  {
+   "title": "Greatest distance (m)",
+   "text": "Boreholes farther than this from the line are left out, also when you give them to a line of electrodes."
+  },
+  {
+   "title": "Without the elevations",
+   "text": "All the boreholes begin at the same level. SBC does it alone when an elevation is missing."
+  },
+  {
+   "title": "Use in another study",
+   "text": "A line of electrodes receives the depth of a rock, and keeps it at the next inversion. A quarry and a view in 3D receive the rocks, or the good rock of the cores. An ore receives the places, the directions and the assays."
+  },
+  {
+   "title": "Rock",
+   "text": "The rock whose top the boreholes give to a line of electrodes. The line needs its coordinates. A quarry receives all the rocks, except with <b>Good rock of the cores</b>: it then receives the rock that agrees with your limits."
+  }
+ ],
  "Maps": [
   {
    "title": "Quantity to show",

@@ -3,7 +3,7 @@
 How to read the guide
 =====================
 
-The guide has nine parts. Eight of them teach the methods, from the field to the choice of a site, and the last one has
+The guide has ten parts. Nine of them teach the methods, from the field to the choice of a site, and the last one has
 :ref:`tutorials <guide-tutorials>` with real field data. In the list of the parts, the arrow of a chapter shows what it
 holds.
 
@@ -136,6 +136,32 @@ A simulation says before the field work if a target can be seen. Rock physics sa
    * - Check a section with pyGIMLi or SimPEG
      - A line of measurements
      - :doc:`planning/solvers`
+
+Boreholes for water and for ore
+-------------------------------
+
+A borehole says what the ground is really made of, at one place. Its tables are read once, checked, then used by the other methods.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 32 28
+   :class: wx-choose
+
+   * - You want to
+     - You have
+     - Read
+   * - Check the tables, draw a log, guide a section
+     - Any boreholes
+     - :doc:`boreholes/tables`
+   * - Know if the screens are in front of the water
+     - The construction and the inflows
+     - :doc:`boreholes/water`
+   * - Find the rich intervals and check the laboratory
+     - Samples, directions and control samples
+     - :doc:`boreholes/ore`
+   * - Know where the good rock begins, for a quarry
+     - Cored boreholes: recovery, RQD, strength, laboratory tests
+     - :doc:`boreholes/quarry`
 
 Hydrogeology and water quality
 ------------------------------

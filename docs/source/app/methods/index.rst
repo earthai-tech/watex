@@ -33,4 +33,5 @@ Methods in SBC
    ssip
    self_potential
    topography
+   boreholes
    boreholes_and_parts

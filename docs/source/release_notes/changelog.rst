@@ -30,6 +30,15 @@ Added
 
 - |Feature| ``style="sharp"`` of :class:`~watex.ERT` and of the IP methods: few limits, of any contrast. A strong rock under a weathered
   layer is no longer made weaker than the measurements say. See :ref:`guide-ert-strong-rock`.
+- |Feature| :class:`~watex.Boreholes` holds the boreholes of a site, for water or for ore: it reads the tables, lists every error with its depth,
+  draws logs and lines, and gives the tables to the other methods. See :ref:`guide-boreholes`.
+- |Feature| Water boreholes: :meth:`~watex.Boreholes.plot_well` draws the technical sheet, and :meth:`~watex.Boreholes.check_screens` compares the
+  screens with the inflows. See :ref:`guide-borehole-water`.
+- |Feature| Boreholes for ore: rich intervals with their true thickness, quality of the core, and :class:`~watex.AssayControl` for the standards,
+  the blanks and the duplicates. See :ref:`guide-borehole-ore`.
+- |Feature| Geotechnical coring for quarries: :meth:`~watex.Boreholes.describe_core` describes each run of core, and
+  :meth:`~watex.Boreholes.find_sound_rock` finds where the good rock begins, for :class:`~watex.QuarryEstimate`. See :ref:`guide-borehole-quarry`.
+- |Enhancement| :func:`~watex.make_drillholes` understands ``XCOLLAR``, ``YCOLLAR``, ``ZCOLLAR``, ``AZ`` and ``TD``.
 - |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
 - |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.
 - |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.

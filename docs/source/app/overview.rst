@@ -128,6 +128,8 @@ Methods
      - The tonnes, the grade and the metal of an ore as ranges, from IP lines and boreholes with assays
    * - :ref:`app-quarry`
      - The rock of a quarry as a range, and where to drill next
+   * - :ref:`app-boreholes`
+     - Logs, technical sheets and rich intervals, from the tables of boreholes for water or for ore
    * - :ref:`app-landfill`
      - The leachate and the water of a landfill, from the resistivity and the polarization
    * - :ref:`app-monitoring`
