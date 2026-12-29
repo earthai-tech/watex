@@ -44,6 +44,9 @@ Added
   :meth:`~watex.WaterContent.check_samples` hides each borehole in turn. ``watex water-content`` does it in a terminal. With a chargeability, it takes away the current along the grains. See :ref:`guide-water-content`.
 - |Feature| :class:`~watex.TimeLapse` follows the polarization too, with ``TimeLapse(IP())``, and :class:`~watex.ZoneWatch` raises alarms on it with ``value="polarization"``. See :ref:`guide-monitoring-landfill`.
 - |Feature| ``TimeLapse.fit(temperatures=)`` takes away the effect of the season. :func:`~watex.season_temperature` estimates the temperature of the ground at each date.
+- |Feature| :func:`~watex.read_ert` reads the other parts of a Res2dinv file: the fixed regions, the known limits between layers, the floating
+  electrodes, the coordinates, the remote electrodes and the percent frequency effect. :class:`~watex.ERT` uses what the file says of the ground. See :ref:`guide-ert-res2dinv-file`.
+- |New| :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, and :class:`~watex.TimeLapse` takes it.
 - |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 
 Changed
@@ -55,6 +58,11 @@ Changed
 Fixed
 ~~~~~
 
+- |Fix| :func:`~watex.read_ert` left out the fixed regions, the known limits and the water of a Res2dinv file without saying it. It uses them now, and warns when
+  the electrodes were under water, because this is not calculated yet.
+- |Fix| When the topography of a Res2dinv file has horizontal distances (number 1), those of the electrodes follow the slope, as the manual of Res2dinv says. WATex took
+  them as horizontal. On a slope of 10 degrees, the line was 1.5 % too long.
+- |Fix| A file with electrodes in a borehole is refused with a clear message. Some were read as if all the electrodes were on the ground.
 - |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
 
 .. _changelog-2-2-0:

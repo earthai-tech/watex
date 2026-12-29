@@ -115,6 +115,9 @@ class SpectralSurvey:
             )
             for s, row in zip(self.surveys, rows, strict=True)
         ]
+        for survey in self.surveys:
+            survey.known = first.known
+            survey.coordinates = first.coordinates
 
     def __len__(self) -> int:
         return len(self.surveys[0])

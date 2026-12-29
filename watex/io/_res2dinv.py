@@ -1,0 +1,669 @@
+"""Read the files of Res2dinv, with all their parts."""
+
+from __future__ import annotations
+
+import re
+import warnings
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from ..api.typing import NDArray
+from ..exceptions import SurveyError, WatexWarning
+from ..survey import ElectricalSurvey
+
+__all__ = ["Res2dinvFile", "read_res2dinv"]
+
+_NAN = float("nan")
+_GENERAL = 11
+# Res2dinv number of an array: its positions a, b, m and n, for the
+# first electrode at 0, a dipole s and a separation n.
+_ARRAYS = {
+    1: ("Wenner", lambda s, n: (0, 3 * s, s, 2 * s)),
+    2: ("pole-pole", lambda s, n: (0, _NAN, s, _NAN)),
+    3: (
+        "dipole-dipole",
+        lambda s, n: (s, 0, s + n * s, 2 * s + n * s),
+    ),
+    4: ("Wenner beta", lambda s, n: (s, 0, 2 * s, 3 * s)),
+    5: ("Wenner gamma", lambda s, n: (0, 2 * s, s, 3 * s)),
+    6: ("pole-dipole", lambda s, n: (0, _NAN, n * s, n * s + s)),
+    7: (
+        "Wenner-Schlumberger",
+        lambda s, n: (0, 2 * n * s + s, n * s, n * s + s),
+    ),
+}
+_WITHOUT_N = (1, 2, 4, 5)
+# These arrays need electrodes that are not on the line.
+_LATER = {
+    8: "equatorial dipole-dipole, with two parallel dipoles",
+    10: "pole-dipole, with the current beside the line",
+    12: "electrodes in boreholes",
+    13: "electrodes in boreholes",
+}
+# Two heights at one place that differ by less than this part of the
+# electrode spacing are the same electrode.
+_SAME = 0.05
+# With a weight of 1, Res2dinv lets a known region change as the rest.
+_FREE = 0.5
+# How well the resistivity of the water is known, as a part of it.
+_WATER = 0.05
+# Part of the voltage that a remote electrode can change, before the
+# person must know it.
+_REMOTE = 0.2
+
+
+@dataclass
+class Res2dinvFile:
+    """What a file says.
+
+    Attributes
+    ----------
+    table : DataFrame
+        The measurements, for :class:`~watex.ElectricalSurvey`.
+    ground : DataFrame or None
+        ``x`` and ``elevation`` of points of the ground.
+    tape : bool
+        The distances of the electrodes follow the slope.
+    ground_tape : bool
+        Those of the points of the ground too.
+    frequency : float or None
+        Frequency of the current (Hz).
+    known : dict
+        ``zones`` and ``borders``, as in ``SectionSettings``.
+    coordinates : DataFrame or None
+        Places on the Earth of some points of the line.
+    dates : dict
+        For a file with several dates: the resistivity, or the
+        resistance, at each one. 0 is a missing measurement.
+    log : list of str
+        What was understood.
+    """
+
+    table: pd.DataFrame
+    ground: pd.DataFrame | None = None
+    tape: bool = False
+    ground_tape: bool = False
+    frequency: float | None = None
+    known: dict[str, list[Any]] = field(default_factory=dict)
+    coordinates: pd.DataFrame | None = None
+    dates: dict[str, NDArray] = field(default_factory=dict)
+    log: list[str] = field(default_factory=list)
+
+
+class _Lines:
+    """The lines of a file, read one after the other."""
+
+    def __init__(self, lines: list[str]) -> None:
+        self.lines, self.at = lines, 0
+
+    def next(self) -> str:
+        """Return a line and go to the one after."""
+        self.at += 1
+        return self.lines[self.at - 1]
+
+    def numbers(self) -> list[float]:
+        return _numbers(self.next())
+
+    def count(self) -> int:
+        return int(self.numbers()[0])
+
+    def flag(self) -> int:
+        """Return a number, or 0 at the end of the file."""
+        self.skip_empty()
+        return self.count() if self.at < len(self.lines) else 0
+
+    def skip_empty(self) -> None:
+        while self.at < len(self.lines) and not self.lines[self.at]:
+            self.at += 1
+
+    def says(self, *words: str) -> bool:
+        """Tell if the next line begins with one of these words."""
+        if self.at >= len(self.lines):
+            return False
+        return self.lines[self.at].lower().startswith(words)
+
+    def points(self, count: int, size: int = 2) -> NDArray:
+        rows = [self.numbers()[:size] for _ in range(count)]
+        out = np.array(rows, dtype=float)
+        if out.shape != (count, size):
+            raise ValueError("a list of points is not complete")
+        return out
+
+
+def read_res2dinv(path: Path) -> Res2dinvFile:
+    """Read a file: IP, errors, dates, topography, known ground."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = _Lines([line.strip() for line in text.splitlines()])
+    try:
+        return _parse(lines)
+    except (IndexError, ValueError) as error:
+        if isinstance(error, SurveyError):
+            raise
+        raise SurveyError(
+            f"{path.name!r} does not follow the Res2dinv format: "
+            f"{error}."
+        ) from error
+
+
+def _parse(lines: _Lines) -> Res2dinvFile:
+    log: list[str] = []
+    # Title and spacing.
+    lines.next()
+    unit = lines.numbers()[0]
+    kind = lines.count()
+    resistance, remote, exact = False, {}, True
+    if kind == _GENERAL:
+        if lines.count() == 10:
+            raise _not_yet(10)
+        # A line of text, then 0 or 1.
+        lines.next()
+        resistance = lines.count() == 1
+        if lines.says("type of geometric"):
+            lines.next()
+            lines.next()
+    elif kind in _LATER:
+        raise _not_yet(kind)
+    elif kind not in _ARRAYS:
+        names = ", ".join(f"{k} ({v[0]})" for k, v in _ARRAYS.items())
+        raise SurveyError(
+            f"Array number {kind} of Res2dinv is not read yet. WATex "
+            f"reads {names} and {_GENERAL} (general)."
+        )
+    else:
+        if lines.says("remote electrode"):
+            remote, exact = _read_remote(lines)
+        if lines.says("type of measurement"):
+            lines.next()
+            resistance = lines.count() == 1
+    count = lines.count()
+    # In a general file, 1 is for horizontal distances and 2 for those
+    # of a tape. Elsewhere they are always those of a tape.
+    place_kind = lines.count()
+    # 11 is a chargeability in several windows of time.
+    ip = lines.count()
+    polarized, several = ip in (1, 11), ip == 11
+    name = title = ""
+    window: list[float] = []
+    if polarized:
+        name, title = lines.next().lower(), lines.next().lower()
+        window = lines.numbers()
+    names = _read_dates(lines) if lines.says("time seq") else []
+    errors = lines.says("error estimate")
+    if errors:
+        # The errors have the unit of the data.
+        for _ in range(3):
+            lines.next()
+    if names and (polarized or errors):
+        raise SurveyError(
+            "This file has several dates, with a polarization or "
+            "errors. WATex reads the dates of the resistivity only. "
+            "Write one file for each date."
+        )
+    rows = [
+        _numbers(line)
+        for line in lines.lines[lines.at : lines.at + count]
+    ]
+    if len(rows) < count or len({len(r) for r in rows if r}) > 2:
+        raise SurveyError(
+            f"The file announces {count} measurements, but they could "
+            "not all be read."
+        )
+    lines.at += count
+    hill = None
+    if kind == _GENERAL:
+        place, values, hill = _general(rows, unit)
+    else:
+        place, values = _usual(rows, kind, place_kind == 1)
+    table = pd.DataFrame(place, columns=list("abmn"))
+    value = "resistance" if resistance else "resistivity"
+    table[value] = values[:, 0]
+    if remote and not resistance:
+        _use_remote(table, remote, exact, log)
+    out = Res2dinvFile(table, log=log)
+    if names:
+        if values.shape[1] < len(names):
+            raise ValueError("a date has no measurement")
+        out.dates = {one: values[:, i] for i, one in enumerate(names)}
+    at_value = 1
+    if errors:
+        size = np.abs(values[:, 0])
+        table["error"] = np.maximum(values[:, 1], 1e-6 * size) / size
+        at_value = 2
+    if several:
+        window = _join_windows(values, at_value, window, log)
+    if polarized:
+        _add_polarization(
+            table, values[:, at_value], name, title, window, log
+        )
+    # For a phase, the second number is the frequency.
+    spectral = "phase" in table and len(window) > 1 and window[1] > 0
+    out.frequency = window[1] if spectral else None
+    out.tape = kind != _GENERAL or place_kind == 2
+    _read_end(lines, out)
+    if out.ground is None and hill is not None:
+        out.ground, out.tape = hill, False
+        log.append(
+            "The elevations written beside the electrodes were read."
+        )
+    return out
+
+
+def _not_yet(kind: int) -> SurveyError:
+    return SurveyError(
+        f"Array number {kind} of Res2dinv ({_LATER[kind]}) is not "
+        "read yet. All the electrodes must be on the ground, along "
+        "one line."
+    )
+
+
+def _read_dates(lines: _Lines) -> list[str]:
+    """Read the names of the dates of a time-lapse file."""
+    lines.next()
+    lines.next()
+    count = lines.count()
+    lines.next()
+    unit = lines.next()
+    times = [0.0]
+    for _ in range(count - 1):
+        lines.next()
+        times.append(lines.numbers()[0])
+    if len(set(times)) < count:
+        # Some files repeat the same interval.
+        return [f"date {i}" for i in range(1, count + 1)]
+    return [f"{time:g} {unit}" for time in times]
+
+
+def _read_remote(
+    lines: _Lines,
+) -> tuple[dict[str, NDArray], bool]:
+    """Read where B and N are, when they are not very far."""
+    lines.next()
+    places = {}
+    while lines.says("c2", "p2"):
+        name = "b" if lines.says("c2") else "n"
+        lines.next()
+        places[name] = np.array(lines.numbers()[:2])
+        if len(places[name]) != 2:
+            raise ValueError("a remote electrode needs x and y")
+    exact = not lines.says("approx")
+    if lines.says("approx", "exact"):
+        lines.next()
+    return places, exact
+
+
+def _use_remote(
+    table: pd.DataFrame,
+    remote: dict[str, NDArray],
+    exact: bool,
+    log: list[str],
+) -> None:
+    """Take B and N as infinite, with the right resistivity."""
+    ideal = ElectricalSurvey(table[[*"abmn"]]).geometric_factor
+    extra = np.zeros(len(table))
+    # The voltage is that of A minus that of B, at M and then at N.
+    for source, probe, sign in (("b", "m", -1), ("b", "n", 1)):
+        if source in remote and table[probe].notna().all():
+            extra += sign / _away(table[probe], remote[source])
+    if "n" in remote:
+        extra -= 1 / _away(table["a"], remote["n"])
+        if "b" in remote:
+            extra += 1 / np.linalg.norm(remote["b"] - remote["n"])
+    effect = np.abs(extra * ideal / (2 * np.pi))
+    if effect.max() >= 1:
+        raise SurveyError(
+            "The remote electrodes of this file are so close that "
+            "some voltages have the wrong sign. WATex can not use "
+            "this line yet."
+        )
+    if not exact:
+        true = 2 * np.pi / (2 * np.pi / ideal + extra)
+        table["resistivity"] *= true / ideal
+        log.append(
+            "The apparent resistivity was calculated as if the "
+            "remote electrodes were infinitely far. It was corrected "
+            f"for their true places, by up to {effect.max():.0%}."
+        )
+    names = " and ".join(sorted(remote)).upper()
+    note = (
+        f"The section is calculated with {names} infinitely far. "
+        f"They change the voltage by up to {effect.max():.1%} on a "
+        "uniform ground, which the resistivity already counts."
+    )
+    log.append(note)
+    if effect.max() > _REMOTE:
+        warnings.warn(
+            f"{note} This is a lot: the deep part of the section is "
+            "less sure.",
+            WatexWarning,
+            stacklevel=6,
+        )
+
+
+def _away(place: pd.Series, point: NDArray) -> NDArray:
+    """Return the distance of places of the line to a point."""
+    return np.hypot(place.to_numpy() - point[0], point[1])
+
+
+def _read_end(lines: _Lines, out: Res2dinvFile) -> None:
+    """Read what follows the measurements.
+
+    In order: the topography, the coordinates, the known regions, the
+    water, the known limits. Most files stop before the end, and some
+    programs write their own lines there: the measurements are good
+    even if this part is not.
+    """
+    log = out.log
+    try:
+        apart = lines.says("topography")
+        if apart:
+            lines.next()
+        first = _read_ground(lines, out)
+        if apart and not lines.says("global", "number of coord"):
+            # The usual place of the topography, which is empty.
+            lines.flag()
+        if lines.says("global", "number of coord"):
+            _read_coordinates(lines, out)
+        _check_first(first, out)
+        zones: list[dict[str, Any]] = []
+        borders: list[list[tuple[float, float]]] = []
+        # The first ones are kept if the next ones are not understood.
+        out.known = {"zones": zones, "borders": borders}
+        for _ in range(lines.flag()):
+            zones.append(_read_region(lines))
+        if zones:
+            log.append(
+                f"{len(zones)} known region(s) of the file will be "
+                "used by the inversion."
+            )
+        _read_water(lines, zones, borders, log)
+        lines.skip_empty()
+        if lines.says("sharp"):
+            borders += _read_limits(lines)
+            log.append(
+                "The known limits between layers of the file will be "
+                "used: nothing is smoothed across them."
+            )
+    except (IndexError, ValueError) as error:
+        log.append(
+            "The end of the file, after the measurements, was not all "
+            f"understood ({error}). Check the topography and the "
+            "known regions, if it has some."
+        )
+    out.known = {k: v for k, v in out.known.items() if v}
+
+
+def _read_ground(lines: _Lines, out: Res2dinvFile) -> int:
+    """Read the topography. Return the point of the first electrode."""
+    flag = lines.flag()
+    if flag not in (1, 2):
+        return 0
+    count = lines.count()
+    if not count:
+        return 0
+    points = lines.points(count)
+    out.ground = pd.DataFrame(points, columns=["x", "elevation"])
+    # With 2, the points were measured with a tape on the slope too.
+    out.ground_tape = flag == 2
+    return lines.flag()
+
+
+def _check_first(first: int, out: Res2dinvFile) -> None:
+    """Compare the topography with the place of the first electrode."""
+    if out.ground is None or not 0 < first <= len(out.ground):
+        return
+    start = float(np.nanmin(out.table[[*"abmn"]].to_numpy()))
+    point = float(out.ground["x"].iloc[first - 1])
+    if abs(start - point) > 1e-3 * max(1, np.ptp(out.ground["x"])):
+        out.log.append(
+            f"The file says that the first electrode is at the point "
+            f"{first} of the topography, at {point:g} m, but it is at "
+            f"{start:g} m. The distances were used as they are "
+            "written: check them."
+        )
+
+
+def _read_coordinates(lines: _Lines, out: Res2dinvFile) -> None:
+    if lines.says("global"):
+        lines.next()
+    lines.next()
+    count = lines.count()
+    lines.next()
+    points = lines.points(count, 3)
+    degrees = (np.abs(points[:, 1]) <= 180).all() and (
+        np.abs(points[:, 2]) <= 90
+    ).all()
+    names = (
+        ["longitude", "latitude"]
+        if degrees
+        else ["easting", "northing"]
+    )
+    out.coordinates = pd.DataFrame(points, columns=["x", *names])
+    out.log.append(
+        f"The file has the coordinates of {count} points of the line: "
+        "see `coordinates`."
+    )
+
+
+def _read_region(lines: _Lines) -> dict[str, Any]:
+    """Read a rectangle or a triangle whose resistivity is known."""
+    shape = lines.next()[:1].upper()
+    zone: dict[str, Any] = {}
+    if shape == "R":
+        (left, top), (right, bottom) = lines.points(2)
+        zone["x"] = (float(left), float(right))
+        zone["depth"] = (float(top), float(bottom))
+    elif shape == "T":
+        corners = lines.points(3)
+        zone["corners"] = [tuple(p) for p in corners.tolist()]
+    else:
+        raise ValueError(f"unknown shape {shape!r} of a region")
+    zone["resistivity"] = lines.numbers()[0]
+    weight = max(lines.numbers()[0], 1.0)
+    # Res2dinv makes the region change less when the weight is large.
+    zone["error"] = _FREE / weight
+    return zone
+
+
+def _read_water(
+    lines: _Lines,
+    zones: list[dict[str, Any]],
+    borders: list[list[tuple[float, float]]],
+    log: list[str],
+) -> None:
+    """Read the water over the electrodes, or under them."""
+    kind = lines.flag()
+    if kind == 1:
+        rho = lines.numbers()
+        level = rho[3] if len(rho) > 3 else lines.numbers()[0]
+        if len(rho) <= 3:
+            lines.next()
+        note = (
+            "The electrodes of this line were under water, of "
+            f"{rho[0]:g} ohm.m and with a level of {level:g} m in the "
+            "file. WATex does not calculate this yet, and takes the "
+            "line as if it was on dry ground: do not trust the "
+            "section where the water is deep or conducts well."
+        )
+        log.append(note)
+        warnings.warn(note, WatexWarning, stacklevel=6)
+    elif kind == 3:
+        lines.next()
+        rho = lines.numbers()[0]
+        lines.next()
+        surface = lines.numbers()[0]
+        points = lines.points(lines.count())
+        lines.flag()
+        x, depth = points[:, 0], surface - points[:, 1]
+        if (np.diff(x) <= 0).any() or (depth < 0).any():
+            raise ValueError("the bottom of the water is not in order")
+        bottom = list(zip(x.tolist(), depth.tolist(), strict=True))
+        # The water goes on after the last electrodes.
+        reach = 10 * (x[-1] - x[0])
+        bottom = [
+            (bottom[0][0] - reach, bottom[0][1]),
+            *bottom,
+            (bottom[-1][0] + reach, bottom[-1][1]),
+        ]
+        zones.append(
+            {
+                "resistivity": rho,
+                "corners": [
+                    (bottom[0][0], -1.0),
+                    *bottom,
+                    (bottom[-1][0], -1.0),
+                ],
+                "error": _WATER,
+                "sharp": True,
+            }
+        )
+        borders.append(bottom)
+        log.append(
+            "The electrodes floated on water. The depths of the "
+            f"bottom and the {rho:g} ohm.m of the water will be used "
+            "by the inversion."
+        )
+
+
+def _read_limits(lines: _Lines) -> list[list[tuple[float, float]]]:
+    """Read limits between layers, from a borehole or seismics."""
+    lines.next()
+    lines.next()
+    out = []
+    for _ in range(lines.count()):
+        # Its number, "Boundary type", its type, "Group weight", a
+        # weight that Res2dinv does not use, "Number of points".
+        for _ in range(6):
+            lines.next()
+        count = lines.count()
+        lines.next()
+        points = lines.points(count)
+        out.append([tuple(p) for p in points.tolist()])
+    return out
+
+
+def _join_windows(
+    values: NDArray, at: int, window: list[float], log: list[str]
+) -> list[float]:
+    """Put the mean of the windows of time in the first column.
+
+    The line has their number, the delay, and the length of each.
+    """
+    count = int(window[0])
+    length = np.array(window[2 : 2 + count])
+    parts = values[:, at : at + count]
+    if count < 1 or parts.shape[1] != count or len(length) != count:
+        raise ValueError("the windows of time do not agree")
+    values[:, at] = parts @ length / length.sum()
+    log.append(
+        f"The chargeability is the mean of {count} windows of time, "
+        f"{length.sum():g} s in all. Long windows count more."
+    )
+    return [window[1], float(length.sum())]
+
+
+def _general(
+    rows: list[list[float]], unit: float
+) -> tuple[NDArray, NDArray, pd.DataFrame | None]:
+    """Read lines: count, x and z of each electrode, then values."""
+    place = np.full((len(rows), 4), np.nan)
+    order = {2: (0, 2), 3: (0, 2, 3), 4: (0, 1, 2, 3)}
+    values, points = [], []
+    for i, row in enumerate(rows):
+        n = int(row[0])
+        if n not in order:
+            raise SurveyError(
+                f"Measurement {i} has {n} electrodes. Expected 2 to 4."
+            )
+        place[i, order[n]] = row[1 : 1 + 2 * n : 2]
+        points += zip(
+            row[1 : 1 + 2 * n : 2], row[2 : 1 + 2 * n : 2], strict=True
+        )
+        values.append(row[1 + 2 * n :])
+    hill = pd.DataFrame(points, columns=["x", "elevation"])
+    hill = hill.drop_duplicates().sort_values("x", ignore_index=True)
+    heights = hill.groupby("x")["elevation"]
+    apart = heights.max() - heights.min()
+    if apart.max() > _SAME * unit:
+        raise SurveyError(
+            f"At {apart.idxmax():g} m, this file has electrodes at "
+            "several depths, as in a borehole. WATex does not read "
+            "them yet."
+        )
+    hill = heights.mean().reset_index()
+    if np.ptp(hill["elevation"]) == 0:
+        hill = None
+    return place, np.array(values, dtype=float), hill
+
+
+def _usual(
+    rows: list[list[float]], kind: int, middle: bool
+) -> tuple[NDArray, NDArray]:
+    """Read lines: position, dipole, separation if any, values."""
+    table = np.array(rows, dtype=float)
+    first, dipole = table[:, 0], table[:, 1]
+    n = np.ones(len(table))
+    values = table[:, 2:]
+    if kind not in _WITHOUT_N:
+        n, values = table[:, 2], table[:, 3:]
+    place = np.column_stack(
+        np.broadcast_arrays(*_ARRAYS[kind][1](dipole, np.abs(n)))
+    ).astype(float)
+    # A negative separation is a line measured the other way.
+    place[n < 0] *= -1
+    start = np.nanmin(place, axis=1)
+    if middle:
+        start = (start + np.nanmax(place, axis=1)) / 2
+    return place + (first - start)[:, None], values
+
+
+def _add_polarization(
+    table: pd.DataFrame,
+    values: NDArray,
+    name: str,
+    unit: str,
+    window: list[float],
+    log: list[str],
+) -> None:
+    if "mrad" in unit or "phase" in name:
+        # Res2dinv counts a polarized ground as positive.
+        table["phase"] = -values
+        log.append(
+            "The sign of the phase was changed: in WATex it is "
+            "negative for a polarized ground."
+        )
+        return
+    if "mv/v" in unit.replace(" ", ""):
+        table["chargeability"] = values
+        return
+    if unit.startswith("ms") and len(window) > 1 and window[1] > 0:
+        # The file gives the area under the decay curve: its mean
+        # height is this area divided by the length of the window.
+        table["chargeability"] = values / window[1]
+        log.append(
+            "The chargeability was changed from ms to mV/V with the "
+            f"window of {window[1]:g} s written in the file."
+        )
+        return
+    if "frequency effect" in name or name.strip() == "pfe":
+        # Of the voltage at the high frequency.
+        table["chargeability"] = 1000 * values / (100 + values)
+        log.append(
+            "The frequency effect was changed from % to a "
+            "chargeability in mV/V. It is the part between the two "
+            "frequencies of the instrument, so a little less than "
+            "the whole chargeability."
+        )
+        return
+    log.append(
+        f"The column {name!r} ({unit}) was not read. WATex reads a "
+        "phase in mrad, a chargeability in mV/V or ms, and a "
+        "frequency effect in %."
+    )
+
+
+def _numbers(line: str) -> list[float]:
+    return [float(part) for part in re.split(r"[,;\s]+", line) if part]

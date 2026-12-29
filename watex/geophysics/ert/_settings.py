@@ -343,6 +343,37 @@ class SectionSettings:
         """Return the same settings with some other values."""
         return replace(self, **values)
 
+    def with_known(self, survey: ElectricalSurvey) -> SectionSettings:
+        """Return settings with what the file says of the ground.
+
+        A file of Res2dinv can give known regions and known limits.
+        They are in ``survey.known``, and come after those of these
+        settings. :class:`~watex.ERT` does it by itself.
+
+        Parameters
+        ----------
+        survey : ElectricalSurvey
+            The line that :func:`~watex.read_ert` gave.
+
+        Returns
+        -------
+        SectionSettings
+        """
+        known = getattr(survey, "known", None)
+        if not known:
+            return self
+        more = SectionSettings(**known)
+        return self.change(
+            zones=[
+                *self.zones,
+                *(z for z in more.zones if z not in self.zones),
+            ],
+            borders=[
+                *self.borders,
+                *(b for b in more.borders if b not in self.borders),
+            ],
+        )
+
     def with_rock(
         self,
         survey: ElectricalSurvey,
