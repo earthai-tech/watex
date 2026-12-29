@@ -32,7 +32,7 @@ Read what was joined
 - which columns were left out, because not all the parts have them.
 
 The topography of each part moves with it. If two parts do not have the same ground where they overlap, WATex refuses to join them and says where. The known zones and the
-coordinates move too.
+coordinates move too. :ref:`guide-ert-real-hills` shows two long lines with real data.
 
 .. tip::
 

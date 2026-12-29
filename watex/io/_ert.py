@@ -391,8 +391,8 @@ def _read_unified(
         table["error"] = table["error"].clip(lower=1e-6)
     if not {"a", "m"} <= set(table):
         raise SurveyError(f"{path.name!r} does not name A and M.")
-    if "y" in places and np.ptp(places["y"]) > 0 and "z" not in places:
-        places["z"] = places["y"]
+    if _is_height(places):
+        places["z"] = places.pop("y")
     x = places["x"].to_numpy()
     under = _find_depths(places, topography)
     for pole in table.columns.intersection([*"abmn"]):
@@ -414,6 +414,20 @@ def _read_unified(
             ["x", "elevation"], axis=1
         )
     return table, ground
+
+
+def _is_height(places: pd.DataFrame) -> bool:
+    """Tell if the second column is the elevation of a line.
+
+    BERT writes a line as x, y and z, with its elevation in y and only
+    zeros in z.
+    """
+    if "y" not in places or np.ptp(places["y"]) == 0:
+        return False
+    if "z" not in places:
+        return True
+    once = places["x"].round(3).nunique() == len(places)
+    return once and np.ptp(places["z"]) == 0
 
 
 def _find_depths(
