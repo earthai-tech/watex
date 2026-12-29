@@ -64,6 +64,7 @@ Added
 - |Feature| :class:`~watex.ERT3D` takes electrodes in all directions: on a grid, on crooked paths, anywhere on the map. :func:`~watex.make_site_survey`, :class:`~watex.Ground3D` and
   :func:`~watex.join_sites` prepare such a :class:`~watex.SiteSurvey`. See :ref:`guide-volume-sites`.
 - |Feature| :func:`~watex.read_ert3d`, :func:`~watex.read_ert3d_dates` and :func:`~watex.write_ert3d` read and write the files of RES3DINV, with their known regions, limits, water, tank, casings and IP.
+- |Docs| :ref:`guide-volume-res3dinv`: a real site with the published volume of RES3DINV, beside that of WATex.
 - |Feature| :class:`~watex.VolumeSettings` and :class:`~watex.KnownVolume`: known zones, top of the rock and faults, layers, smoothing and limits of a 3D inversion. See :ref:`guide-volume-settings`.
 - |New| :meth:`ERT3D.find_reach <watex.ERT3D.find_reach>` tells how deep the measurements decide the volume, and ``block_`` has its ``resolution``.
 - |Feature| Boreholes, metal casings, water and tanks in 3D. See :ref:`guide-volume-boreholes`.

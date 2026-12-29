@@ -138,3 +138,4 @@ Detailed guides
    volume_boreholes
    volume_large
    volume_dates
+   volume_res3dinv

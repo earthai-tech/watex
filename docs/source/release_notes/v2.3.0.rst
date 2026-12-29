@@ -55,7 +55,7 @@ Known limits
 
 - Electrodes beside the line were tested on calculated grounds only.
 - Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
-- In 3D, water, tanks and metal casings were tested on calculated grounds only, and the files of RES3DINV against its manual.
+- In 3D, water, tanks and metal casings were tested on calculated grounds only, and the files of RES3DINV against its manual and two public files, both on flat ground.
 - Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
 - The top of the rock was tested on simulated ground only. The usual error was 4 to 12 %, and on long lines over hills 7 to 14 %, with about 30 % at the worst places.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.

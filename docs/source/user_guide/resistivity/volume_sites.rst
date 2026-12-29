@@ -105,7 +105,7 @@ What it does not do
 -------------------
 
 - The figure is a simulated ground. Real sites are on the next pages: :ref:`guide-volume-large`, :ref:`guide-volume-dates` and :ref:`guide-volume-boreholes`.
-- The files were tested against the formats of the RES3DINV manual (version 3.19), and by writing and reading four public sites. No file made by RES3DINV itself was at hand: if one is not read as you expect, please
+- The files were tested against the formats of the RES3DINV manual (version 3.19), and on two public files that were used with this program: see :ref:`guide-volume-res3dinv`. If one of yours is not read as you expect, please
   `tell us <https://github.com/earthai-tech/watex/issues>`__.
 - Electrodes that move between two dates are not followed.
 

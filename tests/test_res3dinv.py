@@ -391,6 +391,28 @@ def test_vector_array_gives_two_voltages(tmp_path):
     )
 
 
+def test_rows_of_a_real_file(tmp_path):
+    """Lines of a field file of Yuan et al. (2026), CC BY 4.0.
+
+    Its array is Wenner, but the distances are not all the same, as
+    RES3DINV accepts. https://doi.org/10.5281/zenodo.20349858
+    """
+    rows = """\
+0\t0\t45\t0\t15\t0\t30\t0\t50.4167574
+0\t0\t45\t0\t30\t0\t36\t0\t81.9232705
+0\t0\t27\t0\t6\t0\t9\t0\t18.83558418
+9\t45\t63\t45\t27\t45\t45\t45\t57.95947905
+3\t45\t66\t45\t24\t45\t45\t45\t52.34917531"""
+    head = ["WIPP Line 12, 3D Summer 2024", "26", "16", "3", "3", "1"]
+    file = write(tmp_path / "w.dat", head, "5", rows, END, "0")
+    site = wx.read_ert3d(file)
+    assert len(site) == 5
+    assert np.isclose(site.data["resistivity"].iloc[2], 18.83558418)
+    # The second one: 30, 15, 36 and 9 m between the electrodes.
+    factor = 2 * np.pi / (1 / 30 - 1 / 15 - 1 / 36 + 1 / 9)
+    assert np.isclose(site.geometric_factor[1], factor)
+
+
 def test_error_names_the_line(tmp_path):
     file = write(
         tmp_path / "a.dat", grid(4, 3, "2"), "5", "0 0 1 0 a", END
