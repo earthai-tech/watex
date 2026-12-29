@@ -41,7 +41,7 @@ from ...inversion import (
 )
 from ...io import read_ert, read_ert_dates
 from ...survey import ElectricalSurvey
-from ...survey._survey import FAR, POLES
+from ...survey._survey import ASIDE, DEPTHS, FAR, POLES
 from ...utils.validation import check_option
 from .._temperature import read_dates_of
 from ._section import ERT
@@ -401,6 +401,13 @@ class TimeLapse(BaseSurveyModel):
         blurred to take it away afterwards.
         """
         first = self.ert_
+        if line.water != first.survey_.water:
+            raise SurveyError(
+                f"{name!r} and {self.dates_[0]!r} do not have the "
+                "same water over the electrodes. A change of the "
+                "water would look like a change of the ground. "
+                "Invert each date alone with ERT."
+            )
         rows, there = _same(first.survey_, line)
         if len(rows) < _FEW:
             raise SurveyError(
@@ -747,10 +754,19 @@ def _same(
             np.where(rows == FAR, np.inf, place[rows]),
             columns=list(POLES),
         )
+        names = list(POLES)
+        if first.buried or other.buried:
+            under = np.append(survey.depth, 0.0).round(2)
+            table[list(DEPTHS)] = under[rows]
+            names += DEPTHS
+        if first.beside or other.beside:
+            aside = np.append(survey.aside, 0.0).round(2)
+            table[list(ASIDE)] = aside[rows]
+            names += ASIDE
         table["row"] = np.arange(len(table))
         good = (survey.data["resistivity"] > 0).to_numpy()
-        tables.append(table[good].drop_duplicates(list(POLES)))
-    both = tables[0].merge(tables[1], on=list(POLES))
+        tables.append(table[good].drop_duplicates(names))
+    both = tables[0].merge(tables[1], on=names)
     return both["row_x"].to_numpy(), both["row_y"].to_numpy()
 
 

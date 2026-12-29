@@ -11,11 +11,18 @@ import pandas as pd
 from ...api.docs import SHARED_DOCS
 from ...api.progress import current_tracker
 from ...api.registry import Reference, register
-from ...api.typing import ArrayLike, NDArray, Stations, SurveyLike
+from ...api.typing import (
+    ArrayLike,
+    NDArray,
+    PathLike,
+    Stations,
+    SurveyLike,
+)
 from ...base import BaseSurveyModel
 from ...compat.sklearn import (
     COUNT,
     FRACTION,
+    NOT_NEGATIVE,
     POSITIVE,
     SEED,
     YES_NO,
@@ -34,6 +41,7 @@ from ...inversion import Tuning, invert_smooth
 from ...io import read_ert
 from ...mesh import Mesh2D
 from ...survey import ElectricalSurvey
+from ...survey._survey import WEAK
 from ._blocks import Blocks, make_blocks, true_places
 from ._checks import draw_blocks, draw_errors, draw_progress
 from ._explore import SectionExplorer
@@ -399,9 +407,14 @@ class ERT(SectionExplorer, BaseSurveyModel):
     ) -> tuple[Mesh2D, Blocks]:
         """Cut the ground in cells and in blocks."""
         mesh = _make_mesh(survey, self.depth, settings)
-        unit = float(np.median(np.diff(survey.electrodes["x"])))
-        width = settings.block_width * unit
-        return mesh, make_blocks(mesh, width, self.flatness, settings)
+        width = settings.block_width * survey.spacing
+        return mesh, make_blocks(
+            mesh,
+            width,
+            self.flatness,
+            settings,
+            even=survey.depth.max(),
+        )
 
     def _hold(
         self, predict: Callable, derive: Callable
@@ -643,6 +656,7 @@ class ERT(SectionExplorer, BaseSurveyModel):
         kind : str or list of str, default="section"
             ``"section"`` for the ground; ``"measured"`` or
             ``"calculated"`` for the apparent resistivity;
+            ``"conductivity"``, the inverse of the resistivity;
             ``"misfit"``, to find bad measurements; or
             ``"coverage"``. After :meth:`explore`: ``"low"``,
             ``"median"``, ``"high"`` and ``"uncertainty"``. Give
@@ -675,6 +689,101 @@ class ERT(SectionExplorer, BaseSurveyModel):
             title,
             stations,
         )
+
+    @validate_params(
+        {
+            "resistivity": [*POSITIVE, None],
+            "from_depth": NOT_NEGATIVE,
+            "conductive": YES_NO,
+        }
+    )
+    def find_rock(
+        self,
+        resistivity: float | None = None,
+        *,
+        from_depth: float = 0.0,
+        conductive: bool = False,
+    ) -> pd.DataFrame:
+        """Find the top of the rock along the line.
+
+        At each place, it is the depth that parts the ground in two
+        the best: most of what is over it is below a resistivity, and
+        most of what is under it is above.
+
+        Parameters
+        ----------
+        resistivity : float, optional
+            Between that of the cover and that of the rock (ohm.m). By
+            default, it is found from the section: the middle, in
+            logarithm, between its low and its high values.
+        from_depth : float, default=0
+            Look only deeper than this (m), if boulders or a hard
+            crust are near the surface.
+        conductive : bool, default=False
+            True for a layer that conducts better than its cover, such
+            as clay or salt water under sand.
+
+        Returns
+        -------
+        DataFrame
+            ``x``, ``depth`` and ``elevation`` of the rock (m). The
+            depth is missing where the rock was not reached. After
+            :meth:`explore`, ``low`` and ``high`` are the ends of the
+            depth in 90 % of the likely sections. The resistivity of
+            the limit is in ``attrs["resistivity"]``.
+
+        See Also
+        --------
+        refine : Invert again with the depths of boreholes.
+
+        Notes
+        -----
+        Use ``style="sharp"``. The usual style makes every limit
+        gradual, and gives a shallow rock too deep.
+        """
+        from ._rock import find_rock
+
+        self._check_fitted()
+        return find_rock(self, resistivity, from_depth, conductive)
+
+    def save_section(
+        self,
+        path: PathLike,
+        *,
+        value: str = "resistivity",
+        step: float | None = None,
+    ) -> Path:
+        """Write the section for Surfer, or as a table.
+
+        Parameters
+        ----------
+        path : str or path-like
+            ``.grd`` for a grid of Surfer, whose axes are the distance
+            and the elevation, or minus the depth on flat ground. It
+            is empty outside of the measurements. ``.xyz``, ``.csv``
+            or ``.xlsx`` for a table with one row for each block: its
+            place, its resistivity (ohm.m), its conductivity (mS/m)
+            and the other columns of ``section_``, with the
+            coordinates if the survey has them.
+        value : str, default="resistivity"
+            Column of ``section_`` of the grid, or ``"conductivity"``.
+        step : float, optional
+            Between two points of the grid (m). By default, a quarter
+            of the electrode spacing.
+
+        Returns
+        -------
+        Path
+            The file.
+
+        Examples
+        --------
+        >>> ert.save_section("line.grd")  # doctest: +SKIP
+        """
+        from ._export import save_section
+
+        self._check_fitted()
+        return save_section(self, path, value, step)
 
     @with_docs(SHARED_DOCS)
     def plot_chance(
@@ -806,6 +915,15 @@ def _usable(
             "contact."
         )
         survey = survey.select(good)
+    if survey.buried:
+        strong = survey.signal >= WEAK
+        if not strong.all():
+            log.append(
+                f"{(~strong).sum()} measurement(s) in the boreholes "
+                "were left out: over a uniform ground their voltage "
+                "is nearly 0, so the noise decides it."
+            )
+            survey = survey.select(strong)
     if len(survey) > _MANY:
         every = len(survey)
         survey = survey.independent()

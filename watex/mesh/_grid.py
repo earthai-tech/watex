@@ -27,6 +27,12 @@ _DEEPER = 1.12
 _OUTSIDE = 1.5
 # The grid goes this many times the length of the line around it.
 _MARGIN = 5.0
+# Electrode spacings to study on the other side of a borehole.
+_BESIDE = 4
+# A column thinner than this part of its neighbor is not made.
+_THIN = 0.05
+# The margin is this many times larger for pole-pole measurements.
+_LONE = 10.0
 # How the rows go under the hills.
 TERRAINS = ("follow", "flatten", "slope")
 
@@ -148,18 +154,105 @@ class Mesh2D:
         Returns
         -------
         Mesh2D
+
+        Notes
+        -----
+        With electrodes in boreholes, the cells have the same size
+        down to the deepest one, and the part to study goes some
+        electrode spacings beyond the first and the last borehole.
         """
-        if depth is None:
-            depth = 1.5 * survey.pseudo_position()["depth"].max()
         ground = survey.topography
-        return cls.from_stations(
-            survey.electrodes["x"],
-            depth=depth,
-            topography=(ground["x"], ground["elevation"]),
-            cells=cells,
-            terrain=terrain,
-            rows=rows,
+        line = ground["x"], ground["elevation"]
+        if survey.buried:
+            mesh = cls._around_boreholes(
+                survey, cells, depth, terrain, rows
+            )
+        else:
+            if depth is None:
+                depth = 1.5 * survey.pseudo_position()["depth"].max()
+            mesh = cls.from_stations(
+                survey.stations,
+                depth=depth,
+                topography=line,
+                cells=cells,
+                terrain=terrain,
+                rows=rows,
+            )
+        if survey.water is None:
+            return mesh
+        # Without a column just there, the water would end too soon
+        # or too far.
+        return mesh._with_columns(
+            survey.water.shores(ground), survey.stations, line
         )
+
+    @classmethod
+    def _around_boreholes(
+        cls,
+        survey: ElectricalSurvey,
+        cells: int,
+        depth: float | None,
+        terrain: str,
+        rows: ArrayLike,
+    ) -> Mesh2D:
+        """Make a mesh with a node at each electrode."""
+        if cells < 1:
+            raise ValidationError("`cells` must be 1 or more.")
+        if terrain != "follow":
+            raise ValidationError(
+                f"`terrain`={terrain!r} is not for electrodes in "
+                "boreholes: the rows must meet them. Use 'follow'."
+            )
+        place, under = survey.stations, np.unique(survey.depth)
+        if len(place) < 2:
+            raise ValidationError(
+                "All the electrodes are in one borehole, so nothing "
+                "tells the left from the right. Add electrodes on "
+                "the ground or in another borehole."
+            )
+        deepest, step = under[-1], survey.spacing / cells
+        if depth is None:
+            depth = 1.25 * deepest
+            up = (survey.depth[survey.data[[*"abmn"]]] == 0).all(
+                axis=1
+            )
+            if up.any():
+                seen = survey.pseudo_position()["depth"][up].max()
+                depth = max(depth, 1.5 * seen)
+        depth = max(depth, deepest + survey.spacing)
+        # Two poles alone depend on the ground very far away.
+        lone = (survey.data[["b", "n"]] == -1).all(axis=1).any()
+        far = max(np.ptp(place), deepest)
+        far *= _MARGIN * (_LONE if lone else 1)
+        # An electrode of a borehole sees both sides of it.
+        more = min(_BESIDE * survey.spacing, np.ptp(place) / 2)
+        holes = survey.electrodes["x"][survey.depth > 0].to_numpy()
+        ends = [
+            place[0] - more * (holes.min() == place[0]),
+            place[-1] + more * (holes.max() == place[-1]),
+        ]
+        inner = _between(np.unique([ends[0], *place, ends[1]]), step)
+        side = _growing(step, _OUTSIDE, far)[1:]
+        x = np.concatenate(
+            [inner[0] - side[::-1], inner, inner[-1] + side]
+        )
+        levels = _between(np.unique([0.0, *under]), step)
+        more = _growing(step, _DEEPER, depth - levels[-1])[1:]
+        levels = np.append(levels, levels[-1] + more)
+        bottom = levels[-1]
+        last = levels[-1] - levels[-2]
+        under_all = _growing(last, _OUTSIDE, far)[1:]
+        levels = np.append(levels, bottom + under_all)
+        levels = through(levels, rows, fixed=under)
+        wanted = depth if np.isin(depth, rows) else bottom
+        bottom = levels[np.abs(levels - wanted).argmin()]
+        ground = survey.topography
+        height = np.interp(x, ground["x"], ground["elevation"])
+        mesh = cls(x, levels, elevation=height)
+        middle = (x[1:] + x[:-1]) / 2
+        across = (middle > ends[0]) & (middle < ends[1])
+        mesh.inside = np.outer(levels[1:] <= bottom, across).ravel()
+        return mesh
 
     @classmethod
     @validate_params(
@@ -251,6 +344,68 @@ class Mesh2D:
         across = (middle > place[0]) & (middle < place[-1])
         mesh.inside = np.outer(levels[1:] <= bottom, across).ravel()
         return mesh
+
+    def _with_columns(
+        self,
+        places: NDArray,
+        fixed: NDArray,
+        ground: tuple[ArrayLike, ArrayLike],
+    ) -> Mesh2D:
+        """Return the mesh with a limit of columns at each place.
+
+        A limit that is very close moves there, if it is not one of
+        the ``fixed`` ones: very thin cells are not exact.
+        """
+        x = self.x.copy()
+        for place in places:
+            if not x[0] < place < x[-1]:
+                continue
+            right = int(np.searchsorted(x, place))
+            thin = _THIN * (x[right] - x[right - 1])
+            near = int(np.abs(x - place).argmin())
+            if abs(x[near] - place) > thin:
+                x = np.insert(x, right, place)
+            elif not np.isclose(x[near], fixed).any():
+                x[near] = place
+        return self._on_columns(x, np.interp(x, *ground))
+
+    def _on_columns(self, x: NDArray, elevation: NDArray) -> Mesh2D:
+        """Return the same rows, with other columns."""
+        deep = None
+        if self.deep is not None:
+            deep = np.interp(x, self.x, self.deep)
+        mesh = Mesh2D(
+            x,
+            self.depth,
+            elevation=elevation,
+            deep=deep,
+            fade=self.fade,
+        )
+        middle = (x[1:] + x[:-1]) / 2
+        old = np.searchsorted(self.x[1:-1], middle)
+        inside = self.inside.reshape(self.shape)[:, old]
+        mesh.inside = inside.ravel()
+        return mesh
+
+    def halved(self) -> Mesh2D:
+        """Return the same ground with four cells in each one."""
+        x, depth = (
+            np.sort(np.append(v, (v[1:] + v[:-1]) / 2))
+            for v in (self.x, self.depth)
+        )
+        mesh = self._on_columns(
+            x, np.interp(x, self.x, self.elevation)
+        )
+        out = Mesh2D(
+            x,
+            depth,
+            elevation=mesh.elevation,
+            deep=mesh.deep,
+            fade=mesh.fade,
+        )
+        inside = mesh.inside.reshape(mesh.shape)
+        out.inside = np.repeat(inside, 2, axis=0).ravel()
+        return out
 
     def __repr__(self) -> str:
         rows, columns = self.shape
@@ -393,19 +548,41 @@ def _growing(step: float, factor: float, end: float) -> NDArray:
     return np.array(out)
 
 
-def through(levels: NDArray, wanted: ArrayLike) -> NDArray:
-    """Move the nearest limits to the depths that are wanted."""
+def _between(places: NDArray, step: float) -> NDArray:
+    """Cut the gaps in two parts or more, of ``step`` at most."""
+    parts = [
+        np.linspace(
+            left,
+            right,
+            max(2, int(np.ceil((right - left) / step - 0.01))),
+            endpoint=False,
+        )
+        for left, right in zip(places[:-1], places[1:], strict=True)
+    ]
+    return np.concatenate([*parts, places[-1:]])
+
+
+def through(
+    levels: NDArray, wanted: ArrayLike, *, fixed: ArrayLike = (0.0,)
+) -> NDArray:
+    """Move the nearest limits to the depths that are wanted.
+
+    The limits at the depths ``fixed`` stay where they are.
+    """
     out = levels.copy()
-    fixed = [0]
+    kept = [0.0, *np.asarray(fixed, dtype=float)]
     for depth in np.unique(np.asarray(wanted, dtype=float)):
         if not 0 < depth < levels[-1]:
             continue
         near = int(np.abs(out - depth).argmin())
-        if near in fixed:
+        if out[near] == depth:
+            kept.append(depth)
+            continue
+        if np.isin(out[near], kept):
             near = int(np.searchsorted(out, depth))
             out = np.insert(out, near, depth)
         out[near] = depth
-        fixed.append(near)
+        kept.append(depth)
     return out
 
 

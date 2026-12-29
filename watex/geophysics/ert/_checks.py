@@ -14,7 +14,7 @@ from ...mesh import Mesh2D
 from ...plotting import apply_look, data_color, new_axes
 from ...survey import ElectricalSurvey
 from ._blocks import Blocks
-from ._plot import draw_boreholes
+from ._plot import draw_boreholes, draw_buried
 from ._settings import KnownZone, SectionSettings
 
 if TYPE_CHECKING:
@@ -81,7 +81,9 @@ def draw_blocks(
         ms=2.5,
         label="Measurement",
     )
-    top = survey.electrodes
+    if survey.buried:
+        draw_buried(ax, survey)
+    top = survey.electrodes[survey.depth == 0]
     ax.plot(top["x"], top["elevation"], "|", color=_INK, ms=7)
     ax.set_xlim(blocks.x[0], blocks.x[-1])
     low, high = z.min(), z.max()

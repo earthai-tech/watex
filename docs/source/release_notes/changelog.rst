@@ -46,23 +46,34 @@ Added
 - |Feature| ``TimeLapse.fit(temperatures=)`` takes away the effect of the season. :func:`~watex.season_temperature` estimates the temperature of the ground at each date.
 - |Feature| :func:`~watex.read_ert` reads the other parts of a Res2dinv file: the fixed regions, the known limits between layers, the floating
   electrodes, the coordinates, the remote electrodes and the percent frequency effect. :class:`~watex.ERT` uses what the file says of the ground. See :ref:`guide-ert-res2dinv-file`.
+- |Feature| Electrodes on the bottom of a river, a lake or the sea: :meth:`ElectricalSurvey.with_water <watex.ElectricalSurvey.with_water>` says where the water is, and
+  :class:`~watex.ERT`, the IP methods and :class:`~watex.Ground2D` count it. Files of Res2dinv give it by themselves. See :ref:`guide-ert-water`.
+- |Feature| Electrodes in boreholes, alone or with electrodes on the ground: :func:`~watex.read_ert` reads them from a table, Res2dinv or pyGIMLi,
+  :func:`~watex.make_borehole_survey` prepares the measurements, and :class:`~watex.ERT`, the IP methods, :class:`~watex.TimeLapse` and :class:`~watex.Ground2D` count their
+  depths. See :ref:`guide-ert-electrodes-in-boreholes`.
+- |Feature| Electrodes beside the line, as in the equatorial dipole-dipole and the offset pole-dipole: columns ``a_aside`` to ``n_aside`` of a table, or arrays 8 and 10 of
+  Res2dinv. See :ref:`guide-ert-electrodes-beside`.
+- |New| :func:`~watex.join_surveys` joins the parts of a line that were measured one after the other. See :ref:`guide-ert-long-lines`.
+- |New| :meth:`ERT.save_section <watex.ERT.save_section>` writes a section as a grid of Surfer or as a table, and ``ert.plot("conductivity")`` draws the conductivity. See :ref:`guide-ert-export`.
+- |New| :meth:`ERT.find_rock <watex.ERT.find_rock>` finds the top of the rock, or of a conductive layer, along one section. See :ref:`guide-ert-find-rock`.
+- |New| :func:`~watex.read_ert` reads the metal factor of a Res2dinv file, as a chargeability.
 - |New| :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, and :class:`~watex.TimeLapse` takes it.
 - |New| :meth:`TimeLapse.section <watex.TimeLapse.section>` gives one date to another method. ``watex timelapse`` has ``--ip`` and ``--temperatures``.
 
 Changed
 ~~~~~~~
 
+- |Enhancement| :class:`~watex.ERT` needs less memory for long lines: 1.4 GB instead of 3.3 GB for 200 electrodes, and a little less time. The sections are the same.
 - |Enhancement| ``fit_log_`` of :class:`~watex.ERT` says when a large ``error`` can hide the deep layers.
 - |Enhancement| ``IP.explore`` finds each polarization with its own resistivity, so its ranges hold the error of both. A row of ``ip_sections_`` now goes with the same row of ``sections_``.
 
 Fixed
 ~~~~~
 
-- |Fix| :func:`~watex.read_ert` left out the fixed regions, the known limits and the water of a Res2dinv file without saying it. It uses them now, and warns when
-  the electrodes were under water, because this is not calculated yet.
+- |Fix| :func:`~watex.read_ert` left out the fixed regions, the known limits and the water of a Res2dinv file without saying it. It uses them now.
 - |Fix| When the topography of a Res2dinv file has horizontal distances (number 1), those of the electrodes follow the slope, as the manual of Res2dinv says. WATex took
   them as horizontal. On a slope of 10 degrees, the line was 1.5 % too long.
-- |Fix| A file with electrodes in a borehole is refused with a clear message. Some were read as if all the electrodes were on the ground.
+- |Fix| Some Res2dinv files with electrodes in a borehole were read as if all the electrodes were on the ground.
 - |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
 
 .. _changelog-2-2-0:

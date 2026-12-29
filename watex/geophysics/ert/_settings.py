@@ -359,7 +359,9 @@ class SectionSettings:
         -------
         SectionSettings
         """
-        known = getattr(survey, "known", None)
+        known = dict(getattr(survey, "known", None) or {})
+        # The water is over the ground, not a part of the section.
+        known.pop("water", None)
         if not known:
             return self
         more = SectionSettings(**known)

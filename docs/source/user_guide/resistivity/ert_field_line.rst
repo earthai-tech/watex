@@ -80,6 +80,8 @@ these parts, and ``ERT().fit`` uses them:
        :class:`~watex.SectionSettings`
    * - Floating electrodes
      - The water keeps its resistivity down to the bottom, and the ground begins there
+   * - Electrodes on the bottom of the water
+     - The calculation counts the water: see :ref:`guide-ert-water`
    * - Topography
      - With the number 2, all the distances follow the slope. With 1, only those of the
        electrodes do. Both become horizontal
@@ -128,9 +130,7 @@ The true rock has 1000 ohm.m. To see the section without what the file says, wri
 
 .. warning::
 
-   WATex does not calculate electrodes that lie on the bottom of a river or a lake yet.
-   It reads such a file as a line on dry ground, and warns you. A file with electrodes in
-   boreholes is refused.
+   Files with electrodes in boreholes (arrays 12 and 13) are read too. See :ref:`guide-ert-electrodes-in-boreholes`.
 
 Effect of the topography
 ------------------------

@@ -586,6 +586,19 @@ class _Line:
             )
         if "resistivity" not in survey.data:
             raise SurveyError(f"Line {name!r} has no measurements.")
+        if survey.buried or survey.beside:
+            where = "in boreholes" if survey.buried else "beside it"
+            raise SurveyError(
+                f"Line {name!r} has electrodes {where}, which "
+                "ERT3D does not calculate. Invert each line with ERT, "
+                "and join them with make_block."
+            )
+        if survey.water is not None:
+            raise SurveyError(
+                f"Line {name!r} has electrodes under water, which "
+                "ERT3D does not calculate. Invert each line with ERT, "
+                "and join them with make_block."
+            )
         good = (survey.data["resistivity"] > 0).to_numpy()
         if not good.all():
             log.append(

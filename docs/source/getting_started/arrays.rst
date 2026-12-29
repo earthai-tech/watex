@@ -102,8 +102,8 @@ Files that can be read
    * - Sounding table with only ``a``
      - Wenner
 
-The electrodes must be on one line. The equatorial dipole-dipole array, with two parallel dipoles, is not
-read. Neither are electrodes in boreholes, nor a current electrode beside the line. A dipole-dipole sounding is read as a short line, with :func:`~watex.read_ert`.
+Electrodes can also be in boreholes (:ref:`guide-ert-electrodes-in-boreholes`) or beside the line, as in the equatorial dipole-dipole
+(:ref:`guide-ert-electrodes-beside`). A dipole-dipole sounding is read as a short line, with :func:`~watex.read_ert`.
 
 Electrodes that are far away
 ----------------------------

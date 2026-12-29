@@ -10,10 +10,11 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 
 from ..api.typing import NDArray
 from ..exceptions import SurveyError, WatexWarning
-from ..survey import ElectricalSurvey
+from ..survey import ElectricalSurvey, Water
 
 __all__ = ["Res2dinvFile", "read_res2dinv"]
 
@@ -35,15 +36,18 @@ _ARRAYS = {
         "Wenner-Schlumberger",
         lambda s, n: (0, 2 * n * s + s, n * s, n * s + s),
     ),
+    8: ("equatorial dipole-dipole", lambda s, n: (0, 0, s, s)),
+    10: (
+        "offset pole-dipole",
+        lambda s, n: (0, _NAN, n * s, n * s + s),
+    ),
 }
-_WITHOUT_N = (1, 2, 4, 5)
-# These arrays need electrodes that are not on the line.
-_LATER = {
-    8: "equatorial dipole-dipole, with two parallel dipoles",
-    10: "pole-dipole, with the current beside the line",
-    12: "electrodes in boreholes",
-    13: "electrodes in boreholes",
-}
+_WITHOUT_N = (1, 2, 4, 5, 8)
+# These arrays have electrodes beside the line, at the distance that
+# the file gives.
+_BESIDE = {8: ("b", "n"), 10: ("a",)}
+# Electrodes in boreholes: True if the values are resistances.
+_BOREHOLES = {12: False, 13: True}
 # Two heights at one place that differ by less than this part of the
 # electrode spacing are the same electrode.
 _SAME = 0.05
@@ -73,12 +77,16 @@ class Res2dinvFile:
     frequency : float or None
         Frequency of the current (Hz).
     known : dict
-        ``zones`` and ``borders``, as in ``SectionSettings``.
+        ``zones`` and ``borders``, as in ``SectionSettings``, and
+        ``water``.
     coordinates : DataFrame or None
         Places on the Earth of some points of the line.
     dates : dict
         For a file with several dates: the resistivity, or the
         resistance, at each one. 0 is a missing measurement.
+    under_water : bool
+        The apparent resistivity already counts the water: that of a
+        uniform ground is right only if the water is the same.
     log : list of str
         What was understood.
     """
@@ -91,6 +99,7 @@ class Res2dinvFile:
     known: dict[str, list[Any]] = field(default_factory=dict)
     coordinates: pd.DataFrame | None = None
     dates: dict[str, NDArray] = field(default_factory=dict)
+    under_water: bool = False
     log: list[str] = field(default_factory=list)
 
 
@@ -156,24 +165,37 @@ def _parse(lines: _Lines) -> Res2dinvFile:
     unit = lines.numbers()[0]
     kind = lines.count()
     resistance, remote, exact = False, {}, True
+    array, aside = kind, 0.0
     if kind == _GENERAL:
-        if lines.count() == 10:
-            raise _not_yet(10)
+        array = lines.count()
+        if array == 8:
+            raise SurveyError(
+                "The general format of Res2dinv does not say which "
+                "electrodes of an equatorial dipole-dipole are "
+                "beside the line. Write the file with the array "
+                "number 8, or as a table with the columns a_aside, "
+                "b_aside, m_aside and n_aside."
+            )
+        if array in _BESIDE:
+            aside = lines.numbers()[0]
         # A line of text, then 0 or 1.
         lines.next()
         resistance = lines.count() == 1
         if lines.says("type of geometric"):
             lines.next()
             lines.next()
-    elif kind in _LATER:
-        raise _not_yet(kind)
+    elif kind in _BOREHOLES:
+        resistance = _BOREHOLES[kind]
     elif kind not in _ARRAYS:
         names = ", ".join(f"{k} ({v[0]})" for k, v in _ARRAYS.items())
         raise SurveyError(
             f"Array number {kind} of Res2dinv is not read yet. WATex "
-            f"reads {names} and {_GENERAL} (general)."
+            f"reads {names}, {_GENERAL} (general), and 12 and 13 "
+            "(boreholes)."
         )
     else:
+        if kind in _BESIDE:
+            aside = lines.numbers()[0]
         if lines.says("remote electrode"):
             remote, exact = _read_remote(lines)
         if lines.says("type of measurement"):
@@ -191,6 +213,7 @@ def _parse(lines: _Lines) -> Res2dinvFile:
     if polarized:
         name, title = lines.next().lower(), lines.next().lower()
         window = lines.numbers()
+    holes = _read_boreholes(lines) if kind in _BOREHOLES else None
     names = _read_dates(lines) if lines.says("time seq") else []
     errors = lines.says("error estimate")
     if errors:
@@ -203,22 +226,38 @@ def _parse(lines: _Lines) -> Res2dinvFile:
             "errors. WATex reads the dates of the resistivity only. "
             "Write one file for each date."
         )
+    if holes and lines.says("measured"):
+        lines.next()
     rows = [
         _numbers(line)
         for line in lines.lines[lines.at : lines.at + count]
     ]
-    if len(rows) < count or len({len(r) for r in rows if r}) > 2:
+    # Between boreholes, 2, 3 or 4 electrodes can measure.
+    most = 3 if holes else 2
+    if len(rows) < count or len({len(r) for r in rows if r}) > most:
         raise SurveyError(
             f"The file announces {count} measurements, but they could "
             "not all be read."
         )
     lines.at += count
-    hill = None
-    if kind == _GENERAL:
+    hill, under = None, None
+    if holes:
+        place, values, under = _between_boreholes(rows, unit, holes)
+    elif kind == _GENERAL:
         place, values, hill = _general(rows, unit)
     else:
         place, values = _usual(rows, kind, place_kind == 1)
     table = pd.DataFrame(place, columns=list("abmn"))
+    if under is not None:
+        for i, pole in enumerate("abmn"):
+            table[f"{pole}_depth"] = under[:, i]
+    if aside:
+        for pole in _BESIDE[array]:
+            table[f"{pole}_aside"] = aside
+        log.append(
+            f"This array has electrodes {aside:g} m beside the line. "
+            "The calculation counts it."
+        )
     value = "resistance" if resistance else "resistivity"
     table[value] = values[:, 0]
     if remote and not resistance:
@@ -243,7 +282,11 @@ def _parse(lines: _Lines) -> Res2dinvFile:
     spectral = "phase" in table and len(window) > 1 and window[1] > 0
     out.frequency = window[1] if spectral else None
     out.tape = kind != _GENERAL or place_kind == 2
+    if holes:
+        out.tape = False
     _read_end(lines, out)
+    if holes and holes.hill is not None:
+        out.ground, out.ground_tape = holes.hill, holes.tape
     if out.ground is None and hill is not None:
         out.ground, out.tape = hill, False
         log.append(
@@ -252,12 +295,78 @@ def _parse(lines: _Lines) -> Res2dinvFile:
     return out
 
 
-def _not_yet(kind: int) -> SurveyError:
-    return SurveyError(
-        f"Array number {kind} of Res2dinv ({_LATER[kind]}) is not "
-        "read yet. All the electrodes must be on the ground, along "
-        "one line."
-    )
+@dataclass
+class _Boreholes:
+    """The electrodes that a file with boreholes announces."""
+
+    surface: NDArray
+    under: NDArray
+    hill: pd.DataFrame | None
+    tape: bool
+
+
+def _read_boreholes(lines: _Lines) -> _Boreholes:
+    """Read the electrodes on the ground and in each borehole."""
+    hills = tape = False
+    if lines.says("topography"):
+        lines.next()
+        lines.next()
+        hills = True
+        if lines.count() != 0:
+            raise SurveyError(
+                "The depths of the boreholes of this file do not "
+                'start at the ground. WATex reads a "Topography '
+                'information mode" of 0 only.'
+            )
+        if lines.says("type of x"):
+            lines.next()
+            tape = lines.count() == 2
+    if not lines.says("surface"):
+        raise ValueError("the list of the surface electrodes")
+    lines.next()
+    surface = lines.points(lines.count())
+    count = 2
+    if lines.says("number of boreholes"):
+        lines.next()
+        count = lines.count()
+    if lines.says("inclined"):
+        lines.next()
+    under = []
+    for number in range(1, count + 1):
+        if not lines.says("borehole"):
+            raise ValueError(f"the electrodes of borehole {number}")
+        lines.next()
+        under.append(lines.points(lines.count()))
+    hill = None
+    if hills:
+        hill = pd.DataFrame(surface, columns=["x", "elevation"])
+        hill = hill.sort_values("x", ignore_index=True)
+    return _Boreholes(surface, np.vstack(under), hill, tape)
+
+
+def _between_boreholes(
+    rows: list[list[float]], unit: float, holes: _Boreholes
+) -> tuple[NDArray, NDArray, NDArray]:
+    """Read lines: count, x and depth of each electrode, values."""
+    place, height, values = _electrodes(rows)
+    near = np.isfinite(place)
+    points = np.column_stack([place[near], height[near]])
+
+    def listed(points: NDArray, known: NDArray) -> NDArray:
+        if not len(known):
+            return np.zeros(len(points), dtype=bool)
+        return cKDTree(known).query(points)[0] < 1e-3 * unit
+
+    # An electrode on a hill is written with its elevation.
+    on_top = listed(points, holes.surface) | (points[:, 1] == 0)
+    on_top &= ~listed(points, holes.under) | (points[:, 1] == 0)
+    deep = np.where(on_top, 0.0, points[:, 1])
+    if (deep <= 0).all():
+        # Some programs count downward with a minus sign.
+        deep = -deep
+    under = np.full(place.shape, np.nan)
+    under[near] = deep
+    return place, values, under
 
 
 def _read_dates(lines: _Lines) -> list[str]:
@@ -379,7 +488,7 @@ def _read_end(lines: _Lines, out: Res2dinvFile) -> None:
                 f"{len(zones)} known region(s) of the file will be "
                 "used by the inversion."
             )
-        _read_water(lines, zones, borders, log)
+        _read_water(lines, out)
         lines.skip_empty()
         if lines.says("sharp"):
             borders += _read_limits(lines)
@@ -468,28 +577,44 @@ def _read_region(lines: _Lines) -> dict[str, Any]:
     return zone
 
 
-def _read_water(
-    lines: _Lines,
-    zones: list[dict[str, Any]],
-    borders: list[list[tuple[float, float]]],
-    log: list[str],
-) -> None:
+def _read_water(lines: _Lines, out: Res2dinvFile) -> None:
     """Read the water over the electrodes, or under them."""
+    zones, borders = out.known["zones"], out.known["borders"]
+    log = out.log
     kind = lines.flag()
     if kind == 1:
         rho = lines.numbers()
         level = rho[3] if len(rho) > 3 else lines.numbers()[0]
-        if len(rho) <= 3:
-            lines.next()
-        note = (
-            "The electrodes of this line were under water, of "
-            f"{rho[0]:g} ohm.m and with a level of {level:g} m in the "
-            "file. WATex does not calculate this yet, and takes the "
-            "line as if it was on dry ground: do not trust the "
-            "section where the water is deep or conducts well."
+        usual = lines.flag() if len(rho) <= 3 else 1
+        water = Water(rho[0], level)
+        out.known["water"] = water
+        out.under_water = usual == 0
+        ground = out.ground
+        if ground is None:
+            ground = pd.DataFrame({"x": [0.0], "elevation": [0.0]})
+        deep = water.depth(ground["x"], ground["elevation"])
+        if not deep.any():
+            del out.known["water"]
+            log.append(
+                f"The file has water with a level of {level:g} m, but "
+                "all the ground is higher: it was not used."
+            )
+            return
+        log.append(
+            f"The electrodes were under up to {deep.max():.3g} m of "
+            f"water, of {water.resistivity:g} ohm.m. The calculation "
+            "counts it, and the section begins at the bottom of the "
+            "water."
         )
-        log.append(note)
-        warnings.warn(note, WatexWarning, stacklevel=6)
+        place = out.table[[*"abmn"]].to_numpy()
+        ends = np.nanmin(place), np.nanmax(place)
+        if len(rho) == 3 and (rho[1] > ends[0] or rho[2] < ends[1]):
+            log.append(
+                f"The file says that the water goes from {rho[1]:g} "
+                f"to {rho[2]:g} m only. As Res2dinv, WATex puts water "
+                f"over all the ground below {level:g} m. Give the "
+                "ends to `with_water` if some of it is dry."
+            )
     elif kind == 3:
         lines.next()
         rho = lines.numbers()[0]
@@ -569,9 +694,33 @@ def _general(
     rows: list[list[float]], unit: float
 ) -> tuple[NDArray, NDArray, pd.DataFrame | None]:
     """Read lines: count, x and z of each electrode, then values."""
+    place, height, values = _electrodes(rows)
+    near = np.isfinite(place)
+    hill = pd.DataFrame({"x": place[near], "elevation": height[near]})
+    hill = hill.drop_duplicates().sort_values("x", ignore_index=True)
+    heights = hill.groupby("x")["elevation"]
+    apart = heights.max() - heights.min()
+    if apart.max() > _SAME * unit:
+        raise SurveyError(
+            f"At {apart.idxmax():g} m, this file has electrodes at "
+            "several depths, as in a borehole. Write it with the "
+            "array number 12 of Res2dinv, or as a table with the "
+            "columns a_depth, b_depth, m_depth and n_depth."
+        )
+    hill = heights.mean().reset_index()
+    if np.ptp(hill["elevation"]) == 0:
+        hill = None
+    return place, values, hill
+
+
+def _electrodes(
+    rows: list[list[float]],
+) -> tuple[NDArray, NDArray, NDArray]:
+    """Return x and z of a, b, m and n, and the values."""
     place = np.full((len(rows), 4), np.nan)
+    height = place.copy()
     order = {2: (0, 2), 3: (0, 2, 3), 4: (0, 1, 2, 3)}
-    values, points = [], []
+    values = []
     for i, row in enumerate(rows):
         n = int(row[0])
         if n not in order:
@@ -579,24 +728,9 @@ def _general(
                 f"Measurement {i} has {n} electrodes. Expected 2 to 4."
             )
         place[i, order[n]] = row[1 : 1 + 2 * n : 2]
-        points += zip(
-            row[1 : 1 + 2 * n : 2], row[2 : 1 + 2 * n : 2], strict=True
-        )
+        height[i, order[n]] = row[2 : 1 + 2 * n : 2]
         values.append(row[1 + 2 * n :])
-    hill = pd.DataFrame(points, columns=["x", "elevation"])
-    hill = hill.drop_duplicates().sort_values("x", ignore_index=True)
-    heights = hill.groupby("x")["elevation"]
-    apart = heights.max() - heights.min()
-    if apart.max() > _SAME * unit:
-        raise SurveyError(
-            f"At {apart.idxmax():g} m, this file has electrodes at "
-            "several depths, as in a borehole. WATex does not read "
-            "them yet."
-        )
-    hill = heights.mean().reset_index()
-    if np.ptp(hill["elevation"]) == 0:
-        hill = None
-    return place, np.array(values, dtype=float), hill
+    return place, height, np.array(values, dtype=float)
 
 
 def _usual(
@@ -636,6 +770,25 @@ def _add_polarization(
             "negative for a polarized ground."
         )
         return
+    if "metal factor" in name or name.strip() == "mf":
+        if "resistivity" not in table:
+            log.append(
+                "The metal factor was not read: it needs the apparent "
+                "resistivity, and this file gives resistances."
+            )
+            return
+        part = values * table["resistivity"].to_numpy() / 1000
+        if unit.startswith("ms"):
+            name, values = "chargeability", part
+        else:
+            # The part is that of the resistivity at the high
+            # frequency, and the file has the other one.
+            root = np.sqrt(np.fmax(1 + part / 25, 0))
+            name, values = "percent frequency effect", 50 * (root - 1)
+        log.append(
+            f"The metal factor was changed back to a {name}, with the "
+            "formula of the manual of Res2dinv."
+        )
     if "mv/v" in unit.replace(" ", ""):
         table["chargeability"] = values
         return
@@ -661,7 +814,7 @@ def _add_polarization(
     log.append(
         f"The column {name!r} ({unit}) was not read. WATex reads a "
         "phase in mrad, a chargeability in mV/V or ms, and a "
-        "frequency effect in %."
+        "frequency effect in %, and a metal factor."
     )
 
 
