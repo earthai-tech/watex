@@ -163,11 +163,38 @@ def test_floating_electrodes(path, plan):
         ["50.00,-100.00,200.00,4,1", "0,0,0"],
     ],
 )
-def test_electrodes_under_water_are_not_silent(path, flat, water):
-    with pytest.warns(WatexWarning, match="under water"):
-        line = wx.read_ert(write(path, flat, ["0", "0", "1", *water]))
-    assert "under water" in " ".join(line.log)
-    assert "50 ohm.m" in " ".join(line.log)
+def test_electrodes_under_water(path, flat, water):
+    line = wx.read_ert(write(path, flat, ["0", "0", "1", *water]))
+    assert (line.water.resistivity, line.water.level) == (50, 4)
+    assert "under up to 4 m of water" in " ".join(line.log)
+    np.testing.assert_allclose(line.data["resistivity"], 100)
+
+
+def test_resistivities_that_count_the_water(path, plan):
+    lake = plan.with_water(50, depth=4)
+    mesh = wx.Mesh2D.from_survey(lake)
+    ground = wx.Ground2D(mesh, 80)
+    true = ground.simulate(lake, noise=0)
+    # The program that wrote the file knew the water.
+    other = plan.with_data(resistivity=ground.response(lake))
+    end = ["0", "0", "1", "50,-100,200", "4", "0", "0"]
+    line = wx.read_ert(write(path, other, end))
+    np.testing.assert_allclose(
+        line.data["resistance"], true.data["resistance"], rtol=1e-4
+    )
+    hill = ["2", "2", "0 0", "46 6", "1"]
+    with pytest.raises(SurveyError, match="on dry ground"):
+        wx.read_ert(write(path, other, [*hill, *end[1:]]))
+
+
+def test_water_that_is_not_as_written(path, flat):
+    hill = ["2", "2", "0 9", "46 9", "1", "0", "1"]
+    line = wx.read_ert(write(path, flat, [*hill, "50,0,46", "4", "1"]))
+    assert line.water is None
+    assert "all the ground is higher" in " ".join(line.log)
+    end = ["0", "0", "1", "50,10,46", "4", "1"]
+    line = wx.read_ert(write(path, flat, end))
+    assert "goes from 10 to 46 m only" in " ".join(line.log)
 
 
 GPS = [

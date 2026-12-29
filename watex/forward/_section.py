@@ -37,6 +37,8 @@ _TRIANGLES = ((0, 1, 2), (1, 3, 2), (0, 1, 3), (0, 3, 2))
 _MEMORY = 2e8
 # Cells, times waves, whose derivatives are found together.
 _CELLS = 4000
+# Rows of water grow by this factor above the bottom.
+_HIGHER = 1.3
 
 
 class SectionSolver:
@@ -51,11 +53,15 @@ class SectionSolver:
         The electrodes must be on its nodes, as with
         ``Mesh2D.from_survey``.
     survey : ElectricalSurvey
-        Its values are not used.
+        Its values are not used, but its ``water`` is: the solver adds
+        it over the mesh, whose cells stay those of the ground.
     """
+
+    _water: Wet | None = None
 
     def __init__(self, mesh: Mesh2D, survey: ElectricalSurvey) -> None:
         self.mesh, self.survey = mesh, survey
+        self._water = add_water(mesh, survey)
         place = survey.electrodes["x"].to_numpy()
         self._sources = find_electrodes(mesh, survey)
         self._prepare(
@@ -66,7 +72,9 @@ class SectionSolver:
         self._uniform = self._combine(
             self._potentials(np.ones(mesh.n_cells))
         )
-        self.geometric_factor = find_factor(survey, self._uniform)
+        self.geometric_factor = find_factor(
+            survey, self._uniform, self._water
+        )
 
     def _prepare(self, rows: NDArray, near: float, far: float) -> None:
         """Keep what depends only on the mesh and on the points.
@@ -74,8 +82,11 @@ class SectionSolver:
         ``rows`` are the levels of the points in the mesh. ``near``
         and ``far`` are the shortest and longest distances (m).
         """
-        mesh = self.mesh
-        self._levels = rows
+        mesh = self._water or self.mesh
+        # The rows and the cells of the water come first.
+        more = mesh.shape[0] - self.mesh.shape[0]
+        self._first = mesh.n_cells - self.mesh.n_cells
+        self._levels = rows = rows + more
         self._nodes = rows * len(mesh.x) + self._sources
         down, columns = mesh.shape
         first = np.arange(down)[:, None] * (columns + 1)
@@ -90,7 +101,7 @@ class SectionSolver:
 
     def response(self, resistivity: NDArray) -> NDArray:
         """Return the apparent resistivity of each measurement."""
-        table = self._potentials(1 / resistivity)
+        table = self._potentials(1 / resistivity, self._current())
         # The error of the mesh is nearly the same over a uniform
         # ground, so it cancels.
         return self._combine(table) / self._uniform
@@ -114,7 +125,8 @@ class SectionSolver:
         derivatives : ndarray of shape (n_data, n_blocks)
             Change of the logarithm of the response for a change of
             the logarithm of the resistivity in each block. Each row
-            has a sum of 1.
+            has a sum of 1, or less under water: the water is known,
+            and has no column.
         """
         current = 1 / resistivity
         if blocks is None:
@@ -122,16 +134,22 @@ class SectionSolver:
         order = np.argsort(blocks, kind="stable")
         ends = np.cumsum(np.bincount(blocks))
         size = len(self._sources)
-        corners, element_of = self._corners[order], current[order]
+        corners = self._corners[self._first :][order]
+        element_of = current[order]
         # Change of the potential between each pair of electrodes. It
         # does not depend on the number of measurements.
         pairs = np.zeros((len(ends), size, size), current.dtype)
         table = 0.0
-        for weights, element, fields in self._solve(current):
+        for weights, element, fields in self._solve(
+            current, self._current()
+        ):
             table = table + np.tensordot(
                 weights, fields[:, self._nodes], 1
             )
-            element = element * weights[:, None, None, None]
+            element = (
+                element[:, self._first :]
+                * weights[:, None, None, None]
+            )
             # Some blocks at a time, with all their waves together:
             # a few large products are faster than many small ones.
             cells = _CELLS // len(weights) + 1
@@ -164,18 +182,27 @@ class SectionSolver:
         change *= 2 / voltage[:, None]
         return voltage / self._uniform, change
 
-    def _potentials(self, conductivity: NDArray) -> NDArray:
+    def _current(self) -> float:
+        """Return the conductivity of the water (S/m)."""
+        return 1 / self._water.resistivity if self._water else 1.0
+
+    def _potentials(
+        self, conductivity: NDArray, water: float = 1.0
+    ) -> NDArray:
         """Return the potential at each electrode for each source."""
         return sum(
             np.tensordot(weights, fields[:, self._nodes], 1)
-            for weights, _, fields in self._solve(conductivity)
+            for weights, _, fields in self._solve(conductivity, water)
         )
 
     def _solve(
-        self, conductivity: NDArray
+        self, conductivity: NDArray, water: float
     ) -> Iterator[tuple[float, NDArray, NDArray]]:
         """Yield weights, element matrices and fields of some waves."""
-        nodes = len(self.mesh.x) * len(self.mesh.depth)
+        conductivity = np.append(
+            np.full(self._first, water), conductivity
+        )
+        nodes = self._corners.max() + 1
         size = nodes * len(self._sources) * conductivity.itemsize
         together = max(1, int(_MEMORY / size))
         for start in range(0, len(self._waves), together):
@@ -208,7 +235,7 @@ class SectionSolver:
         it. So the columns are eliminated one by one, from left to
         right, and found again from right to left.
         """
-        rows, columns = self.mesh.shape
+        rows, columns = (self._water or self.mesh).shape
         many, dtype = len(element), element.dtype
         element = element.reshape(many, rows, columns, 4, 4)
         shape = many, columns + 1, rows + 1, rows + 1
@@ -223,6 +250,8 @@ class SectionSolver:
                     own[:, where, up, left] += part
                 elif i % 2:
                     next_to[:, :columns, up, left] += part
+        if self._water:
+            self._water.join_dry(own, next_to)
         count = len(self._sources)
         push = np.zeros((many, columns + 1, rows + 1, count), dtype)
         push[:, self._sources, self._levels, np.arange(count)] = 0.5
@@ -261,8 +290,88 @@ def find_electrodes(mesh: Mesh2D, survey: ElectricalSurvey) -> NDArray:
     return found
 
 
-def find_factor(survey: ElectricalSurvey, uniform: NDArray) -> NDArray:
+class Wet:
+    """The mesh of the ground, with rows of water over it.
+
+    The water has the same columns as the ground, and its own rows
+    between the bottom and its surface. On dry ground these rows have
+    no thickness: their nodes are the one of the ground.
+
+    Parameters
+    ----------
+    mesh : Mesh2D
+        The ground, with the bottom of the water as its surface.
+    resistivity : float
+        That of the water (ohm.m).
+    thickness : ndarray
+        Of the water, at each ``x`` of the mesh (m).
+    """
+
+    def __init__(
+        self, mesh: Mesh2D, resistivity: float, thickness: NDArray
+    ) -> None:
+        self.resistivity = resistivity
+        self.x, self.elevation = mesh.x, mesh.elevation
+        self.dry = thickness <= 0
+        # The potential changes fast around the electrodes, so the
+        # cells are small near the bottom.
+        most, step = thickness.max(), mesh.depth[1]
+        rows = np.log1p((_HIGHER - 1) * most / step)
+        count = max(2, int(np.ceil(rows / np.log(_HIGHER))))
+        over = np.cumsum(_HIGHER ** np.arange(count))[::-1]
+        height = np.outer(over / over[0], thickness) + mesh.elevation
+        water = np.column_stack(
+            [np.tile(mesh.x, count), height.ravel()]
+        )
+        self.count = count
+        self.nodes = np.vstack([water, mesh.nodes])
+        self.shape = mesh.shape[0] + count, mesh.shape[1]
+        self.n_cells = self.shape[0] * self.shape[1]
+
+    def join_dry(self, own: NDArray, next_to: NDArray) -> None:
+        """Give the equations of the water to the ground, where dry.
+
+        ``own`` has the links between the nodes of each column, and
+        ``next_to`` those with the next column, whose nodes are its
+        rows.
+        """
+        top = self.count
+        line = np.arange(top)
+
+        def join(part: NDArray) -> None:
+            part[:, top] += part[:, :top].sum(axis=1)
+            part[:, :top] = 0
+
+        for k in np.flatnonzero(self.dry):
+            turned = own[:, k].swapaxes(1, 2)
+            join(own[:, k])
+            join(turned)
+            own[:, k, line, line] = 1
+            join(next_to[:, k].swapaxes(1, 2))
+            if k:
+                join(next_to[:, k - 1])
+
+
+def add_water(mesh: Mesh2D, survey: ElectricalSurvey) -> Wet | None:
+    """Return the mesh with the water of the survey, if any."""
+    if survey.water is None:
+        return None
+    thickness = survey.water.depth(mesh.x, mesh.elevation)
+    if not thickness.any():
+        return None
+    return Wet(mesh, survey.water.resistivity, thickness)
+
+
+def find_factor(
+    survey: ElectricalSurvey,
+    uniform: NDArray,
+    water: Wet | None = None,
+) -> NDArray:
     """Return the geometric factors, from the voltages over 1 ohm.m."""
+    if water is not None:
+        if water.dry.any():
+            return 1 / uniform
+        return survey.water.geometric_factor(survey)
     # On flat ground the exact response of a uniform earth is known.
     # Elsewhere the mesh gives it.
     flat = np.ptp(survey.electrodes["elevation"]) == 0
@@ -293,7 +402,7 @@ def combine(survey: ElectricalSurvey, table: NDArray) -> NDArray:
     status="experimental",
     assumptions=(
         "The ground does not change across the line.",
-        "Electrodes are points on the surface.",
+        "Electrodes are points on the ground, dry or under water.",
     ),
     reference=Reference(
         authors=("Dey, A.", "Morrison, H. F."),
@@ -503,23 +612,26 @@ def _elements(corner: NDArray) -> tuple[NDArray, NDArray]:
         across = np.roll(z, -1, axis=1) - np.roll(z, 1, axis=1)
         down = np.roll(x, 1, axis=1) - np.roll(x, -1, axis=1)
         area = np.abs((x * across).sum(axis=1)) / 2
+        # Where the water ends, a cell has only one of its triangles.
+        flat = area <= 1e-12 * area.max()
         slopes = (
             across[:, :, None] * across[:, None]
             + down[:, :, None] * down[:, None]
         )
         part = np.ix_(range(len(corner)), nodes, nodes)
         # Each cell is counted twice, once for each way to cut it.
-        stiff[part] += slopes / (8 * area[:, None, None])
+        size = np.where(flat, np.inf, 8 * area)
+        stiff[part] += slopes / size[:, None, None]
         mass[part] += area[:, None, None] * (1 + np.eye(3)) / 24
     return stiff, mass
 
 
 def _outer_edges(
-    mesh: Mesh2D, middle: float
+    mesh: Mesh2D | Wet, middle: float
 ) -> list[tuple[NDArray, tuple[int, int], NDArray, NDArray, NDArray]]:
     """Return the cells, corners and geometry of the buried limits."""
     cells = np.arange(mesh.n_cells).reshape(mesh.shape)
-    corner = mesh.nodes.reshape(len(mesh.depth), len(mesh.x), 2)
+    corner = mesh.nodes.reshape(-1, len(mesh.x), 2)
     ground = np.interp(middle, mesh.x, mesh.elevation)
     out = []
     for some, pair, line, sign in (
@@ -528,14 +640,17 @@ def _outer_edges(
         (cells[-1], (2, 3), corner[-1], 1),
     ):
         side = np.diff(line, axis=0)
+        # Water has no side where the ends of the mesh are dry.
         size = np.linalg.norm(side, axis=1)
+        real = size > 0
+        some, side, size = some[real], side[real], size[real]
         # The normal points out of the mesh.
         normal = np.column_stack([-side[:, 1], side[:, 0]])
         if pair == (2, 3):
             normal = -np.abs(normal) * [0, 1] - normal * [1, 0]
         else:
             normal = np.abs(normal) * [sign, 0]
-        away = (line[1:] + line[:-1]) / 2 - [middle, ground]
+        away = ((line[1:] + line[:-1]) / 2)[real] - [middle, ground]
         distance = np.linalg.norm(away, axis=1)
         cosine = (away * normal).sum(axis=1) / size / distance
         out.append((some, pair, size, cosine, distance))

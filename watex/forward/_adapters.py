@@ -10,12 +10,14 @@ import numpy as np
 import scipy.sparse as sp
 
 from ..api.typing import NDArray
+from ..exceptions import ValidationError
 from ..mesh import Mesh2D
 from ..survey import ElectricalSurvey
 from ..utils.optional import import_optional
 from ..utils.validation import check_option
 from ._section import (
     SectionSolver,
+    add_water,
     combine,
     find_electrodes,
     find_factor,
@@ -221,6 +223,11 @@ def make_solver(
         :class:`~watex.forward.SectionSolver`.
     """
     check_option(name, SOLVERS, "solver")
+    if name != "watex" and add_water(mesh, survey) is not None:
+        raise ValidationError(
+            f"solver={name!r} does not calculate electrodes under "
+            "water. Use solver='watex'."
+        )
     return _SOLVERS[name](mesh, survey)
 
 

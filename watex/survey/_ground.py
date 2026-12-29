@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import numpy as np
@@ -119,4 +120,10 @@ def move_known(
         ]
     if "borders" in known:
         out["borders"] = [points(line) for line in known["borders"]]
+    if "water" in known:
+        water = known["water"]
+        if water.x is not None:
+            ends = move(np.array(water.x, dtype=float))
+            water = replace(water, x=tuple(ends.tolist()))
+        out["water"] = water
     return out

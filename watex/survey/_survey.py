@@ -9,7 +9,12 @@ import pandas as pd
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import ArrayLike, NDArray
-from ..compat.sklearn import YES_NO, validate_params
+from ..compat.sklearn import (
+    NUMBER,
+    POSITIVE,
+    YES_NO,
+    validate_params,
+)
 from ..decorators import with_docs
 from ..exceptions import SurveyError
 from ..utils.validation import (
@@ -20,6 +25,7 @@ from ..utils.validation import (
 from ._ground import check_ground, flatten, move_known
 from ._names import name_arrays
 from ._operation import find_operation
+from ._water import Water
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -84,8 +90,9 @@ class ElectricalSurvey:
         Frequency of the current (Hz), if the file gives it.
     known : dict
         What a file of Res2dinv says of the ground: ``zones`` and
-        ``borders``, as in :class:`~watex.SectionSettings`. The
-        inversion uses them. Empty it to leave them out.
+        ``borders``, as in :class:`~watex.SectionSettings`, and
+        ``water`` over the electrodes. The inversion uses them. Empty
+        it to leave them out.
     coordinates : DataFrame or None
         ``x`` along the line of some points, with their ``longitude``
         and ``latitude``, or ``easting`` and ``northing``, if the file
@@ -167,6 +174,11 @@ class ElectricalSurvey:
                 )
         elif "resistivity" in self.data:
             self.data["resistance"] = self.data["resistivity"] / factor
+
+    @property
+    def water(self) -> Water | None:
+        """Water over the electrodes, or None. See ``with_water``."""
+        return self.known.get("water")
 
     def __len__(self) -> int:
         return len(self.data)
@@ -373,6 +385,85 @@ class ElectricalSurvey:
         ]
         new.frequency = self.frequency
         new.known, new.coordinates = known, self.coordinates
+        return new
+
+    @validate_params(
+        {
+            "resistivity": POSITIVE,
+            "level": [*NUMBER, None],
+            "depth": [*POSITIVE, None],
+        }
+    )
+    def with_water(
+        self,
+        resistivity: float,
+        *,
+        level: float | None = None,
+        depth: float | None = None,
+        x: tuple[float, float] | None = None,
+    ) -> ElectricalSurvey:
+        """Return the same line with water over its electrodes.
+
+        For electrodes that lie on the bottom of a river, a lake or
+        the sea. The topography is then the bottom, and the electrodes
+        above the level of the water are on dry ground, as on the two
+        sides of a river. Electrodes that float are on the surface:
+        do not use this for them.
+
+        Parameters
+        ----------
+        resistivity : float
+            Resistivity of the water (ohm.m). Measure it: a
+            conductive water changes the section much.
+        level : float, optional
+            Elevation of the surface of the water (m), as in the
+            topography.
+        depth : float, optional
+            Depth of the water (m) over a flat bottom, in the place of
+            ``level``.
+        x : tuple of float, optional
+            Left and right ends of the water (m), where dry ground
+            behind a dyke is lower than the water.
+
+        Returns
+        -------
+        ElectricalSurvey
+            :class:`~watex.ERT`, :class:`~watex.IP` and
+            :class:`~watex.Ground2D` then count the water.
+
+        Examples
+        --------
+        >>> import watex as wx
+        >>> plan = wx.make_survey("wenner", n_electrodes=16)
+        >>> lake = plan.with_water(20, depth=3)
+        >>> lake.water
+        Water(resistivity=20.0, level=3.0, x=None)
+        """
+        if (level is None) == (depth is None):
+            raise SurveyError(
+                "Give the `level` of the water, or its `depth`."
+            )
+        height = self.topography["elevation"]
+        if depth is not None:
+            if np.ptp(height):
+                raise SurveyError(
+                    "The bottom is not flat, so the water has no "
+                    "single `depth`. Give its `level`."
+                )
+            level = float(height.iloc[0]) + depth
+        if x is not None:
+            x = float(x[0]), float(x[1])
+        water = Water(float(resistivity), float(level), x)
+        place = self.electrodes
+        if not water.depth(place["x"], place["elevation"]).any():
+            raise SurveyError(
+                f"No electrode is below {level:g} m, the level of the "
+                "water. The elevations go from "
+                f"{place['elevation'].min():g} to "
+                f"{place['elevation'].max():g} m."
+            )
+        new = self._with(self.data)
+        new.known = {**self.known, "water": water}
         return new
 
     def with_electrodes(

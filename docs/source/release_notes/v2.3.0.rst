@@ -25,12 +25,13 @@ Highlights
   all leachate. See :ref:`guide-target-chance`.
 - |Feature| **Water content of a waste.** :class:`~watex.WaterContent` gives how much water a landfill holds, as a range. With two boreholes, the error of the mean was 1.5 % of the volume on 24
   simulated landfills. See :ref:`guide-water-content`.
+- |Feature| **Under a river or a lake.** Say how deep the water is and how well it conducts, and the section begins at the bottom, without a false conductive layer. See :ref:`guide-ert-water`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
 What changes for you
 --------------------
 
-- |Fix| **Files of Res2dinv.** WATex uses what they say after the measurements: fixed regions, known layers, floating electrodes. A line whose file has one of them, or a topography
+- |Fix| **Files of Res2dinv.** WATex uses what they say after the measurements: fixed regions, known layers, water. A line whose file has one of them, or a topography
   with horizontal distances, gives another section than in 2.2. See :ref:`guide-ert-res2dinv-file`.
 - |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
 - |Enhancement| **Wider ranges of the polarization.** ``IP.explore`` now counts the error of the resistivity too, so the same line gives slightly other ranges than in 2.2.
@@ -38,7 +39,8 @@ What changes for you
 Known limits
 ------------
 
-- Electrodes on the bottom of a river, in boreholes or beside the line are not calculated yet.
+- Electrodes in boreholes or beside the line are not calculated yet.
+- Electrodes under water were tested on calculated lines only, not on a real river. A very conductive water hides the ground.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.
 - On a real landfill, :class:`~watex.WaterContent` was wrong everywhere without a chargeability, because the waste conducts too. With it, a published result was inside of the range at 7 places of 8, but the range is wide. Measure the
   IP, and take samples. See :ref:`guide-water-content-real`.

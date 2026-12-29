@@ -40,6 +40,7 @@ __all__ = [
 ]
 
 _INK = "#222222"
+_WATER = "#cfe3f2"
 # Distances on the ground surface: more than on a usual axis.
 _ON_GROUND = MaxNLocator(18, steps=[1, 2, 5, 10])
 # Coverage (decades) under which a section is as pale as possible, and
@@ -223,6 +224,7 @@ def plot_section(
     electrodes: NDArray,
     zone: tuple[NDArray, NDArray] | None = None,
     ground: tuple[NDArray, NDArray] | None = None,
+    water: Callable[[NDArray, NDArray], NDArray] | None = None,
     depth_name: str = "Depth (m)",
     note: str = "",
     points: bool = False,
@@ -256,6 +258,9 @@ def plot_section(
         of the zone that they cover.
     ground : tuple of ndarray, optional
         ``x`` and elevation of the surface, if it is not flat.
+    water : callable, optional
+        Gives the depth of the water at distances and elevations of
+        the surface, to draw it over the section.
     points : bool, default=False
         Draw the points only.
     scale : bool, default=True
@@ -356,6 +361,20 @@ def plot_section(
     side = 0.02 * (last - first)
     ax.set_xlim(first - side, last + side)
     line = np.linspace(left, right, 400)
+    surface = height(line)
+    if water is not None:
+        surface = surface + water(line, surface)
+        ax.fill_between(
+            line,
+            height(line),
+            surface,
+            color=_WATER,
+            linewidth=0,
+            zorder=3,
+            transform=ruler,
+            clip_on=False,
+            gid="water",
+        )
     ax.plot(
         line,
         height(line),
@@ -400,7 +419,7 @@ def plot_section(
     else:
         # Between two corners, a valley can be lower than both.
         lowest = _edge(outline, height)[:, 1].min()
-        highest = height(line).max()
+        highest = surface.max()
         lowest = min(lowest, highest - least)
         ax.set_ylim(lowest - 0.05 * (highest - lowest), highest)
         if not names:

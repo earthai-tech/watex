@@ -124,8 +124,11 @@ def _draw(
     if view.blocks:
         mesh, table = ert.mesh_, ert.section_
         options = {"zone": _zone(ert), "measured": _covered(ert)}
-        if _has_hills(ert):
+        water = ert.survey_.water
+        if _has_hills(ert) or water is not None:
             options["ground"] = mesh.x, mesh.elevation
+        if water is not None:
+            options["water"] = water.depth
         x, depth = table["x"].to_numpy(), table["depth"].to_numpy()
     place = ert.survey_.electrodes["x"].to_numpy()
     values = np.asarray(view.values(ert), dtype=float)

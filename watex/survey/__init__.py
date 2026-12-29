@@ -5,12 +5,14 @@ from ._gradient import gradient_factor
 from ._shots import Shot, SpreadSpectrumSurvey
 from ._spectral import SpectralSurvey
 from ._survey import ElectricalSurvey
+from ._water import Water
 
 __all__ = [
     "Shot",
     "SpreadSpectrumSurvey",
     "ElectricalSurvey",
     "SpectralSurvey",
+    "Water",
     "gradient_factor",
     "make_survey",
 ]

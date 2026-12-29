@@ -401,6 +401,13 @@ class TimeLapse(BaseSurveyModel):
         blurred to take it away afterwards.
         """
         first = self.ert_
+        if line.water != first.survey_.water:
+            raise SurveyError(
+                f"{name!r} and {self.dates_[0]!r} do not have the "
+                "same water over the electrodes. A change of the "
+                "water would look like a change of the ground. "
+                "Invert each date alone with ERT."
+            )
         rows, there = _same(first.survey_, line)
         if len(rows) < _FEW:
             raise SurveyError(

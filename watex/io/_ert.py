@@ -237,9 +237,32 @@ def _make(
         survey = ElectricalSurvey(table, ground)
         survey.known = known
     survey.log[:0] = log
+    if file is not None and file.under_water and survey.water:
+        survey = _from_water(survey)
     if file is not None:
         survey.frequency = file.frequency
         survey.coordinates = file.coordinates
+    return survey
+
+
+def _from_water(survey: ElectricalSurvey) -> ElectricalSurvey:
+    """Change resistivities that already count the water."""
+    x, height = survey.electrodes[["x", "elevation"]].to_numpy().T
+    if (survey.water.depth(x, height) <= 0).any():
+        raise SurveyError(
+            "Some electrodes of this file are on dry ground, and its "
+            "resistivities were calculated for electrodes that are "
+            "all under water. Write the resistances in the file, or "
+            "the resistivities with the usual geometric factor."
+        )
+    value = survey.data["resistivity"].to_numpy()
+    survey = survey.with_data(
+        resistance=value / survey.water.geometric_factor(survey)
+    )
+    survey.log.append(
+        "The resistivities of this file already count the water. They "
+        "were changed into those of the usual geometric factor."
+    )
     return survey
 
 

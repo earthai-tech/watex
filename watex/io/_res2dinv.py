@@ -13,7 +13,7 @@ import pandas as pd
 
 from ..api.typing import NDArray
 from ..exceptions import SurveyError, WatexWarning
-from ..survey import ElectricalSurvey
+from ..survey import ElectricalSurvey, Water
 
 __all__ = ["Res2dinvFile", "read_res2dinv"]
 
@@ -73,12 +73,16 @@ class Res2dinvFile:
     frequency : float or None
         Frequency of the current (Hz).
     known : dict
-        ``zones`` and ``borders``, as in ``SectionSettings``.
+        ``zones`` and ``borders``, as in ``SectionSettings``, and
+        ``water``.
     coordinates : DataFrame or None
         Places on the Earth of some points of the line.
     dates : dict
         For a file with several dates: the resistivity, or the
         resistance, at each one. 0 is a missing measurement.
+    under_water : bool
+        The apparent resistivity already counts the water: that of a
+        uniform ground is right only if the water is the same.
     log : list of str
         What was understood.
     """
@@ -91,6 +95,7 @@ class Res2dinvFile:
     known: dict[str, list[Any]] = field(default_factory=dict)
     coordinates: pd.DataFrame | None = None
     dates: dict[str, NDArray] = field(default_factory=dict)
+    under_water: bool = False
     log: list[str] = field(default_factory=list)
 
 
@@ -379,7 +384,7 @@ def _read_end(lines: _Lines, out: Res2dinvFile) -> None:
                 f"{len(zones)} known region(s) of the file will be "
                 "used by the inversion."
             )
-        _read_water(lines, zones, borders, log)
+        _read_water(lines, out)
         lines.skip_empty()
         if lines.says("sharp"):
             borders += _read_limits(lines)
@@ -468,28 +473,44 @@ def _read_region(lines: _Lines) -> dict[str, Any]:
     return zone
 
 
-def _read_water(
-    lines: _Lines,
-    zones: list[dict[str, Any]],
-    borders: list[list[tuple[float, float]]],
-    log: list[str],
-) -> None:
+def _read_water(lines: _Lines, out: Res2dinvFile) -> None:
     """Read the water over the electrodes, or under them."""
+    zones, borders = out.known["zones"], out.known["borders"]
+    log = out.log
     kind = lines.flag()
     if kind == 1:
         rho = lines.numbers()
         level = rho[3] if len(rho) > 3 else lines.numbers()[0]
-        if len(rho) <= 3:
-            lines.next()
-        note = (
-            "The electrodes of this line were under water, of "
-            f"{rho[0]:g} ohm.m and with a level of {level:g} m in the "
-            "file. WATex does not calculate this yet, and takes the "
-            "line as if it was on dry ground: do not trust the "
-            "section where the water is deep or conducts well."
+        usual = lines.flag() if len(rho) <= 3 else 1
+        water = Water(rho[0], level)
+        out.known["water"] = water
+        out.under_water = usual == 0
+        ground = out.ground
+        if ground is None:
+            ground = pd.DataFrame({"x": [0.0], "elevation": [0.0]})
+        deep = water.depth(ground["x"], ground["elevation"])
+        if not deep.any():
+            del out.known["water"]
+            log.append(
+                f"The file has water with a level of {level:g} m, but "
+                "all the ground is higher: it was not used."
+            )
+            return
+        log.append(
+            f"The electrodes were under up to {deep.max():.3g} m of "
+            f"water, of {water.resistivity:g} ohm.m. The calculation "
+            "counts it, and the section begins at the bottom of the "
+            "water."
         )
-        log.append(note)
-        warnings.warn(note, WatexWarning, stacklevel=6)
+        place = out.table[[*"abmn"]].to_numpy()
+        ends = np.nanmin(place), np.nanmax(place)
+        if len(rho) == 3 and (rho[1] > ends[0] or rho[2] < ends[1]):
+            log.append(
+                f"The file says that the water goes from {rho[1]:g} "
+                f"to {rho[2]:g} m only. As Res2dinv, WATex puts water "
+                f"over all the ground below {level:g} m. Give the "
+                "ends to `with_water` if some of it is dry."
+            )
     elif kind == 3:
         lines.next()
         rho = lines.numbers()[0]
