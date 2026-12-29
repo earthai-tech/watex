@@ -345,6 +345,22 @@ def test_frequency_effect(path, flat):
     np.testing.assert_allclose(line.data["chargeability"], 200)
 
 
+def test_metal_factor(path, flat):
+    # A frequency effect of 25 %, with 100 ohm.m at the low frequency,
+    # is 80 ohm.m at the high one.
+    values = {
+        "Percent": (1e5 * (100 - 80) / 80**2, 200),
+        # 1000 * M / resistivity, for 10 ms in a window of 1 s.
+        "msec": (100, 10),
+    }
+    for unit, (factor, true) in values.items():
+        before = ["1", "Metal factor", unit, "0.1 1"]
+        write(path, flat, END, before=before, more=f" {factor!r}")
+        line = wx.read_ert(path)
+        np.testing.assert_allclose(line.data["chargeability"], true)
+        assert "metal factor was changed" in " ".join(line.log)
+
+
 def test_the_processing_keeps_what_the_file_says(path, flat):
     end = [*["0"], *GPS, "0 -5.03 7.69", "46 -5.02 7.70"]
     end += [*REGIONS[1:], "0", "0"]

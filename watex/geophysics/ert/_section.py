@@ -22,6 +22,7 @@ from ...base import BaseSurveyModel
 from ...compat.sklearn import (
     COUNT,
     FRACTION,
+    NOT_NEGATIVE,
     POSITIVE,
     SEED,
     YES_NO,
@@ -688,6 +689,62 @@ class ERT(SectionExplorer, BaseSurveyModel):
             title,
             stations,
         )
+
+    @validate_params(
+        {
+            "resistivity": [*POSITIVE, None],
+            "from_depth": NOT_NEGATIVE,
+            "conductive": YES_NO,
+        }
+    )
+    def find_rock(
+        self,
+        resistivity: float | None = None,
+        *,
+        from_depth: float = 0.0,
+        conductive: bool = False,
+    ) -> pd.DataFrame:
+        """Find the top of the rock along the line.
+
+        At each place, it is the depth that parts the ground in two
+        the best: most of what is over it is below a resistivity, and
+        most of what is under it is above.
+
+        Parameters
+        ----------
+        resistivity : float, optional
+            Between that of the cover and that of the rock (ohm.m). By
+            default, it is found from the section: the middle, in
+            logarithm, between its low and its high values.
+        from_depth : float, default=0
+            Look only deeper than this (m), if boulders or a hard
+            crust are near the surface.
+        conductive : bool, default=False
+            True for a layer that conducts better than its cover, such
+            as clay or salt water under sand.
+
+        Returns
+        -------
+        DataFrame
+            ``x``, ``depth`` and ``elevation`` of the rock (m). The
+            depth is missing where the rock was not reached. After
+            :meth:`explore`, ``low`` and ``high`` are the ends of the
+            depth in 90 % of the likely sections. The resistivity of
+            the limit is in ``attrs["resistivity"]``.
+
+        See Also
+        --------
+        refine : Invert again with the depths of boreholes.
+
+        Notes
+        -----
+        Use ``style="sharp"``. The usual style makes every limit
+        gradual, and gives a shallow rock too deep.
+        """
+        from ._rock import find_rock
+
+        self._check_fitted()
+        return find_rock(self, resistivity, from_depth, conductive)
 
     def save_section(
         self,

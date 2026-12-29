@@ -770,6 +770,25 @@ def _add_polarization(
             "negative for a polarized ground."
         )
         return
+    if "metal factor" in name or name.strip() == "mf":
+        if "resistivity" not in table:
+            log.append(
+                "The metal factor was not read: it needs the apparent "
+                "resistivity, and this file gives resistances."
+            )
+            return
+        part = values * table["resistivity"].to_numpy() / 1000
+        if unit.startswith("ms"):
+            name, values = "chargeability", part
+        else:
+            # The part is that of the resistivity at the high
+            # frequency, and the file has the other one.
+            root = np.sqrt(np.fmax(1 + part / 25, 0))
+            name, values = "percent frequency effect", 50 * (root - 1)
+        log.append(
+            f"The metal factor was changed back to a {name}, with the "
+            "formula of the manual of Res2dinv."
+        )
     if "mv/v" in unit.replace(" ", ""):
         table["chargeability"] = values
         return
@@ -795,7 +814,7 @@ def _add_polarization(
     log.append(
         f"The column {name!r} ({unit}) was not read. WATex reads a "
         "phase in mrad, a chargeability in mV/V or ms, and a "
-        "frequency effect in %."
+        "frequency effect in %, and a metal factor."
     )
 
 

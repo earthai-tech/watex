@@ -31,6 +31,7 @@ Highlights
 - |Feature| **Electrodes beside the line.** Give their distance from it, and the section counts it: useful for the IP and in narrow streets. See :ref:`guide-ert-electrodes-beside`.
 - |New| **Long lines.** :func:`~watex.join_surveys` puts the parts of a line together, and long lines need less memory. ``ert.save_section`` writes a section for Surfer. See
   :ref:`guide-ert-long-lines`.
+- |New| **The top of the rock.** ``ert.find_rock()`` gives its depth all along a line, without a borehole. See :ref:`guide-ert-find-rock`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 
 What changes for you
