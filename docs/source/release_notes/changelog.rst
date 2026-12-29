@@ -117,6 +117,7 @@ Fixed
 ~~~~~
 
 - |Fix| :func:`~watex.read_ert` refused the ``.bin`` file of a Syscal when its line was not at y = 0.
+- |Fix| The figure of a processed line failed for an error that a step had given, because it did not exist before.
 - |API Change| With IP, the deviation in a Syscal file is that of the chargeability in mV/V. WATex took it for that of the resistivity in %, and said that good readings were poor. The column is now
   ``ip_deviation``, and ``max_deviation`` is refused for these files.
 - |Fix| :func:`~watex.read_ert` left out the fixed regions, the known limits and the water of a Res2dinv file without saying it. It uses them now.

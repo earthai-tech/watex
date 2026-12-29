@@ -135,3 +135,11 @@ def test_spectral_line():
     assert type(clean) is type(model)
     assert 7 in clean.left_out_.index
     assert clean.n_data_ == model.n_data_ - len(clean.left_out_)
+
+
+def test_draws_an_error_that_a_step_gave(table):
+    work = wx.DataProcessor().fit(table)
+    work = work.apply("error_model", percent=2, floor=0.001)
+    axes = work.plot("error")
+    assert "no such values" in axes[0].get_title(loc="left")
+    assert axes[0].get_xlim() == axes[1].get_xlim()

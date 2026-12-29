@@ -134,6 +134,10 @@ def _plot_lines(
     for ax, work, title in zip(
         axes, (before, after), ("Before", "After"), strict=True
     ):
+        if kind not in work.table:
+            # A step gave these values, so there is no "before".
+            ax.set_title(f"{title}: no such values yet", loc="left")
+            continue
         survey = work.survey()
         shown = work.use
         if kind != "phase" and log:
@@ -156,6 +160,10 @@ def _plot_lines(
                 color=MARK,
                 label="Rejected",
             )
-    axes[1].set_xlim(axes[0].get_xlim())
-    axes[1].set_ylim(axes[0].get_ylim())
+    if kind in before.table:
+        axes[1].set_xlim(axes[0].get_xlim())
+        axes[1].set_ylim(axes[0].get_ylim())
+    else:
+        axes[0].set_xlim(axes[1].get_xlim())
+        axes[0].set_ylim(axes[1].get_ylim())
     return axes
