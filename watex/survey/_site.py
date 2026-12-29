@@ -205,7 +205,8 @@ class SiteSurvey:
                     )
         factor = self.geometric_factor
         flat = ~np.isfinite(factor)
-        if flat.any() and "resistance" not in self.data:
+        given = "resistivity" in self.data
+        if flat.any() and given and "resistance" not in self.data:
             raise SurveyError(
                 f"Measurement {int(np.flatnonzero(flat)[0])} can not "
                 "have a voltage over a uniform ground: M and N are "
