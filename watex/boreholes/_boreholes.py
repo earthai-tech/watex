@@ -337,7 +337,8 @@ class Boreholes:
                     f"{closest(word, list(words))}"
                 )
         out = self.select()
-        changed = table[column].map(names).fillna(table[column])
+        new = table[column].map(names)
+        changed = new.where(new.notna(), table[column])
         out.tables[name] = table.assign(**{column: changed})
         kept = [str(w) for w in words if w not in names]
         if kept:

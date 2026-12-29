@@ -120,7 +120,7 @@ def _check_layers(
     # A narrow tube can be inside a wide one.
     key = [table["hole"]]
     if "diameter" in table:
-        key.append(table["diameter"].astype(object).fillna(0))
+        key.append(table["diameter"].astype(str))
     # The deepest end above each layer, not only that of the last one.
     above = end.groupby(key).cummax().groupby(key).shift()
     length = table["hole"].map(first["length"])
