@@ -91,6 +91,11 @@ Added
 - |Feature| :class:`~watex.ERT3D` takes electrodes in all directions: on a grid, on crooked paths, anywhere on the map. :func:`~watex.make_site_survey`, :class:`~watex.Ground3D` and
   :func:`~watex.join_sites` prepare such a :class:`~watex.SiteSurvey`. See :ref:`guide-volume-sites`.
 - |Feature| :func:`~watex.read_ert3d`, :func:`~watex.read_ert3d_dates` and :func:`~watex.write_ert3d` read and write the files of RES3DINV, with their known regions, limits, water, tank, casings and IP.
+- |Feature| :func:`~watex.to_pygimli` and :func:`~watex.to_simpeg` send surveys, sections and volumes to these programs, and :func:`~watex.from_pygimli` and
+  :func:`~watex.from_simpeg` read their data and their sections. See :ref:`guide-exchange`.
+- |Feature| :func:`~watex.write_ert` writes a line or a site for RES2DINV, RES3DINV, pyGIMLi, BERT, SimPEG or UBC-GIF, and ``watex convert`` does it in a terminal.
+- |New| :func:`~watex.read_ert`, :func:`~watex.read_ert3d` and every ``fit`` for ERT and IP take the objects of pyGIMLi and SimPEG, and ``.obs`` files.
+- |New| :func:`~watex.read_ert` reads the errors of the polarization in the files of Res2dinv and pyGIMLi.
 - |Docs| :ref:`guide-volume-res3dinv`: a real site with the published volume of RES3DINV, beside that of WATex.
 - |Feature| :class:`~watex.VolumeSettings` and :class:`~watex.KnownVolume`: known zones, top of the rock and faults, layers, smoothing and limits of a 3D inversion. See :ref:`guide-volume-settings`.
 - |New| :meth:`ERT3D.find_reach <watex.ERT3D.find_reach>` tells how deep the measurements decide the volume, and ``block_`` has its ``resolution``.
@@ -131,6 +136,7 @@ Fixed
   them as horizontal. On a slope of 10 degrees, the line was 1.5 % too long.
 - |Fix| Some Res2dinv files with electrodes in a borehole were read as if all the electrodes were on the ground.
 - |Fix| A line of BERT with its elevation in ``y`` and only zeros in ``z`` was read as flat ground. :func:`~watex.read_ert` now reads its topography.
+- |Fix| :func:`~watex.read_ert` kept the sign of the phase of a file of pyGIMLi or BERT, where a polarized ground is positive. It is now negative, as everywhere in WATex.
 - |Docs| The page about :ref:`IP <guide-ip>` said that only clay is clearly polarized. In a landfill, leachate is often polarized too.
 
 .. _changelog-2-2-0:

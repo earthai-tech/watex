@@ -4,7 +4,7 @@ from ._boreholes import read_boreholes
 from ._contaminants import read_contaminants
 from ._erp import read_erp, read_profiles
 from ._ert import read_ert, read_ert_dates
-from ._ert3d import read_ert3d, read_ert3d_dates, write_ert3d
+from ._ert3d import read_ert3d, read_ert3d_dates
 from ._flow import read_flow_tests
 from ._geosoft import read_geosoft
 from ._gradient import read_gradient
@@ -20,6 +20,7 @@ from ._syscal import read_syscal
 from ._ves import read_soundings, read_ves
 from ._water import read_water
 from ._waypoints import read_waypoints
+from ._write import write_ert, write_ert3d
 
 __all__ = [
     "MapGrid",
@@ -49,5 +50,6 @@ __all__ = [
     "read_ves",
     "read_water",
     "read_waypoints",
+    "write_ert",
     "write_ert3d",
 ]

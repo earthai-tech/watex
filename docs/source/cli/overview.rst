@@ -159,6 +159,8 @@ These commands calculate nothing. They help to prepare a file and to learn the o
      - What it does
    * - :ref:`watex check <cli-check>`
      - Shows how WATex reads a file, before any calculation
+   * - :ref:`watex convert <cli-convert>`
+     - Writes an ERT or IP file for :ref:`another program <guide-exchange>`
    * - :ref:`watex example <cli-example>`
      - Writes a file from the field or a simulated one, to try the commands
    * - :ref:`watex methods <cli-methods>`

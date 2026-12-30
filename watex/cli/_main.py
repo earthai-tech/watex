@@ -68,6 +68,7 @@ OTHERS = {
     "collect": "join the surveys of many sites in one table",
     "rank": "rank the sites of a survey before you drill",
     "check": "show how WATex reads a file, without any calculation",
+    "convert": "write an ERT or IP file for another program",
     "example": "write a field dataset of WATex in a file",
     "methods": "list the methods, also those of other packages",
 }
@@ -906,6 +907,65 @@ def _run_check(values: argparse.Namespace) -> None:
         _write_table(table, values.table)
 
 
+def _build_convert(parser: argparse.ArgumentParser) -> None:
+    from ..io import read_ert
+
+    parser.description = (
+        "Write an ERT or IP file for another program. The end of the "
+        "new name chooses the format."
+    )
+    parser.add_argument(
+        "data", metavar="FILE", help="File that watex ert reads."
+    )
+    parser.add_argument(
+        "file",
+        metavar="NEW",
+        type=Path,
+        help=".dat for Res2dinv or Res3dinv, .ohm for pyGIMLi and "
+        "BERT, .obs for SimPEG and UBC-GIF, .csv for a table.",
+    )
+    parser.add_argument(
+        "--site",
+        action="store_true",
+        help="The electrodes are on a site in 3D, not on one line.",
+    )
+    group = parser.add_argument_group("reading of the file")
+    names = add_options(group, read_ert)
+    parser.set_defaults(
+        _run=_run_convert, _options=names, _names=names
+    )
+
+
+def _run_convert(values: argparse.Namespace) -> None:
+    from ..io import read_ert, read_ert3d, write_ert
+
+    _check_folder(values.file)
+    options = given(values, values._names)
+    if values.site:
+        reads = inspect.signature(read_ert3d).parameters
+        wrong = [name for name in options if name not in reads]
+        if wrong:
+            raise _usage(f"a site has no --{wrong[0]}")
+    survey = (read_ert3d if values.site else read_ert)(
+        values.data, **options
+    )
+    write_ert(survey, values.file)
+    # What the new file holds, read again.
+    back = (read_ert3d if values.site else read_ert)(values.file)
+    kinds = [
+        name
+        for name in ("resistivity", "chargeability", "phase")
+        if name in back.data
+    ]
+    print(
+        f"{len(back)} measurements with {len(back.electrodes)} "
+        f"electrodes: {', '.join(kinds)}"
+    )
+    for message in survey.log:
+        print(f"- {message}")
+    print(f"Written: {values.file}")
+
+
 def _build_example(parser: argparse.ArgumentParser) -> None:
     from ._examples import DATES, FIELD, FOLDERS, SIMULATED
 
@@ -993,6 +1053,7 @@ def _run_methods(values: argparse.Namespace) -> None:
 _BUILD = {
     "rank": _build_rank,
     "collect": _build_collect,
+    "convert": _build_convert,
     "example": _build_example,
     "methods": _build_methods,
 }

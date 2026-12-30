@@ -35,6 +35,7 @@ Highlights
   :ref:`guide-ert-long-lines`.
 - |Feature| **Whole sites in 3D.** :class:`~watex.ERT3D` takes electrodes on a grid, in boreholes, under water or in a tank, reads the files of RES3DINV, uses what you know of the ground, and follows a site from one date to
   the next. See :ref:`guide-volume-sites`.
+- |Feature| **Send and read.** A line, a site or a section goes to pyGIMLi, SimPEG, RES2DINV and RES3DINV, and comes back. See :ref:`guide-exchange`.
 - |Feature| **Boreholes for water and for ore.** :class:`~watex.Boreholes` holds all the tables of your boreholes, says what is wrong in them, draws them, and gives them to
   the other methods. For water, it shows if the screens are in front of the inflows. For ore, it finds the rich intervals and their true thickness, and
   :class:`~watex.AssayControl` checks the laboratory. See :ref:`guide-boreholes`.
@@ -54,6 +55,7 @@ What changes for you
 
 - |Enhancement| **3D volumes are a little different.** :class:`~watex.ERT3D` goes more slowly where the ground is difficult. The volume is simpler, and the base of a layer is often nearer to the true one.
 - |Fix| **Files of BERT.** The topography of a line written with ``x``, ``y`` and ``z`` was ignored, without a message. Read such lines again. See :ref:`guide-ert-real-hills`.
+- |Fix| **Phase in files of pyGIMLi and BERT.** Its sign was not changed, so a polarized ground was read as the opposite. Read such lines again. See :ref:`guide-exchange`.
 - |Fix| **Files of Res2dinv.** WATex uses what they say after the measurements: fixed regions, known layers, water. A line whose file has one of them, or a topography
   with horizontal distances, gives another section than in 2.2. See :ref:`guide-ert-res2dinv-file`.
 - |Docs| **IP in a landfill.** Leachate is often polarized, as clay is. If you used "conductive and polarized, so it is clay" on a landfill, look at the line again.
@@ -65,6 +67,7 @@ Known limits
 - Electrodes beside the line were tested on calculated grounds only.
 - Electrodes in boreholes were tested on calculated lines and on one real set of nine boreholes. The section does not count the hole itself, its water or a metal casing.
 - In 3D, water, tanks and metal casings were tested on calculated grounds only, and the files of RES3DINV against its manual and two public files, both on flat ground.
+- The files written for RES2DINV and RES3DINV follow the manuals, but the two programs themselves were not run. Those for pyGIMLi and SimPEG were read by them.
 - Electrodes under water were tested on calculated lines and on one real lake, where nobody drilled. Measure the resistivity of the water: the misfit does not show a wrong value.
 - The top of the rock was tested on simulated ground only. The usual error was 4 to 12 %, and on long lines over hills 7 to 14 %, with about 30 % at the worst places.
 - :class:`~watex.TargetSection` was tested on simulated landfills. A clay as polarized as the leachate looks the same.

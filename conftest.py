@@ -13,6 +13,7 @@ from watex.pipeline import _plugins
 collect_ignore = []
 if find_spec("pygimli") is None or find_spec("simpeg") is None:
     collect_ignore += [
+        "docs/source/getting_started/other_programs.rst",
         "docs/source/user_guide/planning/solvers.rst",
         "docs/source/user_guide/planning/solvers_precision.rst",
     ]

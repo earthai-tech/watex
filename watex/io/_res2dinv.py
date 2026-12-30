@@ -278,6 +278,13 @@ def _parse(lines: _Lines) -> Res2dinvFile:
         _add_polarization(
             table, values[:, at_value], name, title, window, log
         )
+        if errors and not several and values.shape[1] > at_value + 1:
+            size = _size_of_unit(name, title, window)
+            for ip in {"phase", "chargeability"} & set(table):
+                if size:
+                    table[f"{ip}_error"] = (
+                        values[:, at_value + 1] * size
+                    )
     # For a phase, the second number is the frequency.
     spectral = "phase" in table and len(window) > 1 and window[1] > 0
     out.frequency = window[1] if spectral else None
@@ -752,6 +759,19 @@ def _usual(
     if middle:
         start = (start + np.nanmax(place, axis=1)) / 2
     return place + (first - start)[:, None], values
+
+
+def _size_of_unit(name: str, unit: str, window: list[float]) -> float:
+    """Return what multiplies the errors of the IP, or 0 if unknown."""
+    if "mrad" in unit or "phase" in name:
+        return 1.0
+    if "metal factor" in name or name.strip() == "mf":
+        return 0.0
+    if "mv/v" in unit.replace(" ", ""):
+        return 1.0
+    if unit.startswith("ms") and len(window) > 1 and window[1] > 0:
+        return 1 / window[1]
+    return 0.0
 
 
 def _add_polarization(

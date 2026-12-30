@@ -202,6 +202,7 @@ Read files
    read_ert_dates
    read_ert3d
    read_ert3d_dates
+   write_ert
    write_ert3d
    read_sip
    read_srs
@@ -214,6 +215,20 @@ Read files
    read_boreholes
    read_river
    read_contaminants
+
+Exchange with pyGIMLi and SimPEG
+--------------------------------
+
+See :ref:`guide-exchange`.
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   to_pygimli
+   from_pygimli
+   to_simpeg
+   from_simpeg
 
 Grids and files of Geosoft and ArcGIS
 -------------------------------------
