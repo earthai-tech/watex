@@ -4,8 +4,7 @@ Changelog
 =========
 
 Every notable change, newest first. For what a version means for your work, read the
-:ref:`release notes <release-notes>`. Choose one or more badges to see only their
-entries:
+:ref:`release notes <release-notes>`.
 
 .. rst-class:: wx-legend
 
@@ -76,6 +75,10 @@ Added
 - |New| :func:`~watex.join_surveys` joins the parts of a line that were measured one after the other. See :ref:`guide-ert-long-lines`.
 - |New| :meth:`ERT.save_section <watex.ERT.save_section>` writes a section as a grid of Surfer or as a table, and ``ert.plot("conductivity")`` draws the conductivity. See :ref:`guide-ert-export`.
 - |New| :meth:`ERT.find_rock <watex.ERT.find_rock>` finds the top of the rock, or of a conductive layer, along one section. See :ref:`guide-ert-find-rock`.
+- |Docs| :ref:`faq`: 50 short answers about WATex and SBC. Ask with your own words, in English or in French. The bar at the top has a link to
+  the questions on Stack Overflow.
+- |Docs| This page has a search box. It also keeps the changes of one kind, of one version, or since the version that you have, and its address
+  keeps your search.
 - |New| :func:`~watex.read_ert` reads the metal factor of a Res2dinv file, as a chargeability.
 - |Feature| :func:`~watex.read_ert` and :func:`~watex.read_syscal` read the ``.binx`` files of Prosys III. ``read_ert(path, line=4)`` takes one line of a Syscal file that has several.
 - |Feature| The step ``ip_errors`` of :class:`~watex.DataProcessor` gives each chargeability its own error from its decay curve, and :class:`~watex.IP` uses it (``chargeability_error``). A poor IP value counts

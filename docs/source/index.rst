@@ -777,6 +777,7 @@ WATex: water exploration in Python
            <li><a href="resources/glossary.html">Glossary</a></li>
            <li><a href="resources/references.html">References</a></li></ul></div>
          <div><h3>Look up</h3><ul>
+           <li><a href="faq.html">Frequently asked questions</a></li>
            <li><a href="api/index.html">API reference</a></li>
            <li><a href="theory/methods.html">Assumptions of
              each method</a></li>
@@ -809,3 +810,4 @@ WATex: water exploration in Python
    Development <development/index>
    Release notes <release_notes/index>
    Resources <resources/index>
+   FAQ <faq>

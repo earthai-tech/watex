@@ -4,7 +4,7 @@ Messages and problems
 =====================
 
 When something is not possible, SBC says why and stays open. This page helps with the most frequent
-cases.
+cases, and the :ref:`FAQ <faq>` answers more general questions.
 
 Files
 -----

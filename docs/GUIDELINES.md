@@ -271,7 +271,7 @@ A new method is in the documentation in the same pull request as its code:
 3. its name in `api/index.rst`;
 4. its terms in the glossary, and its command: a line in `watex/cli/_main.py`, an example file in `watex/cli/_examples.py`, and a page in one of the parts of `cli/`, with what the command does, how to choose its options, its table and the same in Python. Write only the commands in its `console` blocks: `docs/scripts/generate_cli.py` adds the answers and the figures, and `cli-options` the options;
 5. a page or a section in `theory/` if its assumptions need one;
-6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`;
+6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`. The search and the badges of the page find only the lines that have one, and a test checks it;
 7. a few words in the page of the version, in `release_notes/`, if users must know it. A function that replaces one of 0.3 is also in the migration table of the changelog.
 
 The options of a method have their rules in `_parameter_constraints`, and the arguments of a function in `@validate_params` (both from `watex.compat.sklearn`). Do not write these checks by hand. A test fails if an option has no rule.
@@ -279,6 +279,8 @@ The options of a method have their rules in `_parameter_constraints`, and the ar
 The code of a method reports its progress with `current_tracker()`, and `verbose` is the last option of its `__init__`. A test checks it for every estimator.
 
 For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. Its `release` and `date` also make the banner at the top of the pages, which links to this version in the changelog and disappears when the reader closes it, or after 60 days. A correction, such as 2.1.1, changes them too. Write the new version at the top of `index.rst` too: a test compares them. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
+
+When users often ask the same thing, or a message surprises them, add it to `faq.rst` with the directive `question`: a short answer that links to the page with the details. `:words:` has the words that a reader may type and that the text lacks, in English and in French. `:for:` is `watex` or `sbc`, only when the answer is for one of them. Never change the `:name:` of a question, because people share its address.
 
 ## 28. Examples and home page
 

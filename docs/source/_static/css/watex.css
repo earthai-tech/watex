@@ -1648,14 +1648,281 @@ a.wx-support-row:hover {
   font-size: 0.92rem;
 }
 
+.wx-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: -0.4rem 0 0.9rem;
+}
+
+.wx-kinds button.wx-badge {
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.wx-kind-count {
+  margin-left: 0.4rem;
+  font-weight: 400;
+}
+
 button.wx-badge:hover,
 button.wx-badge[aria-pressed="true"] {
   outline: 2px solid var(--wx-badge);
   outline-offset: 2px;
 }
 
-.wx-legend:has([aria-pressed="true"]) button[aria-pressed="false"] {
-  opacity: 0.45;
+.wx-kinds:has([aria-pressed="true"]) button[aria-pressed="false"] {
+  opacity: 0.55;
+}
+
+.bd-article .wx-log-search {
+  margin: 1rem 0 1.1rem;
+}
+
+.wx-log-search select {
+  max-width: 11rem;
+  padding: 0.2rem 0.3rem;
+  border: 0;
+  border-left: 1px solid var(--wx-line);
+  background: var(--wx-surface);
+  color: var(--wx-ink);
+  font-size: 0.95rem;
+}
+
+.wx-log-line {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  color: var(--wx-muted);
+  font-size: 0.9rem;
+}
+
+.bd-article .wx-log-line p {
+  margin: 0;
+}
+
+.wx-log-line button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wx-water);
+}
+
+.wx-log-line button:hover {
+  text-decoration: underline;
+}
+
+.wx-log-line button:last-child {
+  margin-left: auto;
+}
+
+/* A version folds under its title. */
+.bd-article section:has(> .wx-fold-body) {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--wx-line);
+}
+
+.bd-article h2:has(> .wx-fold) {
+  margin: 0;
+}
+
+.wx-fold {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.wx-fold > i {
+  width: 1.6rem;
+  color: var(--wx-water);
+  font-size: 0.6em;
+  text-align: left;
+  vertical-align: middle;
+  transition: rotate 0.15s;
+}
+
+.wx-fold[aria-expanded="true"] > i {
+  rotate: 90deg;
+}
+
+.bd-article .wx-fold-date {
+  margin: 0.1rem 0 0 1.6rem;
+  color: var(--wx-muted);
+}
+
+.wx-fold-count::before {
+  margin: 0 0.5rem;
+  content: "·";
+}
+
+.bd-article .wx-fold-body h3 {
+  margin-top: 1.4rem;
+}
+
+/* The browser can search in a closed version, and opens it. */
+@supports (content-visibility: hidden) {
+  .wx-fold-body[hidden] {
+    display: block !important;
+    content-visibility: hidden;
+  }
+}
+
+::highlight(wx-found) {
+  background: rgb(247 147 30 / 35%);
+}
+
+@media (max-width: 599.98px) {
+  .wx-log-search {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+  }
+
+  .wx-log-search select {
+    flex: 1 0 100%;
+    max-width: none;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--wx-line);
+    border-left: 0;
+  }
+
+  .bd-article-container:has(.wx-log-search) section {
+    scroll-margin-top: 7rem;
+  }
+
+  /* One row that moves with a finger. */
+  .wx-kinds {
+    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wx-kinds button {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-fold > i {
+    transition: none;
+  }
+}
+
+@media print {
+  .wx-fold-body[hidden] {
+    content-visibility: visible;
+  }
+
+  .wx-log-search,
+  .wx-kinds,
+  .wx-log-line {
+    display: none;
+  }
+}
+
+/* This drawing is smaller than the others in the bar. */
+.navbar-icon-links i.fa-stack-overflow {
+  font-size: calc(var(--pst-font-size-icon) * 1.15);
+}
+
+/* The icons stay in one row on a small laptop or a tablet. */
+@media (min-width: 960px) and (max-width: 1099.98px) {
+  ul.navbar-icon-links {
+    flex-wrap: nowrap;
+    column-gap: 0.55rem;
+  }
+}
+
+/* --- FAQ --------------------------------------------------------- */
+.wx-question {
+  margin: 0.55rem 0;
+  scroll-margin-top: calc(var(--pst-header-height, 3rem) + 5.5rem);
+  border: 1px solid var(--wx-line);
+  border-radius: 10px;
+  background: var(--wx-surface);
+}
+
+.wx-question[open] {
+  border-color: var(--wx-aqua);
+}
+
+.wx-question > summary {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  color: var(--wx-deep);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.wx-question > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wx-question > summary:hover {
+  background: var(--wx-wash);
+}
+
+.wx-question > summary > span {
+  flex: 1;
+}
+
+.wx-question > summary::after {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: solid var(--wx-orange);
+  border-width: 0 2px 2px 0;
+  content: "";
+  rotate: 45deg;
+}
+
+.wx-question[open] > summary::after {
+  rotate: 225deg;
+}
+
+.wx-program {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 99px;
+  color: var(--wx-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.wx-answer {
+  padding: 0.1rem 1rem 0.4rem;
+}
+
+.bd-article .wx-answer .wx-question-link {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.wx-question-link button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wx-water);
+}
+
+.bd-article .wx-faq-search {
+  margin: 1rem 0 1.1rem;
+}
+
+.bd-article .wx-families.wx-programs {
+  margin: 0 0 0.8rem;
+}
+
+.wx-log-line + .wx-faq-found {
+  margin-top: 0.8rem;
 }
 
 /* --- Section SBC: windows of SBC ------------------------------- */

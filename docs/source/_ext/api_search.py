@@ -3,7 +3,8 @@
 Each row of its tables gets the methods of its class and a few words
 that users type but that its description does not hold, such as VES.
 ``watex.js`` draws the box and filters the rows, so a reader without
-JavaScript sees the complete page.
+JavaScript sees the complete page. The changelog gets the same words,
+for ``watex-changelog.js``.
 """
 
 import json
@@ -97,6 +98,23 @@ def add_words(app, pagename, templatename, context, doctree):
     context["body"] = str(soup)
 
 
+def add_words_to_changelog(
+    app, pagename, templatename, context, doctree
+):
+    """Write the usual words of each class that an entry names."""
+    if pagename != "release_notes/changelog":
+        return
+    soup = BeautifulSoup(context["body"], "html.parser")
+    for link in soup.select("li a[title]"):
+        # The words of the class are those of its methods too.
+        name = ".".join(link["title"].split(".")[:2])
+        if name in WORDS:
+            link["data-words"] = WORDS[name]
+    context["body"] = str(soup)
+    app.add_js_file("js/watex-changelog.js", type="module")
+
+
 def setup(app):
     app.connect("html-page-context", add_words)
+    app.connect("html-page-context", add_words_to_changelog)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
