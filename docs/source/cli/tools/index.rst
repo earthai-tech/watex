@@ -8,5 +8,6 @@ Tools of the command line
    :class: wx-outline
 
    check
+   convert
    example
    methods

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.spatial import cKDTree
 
 from ..api.docs import SHARED_DOCS
 from ..api.typing import NDArray, PathLike, SurveyLike
@@ -15,16 +16,21 @@ from ..survey._operation import find_operation
 from ..survey._surface import make_surface, read_points
 from ..survey._survey import _VALUES, FAR, POLES
 from ..utils.validation import find_columns
-from ._ert import _UNIFIED, _is_unified, _read_part
-from ._res3dinv import is_res3dinv, read_res3dinv, write_res3dinv
+from ._ert import _is_unified, read_unified, rename_values
+from ._objects import Numbered, is_other, read_object
+from ._res3dinv import is_res3dinv, read_res3dinv
 from ._table import read_table
+from ._ubc import read_ubc
 
-__all__ = ["read_ert3d", "read_ert3d_dates", "write_ert3d"]
+__all__ = ["read_ert3d", "read_ert3d_dates"]
 
 _PLACES = ("easting", "northing", "elevation", "depth", "casing")
 # Two electrodes at one place on the map, within this part of the
 # spacing, are in a borehole.
 _SAME = 0.01
+# Points of the map nearer than this (m) are one place, and what is
+# lower than this under the ground is in a borehole.
+_TOUCH, _LOWER = 1e-6, 1e-3
 
 
 @with_docs(SHARED_DOCS)
@@ -41,7 +47,9 @@ def read_ert3d(
     ----------
     data : str, path-like or DataFrame
         A Res3dinv file (``.dat``), a file of pyGIMLi or BERT with
-        ``x``, ``y`` and ``z``, or a table. A table has the places
+        ``x``, ``y`` and ``z``, one of UBC-GIF and SimPEG
+        (``.obs``), an object of pyGIMLi or SimPEG in memory, or a
+        table. A table has the places
         ``a_easting``, ``a_northing``, and the same for ``b``, ``m``
         and ``n`` (m), and ``resistance`` or ``resistivity``. Without
         ``b`` or ``n``, or where they are empty, this electrode is
@@ -162,45 +170,6 @@ def read_ert3d_dates(
     }
 
 
-def write_ert3d(survey: SiteSurvey, path: PathLike) -> Path:
-    """Write a site for Res3dinv, or as a table.
-
-    Parameters
-    ----------
-    survey : SiteSurvey
-        The measurements, with their electrodes, the topography and
-        what is known of the ground.
-    path : str or path-like
-        ``.dat`` for a Res3dinv file, or ``.csv`` for a table that
-        :func:`read_ert3d` reads.
-
-    Returns
-    -------
-    Path
-        The file.
-    """
-    if not isinstance(survey, SiteSurvey):
-        raise ValidationError(
-            "`survey` must be a SiteSurvey, got "
-            f"{type(survey).__name__}."
-        )
-    path = Path(path)
-    kind = path.suffix.lower()
-    if kind == ".csv":
-        survey.to_frame().to_csv(path, index=False)
-    elif kind == ".dat":
-        if "resistance" not in survey.data:
-            raise SurveyError(
-                "This site has no measurements to write."
-            )
-        write_res3dinv(survey, path)
-    else:
-        raise ValidationError(
-            f"{path.name!r}: use a name that ends with .dat or .csv."
-        )
-    return path
-
-
 def _read(
     data: SurveyLike,
     columns: Mapping[str, str] | None,
@@ -215,12 +184,16 @@ def _read(
         ground = pd.DataFrame(
             ground, columns=["easting", "northing", "elevation"]
         )
+    if is_other(data):
+        return site_of(read_object(data), ground), {}
     if isinstance(data, (str, Path)):
         path = Path(data)
         kind = path.suffix.lower()
         text = kind in (".dat", ".data", ".ohm", ".shm", ".txt")
         if text and _is_unified(path):
-            return _read_unified(path, ground), {}
+            return site_of(read_unified(path), ground), {}
+        if kind == ".obs":
+            return site_of(read_ubc(path, 3), ground), {}
         if kind == ".dat":
             if not is_res3dinv(path):
                 raise SurveyError(
@@ -303,37 +276,19 @@ def _read_columns(
     return out
 
 
-def _read_unified(
-    path: Path, ground: pd.DataFrame | None
+def site_of(
+    found: Numbered, ground: pd.DataFrame | None = None
 ) -> SiteSurvey:
-    """Read the electrodes and the measurements of pyGIMLi and BERT."""
-    text = path.read_text(encoding="utf-8", errors="replace")
-    lines = [one.strip() for one in text.splitlines() if one.strip()]
-    try:
-        places, rest = _read_part(lines, ["x", "y", "z"])
-        table, rest = _read_part(rest, [*"abmn", "rhoa"])
-    except (ValueError, IndexError) as error:
-        raise SurveyError(
-            f"{path.name!r} is not a file of pyGIMLi or BERT. It "
-            "needs the electrodes, then the measurements."
-        ) from error
+    """Return a site whose electrodes have numbers."""
+    log = list(found.log)
+    table = rename_values(found, log)
+    places = found.places
     if "y" not in places:
         raise SurveyError(
-            f"{path.name!r} has one line only. Read it with read_ert."
+            f"{found.name} has one line only. Read it with read_ert."
         )
-    if {"u", "i"} <= set(table) and not {"r", "rhoa"} & set(table):
-        table["r"] = table["u"] / table["i"]
-    names = {c: _UNIFIED[c] for c in table if c in _UNIFIED}
-    table = table[list(names)].rename(columns=names)
     rows = table.reindex(columns=list(POLES), fill_value=0)
-    if rows.to_numpy().max() > len(places):
-        raise SurveyError(
-            f"{path.name!r} uses an electrode that it does not have."
-        )
     table[list(POLES)] = rows.astype(int) - 1
-    if "error" in table:
-        # The instrument writes 0 for a very small one.
-        table["error"] = table["error"].clip(lower=1e-6)
     z = places["z"].to_numpy() if "z" in places else np.zeros(1)
     electrodes = pd.DataFrame(
         {
@@ -342,43 +297,44 @@ def _read_unified(
             "elevation": np.broadcast_to(z, len(places)),
         }
     )
-    log: list[str] = []
-    electrodes = _find_holes(electrodes, ground, log)
-    extra = _read_hills(rest)
-    if ground is None and extra is not None:
-        ground = extra
+    names, known, exact = ["x", "y", "z"], ground, False
+    if ground is None and found.hills is not None:
+        if set(names) <= set(found.hills):
+            ground = found.hills[names].set_axis(
+                ["easting", "northing", "elevation"], axis=1
+            )
+            exact = _is_over_each(electrodes, ground)
+            known = ground if exact else None
+    electrodes = _find_holes(electrodes, known, log, exact)
     if not {"resistance", "resistivity"} & set(table):
-        log.append(f"{path.name} has no value, only the electrodes.")
+        log.append(f"{found.name} has no value, only the electrodes.")
     out = SiteSurvey(electrodes, table, ground)
-    out.log = log
+    out.log = log + out.log
     return out
 
 
-def _read_hills(lines: list[str]) -> pd.DataFrame | None:
-    """Read the other points of the ground, at the end of a file."""
-    if not lines:
-        return None
-    try:
-        count = int(lines[0].split("#")[0])
-        if count < 1:
-            return None
-        points, _ = _read_part(lines, ["x", "y", "z"])
-        points = points[["x", "y", "z"]]
-    except (ValueError, IndexError, KeyError):
-        return None
-    return points.set_axis(
-        ["easting", "northing", "elevation"], axis=1
-    )
+def _is_over_each(
+    electrodes: pd.DataFrame, ground: pd.DataFrame
+) -> bool:
+    """Tell if the ground is known just over each electrode."""
+    plan = ["easting", "northing"]
+    gap = cKDTree(ground[plan]).query(electrodes[plan])[0]
+    return bool(gap.max() < _TOUCH)
 
 
 def _find_holes(
-    table: pd.DataFrame, ground: pd.DataFrame | None, log: list[str]
+    table: pd.DataFrame,
+    ground: pd.DataFrame | None,
+    log: list[str],
+    exact: bool = False,
 ) -> pd.DataFrame:
     """Return the depths of electrodes that are in boreholes.
 
     These files give the elevation of each electrode, and do not say
     where the ground is. Several elevations at one place are a
     borehole. The ground is then that of the other electrodes, or 0.
+    When the file says it (``exact``), an electrode that is alone in
+    its borehole is found too.
     """
     points = table.to_numpy(float)
     unit = max(np.ptp(points, axis=0)) * _SAME / 10
@@ -387,6 +343,11 @@ def _find_holes(
         where, axis=0, return_inverse=True, return_counts=True
     )
     deep = count[hole.ravel()] > 1
+    if exact:
+        top = make_surface(
+            read_points(ground, "elevation", "topography")
+        )(points[:, :2])
+        deep |= top - points[:, 2] > _LOWER
     if not deep.any():
         return table
     if ground is not None:
@@ -406,7 +367,7 @@ def _find_holes(
     else:
         top = np.zeros(len(points))
     under = top - points[:, 2]
-    if (under < -1e-6).any():
+    if (under < -_LOWER).any():
         raise SurveyError(
             "The electrodes of this file are in boreholes, and some "
             "are higher than the ground. Give its elevation with "
@@ -415,7 +376,7 @@ def _find_holes(
     under[~deep] = 0.0
     log.append(
         f"{(under > 0).sum()} electrodes are in "
-        f"{(count > 1).sum()} boreholes."
+        f"{len(np.unique(hole.ravel()[deep]))} boreholes."
     )
     return table.assign(
         elevation=np.where(deep, top, points[:, 2]),

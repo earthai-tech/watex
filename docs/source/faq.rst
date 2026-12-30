@@ -208,7 +208,7 @@ Field files
    :name: faq-formats
    :words: format import Res2dinv RES2DINV dat Syscal ABEM Excel csv pygimli srs bin instrument fichier ouvrir
 
-   Tables in CSV or Excel for all the methods. For lines, also Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` and ``.ohm``, and
+   Tables in CSV or Excel for all the methods. For lines, also Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` and ``.ohm``, SimPEG ``.obs``, and
    the ``.bin`` and ``.binx`` files of a Syscal. For SSIP, the ``.SRS`` recordings. The complete lists are in :ref:`field-files` for WATex, and in
    :ref:`app-open` for SBC.
 

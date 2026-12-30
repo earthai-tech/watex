@@ -41,6 +41,7 @@ from ..inversion import (
     to_size,
 )
 from ..io import read_ert, read_ert3d
+from ..io._objects import is_other
 from ..processing import DataProcessor
 from ..processing._lines import find_electrodes
 from ..survey import ElectricalSurvey, SiteSurvey
@@ -352,7 +353,8 @@ class ERT3D(BaseSurveyModel):
         """Return the measurements of the site, ready to use."""
         if hasattr(lines, "survey_"):
             lines = lines.survey_
-        if isinstance(lines, (str, Path, pd.DataFrame)):
+        table = isinstance(lines, (str, Path, pd.DataFrame))
+        if table or is_other(lines):
             lines = read_ert3d(lines)
         if isinstance(lines, SiteSurvey):
             survey = lines
