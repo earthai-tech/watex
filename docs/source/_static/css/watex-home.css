@@ -626,35 +626,55 @@ html .bd-main .bd-content .wx-btn--app img {
 }
 
 /* --- From the field to the borehole ---------------------------- */
-/* One study in five steps. Each step has its figure and its sheet: a
- * question, what was measured, a decision, and where the two places
- * stand. Without JavaScript, all the steps follow each other. */
+/* One study in five steps: one drawing at a time, and one sentence for
+ * each step. Without JavaScript, all the drawings follow each other. */
 .wx-story {
+  display: grid;
   overflow: hidden;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   border: 1px solid var(--wx-line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--wx-surface);
   box-shadow: var(--wx-shadow);
 }
 
+.wx-stage {
+  align-self: center;
+}
+
+.wx-scene[hidden] {
+  display: none;
+}
+
+.wx-scene-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.7rem 0.6rem 0.5rem;
+}
+
 .wx-steps {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-bottom: 1px solid var(--wx-line);
+  border-left: 1px solid var(--wx-line);
 }
 
 .wx-step {
-  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.7rem;
+  column-gap: 0.9rem;
+  align-content: center;
   align-items: center;
-  padding: 0.8rem 1rem 0.9rem;
+  padding: 0.5rem 1.1rem;
   border: 0;
+  border-left: 3px solid transparent;
   background: none;
   color: var(--wx-muted);
-  line-height: 1.3;
+  line-height: 1.35;
   text-align: left;
+}
+
+.wx-step + .wx-step {
+  border-top: 1px solid var(--wx-line);
 }
 
 .wx-step b {
@@ -665,15 +685,17 @@ html .bd-main .bd-content .wx-btn--app img {
   grid-row: span 2;
   border: 1px solid var(--wx-line);
   border-radius: 50%;
+  color: var(--wx-water);
   font-size: 0.9rem;
 }
 
 .wx-step span {
+  color: var(--wx-deep);
   font-weight: 700;
 }
 
 .wx-step small {
-  font-size: 0.85rem;
+  font-size: 0.93rem;
 }
 
 .wx-step:hover span {
@@ -685,201 +707,15 @@ html .bd-main .bd-content .wx-btn--app img {
   outline-offset: -3px;
 }
 
-/* The steps already done keep their color, so the way is visible. */
-.wx-step.is-done b {
-  border-color: var(--wx-water);
-  color: var(--wx-water);
-}
-
 .wx-step[aria-selected="true"] {
+  border-left-color: var(--wx-orange-fill);
   background: var(--wx-wash);
-  color: var(--wx-water);
 }
 
 .wx-step[aria-selected="true"] b {
   border-color: var(--wx-water);
   background: var(--wx-water);
   color: var(--wx-surface);
-}
-
-.wx-progress {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--wx-orange-fill);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.wx-step[aria-selected="true"] .wx-progress {
-  transform: none;
-}
-
-.wx-scene {
-  display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-}
-
-.wx-scene[hidden] {
-  display: none;
-}
-
-.wx-scene + .wx-scene {
-  border-top: 1px solid var(--wx-line);
-}
-
-.is-ready .wx-scene {
-  border-top: 0;
-}
-
-html .bd-main .bd-content .wx-scene figure {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.wx-scene-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  padding: 0.8rem 0.8rem 0;
-}
-
-html .bd-main .bd-content .wx-scene figcaption {
-  margin: 0;
-  padding: 0.5rem 1.2rem 0.9rem 3.4rem;
-  color: var(--wx-muted);
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-.wx-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.3rem 1.4rem;
-  border-left: 1px solid var(--wx-line);
-}
-
-.wx-sheet h3 {
-  margin: 0;
-  color: var(--wx-deep);
-  font-size: 1.35rem;
-  font-weight: 750;
-  line-height: 1.25;
-}
-
-html .bd-main .bd-content .wx-sheet dl,
-html .bd-main .bd-content .wx-sheet dd,
-html .bd-main .bd-content .wx-sheet p {
-  margin: 0;
-}
-
-.wx-facts {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.wx-facts dt {
-  color: var(--wx-water);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.wx-facts dd {
-  color: var(--wx-muted);
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-
-.wx-decision {
-  margin-top: auto;
-  padding: 0.7rem 1rem 0.8rem;
-  border-radius: 10px;
-  background: var(--wx-wash);
-}
-
-.wx-decision span {
-  color: var(--wx-orange);
-  font-size: 0.85rem;
-  font-weight: 650;
-}
-
-.wx-decision p {
-  color: var(--wx-ink);
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-/* The two places, from the first step to the last. */
-.wx-places-now {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-}
-
-.wx-places-now div {
-  padding-top: 0.45rem;
-  border-top: 3px solid var(--wx-line);
-}
-
-.wx-places-now .is-open {
-  border-color: var(--wx-orange-fill);
-}
-
-.wx-places-now .is-yes {
-  border-color: var(--wx-aqua);
-}
-
-.wx-places-now .is-no {
-  border-color: var(--wx-muted);
-}
-
-.wx-places-now dt {
-  color: var(--wx-ink);
-  font-weight: 750;
-  line-height: 1.3;
-}
-
-.wx-places-now .is-no dt {
-  text-decoration: line-through;
-}
-
-.wx-places-now dd {
-  color: var(--wx-muted);
-  font-size: 0.92rem;
-}
-
-.wx-story .wx-story-end {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 3.2rem;
-  margin: 0;
-  padding: 0.6rem 1.4rem;
-  border-top: 1px solid var(--wx-line);
-}
-
-.wx-story-end a {
-  font-weight: 650;
-}
-
-.wx-pause {
-  width: 5rem;
-  padding: 0.25rem 0;
-  border: 1px solid var(--wx-line);
-  border-radius: 8px;
-  background: var(--wx-surface);
-  color: var(--wx-water);
-  font-size: 0.88rem;
-}
-
-.wx-pause:hover {
-  border-color: var(--wx-orange);
-  color: var(--wx-orange);
 }
 
 .wx-scene-svg text {
@@ -1101,16 +937,6 @@ html .bd-main .bd-content .wx-sheet p {
     animation: wx-drill 0.9s ease-in backwards;
   }
 
-  .is-playing [aria-selected="true"] .wx-progress {
-    animation: wx-progress 11s linear;
-  }
-
-  /* Reading a step stops the clock, and so does the button. */
-  .wx-story:hover .wx-progress,
-  .wx-story:has(:focus-visible) .wx-progress,
-  .is-away .wx-progress {
-    animation-play-state: paused;
-  }
 }
 
 @keyframes wx-appear {
@@ -1187,12 +1013,6 @@ html .bd-main .bd-content .wx-sheet p {
 
   to {
     clip-path: inset(0 -10px 0 -10px);
-  }
-}
-
-@keyframes wx-progress {
-  from {
-    transform: scaleX(0);
   }
 }
 
@@ -2137,7 +1957,6 @@ html .bd-main .bd-content .wx-use-logo img {
     flex: 0 0 7.6rem;
   }
 
-  .wx-scene,
   .wx-short {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2149,13 +1968,6 @@ html .bd-main .bd-content .wx-use-logo img {
 
   .wx-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 960px) {
-  .wx-sheet {
-    border-top: 1px solid var(--wx-line);
-    border-left: 0;
   }
 }
 
@@ -2171,33 +1983,13 @@ html .bd-main .bd-content .wx-use-logo img {
     flex-basis: 100%;
   }
 
-  .wx-step {
+  .wx-story {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    padding: 0.7rem 0.1rem;
-    text-align: center;
   }
 
-  .wx-facts {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .wx-facts dt {
-    font-size: 1.25rem;
-  }
-
-  /* The question under the figure tells the step. */
-  .wx-step span {
-    display: none;
-  }
-
-  .wx-step small {
-    margin-top: 0.25rem;
-    font-size: 0.78rem;
-  }
-
-  html .bd-main .bd-content .wx-scene figcaption {
-    padding-left: 1.2rem;
+  .wx-steps {
+    border-top: 1px solid var(--wx-line);
+    border-left: 0;
   }
 
   .wx-scene-svg text {

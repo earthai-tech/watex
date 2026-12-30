@@ -30,76 +30,33 @@ document.querySelectorAll("button[data-copy]").forEach((button) => {
   });
 });
 
-/* The steps of the home page. An animation of CSS starts again each
- * time its scene is shown, and the progress bar is the clock. */
+/* The steps of the home page. The reader chooses, and the drawing of
+ * the step moves once. Without JavaScript, all the drawings show. */
 const story = document.querySelector(".wx-story");
 if (story) {
   const steps = [...story.querySelectorAll(".wx-step")];
-  const scenes = steps.map((step) =>
-    document.getElementById(step.getAttribute("aria-controls")),
-  );
-  const pause = story.querySelector(".wx-pause");
-
-  let current = 0;
-  const show = (chosen) => {
-    current = chosen;
+  const show = (chosen, move = true) => {
+    story.classList.toggle("is-ready", move);
     steps.forEach((step, i) => {
       step.setAttribute("aria-selected", i === chosen);
-      step.classList.toggle("is-done", i < chosen);
       step.tabIndex = i === chosen ? 0 : -1;
-      scenes[i].hidden = i !== chosen;
+      document.getElementById(step.getAttribute("aria-controls")).hidden =
+        i !== chosen;
     });
   };
-  const play = (on) => {
-    story.classList.toggle("is-playing", on);
-    pause.textContent = on ? "Pause" : "Play";
-  };
-
   steps.forEach((step, i) => {
-    step.addEventListener("click", () => {
-      touched = true;
-      play(false);
-      show(i);
-    });
+    step.addEventListener("click", () => show(i));
     step.addEventListener("keydown", (event) => {
       const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
       if (!(event.key in move)) return;
       event.preventDefault();
       const next = (i + move[event.key] + steps.length) % steps.length;
-      play(false);
       show(next);
       steps[next].focus();
     });
-    // The story is told once. Then it stays on its last step.
-    step.querySelector(".wx-progress").addEventListener("animationend", () => {
-      if (i === steps.length - 1) play(false);
-      else show(i + 1);
-    });
   });
-  pause.addEventListener("click", () => {
-    const on = !story.classList.contains("is-playing");
-    if (on && current === steps.length - 1) show(0);
-    play(on);
-  });
-
-  // Start when the reader arrives, and wait when they leave.
-  let seen = false;
-  let touched = false;
-  new IntersectionObserver(
-    ([entry]) => {
-      story.classList.toggle("is-away", !entry.isIntersecting);
-      if (!entry.isIntersecting || seen) return;
-      seen = true;
-      show(current);
-      story.classList.add("is-ready");
-      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-        pause.hidden = false;
-        play(!touched);
-      }
-    },
-    { threshold: 0.3 },
-  ).observe(story);
-  show(0);
+  // The borehole first: its drawing holds the whole answer.
+  show(steps.findIndex((step) => step.id === "step-borehole"), false);
 }
 
 /* The tools of the home page: nine short blocks, and the links of the one

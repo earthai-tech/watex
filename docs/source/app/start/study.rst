@@ -181,6 +181,18 @@ What was really there
 
 The choice was right, and so was the caution: the fracture goes on to 60 m, far below what the line could see.
 
+How much the village can take
+-----------------------------
+
+Suppose that the borehole at 160 m is 45 m deep, with the water at rest at 10 m and the pump at 25 m. A simulated test of
+two days at 6 m³/h gives this answer:
+
+.. raw:: html
+   :file: ../../_static/home/story-pumping.svg
+
+At 6 m³/h, the water reaches the pump in 7 days. At 4.4 m³/h, it stays above the pump for ten years. So a borehole that works
+well for two days can still be pumped too much. See :ref:`guide-pumping`.
+
 The data of this village were clean. :ref:`app-noisy-line` shows what to do when they are not.
 
 On a real site, the ground is less simple and no page gives the answer. The order of the questions is the
