@@ -45,6 +45,7 @@ if (story) {
     current = chosen;
     steps.forEach((step, i) => {
       step.setAttribute("aria-selected", i === chosen);
+      step.classList.toggle("is-done", i < chosen);
       step.tabIndex = i === chosen ? 0 : -1;
       scenes[i].hidden = i !== chosen;
     });
@@ -69,13 +70,17 @@ if (story) {
       show(next);
       steps[next].focus();
     });
-    step.querySelector(".wx-progress").addEventListener("animationend", () =>
-      show((i + 1) % steps.length),
-    );
+    // The story is told once. Then it stays on its last step.
+    step.querySelector(".wx-progress").addEventListener("animationend", () => {
+      if (i === steps.length - 1) play(false);
+      else show(i + 1);
+    });
   });
-  pause.addEventListener("click", () =>
-    play(!story.classList.contains("is-playing")),
-  );
+  pause.addEventListener("click", () => {
+    const on = !story.classList.contains("is-playing");
+    if (on && current === steps.length - 1) show(0);
+    play(on);
+  });
 
   // Start when the reader arrives, and wait when they leave.
   let seen = false;
@@ -170,14 +175,13 @@ if (proofs) {
 }
 
 /* The gallery: one large plot, and a small picture of each one beside
- * it. The plots play one after the other, in a circle, while the reader
- * looks at them. A press on a picture shows its plot and stays there.
- * Without this script, the page shows all the plots in a grid. */
+ * it. Nothing moves until the reader chooses a picture. Then its plot
+ * plays once. Without this script, the page shows all the plots in a
+ * grid. */
 const gallery = document.querySelector(".wx-shows");
 if (gallery) {
-  const REST = 3500; // Time to read a plot after its end, in ms.
   const shows = [...gallery.querySelectorAll(".wx-show")];
-  const names = shows.map((show) => show.querySelector("h3").textContent);
+  const names = shows.map((show) => show.querySelector("h3 a").textContent);
   const moves = matchMedia("(prefers-reduced-motion: no-preference)").matches;
   const wall = document.createElement("div");
   wall.className = "wx-wall";
@@ -213,10 +217,6 @@ if (gallery) {
   });
 
   let current = 0;
-  let turning = moves; // The plots follow each other.
-  let seen = false;
-  let over = false; // The mouse is on the gallery.
-  let timer = 0;
 
   const label = (i, on) => {
     shows[i].classList.toggle("is-ready", on);
@@ -240,18 +240,8 @@ if (gallery) {
       behavior: moves ? "smooth" : "auto",
     });
   };
-  const next = () => {
-    clearTimeout(timer);
-    if (!turning || !seen) return;
-    timer = setTimeout(() => {
-      if (over) return next();
-      choose((current + 1) % shows.length);
-      play();
-    }, REST);
-  };
   const play = () => {
     if (!moves) return;
-    clearTimeout(timer);
     const chosen = current;
     label(chosen, true);
     Promise.all(
@@ -261,9 +251,7 @@ if (gallery) {
         .map((move) => move.finished),
     ).then(
       () => {
-        if (chosen !== current) return;
-        label(chosen, false);
-        next();
+        if (chosen === current) label(chosen, false);
       },
       () => {}, // Stopped before its end.
     );
@@ -273,13 +261,10 @@ if (gallery) {
     const button = show.querySelector(".wx-play");
     button.hidden = !moves;
     button.addEventListener("click", () => {
-      turning = false;
-      clearTimeout(timer);
       if (show.classList.contains("is-ready")) label(i, false);
       else play();
     });
     tiles[i].addEventListener("click", () => {
-      turning = false;
       choose(i);
       play();
     });
@@ -292,21 +277,10 @@ if (gallery) {
       tiles[to].focus({ preventScroll: true });
     });
   });
-  gallery.addEventListener("pointerenter", (event) => {
-    over = event.pointerType === "mouse";
-  });
-  gallery.addEventListener("pointerleave", () => (over = false));
-  new IntersectionObserver(
-    ([entry]) => {
-      seen = entry.isIntersecting;
-      if (seen && turning) play();
-      if (!seen) {
-        clearTimeout(timer);
-        label(current, false);
-      }
-    },
-    { threshold: 0.45 },
-  ).observe(gallery);
+  // Out of sight, a plot stops.
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) label(current, false);
+  }).observe(gallery);
   choose(0);
 }
 

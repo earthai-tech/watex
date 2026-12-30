@@ -1,0 +1,73 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="The section of a line of 940 m that climbs 154 m.">
+<text class="" x="16" y="24" text-anchor="start" >Resistivity</text>
+<path class="wx-ground" d="M16.0 141.1 L25.5 139.9 L35.1 138.8 L44.6 137.8 L54.1 136.7 L63.7 135.5 L73.2 134.4 L82.7 133.3 L92.3 132.6 L101.8 133.1 L111.3 130.4 L120.9 129.2 L130.4 128.0 L139.9 125.7 L149.4 123.7 L159.0 121.5 L168.5 118.2 L178.0 114.6 L187.6 111.1 L197.1 108.2 L206.6 106.1 L216.2 104.4 L225.7 103.3 L235.2 102.1 L244.8 99.8 L254.3 96.9 L263.8 94.4 L273.4 91.2 L282.9 87.3 L292.4 83.9 L302.0 81.3 L311.5 78.7 L321.0 78.3 L330.6 78.5 L340.1 79.0 L349.6 79.9 L359.1 80.0 L368.7 80.1 L378.2 80.1 L387.7 80.0 L397.3 80.2 L406.8 80.0 L416.3 79.9 L425.9 78.9 L435.4 76.7 L444.9 74.4 L454.5 71.1 L464.0 67.7 V215 H16 Z"/>
+<g class="wx-wipe"><image href="_static/home/gallery-hills.webp" x="16" y="62" width="448" height="153" preserveAspectRatio="none"/></g>
+<path class="wx-soil" d="M16.0 141.1 L25.5 139.9 L35.1 138.8 L44.6 137.8 L54.1 136.7 L63.7 135.5 L73.2 134.4 L82.7 133.3 L92.3 132.6 L101.8 133.1 L111.3 130.4 L120.9 129.2 L130.4 128.0 L139.9 125.7 L149.4 123.7 L159.0 121.5 L168.5 118.2 L178.0 114.6 L187.6 111.1 L197.1 108.2 L206.6 106.1 L216.2 104.4 L225.7 103.3 L235.2 102.1 L244.8 99.8 L254.3 96.9 L263.8 94.4 L273.4 91.2 L282.9 87.3 L292.4 83.9 L302.0 81.3 L311.5 78.7 L321.0 78.3 L330.6 78.5 L340.1 79.0 L349.6 79.9 L359.1 80.0 L368.7 80.1 L378.2 80.1 L387.7 80.0 L397.3 80.2 L406.8 80.0 L416.3 79.9 L425.9 78.9 L435.4 76.7 L444.9 74.4 L454.5 71.1 L464.0 67.7"/>
+<circle class="wx-best wx-pop" cx="16" cy="141" r="2.5" style="animation-delay:0.00s"/>
+<circle class="wx-best wx-pop" cx="26" cy="140" r="2.5" style="animation-delay:0.03s"/>
+<circle class="wx-best wx-pop" cx="35" cy="139" r="2.5" style="animation-delay:0.06s"/>
+<circle class="wx-best wx-pop" cx="45" cy="138" r="2.5" style="animation-delay:0.09s"/>
+<circle class="wx-best wx-pop" cx="54" cy="137" r="2.5" style="animation-delay:0.12s"/>
+<circle class="wx-best wx-pop" cx="64" cy="136" r="2.5" style="animation-delay:0.15s"/>
+<circle class="wx-best wx-pop" cx="73" cy="134" r="2.5" style="animation-delay:0.18s"/>
+<circle class="wx-best wx-pop" cx="83" cy="133" r="2.5" style="animation-delay:0.21s"/>
+<circle class="wx-best wx-pop" cx="92" cy="133" r="2.5" style="animation-delay:0.24s"/>
+<circle class="wx-best wx-pop" cx="102" cy="133" r="2.5" style="animation-delay:0.27s"/>
+<circle class="wx-best wx-pop" cx="111" cy="130" r="2.5" style="animation-delay:0.30s"/>
+<circle class="wx-best wx-pop" cx="121" cy="129" r="2.5" style="animation-delay:0.33s"/>
+<circle class="wx-best wx-pop" cx="130" cy="128" r="2.5" style="animation-delay:0.36s"/>
+<circle class="wx-best wx-pop" cx="140" cy="126" r="2.5" style="animation-delay:0.39s"/>
+<circle class="wx-best wx-pop" cx="149" cy="124" r="2.5" style="animation-delay:0.42s"/>
+<circle class="wx-best wx-pop" cx="159" cy="121" r="2.5" style="animation-delay:0.45s"/>
+<circle class="wx-best wx-pop" cx="169" cy="118" r="2.5" style="animation-delay:0.48s"/>
+<circle class="wx-best wx-pop" cx="178" cy="115" r="2.5" style="animation-delay:0.51s"/>
+<circle class="wx-best wx-pop" cx="188" cy="111" r="2.5" style="animation-delay:0.54s"/>
+<circle class="wx-best wx-pop" cx="197" cy="108" r="2.5" style="animation-delay:0.57s"/>
+<circle class="wx-best wx-pop" cx="207" cy="106" r="2.5" style="animation-delay:0.60s"/>
+<circle class="wx-best wx-pop" cx="216" cy="104" r="2.5" style="animation-delay:0.63s"/>
+<circle class="wx-best wx-pop" cx="226" cy="103" r="2.5" style="animation-delay:0.66s"/>
+<circle class="wx-best wx-pop" cx="235" cy="102" r="2.5" style="animation-delay:0.69s"/>
+<circle class="wx-best wx-pop" cx="245" cy="100" r="2.5" style="animation-delay:0.72s"/>
+<circle class="wx-best wx-pop" cx="254" cy="97" r="2.5" style="animation-delay:0.75s"/>
+<circle class="wx-best wx-pop" cx="264" cy="94" r="2.5" style="animation-delay:0.78s"/>
+<circle class="wx-best wx-pop" cx="273" cy="91" r="2.5" style="animation-delay:0.81s"/>
+<circle class="wx-best wx-pop" cx="283" cy="87" r="2.5" style="animation-delay:0.84s"/>
+<circle class="wx-best wx-pop" cx="292" cy="84" r="2.5" style="animation-delay:0.87s"/>
+<circle class="wx-best wx-pop" cx="302" cy="81" r="2.5" style="animation-delay:0.90s"/>
+<circle class="wx-best wx-pop" cx="311" cy="79" r="2.5" style="animation-delay:0.93s"/>
+<circle class="wx-best wx-pop" cx="321" cy="78" r="2.5" style="animation-delay:0.96s"/>
+<circle class="wx-best wx-pop" cx="331" cy="79" r="2.5" style="animation-delay:0.99s"/>
+<circle class="wx-best wx-pop" cx="340" cy="79" r="2.5" style="animation-delay:1.02s"/>
+<circle class="wx-best wx-pop" cx="350" cy="80" r="2.5" style="animation-delay:1.05s"/>
+<circle class="wx-best wx-pop" cx="359" cy="80" r="2.5" style="animation-delay:1.08s"/>
+<circle class="wx-best wx-pop" cx="369" cy="80" r="2.5" style="animation-delay:1.11s"/>
+<circle class="wx-best wx-pop" cx="378" cy="80" r="2.5" style="animation-delay:1.14s"/>
+<circle class="wx-best wx-pop" cx="388" cy="80" r="2.5" style="animation-delay:1.17s"/>
+<circle class="wx-best wx-pop" cx="397" cy="80" r="2.5" style="animation-delay:1.20s"/>
+<circle class="wx-best wx-pop" cx="407" cy="80" r="2.5" style="animation-delay:1.23s"/>
+<circle class="wx-best wx-pop" cx="416" cy="80" r="2.5" style="animation-delay:1.26s"/>
+<circle class="wx-best wx-pop" cx="426" cy="79" r="2.5" style="animation-delay:1.29s"/>
+<circle class="wx-best wx-pop" cx="435" cy="77" r="2.5" style="animation-delay:1.32s"/>
+<circle class="wx-best wx-pop" cx="445" cy="74" r="2.5" style="animation-delay:1.35s"/>
+<circle class="wx-best wx-pop" cx="454" cy="71" r="2.5" style="animation-delay:1.38s"/>
+<circle class="wx-best wx-pop" cx="464" cy="68" r="2.5" style="animation-delay:1.41s"/>
+<text class="" x="111" y="237" text-anchor="middle" >200 m</text>
+<text class="" x="207" y="237" text-anchor="middle" >400 m</text>
+<text class="" x="302" y="237" text-anchor="middle" >600 m</text>
+<text class="" x="397" y="237" text-anchor="middle" >800 m</text>
+<rect x="16" y="270" width="11" height="12" fill="#000080"/>
+<rect x="28" y="270" width="11" height="12" fill="#0000aa"/>
+<rect x="40" y="270" width="11" height="12" fill="#0000ff"/>
+<rect x="52" y="270" width="11" height="12" fill="#0080ff"/>
+<rect x="64" y="270" width="11" height="12" fill="#00c080"/>
+<rect x="76" y="270" width="11" height="12" fill="#00ff00"/>
+<rect x="88" y="270" width="11" height="12" fill="#80c000"/>
+<rect x="100" y="270" width="11" height="12" fill="#ffff00"/>
+<rect x="112" y="270" width="11" height="12" fill="#ff8000"/>
+<rect x="124" y="270" width="11" height="12" fill="#ff0000"/>
+<rect x="136" y="270" width="11" height="12" fill="#900040"/>
+<rect x="148" y="270" width="11" height="12" fill="#600060"/>
+<text class="" x="168" y="281" text-anchor="start" >10 to 320 ohm.m</text>
+<text class="wx-big wx-late" x="464" y="24" text-anchor="end" style="animation-delay:2.60s">154 m of relief</text>
+</svg>

@@ -78,7 +78,7 @@ WATex: water exploration in Python
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <h2>All the tools for a water study</h2>
+       <h2>All the tools for water and ground studies</h2>
        <div class="wx-tools">
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
@@ -115,7 +115,8 @@ WATex: water exploration in Python
            <p class="wx-tool-line">Correct and check the readings.</p>
            <p><a href="user_guide/processing/index.html">Processing</a>
              <a href="user_guide/processing/statistics.html">Statistics</a>
-             <a href="user_guide/processing/decays.html">Decay curves</a></p>
+             <a href="user_guide/processing/decays.html">Decay curves</a>
+             <a href="user_guide/hydrogeology/lab_table.html">Lab tables</a></p>
          </article>
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
@@ -136,7 +137,8 @@ WATex: water exploration in Python
              <a href="user_guide/polarization/sip.html">SIP</a>
              <a href="user_guide/polarization/ssip.html">SSIP</a>
              <a href="user_guide/polarization/self_potential.html">SP</a>
-             <a href="user_guide/resistivity/view3d.html">3D</a></p>
+             <a href="user_guide/resistivity/view3d.html">3D views</a>
+             <a href="user_guide/resistivity/volume.html">3D inversion</a></p>
          </article>
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
@@ -153,7 +155,25 @@ WATex: water exploration in Python
            <p class="wx-tool-line">Rank the places before you drill.</p>
            <p><a href="user_guide/prediction/learning.html">Machine learning</a>
              <a href="user_guide/prediction/uncertainty.html">Uncertainty</a>
-             <a href="user_guide/prediction/exploration.html">Ranked sites</a></p>
+             <a href="user_guide/prediction/exploration.html">Ranked sites</a>
+             <a href="user_guide/resistivity/anomalies.html">Unusual zones</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 56H100V200H0Z"/>
+             <path class="wx-t-fill" d="M0 104H36V148H0ZM64 104H100V148H64Z"/>
+             <path class="wx-t-line" d="M0 56H100M0 104H36M64 104H100M0
+               148H36M64 148H100M36 40V200M64 40V200"/>
+             <path class="wx-t-mark" d="M44 108H56V114H44ZM44 122H56V128H44ZM44
+               136H56V142H44Z"/>
+           </svg>
+           <h3>Read the boreholes</h3>
+           <p class="wx-tool-line">Tables, logs and screens.</p>
+           <p><a href="user_guide/boreholes/tables.html">Tables</a>
+             <a href="user_guide/boreholes/water.html">Water wells</a>
+             <a href="user_guide/boreholes/ore.html">Ore</a>
+             <a href="user_guide/boreholes/quarry.html">Rock cores</a>
+             <a href="user_guide/resistivity/ert_electrodes_in_boreholes.html">Electrodes inside</a></p>
          </article>
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
@@ -170,6 +190,8 @@ WATex: water exploration in Python
              <a href="user_guide/hydrogeology/pumping.html#long-term-yield">Safe yield</a>
              <a href="user_guide/hydrogeology/permeability.html">Permeability</a>
              <a href="user_guide/hydrogeology/water_quality.html">Quality</a>
+             <a href="user_guide/hydrogeology/sea_mixing.html">Sea water</a>
+             <a href="user_guide/hydrogeology/water_trend.html">Trends</a>
              <a href="user_guide/hydrogeology/supply.html">Supply</a></p>
          </article>
          <article class="wx-tool">
@@ -186,7 +208,42 @@ WATex: water exploration in Python
            <p class="wx-tool-line">What the water carries.</p>
            <p><a href="user_guide/rivers/suspended_matter.html">Suspended matter</a>
              <a href="user_guide/rivers/contaminants.html">Contaminants</a>
-             <a href="user_guide/rivers/budget.html">Budget</a></p>
+             <a href="user_guide/rivers/budget.html">Budget</a>
+             <a href="user_guide/rivers/rating_curve.html">Rating curves</a>
+             <a href="user_guide/rivers/missing_data.html">Missing data</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 150L34 78H66L100 150V200H0Z"/>
+             <path class="wx-t-fill" d="M0 96H26L0 150Z"/>
+             <path class="wx-t-line" d="M0 150L34 78H66L100 150"/>
+             <circle class="wx-t-dot" cx="38" cy="116" r="5"/>
+             <circle class="wx-t-dot" cx="54" cy="126" r="6"/>
+             <circle class="wx-t-mark" cx="72" cy="138" r="8"/>
+           </svg>
+           <h3>Watch a site</h3>
+           <p class="wx-tool-line">Dams and landfills over time.</p>
+           <p><a href="user_guide/resistivity/monitoring.html">Time-lapse</a>
+             <a href="user_guide/resistivity/monitoring_alarms.html">Alarms</a>
+             <a href="user_guide/resistivity/monitoring_landfill.html">Landfills</a>
+             <a href="user_guide/polarization/target.html">Leachate</a>
+             <a href="user_guide/polarization/water_content.html">Water content</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 40H30V70H58V100H100V200H0Z"/>
+             <path class="wx-t-fill" d="M12 118L34 90 60 112 88 120 80 156
+               30 154Z"/>
+             <path class="wx-t-line" d="M0 40H30V70H58V100H100M12 118L34 90
+               60 112 88 120 80 156 30 154Z"/>
+             <circle class="wx-t-mark" cx="48" cy="130" r="7"/>
+           </svg>
+           <h3>Estimate the rock</h3>
+           <p class="wx-tool-line">Its volume and its grade.</p>
+           <p><a href="user_guide/resistivity/quarry.html">Quarries</a>
+             <a href="user_guide/resistivity/blasting.html">Blasting</a>
+             <a href="user_guide/polarization/ip_ore.html">Ore targets</a>
+             <a href="user_guide/polarization/ore_grade.html">Tonnes and grade</a></p>
          </article>
        </div>
        <p class="wx-tools-end"><b>Work your way:</b>
@@ -204,92 +261,153 @@ WATex: water exploration in Python
        <p class="wx-lead">One village, money for one borehole. The ground is
          simulated, and WATex computes each step.</p>
        <div class="wx-story">
-         <div class="wx-steps" role="tablist" aria-orientation="vertical"
-              aria-label="From the field to the borehole">
+         <div class="wx-steps" role="tablist" aria-label="From the field to the borehole">
            <button class="wx-step" type="button" role="tab" id="step-profile"
-                   aria-controls="scene-profile">
-             <b>Choose a station</b>
-             <span>The profile alone chooses its lowest value, at 70 m.</span>
+                   aria-controls="scene-profile"><b>1</b>
+             <span>Profile</span> <small>ERP</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-section"
-                   aria-controls="scene-section">
-             <b>See under the line</b>
-             <span>The section shows a second conductive zone, that the profile had hardly seen.</span>
+                   aria-controls="scene-section"><b>2</b>
+             <span>Section</span> <small>ERT</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-polarization"
-                   aria-controls="scene-polarization">
-             <b>Reject the clay</b>
-             <span>Both zones conduct the current. Only the clay stores charges.</span>
+                   aria-controls="scene-polarization"><b>3</b>
+             <span>Polarization</span> <small>IP</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-borehole"
-                   aria-controls="scene-borehole">
-             <b>Drill in the rock</b>
-             <span>The borehole meets the fracture, and the water rises. The dashed lines are the true ground.</span>
+                   aria-controls="scene-borehole"><b>4</b>
+             <span>Borehole</span> <small>Drilling</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-pumping"
-                   aria-controls="scene-pumping">
-             <b>Set the pump</b>
-             <span>The flow of the test empties the borehole in days. A smaller one lasts ten years.</span>
+                   aria-controls="scene-pumping"><b>5</b>
+             <span>Pumping test</span> <small>Flow</small>
              <i class="wx-progress"></i></button>
          </div>
          <div class="wx-stage">
-           <figure class="wx-scene" role="tabpanel" id="scene-profile"
-                   aria-labelledby="step-profile">
+           <div class="wx-scene" role="tabpanel" id="scene-profile"
+                aria-labelledby="step-profile">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-profile.svg
 
 .. raw:: html
 
-             <figcaption><span>A simulated village</span>
-               <a href="app/start/study.html">The whole study</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-section"
-                   aria-labelledby="step-section">
+             <figcaption>Simulated village, <a href="user_guide/resistivity/profiling.html"><code>ResistivityProfiling</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>Where should the village drill?</h3>
+               <dl class="wx-facts">
+                 <div><dt>14</dt><dd>stations, one every 10 m</dd></div>
+                 <div><dt>102 ohm.m</dt><dd>at 70 m, the lowest value</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:2.8s">Look under 70 m before drilling.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-open"><dt>70 m</dt><dd class="wx-late" style="animation-delay:2.8s">Candidate</dd></div>
+                 <div class="is-none"><dt>160 m</dt><dd class="wx-late" style="animation-delay:2.8s">Not noticed</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-section"
+                aria-labelledby="step-section">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-section.svg
 
 .. raw:: html
 
-             <figcaption><span>666 measurements, <code>ERT</code></span>
-               <a href="user_guide/resistivity/ert.html">Sections</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-polarization"
-                   aria-labelledby="step-polarization">
+             <figcaption>Same line, <a href="user_guide/resistivity/ert.html"><code>ERT</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>What is under the line?</h3>
+               <dl class="wx-facts">
+                 <div><dt>666</dt><dd>measurements, fitted to 3%</dd></div>
+                 <div><dt>2</dt><dd>conductive zones in the hard rock</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:5s">Two candidates. Do not drill yet.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-open"><dt>70 m</dt><dd class="wx-late" style="animation-delay:5s">Candidate</dd></div>
+                 <div class="is-open"><dt>160 m</dt><dd class="wx-late" style="animation-delay:5s">Candidate</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-polarization"
+                aria-labelledby="step-polarization">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-polarization.svg
 
 .. raw:: html
 
-             <figcaption><span>The same line, <code>IP</code></span>
-               <a href="user_guide/polarization/ip.html">Polarization</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-borehole"
-                   aria-labelledby="step-borehole">
+             <figcaption>Same line, <a href="user_guide/polarization/ip.html"><code>IP</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>Is it water or clay?</h3>
+               <dl class="wx-facts">
+                 <div><dt>55 mV/V</dt><dd>at 70 m: clay stores charges</dd></div>
+                 <div><dt>7 mV/V</dt><dd>at 160 m, as in the solid rock</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:3.8s">Reject 70 m. Drill at 160 m.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-no"><dt>70 m</dt><dd class="wx-late" style="animation-delay:3.8s">Rejected, clay</dd></div>
+                 <div class="is-yes"><dt>160 m</dt><dd class="wx-late" style="animation-delay:3.8s">Selected</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-borehole"
+                aria-labelledby="step-borehole">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-borehole.svg
 
 .. raw:: html
 
-             <figcaption><span>The ground of the simulation</span>
-               <a href="app/start/study.html">The whole study</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-pumping"
-                   aria-labelledby="step-pumping">
+             <figcaption>Dashed: the true ground of the simulation</figcaption></figure>
+             <div class="wx-sheet">
+               <h3>Was it the right place?</h3>
+               <dl class="wx-facts">
+                 <div><dt>20 to 60 m</dt><dd>fractured rock, in the true ground</dd></div>
+                 <div><dt>45 m</dt><dd>drilled, the water rises to 10 m</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:3.6s">Keep the borehole. Test its flow.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-no"><dt>70 m</dt><dd class="wx-late" style="animation-delay:3.6s">Clay, confirmed</dd></div>
+                 <div class="is-yes"><dt>160 m</dt><dd class="wx-late" style="animation-delay:3.6s">Water</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-pumping"
+                aria-labelledby="step-pumping">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-pumping.svg
 
 .. raw:: html
 
-             <figcaption><span>Simulated test, <code>PumpingTest</code></span>
-               <a href="user_guide/hydrogeology/pumping.html">Pumping tests</a></figcaption>
-           </figure>
-           <button class="wx-pause" type="button" hidden>Pause</button>
+             <figcaption>Simulated test of two days, <a href="user_guide/hydrogeology/pumping.html"><code>PumpingTest</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>How much can it give?</h3>
+               <dl class="wx-facts">
+                 <div><dt>7 days</dt><dd>at 6 m³/h, then the pump is dry</dd></div>
+                 <div><dt>10 years</dt><dd>at 4.4 m³/h</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:4.8s">Set the pump at 25 m, for 4.4 m³/h.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-no"><dt>70 m</dt><dd class="wx-late" style="animation-delay:4.8s">Clay, confirmed</dd></div>
+                 <div class="is-yes"><dt>160 m</dt><dd class="wx-late" style="animation-delay:4.8s">4.4 m³/h</dd></div>
+               </dl>
+             </div>
+           </div>
          </div>
+         <p class="wx-story-end"><a class="wx-more" href="app/start/study.html">Read the whole study
+           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+           <button class="wx-pause" type="button" hidden>Pause</button></p>
        </div>
      </div>
    </section>
@@ -297,9 +415,21 @@ WATex: water exploration in Python
    <section class="wx-band">
      <div class="wx-wrap">
        <h2>Methods Gallery</h2>
-       <p class="wx-lead">Twelve plots computed by WATex. Choose one to see it
-         move. Its title opens the method.</p>
+       <p class="wx-lead">Twenty plots computed by WATex, twelve of them from field
+         measurements. Choose one to see how it is made.</p>
        <div class="wx-shows">
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-profile.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Choose a station"></button>
+           <h3><a href="user_guide/resistivity/profiling_interpretation.html">Choose a station</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Measured at Gbalo. The lowest value is on a waste site, so WATex takes the next one.</p></article>
          <article class="wx-show">
 
 .. raw:: html
@@ -309,74 +439,45 @@ WATex: water exploration in Python
 
            <button class="wx-play" type="button" hidden
                    aria-label="Play: Find the layers"></button>
-           <h3><a href="user_guide/resistivity/sounding.html">Find the layers</a></h3>
+           <h3><a href="user_guide/resistivity/sounding.html">Find the layers</a>
+             <span class="wx-real">Field data</span></h3>
            <p>Measured at Boundiali. The rock comes with its interval.</p></article>
          <article class="wx-show">
 
 .. raw:: html
-   :file: _static/home/gallery-salt.svg
+   :file: _static/home/gallery-hills.svg
 
 .. raw:: html
 
            <button class="wx-play" type="button" hidden
-                   aria-label="Play: Follow the salt"></button>
-           <h3><a href="examples/salt_near_a_borehole.html">Follow the salt</a></h3>
-           <p>Simulated years. The front moves, and the date follows.</p></article>
+                   aria-label="Play: Climb the hills"></button>
+           <h3><a href="user_guide/resistivity/ert_real_hills.html">Climb the hills</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>San Ramón fault, Chile. A line of 940 m with its topography. Data: <a href="https://doi.org/10.5281/zenodo.3784833">Yáñez et al., 2020</a>.</p></article>
          <article class="wx-show">
 
 .. raw:: html
-   :file: _static/home/gallery-frequencies.svg
+   :file: _static/home/gallery-probe.svg
 
 .. raw:: html
 
            <button class="wx-play" type="button" hidden
-                   aria-label="Play: Change the frequency"></button>
-           <h3><a href="user_guide/polarization/sip.html">Change the frequency</a></h3>
-           <p>Simulated ground. Each zone answers at its own frequency.</p></article>
+                   aria-label="Play: Check with a probe"></button>
+           <h3><a href="user_guide/resistivity/real_boreholes.html">Check with a probe</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Belgium. The range of WATex in blue, a probe in the ground in orange. Data: <a href="https://doi.org/10.5281/zenodo.20792093">Vrancken et al., 2026</a>.</p></article>
          <article class="wx-show">
 
 .. raw:: html
-   :file: _static/home/gallery-leak.svg
+   :file: _static/home/gallery-volume.svg
 
 .. raw:: html
 
            <button class="wx-play" type="button" hidden
-                   aria-label="Play: Locate a leak"></button>
-           <h3><a href="examples/leak_of_a_dam.html">Locate a leak</a></h3>
-           <p>Simulated dam. The voltage tells the leak from the repair.</p></article>
-         <article class="wx-show">
-
-.. raw:: html
-   :file: _static/home/gallery-waters.svg
-
-.. raw:: html
-
-           <button class="wx-play" type="button" hidden
-                   aria-label="Play: Compare the waters"></button>
-           <h3><a href="user_guide/hydrogeology/water_quality.html">Compare the waters</a></h3>
-           <p>Example analyses. Each water finds its place.</p></article>
-         <article class="wx-show">
-
-.. raw:: html
-   :file: _static/home/gallery-predictions.svg
-
-.. raw:: html
-
-           <button class="wx-play" type="button" hidden
-                   aria-label="Play: Check the predictions"></button>
-           <h3><a href="user_guide/prediction/uncertainty.html">Check the predictions</a></h3>
-           <p>Boreholes of Bagoue. The dots are the real flows.</p></article>
-         <article class="wx-show">
-
-.. raw:: html
-   :file: _static/home/gallery-map.svg
-
-.. raw:: html
-
-           <button class="wx-play" type="button" hidden
-                   aria-label="Play: Rank the villages"></button>
-           <h3><a href="examples/map_of_sites.html">Rank the villages</a></h3>
-           <p>Boreholes of Bagoue. A model gives the order of fifty new sites.</p></article>
+                   aria-label="Play: Map the depths"></button>
+           <h3><a href="user_guide/resistivity/volume_res3dinv.html">Map the depths</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>New Mexico, USA. 2276 measurements in one 3D inversion. Data: <a href="https://doi.org/10.5281/zenodo.20349858">Yuan and Yin, 2026</a>.</p></article>
          <article class="wx-show">
 
 .. raw:: html
@@ -386,19 +487,9 @@ WATex: water exploration in Python
 
            <button class="wx-play" type="button" hidden
                    aria-label="Play: Try a survey first"></button>
-           <h3><a href="user_guide/planning/survey_design.html">Try a survey first</a></h3>
+           <h3><a href="user_guide/planning/survey_design.html">Try a survey first</a>
+             <span class="wx-made">Simulated</span></h3>
            <p>Simulated ground. The line sees the zone before you go to the field.</p></article>
-         <article class="wx-show">
-
-.. raw:: html
-   :file: _static/home/gallery-reserve.svg
-
-.. raw:: html
-
-           <button class="wx-play" type="button" hidden
-                   aria-label="Play: Estimate the reserve"></button>
-           <h3><a href="examples/volume_of_water.html">Estimate the reserve</a></h3>
-           <p>Simulated valley. The section gives a volume, with its range.</p></article>
          <article class="wx-show">
 
 .. raw:: html
@@ -408,8 +499,57 @@ WATex: water exploration in Python
 
            <button class="wx-play" type="button" hidden
                    aria-label="Play: Clean a bad line"></button>
-           <h3><a href="user_guide/processing/lines.html">Clean a bad line</a></h3>
+           <h3><a href="user_guide/processing/lines.html">Clean a bad line</a>
+             <span class="wx-made">Simulated</span></h3>
            <p>Simulated line. Most of the false bodies go away with the bad electrode.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-frequencies.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Change the frequency"></button>
+           <h3><a href="user_guide/polarization/sip.html">Change the frequency</a>
+             <span class="wx-made">Simulated</span></h3>
+           <p>Simulated ground. Each zone answers at its own frequency.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-landfill.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: See the waste"></button>
+           <h3><a href="user_guide/polarization/water_content.html">See the waste</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Heferlbach, Austria. The waste conducts, under a resistive cover. Three pits reached its bottom. Data: <a href="https://doi.org/10.5281/zenodo.5788393">Steiner et al., 2022</a>.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-leak.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Locate a leak"></button>
+           <h3><a href="examples/leak_of_a_dam.html">Locate a leak</a>
+             <span class="wx-made">Simulated</span></h3>
+           <p>Simulated dam. The voltage tells the leak from the repair.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-log.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Read a borehole"></button>
+           <h3><a href="user_guide/boreholes/tables.html">Read a borehole</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Hongliu mine, China. The coal shows on both logs.</p></article>
          <article class="wx-show">
 
 .. raw:: html
@@ -419,8 +559,57 @@ WATex: water exploration in Python
 
            <button class="wx-play" type="button" hidden
                    aria-label="Play: Aim at the ore"></button>
-           <h3><a href="user_guide/tutorials/ore/model.html">Aim at the ore</a></h3>
+           <h3><a href="user_guide/tutorials/ore/model.html">Aim at the ore</a>
+             <span class="wx-made">Simulated</span></h3>
            <p>Simulated deposit. The borehole meets the ore where the model said.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-map.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Rank the villages"></button>
+           <h3><a href="examples/map_of_sites.html">Rank the villages</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Boreholes of Bagoue. A model gives the order of fifty new sites.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-predictions.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Check the predictions"></button>
+           <h3><a href="user_guide/prediction/uncertainty.html">Check the predictions</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Boreholes of Bagoue. The dots are the real flows.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-waters.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Compare the waters"></button>
+           <h3><a href="user_guide/hydrogeology/water_quality.html">Compare the waters</a>
+             <span class="wx-made">Example</span></h3>
+           <p>Four example analyses. Each water finds its place.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-reserve.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Estimate the reserve"></button>
+           <h3><a href="examples/volume_of_water.html">Estimate the reserve</a>
+             <span class="wx-made">Simulated</span></h3>
+           <p>Simulated valley. The section gives a volume, with its range.</p></article>
          <article class="wx-show">
 
 .. raw:: html
@@ -430,8 +619,45 @@ WATex: water exploration in Python
 
            <button class="wx-play" type="button" hidden
                    aria-label="Play: Weigh the river"></button>
-           <h3><a href="user_guide/tutorials/mara/index.html">Weigh the river</a></h3>
+           <h3><a href="user_guide/tutorials/mara/index.html">Weigh the river</a>
+             <span class="wx-real">Field data</span></h3>
            <p>Mara River, in Kenya. Ten weeks move 40,000 tonnes of soil.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-salt.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Follow the salt"></button>
+           <h3><a href="examples/salt_near_a_borehole.html">Follow the salt</a>
+             <span class="wx-made">Simulated</span></h3>
+           <p>Simulated years. The front moves, and the date follows.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-watch.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Watch for a leak"></button>
+           <h3><a href="user_guide/resistivity/monitoring_alarms.html">Watch for a leak</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Rochefort, Belgium. Nearly two real years give no alarm. A leak added to them does. Data: <a href="https://doi.org/10.5281/zenodo.1158631">Watlet et al., 2018</a>.</p></article>
+         <article class="wx-show">
+
+.. raw:: html
+   :file: _static/home/gallery-blast.svg
+
+.. raw:: html
+
+           <button class="wx-play" type="button" hidden
+                   aria-label="Play: Limit a blast"></button>
+           <h3><a href="user_guide/resistivity/blasting.html">Limit a blast</a>
+             <span class="wx-real">Field data</span></h3>
+           <p>Fourteen blasts measured in India. They give the charge that keeps the houses safe.</p></article>
        </div>
      </div>
    </section>
