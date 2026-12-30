@@ -396,6 +396,7 @@ Detailed guides
    profiling_shapes
    profiling_line
    profiling_map
+   profiling_several_lines
    profiling_interpretation
 
 .. code-dropdown:: /../scripts/generate_user_guide_profiling.py

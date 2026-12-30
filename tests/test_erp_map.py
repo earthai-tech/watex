@@ -157,3 +157,85 @@ def test_plot_and_clone(model):
     with pytest.raises(ValidationError, match="kinds"):
         model.plot(kinds="water")
     assert clone(model).get_params() == model.get_params()
+
+
+def simulate_site(contact=1.6, zone=1.2, noise=0.05):
+    """Eight lines over a wide zone, a contact and one pocket."""
+    random = np.random.default_rng(0)
+    line, station = (
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(0, 281, 40), np.arange(0, 501, 10)
+        )
+    )
+    wide = 1 / (1 + ((station - 130 - 0.2 * line) / 40) ** 6)
+    step = 1 / (1 + np.exp(-(station - 330 - 0.2 * line) / 8))
+    pocket = 1.2 * np.exp(-(((station - 240) / 15) ** 2))
+    rho = 900 * np.exp(
+        -zone * wide - contact * step - pocket * (line == 40)
+    )
+    rho *= np.exp(random.normal(0, noise, line.size))
+    return pd.DataFrame(
+        {"line": line, "station": station, "resistivity": rho}
+    )
+
+
+@pytest.fixture(scope="module")
+def site():
+    return wx.ResistivityMap(n_random=100).fit(simulate_site())
+
+
+def test_the_shapes_find_a_zone_and_a_contact(site):
+    groups = site.shapes_.set_index("family")
+    assert groups.loc["wide low", "n_lines"] >= 7
+    assert groups.loc["contact", "n_lines"] >= 7
+    assert (groups.loc[["wide low", "contact"], "chance"] < 0.05).all()
+    found = site.anomalies_
+    number = site.shapes_.index[site.shapes_["family"] == "contact"][0]
+    steps = found[found["group"] == number]
+    true = 330 + 0.2 * steps["line"]
+    assert (steps["place"] - true).abs().max() <= 20
+
+
+def test_a_pocket_on_one_line_stays_alone(site):
+    found = site.anomalies_
+    here = found[
+        (found["line"] == 40) & ((found["station"] - 240).abs() < 20)
+    ]
+    assert len(here) == 1
+    assert (here["group"] == -1).all()
+
+
+def test_no_shape_continues_in_noise():
+    model = wx.ResistivityMap(n_random=50).fit(
+        simulate_site(contact=0, zone=0)
+    )
+    assert not (model.shapes_["chance"] < 0.05).any()
+
+
+def test_a_step_near_the_end_is_not_a_contact():
+    survey = simulate_site(zone=0)
+    survey = survey[survey["station"] <= 350]
+    model = wx.ResistivityMap(n_random=10).fit(survey)
+    last = model.anomalies_[model.anomalies_["line"] == 0]
+    last = last[last["place"] > 300]
+    assert set(last["family"]) == {"end of line"}
+    assert (last["group"] == -1).all()
+
+
+@pytest.mark.parametrize(
+    "kind", ["surface", "profiles", "shapes", "types"]
+)
+def test_draws_each_kind_of_map(site, kind):
+    ax = site.plot(kind=kind)
+    assert ax.get_xlabel() == "Line (m)"
+    texts = {t.get_text() for t in ax.texts}
+    assert ({"H", "EC"} & texts) == {
+        "shapes": {"H"},
+        "types": {"EC"},
+    }.get(kind, set())
+
+
+def test_refuses_an_unknown_kind_of_map(site):
+    with pytest.raises(ValidationError, match="kind"):
+        site.plot(kind="fence")

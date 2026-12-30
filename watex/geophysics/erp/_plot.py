@@ -17,12 +17,14 @@ from ...plotting import (
     new_axes,
     plain_axes,
     plot_map,
+    plot_profiles,
     points_style,
     tidy,
 )
 from ...utils.geo import to_utm
 from ...utils.validation import check_option
 from ._line import check_line, make_line
+from ._shapes import FAMILIES, OPEN
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -40,6 +42,14 @@ _KIND_COLORS = {
     "resistive": "#7a4b1e",
     "polarizable": "#d6389c",
     "weakly polarizable": "#4f7d2a",
+}
+
+_FAMILY_COLORS = {
+    "narrow low": "#15458f",
+    "wide low": "#0e8f96",
+    "contact": "#c2410c",
+    "broken high": "#7a4b1e",
+    OPEN: "#8a949b",
 }
 
 
@@ -239,6 +249,7 @@ def plot_axes(
     kinds: Iterable[str],
     max_chance: float,
     options: dict[str, Any],
+    view: str = "surface",
 ) -> Axes:
     """Draw a map of lines with its axes."""
     from ._map import KINDS, _forbidden
@@ -254,18 +265,26 @@ def plot_axes(
         )
     here = _with_plane(data)
     label = _LABELS[color]
-    options = {
-        "surface": True,
-        "log": color == "resistivity",
-        "line": "line",
-        **options,
-    }
-    ax = plot_map(
-        here.assign(**{label: here[f"{color}_smooth"]}),
-        color=label,
-        ax=ax,
-        **options,
-    )
+    if view == "profiles":
+        ax = plot_profiles(
+            here,
+            color=color,
+            ax=ax,
+            **{"log": color == "resistivity", **options},
+        )
+    else:
+        options = {
+            "surface": True,
+            "log": color == "resistivity",
+            "line": "line",
+            **options,
+        }
+        ax = plot_map(
+            here.assign(**{label: here[f"{color}_smooth"]}),
+            color=label,
+            ax=ax,
+            **options,
+        )
     named = set()
     for number, points in _with_plane(model.points_).groupby("axis"):
         axis = model.axes_.loc[number]
@@ -344,6 +363,96 @@ def plot_axes(
         ax.set_xlabel("Line (m)")
         ax.set_ylabel("Station (m)")
     if ax.get_legend_handles_labels()[0]:
+        ax.legend(fontsize="small", framealpha=0.9)
+    return apply_look(ax)
+
+
+def plot_shapes(
+    model: ResistivityMap,
+    ax: Axes | None,
+    letter: str,
+    max_chance: float,
+    options: dict[str, Any],
+) -> Axes:
+    """Write the shape or the type of each anomaly on a map."""
+    here = _with_plane(model.data_)
+    found = model.anomalies_
+    ax = plot_map(
+        here, ax=ax, **{"line": "line", "size": 4, **options}
+    )
+    rows = {name: part for name, part in here.groupby("line")}
+
+    def place(line: float, station: Any) -> tuple[Any, Any]:
+        part = rows[line]
+        return tuple(
+            np.interp(station, part["station"], part[name])
+            for name in ("easting", "northing")
+        )
+
+    halo = [patheffects.withStroke(linewidth=5, foreground="white")]
+    unsure: set[int] = set()
+    for number, group in found[found["group"] >= 0].groupby("group"):
+        family, chance = model.shapes_.loc[
+            number, ["family", "chance"]
+        ]
+        if chance > max_chance:
+            unsure.update(group.index)
+        x, y = np.transpose(
+            [place(r.line, r.place) for r in group.itertuples()]
+        )
+        ax.plot(
+            x,
+            y,
+            color=_FAMILY_COLORS[family],
+            linewidth=2.4,
+            linestyle="--" if chance > max_chance else "-",
+            path_effects=halo,
+            zorder=4,
+        )
+    for family in [
+        n for n in _FAMILY_COLORS if n in set(found["family"])
+    ]:
+        names = ", ".join(FAMILIES.get(family, ()))
+        text = family.capitalize() + (f" ({names})" if names else "")
+        ax.plot(
+            *([], []),
+            color=_FAMILY_COLORS[family],
+            linewidth=7,
+            alpha=0.6,
+            solid_capstyle="round",
+            label=text,
+        )
+    for row in found.itertuples():
+        color = _FAMILY_COLORS[row.family]
+        alone = row.group < 0 or row.Index in unsure
+        span = np.linspace(row.start, row.end, 20)
+        ax.plot(
+            *place(row.line, span),
+            color=color,
+            linewidth=7,
+            alpha=0.25 if alone else 0.6,
+            solid_capstyle="round",
+            zorder=3.5,
+        )
+        ax.annotate(
+            getattr(row, letter),
+            place(row.line, row.place),
+            ha="center",
+            va="center",
+            fontsize="x-small",
+            fontweight="bold",
+            color=color if alone else "white",
+            bbox={
+                "boxstyle": "round,pad=0.25,rounding_size=0.6",
+                "fc": "white" if alone else color,
+                "ec": color,
+            },
+            zorder=5,
+        )
+    if not {"easting", "longitude"} & set(model.data_):
+        ax.set_xlabel("Line (m)")
+        ax.set_ylabel("Station (m)")
+    if len(found):
         ax.legend(fontsize="small", framealpha=0.9)
     return apply_look(ax)
 

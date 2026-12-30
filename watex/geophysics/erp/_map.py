@@ -23,7 +23,9 @@ from ...decorators import with_docs
 from ...exceptions import SurveyError, ValidationError
 from ...io import read_gradient
 from ...utils.geo import bearing, to_utm
+from ...utils.validation import check_option
 from ._axes import find_axes, smooth_line
+from ._shapes import read_shapes
 
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
@@ -111,6 +113,20 @@ class ResistivityMap(BaseSurveyModel):
         chargeability, ``polarization`` is "low", "medium" or "high"
         in the range of the map, and a place with "high" is only taken
         when the axis has no other.
+    anomalies_ : DataFrame
+        Every conductive anomaly of every line, read as
+        :meth:`ResistivityProfiling.interpret` does: ``shape``,
+        ``type``, limits and contrast. ``place`` is the station of the
+        low, or of the step for a contact. ``family`` says what the
+        shape can be: "narrow low" (V, W), "wide low" (U, H),
+        "contact" (C, K) or "broken high" (M), and "end of line" if
+        the line stops too near to know. ``group`` is the number
+        of the anomalies that continue together, -1 for one alone.
+    shapes_ : DataFrame
+        One row for each group: its usual family, shape and type,
+        ``n_lines``, the ``agreement``, which is the part of its lines
+        that have this family, and the ``chance``, the part of random
+        maps where as many lines follow each other.
     data_ : DataFrame
         The survey, with the smooth values.
     fit_log_ : list of str
@@ -318,6 +334,22 @@ class ResistivityMap(BaseSurveyModel):
             else pd.DataFrame(columns=["axis", "kind", *frame])
         )
         self.data_ = frame
+        self.anomalies_, self.shapes_ = read_shapes(
+            [
+                (
+                    position[g[0]],
+                    station[g],
+                    np.exp(logs["resistivity"][g]),
+                )
+                for g in groups
+            ]
+            if "resistivity" in names
+            else [],
+            reach=self.reach,
+            min_lines=self.min_lines,
+            n_random=self.n_random,
+            random=random,
+        )
         self.sites_ = self._choose_sites(log)
         self.n_axes_ = int((self.axes_["kind"] == "conductive").sum())
         best = (
@@ -336,6 +368,7 @@ class ResistivityMap(BaseSurveyModel):
         self,
         ax: Axes | None = None,
         *,
+        kind: str = "surface",
         color: str = "resistivity",
         kinds: Iterable[str] = ("conductive", "polarizable"),
         max_chance: float = 0.2,
@@ -347,25 +380,44 @@ class ResistivityMap(BaseSurveyModel):
         ----------
         ax : matplotlib Axes, optional
             Axes to draw on. New ones are created by default.
+        kind : {"surface", "profiles", "shapes", "types"}
+            ``"surface"`` fills the map with colors. ``"profiles"``
+            draws the readings of each line at its place, as
+            :func:`watex.plot_profiles`. ``"shapes"`` and ``"types"``
+            write the letter of each anomaly, and join those that
+            continue.
         color : {"resistivity", "chargeability"}
-            Smooth values that fill the map.
+            Values to draw, smooth ones for the surface. The shapes
+            are always those of the resistivity.
         kinds : sequence of str
             Kinds of axes to draw, among "conductive", "resistive",
             "polarizable" and "weakly polarizable".
         max_chance : float, default=0.2
-            An axis with a larger chance is drawn with dashes.
+            An axis, or a group of shapes, with a larger chance is
+            drawn with dashes.
         **options
-            Options of :func:`watex.plot_map`, such as ``cmap``, or
-            ``crs`` and ``background`` for a satellite image.
+            Options of :func:`watex.plot_map`, such as ``cmap``,
+            ``isolines``, or ``crs`` and ``background`` for a
+            satellite image. The profiles also take those of
+            :func:`watex.plot_profiles`.
 
         Returns
         -------
         matplotlib Axes
         """
-        from ._plot import plot_axes
+        from ._plot import plot_axes, plot_shapes
 
         self._check_fitted()
-        return plot_axes(self, ax, color, kinds, max_chance, options)
+        check_option(
+            kind, ["surface", "profiles", "shapes", "types"], "kind"
+        )
+        if kind in ("shapes", "types"):
+            return plot_shapes(
+                self, ax, kind[:-1], max_chance, options
+            )
+        return plot_axes(
+            self, ax, color, kinds, max_chance, options, kind
+        )
 
     def _choose_sites(self, log: list[str]) -> pd.DataFrame:
         """Take the best free place of each conductive axis."""

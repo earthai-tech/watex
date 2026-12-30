@@ -297,6 +297,7 @@ Draw several lines, or a map
 
    plot_lines
    plot_map
+   plot_profiles
 
 Options and references
 ----------------------

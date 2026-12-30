@@ -13,11 +13,13 @@ from matplotlib.tri import Triangulation
 
 from ..api._look import LINE_COLOR
 from ..api.options import get_options
+from ..api.typing import ArrayLike
 from ..compat.sklearn import (
     POSITIVE,
     YES_NO,
     Interval,
     validate_params,
+    whole_from,
 )
 from ..exceptions import SurveyError, ValidationError, WatexWarning
 from ..utils.validation import check_series, find_columns
@@ -43,6 +45,7 @@ _GROUPS = (
         "margin": [Interval(Real, 0, 5, closed="both")],
         "log": YES_NO,
         "surface": YES_NO,
+        "isolines": [*YES_NO, whole_from(2), "array-like"],
         "size": POSITIVE,
     }
 )
@@ -59,6 +62,7 @@ def plot_map(
     margin: float = 0.15,
     log: bool = False,
     surface: bool = False,
+    isolines: bool | int | ArrayLike = False,
     cmap: str = "viridis",
     size: float = 45,
     points: Mapping[str, Any] | None = None,
@@ -106,6 +110,10 @@ def plot_map(
         Fill the ground between the points with the colors of
         ``color``, as on a map of resistivity. Places far from any
         measurement stay empty. The points become small.
+    isolines : bool, int or sequence of float, default=False
+        Lines of equal value over the surface, such as the lines of an
+        iso-resistivity map, with their value. True chooses round
+        values, a number says about how many, and a list gives them.
     cmap : str, default="viridis"
         Colors for numbers.
     size : float, default=45
@@ -162,6 +170,10 @@ def plot_map(
                 f"`{name}`: column {column!r} not found. Columns are: "
                 f"{', '.join(map(str, data.columns))}."
             )
+    if isolines is not False and not surface:
+        raise ValidationError(
+            "`isolines` are drawn on a surface: add surface=True."
+        )
     if surface and (
         color is None or not pd.api.types.is_numeric_dtype(data[color])
     ):
@@ -214,7 +226,11 @@ def plot_map(
             )
     if surface:
         values = data[color].to_numpy(dtype=float)
-        fill = _fill(ax, x, y, values, log, cmap, on_image)
+        fill, mesh, shown = _fill(
+            ax, x, y, values, log, cmap, on_image
+        )
+        if isolines is not False:
+            _draw_isolines(ax, mesh, shown, log, isolines)
         _add_bar(ax, fill, color, log)
         color, size = None, min(size, 3)
     _draw_points(ax, data, x, y, color, log, cmap, size, points)
@@ -446,7 +462,56 @@ def _fill(ax, x, y, values, log, cmap, on_image):
     )
     if fine and not on_image:
         close_gaps(drawn)
-    return drawn
+    return drawn, mesh, values
+
+
+def _draw_isolines(ax, mesh, values, log, wanted) -> None:
+    """Draw lines of equal value, at round values."""
+    inside = values[np.unique(mesh.get_masked_triangles())]
+    low, high = np.percentile(inside, [2, 98])
+    if isinstance(wanted, (bool, np.bool_, Real)):
+        count = 7 if isinstance(wanted, (bool, np.bool_)) else wanted
+        levels = _round_values(low, high, int(count), log)
+    else:
+        levels = np.unique(check_series(wanted, "isolines"))
+    levels = levels[(levels > inside.min()) & (levels < inside.max())]
+    if not len(levels):
+        return
+    drawn = ax.tricontour(
+        mesh,
+        values,
+        levels=levels,
+        colors="#1c2b33",
+        linewidths=0.9,
+        zorder=1.8,
+    )
+    for text in ax.clabel(drawn, fmt="{:g}".format, fontsize=7.5):
+        text.set_path_effects(
+            [patheffects.withStroke(linewidth=2.4, foreground="white")]
+        )
+
+
+def _round_values(low, high, count, log) -> np.ndarray:
+    """Return about ``count`` round values between two others."""
+    if not log:
+        return ticker.MaxNLocator(count).tick_values(low, high)
+    powers = np.arange(
+        np.floor(np.log10(low)), np.ceil(np.log10(high)) + 1
+    )
+    choices = [
+        (1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9),
+        (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8),
+        (1, 1.5, 2, 3, 5, 7),
+        (1, 2, 5),
+        (1, 3),
+        (1,),
+    ]
+    every = [
+        np.array([m * 10**p for p in powers for m in c])
+        for c in choices
+    ]
+    every = [v[(v > low) & (v < high)] for v in every]
+    return min(every, key=lambda v: abs(len(v) - count))
 
 
 def _write(ax, text, place, on_image) -> None:

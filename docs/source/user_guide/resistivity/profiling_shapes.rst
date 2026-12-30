@@ -7,6 +7,9 @@ Two profiles can have the same lowest resistivity and tell two different stories
 fracture, the other enters a wide plane of clay. The letters in ``shape`` and ``type`` keep this
 difference. This page shows a simulated curve for each letter, and when a letter should be doubted.
 
+The shape describes the curve near the station, and the type describes the size of the zone and the two
+sides of the line. For several lines, see the :ref:`map of the shapes <guide-profiling-several-lines>`.
+
 The seven shapes
 ----------------
 
@@ -105,25 +108,41 @@ The first line of Gbalo has its lowest value at the first station:
 The ``C`` here does not say that there is a contact. It says that one side was not measured. An ``sfi`` of 0
 has the same reason. Do not give these values to a model: extend the line first.
 
-Meaning of the type
--------------------
+The four types
+--------------
 
 The type looks at the size of the zone and at the two sides of the line:
 
+.. figure:: /images/user_guide/profiling_types.png
+   :alt: Four simulated profiles, named NC, EC, CP and CB2P.
+   :align: center
+   :width: 100%
+
+   One simulated profile for each type, as WATex names it. The arrow is the width of the zone, and the
+   dashed lines are the levels that decide.
+
 .. list-table::
    :header-rows: 1
-   :widths: 14 86
+   :widths: 12 44 44
 
    * - Type
-     - Meaning
+     - What the curve does
+     - What it can be
    * - ``NC``
-     - Narrow conductive zone, no wider than four times the distance between two electrodes
+     - Narrow conductive zone: no wider than four times the distance between two stations
+     - A fracture zone
    * - ``EC``
-     - Extensive conductive zone, wider than that
+     - Extensive conductive zone: wider than that
+     - A thick weathering, or a wide broken zone
    * - ``CP``
-     - Conductive plane: as wide, but shallow on the curve
+     - Conductive plane: as wide, but the lower shoulder is less than 1.5 times the minimum
+     - A clay cover, or a small change of the ground
    * - ``CB2P``
-     - Contact between two planes: one side of the station is at least twice as resistive as the other
+     - Contact between two planes: the median of one side is at least twice that of the other
+     - The limit between two rocks
+
+WATex checks ``CB2P`` first, then the width, then the shoulder. So a sharp ``V`` can have the type
+``CB2P``: the shape looks near the station, and the type looks at the whole line.
 
 Width is counted in electrode distances, so the same ground can be ``NC`` with stations every 20 m and ``EC`` with stations every
 10 m. Keep one spacing in a campaign, or the types of two villages cannot be compared.
