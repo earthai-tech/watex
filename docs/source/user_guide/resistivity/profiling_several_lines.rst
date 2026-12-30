@@ -141,6 +141,60 @@ The letters are put in families, because the noise changes a ``C`` into a ``K`` 
 line slides along itself, in which as many lines follow each other. The pocket is in ``anomalies_``, with
 the group -1: nothing continues it.
 
+Your own files
+--------------
+
+:func:`~watex.io.read_erp` reads one file for each line. Give each line its distance from the first one, in
+metres, and put them together:
+
+.. code-block:: python
+
+   files = {0: "line_1.csv", 50: "line_2.csv", 100: "line_3.csv"}
+   survey = pd.concat(
+       [wx.io.read_erp(file).assign(line=distance) for distance, file in files.items()],
+       ignore_index=True,
+   )
+
+- ``line`` is a distance and not a name, because WATex uses it to know which line is the next one.
+- The lines must be parallel, with their station 0 on the same side. If one was walked the other way,
+  replace its stations by the length of the line minus the station.
+- With ``easting`` and ``northing``, or ``longitude`` and ``latitude``, the maps are drawn at their true places.
+- The shapes need three lines, and five stations on each. The profiles at their places need two lines.
+
+One table with a column for the line also works, in Excel too: ``wx.ResistivityMap().fit("survey.xlsx")``.
+
+Read and change the result
+--------------------------
+
+``anomalies_`` has every anomaly of every line. Here is the contact, line by line:
+
+.. code-block:: pycon
+
+   >>> contact = model.anomalies_[model.anomalies_["group"] == 0]
+   >>> contact[["line", "place", "shape", "type"]].head(3)
+      line       place shape  type
+   0   0.0  330.416060     C  CB2P
+   2  40.0  337.068595     C  CB2P
+   5  80.0  346.241351     C    CP
+
+Save the two tables with ``model.anomalies_.to_csv("anomalies.csv")`` and ``model.shapes_.to_csv("shapes.csv")``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Setting
+     - When to change it
+   * - ``min_lines=3``
+     - Raise it to 4 or 5 when you have many lines, to keep only what is long
+   * - ``reach=1.0``
+     - Lower it when lines are far apart, if letters that have nothing in common are joined. Raise it for a
+       zone that crosses the lines at a low angle
+   * - ``max_chance=0.2``, in ``plot``
+     - A group with a larger chance has a dashed line. Lower it to be stricter
+
+In :ref:`SBC <app-map>`, the same maps are drawn without writing code.
+
 What to expect from it
 ----------------------
 

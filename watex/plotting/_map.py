@@ -477,6 +477,7 @@ def _draw_isolines(ax, mesh, values, log, wanted) -> None:
     levels = levels[(levels > inside.min()) & (levels < inside.max())]
     if not len(levels):
         return
+    mesh_points = np.column_stack([mesh.x, mesh.y])
     drawn = ax.tricontour(
         mesh,
         values,
@@ -485,10 +486,40 @@ def _draw_isolines(ax, mesh, values, log, wanted) -> None:
         linewidths=0.9,
         zorder=1.8,
     )
-    for text in ax.clabel(drawn, fmt="{:g}".format, fontsize=7.5):
+    places = _label_places(
+        drawn, np.hypot(*np.ptp(mesh_points, axis=0))
+    )
+    if not places:
+        return
+    for text in ax.clabel(
+        drawn, fmt="{:g}".format, fontsize=7.5, manual=places
+    ):
         text.set_path_effects(
             [patheffects.withStroke(linewidth=2.4, foreground="white")]
         )
+
+
+def _label_places(drawn, size) -> list[tuple[float, float]]:
+    """Return places on the lines for their values, not too near."""
+    lines = [
+        (np.hypot(*np.diff(part, axis=0).T).cumsum(), part)
+        for level in drawn.allsegs
+        for part in level
+        if len(part) > 1
+    ]
+    lines.sort(key=lambda one: -one[0][-1])
+    kept: list[np.ndarray] = []
+    for along, part in lines:
+        # The noise makes many small loops, and they need no value.
+        if kept and along[-1] < 0.15 * size:
+            break
+        for share in (0.5, 0.3, 0.7, 0.1, 0.9):
+            i = np.searchsorted(along, share * along[-1])
+            point = part[i]
+            if all(np.hypot(*(point - k)) > 0.13 * size for k in kept):
+                kept.append(point)
+                break
+    return [tuple(point) for point in kept]
 
 
 def _round_values(low, high, count, log) -> np.ndarray:

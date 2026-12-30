@@ -342,6 +342,23 @@ def test_isolines_at_the_values_of_the_user():
     assert list(drawn.levels) == [400]
 
 
+def test_the_values_of_the_isolines_do_not_overlap():
+    random = np.random.default_rng(0)
+    data = _parallel_lines()
+    data["resistivity"] *= np.exp(random.normal(0, 0.3, len(data)))
+    ax = wx.plot_map(
+        data, color="resistivity", log=True, surface=True, isolines=12
+    )
+    (drawn,) = _isolines(ax)
+    places = np.array([t.get_position() for t in drawn.labelTexts])
+    assert len(places) > 1
+    size = np.hypot(
+        *np.ptp(ax.collections[0].get_paths()[0].vertices, axis=0)
+    )
+    away = np.hypot(*(places[:, None] - places[None]).T)
+    assert away[~np.eye(len(places), dtype=bool)].min() > 0.05 * size
+
+
 def test_isolines_need_a_surface():
     with pytest.raises(ValidationError, match="surface=True"):
         wx.plot_map(_parallel_lines(), isolines=True)
