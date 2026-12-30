@@ -271,7 +271,7 @@ A new method is in the documentation in the same pull request as its code:
 3. its name in `api/index.rst`;
 4. its terms in the glossary, and its command: a line in `watex/cli/_main.py`, an example file in `watex/cli/_examples.py`, and a page in one of the parts of `cli/`, with what the command does, how to choose its options, its table and the same in Python. Write only the commands in its `console` blocks: `docs/scripts/generate_cli.py` adds the answers and the figures, and `cli-options` the options;
 5. a page or a section in `theory/` if its assumptions need one;
-6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`;
+6. a line in `changelog.rst`, that starts with its badge: `|Feature|`, `|New|`, `|Enhancement|`, `|Fix|`, `|API Change|`, `|Deprecated|`, `|Breaking|`, `|Security|`, `|Docs|`, `|Build|` or `|Tests|`. The search and the badges of the page find only the lines that have one, and a test checks it;
 7. a few words in the page of the version, in `release_notes/`, if users must know it. A function that replaces one of 0.3 is also in the migration table of the changelog.
 
 The options of a method have their rules in `_parameter_constraints`, and the arguments of a function in `@validate_params` (both from `watex.compat.sklearn`). Do not write these checks by hand. A test fails if an option has no rule.

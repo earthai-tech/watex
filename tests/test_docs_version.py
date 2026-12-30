@@ -37,3 +37,20 @@ def test_the_home_page_has_the_version_of_the_banner(announced):
     page = (DOCS / "index.rst").read_text("utf-8")
     shown = re.search(r"<li>Version ([\d.]+)</li>", page)[1]
     assert shown == announced.rpartition(".")[0]
+
+
+def test_each_entry_of_the_changelog_can_be_found():
+    page = DOCS / "release_notes/changelog.rst"
+    text = page.read_text("utf-8")
+    conf = (DOCS / "conf.py").read_text("utf-8")
+    badges = re.search(r"BADGES = \{.*?\n\}", conf, re.DOTALL)[0]
+    known = set(re.findall(r'"([A-Z][^"]*)"', badges))
+    _, *versions = re.split(r"\n\.\. _changelog-", text)
+    assert versions
+    for version in versions:
+        # The page shows the date under the title of the version.
+        title = r"[\d-]+:\n\n([\d.]+)\n-+\n\n\*.+\*\n"
+        assert re.match(title, version), version[:40]
+        for entry in re.findall(r"^- .*", version, re.MULTILINE):
+            badge = re.match(r"- \|([^|]+)\|", entry)
+            assert badge and badge[1] in known, entry
