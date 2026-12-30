@@ -885,7 +885,13 @@ function landscape(hero) {
       light[i] = mix(v, i === current ? 1 : 0, 1 - Math.exp(-6 * passed));
       since[i] += passed;
     });
-    if (!held && since[current] > TURN) choose((current + 1) % steps.length);
+    if (!held && since[current] > TURN) {
+      const next = (current + 1) % steps.length;
+      // One round is enough. Then the landscape stays still.
+      if (next === 0) stopped = true;
+      choose(next);
+      if (stopped) return update();
+    }
     draw();
   };
   const update = () => {

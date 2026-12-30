@@ -64,7 +64,7 @@ Say then which one is which:
      - A column with the name of the ``sounding``, or one column for each of them
    * - ERT and IP
      - :func:`~watex.read_ert`
-     - Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` or ``.ohm``, or a table with ``a``, ``b``, ``m``, ``n``
+     - Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` or ``.ohm``, SimPEG ``.obs``, objects of :ref:`these two <guide-exchange>`, or a table with ``a``, ``b``, ``m``, ``n``
    * - SIP
      - :func:`~watex.read_sip`
      - One file for each frequency, or a table with ``frequency``

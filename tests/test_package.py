@@ -43,6 +43,7 @@ LAYERS = {
     "model_selection": 7,
     "statistics": 7,
     "boreholes": 8,
+    "exchange": 8,
     "supply": 8,
     "pipeline": 8,
     "workflows": 9,

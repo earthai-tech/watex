@@ -1,6 +1,6 @@
 <svg class="wx-scene-svg" viewBox="0 0 760 440" role="img"
  aria-label="A borehole at 160 metres, in the fractured rock. The water rises in it.">
-<text class="wx-big wx-late" x="46" y="30" text-anchor="start" style="animation-delay:0.30s">Drill at 160 m</text>
+<text class="wx-big" x="46" y="30" text-anchor="start" >Borehole and true ground</text>
 <path class="wx-ground" d="M46.0 196.9 L60.9 196.9 L75.7 197.3 L90.6 197.3 L105.4 197.3 L120.3 197.7 L135.1 197.3 L150.0 197.3 L164.8 196.9 L179.7 196.4 L194.5 196.0 L209.4 194.8 L224.2 194.0 L239.1 192.3 L253.9 191.1 L268.8 189.4 L283.6 187.7 L298.5 185.7 L313.3 184.4 L328.2 183.2 L343.0 181.9 L357.9 181.5 L372.7 181.5 L387.6 181.9 L402.4 183.2 L417.3 184.4 L432.1 186.5 L447.0 188.2 L461.8 190.6 L476.7 192.7 L491.5 194.8 L506.4 196.9 L521.2 198.9 L536.1 200.6 L550.9 201.8 L565.8 203.1 L580.6 203.9 L595.5 204.7 L610.3 205.6 L625.2 206.0 L640.0 206.4 L654.9 206.8 L669.7 207.2 L684.6 207.6 L699.4 207.6 L714.3 208.0 L729.1 208.5 L744.0 208.5 L744 404 L46 404 Z"/>
 <image href="_static/home/story-section-4.webp" x="46" y="172" width="698" height="232" />
 <path class="wx-true" d="M224.2 202.2 L298.5 194.0 L298.5 268.5 L224.2 276.8 Z"/>

@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -279,6 +280,24 @@ def test_method_of_another_package(capsys, monkeypatch):
     assert run("refraction line.csv") == 0
     assert run("methods") == 0
     assert "refraction" in capsys.readouterr().out
+
+
+def test_convert(capsys):
+    run("example ip line.csv")
+    for name in ("line.dat", "line.ohm", "line.data", "again.csv"):
+        assert run(f"convert line.csv {name}") == 0
+        assert wx.read_ert(name).data["chargeability"].max() > 10
+    assert run("convert line.csv line.obs") == 0
+    assert "not hold the chargeability" in capsys.readouterr().err
+    assert run("convert line.csv line.txt") == 1
+    assert run("convert line.csv no_folder/line.dat") == 2
+    assert run("convert line.csv line.ohm --site") == 1
+    assert run("convert line.csv a.ohm --site --line 2") == 2
+    plan = wx.make_site_survey(rows=3, columns=5, spacing=2)
+    site = plan.with_data(resistivity=np.full(len(plan), 50.0))
+    wx.write_ert(site, "site.dat")
+    assert run("convert --site site.dat site.ohm") == 0
+    assert len(wx.read_ert3d("site.ohm")) == len(site)
 
 
 def test_python_m_watex():

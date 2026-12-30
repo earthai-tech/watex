@@ -18,11 +18,15 @@ from ..survey._names import leave_far
 from ..survey._operation import find_operation
 from ..survey._survey import ASIDE, BEYOND, DEPTHS, find_null
 from ..utils.validation import find_columns
+from ._objects import Numbered, is_other, read_object
 from ._res2dinv import Res2dinvFile, read_res2dinv
 from ._table import read_table
+from ._ubc import read_ubc
 
 #: These files have one line, or a reader of their own.
-_ONE_LINE = {".dat", ".data", ".ohm", ".wda"}
+_ONE_LINE = {".dat", ".data", ".ohm", ".obs", ".wda"}
+# Less than this under the ground (m) is on it.
+_TOUCH = 1e-6
 _OPTIONAL = [
     "b",
     "n",
@@ -58,8 +62,10 @@ def read_ert(
         boreholes, ``a_depth``, ``b_depth``, ``m_depth`` and
         ``n_depth`` are their depths under the ground (m). Files with
         a phase or a chargeability are read too, and those of a Syscal
-        (``.bin`` or ``.binx``), and those of pyGIMLi and BERT
-        (``.data`` or ``.ohm``).
+        (``.bin`` or ``.binx``), those of pyGIMLi and BERT
+        (``.data`` or ``.ohm``), and those of UBC-GIF, which SimPEG
+        reads (``.obs``). A data container of pyGIMLi or the data of
+        SimPEG can be given too, as they are in memory.
     topography : str, path-like or DataFrame, optional
         A table with ``x`` and ``elevation`` (m), or the points of a
         GPS as :func:`read_waypoints` reads them. By default, the
@@ -80,6 +86,8 @@ def read_ert(
     See Also
     --------
     read_ert_dates : For a Res2dinv file with several dates.
+    write_ert : Write a line for another program.
+    from_pygimli, from_simpeg : More choices for these objects.
 
     Examples
     --------
@@ -91,6 +99,9 @@ def read_ert(
     >>> wx.read_ert(field, columns={"R": "resistance"})
     ElectricalSurvey(2 measurements, 5 electrodes from 0 to 20 m)
     """
+    if is_other(data):
+        found = read_object(data)
+        return line_of(found, topography)
     ground, file, log = None, None, []
     kind = (
         Path(data).suffix.lower()
@@ -114,7 +125,9 @@ def read_ert(
             )
         table, ground, log = file.table, file.ground, file.log
     elif kind in (".data", ".ohm"):
-        table, ground = _read_unified(Path(data), topography)
+        return line_of(read_unified(Path(data)), topography)
+    elif kind == ".obs":
+        return line_of(read_ubc(Path(data), 2), topography)
     elif kind == ".wda":
         table = _read_wda(Path(data))
     else:
@@ -363,8 +376,9 @@ _UNIFIED = {
     **{pole: pole for pole in "abmn"},
     "r": "resistance",
     "rhoa": "resistivity",
-    "ip": "phase",
+    "ip": "ip",
     "err": "error",
+    "iperr": "ip_error",
 }
 #: Units written in these files, as a part of the usual one.
 _PARTS = {"ma": 1e-3, "mv": 1e-3, "%": 1e-2}
@@ -380,42 +394,104 @@ def _is_unified(path: Path) -> bool:
     )
 
 
-def _read_unified(
-    path: Path, topography: SurveyLike | None = None
-) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+def read_unified(path: Path) -> Numbered:
     """Read the electrodes and the measurements of pyGIMLi and BERT."""
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = [one.strip() for one in text.splitlines() if one.strip()]
     try:
         places, rest = _read_part(lines, ["x", "z"])
-        table, _ = _read_part(rest, [*"abmn", "rhoa"])
+        about = rest[0]
+        table, rest = _read_part(rest, [*"abmn", "rhoa"])
     except (ValueError, IndexError) as error:
         raise SurveyError(
             f"{path.name!r} is not a file of pyGIMLi or BERT. It "
             "needs the electrodes, then the measurements."
         ) from error
+    return Numbered(
+        places,
+        table,
+        repr(path.name),
+        hills=_read_hills(rest),
+        ip="chargeability" if "mv/v" in about.lower() else "phase",
+    )
+
+
+def _read_hills(lines: list[str]) -> pd.DataFrame | None:
+    """Read the other points of the ground, at the end of a file."""
+    try:
+        if not lines or int(lines[0].split("#")[0]) < 1:
+            return None
+        return _read_part(lines, ["x", "y", "z"])[0]
+    except (ValueError, IndexError):
+        return None
+
+
+def rename_values(found: Numbered, log: list[str]) -> pd.DataFrame:
+    """Give the names, the units and the signs of WATex."""
+    table, name = found.table, found.name
     if {"u", "i"} <= set(table) and not {"r", "rhoa"} & set(table):
-        table["r"] = table["u"] / table["i"]
+        table = table.assign(r=table["u"] / table["i"])
     names = {c: _UNIFIED[c] for c in table if c in _UNIFIED}
     table = table[list(names)].rename(columns=names)
-    if not {"resistance", "resistivity"} & set(table):
-        raise SurveyError(f"{path.name!r} has no resistance.")
     if "error" in table:
         # The instrument writes 0 for a very small one.
         table["error"] = table["error"].clip(lower=1e-6)
     if not {"a", "m"} <= set(table):
-        raise SurveyError(f"{path.name!r} does not name A and M.")
+        raise SurveyError(f"{name} does not name A and M.")
+    most = int(
+        table[table.columns.intersection([*"abmn"])].max().max()
+    )
+    if most > len(found.places):
+        raise SurveyError(
+            f"{name} uses the electrode {most}, and has only "
+            f"{len(found.places)}."
+        )
+    if "ip" not in table:
+        return table.drop(columns="ip_error", errors="ignore")
+    if found.ip == "phase":
+        # pyGIMLi counts a polarized ground as positive.
+        table["ip"] *= -1
+        log.append(
+            "The polarization was read as a phase in mrad, and its "
+            "sign was changed: in WATex it is negative for a "
+            "polarized ground."
+        )
+    else:
+        log.append(
+            "The polarization was read as a chargeability in mV/V."
+        )
+    return table.rename(
+        columns={"ip": found.ip, "ip_error": f"{found.ip}_error"}
+    )
+
+
+def line_of(
+    found: Numbered, topography: SurveyLike | None = None
+) -> ElectricalSurvey:
+    """Return a line whose electrodes have numbers."""
+    log = list(found.log)
+    table = rename_values(found, log)
+    if not found.plan and not {"resistance", "resistivity"} & set(
+        table
+    ):
+        raise SurveyError(f"{found.name} has no resistance.")
+    places = found.places.copy()
     if _is_height(places):
         places["z"] = places.pop("y")
+    elif _is_site(places):
+        raise SurveyError(
+            f"{found.name} has electrodes on several lines. Read it "
+            "with read_ert3d."
+        )
     x = places["x"].to_numpy()
-    under = _find_depths(places, topography)
+    hills = _ground_of(found.hills)
+    buried = _in_boreholes(places) or _is_below(places, hills)
+    if topography is None and buried:
+        # The file can say where the ground is, at its end.
+        topography = hills
+    under = _find_depths(places, topography) if buried else None
     for pole in table.columns.intersection([*"abmn"]):
         number = table[pole].to_numpy().astype(int)
-        if number.max() > len(x):
-            raise SurveyError(
-                f"{path.name!r} uses the electrode {number.max()}, "
-                f"and has only {len(x)}."
-            )
         # An electrode with the number 0 is far away.
         table[pole] = np.where(number > 0, x[number - 1], np.nan)
         if under is not None:
@@ -423,11 +499,64 @@ def _read_unified(
                 number > 0, under[number - 1], np.nan
             )
     ground = None
-    if under is None and "z" in places and np.ptp(places["z"]) > 0:
-        ground = places[["x", "z"]].set_axis(
-            ["x", "elevation"], axis=1
-        )
-    return table, ground
+    if topography is not None:
+        ground = read_ground(topography)
+    elif under is None:
+        ground = _join_hills(places, hills)
+    return _make(table, ground, False, False, None, log)
+
+
+def _join_hills(
+    places: pd.DataFrame, hills: pd.DataFrame | None
+) -> pd.DataFrame | None:
+    """Return the ground of the electrodes and between them."""
+    if "z" not in places:
+        return None
+    ground = places[["x", "z"]].set_axis(["x", "elevation"], axis=1)
+    if hills is not None:
+        ground = pd.concat([ground, hills], ignore_index=True)
+    if np.ptp(ground["elevation"]) == 0:
+        return None
+    # The place of an electrode comes before that of another point.
+    return ground[~ground["x"].round(6).duplicated()]
+
+
+def _ground_of(hills: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Return the other points of the ground of a line."""
+    if hills is None:
+        return None
+    # In some files, the elevation of a line is in y.
+    name = "z" if "z" in hills and np.ptp(hills["z"]) else "y"
+    if name not in hills:
+        return None
+    return hills[["x", name]].set_axis(["x", "elevation"], axis=1)
+
+
+def _is_below(
+    places: pd.DataFrame, hills: pd.DataFrame | None
+) -> bool:
+    """Tell if the file says that the ground is over an electrode."""
+    if hills is None or "z" not in places:
+        return False
+    both = places.merge(hills, on="x")
+    return bool((both["elevation"] - both["z"] > _TOUCH).any())
+
+
+def _in_boreholes(places: pd.DataFrame) -> bool:
+    """Tell if a line has several elevations at one distance."""
+    return "z" in places and (
+        places["x"].round(3).nunique() < len(places)
+    )
+
+
+def _is_site(places: pd.DataFrame) -> bool:
+    """Tell if the electrodes are on a grid or on several lines."""
+    if "y" not in places or np.ptp(places["y"]) == 0:
+        return False
+    return places["x"].round(3).nunique() < len(places) and (
+        places[["x", "y"]].round(3).drop_duplicates().shape[0]
+        > places["x"].round(3).nunique()
+    )
 
 
 def _is_height(places: pd.DataFrame) -> bool:
@@ -453,11 +582,7 @@ def _find_depths(
     where the ground is. Several elevations at one distance are a
     borehole. The ground is then at 0, or the topography says it.
     """
-    if "z" not in places:
-        return None
     if "y" in places and np.ptp(places["y"]) > 0:
-        return None
-    if places["x"].round(3).nunique() == len(places):
         return None
     ground = 0.0
     if topography is not None:

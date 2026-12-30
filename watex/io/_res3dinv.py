@@ -955,7 +955,9 @@ def write_res3dinv(survey: SiteSurvey, path: Path) -> None:
         ]
     out += _write_known(survey, place)
     out += ["0"] * 5
-    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    # Res3dinv is a program of Windows.
+    text = "\n".join(out) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\r\n")
 
 
 def _write_known(survey: SiteSurvey, place: NDArray) -> list[str]:
