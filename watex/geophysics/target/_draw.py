@@ -222,6 +222,7 @@ def _draw(drawing: Drawing, kind: str, ax: Axes | None) -> Axes:
                 zorder=2.5,
                 zone=line.zone,
                 ground=line.ground,
+                electrodes=line.electrodes,
             )
         _draw_doubt(ax, drawing)
     if drawing.wells is not None:

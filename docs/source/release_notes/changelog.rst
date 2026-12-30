@@ -45,6 +45,7 @@ Added
   :ref:`guide-processing-trim`.
 - |New| Step ``weak_signal`` of :class:`~watex.DataProcessor` rejects the values with a small voltage or current.
 - |New| ``cooling``, ``sharpness`` and ``edge`` of :class:`~watex.SectionSettings`.
+- |New| ``fine_drawing`` of :func:`~watex.set_options` draws sections, maps and the ground with smooth curves, for a large print.
 - |New| ``section_dots`` of :func:`~watex.set_options` draws rows of points that help to read a section: at round elevations
   (``"elevation"``) or depths (``"depth"``), at the measurements (``"measured"``), or as in RES2DINV (``"res2dinv"``). See
   :ref:`guide-ert-dots`.

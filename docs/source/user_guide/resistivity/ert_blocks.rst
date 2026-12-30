@@ -187,6 +187,9 @@ Six options of :func:`~watex.set_options` change all the sections:
      - Small ticks without values between the elevations, and a thicker axis
    * - ``section_boreholes=False``
      - Hides the boreholes of a section :ref:`refined with them <guide-ert-rock-depth>`
+   * - ``fine_drawing=True``
+     - Smooth curves for the limits of the colors and for the ground, for a large print. It changes the drawing, not the values, and the
+       ground still goes through each electrode. It works on the maps of :func:`~watex.plot_map` too
 
 .. figure:: /images/user_guide/ert_axes.png
    :alt: The same section twice. In the second one, the distances are only on the hills, and the elevations have small ticks.
