@@ -67,7 +67,9 @@ def read_shapes(
         cut = (family == "contact") & short
         found["family"] = family.mask(cut, OPEN)
         tables.append(found)
-    anomalies = pd.concat(tables, ignore_index=True)
+    # An empty table can change the types of the others.
+    filled = [t for t in tables if len(t)] or tables[:1]
+    anomalies = pd.concat(filled, ignore_index=True)
     anomalies = anomalies.drop(columns="free")
     kind = anomalies["family"].replace(
         {"narrow low": "low", "wide low": "low"}

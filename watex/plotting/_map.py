@@ -503,8 +503,8 @@ def _label_places(drawn, size) -> list[tuple[float, float]]:
     """Return places on the lines for their values, not too near."""
     lines = [
         (np.hypot(*np.diff(part, axis=0).T).cumsum(), part)
-        for level in drawn.allsegs
-        for part in level
+        for level in drawn.get_paths()
+        for part in level.to_polygons(closed_only=False)
         if len(part) > 1
     ]
     lines.sort(key=lambda one: -one[0][-1])
