@@ -73,3 +73,10 @@ What is still open
 - **MADF.** The tear, near 149 m, is between the two strongest zones of :doc:`votes`: one ends at 144 m, 13 m deep, and the other starts at 164 m, 18 m
   deep, inside the excavated part. The paper finds 88 percent of the leakage zone with MADF, and 68 percent with the resistivity section alone. We did not
   repeat this test, because the drawing of the zone is not in the files.
+
+.. figure:: /_static/home/place-chaling-check.webp
+   :alt: MADF section of G2010, with the torn membrane between two blue zones and the proposed point at 175 m.
+   :align: center
+   :width: 85%
+
+   The MADF section of G2010, in blue where the ground is unusual, with the point that we proposed and the tear that the digging found.

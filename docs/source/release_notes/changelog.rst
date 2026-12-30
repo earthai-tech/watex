@@ -89,8 +89,8 @@ Added
 - |Docs| The tools of the home page have three more families: boreholes, sites to watch, and the rock of quarries and mines.
 - |Docs| "From the field to the borehole" on the home page gives each step as a sheet: the question, the numbers, the decision, and
   what becomes of the two possible places.
-- |Docs| "Proven in the field" on the home page shows the answer of WATex, then what the boreholes, the digging or the published study
-  showed.
+- |Docs| "Proven in the field" on the home page has four small cards: a number, what the ground or a published study showed, and the links to
+  the study and to the paper. The large figures are in the pages of the studies.
 - |New| :func:`~watex.read_ert` reads the metal factor of a Res2dinv file, as a chargeability.
 - |Feature| :func:`~watex.read_ert` and :func:`~watex.read_syscal` read the ``.binx`` files of Prosys III. ``read_ert(path, line=4)`` takes one line of a Syscal file that has several.
 - |Feature| The step ``ip_errors`` of :class:`~watex.DataProcessor` gives each chargeability its own error from its decay curve, and :class:`~watex.IP` uses it (``chargeability_error``). A poor IP value counts
