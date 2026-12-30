@@ -104,6 +104,7 @@ _PUBLIC = {
     "plot_lines": "geophysics.ert",
     "season_temperature": "geophysics.ert",
     "plot_map": "plotting",
+    "plot_profiles": "plotting",
     "apply_look": "plotting",
     "plot_soundings": "geophysics.ves",
     "read_boreholes": "io",

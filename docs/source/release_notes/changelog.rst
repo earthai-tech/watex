@@ -37,6 +37,12 @@ Added
   the blanks and the duplicates. See :ref:`guide-borehole-ore`.
 - |Feature| Geotechnical coring for quarries: :meth:`~watex.Boreholes.describe_core` describes each run of core, and
   :meth:`~watex.Boreholes.find_sound_rock` finds where the good rock begins, for :class:`~watex.QuarryEstimate`. See :ref:`guide-borehole-quarry`.
+- |Feature| Shapes on a map of lines: :class:`~watex.ResistivityMap` reads the shape and the type of every anomaly, joins those that continue from
+  line to line, and finds contacts between two rocks. ``plot(kind="shapes")`` and ``plot(kind="types")`` draw them. See
+  :ref:`guide-profiling-several-lines`.
+- |New| :func:`~watex.plot_profiles` draws several ERP lines at their places on one map.
+- |New| ``isolines`` of :func:`~watex.plot_map`: lines of equal resistivity, for an iso-resistivity map.
+- |Docs| The :ref:`four types of an anomaly <guide-profiling-shapes>` in pictures, as the seven shapes.
 - |Enhancement| :func:`~watex.make_drillholes` understands ``XCOLLAR``, ``YCOLLAR``, ``ZCOLLAR``, ``AZ`` and ``TD``.
 - |New| ``error="auto"`` of :class:`~watex.ERT` finds the error of the measurements, and ``error_`` gives it.
 - |New| :meth:`~watex.ERT.hide_measurements` hides some measurements and predicts them, to compare settings on your own line.

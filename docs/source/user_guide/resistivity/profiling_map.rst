@@ -100,6 +100,9 @@ Both bodies conduct well. The band polarizes a little, and the clay polarizes a 
 chargeability is worth its time. A long band that crosses several lines is also a better target than
 one isolated low.
 
+Add ``isolines=True`` for the lines of equal resistivity, as on an iso-resistivity map. The
+:ref:`profiles at their places and the map of the shapes <guide-profiling-several-lines>` complete it.
+
 The colors between two lines are only drawn. With lines every 100 m, a body of 50 m can lie between
 them and stay unseen. The steps along the band come from this too. Places far from any station stay
 empty.

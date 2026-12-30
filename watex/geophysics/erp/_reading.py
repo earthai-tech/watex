@@ -125,6 +125,27 @@ def interpret(
     data = model.data_
     position = data["station"].to_numpy()
     line = data["resistivity"].to_numpy()
+    anomalies = find_anomalies(
+        model, position, line, n_anomalies, min_drop
+    )
+    zones = _find_zones(position, line)
+    return ProfileInterpretation(
+        anomalies=anomalies,
+        zones=zones,
+        background=float(np.median(line)),
+        notes=_explain(anomalies, zones),
+        _model=model,
+    )
+
+
+def find_anomalies(
+    model: ResistivityProfiling,
+    position: NDArray,
+    line: NDArray,
+    n_anomalies: int,
+    min_drop: float,
+) -> pd.DataFrame:
+    """Return the anomalies of a line, the most conductive first."""
     background = float(np.median(line))
     free = model._free(position)[0]
     rows = []
@@ -156,14 +177,7 @@ def interpret(
     ]
     anomalies = pd.DataFrame(rows, columns=names)
     anomalies.index = pd.RangeIndex(1, len(rows) + 1, name="rank")
-    zones = _find_zones(position, line)
-    return ProfileInterpretation(
-        anomalies=anomalies,
-        zones=zones,
-        background=background,
-        notes=_explain(anomalies, zones),
-        _model=model,
-    )
+    return anomalies
 
 
 def _find_lows(

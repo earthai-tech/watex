@@ -5,6 +5,7 @@ from ._frame import apply_look, draw_fit, points_style
 from ._grid import plain_axes, style_axes
 from ._look import set_plot_style
 from ._map import plot_map
+from ._profiles import plot_profiles
 from ._section import (
     above_ground,
     draw_contours,
@@ -47,6 +48,7 @@ __all__ = [
     "new_axes",
     "plain_axes",
     "plot_map",
+    "plot_profiles",
     "plot_section",
     "points_style",
     "section_colors",

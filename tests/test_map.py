@@ -287,3 +287,107 @@ def test_rows_without_a_place():
     table = pd.DataFrame({"x": [0, 1, None], "y": [0, 1, 2]})
     with pytest.warns(WatexWarning, match="1 row"):
         wx.plot_map(table)
+
+
+def _parallel_lines():
+    line, station = (
+        a.ravel()
+        for a in np.meshgrid(
+            np.arange(0, 201, 50), np.arange(0, 301, 10)
+        )
+    )
+    low = np.exp(-(((station - 150) / 30) ** 2))
+    return pd.DataFrame(
+        {
+            "line": line,
+            "station": station,
+            "resistivity": 1000 / (1 + 3 * low),
+            "easting": 5000.0 + line,
+            "northing": 7000.0 + station,
+        }
+    )
+
+
+def _isolines(ax):
+    from matplotlib.contour import ContourSet
+
+    return [
+        c
+        for c in ax.collections
+        if isinstance(c, ContourSet) and not c.filled
+    ]
+
+
+def test_isolines_are_round_values():
+    ax = wx.plot_map(
+        _parallel_lines(),
+        color="resistivity",
+        log=True,
+        surface=True,
+        isolines=True,
+    )
+    (drawn,) = _isolines(ax)
+    assert (drawn.levels % 50 == 0).all()
+    assert len(drawn.levels) >= 4
+
+
+def test_isolines_at_the_values_of_the_user():
+    ax = wx.plot_map(
+        _parallel_lines(),
+        color="resistivity",
+        surface=True,
+        isolines=[400, 5000],
+    )
+    (drawn,) = _isolines(ax)
+    assert list(drawn.levels) == [400]
+
+
+def test_the_values_of_the_isolines_do_not_overlap():
+    random = np.random.default_rng(0)
+    data = _parallel_lines()
+    data["resistivity"] *= np.exp(random.normal(0, 0.3, len(data)))
+    ax = wx.plot_map(
+        data, color="resistivity", log=True, surface=True, isolines=12
+    )
+    (drawn,) = _isolines(ax)
+    places = np.array([t.get_position() for t in drawn.labelTexts])
+    assert len(places) > 1
+    size = np.hypot(
+        *np.ptp(ax.collections[0].get_paths()[0].vertices, axis=0)
+    )
+    away = np.hypot(*(places[:, None] - places[None]).T)
+    assert away[~np.eye(len(places), dtype=bool)].min() > 0.05 * size
+
+
+def test_isolines_need_a_surface():
+    with pytest.raises(ValidationError, match="surface=True"):
+        wx.plot_map(_parallel_lines(), isolines=True)
+
+
+def test_the_profiles_go_down_at_a_low():
+    data = _parallel_lines()
+    ax = wx.plot_profiles(data)
+    curves = [
+        line for line in ax.lines if line.get_color() == "#10303f"
+    ]
+    assert len(curves) == 5
+    x, y = curves[2].get_data()
+    # High values go to the east, because the lines go north.
+    assert x[np.argmin(np.abs(y - 7150))] < 5100 - 30
+    assert x[0] >= 5100
+
+
+def test_the_profiles_need_two_lines():
+    data = _parallel_lines()
+    with pytest.raises(SurveyError, match="two lines"):
+        wx.plot_profiles(data[data["line"] == 0])
+
+
+def test_the_profiles_without_coordinates():
+    data = _parallel_lines()[["line", "station", "resistivity"]]
+    ax = wx.plot_profiles(data, compare="line", fill="both")
+    assert ax.get_xlabel() == "Line (m)"
+    with pytest.raises(SurveyError, match="coordinates"):
+        wx.plot_profiles(
+            data.assign(line=[f"L{i}" for i in data.line])
+        )

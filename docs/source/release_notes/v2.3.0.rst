@@ -44,6 +44,8 @@ Highlights
 - |Docs| **Real lines over hills.** Two published lines, of 940 m with 154 m of relief and of 146 electrodes, beside the sections of pyGIMLi. See :ref:`guide-ert-real-hills`.
 - |New| **Several dates in one file.** :func:`~watex.read_ert_dates` reads a Res2dinv file with several dates, for :class:`~watex.TimeLapse`.
 - |New| **The top of the rock.** ``ert.find_rock()`` gives its depth all along a line, without a borehole. See :ref:`guide-ert-find-rock`.
+- |Feature| **Several ERP lines, one map.** An iso-resistivity map with its lines, the profiles at their places, and the shapes that continue from line to line.
+  On simulated sites, the shapes found the contacts between two rocks, which a map of lows misses. See :ref:`guide-profiling-several-lines`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 - |Feature| **SBC by kind of work.** The desktop application shows the tools of :ref:`your work <app-works>`, such as a landfill or a quarry. It has the new methods of
   this version for lines, and the :ref:`self-potential <app-sp>`. See :ref:`what each version brought <app-versions>`.
