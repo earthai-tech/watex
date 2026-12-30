@@ -79,6 +79,7 @@ Added
   the questions on Stack Overflow.
 - |Docs| This page has a search box. It also keeps the changes of one kind, of one version, or since the version that you have, and its address
   keeps your search.
+- |Docs| The tools of the home page have three more families: boreholes, sites to watch, and the rock of quarries and mines.
 - |Docs| "From the field to the borehole" on the home page gives each step as a sheet: the question, the numbers, the decision, and
   what becomes of the two possible places.
 - |Docs| "Proven in the field" on the home page shows the answer of WATex, then what the boreholes, the digging or the published study

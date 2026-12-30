@@ -78,7 +78,7 @@ WATex: water exploration in Python
 
    <section class="wx-band">
      <div class="wx-wrap">
-       <h2>All the tools for a water study</h2>
+       <h2>All the tools for water and ground studies</h2>
        <div class="wx-tools">
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
@@ -115,7 +115,8 @@ WATex: water exploration in Python
            <p class="wx-tool-line">Correct and check the readings.</p>
            <p><a href="user_guide/processing/index.html">Processing</a>
              <a href="user_guide/processing/statistics.html">Statistics</a>
-             <a href="user_guide/processing/decays.html">Decay curves</a></p>
+             <a href="user_guide/processing/decays.html">Decay curves</a>
+             <a href="user_guide/hydrogeology/lab_table.html">Lab tables</a></p>
          </article>
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
@@ -136,7 +137,8 @@ WATex: water exploration in Python
              <a href="user_guide/polarization/sip.html">SIP</a>
              <a href="user_guide/polarization/ssip.html">SSIP</a>
              <a href="user_guide/polarization/self_potential.html">SP</a>
-             <a href="user_guide/resistivity/view3d.html">3D</a></p>
+             <a href="user_guide/resistivity/view3d.html">3D views</a>
+             <a href="user_guide/resistivity/volume.html">3D inversion</a></p>
          </article>
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
@@ -153,7 +155,25 @@ WATex: water exploration in Python
            <p class="wx-tool-line">Rank the places before you drill.</p>
            <p><a href="user_guide/prediction/learning.html">Machine learning</a>
              <a href="user_guide/prediction/uncertainty.html">Uncertainty</a>
-             <a href="user_guide/prediction/exploration.html">Ranked sites</a></p>
+             <a href="user_guide/prediction/exploration.html">Ranked sites</a>
+             <a href="user_guide/resistivity/anomalies.html">Unusual zones</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 56H100V200H0Z"/>
+             <path class="wx-t-fill" d="M0 104H36V148H0ZM64 104H100V148H64Z"/>
+             <path class="wx-t-line" d="M0 56H100M0 104H36M64 104H100M0
+               148H36M64 148H100M36 40V200M64 40V200"/>
+             <path class="wx-t-mark" d="M44 108H56V114H44ZM44 122H56V128H44ZM44
+               136H56V142H44Z"/>
+           </svg>
+           <h3>Read the boreholes</h3>
+           <p class="wx-tool-line">Tables, logs and screens.</p>
+           <p><a href="user_guide/boreholes/tables.html">Tables</a>
+             <a href="user_guide/boreholes/water.html">Water wells</a>
+             <a href="user_guide/boreholes/ore.html">Ore</a>
+             <a href="user_guide/boreholes/quarry.html">Rock cores</a>
+             <a href="user_guide/resistivity/ert_electrodes_in_boreholes.html">Electrodes inside</a></p>
          </article>
          <article class="wx-tool">
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 260 110" aria-hidden="true">
@@ -170,6 +190,8 @@ WATex: water exploration in Python
              <a href="user_guide/hydrogeology/pumping.html#long-term-yield">Safe yield</a>
              <a href="user_guide/hydrogeology/permeability.html">Permeability</a>
              <a href="user_guide/hydrogeology/water_quality.html">Quality</a>
+             <a href="user_guide/hydrogeology/sea_mixing.html">Sea water</a>
+             <a href="user_guide/hydrogeology/water_trend.html">Trends</a>
              <a href="user_guide/hydrogeology/supply.html">Supply</a></p>
          </article>
          <article class="wx-tool">
@@ -186,7 +208,42 @@ WATex: water exploration in Python
            <p class="wx-tool-line">What the water carries.</p>
            <p><a href="user_guide/rivers/suspended_matter.html">Suspended matter</a>
              <a href="user_guide/rivers/contaminants.html">Contaminants</a>
-             <a href="user_guide/rivers/budget.html">Budget</a></p>
+             <a href="user_guide/rivers/budget.html">Budget</a>
+             <a href="user_guide/rivers/rating_curve.html">Rating curves</a>
+             <a href="user_guide/rivers/missing_data.html">Missing data</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 150L34 78H66L100 150V200H0Z"/>
+             <path class="wx-t-fill" d="M0 96H26L0 150Z"/>
+             <path class="wx-t-line" d="M0 150L34 78H66L100 150"/>
+             <circle class="wx-t-dot" cx="38" cy="116" r="5"/>
+             <circle class="wx-t-dot" cx="54" cy="126" r="6"/>
+             <circle class="wx-t-mark" cx="72" cy="138" r="8"/>
+           </svg>
+           <h3>Watch a site</h3>
+           <p class="wx-tool-line">Dams and landfills over time.</p>
+           <p><a href="user_guide/resistivity/monitoring.html">Time-lapse</a>
+             <a href="user_guide/resistivity/monitoring_alarms.html">Alarms</a>
+             <a href="user_guide/resistivity/monitoring_landfill.html">Landfills</a>
+             <a href="user_guide/polarization/target.html">Leachate</a>
+             <a href="user_guide/polarization/water_content.html">Water content</a></p>
+         </article>
+         <article class="wx-tool">
+           <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200" aria-hidden="true">
+             <path class="wx-t-soft" d="M0 40H30V70H58V100H100V200H0Z"/>
+             <path class="wx-t-fill" d="M12 118L34 90 60 112 88 120 80 156
+               30 154Z"/>
+             <path class="wx-t-line" d="M0 40H30V70H58V100H100M12 118L34 90
+               60 112 88 120 80 156 30 154Z"/>
+             <circle class="wx-t-mark" cx="48" cy="130" r="7"/>
+           </svg>
+           <h3>Estimate the rock</h3>
+           <p class="wx-tool-line">Its volume and its grade.</p>
+           <p><a href="user_guide/resistivity/quarry.html">Quarries</a>
+             <a href="user_guide/resistivity/blasting.html">Blasting</a>
+             <a href="user_guide/polarization/ip_ore.html">Ore targets</a>
+             <a href="user_guide/polarization/ore_grade.html">Tonnes and grade</a></p>
          </article>
        </div>
        <p class="wx-tools-end"><b>Work your way:</b>
