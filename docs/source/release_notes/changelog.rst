@@ -51,7 +51,7 @@ Added
 - |Docs| Six more studies in the :ref:`examples <examples>`: a long line :ref:`over hills <example-hills>`, the :ref:`piers of a bridge <example-bridge>` in a river, a
   :ref:`cavity between two boreholes <example-cavity>`, the :ref:`leachate to pump <example-leachate>` from a landfill, a pit of :ref:`buried waste <example-waste>` in 3D, and
   :ref:`boreholes against a section <example-boreholes>`.
-- |Docs| The 3D pages of :class:`~watex.View3D` that turn with the mouse are on the home page, at the top of :ref:`guide-view3d`, and in the new study
+- |Docs| The 3D pages of :class:`~watex.View3D` that turn with the mouse are at the top of :ref:`guide-view3d`, and in the new study
   :ref:`example-parallel`, with the resistivity and the chargeability of the same lines.
 - |Docs| :ref:`guide-ert-real-hills`: two long lines with topography, from published data, beside the sections of pyGIMLi.
 - |Docs| :ref:`guide-ert-res2dinv`: five real lines beside their published sections, and the options of WATex that give each kind of section.
