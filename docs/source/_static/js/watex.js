@@ -102,76 +102,48 @@ if (story) {
   show(0);
 }
 
-/* The real places of the home page, one at a time: first the answer of
- * WATex, then what the field showed, drawn over it from the top. */
-const proofs = document.querySelector(".wx-proofs");
-if (proofs) {
-  const WAIT = 1800; // Time to look at the answer before the check, in ms.
-  const moves = matchMedia("(prefers-reduced-motion: no-preference)").matches;
-  const list = proofs.querySelector(".wx-proof-tabs");
-  const tabs = [...list.children];
-  let timer = 0;
-  const places = [...proofs.querySelectorAll(".wx-proof")].map((place) => {
-    const views = [...place.querySelectorAll("img")];
-    const notes = [...place.querySelector("figcaption").children];
-    const steps = place.querySelector(".wx-proof-steps");
-    const buttons = [...steps.children];
-    const show = (step) => {
-      clearTimeout(timer);
-      buttons.forEach((button, i) => {
-        button.setAttribute("aria-pressed", i === step);
-        // The check stays over the answer. Another picture hides both.
-        views[i].classList.toggle("is-on", i <= step);
-        views[i].setAttribute("aria-hidden", i !== step);
-        notes[i].classList.toggle("is-on", i === step);
-      });
-    };
-    buttons.forEach((button, i) =>
-      button.addEventListener("click", () => show(i)),
-    );
-    steps.hidden = false;
-    const play = () => {
-      show(moves ? 0 : 1);
-      if (moves) timer = setTimeout(() => show(1), WAIT);
-    };
-    return { place, show, play };
+/* The tools of the home page: nine short blocks, and the links of the one
+ * that the reader opens. Without JavaScript, all the links show. */
+const tools = document.querySelector(".wx-tools");
+if (tools) {
+  const wide = window.matchMedia("(min-width: 601px)");
+  const blocks = Array.from(tools.children, (block, index) => {
+    const head = document.createElement("div");
+    const button = document.createElement("button");
+    const title = block.querySelector("h3");
+    const links = block.lastElementChild;
+    head.className = "wx-tool-head";
+    button.type = "button";
+    button.textContent = title.textContent;
+    title.replaceChildren(button);
+    head.append(...Array.from(block.children).slice(0, 3));
+    block.prepend(head);
+    links.id = `wx-tool-${index}`;
+    links.classList.add("wx-tool-links");
+    links.classList.toggle("is-long", links.children.length > 6);
+    links.dataset.title = title.textContent;
+    button.setAttribute("aria-controls", links.id);
+    return { block, button };
   });
-  let current = 0;
-  const choose = (chosen) => {
-    current = chosen;
-    tabs.forEach((tab, i) => {
-      tab.setAttribute("aria-selected", i === chosen);
-      tab.tabIndex = i === chosen ? 0 : -1;
-      places[i].place.hidden = i !== chosen;
-    });
-    places[chosen].show(moves ? 0 : 1);
+  const open = (chosen) => {
+    for (const { block, button } of blocks) {
+      block.classList.toggle("is-open", block === chosen);
+      button.setAttribute("aria-expanded", String(block === chosen));
+    }
   };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => {
-      choose(i);
-      places[i].play();
+  for (const { block, button } of blocks) {
+    button.addEventListener("click", () => {
+      // On a phone, a second touch closes the block.
+      const close = block.classList.contains("is-open") && !wide.matches;
+      open(close ? null : block);
     });
-    tab.addEventListener("keydown", (event) => {
-      const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
-      if (!(event.key in move)) return;
-      event.preventDefault();
-      const next = (i + move[event.key] + tabs.length) % tabs.length;
-      tabs[next].click();
-      tabs[next].focus({ preventScroll: true });
-    });
+  }
+  const first = tools.querySelector("[data-first]");
+  open(wide.matches ? first : null);
+  wide.addEventListener("change", () => {
+    if (wide.matches && !tools.querySelector(".is-open")) open(first);
   });
-  proofs.classList.add("is-tabs");
-  list.hidden = false;
-  choose(0);
-  const watcher = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      watcher.disconnect();
-      places[current].play();
-    },
-    { threshold: 0.45 },
-  );
-  watcher.observe(proofs);
+  tools.classList.add("is-short");
 }
 
 /* The gallery: one large plot, and a small picture of each one beside

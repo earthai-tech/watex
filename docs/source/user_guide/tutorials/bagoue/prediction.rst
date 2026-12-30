@@ -58,6 +58,13 @@ These scores cannot be used at Gbalo. ``lwi`` is measured during the drilling, s
 With four classes, the score falls from 79 to 61 percent, and the figure says where: most dry boreholes were found thanks to the zeros. With two classes, it falls only
 from 86 to 80 percent. So the survey can answer "will it pass 1 m3/h?", and not "will it be completely dry?". This is the question that we ask for Gbalo.
 
+.. figure:: /_static/home/place-bagoue-check.webp
+   :alt: 431 circles, one for each borehole, in two groups: less or more than 1 m3/h. The 87 wrong answers are empty.
+   :align: center
+   :width: 85%
+
+   Each circle is a borehole that the model did not see. The flow measured in the boreholes agrees with 344 answers of 431, which is 8 of 10.
+
 A simple guess, always the most frequent answer, is right for half of the boreholes. The survey is worth its cost.
 
 Flow with an interval

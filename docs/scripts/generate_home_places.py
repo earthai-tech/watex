@@ -1,15 +1,13 @@
 """Draw the real places and the short code of the home page.
 
 The data of Chaling and Baohuashan are not public. Their pictures need
-a folder with ``landfill.pkl`` (a fitted ``ERT3D``), ``hills.csv``,
-``G2010.dat``, ``G2010_hills.csv`` and ``L22_ore.csv`` (the table of
-``ore_indicators``)::
+a folder with ``G2010.dat``, ``G2010_hills.csv`` and ``L22_ore.csv``
+(the table of ``ore_indicators``)::
 
     python docs/scripts/generate_home_places.py [folder]
 """
 
 import io
-import pickle
 import sys
 import warnings
 from pathlib import Path
@@ -19,7 +17,8 @@ import numpy as np
 import pandas as pd
 from _look import dress
 from generate_home_figures import OUTPUT
-from PIL import Image, ImageChops
+from matplotlib.collections import PathCollection
+from PIL import Image
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
@@ -29,6 +28,8 @@ import watex as wx
 
 #: Every picture has this size, twice the one on the page.
 SIZE = (1360, 880)
+#: The same for the small pictures, which have no axes and no words.
+SMALL = (640, 380)
 #: Distance and depth of the tear (m), read on Figure 10 of the paper.
 TEAR = 149, 15
 #: Distance of the point that the tutorial proposed (m).
@@ -81,8 +82,32 @@ def new_axes(rows=1, **options):
     )
 
 
-def save_states(figure, name, check):
-    """Save a figure, then the same one with what the field showed."""
+def small_axes():
+    """Return axes that fill a small picture."""
+    figure = plt.figure(figsize=(SMALL[0] / 200, SMALL[1] / 200))
+    ax = figure.add_axes((0, 0, 1, 1))
+    ax.set_axis_off()
+    return figure, ax
+
+
+def save_small(figure, name, check=None):
+    """Save the answer, then the same one with what was found."""
+    for end, change in (("", None), ("-check", check)):
+        if end and change is None:
+            break
+        if change:
+            change()
+        memory = io.BytesIO()
+        figure.savefig(memory, dpi=200, facecolor="white")
+        save(Image.open(memory), f"small-{name}{end}")
+    plt.close(figure)
+
+
+def save_states(figure, name, check, both=True):
+    """Save a figure, then the same one with what the field showed.
+
+    Without ``both``, only the second one is saved.
+    """
     dress(figure)
     figure.canvas.draw()
     figure.set_layout_engine("none")  # Nothing moves between the two.
@@ -90,6 +115,8 @@ def save_states(figure, name, check):
         if change:
             change()
             dress(figure)
+        elif not both:
+            continue
         memory = io.BytesIO()
         figure.savefig(memory, dpi=200, facecolor="white")
         save(Image.open(memory), f"place-{name}{end}")
@@ -146,11 +173,24 @@ def draw_bagoue():
 
     save_states(figure, "bagoue", check)
 
+    figure, ax = small_axes()
+    small = ax.scatter(x, y, s=17, c=colors, lw=0.8)
+    ax.set(xlim=(-1.4, 2 * wide + gap + 0.4))
+    # The words of the page are under the last blue circles.
+    ax.set_ylim(y.max() + 2.4, -1)
+
+    def check_small():
+        small.set_facecolor(np.where(right, colors, "white"))
+        small.set_edgecolor(colors)
+
+    save_small(figure, "bagoue", check_small)
+
 
 def draw_mara():
     """The soil in the water at two bridges."""
     curve = wx.TurbidityCurve().fit(wx.datasets.load_mara_samples())
     figure, ax = new_axes()
+    small, frame = small_axes()
     for name, color, text in (
         ("New Mara Bridge", BROWN, "After the grassland"),
         ("Emarti", BLUE, "After the forest"),
@@ -159,6 +199,16 @@ def draw_mara():
         rows = river[river["date"].between("2014-10-06", "2014-11-14")]
         rows = rows.set_index("date").resample("1h").mean()
         ax.plot(rows["concentration"], color=color, lw=2, label=text)
+        frame.fill_between(
+            rows.index,
+            rows["concentration"].interpolate(),
+            color=color,
+            lw=0,
+            alpha=0.85,
+        )
+        frame.set_xlim(rows.index[0], rows.index[-1])
+    frame.set_ylim(0, 2950)
+    save_small(small, "mara")
     ax.set(
         title="Soil in the water of the Mara River, in 2014",
         ylabel="Suspended matter (mg/L)",
@@ -226,37 +276,37 @@ def draw_copper(folder):
             fontsize=11,
         )
 
-    save_states(figure, "baohuashan", check)
+    save_states(figure, "baohuashan", check, both=False)
 
+    figure, ax = small_axes()
+    ax.contourf(
+        np.broadcast_to(x, grid["times"].shape),
+        grid["elevation"],
+        grid["times"],
+        levels=np.arange(0, 3.01, 0.25),
+        cmap="jet",
+        extend="max",
+    )
+    ax.plot(x, ground, color=INK, lw=1.5)
+    ax.set(xlim=(500, 1900), ylim=(-690, 215))
 
-def draw_landfill(folder):
-    """The sections and the volume of the landfill, on white."""
-    model = pickle.loads((folder / "landfill.pkl").read_bytes())
-    view = wx.View3D(
-        model.block_,
-        topography=pd.read_csv(folder / "hills.csv"),
-        levels=[3, 5, 8, 13, 20, 35, 60, 100, 200, 500, 1000],
-    )
-    ax = view.plot(
-        "site", parts=["sections", "volume"], distances=False
-    )
-    for text in ax.figure.findobj(plt.matplotlib.text.Text):
-        text.set_visible(False)
-    whole = picture_of(ax.figure, 260)
-    # Without the color scale, the north and the empty sides.
-    w, h = whole.size
-    part = whole.crop(
-        (int(0.115 * w), int(0.07 * h), int(0.89 * w), int(0.85 * h))
-    )
-    white = Image.new("RGB", part.size, "white")
-    part = part.crop(ImageChops.difference(part, white).getbbox())
-    part.thumbnail((SIZE[0] - 60, SIZE[1] - 40))
-    picture = Image.new("RGB", SIZE, "white")
-    picture.paste(
-        part,
-        ((SIZE[0] - part.width) // 2, (SIZE[1] - part.height) // 2),
-    )
-    save(picture, "place-chaling-3d")
+    def check_small():
+        for name, parts in COPPER.items():
+            place, bottom = BOREHOLES[name]
+            top = np.interp(place, x, ground)
+            ends = [top + 30, bottom]
+            ax.plot([place, place], ends, color="white", lw=6)
+            ax.plot([place, place], ends, color=INK, lw=2)
+            for start, end in parts:
+                ax.plot(
+                    [place, place],
+                    [top - start, top - end],
+                    color=GREEN,
+                    lw=6,
+                    solid_capstyle="butt",
+                )
+
+    save_small(figure, "baohuashan", check_small)
 
 
 def draw_leak(folder):
@@ -308,7 +358,36 @@ def draw_leak(folder):
             zorder=8,
         )
 
-    save_states(figure, "chaling", check)
+    save_states(figure, "chaling", check, both=False)
+
+    figure, ax = small_axes()
+    madf.plot(ax=ax)
+    for other in figure.axes[1:]:
+        other.remove()
+    ax.set_position((0, 0, 1, 1))
+    ax.set_axis_off()
+    ax.set_title("")
+    # Without the words, nor the points of the detectors.
+    points = [
+        c for c in ax.collections if isinstance(c, PathCollection)
+    ]
+    dots = [line for line in ax.lines if line.get_marker() == "o"]
+    for part in [*ax.texts, *points, *dots]:
+        part.remove()
+    ax.set(xlim=(95, 215), ylim=(98, 165))
+    ax.plot(POINT, level[1] + 4, marker="v", ms=11, color=BLUE)
+
+    def check_small():
+        ax.plot(
+            *(x, level[0] - depth),
+            marker="X",
+            markersize=15,
+            color="#ffb000",
+            markeredgecolor=INK,
+            zorder=9,
+        )
+
+    save_small(figure, "chaling", check_small)
 
 
 def draw_code():
@@ -333,7 +412,6 @@ def main():
         if len(sys.argv) > 1:
             folder = Path(sys.argv[1])
             draw_copper(folder)
-            draw_landfill(folder)
             with plt.rc_context({"font.size": 10}):
                 draw_leak(folder)
     draw_code()

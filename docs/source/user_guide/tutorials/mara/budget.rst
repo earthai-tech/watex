@@ -26,6 +26,14 @@ Two stations on the same river are a small budget: what leaves at the bridge, mi
 
 A third comes from upstream, and two thirds enter between the bridges. The paper has the same shares. The land upstream, with its forest, is therefore not the main source.
 
+.. figure:: /_static/home/paper-mara.webp
+   :alt: Figure of the paper: the soil carried each month at two bridges. The bridge after the grassland is higher in almost every month.
+   :align: center
+   :width: 85%
+
+   The same in the paper, month by month. Emarti is after the forest, NMB after the grassland. Figure 7 of `Dutton et al., 2018 <https://doi.org/10.1371/journal.pone.0192828>`__,
+   `CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>`__.
+
 Compare the lands
 -----------------
 

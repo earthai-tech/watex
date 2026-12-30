@@ -55,6 +55,27 @@ Two zones pass 35 mrad:
 
 The resistivity does not show them. At the deep zone, the rock has the resistivity of its neighbors. This is why SSIP was chosen for this site: grains of sulfide that do not touch each other polarize the rock, but do not make it conduct.
 
+What the boreholes found
+------------------------
+
+.. figure:: /_static/home/place-baohuashan-check.webp
+   :alt: Section of the polarization of L22, with two boreholes and their copper in green.
+   :align: center
+   :width: 85%
+
+   The polarization of L22, drawn by WATex from the data of the paper. Green is the copper that two boreholes found.
+
+With a limit of 1.5 times the background, 63% of the ground beside the copper is polarized, and 27% elsewhere. Two boreholes are few, so this is a good sign and not a proof.
+See :ref:`guide-ip-ore` for the calculation.
+
+.. figure:: /_static/home/paper-baohuashan.webp
+   :alt: Figure of the paper: the rocks and the bodies of copper and molybdenum ore along three boreholes.
+   :align: center
+   :width: 85%
+
+   The rocks and the ore along three boreholes. Red is the rich copper ore. Figure 14 of `Kouabena et al., 2026 <https://doi.org/10.1016/j.oregeorev.2026.107690>`__,
+   `CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>`__.
+
 Checks
 ------
 

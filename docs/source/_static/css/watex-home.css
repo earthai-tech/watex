@@ -490,6 +490,141 @@ html .bd-main .bd-content .wx-btn--app img {
   color: var(--wx-orange);
 }
 
+/* Nine short blocks, and at the right the links of the open one. */
+.wx-tools.is-short {
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr);
+  gap: 0.7rem;
+}
+
+.is-short .wx-tool {
+  display: contents;
+}
+
+.wx-tool-head {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 0.8rem;
+  min-height: 5.4rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 12px;
+  background: var(--wx-surface);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+
+.wx-tool-head:hover {
+  border-color: var(--wx-aqua);
+}
+
+.is-open .wx-tool-head {
+  border-color: var(--wx-orange);
+  box-shadow: 0 0 0 1px var(--wx-orange);
+}
+
+.wx-tool-head h3 {
+  grid-row: 2;
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.wx-tool-head .wx-tool-line {
+  grid-row: 3;
+  margin: 0.1rem 1.7rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+
+.wx-tool-head button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+/* The whole block is the button. */
+.wx-tool-head::after {
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--wx-muted);
+  border-width: 2px 2px 0 0;
+  content: "";
+  opacity: 0.55;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.is-open .wx-tool-head::after {
+  border-color: var(--wx-orange);
+  opacity: 1;
+}
+
+.wx-tool-head button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: "";
+}
+
+.wx-tool-head button:focus-visible {
+  outline: 0;
+}
+
+.wx-tool-head button:focus-visible::after {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: -3px;
+}
+
+.wx-tools .wx-tool .wx-tool-links {
+  display: none;
+}
+
+.wx-tools .is-open .wx-tool-links {
+  display: grid;
+  grid-row: 1 / 4;
+  grid-column: 4;
+  align-content: start;
+  margin: 0;
+  padding: 0.9rem 1.3rem;
+  border-radius: 12px;
+  background: var(--wx-wash);
+  gap: 0;
+}
+
+.wx-tool-links a {
+  padding: 0.32rem 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.wx-tools .is-open .wx-tool-links.is-long {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.2rem;
+}
+
+.wx-tool-links::before {
+  grid-column: 1 / -1;
+  padding-bottom: 0.2rem;
+  color: var(--wx-deep);
+  content: attr(data-title);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.is-short .wx-tool-links a {
+  border-top: 1px solid var(--wx-line);
+}
+
 /* --- From the field to the borehole ---------------------------- */
 /* One study in five steps. Each step has its figure and its sheet: a
  * question, what was measured, a decision, and where the two places
@@ -1374,139 +1509,33 @@ circle[class*="wx-site-"] {
 }
 
 /* --- Proven in the field --------------------------------------- */
-/* Without JavaScript, all the places and their pictures follow each
- * other. */
-.wx-proof-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.wx-proof-tabs[hidden],
-.wx-proof[hidden],
-.wx-proof-steps[hidden] {
-  display: none;
-}
-
-.wx-proofs.is-tabs {
+/* Four small cards. The details are in the pages of the studies. */
+.wx-proofs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
-  gap: 1rem;
-}
-
-.wx-proof-tab {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0.8rem 1.2rem;
-  border: 1px solid var(--wx-line);
-  border-radius: 14px;
-  background: var(--wx-surface);
-  color: var(--wx-muted);
-  font-size: 0.95rem;
-  line-height: 1.35;
-  text-align: left;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.wx-proof-tab b {
-  color: var(--wx-muted);
-  font-size: 2.1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  transition: color 0.3s;
-}
-
-.wx-proof-tab i {
-  margin-top: 0.35rem;
-  color: var(--wx-orange);
-  font-size: 0.85rem;
-  font-style: normal;
-  font-weight: 650;
-}
-
-.wx-proof-tab:hover {
-  border-color: var(--wx-orange);
-}
-
-.wx-proof-tab:focus-visible,
-.wx-proof-steps button:focus-visible {
-  outline: 3px solid var(--wx-aqua);
-  outline-offset: 2px;
-}
-
-.wx-proof-tab[aria-selected="true"] {
-  border-color: var(--wx-water);
-  box-shadow: inset 4px 0 var(--wx-orange-fill), var(--wx-shadow);
-}
-
-.wx-proof-tab[aria-selected="true"] b {
-  color: var(--wx-water);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
 }
 
 .wx-proof {
+  position: relative;
+  display: flex;
   overflow: hidden;
+  flex-direction: column;
   border: 1px solid var(--wx-line);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--wx-surface);
   box-shadow: var(--wx-shadow);
+  transition: border-color 0.3s;
 }
 
-.wx-proof + .wx-proof {
-  margin-top: 1rem;
+.wx-proof:hover,
+.wx-proof:focus-within {
+  border-color: var(--wx-orange);
 }
 
-.is-tabs .wx-proof {
-  margin-top: 0;
-}
-
-html .bd-main .bd-content .wx-proof figure {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-/* The steps, on one line: the answer, then the check. */
-.wx-proof-steps {
-  display: flex;
+.wx-proof-view {
+  position: relative;
   border-bottom: 1px solid var(--wx-line);
-}
-
-.wx-proof-steps button {
-  flex: 1 1 0;
-  padding: 0.7rem 0.6rem;
-  border: 0;
-  background: transparent;
-  color: var(--wx-muted);
-  font-weight: 650;
-}
-
-.wx-proof-steps button b {
-  display: inline-grid;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-right: 0.3rem;
-  place-items: center;
-  border: 1px solid var(--wx-line);
-  border-radius: 50%;
-  font-size: 0.82rem;
-}
-
-.wx-proof-steps button:hover {
-  color: var(--wx-orange);
-}
-
-.wx-proof-steps button[aria-pressed="true"] {
-  box-shadow: inset 0 -3px var(--wx-orange-fill);
-  color: var(--wx-water);
-}
-
-.wx-proof-steps button[aria-pressed="true"] b {
-  border-color: var(--wx-water);
-  background: var(--wx-water);
-  color: var(--wx-surface);
 }
 
 /* The figures are drawn on white, in both themes. */
@@ -1517,86 +1546,118 @@ html .bd-main .bd-content .wx-short-figure img {
   border: 0;
   width: 100%;
   height: auto;
-  padding: 1rem;
+  padding: 0;
   border-radius: 0;
   background: #fff;
   filter: none;
 }
 
-.is-tabs .wx-proof-views {
-  position: relative;
+html .bd-main .bd-content .wx-short-figure img {
+  padding: 1rem;
 }
 
-html .bd-main .bd-content .is-tabs .wx-proof-views img + img {
+/* What the field showed lies over the answer of WATex. */
+html .bd-main .bd-content .wx-proof img + img {
   position: absolute;
   inset: 0;
   height: 100%;
-  object-fit: contain;
-  clip-path: inset(0 0 100%);
 }
 
-html .bd-main .bd-content .is-tabs .wx-proof-views img + img.is-on {
-  clip-path: inset(0);
-}
-
-html .bd-main .bd-content .wx-proof figcaption {
-  display: grid;
-  margin: 0;
-  padding: 0.55rem 1.3rem;
-  border-block: 1px solid var(--wx-line);
-  background: var(--wx-wash);
-  color: var(--wx-muted);
-  font-size: 0.9rem;
-  text-align: left;
-}
-
-/* All the notes keep their room, so that nothing moves. */
-.is-tabs .wx-proof figcaption span {
-  visibility: hidden;
-  grid-area: 1 / 1;
-}
-
-.is-tabs .wx-proof figcaption span.is-on {
-  visibility: visible;
-}
-
-.wx-proof-text {
-  padding: 1rem 1.3rem 1.1rem;
-}
-
-.wx-proof-text p {
-  margin: 0;
-}
-
-.wx-proof h3 {
-  margin: 0 0 0.3rem;
-  color: var(--wx-deep);
-  font-size: 1.35rem;
-  font-weight: 750;
-}
-
-.wx-proof-text .wx-proof-end {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 0.6rem;
-}
-
-.wx-proof-end a {
+.wx-proof-key {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #10303f;
+  font-size: 0.78rem;
   font-weight: 650;
 }
 
-.wx-proof-end span {
-  color: var(--wx-muted);
-  font-size: 0.9rem;
+.wx-proof-key i {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  margin-right: 0.15rem;
+  border: 2px solid var(--key);
+  border-radius: 50%;
+  background: var(--key);
 }
 
-/* The check comes down from the ground, as the drill does. */
+.wx-proof-key .is-empty {
+  background: transparent;
+}
+
+.wx-proof-where {
+  margin: 0.8rem 1rem 0;
+  color: var(--wx-orange);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.wx-proof h3 {
+  margin: 0 1rem 0.1rem;
+  color: var(--wx-deep);
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+
+.wx-proof p {
+  margin: 0 1rem;
+  color: var(--wx-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.wx-proof p b {
+  display: block;
+  color: var(--wx-water);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.wx-proof .wx-proof-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.8rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block: auto 0.9rem;
+  padding-top: 0.7rem;
+  font-size: 0.88rem;
+}
+
+.wx-proof-end a:first-child {
+  font-weight: 650;
+}
+
+/* The whole card opens the study. */
+.wx-proof-end a:first-child::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.wx-proof-end a + a {
+  position: relative;
+  z-index: 1;
+  color: var(--wx-muted);
+}
+
+/* Under the mouse, the check comes down once more over the answer. */
 @media (prefers-reduced-motion: no-preference) {
-  html .bd-main .bd-content .is-tabs .wx-proof-views img + img.is-on {
-    transition: clip-path 1.6s ease-in-out;
+  html .bd-main .bd-content .wx-proof:hover img + img {
+    animation: wx-check 2.4s ease-in-out;
+  }
+}
+
+@keyframes wx-check {
+  from,
+  35% {
+    clip-path: inset(0 0 100%);
   }
 }
 
@@ -2004,6 +2065,34 @@ html .bd-main .bd-content .wx-use-logo img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* The links are in a row of their own, under the open block. */
+  .wx-tools.is-short {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wx-tool-head {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+  }
+
+  .wx-tools .is-open .wx-tool-links {
+    display: flex;
+    grid-row: auto;
+    grid-column: 1 / -1;
+    gap: 0 1.4rem;
+  }
+
+  .is-short .wx-tool-links a {
+    border-top: 0;
+  }
+
+  .wx-tool-links::before {
+    display: none;
+  }
+
+  .wx-tool-head::after {
+    transform: translateY(-70%) rotate(135deg);
+  }
+
   .wx-points {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2017,8 +2106,18 @@ html .bd-main .bd-content .wx-use-logo img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .wx-proof-tabs {
-    flex-direction: row;
+  /* One row of cards, that the finger moves. */
+  .wx-proofs {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 0.6rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  .wx-proof {
+    flex: 0 0 17rem;
+    scroll-snap-align: start;
   }
 
   .wx-shows.is-wall {
@@ -2039,7 +2138,6 @@ html .bd-main .bd-content .wx-use-logo img {
   }
 
   .wx-scene,
-  .wx-proofs.is-tabs,
   .wx-short {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2147,8 +2245,18 @@ html .bd-main .bd-content .wx-use-logo img {
   }
 
   .wx-shows,
-  .wx-tools {
+  .wx-tools,
+  .wx-tools.is-short {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wx-tools.is-short {
+    gap: 0.45rem;
+  }
+
+  .wx-tool-head {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    min-height: 3.9rem;
   }
 
   .is-wall .wx-show .wx-plot text {
@@ -2159,31 +2267,8 @@ html .bd-main .bd-content .wx-use-logo img {
     font-size: 20px;
   }
 
-  .wx-proof-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .wx-proof-tab {
-    padding: 0.5rem 0.8rem;
-  }
-
-  .wx-proof-tab b {
-    font-size: 1.4rem;
-  }
-
-  .wx-proof-tab span {
-    display: none;
-  }
-
-  .wx-proof-tab i {
-    margin-top: 0;
-  }
-
-  .wx-proof-steps button {
-    padding-inline: 0.2rem;
-    font-size: 0.88rem;
+  .wx-proof {
+    flex-basis: 82%;
   }
 
   .wx-flip {
