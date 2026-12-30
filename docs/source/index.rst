@@ -204,92 +204,153 @@ WATex: water exploration in Python
        <p class="wx-lead">One village, money for one borehole. The ground is
          simulated, and WATex computes each step.</p>
        <div class="wx-story">
-         <div class="wx-steps" role="tablist" aria-orientation="vertical"
-              aria-label="From the field to the borehole">
+         <div class="wx-steps" role="tablist" aria-label="From the field to the borehole">
            <button class="wx-step" type="button" role="tab" id="step-profile"
-                   aria-controls="scene-profile">
-             <b>Choose a station</b>
-             <span>The profile alone chooses its lowest value, at 70 m.</span>
+                   aria-controls="scene-profile"><b>1</b>
+             <span>Profile</span> <small>ERP</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-section"
-                   aria-controls="scene-section">
-             <b>See under the line</b>
-             <span>The section shows a second conductive zone, that the profile had hardly seen.</span>
+                   aria-controls="scene-section"><b>2</b>
+             <span>Section</span> <small>ERT</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-polarization"
-                   aria-controls="scene-polarization">
-             <b>Reject the clay</b>
-             <span>Both zones conduct the current. Only the clay stores charges.</span>
+                   aria-controls="scene-polarization"><b>3</b>
+             <span>Polarization</span> <small>IP</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-borehole"
-                   aria-controls="scene-borehole">
-             <b>Drill in the rock</b>
-             <span>The borehole meets the fracture, and the water rises. The dashed lines are the true ground.</span>
+                   aria-controls="scene-borehole"><b>4</b>
+             <span>Borehole</span> <small>Drilling</small>
              <i class="wx-progress"></i></button>
            <button class="wx-step" type="button" role="tab" id="step-pumping"
-                   aria-controls="scene-pumping">
-             <b>Set the pump</b>
-             <span>The flow of the test empties the borehole in days. A smaller one lasts ten years.</span>
+                   aria-controls="scene-pumping"><b>5</b>
+             <span>Pumping test</span> <small>Flow</small>
              <i class="wx-progress"></i></button>
          </div>
          <div class="wx-stage">
-           <figure class="wx-scene" role="tabpanel" id="scene-profile"
-                   aria-labelledby="step-profile">
+           <div class="wx-scene" role="tabpanel" id="scene-profile"
+                aria-labelledby="step-profile">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-profile.svg
 
 .. raw:: html
 
-             <figcaption><span>A simulated village</span>
-               <a href="app/start/study.html">The whole study</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-section"
-                   aria-labelledby="step-section">
+             <figcaption>Simulated village, <a href="user_guide/resistivity/profiling.html"><code>ResistivityProfiling</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>Where should the village drill?</h3>
+               <dl class="wx-facts">
+                 <div><dt>14</dt><dd>stations, one every 10 m</dd></div>
+                 <div><dt>102 ohm.m</dt><dd>at 70 m, the lowest value</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:2.8s">Look under 70 m before drilling.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-open"><dt>70 m</dt><dd class="wx-late" style="animation-delay:2.8s">Candidate</dd></div>
+                 <div class="is-none"><dt>160 m</dt><dd class="wx-late" style="animation-delay:2.8s">Not noticed</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-section"
+                aria-labelledby="step-section">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-section.svg
 
 .. raw:: html
 
-             <figcaption><span>666 measurements, <code>ERT</code></span>
-               <a href="user_guide/resistivity/ert.html">Sections</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-polarization"
-                   aria-labelledby="step-polarization">
+             <figcaption>Same line, <a href="user_guide/resistivity/ert.html"><code>ERT</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>What is under the line?</h3>
+               <dl class="wx-facts">
+                 <div><dt>666</dt><dd>measurements, fitted to 3%</dd></div>
+                 <div><dt>2</dt><dd>conductive zones in the hard rock</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:5s">Two candidates. Do not drill yet.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-open"><dt>70 m</dt><dd class="wx-late" style="animation-delay:5s">Candidate</dd></div>
+                 <div class="is-open"><dt>160 m</dt><dd class="wx-late" style="animation-delay:5s">Candidate</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-polarization"
+                aria-labelledby="step-polarization">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-polarization.svg
 
 .. raw:: html
 
-             <figcaption><span>The same line, <code>IP</code></span>
-               <a href="user_guide/polarization/ip.html">Polarization</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-borehole"
-                   aria-labelledby="step-borehole">
+             <figcaption>Same line, <a href="user_guide/polarization/ip.html"><code>IP</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>Is it water or clay?</h3>
+               <dl class="wx-facts">
+                 <div><dt>55 mV/V</dt><dd>at 70 m: clay stores charges</dd></div>
+                 <div><dt>7 mV/V</dt><dd>at 160 m, as in the solid rock</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:3.8s">Reject 70 m. Drill at 160 m.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-no"><dt>70 m</dt><dd class="wx-late" style="animation-delay:3.8s">Rejected, clay</dd></div>
+                 <div class="is-yes"><dt>160 m</dt><dd class="wx-late" style="animation-delay:3.8s">Selected</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-borehole"
+                aria-labelledby="step-borehole">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-borehole.svg
 
 .. raw:: html
 
-             <figcaption><span>The ground of the simulation</span>
-               <a href="app/start/study.html">The whole study</a></figcaption>
-           </figure>
-           <figure class="wx-scene" role="tabpanel" id="scene-pumping"
-                   aria-labelledby="step-pumping">
+             <figcaption>Dashed: the true ground of the simulation</figcaption></figure>
+             <div class="wx-sheet">
+               <h3>Was it the right place?</h3>
+               <dl class="wx-facts">
+                 <div><dt>20 to 60 m</dt><dd>fractured rock, in the true ground</dd></div>
+                 <div><dt>45 m</dt><dd>drilled, the water rises to 10 m</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:3.6s">Keep the borehole. Test its flow.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-no"><dt>70 m</dt><dd class="wx-late" style="animation-delay:3.6s">Clay, confirmed</dd></div>
+                 <div class="is-yes"><dt>160 m</dt><dd class="wx-late" style="animation-delay:3.6s">Water</dd></div>
+               </dl>
+             </div>
+           </div>
+           <div class="wx-scene" role="tabpanel" id="scene-pumping"
+                aria-labelledby="step-pumping">
+             <figure>
 
 .. raw:: html
    :file: _static/home/story-pumping.svg
 
 .. raw:: html
 
-             <figcaption><span>Simulated test, <code>PumpingTest</code></span>
-               <a href="user_guide/hydrogeology/pumping.html">Pumping tests</a></figcaption>
-           </figure>
-           <button class="wx-pause" type="button" hidden>Pause</button>
+             <figcaption>Simulated test of two days, <a href="user_guide/hydrogeology/pumping.html"><code>PumpingTest</code></a></figcaption></figure>
+             <div class="wx-sheet">
+               <h3>How much can it give?</h3>
+               <dl class="wx-facts">
+                 <div><dt>7 days</dt><dd>at 6 m³/h, then the pump is dry</dd></div>
+                 <div><dt>10 years</dt><dd>at 4.4 m³/h</dd></div>
+               </dl>
+               <div class="wx-decision"><span>Decision</span>
+                 <p class="wx-late" style="animation-delay:4.8s">Set the pump at 25 m, for 4.4 m³/h.</p></div>
+               <dl class="wx-places-now">
+                 <div class="is-no"><dt>70 m</dt><dd class="wx-late" style="animation-delay:4.8s">Clay, confirmed</dd></div>
+                 <div class="is-yes"><dt>160 m</dt><dd class="wx-late" style="animation-delay:4.8s">4.4 m³/h</dd></div>
+               </dl>
+             </div>
+           </div>
          </div>
+         <p class="wx-story-end"><a class="wx-more" href="app/start/study.html">Read the whole study
+           <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+           <button class="wx-pause" type="button" hidden>Pause</button></p>
        </div>
      </div>
    </section>

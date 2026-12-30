@@ -92,9 +92,9 @@ def text_at(x, y, words, kind="", anchor="middle", after=None):
     )
 
 
-def decide(words, after):
-    """Return the decision of a step, always at the same place."""
-    return text_at(46, 30, words, "wx-big wx-late", "start", after)
+def title(words):
+    """Say what the drawing shows. The page gives the decision."""
+    return text_at(46, 30, words, "wx-big", "start")
 
 
 class Village:
@@ -195,8 +195,8 @@ def draw_profile(village):
         f"{station:.0f} metres.",
         "\n".join(
             [
-                decide(f"Drill at {station:.0f} m?", 2.8),
-                text_at(744, 30, "Resistivity (ohm.m)", "", "end"),
+                title("Resistivity profile"),
+                text_at(744, 30, "ohm.m", "", "end"),
                 village.ground(),
                 village.surface(),
                 village.curve(moving=True),
@@ -276,7 +276,7 @@ def draw_sections(village):
         "The section under the profile, with two conductive zones.",
         "\n".join(
             [
-                decide("Two places are possible", 5),
+                title("Resistivity section"),
                 village.ground(),
                 *frames,
                 village.surface(),
@@ -296,7 +296,7 @@ def draw_sections(village):
         "The same ground. Only the zone at 70 metres is polarized.",
         "\n".join(
             [
-                decide("70 m is clay", 3.6),
+                title("Chargeability section"),
                 village.ground(),
                 picture(f"section-{len(models) - 1}"),
                 f'<g class="wx-wipe">{picture("polarization")}</g>',
@@ -341,7 +341,7 @@ def draw_borehole(village, last):
         "water rises in it.",
         "\n".join(
             [
-                decide(f"Drill at {WATER} m", 0.3),
+                title("Borehole and true ground"),
                 village.ground(),
                 picture(f"section-{last}"),
                 outline((60, 85), (2, 20)),
@@ -402,8 +402,7 @@ def draw_pumping():
         "10 years": 10,
     }
     parts = [
-        decide(f"Pump {flow:.1f} m3/h for ten years", 4.8),
-        text_at(560, 30, "Water level", "wx-minor", "end"),
+        title("Water level for ten years"),
         *(
             text_at(
                 x_of(v),
@@ -458,7 +457,15 @@ def draw_pumping():
     # The borehole beside the curve, on the same scale of depth.
     level, start = y_of(fall[-1] * flow / 6), y_of(0)
     parts.append(
-        '<rect class="wx-ground" x="600" y="44" width="140" '
+        text_at(
+            552,
+            y_of(np.interp(1 / 12, years, fall * flow / 6)) - 34,
+            f"{flow:.1f} m3/h: ten years",
+            "wx-late",
+            "end",
+            after=4.8,
+        )
+        + '<rect class="wx-ground" x="600" y="44" width="140" '
         'height="346"/>'
         '<rect class="wx-hole-side" x="648" y="44" width="44" '
         'height="346"/>'

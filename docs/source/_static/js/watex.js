@@ -45,6 +45,7 @@ if (story) {
     current = chosen;
     steps.forEach((step, i) => {
       step.setAttribute("aria-selected", i === chosen);
+      step.classList.toggle("is-done", i < chosen);
       step.tabIndex = i === chosen ? 0 : -1;
       scenes[i].hidden = i !== chosen;
     });
