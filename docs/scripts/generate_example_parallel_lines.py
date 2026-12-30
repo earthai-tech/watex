@@ -11,7 +11,6 @@ import watex as wx
 SOURCE = Path(__file__).parents[1] / "source"
 IMAGES = SOURCE / "images" / "examples"
 PAGES = SOURCE / "_static" / "view3d"
-HOME = SOURCE / "_static" / "home"
 LEVELS = {
     "resistivity": [40, 60, 90, 130, 190, 280, 420, 620, 900],
     "chargeability": [4, 6, 9, 13, 18, 24, 31, 39, 48],
@@ -111,11 +110,6 @@ def main():
             PAGES / f"parallel_{name}.html",
             title=f"Seven lines, {name}",
         )
-        if name == "resistivity":
-            figure = view.plot(distances=False).figure
-            dress(figure)
-            figure.savefig(HOME / "view3d.webp", dpi=130)
-            plt.close(figure)
     draw_plan(lines, find_zones(lines))
 
 

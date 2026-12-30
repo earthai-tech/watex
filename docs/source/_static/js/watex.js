@@ -718,31 +718,3 @@ if (
   logo.addEventListener("mouseenter", play);
   play();
 }
-
-/* Sections in 3D on the home page. The page is large, and its wheel
- * zooms, so it comes only when the reader asks. */
-document.querySelectorAll(".wx-turn").forEach((figure) => {
-  const view = figure.querySelector(".wx-turn-view");
-  const start = figure.querySelector(".wx-turn-start");
-  const links = [...figure.querySelectorAll(".wx-turn-switch a")];
-  const open = (link) => {
-    const frame = document.createElement("iframe");
-    frame.src = link.href;
-    frame.title = `Seven lines in 3D, ${link.textContent.toLowerCase()}`;
-    view.replaceChildren(frame);
-    links.forEach((other) =>
-      other === link
-        ? other.setAttribute("aria-current", "true")
-        : other.removeAttribute("aria-current"),
-    );
-  };
-  start.hidden = false;
-  start.addEventListener("click", () => open(links[0]));
-  links.forEach((link) =>
-    link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      open(link);
-    }),
-  );
-});
