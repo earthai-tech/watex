@@ -11,6 +11,7 @@ a folder with ``landfill.pkl`` (a fitted ``ERT3D``), ``hills.csv``,
 import io
 import pickle
 import sys
+import warnings
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -22,6 +23,7 @@ from PIL import Image, ImageChops
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 import watex as wx
 
@@ -29,6 +31,8 @@ import watex as wx
 SIZE = (1360, 880)
 #: Distance and depth of the tear (m), read on Figure 10 of the paper.
 TEAR = 149, 15
+#: Distance of the point that the tutorial proposed (m).
+POINT = 175
 TUTORIAL = OUTPUT.parents[1] / "images" / "tutorials" / "chaling"
 BLUE, BROWN, INK, GREEN = "#15458f", "#9c5a10", "#10303f", "#39d353"
 LOOK = {
@@ -77,26 +81,70 @@ def new_axes(rows=1, **options):
     )
 
 
+def save_states(figure, name, check):
+    """Save a figure, then the same one with what the field showed."""
+    dress(figure)
+    figure.canvas.draw()
+    figure.set_layout_engine("none")  # Nothing moves between the two.
+    for end, change in (("", None), ("-check", check)):
+        if change:
+            change()
+            dress(figure)
+        memory = io.BytesIO()
+        figure.savefig(memory, dpi=200, facecolor="white")
+        save(Image.open(memory), f"place-{name}{end}")
+    plt.close(figure)
+
+
 def draw_bagoue():
-    """The flow of hidden boreholes, predicted and measured."""
-    study = wx.GroundwaterExploration(
-        features=["power", "magnitude", "shape", "type", "geology"],
-        minimum_flow=1.0,
-        random_state=0,
-    ).fit(wx.datasets.load_bagoue())
+    """The answer for each hidden borehole, then the wrong ones."""
+    holes = wx.datasets.load_bagoue()
+    enough = (holes["flow"] > 1).to_numpy()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        said = cross_val_predict(
+            wx.GroundwaterClassifier("svm"),
+            holes[["power", "magnitude", "shape", "type", "geology"]],
+            enough,
+            cv=StratifiedKFold(5, shuffle=True, random_state=0),
+        ).astype(bool)
+    right = said == enough
+    print(f"right answers: {right.sum()} of {len(right)}")
     figure, ax = new_axes()
-    study.plot(ax=ax)
-    ax.set_title(
-        "431 boreholes, each one predicted while hidden",
-        loc="left",
-        fontweight="bold",
-    )
-    ax.set(
-        xlabel="Measured flow (m³/h)",
-        ylabel="Predicted flow (m³/h)",
-    )
-    ax.grid(visible=False, which="minor")
-    save(picture_of(figure), "place-bagoue")
+    wide, gap = 16, 3
+    x, y = np.empty(len(said)), np.empty(len(said))
+    for side, group in enumerate((False, True)):
+        rows = np.flatnonzero(said == group)
+        # The right answers first, so that the eye can count the rest.
+        rows = rows[np.argsort(~right[rows], kind="stable")]
+        i = np.arange(len(rows))
+        start = side * (wide + gap)
+        x[rows], y[rows] = start + i % wide, i // wide
+        ax.text(
+            start - 0.4,
+            -1.2,
+            ("Less than 1 m³/h", "More than 1 m³/h")[side],
+            color=(BROWN, BLUE)[side],
+            fontweight="bold",
+        )
+    colors = np.where(said, BLUE, BROWN)
+    dots = ax.scatter(x, y, s=70, c=colors, lw=1.5)
+    ax.set(xlim=(-1, 2 * wide + gap), ylim=(y.max() + 1.2, -2.6))
+    ax.set_aspect("equal")
+    ax.set_axis_off()
+    title = "431 boreholes, each one predicted while hidden"
+    ax.set_title(title, fontweight="bold")
+
+    def check():
+        dots.set_facecolor(np.where(right, colors, "white"))
+        dots.set_edgecolor(colors)
+        ax.set_title(
+            f"Measured flow: {right.sum()} answers right, "
+            f"{(~right).sum()} wrong (empty circles)",
+            fontweight="bold",
+        )
+
+    save_states(figure, "bagoue", check)
 
 
 def draw_mara():
@@ -146,33 +194,39 @@ def draw_copper(folder):
         extend="max",
     )
     ax.plot(x, ground, color=INK, lw=1.5)
-    for name, parts in COPPER.items():
-        place, bottom = BOREHOLES[name]
-        top = np.interp(place, x, ground)
-        ends = [top + 25, bottom]
-        ax.plot([place, place], ends, color="white", lw=6)
-        ax.plot([place, place], ends, color=INK, lw=2)
-        for start, end in parts:
-            ax.plot(
-                [place, place],
-                [top - start, top - end],
-                color=GREEN,
-                lw=6,
-                solid_capstyle="butt",
-                label="Copper in the boreholes",
-            )
     ax.set(
         title="Polarization under the hills of Baohuashan",
         xlabel="Distance (m)",
         ylabel="Elevation (m)",
         ylim=(-800, 230),
     )
-    handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles[:1], labels[:1], loc="lower left", fontsize=11)
     figure.colorbar(
         drawn, ax=ax, label="Times the background", ticks=[0, 1, 2, 3]
     )
-    save(picture_of(figure), "place-baohuashan")
+
+    def check():
+        for name, parts in COPPER.items():
+            place, bottom = BOREHOLES[name]
+            top = np.interp(place, x, ground)
+            ends = [top + 25, bottom]
+            ax.plot([place, place], ends, color="white", lw=6)
+            ax.plot([place, place], ends, color=INK, lw=2)
+            for start, end in parts:
+                (copper,) = ax.plot(
+                    [place, place],
+                    [top - start, top - end],
+                    color=GREEN,
+                    lw=6,
+                    solid_capstyle="butt",
+                )
+        ax.legend(
+            [copper],
+            ["Copper in the boreholes"],
+            loc="lower left",
+            fontsize=11,
+        )
+
+    save_states(figure, "baohuashan", check)
 
 
 def draw_landfill(folder):
@@ -220,28 +274,41 @@ def draw_leak(folder):
         if text.get_text().startswith("Electrode"):
             text.set_text("Distances in metres")
     x, depth = TEAR
-    top = np.interp(x, ert.mesh_.x, ert.mesh_.elevation)
-    ax.plot(
-        *(x, top - depth),
-        marker="X",
-        markersize=13,
-        color="#ffb000",
-        markeredgecolor=INK,
-        zorder=9,
-    )
+    level = np.interp([x, POINT], ert.mesh_.x, ert.mesh_.elevation)
     ax.annotate(
-        "Torn membrane,\nfound by digging",
-        (x, top - depth),
-        (52, 108),
+        "Point proposed\nby the study",
+        (POINT, level[1]),
+        (POINT, level[1] + 17),
         fontsize=12,
         fontweight="bold",
+        color=BLUE,
         ha="center",
-        arrowprops={"arrowstyle": "-", "color": INK, "shrinkB": 7},
-        zorder=8,
+        annotation_clip=False,
+        arrowprops={"arrowstyle": "-|>", "color": BLUE, "lw": 2.5},
+        zorder=9,
     )
-    picture = picture_of(figure)
-    save(picture, "place-chaling")
-    picture.save(TUTORIAL / "madf_tear.png", optimize=True)
+
+    def check():
+        ax.plot(
+            *(x, level[0] - depth),
+            marker="X",
+            markersize=13,
+            color="#ffb000",
+            markeredgecolor=INK,
+            zorder=9,
+        )
+        ax.annotate(
+            "Torn membrane,\nfound by digging",
+            (x, level[0] - depth),
+            (52, 108),
+            fontsize=12,
+            fontweight="bold",
+            ha="center",
+            arrowprops={"arrowstyle": "-", "color": INK, "shrinkB": 7},
+            zorder=8,
+        )
+
+    save_states(figure, "chaling", check)
 
 
 def draw_code():

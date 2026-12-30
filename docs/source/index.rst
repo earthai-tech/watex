@@ -439,123 +439,131 @@ WATex: water exploration in Python
    <section class="wx-band wx-band--wash">
      <div class="wx-wrap">
        <h2>Proven in the field</h2>
-       <p class="wx-lead">Four real places. Each result was compared with
-         boreholes, with digging or with a published study.</p>
-       <div class="wx-places">
-       <div class="wx-place-tabs" role="tablist" aria-label="Places" hidden>
-         <button class="wx-place-tab" type="button" role="tab"
-                 id="tab-chaling" aria-controls="place-chaling"><b>Chaling</b>
-           <span>China</span></button>
-         <button class="wx-place-tab" type="button" role="tab"
-                 id="tab-bagoue" aria-controls="place-bagoue"><b>Bagoue</b>
-           <span>Côte d'Ivoire</span></button>
-         <button class="wx-place-tab" type="button" role="tab"
-                 id="tab-baohuashan" aria-controls="place-baohuashan"><b>Baohuashan</b>
-           <span>China</span></button>
-         <button class="wx-place-tab" type="button" role="tab"
-                 id="tab-mara" aria-controls="place-mara"><b>Mara River</b>
-           <span>Kenya</span></button>
+       <p class="wx-lead">Four real places. First the answer of WATex, then what the
+         ground or a published study showed.</p>
+       <div class="wx-proofs">
+       <div class="wx-proof-tabs" role="tablist" aria-label="Places" hidden>
+         <button class="wx-proof-tab" type="button" role="tab"
+                 id="tab-chaling" aria-controls="proof-chaling"><b>25 m</b>
+           <span>from the proposed point to the torn membrane</span> <i>Chaling, China</i></button>
+         <button class="wx-proof-tab" type="button" role="tab"
+                 id="tab-bagoue" aria-controls="proof-bagoue"><b>8 of 10</b>
+           <span>hidden boreholes in the right class</span> <i>Bagoue, Côte d'Ivoire</i></button>
+         <button class="wx-proof-tab" type="button" role="tab"
+                 id="tab-baohuashan" aria-controls="proof-baohuashan"><b>63%</b>
+           <span>of the ground beside the copper is polarized, 27% elsewhere</span> <i>Baohuashan, China</i></button>
+         <button class="wx-proof-tab" type="button" role="tab"
+                 id="tab-mara" aria-controls="proof-mara"><b>2/3</b>
+           <span>of the soil comes from the dry grassland</span> <i>Mara River, Kenya</i></button>
        </div>
-       <article class="wx-place" role="tabpanel" id="place-chaling"
+       <article class="wx-proof" role="tabpanel" id="proof-chaling"
                 aria-labelledby="tab-chaling">
-         <figure class="wx-place-figure">
-           <div class="wx-place-views">
+         <figure>
+           <div class="wx-proof-steps" role="group" aria-label="Picture" hidden>
+             <button type="button"><b>1</b> WATex</button>
+             <button type="button"><b>2</b> Digging</button>
+             <button type="button"><b>3</b> In 3D</button>
+           </div>
+           <div class="wx-proof-views">
              <img src="_static/home/place-chaling.webp" width="1360" height="880"
-                  loading="lazy" alt="Section of the unusual ground under a valley, with the torn membrane between two blue zones.">
+                  loading="lazy" alt="Section of the unusual ground under a valley, with the point that the study proposed.">
+             <img src="_static/home/place-chaling-check.webp" width="1360" height="880"
+                  loading="lazy" alt="The same section, with the torn membrane between two blue zones.">
              <img src="_static/home/place-chaling-3d.webp" width="1360" height="880"
                   loading="lazy" alt="Twelve resistivity sections at their places in a valley, and the volume between them.">
            </div>
            <figcaption>
-             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
-               <button type="button" aria-pressed="true">The leak</button>
-               <button type="button" aria-pressed="false">In 3D</button></span>
-             <span class="wx-place-credits"><span>Line G2010, drawn by WATex with <a
-               href="user_guide/resistivity/anomalies.html">MADF</a>. Blue is unusual, gray is usual</span>
-             <span>Twelve lines with the hills, joined in one model. Blue is the wet waste</span></span>
+             <span>Line G2010, drawn by WATex with <a href="user_guide/resistivity/anomalies.html">MADF</a>. Blue is unusual, gray is usual</span>
+             <span>The membrane was torn 15 m deep, about 25 m from the proposed point</span>
+             <span>Twelve lines with the hills, joined in one model. Blue is the wet waste</span>
            </figcaption>
          </figure>
-         <div class="wx-place-text">
-           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
-              aria-hidden="true"></i> Chaling, China</p>
+         <div class="wx-proof-text">
            <h3>A leak under a landfill</h3>
            <p>Three detectors of machine learning look for what is unusual under the landfill. Digging then found the torn membrane, between the two largest zones.</p>
-           <p class="wx-place-number"><b>25 m</b> <span>between the point that the study proposed and the torn membrane, which was then found by digging</span></p>
-           <p class="wx-place-end"><a href="user_guide/tutorials/chaling/index.html">Read the study <i
+           <p class="wx-proof-end"><a href="user_guide/tutorials/chaling/index.html">Read the study <i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
              <span>Field data: Liu et al., 2024</span></p>
          </div>
        </article>
-       <article class="wx-place" role="tabpanel" id="place-bagoue"
+       <article class="wx-proof" role="tabpanel" id="proof-bagoue"
                 aria-labelledby="tab-bagoue">
-         <img src="_static/home/place-bagoue.webp" width="1360" height="880"
-              loading="lazy" alt="Predicted flow against measured flow of 431 boreholes.">
-         <div class="wx-place-text">
-           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
-              aria-hidden="true"></i> Bagoue, Côte d'Ivoire</p>
+         <figure>
+           <div class="wx-proof-steps" role="group" aria-label="Picture" hidden>
+             <button type="button"><b>1</b> WATex</button>
+             <button type="button"><b>2</b> Boreholes</button>
+           </div>
+           <div class="wx-proof-views">
+             <img src="_static/home/place-bagoue.webp" width="1360" height="880"
+                  loading="lazy" alt="431 circles, one for each borehole, in two groups: less or more than 1 m³ per hour.">
+             <img src="_static/home/place-bagoue-check.webp" width="1360" height="880"
+                  loading="lazy" alt="The same circles. The 87 wrong answers are empty.">
+           </div>
+           <figcaption>
+             <span>Each circle is a borehole that the model did not see: under or over 1 m³ per hour</span>
+             <span>The flow measured in the boreholes agrees with 344 answers of 431</span>
+           </figcaption>
+         </figure>
+         <div class="wx-proof-text">
            <h3>The flow before the drilling</h3>
            <p>Half of the boreholes of this region give too little water. A model learns from them, with only what is measured before the drilling.</p>
-           <p class="wx-place-number"><b>8 of 10</b> <span>hidden boreholes in the right class: under or over 1 m³ per hour</span></p>
-           <p class="wx-place-end"><a href="user_guide/tutorials/bagoue/index.html">Read the study <i
+           <p class="wx-proof-end"><a href="user_guide/tutorials/bagoue/index.html">Read the study <i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
              <span>Field data: Kouadio et al., 2022</span></p>
          </div>
        </article>
-       <article class="wx-place" role="tabpanel" id="place-baohuashan"
+       <article class="wx-proof" role="tabpanel" id="proof-baohuashan"
                 aria-labelledby="tab-baohuashan">
-         <figure class="wx-place-figure">
-           <div class="wx-place-views">
+         <figure>
+           <div class="wx-proof-steps" role="group" aria-label="Picture" hidden>
+             <button type="button"><b>1</b> WATex</button>
+             <button type="button"><b>2</b> Boreholes</button>
+             <button type="button"><b>3</b> Paper</button>
+           </div>
+           <div class="wx-proof-views">
              <img src="_static/home/place-baohuashan.webp" width="1360" height="880"
-                  loading="lazy" alt="Section of the polarization, with two boreholes and their copper.">
+                  loading="lazy" alt="Section of the polarization under the hills.">
+             <img src="_static/home/place-baohuashan-check.webp" width="1360" height="880"
+                  loading="lazy" alt="The same section, with two boreholes and their copper.">
              <img src="_static/home/paper-baohuashan.webp" width="1657" height="1432"
                   loading="lazy" alt="Figure of the paper: the rocks and the bodies of copper and molybdenum ore along three boreholes.">
            </div>
            <figcaption>
-             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
-               <button type="button" aria-pressed="true">WATex</button>
-               <button type="button" aria-pressed="false">The paper</button></span>
-             <span class="wx-place-credits"><span>Drawn by WATex from the data of the paper</span>
-             <span>Figure 14 of <a
-               href="https://doi.org/10.1016/j.oregeorev.2026.107690">Kouabena et al., 2026</a>, <a
-               href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Red is the rich copper ore</span></span>
+             <span>Drawn by WATex from the data of the paper. Red is strongly polarized</span>
+             <span>Green is the copper that two boreholes found</span>
+             <span>Figure 14 of <a href="https://doi.org/10.1016/j.oregeorev.2026.107690">Kouabena et al., 2026</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Red is the rich copper ore</span>
            </figcaption>
          </figure>
-         <div class="wx-place-text">
-           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
-              aria-hidden="true"></i> Baohuashan, China</p>
+         <div class="wx-proof-text">
            <h3>Copper under the hills</h3>
            <p>The ore conducts no better than the rock around it, so resistivity misses it. But its small grains of sulfide polarize the rock.</p>
-           <p class="wx-place-number"><b>63%</b> <span>of the ground beside the copper of two boreholes is polarized, against 27% elsewhere</span></p>
-           <p class="wx-place-end"><a href="user_guide/tutorials/ssip/index.html">Read the study <i
+           <p class="wx-proof-end"><a href="user_guide/tutorials/ssip/index.html">Read the study <i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
              <span>Field data: Kouabena et al., 2026</span></p>
          </div>
        </article>
-       <article class="wx-place" role="tabpanel" id="place-mara"
+       <article class="wx-proof" role="tabpanel" id="proof-mara"
                 aria-labelledby="tab-mara">
-         <figure class="wx-place-figure">
-           <div class="wx-place-views">
+         <figure>
+           <div class="wx-proof-steps" role="group" aria-label="Picture" hidden>
+             <button type="button"><b>1</b> WATex</button>
+             <button type="button"><b>2</b> Paper</button>
+           </div>
+           <div class="wx-proof-views">
              <img src="_static/home/place-mara.webp" width="1360" height="880"
                   loading="lazy" alt="Suspended matter at two bridges: higher after the grassland than after the forest.">
              <img src="_static/home/paper-mara.webp" width="1578" height="1133"
                   loading="lazy" alt="Figure of the paper: the soil carried each month at two bridges, Emarti after the forest and NMB after the grassland. NMB is higher in almost every month.">
            </div>
            <figcaption>
-             <span class="wx-place-switch" role="group" aria-label="Picture" hidden>
-               <button type="button" aria-pressed="true">WATex</button>
-               <button type="button" aria-pressed="false">The paper</button></span>
-             <span class="wx-place-credits"><span>Drawn by WATex from the data of the paper</span>
-             <span>Figure 7 of <a
-               href="https://doi.org/10.1371/journal.pone.0192828">Dutton et al., 2018</a>, <a
-               href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Emarti is after the forest, NMB after the grassland</span></span>
+             <span>Drawn by WATex from the data of the paper</span>
+             <span>Figure 7 of <a href="https://doi.org/10.1371/journal.pone.0192828">Dutton et al., 2018</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Emarti is after the forest, NMB after the grassland</span>
            </figcaption>
          </figure>
-         <div class="wx-place-text">
-           <p class="wx-place-where"><i class="fa-solid fa-location-dot"
-              aria-hidden="true"></i> Mara River, Kenya</p>
+         <div class="wx-proof-text">
            <h3>Where the soil comes from</h3>
-           <p>The forest upstream was the suspect. Two bridges, with a sensor each, tell another story.</p>
-           <p class="wx-place-number"><b>2/3</b> <span>of the soil in the river comes from the dry grassland, as in the published study</span></p>
-           <p class="wx-place-end"><a href="user_guide/tutorials/mara/index.html">Read the study <i
+           <p>The forest upstream was the suspect. Two bridges, with a sensor each, tell another story, and the published study gives the same shares.</p>
+           <p class="wx-proof-end"><a href="user_guide/tutorials/mara/index.html">Read the study <i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
              <span>Field data: Dutton et al., 2018</span></p>
          </div>
