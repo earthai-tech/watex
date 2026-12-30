@@ -118,7 +118,7 @@ WATex: water exploration in Python
              <a href="user_guide/processing/decays.html">Decay curves</a>
              <a href="user_guide/hydrogeology/lab_table.html">Lab tables</a></p>
          </article>
-         <article class="wx-tool">
+         <article class="wx-tool" data-first>
            <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 200"
                 aria-hidden="true">
              <path class="wx-t-soft" d="M0 62Q30 50 60 60T100 58V200H0Z"/>

@@ -102,6 +102,50 @@ if (story) {
   show(0);
 }
 
+/* The tools of the home page: nine short blocks, and the links of the one
+ * that the reader opens. Without JavaScript, all the links show. */
+const tools = document.querySelector(".wx-tools");
+if (tools) {
+  const wide = window.matchMedia("(min-width: 601px)");
+  const blocks = Array.from(tools.children, (block, index) => {
+    const head = document.createElement("div");
+    const button = document.createElement("button");
+    const title = block.querySelector("h3");
+    const links = block.lastElementChild;
+    head.className = "wx-tool-head";
+    button.type = "button";
+    button.textContent = title.textContent;
+    title.replaceChildren(button);
+    head.append(...Array.from(block.children).slice(0, 3));
+    block.prepend(head);
+    links.id = `wx-tool-${index}`;
+    links.classList.add("wx-tool-links");
+    links.classList.toggle("is-long", links.children.length > 6);
+    links.dataset.title = title.textContent;
+    button.setAttribute("aria-controls", links.id);
+    return { block, button };
+  });
+  const open = (chosen) => {
+    for (const { block, button } of blocks) {
+      block.classList.toggle("is-open", block === chosen);
+      button.setAttribute("aria-expanded", String(block === chosen));
+    }
+  };
+  for (const { block, button } of blocks) {
+    button.addEventListener("click", () => {
+      // On a phone, a second touch closes the block.
+      const close = block.classList.contains("is-open") && !wide.matches;
+      open(close ? null : block);
+    });
+  }
+  const first = tools.querySelector("[data-first]");
+  open(wide.matches ? first : null);
+  wide.addEventListener("change", () => {
+    if (wide.matches && !tools.querySelector(".is-open")) open(first);
+  });
+  tools.classList.add("is-short");
+}
+
 /* The gallery: one large plot, and a small picture of each one beside
  * it. Nothing moves until the reader chooses a picture. Then its plot
  * plays once. Without this script, the page shows all the plots in a
