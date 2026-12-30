@@ -154,33 +154,145 @@ document.querySelectorAll(".wx-place-figure").forEach((figure) => {
   group.hidden = false;
 });
 
-/* A plot of the gallery moves when the reader asks, one at a time. */
-if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-  const shows = [...document.querySelectorAll(".wx-show")];
-  const names = { true: "Stop", false: "Play" };
-  const play = (chosen) =>
-    shows.forEach((show) => {
-      const on = show === chosen;
-      show.classList.toggle("is-ready", on);
-      const name = show.querySelector("h3").textContent;
-      show
-        .querySelector(".wx-play")
-        .setAttribute("aria-label", `${names[on]}: ${name}`);
+/* The gallery: one large plot, and a small picture of each one beside
+ * it. The plots play one after the other, in a circle, while the reader
+ * looks at them. A press on a picture shows its plot and stays there.
+ * Without this script, the page shows all the plots in a grid. */
+const gallery = document.querySelector(".wx-shows");
+if (gallery) {
+  const REST = 3500; // Time to read a plot after its end, in ms.
+  const shows = [...gallery.querySelectorAll(".wx-show")];
+  const names = shows.map((show) => show.querySelector("h3").textContent);
+  const moves = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const wall = document.createElement("div");
+  wall.className = "wx-wall";
+  wall.setAttribute("role", "tablist");
+  wall.setAttribute("aria-label", "The plots of the gallery");
+  const tiles = shows.map((show, i) => {
+    const tile = document.createElement("button");
+    const picture = show.querySelector("svg").cloneNode(true);
+    picture.removeAttribute("role");
+    picture.removeAttribute("aria-label");
+    picture.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.textContent = names[i];
+    tile.type = "button";
+    tile.id = `wx-tile-${i}`;
+    tile.className = "wx-tile";
+    tile.setAttribute("role", "tab");
+    tile.setAttribute("aria-controls", `wx-show-${i}`);
+    tile.append(picture, name);
+    show.id = `wx-show-${i}`;
+    show.setAttribute("role", "tabpanel");
+    show.setAttribute("aria-labelledby", tile.id);
+    return tile;
+  });
+  wall.append(...tiles);
+  gallery.append(wall);
+  gallery.classList.add("is-wall");
+  // A small picture has no words, so its drawing can take their place.
+  tiles.forEach((tile) => {
+    const picture = tile.firstChild;
+    const { x, y, width, height } = picture.getBBox();
+    picture.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
+  });
+
+  let current = 0;
+  let turning = moves; // The plots follow each other.
+  let seen = false;
+  let over = false; // The mouse is on the gallery.
+  let timer = 0;
+
+  const label = (i, on) => {
+    shows[i].classList.toggle("is-ready", on);
+    shows[i]
+      .querySelector(".wx-play")
+      .setAttribute("aria-label", `${on ? "Stop" : "Play"}: ${names[i]}`);
+  };
+  const choose = (chosen) => {
+    label(current, false);
+    current = chosen;
+    shows.forEach((show, i) => {
+      show.classList.toggle("is-shown", i === chosen);
+      show.inert = i !== chosen;
+      tiles[i].setAttribute("aria-selected", i === chosen);
+      tiles[i].tabIndex = i === chosen ? 0 : -1;
     });
-  shows.forEach((show) => {
+    // On a phone, the row of pictures follows the plot.
+    const tile = tiles[chosen];
+    wall.scrollTo({
+      left: tile.offsetLeft - (wall.clientWidth - tile.offsetWidth) / 2,
+      behavior: moves ? "smooth" : "auto",
+    });
+  };
+  const next = () => {
+    clearTimeout(timer);
+    if (!turning || !seen) return;
+    timer = setTimeout(() => {
+      if (over) return next();
+      choose((current + 1) % shows.length);
+      play();
+    }, REST);
+  };
+  const play = () => {
+    if (!moves) return;
+    clearTimeout(timer);
+    const chosen = current;
+    label(chosen, true);
+    Promise.all(
+      shows[chosen]
+        .getAnimations({ subtree: true })
+        .filter((move) => move instanceof CSSAnimation)
+        .map((move) => move.finished),
+    ).then(
+      () => {
+        if (chosen !== current) return;
+        label(chosen, false);
+        next();
+      },
+      () => {}, // Stopped before its end.
+    );
+  };
+
+  shows.forEach((show, i) => {
     const button = show.querySelector(".wx-play");
-    button.hidden = false;
+    button.hidden = !moves;
     button.addEventListener("click", () => {
-      if (show.classList.contains("is-ready")) return play(null);
-      play(show);
-      Promise.all(
-        show.getAnimations({ subtree: true }).map((move) => move.finished),
-      ).then(
-        () => show.classList.contains("is-ready") && play(null),
-        () => {}, // Stopped before its end.
-      );
+      turning = false;
+      clearTimeout(timer);
+      if (show.classList.contains("is-ready")) label(i, false);
+      else play();
+    });
+    tiles[i].addEventListener("click", () => {
+      turning = false;
+      choose(i);
+      play();
+    });
+    tiles[i].addEventListener("keydown", (event) => {
+      const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+      if (!(event.key in move)) return;
+      event.preventDefault();
+      const to = (i + move[event.key] + tiles.length) % tiles.length;
+      tiles[to].click();
+      tiles[to].focus({ preventScroll: true });
     });
   });
+  gallery.addEventListener("pointerenter", (event) => {
+    over = event.pointerType === "mouse";
+  });
+  gallery.addEventListener("pointerleave", () => (over = false));
+  new IntersectionObserver(
+    ([entry]) => {
+      seen = entry.isIntersecting;
+      if (seen && turning) play();
+      if (!seen) {
+        clearTimeout(timer);
+        label(current, false);
+      }
+    },
+    { threshold: 0.45 },
+  ).observe(gallery);
+  choose(0);
 }
 
 /* The search box of the API page. It hides the rows without the words

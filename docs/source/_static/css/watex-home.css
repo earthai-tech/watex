@@ -1037,6 +1037,100 @@ html .bd-main .bd-content .wx-btn--app img {
   font-size: 20px;
 }
 
+/* With the script: one large plot, and the wall of small ones. */
+.wx-shows.is-wall {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+.is-wall .wx-show {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  border-radius: 16px;
+  box-shadow: var(--wx-shadow);
+  opacity: 0;
+  transition: opacity 0.5s ease, visibility 0s 0.5s;
+}
+
+.is-wall .wx-show.is-shown {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.is-wall .wx-show svg {
+  width: 100%;
+  padding: 0.6rem 0.8rem 0;
+}
+
+.is-wall .wx-show h3 {
+  margin-left: 1.5rem;
+  font-size: 1.35rem;
+}
+
+.is-wall .wx-show p {
+  margin-left: 1.5rem;
+  font-size: 1rem;
+}
+
+.is-wall .wx-show .wx-plot text {
+  font-size: 13px;
+}
+
+.is-wall .wx-show .wx-plot .wx-big {
+  font-size: 16px;
+}
+
+.wx-wall {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 2;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.wx-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0.35rem 0.35rem 0.45rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 10px;
+  background: var(--wx-surface);
+  color: var(--wx-ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.wx-tile svg {
+  width: 100%;
+  height: 4.4rem;
+  padding: 0.3rem;
+  pointer-events: none;
+}
+
+.wx-tile .wx-plot text {
+  display: none;
+}
+
+.wx-tile:hover {
+  border-color: var(--wx-orange);
+}
+
+.wx-tile:focus-visible {
+  outline: 3px solid var(--wx-aqua);
+  outline-offset: 2px;
+}
+
+.wx-tile[aria-selected="true"] {
+  border-color: var(--wx-water);
+  box-shadow: inset 0 -3px var(--wx-orange-fill);
+  color: var(--wx-water);
+}
+
 .wx-ground,
 .wx-scene-svg .wx-ground {
   fill: var(--wx-aqua);
@@ -1771,6 +1865,23 @@ html .bd-main .bd-content .wx-use-logo img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .wx-shows.is-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One row of pictures, that the finger moves. */
+  .wx-wall {
+    display: flex;
+    overflow-x: auto;
+    grid-area: 2 / 1;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+  }
+
+  .wx-tile {
+    flex: 0 0 7.6rem;
+  }
+
   .wx-story,
   .wx-place,
   .wx-short {
@@ -1850,6 +1961,14 @@ html .bd-main .bd-content .wx-use-logo img {
   .wx-shows,
   .wx-tools {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-wall .wx-show .wx-plot text {
+    font-size: 17px;
+  }
+
+  .is-wall .wx-show .wx-plot .wx-big {
+    font-size: 20px;
   }
 
   .wx-place-tabs {

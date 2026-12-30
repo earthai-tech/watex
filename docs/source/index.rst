@@ -297,8 +297,8 @@ WATex: water exploration in Python
    <section class="wx-band">
      <div class="wx-wrap">
        <h2>Methods Gallery</h2>
-       <p class="wx-lead">Twelve plots, computed by WATex. Press the button of a
-         plot to see it move, or its title to see how it is made.</p>
+       <p class="wx-lead">Twelve plots computed by WATex. Choose one to see it
+         move. Its title opens the method.</p>
        <div class="wx-shows">
          <article class="wx-show">
 
