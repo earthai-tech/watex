@@ -1,0 +1,29 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="The speed of the ground in 14 blasts, and the charge that stays under 10 mm/s at 300 m.">
+<text class="" x="52" y="22" text-anchor="start" >Speed of the ground (mm/s)</text>
+<path class="wx-grid" d="M52 262 H464"/><text class="" x="44" y="267" text-anchor="end" >1</text>
+<path class="wx-grid" d="M52 151 H464"/><text class="" x="44" y="156" text-anchor="end" >10</text>
+<path class="wx-grid" d="M52 40 H464"/><text class="" x="44" y="45" text-anchor="end" >100</text>
+<path class="wx-area" d="M52.0 107.7 L66.2 112.5 L80.4 117.3 L94.6 122.1 L108.8 126.9 L123.0 131.8 L137.2 136.6 L151.4 141.5 L165.7 146.4 L179.9 151.3 L194.1 156.2 L208.3 161.1 L222.5 166.1 L236.7 171.1 L250.9 176.0 L265.1 181.0 L279.3 186.0 L293.5 191.1 L307.7 196.1 L321.9 201.2 L336.1 206.3 L350.3 211.4 L364.6 216.5 L378.8 221.6 L393.0 226.7 L407.2 231.9 L421.4 237.1 L435.6 242.3 L449.8 247.5 L464.0 252.7 L464.0 182.9 L449.8 178.1 L435.6 173.3 L421.4 168.4 L407.2 163.5 L393.0 158.7 L378.8 153.8 L364.6 148.8 L350.3 143.9 L336.1 139.0 L321.9 134.0 L307.7 129.0 L293.5 124.0 L279.3 119.0 L265.1 114.0 L250.9 108.9 L236.7 103.9 L222.5 98.8 L208.3 93.7 L194.1 88.6 L179.9 83.5 L165.7 78.3 L151.4 73.2 L137.2 68.0 L123.0 62.8 L108.8 57.6 L94.6 52.4 L80.4 47.2 L66.2 41.9 L52.0 36.7 Z" style="animation-delay:1.60s"/>
+<path class="wx-line wx-trace" pathLength="1" d="M52.0 72.2 L66.2 77.2 L80.4 82.2 L94.6 87.3 L108.8 92.3 L123.0 97.3 L137.2 102.3 L151.4 107.3 L165.7 112.4 L179.9 117.4 L194.1 122.4 L208.3 127.4 L222.5 132.4 L236.7 137.5 L250.9 142.5 L265.1 147.5 L279.3 152.5 L293.5 157.6 L307.7 162.6 L321.9 167.6 L336.1 172.6 L350.3 177.6 L364.6 182.7 L378.8 187.7 L393.0 192.7 L407.2 197.7 L421.4 202.7 L435.6 207.8 L449.8 212.8 L464.0 217.8" style="animation-delay:0.80s"/>
+<path class="wx-limit" d="M52 151 H464"/>
+<circle class="wx-dot wx-pop" cx="110" cy="100" r="5" style="animation-delay:0.00s"/>
+<circle class="wx-dot wx-pop" cx="313" cy="166" r="5" style="animation-delay:0.06s"/>
+<circle class="wx-dot wx-pop" cx="81" cy="96" r="5" style="animation-delay:0.12s"/>
+<circle class="wx-dot wx-pop" cx="292" cy="137" r="5" style="animation-delay:0.18s"/>
+<circle class="wx-dot wx-pop" cx="367" cy="168" r="5" style="animation-delay:0.24s"/>
+<circle class="wx-dot wx-pop" cx="379" cy="208" r="5" style="animation-delay:0.30s"/>
+<circle class="wx-dot wx-pop" cx="249" cy="123" r="5" style="animation-delay:0.36s"/>
+<circle class="wx-dot wx-pop" cx="330" cy="201" r="5" style="animation-delay:0.42s"/>
+<circle class="wx-dot wx-pop" cx="332" cy="151" r="5" style="animation-delay:0.48s"/>
+<circle class="wx-dot wx-pop" cx="387" cy="173" r="5" style="animation-delay:0.54s"/>
+<circle class="wx-dot wx-pop" cx="282" cy="185" r="5" style="animation-delay:0.60s"/>
+<circle class="wx-dot wx-pop" cx="152" cy="75" r="5" style="animation-delay:0.66s"/>
+<circle class="wx-dot wx-pop" cx="262" cy="153" r="5" style="animation-delay:0.72s"/>
+<circle class="wx-dot wx-pop" cx="390" cy="194" r="5" style="animation-delay:0.78s"/>
+<text class="" x="75" y="288" text-anchor="middle" >10</text>
+<text class="" x="225" y="288" text-anchor="middle" >20</text>
+<text class="" x="424" y="288" text-anchor="middle" >50</text>
+<text class="wx-minor" x="321" y="288" text-anchor="middle" >Distance / √charge</text>
+<text class="wx-big wx-late" x="464" y="62" text-anchor="end" style="animation-delay:2.60s">59 kg at 300 m</text>
+</svg>

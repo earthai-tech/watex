@@ -1,0 +1,9 @@
+<svg class="wx-scene-svg wx-plot" viewBox="0 0 480 300"
+ role="img" aria-label="Four maps of a volume, from 2276 measurements.">
+<g class="wx-drop" style="animation-delay:0.30s"><g transform="matrix(1 0 -0.6 0.42 122 208)"><image href="_static/home/gallery-volume-3.webp" width="280" height="180" preserveAspectRatio="none"/><rect class="wx-edge" width="280" height="180"/></g><text class="wx-big" x="408" y="222" text-anchor="start" >11 m</text></g>
+<g class="wx-drop" style="animation-delay:0.80s"><g transform="matrix(1 0 -0.6 0.42 122 152)"><image href="_static/home/gallery-volume-2.webp" width="280" height="180" preserveAspectRatio="none"/><rect class="wx-edge" width="280" height="180"/></g><text class="wx-big" x="408" y="166" text-anchor="start" >7 m</text></g>
+<g class="wx-drop" style="animation-delay:1.30s"><g transform="matrix(1 0 -0.6 0.42 122 96)"><image href="_static/home/gallery-volume-1.webp" width="280" height="180" preserveAspectRatio="none"/><rect class="wx-edge" width="280" height="180"/></g><text class="wx-big" x="408" y="110" text-anchor="start" >4 m</text></g>
+<g class="wx-drop" style="animation-delay:1.80s"><g transform="matrix(1 0 -0.6 0.42 122 40)"><image href="_static/home/gallery-volume-0.webp" width="280" height="180" preserveAspectRatio="none"/><rect class="wx-edge" width="280" height="180"/></g><text class="wx-big" x="408" y="54" text-anchor="start" >1 m</text></g>
+<text class="" x="16" y="24" text-anchor="start" >Resistivity</text>
+<text class="" x="408" y="24" text-anchor="start" >Depth</text>
+</svg>
