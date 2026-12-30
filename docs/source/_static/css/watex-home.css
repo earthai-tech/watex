@@ -1210,58 +1210,79 @@ circle[class*="wx-site-"] {
 }
 
 /* --- Proven in the field --------------------------------------- */
-/* Without JavaScript, all the places follow each other. */
-.wx-place-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-  margin-bottom: 1rem;
+/* Without JavaScript, all the places and their pictures follow each
+ * other. */
+.wx-proof-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 
-.wx-place-tabs[hidden],
-.wx-place[hidden] {
+.wx-proof-tabs[hidden],
+.wx-proof[hidden],
+.wx-proof-steps[hidden] {
   display: none;
 }
 
-.wx-place-tab {
-  padding: 0.6rem 1rem;
+.wx-proofs.is-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+  gap: 1rem;
+}
+
+.wx-proof-tab {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.8rem 1.2rem;
   border: 1px solid var(--wx-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--wx-surface);
-  color: var(--wx-ink);
-  text-align: left;
-}
-
-.wx-place-tab b {
-  display: block;
-}
-
-.wx-place-tab span {
   color: var(--wx-muted);
-  font-size: 0.88rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: left;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.wx-place-tab:hover {
+.wx-proof-tab b {
+  color: var(--wx-muted);
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  transition: color 0.3s;
+}
+
+.wx-proof-tab i {
+  margin-top: 0.35rem;
+  color: var(--wx-orange);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.wx-proof-tab:hover {
   border-color: var(--wx-orange);
 }
 
-.wx-place-tab:focus-visible {
+.wx-proof-tab:focus-visible,
+.wx-proof-steps button:focus-visible {
   outline: 3px solid var(--wx-aqua);
   outline-offset: 2px;
 }
 
-.wx-place-tab[aria-selected="true"] {
+.wx-proof-tab[aria-selected="true"] {
   border-color: var(--wx-water);
-  box-shadow: inset 0 -3px var(--wx-orange-fill);
+  box-shadow: inset 4px 0 var(--wx-orange-fill), var(--wx-shadow);
 }
 
-.wx-place-tab[aria-selected="true"] b {
+.wx-proof-tab[aria-selected="true"] b {
   color: var(--wx-water);
 }
 
-.wx-place {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+.wx-proof {
   overflow: hidden;
   border: 1px solid var(--wx-line);
   border-radius: 16px;
@@ -1269,16 +1290,63 @@ circle[class*="wx-site-"] {
   box-shadow: var(--wx-shadow);
 }
 
-.wx-place + .wx-place {
+.wx-proof + .wx-proof {
   margin-top: 1rem;
 }
 
-.is-tabs .wx-place {
+.is-tabs .wx-proof {
   margin-top: 0;
 }
 
+html .bd-main .bd-content .wx-proof figure {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The steps, on one line: the answer, then the check. */
+.wx-proof-steps {
+  display: flex;
+  border-bottom: 1px solid var(--wx-line);
+}
+
+.wx-proof-steps button {
+  flex: 1 1 0;
+  padding: 0.7rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--wx-muted);
+  font-weight: 650;
+}
+
+.wx-proof-steps button b {
+  display: inline-grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.3rem;
+  place-items: center;
+  border: 1px solid var(--wx-line);
+  border-radius: 50%;
+  font-size: 0.82rem;
+}
+
+.wx-proof-steps button:hover {
+  color: var(--wx-orange);
+}
+
+.wx-proof-steps button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--wx-orange-fill);
+  color: var(--wx-water);
+}
+
+.wx-proof-steps button[aria-pressed="true"] b {
+  border-color: var(--wx-water);
+  background: var(--wx-water);
+  color: var(--wx-surface);
+}
+
 /* The figures are drawn on white, in both themes. */
-html .bd-main .bd-content .wx-place img,
+html .bd-main .bd-content .wx-proof img,
 html .bd-main .bd-content .wx-short-figure img {
   display: block;
   margin: 0;
@@ -1291,161 +1359,81 @@ html .bd-main .bd-content .wx-short-figure img {
   filter: none;
 }
 
-/* The picture of WATex, and the figure of the paper on hover. Without
- * JavaScript, one follows the other. */
-html .bd-main .bd-content .wx-place-figure {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: #fff;
-}
-
-.wx-place-views {
+.is-tabs .wx-proof-views {
   position: relative;
-  margin: auto 0;
 }
 
-html .bd-main .bd-content .has-paper .wx-place-views img {
-  transition: opacity 0.25s;
-}
-
-html .bd-main .bd-content .has-paper .wx-place-views img + img {
+html .bd-main .bd-content .is-tabs .wx-proof-views img + img {
   position: absolute;
   inset: 0;
   height: 100%;
   object-fit: contain;
-  opacity: 0;
+  clip-path: inset(0 0 100%);
 }
 
-html .bd-main .bd-content .has-paper.is-paper .wx-place-views img {
-  opacity: 0;
+html .bd-main .bd-content .is-tabs .wx-proof-views img + img.is-on {
+  clip-path: inset(0);
 }
 
-html .bd-main .bd-content .has-paper.is-paper .wx-place-views img + img {
-  opacity: 1;
-}
-
-html .bd-main .bd-content .wx-place-figure figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1rem;
-  align-items: center;
-  margin: 0;
-  padding: 0.6rem 1rem;
-  border-top: 1px solid var(--wx-line);
-  background: var(--wx-surface);
-  color: var(--wx-muted);
-  font-size: 0.88rem;
-}
-
-.wx-place-switch {
-  display: inline-flex;
-  gap: 0.3rem;
-}
-
-.wx-place-switch[hidden] {
-  display: none;
-}
-
-/* Both credits keep their room, so that nothing moves on hover. */
-.wx-place-credits {
+html .bd-main .bd-content .wx-proof figcaption {
   display: grid;
-  flex: 1 1 14rem;
-  align-items: center;
+  margin: 0;
+  padding: 0.55rem 1.3rem;
+  border-block: 1px solid var(--wx-line);
+  background: var(--wx-wash);
+  color: var(--wx-muted);
+  font-size: 0.9rem;
   text-align: left;
 }
 
-.has-paper .wx-place-credits > span {
+/* All the notes keep their room, so that nothing moves. */
+.is-tabs .wx-proof figcaption span {
+  visibility: hidden;
   grid-area: 1 / 1;
 }
 
-.has-paper:not(.is-paper) .wx-place-credits > :last-child,
-.is-paper .wx-place-credits > :first-child {
-  visibility: hidden;
+.is-tabs .wx-proof figcaption span.is-on {
+  visibility: visible;
 }
 
-.wx-place-switch button {
-  padding: 0.25rem 0.8rem;
-  border: 1px solid var(--wx-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--wx-ink);
-  font-weight: 650;
+.wx-proof-text {
+  padding: 1rem 1.3rem 1.1rem;
 }
 
-.wx-place-switch button:hover {
-  border-color: var(--wx-orange);
-}
-
-.wx-place-switch button:focus-visible {
-  outline: 3px solid var(--wx-aqua);
-  outline-offset: 2px;
-}
-
-.has-paper:not(.is-paper) .wx-place-switch button:first-child,
-.is-paper .wx-place-switch button:last-child {
-  border-color: var(--wx-water);
-  color: var(--wx-water);
-  box-shadow: inset 0 -2px var(--wx-orange-fill);
-}
-
-.wx-place-text {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(1.2rem, 2.4vw, 2rem);
-}
-
-.wx-place-text p {
+.wx-proof-text p {
   margin: 0;
 }
 
-.wx-place-where {
-  color: var(--wx-orange);
-  font-size: 0.95rem;
+.wx-proof h3 {
+  margin: 0 0 0.3rem;
+  color: var(--wx-deep);
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.wx-proof-text .wx-proof-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+}
+
+.wx-proof-end a {
   font-weight: 650;
 }
 
-.wx-place h3 {
-  margin: 0.3rem 0 0.7rem;
-  color: var(--wx-deep);
-  font-size: 1.5rem;
-  font-weight: 800;
-}
-
-.wx-place-text .wx-place-number {
-  margin: 1.2rem 0;
-  padding-left: 1rem;
-  border-left: 4px solid var(--wx-orange-fill);
-}
-
-.wx-place-number b {
-  display: block;
-  color: var(--wx-water);
-  font-size: 2.5rem;
-  font-weight: 850;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.wx-place-number span,
-.wx-place-end span {
+.wx-proof-end span {
   color: var(--wx-muted);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
-.wx-place-text .wx-place-end {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1rem;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: auto;
-}
-
-.wx-place-end a {
-  font-weight: 700;
+/* The check comes down from the ground, as the drill does. */
+@media (prefers-reduced-motion: no-preference) {
+  html .bd-main .bd-content .is-tabs .wx-proof-views img + img.is-on {
+    transition: clip-path 1.6s ease-in-out;
+  }
 }
 
 /* --- See it in ten lines --------------------------------------- */
@@ -1865,6 +1853,10 @@ html .bd-main .bd-content .wx-use-logo img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .wx-proof-tabs {
+    flex-direction: row;
+  }
+
   .wx-shows.is-wall {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1883,7 +1875,7 @@ html .bd-main .bd-content .wx-use-logo img {
   }
 
   .wx-story,
-  .wx-place,
+  .wx-proofs.is-tabs,
   .wx-short {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1971,8 +1963,31 @@ html .bd-main .bd-content .wx-use-logo img {
     font-size: 20px;
   }
 
-  .wx-place-tabs {
+  .wx-proof-tabs {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .wx-proof-tab {
+    padding: 0.5rem 0.8rem;
+  }
+
+  .wx-proof-tab b {
+    font-size: 1.4rem;
+  }
+
+  .wx-proof-tab span {
+    display: none;
+  }
+
+  .wx-proof-tab i {
+    margin-top: 0;
+  }
+
+  .wx-proof-steps button {
+    padding-inline: 0.2rem;
+    font-size: 0.88rem;
   }
 
   .wx-flip {

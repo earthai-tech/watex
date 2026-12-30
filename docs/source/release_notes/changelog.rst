@@ -79,6 +79,8 @@ Added
   the questions on Stack Overflow.
 - |Docs| This page has a search box. It also keeps the changes of one kind, of one version, or since the version that you have, and its address
   keeps your search.
+- |Docs| "Proven in the field" on the home page shows the answer of WATex, then what the boreholes, the digging or the published study
+  showed.
 - |New| :func:`~watex.read_ert` reads the metal factor of a Res2dinv file, as a chargeability.
 - |Feature| :func:`~watex.read_ert` and :func:`~watex.read_syscal` read the ``.binx`` files of Prosys III. ``read_ert(path, line=4)`` takes one line of a Syscal file that has several.
 - |Feature| The step ``ip_errors`` of :class:`~watex.DataProcessor` gives each chargeability its own error from its decay curve, and :class:`~watex.IP` uses it (``chargeability_error``). A poor IP value counts

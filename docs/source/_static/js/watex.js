@@ -97,62 +97,77 @@ if (story) {
   show(0);
 }
 
-/* The real places of the home page, one at a time. */
-const places = document.querySelector(".wx-places");
-if (places) {
-  const list = places.querySelector(".wx-place-tabs");
+/* The real places of the home page, one at a time: first the answer of
+ * WATex, then what the field showed, drawn over it from the top. */
+const proofs = document.querySelector(".wx-proofs");
+if (proofs) {
+  const WAIT = 1800; // Time to look at the answer before the check, in ms.
+  const moves = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const list = proofs.querySelector(".wx-proof-tabs");
   const tabs = [...list.children];
-  const choose = (chosen) =>
+  let timer = 0;
+  const places = [...proofs.querySelectorAll(".wx-proof")].map((place) => {
+    const views = [...place.querySelectorAll("img")];
+    const notes = [...place.querySelector("figcaption").children];
+    const steps = place.querySelector(".wx-proof-steps");
+    const buttons = [...steps.children];
+    const show = (step) => {
+      clearTimeout(timer);
+      buttons.forEach((button, i) => {
+        button.setAttribute("aria-pressed", i === step);
+        // The check stays over the answer. Another picture hides both.
+        views[i].classList.toggle("is-on", i <= step);
+        views[i].setAttribute("aria-hidden", i !== step);
+        notes[i].classList.toggle("is-on", i === step);
+      });
+    };
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => show(i)),
+    );
+    steps.hidden = false;
+    const play = () => {
+      show(moves ? 0 : 1);
+      if (moves) timer = setTimeout(() => show(1), WAIT);
+    };
+    return { place, show, play };
+  });
+  let current = 0;
+  const choose = (chosen) => {
+    current = chosen;
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", i === chosen);
       tab.tabIndex = i === chosen ? 0 : -1;
-      const place = tab.getAttribute("aria-controls");
-      document.getElementById(place).hidden = i !== chosen;
+      places[i].place.hidden = i !== chosen;
     });
+    places[chosen].show(moves ? 0 : 1);
+  };
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => choose(i));
+    tab.addEventListener("click", () => {
+      choose(i);
+      places[i].play();
+    });
     tab.addEventListener("keydown", (event) => {
-      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (!move) return;
+      const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+      if (!(event.key in move)) return;
       event.preventDefault();
-      const next = (i + move + tabs.length) % tabs.length;
-      choose(next);
-      tabs[next].focus();
+      const next = (i + move[event.key] + tabs.length) % tabs.length;
+      tabs[next].click();
+      tabs[next].focus({ preventScroll: true });
     });
   });
-  places.classList.add("is-tabs");
+  proofs.classList.add("is-tabs");
   list.hidden = false;
   choose(0);
-}
-
-/* The figure of the paper replaces the one of WATex under the mouse, or
- * when the reader presses its button, as on a phone. */
-document.querySelectorAll(".wx-place-figure").forEach((figure) => {
-  const views = figure.querySelector(".wx-place-views");
-  const group = figure.querySelector(".wx-place-switch");
-  const buttons = [...group.children];
-  let kept = false;
-  const show = (paper) => figure.classList.toggle("is-paper", paper);
-  buttons.forEach((button, i) =>
-    button.addEventListener("click", () => {
-      kept = i === 1;
-      buttons.forEach((other, j) =>
-        other.setAttribute("aria-pressed", i === j),
-      );
-      show(kept);
-    }),
+  const watcher = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      watcher.disconnect();
+      places[current].play();
+    },
+    { threshold: 0.45 },
   );
-  views.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") show(true);
-  });
-  views.addEventListener("pointerleave", () => show(kept));
-  // A tap on the picture does the same as the other button.
-  views.addEventListener("click", (event) => {
-    if (event.pointerType !== "mouse") buttons[kept ? 0 : 1].click();
-  });
-  figure.classList.add("has-paper");
-  group.hidden = false;
-});
+  watcher.observe(proofs);
+}
 
 /* The gallery: one large plot, and a small picture of each one beside
  * it. The plots play one after the other, in a circle, while the reader
