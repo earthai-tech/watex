@@ -40,6 +40,7 @@ extensions = [
     "method_table",
     "paper",
     "publication",
+    "question",
     "sbc_settings",
     "sbc_tools",
 ]
@@ -166,7 +167,7 @@ if (
             },
         )
     )
-html_sidebars = {"index": [], "story": []}
+html_sidebars = {"index": [], "story": [], "faq": []}
 html_show_sourcelink = False
 html_context = {
     "default_mode": "light",
@@ -201,6 +202,12 @@ html_theme_options = {
             "name": "Report a problem",
             "url": "https://github.com/earthai-tech/watex/issues",
             "icon": "fa-solid fa-bug",
+        },
+        # The search needs no tag "watex", and also finds one.
+        {
+            "name": "Questions on Stack Overflow",
+            "url": "https://stackoverflow.com/search?q=watex",
+            "icon": "fa-brands fa-stack-overflow",
         },
         # This page always shows the last release.
         {
@@ -265,8 +272,15 @@ def move_examples(app, pagename, templatename, context, doctree):
         app.add_js_file("js/watex-examples.js", type="module")
 
 
+def search_questions(app, pagename, templatename, context, doctree):
+    """Load the script of the FAQ on its page only."""
+    if pagename == "faq":
+        app.add_js_file("js/watex-faq.js", type="module")
+
+
 def setup(app):
     app.connect("html-page-context", draw_landscape)
+    app.connect("html-page-context", search_questions)
     app.connect("html-page-context", move_examples)
     app.connect("html-page-context", announce)
     # Before the theme reads the same setting, at 500.

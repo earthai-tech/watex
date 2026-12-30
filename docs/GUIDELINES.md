@@ -280,6 +280,8 @@ The code of a method reports its progress with `current_tracker()`, and `verbose
 
 For a new version, also add it to `VERSIONS` in `conf.py`: this is the menu beside the logo. Its `release` and `date` also make the banner at the top of the pages, which links to this version in the changelog and disappears when the reader closes it, or after 60 days. A correction, such as 2.1.1, changes them too. Write the new version at the top of `index.rst` too: a test compares them. On the day of a release, the date replaces "Not released yet" in both pages, and a new page `release_notes/vX.Y.Z.rst` opens for the next version.
 
+When users often ask the same thing, or a message surprises them, add it to `faq.rst` with the directive `question`: a short answer that links to the page with the details. `:words:` has the words that a reader may type and that the text lacks, in English and in French. `:for:` is `watex` or `sbc`, only when the answer is for one of them. Never change the `:name:` of a question, because people share its address.
+
 ## 28. Examples and home page
 
 - A chapter of the user guide teaches one method. A page of `examples/` is a complete study that joins several methods, ends with a decision, and has a card in `examples/index.rst`, with two or three figures.

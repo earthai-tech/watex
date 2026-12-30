@@ -1824,6 +1824,107 @@ button.wx-badge[aria-pressed="true"] {
   }
 }
 
+/* This drawing is smaller than the others in the bar. */
+.navbar-icon-links i.fa-stack-overflow {
+  font-size: calc(var(--pst-font-size-icon) * 1.15);
+}
+
+/* The icons stay in one row on a small laptop or a tablet. */
+@media (min-width: 960px) and (max-width: 1099.98px) {
+  ul.navbar-icon-links {
+    flex-wrap: nowrap;
+    column-gap: 0.55rem;
+  }
+}
+
+/* --- FAQ --------------------------------------------------------- */
+.wx-question {
+  margin: 0.55rem 0;
+  scroll-margin-top: calc(var(--pst-header-height, 3rem) + 5.5rem);
+  border: 1px solid var(--wx-line);
+  border-radius: 10px;
+  background: var(--wx-surface);
+}
+
+.wx-question[open] {
+  border-color: var(--wx-aqua);
+}
+
+.wx-question > summary {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  color: var(--wx-deep);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.wx-question > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wx-question > summary:hover {
+  background: var(--wx-wash);
+}
+
+.wx-question > summary > span {
+  flex: 1;
+}
+
+.wx-question > summary::after {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: solid var(--wx-orange);
+  border-width: 0 2px 2px 0;
+  content: "";
+  rotate: 45deg;
+}
+
+.wx-question[open] > summary::after {
+  rotate: 225deg;
+}
+
+.wx-program {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 99px;
+  color: var(--wx-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.wx-answer {
+  padding: 0.1rem 1rem 0.4rem;
+}
+
+.bd-article .wx-answer .wx-question-link {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.wx-question-link button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wx-water);
+}
+
+.bd-article .wx-faq-search {
+  margin: 1rem 0 1.1rem;
+}
+
+.bd-article .wx-families.wx-programs {
+  margin: 0 0 0.8rem;
+}
+
+.wx-log-line + .wx-faq-found {
+  margin-top: 0.8rem;
+}
+
 /* --- Section SBC: windows of SBC ------------------------------- */
 .bd-article .wx-app-lead {
   color: var(--wx-muted);

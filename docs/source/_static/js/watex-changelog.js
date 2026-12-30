@@ -3,13 +3,10 @@
    newest is open at first. The address keeps the choices, so a search
    can be shared: ?q=topography&kind=Fix&since=2.1.0. Without
    JavaScript, the page is the complete list. */
+import { focusWithSlash, mark, pattern, plain } from "./watex-search.js";
+
 const legend = document.querySelector(".wx-legend");
 const article = legend.closest("section");
-const plain = (text) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
 const make = (tag, className, text = "") => {
   const node = document.createElement(tag);
   node.className = className;
@@ -124,13 +121,6 @@ none.append(everywhere);
 line.after(none);
 
 /* --- Search ------------------------------------------------------ */
-// A short word is the start of a word: "ip" is not in "recipe". A long
-// one can be inside, as "sounding" in "VerticalSounding".
-const pattern = (word) => {
-  const root = word.length > 4 ? word.replace(/s$/, "") : word;
-  const safe = root.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(root.length > 3 ? safe : `(?<![a-z0-9])${safe}`, "g");
-};
 const isFiltered = () =>
   Boolean(input.value.trim() || menu.value || chosen().length);
 const chosen = () =>
@@ -149,33 +139,6 @@ const nameAll = () => {
   const shown = versions.filter(({ section }) => !section.hidden);
   all.hidden = !shown.length;
   all.textContent = shown.every(isOpen) ? "Close all" : "Open all";
-};
-
-// The words that were found are marked, without a change in the page.
-const mark = (patterns) => {
-  if (!CSS.highlights) return;
-  CSS.highlights.delete("wx-found");
-  if (!patterns.length) return;
-  const found = new Highlight();
-  entries.forEach(({ item }) => {
-    if (item.hidden) return;
-    const walk = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) {
-      const node = walk.currentNode;
-      if (node.parentElement.closest(".wx-badge")) continue;
-      const text = plain(node.data);
-      if (text.length !== node.length) continue; // An accent was cut.
-      patterns.forEach((word) => {
-        for (const hit of text.matchAll(word)) {
-          const range = new Range();
-          range.setStart(node, hit.index);
-          range.setEnd(node, hit.index + hit[0].length);
-          found.add(range);
-        }
-      });
-    }
-  });
-  CSS.highlights.set("wx-found", found);
 };
 
 let wasFiltered = false;
@@ -249,7 +212,10 @@ const filter = () => {
   none.hidden = total > 0;
   everywhere.href = `../search.html?q=${encodeURIComponent(input.value)}`;
   nameAll();
-  mark(patterns);
+  mark(
+    entries.map(({ item }) => item).filter((item) => !item.hidden),
+    patterns,
+  );
 };
 
 /* --- The address ------------------------------------------------- */
@@ -344,12 +310,7 @@ all.addEventListener("click", () => {
   const on = all.textContent === "Open all";
   versions.forEach((version) => fold(version, on));
 });
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "/" || event.ctrlKey || event.metaKey) return;
-  if (event.target.closest("input, textarea, select, dialog")) return;
-  event.preventDefault();
-  input.focus();
-});
+focusWithSlash(input);
 // A second click on the same link of the contents changes no address.
 document.addEventListener("click", (event) => {
   const link = event.target.closest('a[href^="#"]');
