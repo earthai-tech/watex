@@ -88,8 +88,8 @@ Added
 - |Docs| The Methods Gallery of the home page has twenty plots, twelve of them from field measurements. They move only when you choose one.
 - |Docs| The tools of the home page have three more families: boreholes, sites to watch, and the rock of quarries and mines.
   They are nine short blocks: the links of one block show when you open it.
-- |Docs| "From the field to the borehole" on the home page gives each step as a sheet: the question, the numbers, the decision, and
-  what becomes of the two possible places.
+- |Docs| "From the field to the borehole" on the home page is smaller: one drawing at a time, and one sentence for each of the five
+  steps. The numbers are in :ref:`app-study`.
 - |Docs| "Proven in the field" on the home page has four small cards: a number, what the ground or a published study showed, and the links to
   the study and to the paper. The large figures are in the pages of the studies.
 - |New| :func:`~watex.read_ert` reads the metal factor of a Res2dinv file, as a chargeability.
