@@ -806,8 +806,8 @@ WATex: water exploration in Python
    Examples <examples/index>
    CLI <cli/index>
    SBC <app/index>
-   FAQ <faq>
    Theory <theory/index>
    Development <development/index>
    Release notes <release_notes/index>
    Resources <resources/index>
+   FAQ <faq>
