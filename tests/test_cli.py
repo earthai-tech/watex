@@ -365,9 +365,14 @@ def test_examples_of_the_pages(page, capsys):
             if first
             else printed.out + printed.err
         )
-        # The trees that fill a gap change with scikit-learn.
-        trees = page.stem in ("flux", "contaminants")
-        near = 0.06 if trees else 0.03
+        # Boosted trees change with scikit-learn. In a forecast, one
+        # flood of 20 can then be seen or not.
+        trees = {
+            "flux": 0.06,
+            "contaminants": 0.06,
+            "flood_forecast": 0.1,
+        }
+        near = trees.get(page.stem, 0.03)
         assert_same_words(found.split(), wanted.split(), line, near)
 
 
