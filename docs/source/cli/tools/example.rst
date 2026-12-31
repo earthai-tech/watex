@@ -106,6 +106,9 @@ truth. The page of each command describes its ground.
    * - ``basin``
      - A folder with three tributaries, their outlet, and the lead of their particles
      - :ref:`watex budget <cli-budget>`
+   * - ``plant``
+     - A folder with the records of a treatment plant, its jar tests and its hand samples
+     - :ref:`guide-jar-tests`, :ref:`guide-plant-sensors`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`

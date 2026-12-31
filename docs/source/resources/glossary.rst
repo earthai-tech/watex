@@ -39,6 +39,13 @@ Glossary
       Multifaceted anomaly detection framework: the mean score of three detectors that look
       for unusual points, from 0 to 1. See :ref:`guide-madf`.
 
+   jar test
+      The same water in some jars, each with another dose of :term:`coagulant`, stirred and left to settle like a treatment plant. It gives the
+      smallest dose that clears the water. See :ref:`guide-jar-tests`.
+
+   coagulant
+      A product, usually an aluminium or iron salt, that makes the small particles of a water stick together and settle.
+
    leachate
       Water that has crossed waste and carries its salts and its organic matter. It
       conducts the current well. See :ref:`guide-target`.

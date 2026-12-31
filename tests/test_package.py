@@ -40,6 +40,7 @@ LAYERS = {
     "petrophysics": 7,
     "uncertainty": 7,
     "water": 7,
+    "treatment": 7,
     "model_selection": 7,
     "statistics": 7,
     "boreholes": 8,

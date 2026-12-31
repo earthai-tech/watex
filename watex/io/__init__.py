@@ -10,6 +10,7 @@ from ._geosoft import read_geosoft
 from ._gradient import read_gradient
 from ._grids import MapGrid, make_grid, read_grid
 from ._links import read_map_links
+from ._plant import read_jar_tests, read_plant
 from ._pumping import read_pumping
 from ._river import read_river
 from ._shapes import export_map, read_shapes
@@ -28,7 +29,9 @@ __all__ = [
     "make_grid",
     "read_geosoft",
     "read_grid",
+    "read_jar_tests",
     "read_map_links",
+    "read_plant",
     "read_shapes",
     "read_boreholes",
     "read_contaminants",

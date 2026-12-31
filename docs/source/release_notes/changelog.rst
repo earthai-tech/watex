@@ -17,6 +17,22 @@ Every notable change, newest first. For what a version means for your work, read
 - |Docs| documentation
 - |Build| |Tests| tools of the project
 
+.. _changelog-2-4-0:
+
+2.4.0
+-----
+
+*Not released yet*
+
+Added
+~~~~~
+
+- |Feature| Water treatment plants: :class:`~watex.JarTest` finds the smallest dose of coagulant that makes a water clear, in one jar test or in
+  hundreds. See :ref:`guide-jar-tests`.
+- |Feature| :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant. See :ref:`guide-plant-sensors`.
+- |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.
+- |New| :func:`~watex.simulate_plant` invents a plant on a tropical river, to learn the tools. ``watex example plant`` writes its files.
+
 .. _changelog-2-3-0:
 
 2.3.0

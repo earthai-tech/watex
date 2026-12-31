@@ -104,6 +104,19 @@ Water quality
    FieldEstimator
    SeawaterMixing
 
+Water treatment plants
+----------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   JarTest
+   SensorCheck
+   simulate_plant
+
 Rivers and suspended matter
 ---------------------------
 
@@ -212,6 +225,8 @@ Read files
    read_pumping
    read_flow_tests
    read_water
+   read_plant
+   read_jar_tests
    read_boreholes
    read_river
    read_contaminants
