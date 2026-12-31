@@ -176,6 +176,8 @@ sections are the same.
      - *Look of the sections*: *Blocks*, and *Points on the section*: *As in RES2DINV*
    * - Save in XYZ or Surfer format
      - ``File > Export results``, *Points for Surfer* or *Grid for Surfer*
+   * - Data file (``.dat``)
+     - Open it with ``File > Open data``, and write it with ``File > Export to > RES2DINV``: see :ref:`app-export-to`
    * - Electrodes under water
      - ``Line > Water over the electrodes``: see :ref:`app-water`
    * - Electrodes in boreholes

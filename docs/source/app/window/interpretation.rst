@@ -33,6 +33,9 @@ mean. It changes with the item and with its settings.
    * - :ref:`Line <app-landfill>`, when its leachate or its water is shown
      - The zones of leachate with their area, what the wells say, and the water of the section with a low and a high end
      - *Leachate, for a landfill* and *Water content, for a landfill*
+   * - :ref:`Map of lines <app-map-shapes>`, when it shows the shapes or the types
+     - The shapes that continue from line to line, the part that chance can explain, and all the anomalies
+     - *Show*
    * - :ref:`Lines in 3D <app-bodies>`, after **Find the bodies**
      - The bodies with their volume, tonnage, depth and measured part, then the boreholes to begin with
      - *Bodies to drill*

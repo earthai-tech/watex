@@ -165,7 +165,7 @@ Settings of the figure
 Figure to send
 --------------
 
-``File > Save the figure`` gives a picture, a PDF, or a **web page that turns**. The web page is one file. The person who receives it opens it in a browser, on a computer or a phone, and turns it without
+``File > Print or save the figure`` gives a picture, a PDF, or a **web page that turns**. The web page is one file. The person who receives it opens it in a browser, on a computer or a phone, and turns it without
 SBC and without internet.
 
 Before you use the figure

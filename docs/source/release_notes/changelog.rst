@@ -116,7 +116,10 @@ Added
 
 .. rubric:: SBC, the desktop application
 
-- |Feature| SBC 0.46: a column of :ref:`kinds of work <app-works>`, each with its own tools and examples, and the :ref:`self-potential <app-sp>`.
+- |Feature| SBC 0.47: :ref:`maps of ERP lines <app-map>` with isolines, profiles and :ref:`shapes that continue <app-map-shapes>`, a
+  :ref:`sheet to print <app-print-sheet>` with a scale and a title block, and measurements for :ref:`other programs <app-export-to>`.
+- |Feature| SBC 0.46: a column of :ref:`kinds of work <app-works>`, each with its own tools and examples, the :ref:`self-potential <app-sp>`, and
+  the :ref:`boreholes <app-boreholes>` for water and for ore.
 - |Feature| SBC 0.45: :ref:`water over the electrodes <app-water>`, :ref:`electrodes in boreholes or beside the line <app-borehole-electrodes>`,
   :ref:`joined parts of a line <app-join-parts>`, and the :ref:`top of the rock <app-top-of-rock>`.
 - |Feature| SBC 0.44: :ref:`landfills <app-landfill>`, with the leachate, the water of the waste and the ranges.
