@@ -698,3 +698,64 @@ if (
   logo.addEventListener("mouseenter", play);
   play();
 }
+
+/* The sections of the home page appear softly when the reader comes to
+   them: the title, then what is below it. It plays once, and what is
+   on the screen at first does not move. Without JavaScript, or for a
+   reader who asks for less motion, everything is simply there. */
+const bands = document.querySelectorAll(".wx-home .wx-band > .wx-wrap");
+if (
+  bands.length &&
+  "IntersectionObserver" in window &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const STEP = 90; // Between two blocks that appear together, in ms.
+  const show = (block) => {
+    block.classList.add("wx-revealed");
+    watcher.unobserve(block);
+    // Its own effects, such as those under the mouse, come back.
+    const end = 900 + parseFloat(block.style.transitionDelay || 0);
+    setTimeout(() => {
+      block.classList.remove("wx-reveal", "wx-revealed");
+      block.style.transitionDelay = "";
+    }, end);
+  };
+  const watcher = new IntersectionObserver(
+    (seen) => {
+      // On a phone, the cards beside the screen come with the first.
+      const blocks = seen
+        .filter(({ isIntersecting }) => isIntersecting)
+        .flatMap(({ target }) =>
+          target.matches("article")
+            ? [...target.parentElement.querySelectorAll(".wx-reveal")]
+            : [target],
+        );
+      [...new Set(blocks)].forEach((block, i) => {
+        if (block.matches(".wx-revealed")) return;
+        block.style.transitionDelay = `${Math.min(i, 5) * STEP}ms`;
+        show(block);
+      });
+    },
+    { rootMargin: "0px 0px -12% 0px" },
+  );
+  bands.forEach((band) => {
+    [...band.children]
+      .flatMap((block) =>
+        block.matches(".wx-proofs, .wx-columns") ? [...block.children] : [block],
+      )
+      // Only what is still below the screen waits.
+      .filter((block) => block.getBoundingClientRect().top > innerHeight)
+      .forEach((block) => {
+        block.classList.add("wx-reveal");
+        watcher.observe(block);
+      });
+  });
+  // The keyboard, a link to a place and the printer see everything.
+  const showAll = () => document.querySelectorAll(".wx-reveal").forEach(show);
+  document.addEventListener("focusin", ({ target }) => {
+    const block = target.closest(".wx-reveal");
+    if (block) show(block);
+  });
+  addEventListener("beforeprint", showAll);
+  addEventListener("hashchange", showAll);
+}
