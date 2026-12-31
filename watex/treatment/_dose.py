@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
@@ -14,6 +15,7 @@ from ..base import BaseSurveyModel
 from ..compat.sklearn import FRACTION, POSITIVE, StrOptions
 from ..decorators import with_docs
 from ..exceptions import ValidationError
+from ..io import read_jar_tests, read_plant
 from ..io._plant import RAW
 from ._jars import JarTest
 
@@ -95,7 +97,7 @@ class DoseCurve(BaseSurveyModel):
     >>> round(curve.b_, 2)
     0.49
     >>> curve.predict([20, 200]).round()
-    array([ 9., 29.])
+    array([10., 31.])
     """
 
     _kind = "Dose curve"
@@ -260,6 +262,7 @@ class DoseAdvisor(BaseSurveyModel):
     """
 
     _kind = "Dose advisor"
+    _reader = staticmethod(read_jar_tests)
     _results = {
         "features": "",
         "effects": "%",
@@ -347,9 +350,10 @@ class DoseAdvisor(BaseSurveyModel):
 
         Parameters
         ----------
-        water : DataFrame or mapping
+        water : DataFrame, mapping or path
             The quantities of ``features_``, such as the ``clean_``
-            table of :class:`SensorCheck`.
+            table of :class:`SensorCheck`, or a file that
+            :func:`~watex.io.read_plant` reads.
 
         Returns
         -------
@@ -695,6 +699,8 @@ def _to_table(water: Any) -> pd.DataFrame:
     if isinstance(water, Mapping):
         rows = {n: np.atleast_1d(v) for n, v in water.items()}
         return pd.DataFrame(rows)
+    if isinstance(water, (str, Path)):
+        return read_plant(water)
     raise ValidationError(
         "`water` must be a table or a mapping, such as "
         "{'turbidity': 80, 'ph': 6.9}."

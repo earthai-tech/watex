@@ -108,7 +108,7 @@ truth. The page of each command describes its ground.
      - :ref:`watex budget <cli-budget>`
    * - ``plant``
      - A folder with the records of a treatment plant, its jar tests and its hand samples
-     - :ref:`guide-jar-tests`, :ref:`guide-plant-sensors`, :ref:`guide-dose-advice`
+     - :ref:`guide-jar-tests`, :ref:`guide-plant-sensors`, :ref:`guide-dose-advice`, :ref:`guide-plant-operation`, :ref:`guide-flood-forecast`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`

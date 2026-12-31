@@ -156,6 +156,8 @@ Detailed guides
 
    plant_sensors
    dose_advice
+   plant_operation
+   flood_forecast
 
 .. code-dropdown:: /../scripts/generate_user_guide_jar_tests.py
    :language: python

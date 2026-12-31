@@ -21,7 +21,10 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
     from ._dose import DoseAdvisor, DoseCurve
+    from ._forecast import TurbidityForecast
     from ._jars import JarTest
+    from ._plan import DosePlan
+    from ._review import AdviceReview
     from ._sensors import SensorCheck
 
 _ENOUGH = "#008a5a"
@@ -201,9 +204,7 @@ def plot_sensor(
         above = known[known > 0]
         if len(above) and above.max() > 10 * np.median(above):
             fit_log_axis(ax.yaxis, above)
-    locator = mdates.AutoDateLocator()
-    ax.xaxis.set_major_locator(locator)
-    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+    _in_time(ax)
     ax.set_ylabel(name_of(sensor))
     return tidy(ax, "Check of a sensor", below=None)
 
@@ -274,3 +275,113 @@ def _dots() -> dict:
         "linestyle": "none",
     }
     return points_style(base)
+
+
+def plot_stock(model: DosePlan, ax: Axes | None) -> Axes:
+    """Draw the stock that is left, day after day."""
+    ax = new_axes(ax, (7, 4.2))
+    for days, label, color in (
+        (model.stock_days_, "Usual use", data_color()),
+        (model.stock_days_worst_, "Highest use", MARK),
+    ):
+        ax.plot(
+            [0, days],
+            [model.stock, 0],
+            color=color,
+            linewidth=2,
+            label=f"{label}: {days:.0f} days",
+        )
+    ax.set_xlim(left=0)
+    ax.set_ylim(bottom=0)
+    ax.set_xlabel("Days from now")
+    ax.set_ylabel("Product left (kg)")
+    return tidy(ax, "Stock of coagulant", below=None)
+
+
+def plot_review(model: AdviceReview, ax: Axes | None) -> Axes:
+    """Draw the advice, the applied dose and the jar tests."""
+    ax = new_axes(ax, (10, 4.2))
+    table, tests = model.table_, model.tests_
+    ax.fill_between(
+        table["date"],
+        table["low"],
+        table["high"],
+        color=data_color(),
+        alpha=0.18,
+        linewidth=0,
+        label="Range of the advice",
+    )
+    ax.plot(
+        table["date"],
+        table["dose"],
+        color=data_color(),
+        linewidth=1.4,
+        label="Advised dose",
+    )
+    ax.plot(
+        table["date"],
+        table["applied"],
+        color=MARK,
+        linewidth=1.4,
+        label="Applied dose",
+    )
+    if len(tests):
+        base = _dots() | {"color": _ENOUGH, "zorder": 5}
+        ax.plot(tests["date"], tests["best"], label="Jar test", **base)
+    ax.set_ylim(bottom=0)
+    _in_time(ax)
+    ax.set_ylabel("Dose (mg/L)")
+    return tidy(ax, "Advice and operator", below=None, columns=4)
+
+
+def _in_time(ax: Axes) -> None:
+    locator = mdates.AutoDateLocator()
+    ax.xaxis.set_major_locator(locator)
+    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+
+
+def plot_forecast(model: TurbidityForecast, ax: Axes | None) -> Axes:
+    """Draw the largest flood of the tested part."""
+    ax = new_axes(ax, (10, 4.2))
+    table = model.tested_
+    middle = table["date"][table["turbidity"].idxmax()]
+    near = table["date"].between(
+        middle - np.timedelta64(3, "D"),
+        middle + np.timedelta64(5, "D"),
+    )
+    part = table[near]
+    ax.fill_between(
+        part["date"],
+        part["low"],
+        part["high"],
+        color=MARK,
+        alpha=0.18,
+        linewidth=0,
+        label="Range of the forecast",
+    )
+    ax.plot(
+        part["date"],
+        part["turbidity"],
+        color=data_color(),
+        linewidth=2,
+        label="Measured",
+    )
+    ax.plot(
+        part["date"],
+        part["forecast"],
+        color=MARK,
+        linewidth=1.6,
+        linestyle="--",
+        label=f"Forecast {model.ahead} before",
+    )
+    ax.axhline(
+        model.alert_,
+        color=FORBIDDEN,
+        linestyle=":",
+        linewidth=1.4,
+        label=f"Alert, {short(model.alert_)} NTU",
+    )
+    fit_log_axis(ax.yaxis, np.r_[part["turbidity"], part["low"]])
+    _in_time(ax)
+    ax.set_ylabel("Raw turbidity (NTU)")
+    return tidy(ax, "Forecast of a flood", below=None, columns=4)

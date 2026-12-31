@@ -128,6 +128,8 @@ def simulate_plant(
             "temperature": temperature + 0.05 * random.normal(size=n),
             "dose": dose,
             "settled_turbidity": settled,
+            # More water in the morning and in the evening.
+            "flow": 400 + 60 * np.sin(4 * np.pi * (hour - 4) / 24),
         }
     )
     records["turbidity"] = _three_digits(records["turbidity"])
@@ -153,6 +155,7 @@ def simulate_plant(
         "temperature": 1,
         "dose": 0,
         "settled_turbidity": 1,
+        "flow": 0,
     }
     numbers = list(truth.columns[1:])
     truth[numbers] = truth[numbers].round(3)

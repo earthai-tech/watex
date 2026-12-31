@@ -32,6 +32,12 @@ Added
 - |Feature| :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant. See :ref:`guide-plant-sensors`.
 - |Feature| :class:`~watex.DoseAdvisor` advises a dose of coagulant with its range, and asks for a jar test when the water is new.
   :class:`~watex.DoseCurve` gives the simple curve. See :ref:`guide-dose-advice`.
+- |Feature| :class:`~watex.DosePlan` gives the product, the pump, the stock, the cost and the lime of a dose, and
+  :class:`~watex.AdviceReview` compares an advice with the operator. See :ref:`guide-plant-operation`.
+- |Feature| :class:`~watex.TurbidityForecast` forecasts the turbidity some hours ahead, from the rain or a sensor upstream. See
+  :ref:`guide-flood-forecast`.
+- |New| Commands :ref:`watex jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
+  :ref:`flood-forecast <cli-flood-forecast>`.
 - |New| :func:`~watex.validate_in_time` tests any model day after day, with the past only.
 - |New| ``ConformalRegressor.update`` adds the errors of new results to the known ones.
 - |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.

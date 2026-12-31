@@ -587,9 +587,12 @@ def test_every_method_has_a_name():
         # It reads any table of a laboratory.
         wx.LabCheck,
         # They read a treatment plant, not a site.
+        wx.AdviceReview,
         wx.DoseAdvisor,
         wx.DoseCurve,
+        wx.DosePlan,
         wx.JarTest,
+        wx.TurbidityForecast,
         wx.SensorCheck,
         # It needs several samples of the same water body.
         wx.SeawaterMixing,

@@ -18,4 +18,5 @@ Command line
    surveys/index
    boreholes/index
    rivers/index
+   plants/index
    tools/index

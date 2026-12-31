@@ -484,3 +484,162 @@ def test_new_errors_change_the_interval():
     after = model.predict_interval(X[:1])
     assert len(model.errors_) == 50
     assert after["high"][0] > before["high"][0] + 0.3
+
+
+# -- plan, review, forecast --------------------------------------
+
+
+def test_plan_of_a_dose():
+    plan = wx.DosePlan(solution=50, stock=960, price=2)
+    plan = plan.fit([20, 60], flow=[100, 200], alkalinity=60)
+    table = plan.to_frame()
+    np.testing.assert_allclose(table["kg_per_hour"], [2, 12])
+    np.testing.assert_allclose(table["pump"], [40, 240])
+    np.testing.assert_allclose(table["cost_per_m3"], [0.04, 0.12])
+    # 594 g of alum use 300 g of CaCO3.
+    assert table["alkalinity_left"][0] == pytest.approx(49.9, abs=0.1)
+    assert plan.per_day_ == pytest.approx(168)
+    assert plan.stock_days_ == pytest.approx(960 / 168)
+    assert plan.stock_days_worst_ == pytest.approx(960 / 288)
+    # 14 kg for 300 m3.
+    assert plan.cost_per_m3_ == pytest.approx(28 / 300)
+    assert plan.plot().get_ylabel()
+
+
+def test_plan_without_a_dose():
+    advice = pd.DataFrame({"dose": [20, np.nan]}, index=[4, 7])
+    plan = wx.DosePlan("other", price=2).fit(
+        advice, flow=100, alkalinity=30
+    )
+    assert plan.cost_per_m3_ == pytest.approx(0.04)
+    assert list(plan.table_.index) == [4, 7]
+    assert "lime" not in plan.table_
+    assert any("1 row(s)" in line for line in plan.fit_log_)
+    with pytest.raises(ValidationError, match="stock"):
+        plan.plot()
+    for wrong in ([1, 2, 3], -1):
+        with pytest.raises(ValidationError):
+            wx.DosePlan().fit([20, 30], flow=wrong)
+
+
+def review_data(n=40, factor=1.0):
+    date = pd.date_range("2026-01-01", periods=n)
+    best = np.linspace(10, 40, n)
+    advice = pd.DataFrame(
+        {
+            "date": date,
+            "dose": best,
+            "low": best * 0.9,
+            "high": best * 1.1,
+        }
+    )
+    hours = date - pd.Timedelta("1h")
+    records = pd.DataFrame({"date": hours, "dose": 1.5 * best})
+    jars = pd.DataFrame(
+        {"date": date, "turbidity": 50.0, "dose": factor * best}
+    )
+    return advice, records, jars
+
+
+def test_review_of_a_good_advice():
+    advice, records, jars = review_data()
+    review = wx.AdviceReview().fit(advice, records, jars)
+    table = review.comparison_
+    assert table.loc["advice", "error"] == pytest.approx(0, abs=1e-9)
+    assert table.loc["operator", "error"] == pytest.approx(50)
+    assert review.product_ == pytest.approx(-100 / 3)
+    assert review.covered_ == 1
+    assert not review.aging_
+    assert review.plot().get_ylabel()
+
+
+def test_review_sees_an_old_advice():
+    advice, records, jars = review_data(factor=1.3)
+    review = wx.AdviceReview().fit(advice, records, jars)
+    assert review.aging_
+    assert any("update" in line for line in review.fit_log_)
+
+
+def test_the_result_of_a_test_is_not_the_dose_before_it():
+    # The operator changes the dose at the minute of the test.
+    advice, records, jars = review_data()
+    now = pd.DataFrame({"date": jars["date"], "dose": jars["dose"]})
+    both = pd.concat([records, now])
+    review = wx.AdviceReview().fit(advice, both, jars)
+    assert review.comparison_.loc["operator", "error"] > 45
+
+
+def test_review_needs_common_dates():
+    advice, records, jars = review_data()
+    review = wx.AdviceReview().fit(advice, records)
+    assert np.isnan(review.covered_)
+    assert any("jar tests" in line for line in review.fit_log_)
+    records["date"] += pd.Timedelta("900D")
+    with pytest.raises(ValidationError, match="close in time"):
+        wx.AdviceReview().fit(advice, records, jars)
+    with pytest.raises(ValidationError, match="no date"):
+        wx.AdviceReview().fit(advice.drop(columns="date"), records)
+
+
+@pytest.fixture(scope="module")
+def storms():
+    return wx.simulate_plant(365, faults=False).records
+
+
+def test_forecast_of_a_flood(storms):
+    forecast = wx.TurbidityForecast("4h").fit(storms)
+    assert forecast.delay_["rain"] == 5
+    table = forecast.comparison_
+    assert table.loc["forecast", "floods_seen"] > 0.7
+    assert table.loc["stays as now", "floods_seen"] < 0.1
+    late = wx.TurbidityForecast("12h").fit(storms)
+    assert late.comparison_.loc["forecast", "floods_seen"] < 0.4
+    assert any("must guess" in line for line in late.fit_log_)
+    assert forecast.plot().get_ylabel()
+    last = forecast.predict(storms[-100:])
+    pd.testing.assert_frame_equal(last, forecast.predict())
+    assert last["low"][0] < last["forecast"][0] < last["high"][0]
+    with pytest.raises(ValidationError, match="fewer"):
+        forecast.predict(storms[-20:])
+
+
+def test_forecast_does_not_see_the_future(storms):
+    before = wx.TurbidityForecast("4h").fit(storms).tested_
+    changed = storms.copy()
+    end = len(storms) - 100
+    changed.loc[changed.index[end:], "turbidity"] *= 5
+    after = wx.TurbidityForecast("4h").fit(changed).tested_
+    same = before["date"] < storms["date"].iloc[end]
+    pd.testing.assert_series_equal(
+        before["forecast"][same], after["forecast"][same]
+    )
+
+
+def test_rain_that_says_nothing(storms):
+    random = np.random.default_rng(0)
+    table = storms.assign(rain=random.permutation(storms["rain"]))
+    forecast = wx.TurbidityForecast("4h").fit(table)
+    assert np.isnan(forecast.delay_["rain"])
+    assert any("does not follow" in x for x in forecast.fit_log_)
+
+
+def test_forecast_from_a_sensor_upstream(storms):
+    table = storms.assign(above=storms["turbidity"].shift(-6))
+    table = table.drop(columns="rain")[:-6]
+    forecast = wx.TurbidityForecast("4h").fit(
+        table, upstream=["above"]
+    )
+    assert forecast.delay_["above"] == 6
+    assert forecast.comparison_.loc["forecast", "floods_seen"] > 0.7
+
+
+def test_forecast_without_what_it_needs(storms):
+    table = storms.drop(columns="rain")
+    with pytest.raises(ValidationError, match="no rain"):
+        wx.TurbidityForecast().fit(table)
+    with pytest.raises(ValidationError, match="no column north"):
+        wx.TurbidityForecast().fit(storms, rain=["north"])
+    with pytest.raises(ValidationError, match="every 3 hours"):
+        wx.TurbidityForecast().fit(storms[::24])
+    with pytest.raises(ValidationError, match="not enough"):
+        wx.TurbidityForecast().fit(storms[:200])

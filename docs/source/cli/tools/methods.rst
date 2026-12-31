@@ -38,6 +38,10 @@ First run
    sediment-quality   metals, PAHs and PCBs against limits of toxicity
    contaminants       metals, PAHs and PCBs that a river carries
    budget             part of each tributary, and what is stored
+   jar-tests          best dose of coagulant in each jar test
+   plant-sensors      wrong values of the sensors of a plant
+   dose               dose of coagulant for a new water, with a range
+   flood-forecast     turbidity some hours ahead, from the rain
 
 Each name is a command: ``watex erp --help`` explains the first one.
 

@@ -146,6 +146,26 @@ These commands read the series of a station, and samples weighed in a laboratory
    * - :ref:`watex budget <cli-budget>`
      - The :ref:`part of each tributary <guide-river-budget>`, and what is stored between the stations
 
+Commands for treatment plants
+-----------------------------
+
+These commands read the book of a drinking water plant.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it finds
+   * - :ref:`watex jar-tests <cli-jar-tests>`
+     - The :ref:`best dose <guide-jar-tests>` of coagulant in each jar test
+   * - :ref:`watex plant-sensors <cli-plant-sensors>`
+     - The :ref:`wrong values <guide-plant-sensors>` of the sensors
+   * - :ref:`watex dose <cli-dose>`
+     - The :ref:`dose of a new water <guide-dose-advice>`, with its range
+   * - :ref:`watex flood-forecast <cli-flood-forecast>`
+     - The :ref:`turbidity some hours ahead <guide-flood-forecast>`
+
 Tools of the command line
 -------------------------
 

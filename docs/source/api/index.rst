@@ -117,6 +117,9 @@ Water treatment plants
    SensorCheck
    DoseCurve
    DoseAdvisor
+   DosePlan
+   AdviceReview
+   TurbidityForecast
    simulate_plant
 
 Rivers and suspended matter
