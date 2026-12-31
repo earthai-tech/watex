@@ -43,6 +43,7 @@ Added
 - |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.
 - |New| :func:`~watex.simulate_plant` invents a plant on a tropical river, to learn the tools. ``watex example plant`` writes its files.
 - |Docs| A complete study, :ref:`example-dose-flood`, and a script for your own plant, ``study_treatment.py``.
+- |Docs| :ref:`installation` explains conda better, and says that conda-forge still has version 0.3.
 
 .. _changelog-2-3-0:
 

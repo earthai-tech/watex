@@ -34,14 +34,19 @@ In Git Bash on Windows, the second line is ``source watex-env/Scripts/activate``
 Installation with conda
 -----------------------
 
-If your Python is before 3.11, as in an old Anaconda, conda makes the environment with a
-newer one:
+With Anaconda, Miniconda or Miniforge, conda makes the environment and ``pip`` installs WATex
+in it. This also works when your own Python is before 3.11, as in an old Anaconda:
 
 .. code-block:: bash
 
    conda create -n watex python=3.12
    conda activate watex
    pip install watex
+
+.. warning::
+
+   Do not use ``conda install -c conda-forge watex`` for now. conda-forge still has version
+   0.3.3 of 2024, which does not install with a recent Python.
 
 Check of the installation
 -------------------------
@@ -119,5 +124,8 @@ Common problems
      - Install Git, then open a new terminal
    * - ``module 'watex' has no attribute 'ERT'``
      - This is version 0.3. Use Python 3.11 or later, then ``pip install --upgrade watex``
+   * - conda says that ``matplotlib-base 3.5.3`` does not exist, or cannot be installed
+     - conda takes version 0.3 from conda-forge. Use ``pip install watex`` in the environment,
+       as above
    * - ``No module named 'watex'``
      - The environment is not active in this terminal
