@@ -176,8 +176,12 @@ class JarTest(BaseSurveyModel):
     def to_frame(self) -> pd.DataFrame:
         """Return one row for each test, with its raw water.
 
-        The table is ready to learn the dose from the raw water:
-        ``test``, ``date``, the raw water, then the results.
+        The table is ready to learn the dose from the raw water.
+
+        Returns
+        -------
+        DataFrame
+            ``test``, ``date``, the raw water, then the results.
         """
         self._check_fitted()
         found = pd.DataFrame(

@@ -269,6 +269,11 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         recent : int, optional
             Keep only this number of errors, the last ones, so that
             the interval follows a change. By default, all of them.
+
+        Returns
+        -------
+        ConformalRegressor
+            The same object.
         """
         check_is_fitted(self)
         y = column_or_1d(y).astype(float)

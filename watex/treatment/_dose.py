@@ -130,6 +130,11 @@ class DoseCurve(BaseSurveyModel):
         ----------
         %(tests)s
         %(columns)s
+
+        Returns
+        -------
+        DoseCurve
+            The fitted object.
         """
         log: list[str] = []
         table = read_doses(data, self.goal, columns, log)
@@ -154,7 +159,19 @@ class DoseCurve(BaseSurveyModel):
         return self._finish(log)
 
     def predict(self, turbidity: ArrayLike) -> NDArray:
-        """Return the dose (mg/L) of each raw turbidity (NTU)."""
+        """Return the dose of each raw turbidity.
+
+        Parameters
+        ----------
+        turbidity : float or array-like
+            Turbidity of the raw water (NTU). Keep it inside
+            ``turbidity_range_``.
+
+        Returns
+        -------
+        ndarray or float
+            Dose of coagulant (mg/L).
+        """
         self._check_fitted()
         water = np.asarray(turbidity, dtype=float)
         # Missing stays missing, and clear water has no logarithm.
@@ -307,6 +324,11 @@ class DoseAdvisor(BaseSurveyModel):
         ----------
         %(tests)s
         %(columns)s
+
+        Returns
+        -------
+        DoseAdvisor
+            The fitted object.
         """
         log: list[str] = []
         self._check_limits()
@@ -329,6 +351,11 @@ class DoseAdvisor(BaseSurveyModel):
         ----------
         %(tests)s
         %(columns)s
+
+        Returns
+        -------
+        DoseAdvisor
+            The same object, fitted on all the tests.
         """
         self._check_fitted()
         log: list[str] = []

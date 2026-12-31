@@ -57,6 +57,8 @@ WORDS = {
     "watex.DoseCurve": "coagulant alum turbidity law courbe",
     "watex.DoseAdvisor": "coagulant alum prediction conseil",
     "watex.validate_in_time": "time series forward backtest temps",
+    "watex.read_plant": "treatment SCADA station registre turbidity",
+    "watex.read_jar_tests": "coagulant dose essai floculation",
     "watex.SensorCheck": "drift stuck turbidity probe capteur derive",
     "watex.simulate_plant": "drinking water station traitement",
     "watex.FieldEstimator": "predict probe sonde small sample",

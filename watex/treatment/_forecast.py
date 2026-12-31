@@ -147,6 +147,11 @@ class TurbidityForecast(BaseSurveyModel):
             With them, the rain is not needed.
         %(columns)s
         %(sheet)s
+
+        Returns
+        -------
+        TurbidityForecast
+            The fitted object.
         """
         log: list[str] = []
         table = read_plant(data, columns=columns, sheet=sheet)

@@ -138,6 +138,11 @@ default="alum"
             Raw water that enters the plant (m3/h).
         alkalinity : float or array-like, optional
             Alkalinity of the raw water (mg/L CaCO3).
+
+        Returns
+        -------
+        DosePlan
+            The fitted object.
         """
         log: list[str] = []
         date = None
@@ -191,7 +196,13 @@ default="alum"
         return self._finish(log)
 
     def to_frame(self) -> pd.DataFrame:
-        """Return ``table_``."""
+        """Return a copy of ``table_``.
+
+        Returns
+        -------
+        DataFrame
+            One row for each dose.
+        """
         self._check_fitted()
         return self.table_.copy()
 

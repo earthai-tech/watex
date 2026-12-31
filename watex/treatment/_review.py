@@ -143,6 +143,11 @@ class AdviceReview(BaseSurveyModel):
             Goal of the jar tests (NTU), if they are not yet fitted.
         %(columns)s
             For ``records``.
+
+        Returns
+        -------
+        AdviceReview
+            The fitted object.
         """
         log: list[str] = []
         lost = [
@@ -192,7 +197,13 @@ class AdviceReview(BaseSurveyModel):
         return self._finish(log)
 
     def to_frame(self) -> pd.DataFrame:
-        """Return ``table_``."""
+        """Return a copy of ``table_``.
+
+        Returns
+        -------
+        DataFrame
+            One row for each advice.
+        """
         self._check_fitted()
         return self.table_.copy()
 
