@@ -27,6 +27,8 @@ _PUBLIC = {
     "VolumeSettings": "interpretation",
     "IP": "geophysics.ip",
     "ElectricalSurvey": "survey",
+    "DoseAdvisor": "treatment",
+    "DoseCurve": "treatment",
     "JarTest": "treatment",
     "SensorCheck": "treatment",
     "Ground2D": "forward",
@@ -155,6 +157,7 @@ _PUBLIC = {
     "to_pygimli": "exchange",
     "to_simpeg": "exchange",
     "validate_boreholes": "model_selection",
+    "validate_in_time": "model_selection",
     "validate_spatially": "model_selection",
     "write_water4all": "supply",
 }

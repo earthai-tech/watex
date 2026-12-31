@@ -30,6 +30,10 @@ Added
 - |Feature| Water treatment plants: :class:`~watex.JarTest` finds the smallest dose of coagulant that makes a water clear, in one jar test or in
   hundreds. See :ref:`guide-jar-tests`.
 - |Feature| :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant. See :ref:`guide-plant-sensors`.
+- |Feature| :class:`~watex.DoseAdvisor` advises a dose of coagulant with its range, and asks for a jar test when the water is new.
+  :class:`~watex.DoseCurve` gives the simple curve. See :ref:`guide-dose-advice`.
+- |New| :func:`~watex.validate_in_time` tests any model day after day, with the past only.
+- |New| ``ConformalRegressor.update`` adds the errors of new results to the known ones.
 - |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.
 - |New| :func:`~watex.simulate_plant` invents a plant on a tropical river, to learn the tools. ``watex example plant`` writes its files.
 

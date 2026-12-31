@@ -319,3 +319,168 @@ def test_the_plant_is_the_same_again(plant):
     assert plant.records["turbidity"].max() == 1000
     with pytest.raises(ValidationError, match="days"):
         wx.simulate_plant(days=3)
+
+
+# -- dose --------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def jars():
+    return wx.JarTest().fit(wx.simulate_plant(365).jars)
+
+
+def power_tests(n=60, noise=0.0, seed=0):
+    random = np.random.default_rng(seed)
+    water = np.exp(random.uniform(np.log(10), np.log(300), n))
+    dose = 2 * water**0.5 * np.exp(noise * random.normal(size=n))
+    return pd.DataFrame({"turbidity": water, "dose": dose})
+
+
+def test_the_curve_finds_the_law():
+    curve = wx.DoseCurve().fit(power_tests())
+    assert curve.a_ == pytest.approx(2)
+    assert curve.b_ == pytest.approx(0.5)
+    assert curve.predict(100) == pytest.approx(20)
+    assert curve.plot().get_xscale() == "log"
+
+
+def test_the_curve_needs_different_waters():
+    table = power_tests()
+    with pytest.raises(ValidationError, match="same turbidity"):
+        wx.DoseCurve().fit(table.assign(turbidity=50))
+    with pytest.raises(ValidationError, match="not enough"):
+        wx.DoseCurve().fit(table[:3])
+    with pytest.raises(ValidationError, match="no raw turbidity"):
+        wx.DoseCurve().fit(one_test([38, 14, 6, 3, 2.4, 5.5]))
+
+
+@pytest.mark.parametrize("correction", ["linear", "trees", "none"])
+def test_the_advice_beats_the_last_test(jars, correction):
+    advisor = wx.DoseAdvisor(correction=correction).fit(jars)
+    table = advisor.comparison_["error"]
+    assert table["advisor"] < 0.5 * table["last jar test"]
+    assert 0.8 < advisor.covered_ < 1
+    assert advisor.plot().get_ylabel()
+
+
+def test_a_test_is_advised_with_the_past_only():
+    table = power_tests(noise=0.05)
+    table["date"] = pd.date_range("2026-01-01", periods=60)
+    before = wx.DoseAdvisor().fit(table).tested_
+    table.loc[59, "dose"] *= 10
+    after = wx.DoseAdvisor().fit(table).tested_
+    names = ["dose", "low", "high"]
+    pd.testing.assert_frame_equal(before[names], after[names])
+
+
+def test_the_order_of_the_file_does_not_matter():
+    table = power_tests(noise=0.05)
+    table["date"] = pd.date_range("2026-01-01", periods=60)
+    one = wx.DoseAdvisor().fit(table)
+    two = wx.DoseAdvisor().fit(table.sample(frac=1, random_state=1))
+    assert one.error_ == pytest.approx(two.error_)
+
+
+def test_no_dose_without_a_reason():
+    table = power_tests(noise=0.05)
+    table["ph"] = np.linspace(6.5, 7.5, len(table))
+    advisor = wx.DoseAdvisor(limits=(3, 30)).fit(table)
+    water = pd.DataFrame(
+        {
+            "turbidity": [50, 3000, 1, np.nan, 50, 50, 290],
+            "ph": [7, 7, 7, 7, np.nan, 9, 7],
+        }
+    )
+    advice = advisor.advise(water)
+    assert advice["decision"][0] == "advised"
+    assert advice["low"][0] < advice["dose"][0] < advice["high"][0]
+    assert (advice["decision"][1:] == "jar test needed").all()
+    assert advice["dose"][1:].isna().all()
+    for text, word in zip(
+        advice["reason"][1:],
+        [
+            "higher",
+            "lower",
+            "No turb",
+            "No pH",
+            "pH is higher",
+            "above",
+        ],
+        strict=True,
+    ):
+        assert word in text
+
+
+def test_update_adds_the_tests_once():
+    table = power_tests(80, noise=0.05)
+    table["date"] = pd.date_range("2026-01-01", periods=80)
+    advisor = wx.DoseAdvisor().fit(table[:50]).update(table)
+    whole = wx.DoseAdvisor().fit(table)
+    assert len(advisor.data_) == 80
+    assert advisor.error_ == pytest.approx(whole.error_)
+    with pytest.raises(ValidationError, match="date"):
+        advisor.update(table.drop(columns="date"))
+
+
+def test_the_range_grows_after_a_change():
+    table = power_tests(120, noise=0.05)
+    table["date"] = pd.date_range("2026-01-01", periods=120)
+    calm = wx.DoseAdvisor().fit(table[:90])
+    wide = calm.advise({"turbidity": 50})
+    before = (wide["high"] / wide["low"])[0]
+    table.loc[90:, "dose"] *= 1.5
+    after = calm.update(table[90:]).advise({"turbidity": 50})
+    assert (after["high"] / after["low"])[0] > 1.2 * before
+
+
+def test_wrong_choices_of_the_advisor(jars):
+    with pytest.raises(ValidationError, match="limits"):
+        wx.DoseAdvisor(limits=(30, 3)).fit(jars)
+    with pytest.raises(ValidationError, match="no uv254"):
+        wx.DoseAdvisor(features=["uv254"]).fit(jars)
+    with pytest.raises(ValidationError, match="a list"):
+        wx.DoseAdvisor(features="ph").fit(jars)
+    advisor = wx.DoseAdvisor(features=["ph"]).fit(jars)
+    with pytest.raises(ValidationError, match="no ph"):
+        advisor.advise({"turbidity": 40})
+
+
+def test_a_useless_advice_says_so():
+    random = np.random.default_rng(0)
+    table = power_tests()
+    slow = np.cumsum(random.normal(size=60)) * 0.02
+    table["dose"] = 20 * np.exp(slow)
+    log = wx.DoseAdvisor().fit(table).fit_log_
+    assert any("Do not use it yet" in line for line in log)
+
+
+def test_validate_in_time_uses_the_past():
+    from sklearn.dummy import DummyRegressor
+
+    y = np.arange(10.0)
+    dates = pd.date_range("2026-01-01", periods=10)[::-1]
+    table = wx.validate_in_time(
+        DummyRegressor(), np.zeros((10, 1)), y, dates=dates, start=0.3
+    )
+    # The last row is the oldest: 9, 8, 7, then 6 is predicted.
+    assert table["actual"].iloc[0] == 6
+    assert table["predicted"].iloc[0] == pytest.approx(8)
+    assert table["previous"].iloc[0] == 7
+    with pytest.raises(ValidationError, match="not enough"):
+        wx.validate_in_time(DummyRegressor(), [[0], [0]], [1, 2])
+
+
+def test_new_errors_change_the_interval():
+    from sklearn.linear_model import LinearRegression
+
+    from watex.uncertainty import ConformalRegressor
+
+    random = np.random.default_rng(0)
+    X = random.uniform(1, 2, (80, 1))
+    y = X[:, 0] + 0.01 * random.normal(size=80)
+    model = ConformalRegressor(LinearRegression()).fit(X, y)
+    before = model.predict_interval(X[:1])
+    model.update(X[:40], y[:40] + 0.5, recent=50)
+    after = model.predict_interval(X[:1])
+    assert len(model.errors_) == 50
+    assert after["high"][0] > before["high"][0] + 0.3

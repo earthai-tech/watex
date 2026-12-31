@@ -115,6 +115,8 @@ Water treatment plants
 
    JarTest
    SensorCheck
+   DoseCurve
+   DoseAdvisor
    simulate_plant
 
 Rivers and suspended matter
@@ -179,6 +181,7 @@ Test a model
    :nosignatures:
 
    validate_spatially
+   validate_in_time
    validate_boreholes
    SpatialBlockKFold
 

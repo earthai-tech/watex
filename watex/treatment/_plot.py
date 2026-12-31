@@ -20,6 +20,7 @@ from ._sensors import UNITS
 if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
+    from ._dose import DoseAdvisor, DoseCurve
     from ._jars import JarTest
     from ._sensors import SensorCheck
 
@@ -127,18 +128,11 @@ def plot_doses(model: JarTest, ax: Axes | None) -> Axes:
         elinewidth=1.2,
         zorder=1,
     )
-    base = {
-        "marker": "o",
-        "markersize": 6.5,
-        "color": data_color(),
-        "markeredgecolor": "white",
-        "linestyle": "none",
-    }
     ax.plot(
         x[found],
         model.dose_[found],
         label="Best dose, between two jars",
-        **points_style(base),
+        **_dots(),
     )
     if less.any():
         ax.plot(
@@ -212,3 +206,71 @@ def plot_sensor(
     ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
     ax.set_ylabel(name_of(sensor))
     return tidy(ax, "Check of a sensor", below=None)
+
+
+def plot_curve(model: DoseCurve, ax: Axes | None) -> Axes:
+    """Draw the tests and the curve of the dose."""
+    ax = new_axes(ax, (7.5, 4.8))
+    water, dose = model.data_["turbidity"], model.data_["dose"]
+    ax.plot(water, dose, label="Jar tests", **_dots())
+    line = np.geomspace(*model.turbidity_range_, 100)
+    ax.plot(
+        line,
+        model.predict(line),
+        color=_ENOUGH,
+        linewidth=2,
+        label=f"{model.a_:.3g} × turbidity^{model.b_:.2f}",
+    )
+    fit_log_axis(ax.xaxis, water)
+    fit_log_axis(ax.yaxis, dose)
+    ax.set_xlabel("Raw turbidity (NTU)")
+    ax.set_ylabel("Best dose (mg/L)")
+    return tidy(ax, "Dose curve", below=None)
+
+
+def plot_advice(model: DoseAdvisor, ax: Axes | None) -> Axes:
+    """Draw the advised doses against those of the jar tests."""
+    ax = new_axes(ax, (6.4, 5.6))
+    table = model.tested_
+    gap = np.array(
+        [table["dose"] - table["low"], table["high"] - table["dose"]]
+    )
+    ax.errorbar(
+        table["best"],
+        table["dose"],
+        yerr=np.nan_to_num(gap),
+        fmt="none",
+        ecolor="#a9b7c6",
+        elinewidth=1.2,
+        zorder=1,
+        label=f"Range ({100 * model.coverage:.0f}% wanted, "
+        f"{100 * model.covered_:.0f}% found)",
+    )
+    ax.plot(
+        table["best"], table["dose"], label="Advised dose", **_dots()
+    )
+    both = np.r_[table["best"], table["dose"]]
+    ends = [both.min(), both.max()]
+    ax.plot(
+        ends,
+        ends,
+        color=_ENOUGH,
+        linewidth=1.5,
+        label="Advice = jar test",
+    )
+    fit_log_axis(ax.xaxis, table["best"])
+    fit_log_axis(ax.yaxis, np.r_[both, table[["low", "high"]].min()])
+    ax.set_xlabel("Best dose of the jar test (mg/L)")
+    ax.set_ylabel("Dose advised before the test (mg/L)")
+    return tidy(ax, "Advice on later jar tests", below=None)
+
+
+def _dots() -> dict:
+    base = {
+        "marker": "o",
+        "markersize": 6.5,
+        "color": data_color(),
+        "markeredgecolor": "white",
+        "linestyle": "none",
+    }
+    return points_style(base)

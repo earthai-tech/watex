@@ -155,6 +155,7 @@ Detailed guides
    :maxdepth: 1
 
    plant_sensors
+   dose_advice
 
 .. code-dropdown:: /../scripts/generate_user_guide_jar_tests.py
    :language: python
