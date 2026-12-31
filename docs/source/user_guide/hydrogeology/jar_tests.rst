@@ -148,6 +148,17 @@ Options and limits
 - Tests with two products must not be in the same table.
 - Without a column ``test``, write the jars from the smallest dose to the largest. A dose that falls begins a new test.
 
+Your own plant
+--------------
+
+This script does all the steps with your files: sensors, jar tests, advice and forecast. Run it with
+``python study_treatment.py records.csv jar_tests.csv --samples samples.csv``. Without files, it uses an invented plant. In a terminal, use
+:ref:`watex jar-tests <cli-jar-tests>`. :ref:`example-dose-flood` is a complete study.
+
+.. code-dropdown:: /../scripts/study_treatment.py
+   :language: python
+   :title: View the script: study_treatment.py
+
 Detailed guides
 ---------------
 

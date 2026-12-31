@@ -42,6 +42,7 @@ Added
 - |New| ``ConformalRegressor.update`` adds the errors of new results to the known ones.
 - |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.
 - |New| :func:`~watex.simulate_plant` invents a plant on a tropical river, to learn the tools. ``watex example plant`` writes its files.
+- |Docs| A complete study, :ref:`example-dose-flood`, and a script for your own plant, ``study_treatment.py``.
 
 .. _changelog-2-3-0:
 
