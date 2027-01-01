@@ -41,6 +41,23 @@ Sections of the ground
    WaterContent
    season_temperature
 
+Seismic refraction
+------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   read_refraction
+   SRT
+   join_sections
+   JoinedSection
+   make_refraction
+   simulate_arrivals
+   RefractionSurvey
+
 Plan and simulate a survey
 --------------------------
 

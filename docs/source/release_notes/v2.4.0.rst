@@ -20,6 +20,8 @@ Highlights
   its rocks, which you can draw over your section. See :ref:`guide-read-mining`.
 - |Feature| **Which array sees your target?** :class:`~watex.LineDesign` measures it on simulated grounds with the noise of your place, and gives the quickest array that shows it. See
   :ref:`guide-line-design`.
+- |Feature| **Seismic refraction, with ERT.** :class:`~watex.SRT` finds the velocity of the ground from your first arrivals. :func:`~watex.join_sections` puts it with the
+  resistivity of the same line: it tells a rock with water in its fractures from clay, and gives the depth of the rock with its range. See :ref:`guide-refraction`.
 - |Feature| **The best dose of a jar test.** :class:`~watex.JarTest` finds the smallest dose that makes a water clear, in one test or in a whole book, and says which tests must be
   done again, higher or lower. See :ref:`guide-jar-tests`.
 - |Feature| **Sensors that lie.** :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant, and gives a clean table. In 51,840 simulated hours

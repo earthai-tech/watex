@@ -93,7 +93,10 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
         "topography",
         "高程",
     ),
-    "time": ("t", "temps", "duree", "durée"),
+    "shot": ("source", "src", "sx", "shotx", "tir"),
+    "geophone": ("receiver", "rec", "gx", "geophonex", "trace"),
+    "shot_depth": ("sourcedepth", "depthshot"),
+    "time": ("t", "temps", "duree", "durée", "arrival"),
     "drawdown": ("s", "rabattement", "rab"),
     "water_level": (
         "waterlevel",

@@ -82,6 +82,11 @@ class Tuning:
         not a limit.
     apart : ndarray, optional
         With ``sharpness``: distance between the blocks of each link.
+    twins : bool, default=False
+        With ``sharpness``: the model is two properties of the same
+        blocks, one after the other, and the links too. A limit costs
+        the same if one property changes there or both, so the two
+        sections come to have the same limits.
     """
 
     n_known: int = 0
@@ -94,6 +99,7 @@ class Tuning:
     sharpness: float | None = None
     edge: float = 0.1
     apart: NDArray | None = None
+    twins: bool = False
 
     @property
     def stages(self) -> list[tuple[float, float]]:
@@ -354,7 +360,11 @@ def invert_smooth(
             if stages:
                 power, edge = stages[number]
                 if power < 2:
-                    away = (steep / wide) ** 2 + edge**2
+                    away = (steep / wide) ** 2
+                    if tuning.twins:
+                        half = len(away) // 2
+                        away = np.tile(away[:half] + away[half:], 2)
+                    away = away + edge**2
                     tie = apart * away ** (power / 2 - 1)
             elif blocky:
                 tie = 1 / np.sqrt(steep**2 + _EDGE**2)

@@ -157,7 +157,7 @@ def _draw_classes(
         patches.Patch(facecolor=color, edgecolor=_INK, lw=0.5)
         for _, color in classes
     ]
-    ax.add_artist(
+    names = ax.add_artist(
         Legend(
             ax,
             boxes,
@@ -172,6 +172,8 @@ def _draw_classes(
             borderpad=0,
         )
     )
+    # It is outside of the axes, and a saved figure must keep it.
+    names.set_clip_on(False)
 
 
 def _width(ax: Axes) -> float:

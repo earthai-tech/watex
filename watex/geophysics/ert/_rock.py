@@ -32,18 +32,25 @@ def find_rock(
     resistivity: float | None,
     from_depth: float,
     conductive: bool,
+    name: str = "resistivity",
+    last: NDArray | None = None,
 ) -> pd.DataFrame:
-    """Return the depth of the rock. See ``ERT.find_rock``."""
+    """Return the depth of the rock. See ``ERT.find_rock``.
+
+    ``name`` is the column of the section, and ``last`` how deep each
+    column of blocks is seen, if it is not that of an ERT line.
+    """
     if from_depth < 0:
         raise ValidationError("`from_depth` can not be negative.")
     if resistivity is not None and not resistivity > 0:
-        raise ValidationError("`resistivity` must be more than 0.")
+        raise ValidationError(f"`{name}` must be more than 0.")
     blocks = ert.blocks_
     count = len(blocks.x) - 1
     table = ert.section_
     x = table["x"].to_numpy()[:count]
     depth = table["depth"].to_numpy().reshape(-1, count)
-    last = _deepest(ert, x)
+    if last is None:
+        last = _deepest(ert, x)
     good = last > from_depth
     if not good.any():
         raise SurveyError(
@@ -62,12 +69,12 @@ def find_rock(
             ]
         )
 
-    values = read(table["resistivity"])
+    values = read(table[name])
     low, high = np.percentile(values, [_COVER, _ROCK])
     if resistivity is None and high - low < np.log(_RATIO):
         raise SurveyError(
-            "The resistivity changes too little on this section to "
-            "find a limit. Give `resistivity`."
+            f"The {name} changes too little on this section to find "
+            f"a limit. Give `{name}`."
         )
     level = (
         (low + high) / 2
@@ -93,7 +100,7 @@ def find_rock(
         out[["low", "high"]] = out[["low", "high"]].replace(
             np.inf, np.nan
         )
-    out.attrs["resistivity"] = float(np.exp(sign * level))
+    out.attrs[name] = float(np.exp(sign * level))
     return out
 
 
