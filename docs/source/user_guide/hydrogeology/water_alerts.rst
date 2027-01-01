@@ -78,7 +78,7 @@ writing what you find at each alert.
 On real rivers
 --------------
 
-WATex has the real turbidity of the Mara River, in Kenya and Tanzania, every hour. No pollution is known in this record. Three months of it:
+WATex has the real turbidity of the Mara River, in Kenya and Tanzania, every hour. No pollution is known in this record:
 
 .. code-block:: pycon
 
@@ -87,8 +87,8 @@ WATex has the real turbidity of the Mara River, in Kenya and Tanzania, every hou
    >>> mara.columns.tolist()
    ['date', 'flow', 'turbidity']
 
-Two other rivers, in Australia, have the conductivity, the turbidity and the level (Leigh and others, 2019). The five series last 9 to 12 months. In each one, 100 pollutions were added by calculation, one by one and outside the floods, and three
-rules looked for them:
+Two other rivers, in Australia, have the conductivity, the turbidity and the level (Leigh and others, 2019). The five series last 9 to 12 months. In each one, 100 pollutions were added by calculation, one by one and outside the floods, and each
+rule looked for them:
 
 .. list-table:: Mean of five real series. The turbidity is multiplied by 4, or the conductivity by 1.4
    :header-rows: 1
