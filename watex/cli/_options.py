@@ -296,6 +296,10 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
             "help": "Your own limits in mg/kg for one substance, such "
             "as lead=30,100. Repeat it for each substance.",
         }
+    if annotation.startswith("float | Sequence[float]"):
+        return {"type": _values, "metavar": "NUMBER[,NUMBER...]"}
+    if annotation.startswith("Sequence[int]"):
+        return {"type": _whole_numbers, "metavar": "N[,N...]"}
     if annotation.startswith("Sequence[str]"):
         return {"action": "append", "metavar": "NAME"}
     if annotation in ("bool", "Stations"):
@@ -372,6 +376,27 @@ def _range(text: str) -> float | tuple[float, float]:
         raise argparse.ArgumentTypeError(
             f"{text!r} is not a number, such as 0.5, or a lowest and "
             "a highest one, such as 0.3,0.8"
+        ) from None
+
+
+def _values(text: str) -> float | tuple[float, ...]:
+    """Read one number, or several with commas."""
+    try:
+        found = tuple(float(part) for part in text.split(","))
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a number, such as 0.5, or several "
+            "ones, such as 0.3,0.8"
+        ) from None
+    return found if len(found) > 1 else found[0]
+
+
+def _whole_numbers(text: str) -> list[int]:
+    try:
+        return [int(part) for part in text.split(",")]
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not whole numbers, such as 5,6,7"
         ) from None
 
 

@@ -269,6 +269,22 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "selenium": ("se", "sélénium"),
     "uranium": ("u",),
     "zinc": ("zn",),
+    "beryllium": ("be", "béryllium"),
+    "cobalt": ("co",),
+    "lithium": ("li",),
+    "molybdenum": ("mo", "molybdène", "molybdene"),
+    "vanadium": ("v",),
+    "cyanide": ("cn", "cyanure", "cyanures", "totalcyanide"),
+    # The free chlorine that stays after the disinfection.
+    "chlorine": (
+        "freechlorine",
+        "residualchlorine",
+        "chlore",
+        "chlorelibre",
+        "chloreresiduel",
+        "chlorerésiduel",
+    ),
+    "suspended_solids": ("tss", "mes", "suspendedsolids"),
 }
 
 

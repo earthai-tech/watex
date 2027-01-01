@@ -19,6 +19,7 @@ from ..hydrogeology import simulate_flow_tests
 from ..mesh import Mesh2D
 from ..survey import make_survey
 from ..treatment import simulate_plant
+from ..water import simulate_mine_water
 
 #: Dates of the example of ``timelapse``, and how deep the water is.
 DATES = {"March": 0.0, "May": 6.0, "July": 12.0}
@@ -562,11 +563,38 @@ SIMULATED: dict[str, Callable[..., Any]] = {
     "contaminants": make_contaminants,
 }
 
+
+def make_mine_water() -> dict[str, pd.DataFrame]:
+    """The water of a mine, its daily batches, and invented costs."""
+    mine = simulate_mine_water()
+    costs = pd.DataFrame(
+        [
+            ("water sold", "income", "m3", 500, 450, 520, None),
+            ("chemicals", "cost", "m3", 190, 150, 260, None),
+            ("energy", "cost", "m3", 60, 45, 90, None),
+            ("staff", "cost", "year", 24e6, 22e6, 30e6, None),
+            ("analyses", "cost", "year", 6e6, 5e6, 9e6, None),
+            ("plant", "investment", "", 90e6, 80e6, 130e6, 12),
+        ],
+        columns=[
+            *("name", "kind", "basis", "amount", "low", "high"),
+            "life",
+        ],
+    )
+    return {
+        "samples.csv": mine.samples,
+        "flow.csv": mine.flow,
+        "batches.csv": mine.batches,
+        "costs.csv": costs,
+    }
+
+
 #: Examples of several files, that need a folder.
 FOLDERS: dict[str, Callable[[], dict[str, pd.DataFrame]]] = {
     "campaign": make_campaign,
     "basin": make_basin,
     "plant": make_plant,
+    "mine-water": make_mine_water,
 }
 
 

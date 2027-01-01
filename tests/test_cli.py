@@ -200,6 +200,54 @@ def test_treatment_plant(capsys):
     assert run(f"check dose {jars}") == 0
 
 
+def test_water_of_a_mine(capsys):
+    assert run("example mine-water mine") == 0
+    samples = "mine/samples.csv"
+    code = run(
+        f"water-source {samples} --wet-months 5,6,7,10,11 "
+        "--table plan.csv --figure source.png"
+    )
+    assert code == 0
+    assert "arsenic" in set(pd.read_csv("plan.csv")["substance"])
+    assert run(f"water {samples} --uses --table uses.csv") == 0
+    assert "livestock" in set(pd.read_csv("uses.csv")["use"])
+    capsys.readouterr()
+    assert run(f"treatment-train {samples} --table trains.csv") == 0
+    assert "No step of WATex removes lead" in capsys.readouterr().out
+    steps = pd.read_csv("trains.csv")["steps"][0]
+    assert steps.endswith("chlorination")
+    code = main(
+        [
+            *("treatment-train", samples, "--figure", "train.png"),
+            *("--steps", "coagulation and filtration"),
+            *("--steps", "chlorination"),
+        ]
+    )
+    assert code == 0
+    assert "not enough" in capsys.readouterr().out
+    assert run(f"treatment-train {samples} --figure a.png") == 2
+    batches = "batches mine/batches.csv --table gate.csv"
+    assert run(f"{batches} --needed e_coli --needed arsenic") == 0
+    assert "no arsenic" in capsys.readouterr().out
+    assert len(pd.read_csv("gate.csv")) == 365
+    field = f"irrigation {samples} --flow 100 --area 2 --crop maize"
+    assert run(field) == 0
+    assert "above a limit" in capsys.readouterr().out
+    cost = "service-cost mine/costs.csv --capacity 700"
+    assert run(f"{cost} --load 0.5,0.8,1 --figure cost.png") == 0
+    assert "break_even" in capsys.readouterr().out
+
+
+def test_pit_has_no_file(capsys):
+    pit = "pit-inflow --radius 150 --depth 50 --recharge 100"
+    code = run(f"{pit} --conductivity 3e-7,3e-6 --well 400")
+    assert code == 0
+    assert "falls by 7.1" in capsys.readouterr().out
+    assert run(f"{pit} --conductivity 1e-6 --flow 900") == 0
+    assert "measured flow" in capsys.readouterr().out
+    assert run(f"{pit} --conductivity fast") == 2
+
+
 def test_river_from_the_turbidity_to_the_load(capsys):
     run("example mara river.csv")
     run("example mara-samples samples.csv")
