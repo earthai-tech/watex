@@ -482,7 +482,9 @@ class WaterSource(BaseSurveyModel):
     def _factor(self, size: int) -> float:
         """Return the spreads to add to the mean (Owen, 1958)."""
         shift = norm.ppf(self.level) * np.sqrt(size)
-        factor = nct.ppf(self.confidence, size - 1, shift)
+        # SciPy 1.12 warns while it searches, and its answer is good.
+        with np.errstate(divide="ignore"):
+            factor = nct.ppf(self.confidence, size - 1, shift)
         return float(factor / np.sqrt(size))
 
     def _reach(self, law: _Law, size: int) -> float:

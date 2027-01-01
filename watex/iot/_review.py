@@ -225,7 +225,8 @@ class AlertReview(BaseSurveyModel):
         self.per_month_ = float(
             self.false_alerts_ / ((end - start) / _MONTH)
         )
-        self.delay_ = float(self.table_["delay"].median())
+        delay = self.table_["delay"].dropna()
+        self.delay_ = float(delay.median()) if len(delay) else np.nan
         self.seen_low_, self.seen_high_ = self._range(
             self.seen_, len(known)
         )

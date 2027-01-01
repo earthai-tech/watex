@@ -492,3 +492,12 @@ def test_pit_refuses(options):
         wx.PitInflow(**{**settings, **options}).fit()
     with pytest.raises(ValidationError, match="more than the rain"):
         wx.PitInflow(**settings).fit(-5)
+
+
+@pytest.mark.parametrize(
+    "size, factor", [(4, 3.957), (10, 2.568), (20, 2.208), (50, 1.965)]
+)
+def test_source_has_the_factors_of_the_tables(size, factor):
+    """One-sided factors for 95 % of the days, confidence 90 %."""
+    found = wx.WaterSource()._factor(size)
+    assert found == pytest.approx(factor, abs=1e-3)
