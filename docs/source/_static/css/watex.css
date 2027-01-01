@@ -1509,6 +1509,131 @@ h1 + .toctree-wrapper.wx-outline > ul > li.toctree-l1:first-child,
   }
 }
 
+/* The guide with its search: watex-guide.js. */
+.wx-guide [hidden]:not([hidden="until-found"]),
+.wx-outline[hidden] {
+  display: none;
+}
+
+.wx-guide-search {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.wx-have {
+  display: flex;
+  margin-bottom: 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wx-have > span {
+  margin-right: 0.2rem;
+  color: var(--wx-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.wx-have button {
+  padding: 0.16rem 0.75rem;
+  border: 1px solid var(--wx-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wx-deep);
+  font-size: 0.88rem;
+}
+
+.wx-have button:hover {
+  border-color: var(--wx-water);
+}
+
+.wx-have button[aria-pressed="true"] {
+  border-color: var(--wx-water);
+  background: var(--wx-water);
+  color: var(--pst-color-background);
+}
+
+.wx-log-line ~ .toctree-wrapper.wx-outline:not(.wx-guide) > ul > li {
+  padding: 0.62rem 0.2rem;
+}
+
+.wx-log-line
+  ~ .toctree-wrapper.wx-outline:not(.wx-guide)
+  > ul
+  > li.toctree-l1[class^="toctree-l"]
+  > a {
+  padding: 0;
+  font-size: 1.05rem;
+}
+
+.toctree-wrapper.wx-guide > ul > li.toctree-l1 {
+  padding: 0;
+}
+
+.wx-part {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  padding: 0.62rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--wx-deep);
+  font-size: 1.22rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.wx-part:hover {
+  color: var(--wx-water);
+}
+
+.wx-part > i {
+  width: 1.5rem;
+  flex: none;
+  color: var(--wx-muted);
+  font-size: 0.8rem;
+  transition: transform 0.18s ease;
+}
+
+.wx-part[aria-expanded="true"] > i {
+  transform: rotate(90deg) translateY(0.35rem);
+}
+
+.wx-part-count {
+  margin-left: auto;
+  padding-left: 1rem;
+  color: var(--wx-muted);
+  font-size: 0.88rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.wx-guide.wx-outline > ul > li.toctree-l1 > ul {
+  margin: 0;
+  padding: 0 0 0.9rem 1.7rem;
+}
+
+.toctree-wrapper.wx-guide li.wx-chapter[class^="toctree-l"] > a {
+  padding: 0.3rem 0 0;
+  font-size: 1.05rem;
+}
+
+.bd-article .wx-wish {
+  margin: 0 2.6rem 0.35rem 0;
+  color: var(--wx-muted);
+  font-size: 0.93rem;
+}
+
+.wx-no-section > details > summary {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-part > i {
+    transition: none;
+  }
+}
+
 /* --- Card of the right sidebar --------------------------------- */
 .wx-support {
   margin-top: 1.2rem;
