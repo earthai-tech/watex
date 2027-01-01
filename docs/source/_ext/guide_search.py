@@ -95,6 +95,10 @@ CHAPTERS = {
         "Water River",
         "coagulant dose alum turbidity traitement capteur crue sensor",
     ),
+    "hydrogeology/mine_water": (
+        "Water",
+        "pit arsenic cost irrigation fosse exhaure cout traitement",
+    ),
     "rivers/possibilities": ("River", "riviere hydrologie"),
     "rivers/river_files": ("River", "riviere csv units"),
     "rivers/suspended_matter": ("River", "sediment MES turbidite"),
