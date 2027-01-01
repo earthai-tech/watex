@@ -184,6 +184,9 @@ A few boreholes of a new season are not enough to train a model, but they can ch
 ``model.calibrate(X_new, flow_new)`` keeps the model and takes the errors of the new sites only. Give it 30 sites or more: with ten errors, nobody knows
 which value nine out of ten do not pass. :ref:`guide-uncertainty-limits` uses it when the rock changes.
 
+When results arrive one after the other, ``model.update(X_new, flow_new)`` adds their errors to the known ones. With ``recent=60``, only the last 60
+errors count, so the interval follows a change.
+
 Coverage of each class
 ----------------------
 

@@ -191,6 +191,21 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
    * - Know which villages will lack water, and where to act first
      - Population and flow of each village
      - :doc:`hydrogeology/supply`
+   * - Find the dose of coagulant that clears a water
+     - Jar tests
+     - :doc:`hydrogeology/jar_tests`
+   * - Get a dose of coagulant for the water of today
+     - Jar tests, turbidity, and other sensors if any
+     - :doc:`hydrogeology/dose_advice`
+   * - Turn a dose into product, pump and stock, and judge an advice
+     - Doses, flow, alkalinity
+     - :doc:`hydrogeology/plant_operation`
+   * - See a flood of mud some hours before it comes
+     - Turbidity, and rain upstream, each hour
+     - :doc:`hydrogeology/flood_forecast`
+   * - Know which values of the sensors of a plant are wrong
+     - Their records, and samples measured by hand
+     - :doc:`hydrogeology/plant_sensors`
 
 Hydrology: Rivers and suspended matter
 --------------------------------------

@@ -104,6 +104,24 @@ Water quality
    FieldEstimator
    SeawaterMixing
 
+Water treatment plants
+----------------------
+
+.. currentmodule:: watex
+
+.. autosummary::
+   :toctree: generated/
+   :nosignatures:
+
+   JarTest
+   SensorCheck
+   DoseCurve
+   DoseAdvisor
+   DosePlan
+   AdviceReview
+   TurbidityForecast
+   simulate_plant
+
 Rivers and suspended matter
 ---------------------------
 
@@ -166,6 +184,7 @@ Test a model
    :nosignatures:
 
    validate_spatially
+   validate_in_time
    validate_boreholes
    SpatialBlockKFold
 
@@ -212,6 +231,8 @@ Read files
    read_pumping
    read_flow_tests
    read_water
+   read_plant
+   read_jar_tests
    read_boreholes
    read_river
    read_contaminants

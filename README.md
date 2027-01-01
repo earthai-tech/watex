@@ -46,6 +46,7 @@ Version 2.0 is a complete rewrite. Scripts of version 0.3 need changes: see [Com
 - 🧠 **Machine learning**: flow classes, expected flow and permeability, scored in areas that the model never saw.
 - 🎯 **Uncertainty**: intervals for layers, sections, flows and yields, and the chance that a site gives enough water.
 - 💧 **Hydrogeology**: specific capacity, pumping and step tests, long-term yield, water quality against the WHO limits, and possible treatments.
+- 🚰 **Treatment plants**: the best dose of a jar test, sensors that lie, and a dose of coagulant with its range.
 - ⛏️ **Quarries and ores**: volume, tonnes and grade as ranges, the next places to drill, and the charge and the zones of a blast near houses.
 - 🚨 **Monitoring**: a dam or a landfill measured often, with alarms on its zones and a report to sign.
 - 🏘️ **Water supply**: villages that will lack water, and which ones to help first.
@@ -143,6 +144,7 @@ study.plot(sites.head(10))
 | Say how sure a section is | [Resistivity tomography](https://watex.readthedocs.io/en/latest/user_guide/resistivity/ert.html) |
 | Interpret a pumping test | [Pumping tests](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/pumping.html) |
 | Check water and choose a treatment | [Water quality](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/water_quality.html) |
+| Find a dose of coagulant | [Jar tests](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/jar_tests.html) |
 | Chain the steps, or add your own | [Pipelines](https://watex.readthedocs.io/en/latest/user_guide/automation/pipeline.html) and [plug-ins](https://watex.readthedocs.io/en/latest/user_guide/automation/plugins.html) |
 | Work without Python, in a terminal | [Command line](https://watex.readthedocs.io/en/latest/cli/index.html) |
 | Follow a complete study | [Examples](https://watex.readthedocs.io/en/latest/examples/index.html) and [tutorials](https://watex.readthedocs.io/en/latest/user_guide/tutorials/index.html) |

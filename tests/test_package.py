@@ -40,6 +40,7 @@ LAYERS = {
     "petrophysics": 7,
     "uncertainty": 7,
     "water": 7,
+    "treatment": 7,
     "model_selection": 7,
     "statistics": 7,
     "boreholes": 8,
@@ -141,3 +142,12 @@ assert not heavy, heavy
     subprocess.run(
         [sys.executable, "-c", code], check=True, cwd=ROOT.parent
     )
+
+
+def test_each_public_name_is_in_the_api_reference():
+    page = ROOT.parent / "docs/source/api/index.rst"
+    if not page.exists():
+        pytest.skip("The documentation is not here")
+    lines = page.read_text(encoding="utf8").splitlines()
+    listed = {line.strip().split(".")[-1] for line in lines}
+    assert not set(watex._PUBLIC) - listed

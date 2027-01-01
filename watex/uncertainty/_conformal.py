@@ -28,6 +28,7 @@ from ..api.progress import Tracked, current_tracker
 from ..api.registry import Reference, register
 from ..api.typing import ArrayLike, NDArray
 from ..compat.sklearn import (
+    COUNT,
     FRACTION,
     NUMBER,
     YES_NO,
@@ -248,6 +249,43 @@ class ConformalRegressor(RegressorMixin, _Conformal):
         found = self.predict(X)
         self.errors_ = self._error(found, y)
         self._pairs = found, y
+        return self
+
+    @validate_params({"recent": [*COUNT, None]})
+    def update(
+        self, X: Any, y: ArrayLike, *, recent: int | None = None
+    ) -> ConformalRegressor:
+        """Add the errors at new places or days to the known ones.
+
+        Use it when results arrive one after the other. The model
+        itself does not change, only the width of its intervals.
+
+        Parameters
+        ----------
+        X : DataFrame or array-like of shape (n_sites, n_features)
+            Features, in the order of time.
+        y : array-like of shape (n_sites,)
+            Their results, which the model never saw.
+        recent : int, optional
+            Keep only this number of errors, the last ones, so that
+            the interval follows a change. By default, all of them.
+
+        Returns
+        -------
+        ConformalRegressor
+            The same object.
+        """
+        check_is_fitted(self)
+        y = column_or_1d(y).astype(float)
+        found = self.predict(X)
+        last = slice(-recent if recent else None, None)
+        errors = np.r_[self.errors_, self._error(found, y)]
+        before, results = self._pairs
+        self.errors_ = errors[last]
+        self._pairs = (
+            np.r_[before, found][last],
+            np.r_[results, y][last],
+        )
         return self
 
     @with_docs(_DOCS)

@@ -229,6 +229,16 @@ def _shape(text: str) -> str | float:
     return value
 
 
+_TIMES = (
+    "ahead",
+    "hidden",
+    "max_gap",
+    "max_step",
+    "max_travel",
+    "step",
+)
+
+
 def _how(name: str, annotation: str, kind: str) -> dict | None:
     """Return the arguments of ``add_argument``, or None."""
     if name == "columns":
@@ -313,7 +323,14 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": _range, "metavar": "NUMBER or LOW,HIGH"}
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
-    if name in ("step", "max_gap", "max_step", "hidden", "max_travel"):
+    if name in (
+        "step",
+        "max_gap",
+        "max_step",
+        "hidden",
+        "max_travel",
+        "ahead",
+    ):
         return {"metavar": "TIME"}
     if name in ("start", "end"):
         return {"metavar": "DATE"}

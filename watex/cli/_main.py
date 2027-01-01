@@ -15,6 +15,7 @@ import numpy as np
 
 from ..exceptions import SurveyError, WatexError, WatexWarning
 from ._options import (
+    _two_numbers,
     add_look,
     add_options,
     describe_views,
@@ -61,6 +62,20 @@ METHODS = {
         "metals, PAHs and PCBs that a river carries",
     ),
     "budget": ("budget", "part of each tributary, and what is stored"),
+    "jar-tests": ("", "best dose of coagulant in each jar test"),
+    "plant-sensors": ("", "wrong values of the sensors of a plant"),
+    "dose": ("", "dose of coagulant for a new water, with a range"),
+    "flood-forecast": (
+        "",
+        "turbidity some hours ahead, from the rain",
+    ),
+}
+#: Methods that are not steps of a pipeline.
+DIRECT = {
+    "jar-tests": "JarTest",
+    "plant-sensors": "SensorCheck",
+    "dose": "DoseAdvisor",
+    "flood-forecast": "TurbidityForecast",
 }
 #: Commands that also need the electrical section of the line.
 GUIDED = ("sp-section", "hydraulic-section")
@@ -192,6 +207,10 @@ def _class_of(name: str) -> Any:
         from ..geophysics.ert import TimeLapse
 
         return TimeLapse
+    if name in DIRECT:
+        from .. import treatment
+
+        return getattr(treatment, DIRECT[name])
     from ..pipeline._plugins import make_step
 
     method = METHODS.get(name, (name,))[0]
@@ -215,7 +234,8 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         reading,
         method.fit,
         # The samples of a river have their own words.
-        skip=_ASKED - ({"samples"} if name == WASTE else set()),
+        skip=_ASKED
+        - ({"samples"} if name in (WASTE, "plant-sensors") else set()),
     )
     if name == "timelapse":
         reading.add_argument(
@@ -226,7 +246,12 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
     if name in GUIDED:
         _add_guide(reading, name)
     settings = parser.add_argument_group("settings of the method")
-    init = add_options(settings, method.__init__, doc=method)
+    skip = {"limits"} if name in DIRECT else set()
+    init = add_options(
+        settings, method.__init__, doc=method, skip=skip
+    )
+    if name in ("dose", "plant-sensors"):
+        init += _add_plant(settings, name)
     results = parser.add_argument_group("results")
     _add_files(results)
     plot = []
@@ -319,6 +344,62 @@ def _add_river(
             default="year",
             help="Periods of --table. [default: year]",
         )
+
+
+def _add_plant(group: argparse._ArgumentGroup, name: str) -> list[str]:
+    """Ask for the limits of a pump or of the sensors."""
+    how: dict[str, Any] = {
+        "metavar": "LOW,HIGH",
+        "help": "Lowest and highest dose that the plant can give "
+        "(mg/L), such as 3,80.",
+    }
+    if name == "plant-sensors":
+        how = {
+            "action": "append",
+            "metavar": "NAME=LOW,HIGH",
+            "help": "Range of an instrument, such as "
+            "turbidity=0,1000. Repeat it for each one.",
+        }
+    else:
+        group.add_argument(
+            "--water",
+            metavar="FILE",
+            help="Raw water that needs a dose, one row for each. "
+            "--table writes its doses.",
+        )
+    read = _two_numbers if name == "dose" else pair(_two_numbers)
+    group.add_argument(
+        "--limits", type=read, default=argparse.SUPPRESS, **how
+    )
+    return ["limits"]
+
+
+def _show_plant(model: Any, values: argparse.Namespace) -> None:
+    """Print the tables of a treatment plant."""
+    if hasattr(model, "problems_"):
+        table = model.problems_
+        print(
+            table.to_string(index=False)
+            if len(table)
+            else "No problem was found."
+        )
+        return
+    if not hasattr(model, "comparison_"):
+        table = model.to_frame().round(1)
+        print(table.head(10).to_string(index=False))
+        if len(table) > 10:
+            print(f"... {len(table) - 10} more: use --table FILE")
+        return
+    print("Tests that the model did not know:")
+    print(model.comparison_.round(2).to_string())
+    if hasattr(model, "advise"):
+        if values.water:
+            advice = model.advise(values.water)
+            print("Doses for the new water, the last rows:")
+            print(advice.round(1).tail(5).to_string(index=False))
+    else:
+        print("After the last row of the file:")
+        print(model.predict().round(2).to_string(index=False))
 
 
 def _add_complete(group: argparse._ArgumentGroup) -> None:
@@ -535,8 +616,13 @@ def _run_method(values: argparse.Namespace) -> None:
             model, values._options, ("substances", "status", "total")
         )
         _show_substances(model.table_)
+    elif type(model).__name__ == "JarTest":
+        # The table that follows has all the results.
+        _show_summary(model, values._options, tuple(model._results))
     else:
         _show_summary(model, values._options)
+    if type(model).__name__ in DIRECT.values():
+        _show_plant(model, values)
     if hasattr(model, "balance_"):
         table = model.table_.reset_index()
         print(table.to_string(index=False, float_format=_short))
@@ -622,6 +708,11 @@ def _river_table(model: Any, values: argparse.Namespace) -> Any:
         return model.transform(values.station)
     if hasattr(model, "filled_"):
         return model.data_
+    if getattr(values, "water", None):
+        return model.advise(values.water)
+    for name in ("clean_", "tested_"):
+        if hasattr(model, name):
+            return getattr(model, name)
     if hasattr(model, "balance_"):
         return model.table_.reset_index()
     if hasattr(model, "trends_"):

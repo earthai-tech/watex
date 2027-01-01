@@ -8,7 +8,7 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-__version__ = "2.3.0"
+__version__ = "2.4.0.dev0"
 
 # Public name: submodule that defines it.
 _PUBLIC = {
@@ -27,6 +27,12 @@ _PUBLIC = {
     "VolumeSettings": "interpretation",
     "IP": "geophysics.ip",
     "ElectricalSurvey": "survey",
+    "AdviceReview": "treatment",
+    "DoseAdvisor": "treatment",
+    "DoseCurve": "treatment",
+    "DosePlan": "treatment",
+    "JarTest": "treatment",
+    "SensorCheck": "treatment",
     "Ground2D": "forward",
     "Ground3D": "forward",
     "KnownVolume": "mesh",
@@ -132,6 +138,8 @@ _PUBLIC = {
     "read_profiles": "io",
     "read_pumping": "io",
     "read_contaminants": "io",
+    "read_jar_tests": "io",
+    "read_plant": "io",
     "read_river": "io",
     "read_sip": "io",
     "read_sp": "io",
@@ -146,10 +154,13 @@ _PUBLIC = {
     "show_methods": "api.registry",
     "show_plugins": "pipeline",
     "simulate_flow_tests": "hydrogeology",
+    "TurbidityForecast": "treatment",
+    "simulate_plant": "treatment",
     "specific_capacity": "hydrogeology",
     "to_pygimli": "exchange",
     "to_simpeg": "exchange",
     "validate_boreholes": "model_selection",
+    "validate_in_time": "model_selection",
     "validate_spatially": "model_selection",
     "write_water4all": "supply",
 }

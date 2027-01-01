@@ -34,6 +34,7 @@ at this figure.
    waste_to_dig_out
    boreholes_against_a_section
    parallel_lines
+   dose_in_a_flood
 
 Complete studies
 ----------------
@@ -109,6 +110,9 @@ From the data to a decision. Each study joins several methods on one page.
 
    Ore zone across parallel lines <parallel_lines>
       Six lines and one across them, in 3D pages that you can turn. Where does the zone stop?
+
+   Dose of coagulant for a flood tonight <dose_in_a_flood>
+      The rain has fallen upstream. The dose of the night, the product to prepare, and the stock.
 
 Step-by-step tutorials
 ----------------------
@@ -320,6 +324,28 @@ Hydrogeology and water quality
 
    Water supply of villages </user_guide/hydrogeology/supply>
       Which villages will lack water, and where to act first.
+
+Water treatment plants
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. example-cards::
+   :family: Treatment
+   :columns: 3
+
+   Jar tests </user_guide/hydrogeology/jar_tests>
+      The smallest dose of coagulant that makes the water clear.
+
+   Sensors of a plant </user_guide/hydrogeology/plant_sensors>
+      Stuck, saturated, jumping and drifting values.
+
+   Advice of a dose </user_guide/hydrogeology/dose_advice>
+      A dose with its range, or a jar test when the water is new.
+
+   Product, stock and review </user_guide/hydrogeology/plant_operation>
+      The pump, the stock, the lime, and the advice against the operator.
+
+   Forecast of a flood </user_guide/hydrogeology/flood_forecast>
+      The mud announced some hours before, from the rain upstream.
 
 Rivers and suspended matter
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

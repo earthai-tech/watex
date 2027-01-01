@@ -172,6 +172,34 @@ def test_water_and_treatment(capsys):
     assert Path("out.xlsx").exists()
 
 
+def test_treatment_plant(capsys):
+    assert run("example plant plant") == 0
+    jars, records = "plant/jar_tests.csv", "plant/records.csv"
+    assert run(f"jar-tests {jars} --table doses.csv") == 0
+    assert "try less" in capsys.readouterr().out
+    assert len(pd.read_csv("doses.csv")) > 80
+    code = run(
+        f"plant-sensors {records} --samples plant/samples.csv "
+        "--limits turbidity=0,1000 --table clean.csv"
+    )
+    assert code == 0
+    assert "saturated" in capsys.readouterr().out
+    code = run(
+        f"dose {jars} --features ph --limits 3,80 "
+        "--water clean.csv --table advice.csv --figure advice.png"
+    )
+    assert code == 0
+    assert "last jar test" in capsys.readouterr().out
+    advice = pd.read_csv("advice.csv")
+    advisor = wx.DoseAdvisor(features=["ph"], limits=(3, 80))
+    found = advisor.fit(jars).advise("clean.csv")
+    assert advice["dose"].sum() == pytest.approx(found["dose"].sum())
+    assert advice["dose"].max() <= 80
+    assert run(f"flood-forecast {records} --ahead 4h") == 0
+    assert "stays as now" in capsys.readouterr().out
+    assert run(f"check dose {jars}") == 0
+
+
 def test_river_from_the_turbidity_to_the_load(capsys):
     run("example mara river.csv")
     run("example mara-samples samples.csv")
@@ -337,9 +365,14 @@ def test_examples_of_the_pages(page, capsys):
             if first
             else printed.out + printed.err
         )
-        # The trees that fill a gap change with scikit-learn.
-        trees = page.stem in ("flux", "contaminants")
-        near = 0.06 if trees else 0.03
+        # Boosted trees change with scikit-learn. In a forecast, one
+        # flood of 20 can then be seen or not.
+        trees = {
+            "flux": 0.06,
+            "contaminants": 0.06,
+            "flood_forecast": 0.1,
+        }
+        near = trees.get(page.stem, 0.03)
         assert_same_words(found.split(), wanted.split(), line, near)
 
 

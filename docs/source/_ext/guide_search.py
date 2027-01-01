@@ -91,6 +91,10 @@ CHAPTERS = {
     ),
     "hydrogeology/supply": ("", "village population pump network"),
     "hydrogeology/inflow_depth": ("Boreholes", "venue eau forage"),
+    "hydrogeology/jar_tests": (
+        "Water River",
+        "coagulant dose alum turbidity traitement capteur crue sensor",
+    ),
     "rivers/possibilities": ("River", "riviere hydrologie"),
     "rivers/river_files": ("River", "riviere csv units"),
     "rivers/suspended_matter": ("River", "sediment MES turbidite"),

@@ -87,7 +87,7 @@ Installation and updates
 .. question:: Why do I get version 0.3, or "module 'watex' has no attribute 'ERT'"?
    :name: faq-old-version
    :for: watex
-   :words: AttributeError old anaconda python 3.9 3.10 pip install wrong ancienne
+   :words: AttributeError old anaconda conda-forge python 3.9 3.10 pip install wrong ancienne
 
    Your Python is too old, so ``pip`` took the last version that accepts it. Make an environment with a newer Python:
 
@@ -97,7 +97,8 @@ Installation and updates
       conda activate watex
       pip install watex
 
-   ``python --version`` gives the version of your Python. See :ref:`installation`.
+   ``python --version`` gives the version of your Python. ``conda install -c conda-forge watex`` also takes version 0.3, so use
+   ``pip`` in the environment. See :ref:`installation`.
 
 .. question:: Python says "No module named 'watex'". What can I do?
    :name: faq-no-module

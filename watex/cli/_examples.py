@@ -18,6 +18,7 @@ from ..forward import (
 from ..hydrogeology import simulate_flow_tests
 from ..mesh import Mesh2D
 from ..survey import make_survey
+from ..treatment import simulate_plant
 
 #: Dates of the example of ``timelapse``, and how deep the water is.
 DATES = {"March": 0.0, "May": 6.0, "July": 12.0}
@@ -458,6 +459,16 @@ def make_basin() -> dict[str, pd.DataFrame]:
     return out | {"lead.csv": pd.DataFrame(rows)}
 
 
+def make_plant() -> dict[str, pd.DataFrame]:
+    """The records of a plant, its jar tests and its hand samples."""
+    plant = simulate_plant()
+    return {
+        "records.csv": plant.records,
+        "jar_tests.csv": plant.jars,
+        "samples.csv": plant.samples,
+    }
+
+
 def make_pumping() -> pd.DataFrame:
     """The drawdown in a borehole of 0.1 m that gives 6 m3/h."""
     from scipy.special import exp1
@@ -555,6 +566,7 @@ SIMULATED: dict[str, Callable[..., Any]] = {
 FOLDERS: dict[str, Callable[[], dict[str, pd.DataFrame]]] = {
     "campaign": make_campaign,
     "basin": make_basin,
+    "plant": make_plant,
 }
 
 

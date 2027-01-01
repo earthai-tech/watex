@@ -1,0 +1,47 @@
+.. _release-2-4-0:
+
+Version 2.4.0
+=============
+
+|Feature| |New| |Docs|
+
+*Not released yet*
+
+WATex 2.4 goes from the ground to the treatment plant: it reads the jar tests, checks the sensors, and advises a dose of coagulant with its range.
+
+Highlights
+----------
+
+- |Feature| **The best dose of a jar test.** :class:`~watex.JarTest` finds the smallest dose that makes a water clear, in one test or in a whole book, and says which tests must be
+  done again, higher or lower. See :ref:`guide-jar-tests`.
+- |Feature| **Sensors that lie.** :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant, and gives a clean table. In 51,840 simulated hours
+  without a fault, it gave no false alarm. See :ref:`guide-plant-sensors`.
+- |Feature| **A dose, or a refusal.** :class:`~watex.DoseAdvisor` learns from the jar tests of the plant. It gives a dose with its range, and asks for a jar test when the water
+  is new. It is always compared with the dose of the last jar test. See :ref:`guide-dose-advice`.
+- |Feature| **From the dose to the pump.** :class:`~watex.DosePlan` gives the kilograms, the setting of the pump, the days of stock, the cost, and the lime when the alkalinity is too
+  low. See :ref:`guide-plant-operation`.
+- |Feature| **Who was right?** :class:`~watex.AdviceReview` compares some weeks of advice with the operator and with new jar tests. See :ref:`guide-plant-operation`.
+- |Feature| **A flood some hours before.** :class:`~watex.TurbidityForecast` uses the rain or a sensor upstream. When it is no better than "the water stays as it is", it says so.
+  See :ref:`guide-flood-forecast`.
+- |New| **In a terminal.** Four commands do the same without Python: :ref:`jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
+  :ref:`flood-forecast <cli-flood-forecast>`. ``watex example plant`` writes the files to try them.
+- |New| **Test a model day after day.** :func:`~watex.validate_in_time` predicts each result with the earlier ones only, for any model. ``ConformalRegressor.update`` adds the errors of
+  new results to an interval.
+- |Docs| **A complete study.** A flood comes tonight: which dose, and is there enough product? See :ref:`example-dose-flood`.
+
+What changes for you
+--------------------
+
+Nothing in your scripts of 2.3: this version only adds.
+
+Known limits
+------------
+
+- No real plant with complete jar tests has tried these tools yet. The best doses were checked on simulated plants, with a usual error of 1.6 %.
+- With the real water of four plants in Baghdad and invented doses, the usual error of the advice was 9 to 11 %. The range of 90 % held 87 to 93 % of the days, but only 65 %
+  in the floods of one plant.
+- The forecast of the turbidity works on simulated rivers. On the real Mara River, with a sensor upstream, it was no better than a simple guess.
+- :class:`~watex.DosePlan` calculates the alkalinity, not the pH.
+- An advice is for the operator, who decides. WATex does not control a pump.
+
+The complete list is in the :ref:`changelog <changelog-2-4-0>`.
