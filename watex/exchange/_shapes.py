@@ -53,6 +53,8 @@ class Paths:
     segments: NDArray
     values: Values = field(default_factory=dict)
     labels: dict[str, NDArray] = field(default_factory=dict)
+    #: Values at the places, and not in the pieces.
+    spots: Values = field(default_factory=dict)
 
 
 @dataclass
@@ -67,6 +69,8 @@ class Mesh:
     painted: bool = False
     #: It belongs to the block, and not to what was found in it.
     shared: bool = False
+    #: Values at the corners, and not in the triangles.
+    spots: Values = field(default_factory=dict)
 
 
 @dataclass
@@ -77,6 +81,8 @@ class Volume:
     origin: NDArray
     sizes: tuple[NDArray, NDArray, NDArray]
     values: Values = field(default_factory=dict)
+    #: The directions of the three sides, one in each row.
+    axes: NDArray = field(default_factory=lambda: np.eye(3))
 
 
 Shape = Points | Paths | Mesh | Volume
@@ -112,6 +118,12 @@ def find_shapes(items: Any) -> list[Shape]:
 
 
 def _read(name: str, item: Any) -> Iterator[Shape]:
+    from ._site import SiteModel
+
+    if isinstance(item, SiteModel):
+        for shape in item.shapes.values():
+            yield replace(shape, name=f"{name} {shape.name}")
+        return
     if isinstance(item, GroundBlock):
         yield from _read_block(name, item, {})
     elif isinstance(item, TargetBodies):

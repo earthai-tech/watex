@@ -96,10 +96,9 @@ class _Writer:
             )
             content: dict[str, Any] = {
                 "origin": shape.origin.tolist(),
-                "axis_u": [1.0, 0.0, 0.0],
-                "axis_v": [0.0, 1.0, 0.0],
-                "axis_w": [0.0, 0.0, 1.0],
             }
+            for axis, way in zip("uvw", shape.axes, strict=True):
+                content[f"axis_{axis}"] = way.tolist()
             for axis, size in zip("uvw", shape.sizes, strict=True):
                 content[f"tensor_{axis}"] = size.tolist()
             geometry = self.add("VolumeGridGeometry", **content)
@@ -128,16 +127,26 @@ class _Writer:
             f"{kind}Element",
             name=shape.name,
             description="",
-            data=self.add_values(shape, where),
+            data=self.add_all(shape, where),
             color=list(_find_color(shape.name)),
             subtype=subtype,
             geometry=geometry,
             **more,
         )
 
-    def add_values(self, shape: Shape, where: str) -> list[str]:
+    def add_all(self, shape: Shape, where: str) -> list[str]:
+        out = self.add_values(shape.values, where)
+        if isinstance(shape, Paths):
+            out += self.add_values(shape.labels, where)
+        if isinstance(shape, (Paths, Mesh)):
+            out += self.add_values(shape.spots, "vertices")
+        return out
+
+    def add_values(
+        self, columns: dict[str, NDArray], where: str
+    ) -> list[str]:
         out = []
-        for name, values in shape.values.items():
+        for name, values in columns.items():
             if values.dtype.kind in "OU":
                 out.append(self.add_words(name, values, where))
                 continue
@@ -154,9 +163,6 @@ class _Writer:
                     **({"colormap": scale} if scale else {}),
                 )
             )
-        if isinstance(shape, Paths):
-            for name, words in shape.labels.items():
-                out.append(self.add_words(name, words, where))
         return out
 
     def add_words(self, name: str, words: NDArray, where: str) -> str:

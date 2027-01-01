@@ -131,6 +131,8 @@ _PUBLIC = {
     "read_ert3d": "io",
     "read_ert3d_dates": "io",
     "write_ert": "io",
+    "SiteModel": "exchange",
+    "read_model": "exchange",
     "write_model": "exchange",
     "write_ert3d": "io",
     "read_ert_dates": "io",

@@ -32,7 +32,8 @@ def write_model(items: Any, path: PathLike) -> Path:
         :func:`~watex.make_block`: ``(ert, [(0, 0), (155, 0)])``.
         A table with ``easting``, ``northing`` and ``elevation`` gives
         places. With ``azimuth``, ``dip`` and ``length`` too, it gives
-        boreholes to drill.
+        boreholes to drill. A :class:`~watex.SiteModel` gives all its
+        shapes, so that a file can change its format.
     path : str or path-like
         ``.omf`` for the Open Mining Format 0.9, which holds all the
         values. ``.dxf`` for the surfaces, the sections and the lines
@@ -45,6 +46,7 @@ def write_model(items: Any, path: PathLike) -> Path:
 
     See Also
     --------
+    read_model : Read such a file.
     write_ert : Write the measurements for another inversion.
 
     Notes

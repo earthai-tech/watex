@@ -12,6 +12,7 @@ Getting started
    field_files
    other_programs
    mining_programs
+   read_mining_files
    arrays
    parameters
    progress
