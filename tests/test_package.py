@@ -53,11 +53,13 @@ LAYERS = {
     "__main__": 11,
 }
 # ``utils`` uses the type names of ``api``, never the opposite. A mesh
-# is made for a survey, and the processing reads the files.
+# is made for a survey, and the processing reads the files. A
+# treatment uses the limits of a water, never the opposite.
 SAME_LAYER = {
     ("utils", "api"),
     ("mesh", "survey"),
     ("processing", "io"),
+    ("treatment", "water"),
 }
 # ``requires`` loads its helper only when the decorated function runs.
 # The names of 0.3 lead to the methods, also when they are used.
