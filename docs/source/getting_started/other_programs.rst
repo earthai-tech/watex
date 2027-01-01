@@ -36,6 +36,9 @@ pyGIMLi and SimPEG are optional:
 
    pip install "watex[pygimli,simpeg]"
 
+This page is about measurements and models. For the results that go to a mine or to an engineer, such as sections, blocks, ore and
+boreholes, see :ref:`guide-mining`. WATex also :ref:`opens the files of these programs <guide-read-mining>`.
+
 A line to try
 -------------
 
