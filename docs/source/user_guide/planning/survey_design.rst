@@ -65,6 +65,8 @@ it step by step.
 Comparison of the arrays
 ------------------------
 
+:ref:`guide-line-design` does this comparison for you, with the noise and the time of your instrument. Here is how it works, step by step.
+
 :func:`~watex.make_survey` knows eight arrays, described in :ref:`arrays`. Compare what five of them cost and what they see, on a quiet place and on a noisy one:
 
 .. code-block:: pycon
@@ -223,6 +225,7 @@ Detailed guides
 .. toctree::
    :maxdepth: 1
 
+   line_design
    survey_design_limits
 
 .. code-dropdown:: /../scripts/generate_user_guide_survey_design.py

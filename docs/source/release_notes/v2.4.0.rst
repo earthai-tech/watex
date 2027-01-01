@@ -18,6 +18,8 @@ Highlights
   true places and with their true volumes. See :ref:`guide-mining`.
 - |Feature| **The files of a mine.** :func:`~watex.read_model` opens the models of Leapfrog and the drawings of AutoCAD. The mine gives the topography of your line, its boreholes and
   its rocks, which you can draw over your section. See :ref:`guide-read-mining`.
+- |Feature| **Which array sees your target?** :class:`~watex.LineDesign` measures it on simulated grounds with the noise of your place, and gives the quickest array that shows it. See
+  :ref:`guide-line-design`.
 - |Feature| **The best dose of a jar test.** :class:`~watex.JarTest` finds the smallest dose that makes a water clear, in one test or in a whole book, and says which tests must be
   done again, higher or lower. See :ref:`guide-jar-tests`.
 - |Feature| **Sensors that lie.** :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant, and gives a clean table. In 51,840 simulated hours
