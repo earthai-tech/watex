@@ -273,6 +273,7 @@ See :ref:`guide-exchange`.
    from_pygimli
    to_simpeg
    from_simpeg
+   write_model
 
 Grids and files of Geosoft and ArcGIS
 -------------------------------------

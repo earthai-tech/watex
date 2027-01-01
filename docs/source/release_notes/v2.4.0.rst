@@ -14,6 +14,8 @@ follows the probes of a small station in a river.
 Highlights
 ----------
 
+- |Feature| **Your results in Leapfrog and AutoCAD.** :func:`~watex.write_model` puts the sections, the ore, the quarry and the boreholes in one ``.omf`` or ``.dxf`` file, at their
+  true places and with their true volumes. See :ref:`guide-mining`.
 - |Feature| **The best dose of a jar test.** :class:`~watex.JarTest` finds the smallest dose that makes a water clear, in one test or in a whole book, and says which tests must be
   done again, higher or lower. See :ref:`guide-jar-tests`.
 - |Feature| **Sensors that lie.** :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant, and gives a clean table. In 51,840 simulated hours

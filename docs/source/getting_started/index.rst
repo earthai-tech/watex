@@ -11,6 +11,7 @@ Getting started
    quickstart
    field_files
    other_programs
+   mining_programs
    arrays
    parameters
    progress
