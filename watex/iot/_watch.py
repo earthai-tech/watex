@@ -90,8 +90,8 @@ _ALERTS = [
     summary="State of the water at each measurement, and the alerts",
     status="experimental",
     assumptions=(
-        "A pollution changes the water faster than usual at this "
-        "place. A slow one is seen only by your limits."
+        "A pollution changes the water more than usual at this "
+        "place, in some hours or in two days."
     ),
 )
 @with_docs(SHARED_DOCS)
@@ -101,7 +101,7 @@ class WaterWatch(BaseSurveyModel):
     Each measurement gets a state:
 
     - ``"green"``: the values are known, and nothing is unusual;
-    - ``"orange"``: the water changed much faster than usual at this
+    - ``"orange"``: the water changed much more than usual at this
       place, and the next measurement confirmed it;
     - ``"red"``: a value is outside your limits. The first one is
       enough;
@@ -122,7 +122,12 @@ class WaterWatch(BaseSurveyModel):
         How many times larger than the usual ones a change must be.
         A smaller number sees more, with more false alerts.
     change : str, default="6h"
-        The value is compared with those of this time before.
+        The value is compared with those of this time before, to see
+        a sudden pollution.
+    slow : str or None, default="2D"
+        The same with a longer time, to see a slow one. With None,
+        there are fewer false alerts, and a pollution that takes a
+        day to come is missed.
     window : str, default="14D"
         Time that says which changes are usual. It follows the
         season.
@@ -160,9 +165,10 @@ class WaterWatch(BaseSurveyModel):
 
     Notes
     -----
-    The change is the value against the median of the last 6 hours. It
-    is compared with the 90 %% quantile of the changes of the last 14
-    days. For the turbidity and the conductivity, it is a ratio.
+    The change is the value against the median of the last 6 hours,
+    and against that of the last 2 days. Each one is compared with the
+    90 %% quantile of such changes in the last 14 days.
+    For the turbidity and the conductivity, it is a ratio.
 
     The rule of three standard deviations looks at the level, not at
     the change. On real rivers, it saw fewer pollutions and gave more
@@ -205,6 +211,7 @@ class WaterWatch(BaseSurveyModel):
         "limits": [Mapping, None],
         "sensitivity": POSITIVE,
         "change": DURATION,
+        "slow": [*DURATION, None],
         "window": DURATION,
         "confirm": COUNT,
         "quiet": DURATION,
@@ -216,6 +223,7 @@ class WaterWatch(BaseSurveyModel):
         *,
         sensitivity: float = 3.0,
         change: str = "6h",
+        slow: str | None = "2D",
         window: str = "14D",
         confirm: int = 2,
         quiet: str = "6h",
@@ -224,6 +232,7 @@ class WaterWatch(BaseSurveyModel):
         self.limits = limits
         self.sensitivity = sensitivity
         self.change = change
+        self.slow = slow
         self.window = window
         self.confirm = confirm
         self.quiet = quiet
@@ -285,6 +294,13 @@ class WaterWatch(BaseSurveyModel):
             raise ValidationError(
                 "`window` must be at least 4 times `change`."
             )
+        self._times = [self.change]
+        if self.slow is not None:
+            if pd.Timedelta(self.slow) <= pd.Timedelta(self.change):
+                raise ValidationError(
+                    "`slow` must be longer than `change`, or None."
+                )
+            self._times.append(self.slow)
         self._names, self._step, self._site = names, step, name
         self._visits = _read_dates(visits, name)
         table = fill_slots(frame, step)
@@ -419,7 +435,8 @@ class WaterWatch(BaseSurveyModel):
             quantity: ``low``, ``high``, the limits; ``relative``,
             True for a ratio; ``before``, the number of measurements
             whose median is compared with the new one; and
-            ``change``, the change that is unusual.
+            ``change``, the change that is unusual. ``slow_before``
+            and ``slow_change`` are the same for a slow pollution.
         """
         self._check_fitted()
         size = self._size(self.change)
@@ -427,16 +444,21 @@ class WaterWatch(BaseSurveyModel):
         for name in self._names:
             low, high = self._limits.get(name, (None, None))
             kind = KINDS.get(name, _OTHER)
-            usual = self._changes[name]["limit"].iloc[-1]
+            ends = self._changes[name][["sudden", "slow"]].iloc[-1]
             if kind.relative:
-                usual = np.exp(usual)
+                ends = np.exp(ends)
             out[name] = {
                 "low": _finite(low),
                 "high": _finite(high),
                 "relative": kind.relative,
                 "before": size,
-                "change": _finite(usual),
+                "change": _finite(ends["sudden"]),
             }
+            if self.slow is not None:
+                out[name] |= {
+                    "slow_before": self._size(self.slow),
+                    "slow_change": _finite(ends["slow"]),
+                }
         last = self.data_["date"].iloc[-1]
         return {
             "site": self._site,
@@ -530,7 +552,6 @@ class WaterWatch(BaseSurveyModel):
         """Return the state of each row, from the rows before it."""
         n = len(table)
         flood = self._find_floods(table)
-        visited = self._find_visits(table["date"])
         level = np.zeros(n, dtype=int)
         reasons = np.full(n, "", dtype=object)
         learning = np.zeros(n, dtype=bool)
@@ -542,17 +563,9 @@ class WaterWatch(BaseSurveyModel):
             wrong = (values < low) | (values > high)
             stuck = self._find_stuck(values)
             good = values.mask(wrong | stuck)
-            moved = self._compare(name, good, kind)
-            size = moved["change"].abs()
-            over = size > moved["limit"]
-            # The same side, in measurements that follow each other.
-            side = np.sign(moved["change"]).where(over, 0.0)
-            same = side.ne(0)
-            for k in range(1, self.confirm):
-                same &= side.eq(side.shift(k))
-            unusual = self._follow(moved, same & ~flood & ~visited)
-            if kind.relative:
-                moved["before"] = np.exp(moved["before"])
+            unusual, moved = self._find_changes(
+                name, good, kind, flood, table["date"]
+            )
             changes[name] = moved
             least, most = self._limits.get(name, (-np.inf, np.inf))
             outside = ((good < least) | (good > most)).to_numpy()
@@ -596,14 +609,56 @@ class WaterWatch(BaseSurveyModel):
         states["learning"] = learning
         return states, changes
 
+    def _find_changes(
+        self,
+        name: str,
+        values: pd.Series,
+        kind: Kind,
+        flood: pd.Series,
+        date: pd.Series,
+    ) -> tuple[NDArray, pd.DataFrame]:
+        """Find the sudden changes, then the slow ones."""
+        unusual = np.zeros(len(values), dtype=bool)
+        kept = None
+        for time in self._times:
+            moved = self._compare(name, values, kind, time)
+            over = moved["change"].abs() > moved["limit"]
+            # The same side, in measurements that follow each other.
+            side = np.sign(moved["change"]).where(over, 0.0)
+            same = side.ne(0)
+            for k in range(1, self.confirm):
+                same &= side.eq(side.shift(k))
+            same &= ~self._find_visits(date, time)
+            if kept is None:
+                same &= ~flood
+            else:
+                # A flood stays in the level before for that long.
+                size = self._size(time)
+                recent = flood.rolling(size + 1, min_periods=1).max()
+                same &= recent.eq(0)
+            found = self._follow(moved, same, self._size(time))
+            if kept is None:
+                kept = moved
+                kept["sudden"] = moved["limit"]
+                kept["slow"] = np.nan
+            else:
+                kept["slow"] = moved["limit"]
+                new = found & ~unusual
+                columns = ["change", "limit", "before"]
+                kept.loc[new, columns] = moved.loc[new, columns]
+            unusual |= found
+        if kind.relative:
+            kept["before"] = np.exp(kept["before"])
+        return unusual, kept
+
     def _compare(
-        self, name: str, values: pd.Series, kind: Kind
+        self, name: str, values: pd.Series, kind: Kind, time: str
     ) -> pd.DataFrame:
         """Compare each value with the hours and the days before."""
         level = values
         if kind.relative:
             level = np.log(values.clip(lower=_FLOOR.get(name, 1e-6)))
-        size = self._size(self.change)
+        size = self._size(time)
         before = level.shift(1).rolling(
             size, min_periods=max(2, size // 2)
         )
@@ -627,7 +682,7 @@ class WaterWatch(BaseSurveyModel):
         )
 
     def _follow(
-        self, moved: pd.DataFrame, start: pd.Series
+        self, moved: pd.DataFrame, start: pd.Series, after: int
     ) -> NDArray:
         """Keep an alert until the water is as it was before.
 
@@ -640,7 +695,7 @@ class WaterWatch(BaseSurveyModel):
         begins = start.to_numpy(dtype=bool)
         before = moved["before"].to_numpy(dtype=float, copy=True)
         out = np.zeros(len(level), dtype=bool)
-        longest, after = self._size(_HOLD), self._size(self.change)
+        longest = self._size(_HOLD)
         free = 0
         for i in np.flatnonzero(begins):
             if i < free:
@@ -678,14 +733,12 @@ class WaterWatch(BaseSurveyModel):
         limit = limit.fillna(float(max(24, self._size("1D"))))
         return (run > limit) & values.notna()
 
-    def _find_visits(self, date: pd.Series) -> pd.Series:
+    def _find_visits(self, date: pd.Series, time: str) -> pd.Series:
         """Mark the hours after a cleaning, when a probe jumps."""
         out = pd.Series(False, index=date.index)
         for when in self._visits:
             wait = date - when
-            out |= (wait > -self._step) & (
-                wait <= pd.Timedelta(self.change)
-            )
+            out |= (wait > -self._step) & (wait <= pd.Timedelta(time))
         return out
 
     def _find_floods(self, table: pd.DataFrame) -> pd.Series:
