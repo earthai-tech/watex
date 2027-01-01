@@ -35,7 +35,7 @@ Why the highest sample is not enough
 ------------------------------------
 
 Take the real waters that leave old mines near Silverton, in Colorado, measured for years by the :abbr:`USGS (United States Geological Survey)` (`open data
-<https://www.sciencebase.gov/catalog/item/656ea8c9d34ecaabeadac744>`__). Draw some samples of a mine, and compare with all its samples. How often is the real 95 percent
+<https://www.sciencebase.gov/catalog/item/656ea8c9d34ecaabeadac744>`__). For 65 series of at least 25 analyses, draw some samples 13 times, and compare with all its samples. How often is the real 95 percent
 level covered?
 
 .. list-table::
@@ -46,16 +46,16 @@ level covered?
      - Highest sample
      - Value of WATex
    * - 4
-     - 23 %
+     - 27 %
      - 87 %
    * - 8
-     - 43 %
-     - 87 to 91 %
+     - 40 %
+     - 89 %
    * - 12
-     - 59 %
-     - 87 to 91 %
+     - 60 %
+     - 92 %
 
-The price of this safety: with 8 samples, the value of WATex is usually 1.65 times the real level. More samples bring it down.
+The price of this safety: the value of WATex is usually 1.5 to 1.9 times the real level, and the treatment is a little larger than needed.
 
 Theory
 ------

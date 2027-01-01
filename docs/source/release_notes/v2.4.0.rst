@@ -27,7 +27,7 @@ Highlights
 - |Feature| **How much water enters a pit.** :class:`~watex.PitInflow` gives the flow that a mine must pump, with its range, and how much the wells around it fall. The mine's own flow can
   calibrate it. See :ref:`guide-pit-inflow`.
 - |Feature| **The value to plan for.** :class:`~watex.WaterSource` uses a few samples of two seasons to find the level that a water stays under 95 % of the time. On real waters of
-  old mines in Colorado, the highest of 4 samples reached this level in 23 % of the cases, and the value of WATex in 87 %. See :ref:`guide-water-source`.
+  old mines in Colorado, the highest of 4 samples reached this level in 27 % of the cases, and the value of WATex in 87 %. See :ref:`guide-water-source`.
 - |Feature| **Several treatments in a row.** :class:`~watex.TreatmentTrain` follows each substance through the steps, and ``propose`` compares the trains. It says "to test"
   when nobody published a number. See :ref:`guide-treatment-train`.
 - |Feature| **No result, no water.** :class:`~watex.BatchRelease` releases, holds or rejects each batch of treated water. A missing analysis never means a good one. See
