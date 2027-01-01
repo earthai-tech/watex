@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
@@ -19,7 +19,10 @@ from ..utils.validation import check_option
 from ._limits import (
     ACCEPTABILITY,
     HEALTH,
+    IRRIGATION,
+    LIVESTOCK,
     PH_RANGE,
+    USES,
     irrigation_table,
 )
 from ._treatment import SCALES, suggest
@@ -68,7 +71,8 @@ class WaterQuality(BaseSurveyModel):
     limits : dict, optional
         Your national limits for health, in mg/L. They replace those
         of the World Health Organization (WHO) for the substances you
-        name: ``{"fluoride": 1.0}``.
+        name: ``{"fluoride": 1.0}``. Give one for ``"cyanide"`` if
+        your water has some: WATex has no limit for it.
     %(verbose)s
 
     Attributes
@@ -226,12 +230,18 @@ class WaterQuality(BaseSurveyModel):
                 "No E. coli count was given. Chemistry alone does not "
                 "show that the water is safe to drink."
             )
+        if "cyanide" in frame and "cyanide" not in health:
+            log.append(
+                "The cyanide was read but not compared. Give your "
+                "national limit: `limits={'cyanide': ...}`."
+            )
+        self._health = health
         return self._finish(log)
 
     def _health_limits(self) -> dict[str, float]:
         given = dict(self.limits or {})
         for name, value in given.items():
-            check_option(name, HEALTH, "limits")
+            check_option(name, [*HEALTH, "cyanide"], "limits")
             if not value > 0:
                 raise ValidationError(
                     f"The limit of {name!r} must be greater than "
@@ -414,6 +424,147 @@ class WaterQuality(BaseSurveyModel):
         check_option(scale, SCALES, "scale")
         return suggest(self._passed, scale)
 
+    def uses(
+        self,
+        discharge: Mapping[str, float] | None = None,
+        *,
+        needed: Mapping[str, Sequence[str]] | None = None,
+    ) -> pd.DataFrame:
+        """Compare each sample with the limits of four uses.
+
+        Parameters
+        ----------
+        discharge : dict, optional
+            Limits of your permit to release water in a river, in
+            mg/L: ``{"arsenic": 0.1, "cyanide": 1.0}``. WATex has none
+            because each country and each permit has its own.
+        needed : dict, optional
+            Substances that a use must have measured, for example
+            ``{"irrigation": ["arsenic", "cadmium"]}``. By default,
+            every substance that has a limit for this use, and the
+            germs for drinking.
+
+        Returns
+        -------
+        DataFrame
+            One row for each sample and each use: ``decision``, the
+            substances ``above`` their limit, and those
+            ``not_measured``. The decision is ``"above a limit"``,
+            ``"unknown"`` if a needed substance is not measured,
+            ``"with care"`` if the soil or the taste may suffer, or
+            ``"within the limits"``.
+
+        Notes
+        -----
+        Limits of irrigation and livestock come from Ayers and Westcot
+        (1985), FAO paper 29. ``"within the limits"`` never means that
+        people can drink the water: it must still be treated against
+        germs, and controlled by a laboratory.
+
+        Examples
+        --------
+        >>> import pandas as pd
+        >>> import watex as wx
+        >>> lab = pd.DataFrame({"site": ["Pit"], "As": [0.06]})
+        >>> water = wx.WaterQuality().fit(lab)
+        >>> farm = ("irrigation", "livestock")
+        >>> only = {use: ["arsenic"] for use in farm}
+        >>> table = water.uses(needed=only)
+        >>> table[["use", "decision"]].values.tolist()[:3]
+        [['drinking', 'above a limit'], ['irrigation', \
+'within the limits'], ['livestock', 'within the limits']]
+        """
+        self._check_fitted()
+        needed = dict(needed or {})
+        for name in needed:
+            check_option(name, USES, "needed")
+        limits = {
+            "drinking": self._health,
+            "irrigation": IRRIGATION,
+            "livestock": LIVESTOCK,
+            "discharge": dict(discharge or {}),
+        }
+        frame = self.data_.reset_index(drop=True)
+        below = frame.attrs.get("below", {})
+        rows = []
+        for use, known in limits.items():
+            known = {n: float(v) for n, v in known.items()}
+            asked = list(needed.get(use, known))
+            if use == "drinking" and use not in needed:
+                asked.append("e_coli")
+            for i, site in enumerate(self.site_):
+                above, lost = self._compare(
+                    frame, below, known, asked, i
+                )
+                care = []
+                if use == "irrigation":
+                    line = self.irrigation_.iloc[i]
+                    above += list(line.index[line == "severe"])
+                    care = list(line.index[line == "moderate"])
+                    if use not in needed and not line["salinity"]:
+                        lost.append("conductivity")
+                if use == "drinking":
+                    germs = _counts(frame)[i : i + 1]
+                    above += ["e_coli"] * int((germs > 0).sum())
+                    line = self._passed
+                    line = line[line.index == i]
+                    care = list(
+                        line["substance"][line["kind"] != "health"]
+                    )
+                no_limits = use == "discharge" and not known
+                if above:
+                    decision = "above a limit"
+                elif lost or no_limits:
+                    decision = "unknown"
+                else:
+                    decision = (
+                        "with care" if care else "within the limits"
+                    )
+                rows.append(
+                    {
+                        "site": site,
+                        "use": use,
+                        "decision": decision,
+                        "above": ", ".join(above),
+                        "care": ", ".join(care),
+                        "not_measured": "no limits given"
+                        if no_limits
+                        else ", ".join(lost),
+                    }
+                )
+        table = pd.DataFrame(rows)
+        order = np.argsort(
+            np.tile(np.arange(len(self.site_)), len(USES)),
+            kind="stable",
+        )
+        return table.iloc[order].reset_index(drop=True)
+
+    @staticmethod
+    def _compare(
+        frame: pd.DataFrame,
+        below: Mapping[str, Mapping[int, float]],
+        limits: Mapping[str, float],
+        asked: Sequence[str],
+        row: int,
+    ) -> tuple[list[str], list[str]]:
+        """Return what passes a limit, and what nobody knows."""
+        above, lost = [], []
+        for name in dict.fromkeys([*limits, *asked]):
+            if name in frame and name != "e_coli":
+                value = frame[name].iloc[row]
+            elif name in frame:
+                value = _counts(frame)[row]
+            else:
+                value = np.nan
+            limit = limits.get(name, np.inf)
+            coarse = below.get(name, {}).get(row, 0) > limit
+            if np.isnan(value) or coarse:
+                if name in asked:
+                    lost.append(name)
+            elif value > limit:
+                above.append(name)
+        return above, lost
+
     def to_frame(self) -> pd.DataFrame:
         """Return the results, one row for each sample."""
         self._check_fitted()
@@ -453,8 +604,10 @@ def _names(sites: NDArray[np.object_]) -> str:
 
 def _counts(frame: pd.DataFrame) -> NDArray[np.float64]:
     """Return the E. coli counts. "<1" means that none was found."""
-    counts = frame["e_coli"].to_numpy(copy=True)
-    for row, limit in frame.attrs["below"].get("e_coli", {}).items():
+    counts = _column(frame, "e_coli").copy()
+    for row, limit in (
+        frame.attrs.get("below", {}).get("e_coli", {}).items()
+    ):
         counts[row] = 0.0 if limit <= 1 else np.nan
     return counts
 

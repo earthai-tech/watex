@@ -165,6 +165,30 @@ The second result is the :term:`sodium adsorption ratio`. F3 has much sodium for
 calcium and magnesium, and is a problem for sensitive plants. The effect on the soil
 needs the conductivity, which these analyses do not have, so that column stays empty.
 
+.. _guide-water-uses:
+
+Drink, irrigate, give to cattle or release
+------------------------------------------
+
+One water can be bad to drink and good for a field. ``uses`` compares each sample with the limits of each use: those of the WHO for people, of the FAO for crops
+and cattle, and yours for a discharge, in mg/L:
+
+.. code-block:: pycon
+
+   >>> few = {"irrigation": ["fluoride", "arsenic"], "livestock": ["fluoride", "arsenic"]}
+   >>> uses = water.uses({"nitrate": 50}, needed=few)
+   >>> print(uses.loc[uses["use"] == "irrigation", ["site", "decision", "above"]].to_string())
+      site           decision     above
+   1    F1  within the limits
+   5    F2  within the limits
+   9    F3      above a limit  fluoride
+   13   F4      above a limit  fluoride
+
+``needed`` names what must be known for a use. By default it is every substance with a limit, and the decision is ``"unknown"`` as long as one is missing. See ``not_measured`` for the
+list. A laboratory can also measure cyanide, beryllium, cobalt, lithium, molybdenum and vanadium, which count for crops or near a mine.
+
+To plan a treatment or a field, use :class:`~watex.WaterSource` first: a few samples rarely contain the worst day. See :ref:`guide-mine-water`.
+
 Results of a sample
 -------------------
 

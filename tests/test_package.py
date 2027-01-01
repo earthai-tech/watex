@@ -46,6 +46,7 @@ LAYERS = {
     "boreholes": 8,
     "exchange": 8,
     "supply": 8,
+    "iot": 8,
     "pipeline": 8,
     "workflows": 9,
     "methods": 9,
@@ -53,11 +54,13 @@ LAYERS = {
     "__main__": 11,
 }
 # ``utils`` uses the type names of ``api``, never the opposite. A mesh
-# is made for a survey, and the processing reads the files.
+# is made for a survey, and the processing reads the files. A
+# treatment uses the limits of a water, never the opposite.
 SAME_LAYER = {
     ("utils", "api"),
     ("mesh", "survey"),
     ("processing", "io"),
+    ("treatment", "water"),
 }
 # ``requires`` loads its helper only when the decorated function runs.
 # The names of 0.3 lead to the methods, also when they are used.
@@ -142,6 +145,18 @@ assert not heavy, heavy
     subprocess.run(
         [sys.executable, "-c", code], check=True, cwd=ROOT.parent
     )
+
+
+def test_each_method_has_a_good_reference():
+    """One bad reference stops `show_methods` for everybody."""
+    for name in watex._PUBLIC:
+        getattr(watex, name)
+    table = watex.show_methods()
+    assert {"iot.water_watch", "supply.service_cost"} <= set(
+        table["name"]
+    )
+    for name in table["name"][table["doi"] != ""]:
+        assert "doi.org/10." in watex.cite(name)
 
 
 def test_each_public_name_is_in_the_api_reference():

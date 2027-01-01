@@ -109,6 +109,12 @@ truth. The page of each command describes its ground.
    * - ``plant``
      - A folder with the records of a treatment plant, its jar tests and its hand samples
      - :ref:`guide-jar-tests`, :ref:`guide-plant-sensors`, :ref:`guide-dose-advice`, :ref:`guide-plant-operation`, :ref:`guide-flood-forecast`
+   * - ``mine-water``
+     - A folder with the samples of the water of a mine, its flow, its treated batches and the costs of the service
+     - :ref:`guide-mine-water`
+   * - ``station``
+     - A folder with the records of a station, its visits, pollutions, samples and parts, and a river with three stations
+     - :ref:`guide-water-stations`
    * - ``campaign``
      - A folder with the surveys of four villages, and real boreholes
      - :ref:`cli-campaign`

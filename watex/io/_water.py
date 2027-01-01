@@ -21,20 +21,33 @@ TRACES = (
     "antimony",
     "arsenic",
     "barium",
+    "beryllium",
     "boron",
     "cadmium",
     "chromium",
+    "cobalt",
     "copper",
+    "cyanide",
     "iron",
     "lead",
+    "lithium",
     "manganese",
     "mercury",
+    "molybdenum",
     "nickel",
     "selenium",
     "uranium",
+    "vanadium",
     "zinc",
 )
-_OTHERS = ("alkalinity", "ph", "conductivity", "tds")
+_OTHERS = (
+    "alkalinity",
+    "ph",
+    "conductivity",
+    "tds",
+    "chlorine",
+    "suspended_solids",
+)
 _COUNTS = ("turbidity", "e_coli")
 UNITS = ("mg/L", "meq/L", "mmol/L")
 # One mg/L of CaCO3 is 1/50.04 meq/L.
@@ -143,6 +156,8 @@ def to_numbers(
     values = np.full(len(column), np.nan)
     limits: dict[int, float] = {}
     for i, cell in enumerate(column):
+        if cell is None:
+            continue
         if isinstance(cell, str):
             less = _LESS.fullmatch(cell)
             if less:

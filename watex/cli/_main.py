@@ -16,6 +16,8 @@ import numpy as np
 from ..exceptions import SurveyError, WatexError, WatexWarning
 from ._options import (
     _two_numbers,
+    _values,
+    _whole_numbers,
     add_look,
     add_options,
     describe_views,
@@ -69,6 +71,19 @@ METHODS = {
         "",
         "turbidity some hours ahead, from the rain",
     ),
+    "pit-inflow": ("", "water that a mine must pump out of its pit"),
+    "water-source": ("", "values to plan for, from some samples"),
+    "treatment-train": (
+        "",
+        "water after several treatments, or the ones to choose",
+    ),
+    "batches": ("", "treated water to release, to hold or to reject"),
+    "irrigation": ("", "area, salt and metals of an irrigation"),
+    "service-cost": ("", "price of a cubic metre, and its risk"),
+    "water-watch": ("", "state of a water, and the alerts to send"),
+    "probe-correction": ("", "probes corrected from the cleanings"),
+    "station-network": ("", "where on a river a pollution came in"),
+    "station-power": ("", "solar panel and battery of a station"),
 }
 #: Methods that are not steps of a pipeline.
 DIRECT = {
@@ -76,7 +91,21 @@ DIRECT = {
     "plant-sensors": "SensorCheck",
     "dose": "DoseAdvisor",
     "flood-forecast": "TurbidityForecast",
+    "pit-inflow": "PitInflow",
+    "water-source": "WaterSource",
+    "treatment-train": "TreatmentTrain",
+    "batches": "BatchRelease",
+    "irrigation": "IrrigationPlan",
+    "service-cost": "ServiceCost",
+    "water-watch": "WaterWatch",
+    "probe-correction": "ProbeCorrection",
+    "station-network": "StationNetwork",
+    "station-power": "StationPower",
 }
+#: Those of them that learn from the records of a plant.
+PLANT = ("jar-tests", "plant-sensors", "dose", "flood-forecast")
+#: Those that read the messages of a station.
+STATIONS = ("water-watch", "probe-correction", "station-network")
 #: Commands that also need the electrical section of the line.
 GUIDED = ("sp-section", "hydraulic-section")
 OTHERS = {
@@ -92,7 +121,10 @@ RIVERS = ("turbidity", "rating", "gaps", "flux", "contaminants")
 #: Those that add the flux over the time.
 LOADS = ("flux", "contaminants")
 #: Arguments of ``fit`` that have their own word in a terminal.
-_ASKED = {"surveys", "samples", "outlet", "inputs", "substance"}
+_ASKED = {
+    *("surveys", "samples", "outlet", "inputs", "substance"),
+    *("visits", "parts"),
+}
 #: Its samples come from boreholes, and not from a river.
 WASTE = "water-content"
 #: Methods that read several files.
@@ -208,9 +240,9 @@ def _class_of(name: str) -> Any:
 
         return TimeLapse
     if name in DIRECT:
-        from .. import treatment
+        import watex
 
-        return getattr(treatment, DIRECT[name])
+        return getattr(watex, DIRECT[name])
     from ..pipeline._plugins import make_step
 
     method = METHODS.get(name, (name,))[0]
@@ -221,6 +253,9 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
     method = _class_of(name)
     parser.description = _first_line(method)
     several = name in SEVERAL
+    if name == "pit-inflow":
+        _build_pit(parser, method)
+        return
     parser.add_argument(
         "data",
         metavar="DATE=FILE" if name == "timelapse" else "FILE",
@@ -234,7 +269,7 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         reading,
         method.fit,
         # The samples of a river have their own words.
-        skip=_ASKED
+        skip=(_ASKED | {"lines"})
         - ({"samples"} if name in (WASTE, "plant-sensors") else set()),
     )
     if name == "timelapse":
@@ -246,13 +281,19 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
     if name in GUIDED:
         _add_guide(reading, name)
     settings = parser.add_argument_group("settings of the method")
-    skip = {"limits"} if name in DIRECT else set()
+    skip = {"limits"} if name in (*PLANT, "water-watch") else set()
     init = add_options(
         settings, method.__init__, doc=method, skip=skip
     )
     if name in ("dose", "plant-sensors"):
         init += _add_plant(settings, name)
+    if name in STATIONS:
+        init += _add_station(reading, settings, name)
+    if name == "treatment-train":
+        _add_train(settings)
     results = parser.add_argument_group("results")
+    if name == "water-watch":
+        _add_alerts(results)
     _add_files(results)
     plot = []
     if hasattr(method, "plot"):
@@ -289,6 +330,12 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
             choices=["home", "village", "plant"],
             help="Propose treatments, up to this size.",
         )
+        results.add_argument(
+            "--uses",
+            action="store_true",
+            help="Say if each sample is good to drink, for the crops "
+            "and for the cattle. --table writes it.",
+        )
     if name == "budget":
         _add_budget(reading, results)
     if name in RIVERS:
@@ -299,6 +346,103 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         _names={"init": init, "fit": fit, "plot": plot},
         _options=[*init, *fit, *plot],
     )
+
+
+def _build_pit(parser: argparse.ArgumentParser, method: Any) -> None:
+    """Ask for a pit, which has numbers and no file."""
+    settings = parser.add_argument_group("the pit and its ground")
+    init = add_options(settings, method.__init__, doc=method)
+    fit = add_options(settings, method.fit)
+    results = parser.add_argument_group("results")
+    results.add_argument(
+        "--well",
+        action="append",
+        type=float,
+        metavar="NUMBER",
+        help="Distance of a well from the center of the pit (m), to "
+        "know how much its water falls. Repeat it for each well.",
+    )
+    _add_files(results)
+    parser.set_defaults(
+        _run=_run_method,
+        _method=method,
+        _names={"init": init, "fit": fit, "plot": []},
+        _options=[*init, *fit],
+    )
+
+
+def _add_train(group: argparse._ArgumentGroup) -> None:
+    """Let WATex choose the steps, or plan for the worst days."""
+    for action in group._group_actions:
+        if action.dest == "steps":
+            action.required = False
+            action.help = (
+                "Treatment, from the raw water to the tank. Repeat "
+                "it for each one. Without it, WATex proposes some."
+            )
+    group.add_argument(
+        "--scale",
+        choices=["home", "village", "plant"],
+        default="village",
+        help="Largest installation to propose, without --steps. "
+        "[default: village]",
+    )
+    group.add_argument(
+        "--wet-months",
+        type=_whole_numbers,
+        metavar="N[,N...]",
+        help="Months of the rain, such as 5,6,7, as for watex "
+        "water-source.",
+    )
+    group.add_argument(
+        "--each-sample",
+        action="store_true",
+        help="Treat each sample, and not the values to plan for.",
+    )
+
+
+def _run_train(model: Any, values: argparse.Namespace) -> Any:
+    """Fit the train, or return the table of the proposed ones."""
+    from ..io import read_water
+    from ..water import WaterSource
+
+    water = read_water(
+        values.data, **given(values, values._names["fit"])
+    )
+    use = {
+        n: getattr(model, n)
+        for n in ("use", "limits")
+        if getattr(model, n) is not None
+    }
+    if len(water) > 1 and not values.each_sample:
+        months = values.wet_months
+        water = WaterSource(wet_months=months, **use).fit(water)
+        print(f"Values to plan for, from {len(water.data_)} samples.")
+    if model.steps is None:
+        return model.propose(water, scale=values.scale, **use)
+    model.fit(water)
+    return None
+
+
+def _show_mine(model: Any) -> None:
+    """Print the table of a method for the water of a mine."""
+    if hasattr(model, "drawdown"):
+        return
+    table = model.to_frame()
+    if hasattr(model, "released_") and "decision" in table:
+        table = table[table["decision"] != "release"]
+        if table.empty:
+            print("Every batch can leave.")
+            return
+    print(_plain_table(table))
+    effects = getattr(model, "effects_", None)
+    if effects is not None and len(effects):
+        print("Result of the year at the two ends of each range:")
+        print(_plain_table(effects))
+
+
+def _plain_table(table: Any) -> str:
+    return table.to_string(index=False, na_rep="", float_format=_short)
 
 
 def _add_river(
@@ -372,6 +516,102 @@ def _add_plant(group: argparse._ArgumentGroup, name: str) -> list[str]:
         "--limits", type=read, default=argparse.SUPPRESS, **how
     )
     return ["limits"]
+
+
+def _add_station(
+    reading: argparse._ArgumentGroup,
+    settings: argparse._ArgumentGroup,
+    name: str,
+) -> list[str]:
+    """Ask for the visits, and for the limits of a place."""
+    reading.add_argument(
+        "--visits",
+        metavar="FILE",
+        required=name == "probe-correction",
+        help="Notes of the cleanings: date, quantity, before, after, "
+        "standard and reading."
+        if name == "probe-correction"
+        else "Table with the date of each cleaning. A clean probe "
+        "jumps, and this is not an alert.",
+    )
+    if name != "water-watch":
+        return []
+    settings.add_argument(
+        "--limits",
+        action="append",
+        type=pair(_values),
+        default=argparse.SUPPRESS,
+        metavar="NAME=[LOW,]HIGH",
+        help="Limit of this place, such as turbidity=50 or "
+        "ph=6.5,8.5. Repeat it for each quantity.",
+    )
+    return ["limits"]
+
+
+def _add_alerts(group: argparse._ArgumentGroup) -> None:
+    group.add_argument(
+        "--sms",
+        action="store_true",
+        help="Write the text of each alert, ready to send.",
+    )
+    group.add_argument(
+        "--rules",
+        type=Path,
+        metavar="FILE",
+        help="Write the rules of today in a .json file, for the board "
+        "of the station.",
+    )
+    group.add_argument(
+        "--events",
+        metavar="FILE",
+        help="What really happened, with start and end: count what "
+        "the alerts saw and missed.",
+    )
+    group.add_argument(
+        "--samples",
+        metavar="FILE",
+        help="With --events, analyses with date and confirmed.",
+    )
+
+
+def _fit_station(model: Any, values: argparse.Namespace) -> None:
+    options = given(values, values._names["fit"])
+    if values._method.__name__ != "StationNetwork":
+        options["visits"] = values.visits
+    model.fit(values.data, **options)
+
+
+def _show_station(model: Any, values: argparse.Namespace) -> None:
+    """Print the alerts, the reaches or the errors of the probes."""
+    from ..io._table import read_table
+    from ..iot import AlertReview
+
+    table = model.to_frame()
+    if not hasattr(model, "alerts_"):
+        print(_plain_table(table))
+        if hasattr(model, "reaches_") and model.hours_ >= 0:
+            visits = values.visits
+            if visits is not None:
+                visits, _ = read_table(visits)
+            print("Where each pollution came in:")
+            print(_plain_table(model.locate(visits=visits)))
+        return
+    if values.sms:
+        print("\n".join(model.messages()) or "No alert.")
+    elif table.empty:
+        print("No alert.")
+    else:
+        keep = ["start", "end", "state", "reason"]
+        print(_plain_table(table[keep]))
+    if values.rules:
+        print(f"Written: {model.write_rules(values.rules)}")
+    if values.events:
+        review = AlertReview()
+        review.fit(model, values.events, samples=values.samples)
+        print()
+        _show_summary(review, [])
+    elif values.samples:
+        raise _usage("--samples needs --events")
 
 
 def _show_plant(model: Any, values: argparse.Namespace) -> None:
@@ -594,6 +834,8 @@ def _run_method(values: argparse.Namespace) -> None:
         raise _usage(f"{words} needs --figure FILE")
     _check_files(values)
     settings = given(values, names["init"])
+    if values._method.__name__ == "TreatmentTrain":
+        settings.setdefault("steps", None)
     model = values._method(verbose=values.verbose, **settings)
     if getattr(values, "ip", False):
         from ..geophysics.ip import IP
@@ -601,6 +843,21 @@ def _run_method(values: argparse.Namespace) -> None:
         model.set_params(ert=IP())
     if hasattr(values, "inputs"):
         _fit_budget(model, values)
+    elif hasattr(values, "well"):
+        model.fit(**given(values, names["fit"]))
+    elif hasattr(values, "each_sample"):
+        proposed = _run_train(model, values)
+        if proposed is not None:
+            if values.figure:
+                raise _usage("--figure needs --steps")
+            print(_plain_table(proposed))
+            for note in proposed.attrs["log"]:
+                print(textwrap.fill(f"Note: {note}", 78))
+            if values.table:
+                _write_table(proposed, values.table)
+            return
+    elif hasattr(values, "visits"):
+        _fit_station(model, values)
     elif hasattr(values, "samples") and "samples" not in names["fit"]:
         river = _find_river(values)
         if getattr(values, "contents", None):
@@ -621,8 +878,16 @@ def _run_method(values: argparse.Namespace) -> None:
         _show_summary(model, values._options, tuple(model._results))
     else:
         _show_summary(model, values._options)
-    if type(model).__name__ in DIRECT.values():
+    if type(model).__name__ in [DIRECT[n] for n in PLANT]:
         _show_plant(model, values)
+    elif hasattr(values, "visits"):
+        _show_station(model, values)
+    elif type(model).__name__ in DIRECT.values():
+        _show_mine(model)
+    if getattr(values, "well", None):
+        falls = model.drawdown(values.well)
+        for place, fall in zip(values.well, falls, strict=True):
+            print(f"Water at {place:g} m falls by {fall:.3g} m")
     if hasattr(model, "balance_"):
         table = model.table_.reset_index()
         print(table.to_string(index=False, float_format=_short))
@@ -658,6 +923,9 @@ def _run_method(values: argparse.Namespace) -> None:
         plan = model.treatment(values.treatment)
         print()
         _show_treatment(plan)
+    if getattr(values, "uses", False):
+        print()
+        print(_plain_table(model.uses()))
     if values.table:
         _write_table(_river_table(model, values), values.table)
     if values.figure:
@@ -702,6 +970,8 @@ def _show_substances(table: Any) -> None:
 
 def _river_table(model: Any, values: argparse.Namespace) -> Any:
     """Return the series or the loads of a river, or the results."""
+    if getattr(values, "uses", False):
+        return model.uses()
     if getattr(values, "by", None):
         return model.by(values.by).reset_index()
     if getattr(values, "station", None):
@@ -710,7 +980,7 @@ def _river_table(model: Any, values: argparse.Namespace) -> Any:
         return model.data_
     if getattr(values, "water", None):
         return model.advise(values.water)
-    for name in ("clean_", "tested_"):
+    for name in ("clean_", "corrected_", "tested_"):
         if hasattr(model, name):
             return getattr(model, name)
     if hasattr(model, "balance_"):

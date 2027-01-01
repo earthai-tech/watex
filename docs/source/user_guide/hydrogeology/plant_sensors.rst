@@ -142,6 +142,8 @@ Real sensors have more kinds of faults than these.
 Options and limits
 ------------------
 
+The same check reads a :ref:`station in a river <guide-station-files>`, with ``site`` to choose one of several.
+
 .. list-table::
    :header-rows: 1
    :widths: 24 18 58

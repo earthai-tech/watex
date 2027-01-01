@@ -42,6 +42,16 @@ First run
    plant-sensors      wrong values of the sensors of a plant
    dose               dose of coagulant for a new water, with a range
    flood-forecast     turbidity some hours ahead, from the rain
+   pit-inflow         water that a mine must pump out of its pit
+   water-source       values to plan for, from some samples
+   treatment-train    water after several treatments, or the ones to choose
+   batches            treated water to release, to hold or to reject
+   irrigation         area, salt and metals of an irrigation
+   service-cost       price of a cubic metre, and its risk
+   water-watch        state of a water, and the alerts to send
+   probe-correction   probes corrected from the cleanings
+   station-network    where on a river a pollution came in
+   station-power      solar panel and battery of a station
 
 Each name is a command: ``watex erp --help`` explains the first one.
 
@@ -82,8 +92,12 @@ Choose a method
      - ``rating``
    * - Analyses of the suspended matter or of the sediment
      - ``sediment-quality``, then ``contaminants``
+   * - Some samples of a difficult water
+     - ``water-source``, then ``treatment-train``
    * - Several stations of one river
      - ``budget``
+   * - Probes that measure every hour or less
+     - ``probe-correction``, then ``water-watch``
 
 ``collect``, ``rank``, ``check`` and ``example`` are not in the list, because they are not methods: they work with the files and the results
 of the others.

@@ -19,4 +19,6 @@ Command line
    boreholes/index
    rivers/index
    plants/index
+   mines/index
+   stations/index
    tools/index

@@ -84,6 +84,7 @@ Boreholes and pumping tests
 
    InflowDepth
    PumpingTest
+   PitInflow
    StepDrawdownTest
    HydraulicSection
    simulate_flow_tests
@@ -99,6 +100,8 @@ Water quality
    :nosignatures:
 
    WaterQuality
+   WaterSource
+   IrrigationPlan
    LabCheck
    GroupComparison
    FieldEstimator
@@ -120,7 +123,11 @@ Water treatment plants
    DosePlan
    AdviceReview
    TurbidityForecast
+   TreatmentTrain
+   BatchRelease
+   WaterShares
    simulate_plant
+   simulate_mine_water
 
 Rivers and suspended matter
 ---------------------------
@@ -139,6 +146,20 @@ Rivers and suspended matter
    ContaminantFlux
    FluxBudget
 
+Stations that measure a water
+-----------------------------
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   WaterWatch
+   AlertReview
+   ProbeCorrection
+   StationNetwork
+   StationPower
+   simulate_station
+
 Water supply of villages
 ------------------------
 
@@ -152,6 +173,7 @@ Water supply of villages
    HouseholdSurvey
    WaterTrend
    SupplyForecast
+   ServiceCost
    PriorityIndex
    write_water4all
    read_water4all
@@ -232,6 +254,7 @@ Read files
    read_flow_tests
    read_water
    read_plant
+   read_station
    read_jar_tests
    read_boreholes
    read_river

@@ -54,9 +54,13 @@ class Reference:
         where = ", ".join(
             x for x in (self.journal, self.volume, self.pages) if x
         )
-        return (
+        text = (
             f"{'; '.join(self.authors)} ({self.year}). {self.title}. "
-            f"{where}. https://doi.org/{self.doi}"
+            f"{where}."
+        )
+        # An old report has none.
+        return (
+            f"{text} https://doi.org/{self.doi}" if self.doi else text
         )
 
 
