@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..api.docs import SHARED_DOCS
-from ..api.registry import register
+from ..api.registry import Reference, register
 from ..api.typing import NDArray
 from ..base import BaseSurveyModel
 from ..compat.sklearn import (
@@ -36,10 +36,17 @@ _WAYS = ("array-like", *POSITIVE)
         "The pit is round and has reached a steady state. The ground "
         "is the same on all sides, and no river feeds the pit."
     ),
-    reference=(
-        "Marinelli, F. and Niccoli, W. L. (2000). Simple analytical "
-        "equations for estimating ground water inflow to a mine pit. "
-        "Ground Water, 38(2), 311-314."
+    reference=Reference(
+        authors=("Marinelli, Fred", "Niccoli, Walter L."),
+        year=2000,
+        title=(
+            "Simple analytical equations for estimating ground water "
+            "inflow to a mine pit"
+        ),
+        journal="Ground Water",
+        volume="38",
+        pages="311-314",
+        doi="10.1111/j.1745-6584.2000.tb00342.x",
     ),
 )
 @with_docs(SHARED_DOCS)

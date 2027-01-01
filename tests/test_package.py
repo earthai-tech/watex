@@ -147,6 +147,18 @@ assert not heavy, heavy
     )
 
 
+def test_each_method_has_a_good_reference():
+    """One bad reference stops `show_methods` for everybody."""
+    for name in watex._PUBLIC:
+        getattr(watex, name)
+    table = watex.show_methods()
+    assert {"iot.water_watch", "supply.service_cost"} <= set(
+        table["name"]
+    )
+    for name in table["name"][table["doi"] != ""]:
+        assert "doi.org/10." in watex.cite(name)
+
+
 def test_each_public_name_is_in_the_api_reference():
     page = ROOT.parent / "docs/source/api/index.rst"
     if not page.exists():

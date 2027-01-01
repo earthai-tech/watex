@@ -32,12 +32,12 @@ The first two give the dirt, and the last two the drift of the probe:
    1 2026-06-15 23:45:00            ph    6.86    6.86       7.0     6.88
    2 2026-06-15 23:45:00  conductivity  171.00  195.00    1413.0  1413.00
    >>> probe = wx.ProbeCorrection().fit(station.records, station.visits)
-   >>> columns = ["date", "quantity", "fouling", "drift", "total", "rating"]
+   >>> columns = ["quantity", "fouling", "drift", "total", "rating"]
    >>> print(probe.errors_[columns].iloc[[0, 6, 12]].round(3).to_string())
-                     date      quantity  fouling  drift  total     rating
-   0  2026-06-15 23:45:00     turbidity   -0.236  0.038 -0.197       poor
-   6  2026-06-15 23:45:00            ph    0.000  0.120  0.120  excellent
-   12 2026-06-15 23:45:00  conductivity    0.140  0.000  0.140       fair
+           quantity  fouling  drift  total     rating
+   0      turbidity   -0.236  0.038 -0.197       poor
+   6             ph    0.000  0.120  0.120  excellent
+   12  conductivity    0.140  0.000  0.140       fair
 
 At the first visit, the turbidity was 20 percent too high: 24 percent of dirt, less 4 percent of drift. ``total`` is what must be added to the probe, as a part of its value, or in its unit for
 the pH, the temperature and the oxygen.

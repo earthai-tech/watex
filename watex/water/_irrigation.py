@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..api.docs import SHARED_DOCS
-from ..api.registry import register
+from ..api.registry import Reference, register
 from ..api.typing import SurveyLike
 from ..base import BaseSurveyModel
 from ..compat.sklearn import (
@@ -59,9 +59,13 @@ _SOIL = 0.2 * 1300 * 10_000
         "All the metals of the water stay in the first 20 cm of the "
         "soil. The rain washes no salt."
     ),
-    reference=(
-        "Ayers, R. S. and Westcot, D. W. (1985). Water quality for "
-        "agriculture. FAO Irrigation and Drainage Paper 29, Rev. 1."
+    reference=Reference(
+        authors=("Ayers, R. S.", "Westcot, D. W."),
+        year=1985,
+        title="Water quality for agriculture",
+        journal="FAO Irrigation and Drainage Paper",
+        volume="29",
+        doi="",
     ),
 )
 @with_docs(SHARED_DOCS)
