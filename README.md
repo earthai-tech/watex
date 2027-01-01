@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/banner-dark.webp"/>
-    <img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/banner-light.webp" alt="WATex: water exploration in Python" width="100%"/>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/logo-dark.webp"/>
+    <img src="https://raw.githubusercontent.com/earthai-tech/watex/v2/docs/source/images/readme/logo-light.webp" alt="WATex: water exploration in Python" width="520"/>
   </picture>
   <br/>
   <a href="https://github.com/earthai-tech/watex/actions/workflows/checks.yml?query=branch%3Av2"><img alt="Tests" src="https://github.com/earthai-tech/watex/actions/workflows/checks.yml/badge.svg?branch=v2"/></a>

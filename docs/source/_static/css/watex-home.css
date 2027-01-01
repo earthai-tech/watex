@@ -2428,3 +2428,19 @@ body:has(.wx-tale[open]) {
     font-size: 1.35rem;
   }
 }
+
+/* --- Sections that appear when the reader comes to them ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .wx-reveal {
+    opacity: 0;
+    translate: 0 1.6rem;
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 0.7, 0.3, 1),
+      translate 0.8s cubic-bezier(0.22, 0.7, 0.3, 1);
+  }
+
+  .wx-reveal.wx-revealed {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

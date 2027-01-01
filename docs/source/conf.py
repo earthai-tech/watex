@@ -37,6 +37,7 @@ extensions = [
     "example_cards",
     "fresh_images",
     "guide_outline",
+    "guide_search",
     "method_table",
     "paper",
     "publication",
