@@ -470,3 +470,17 @@ def test_figures(station, watch):
         assert figure.plot().get_title(loc="left")
     assert watch.plot("ph").get_ylabel() == "pH"
     assert probe.plot("ph").get_ylabel() == "pH"
+
+
+def test_a_pollution_during_an_alert_is_told():
+    water = quiet_water()
+    water.loc[500:540, "turbidity"] *= 2
+    watch = wx.WaterWatch().fit(water)
+    assert watch.orange_ == 1
+    water.loc[520:540, "turbidity"] *= 4
+    watch = wx.WaterWatch({"turbidity": 70}).fit(water)
+    assert watch.alerts_["state"].tolist() == ["orange", "red"]
+    watch = wx.WaterWatch().fit(water)
+    assert watch.orange_ == 2
+    start = watch.alerts_["start"].iloc[1]
+    assert start - water["date"][520] <= pd.Timedelta("1h")

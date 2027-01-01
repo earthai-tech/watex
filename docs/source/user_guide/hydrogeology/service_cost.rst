@@ -134,6 +134,8 @@ Options
      - the amount
      - As soon as you have two quotations
 
+``unit="station"`` counts stations instead of cubic metres, for a :ref:`network of probes <guide-station-power>`.
+
 Limits of the method
 --------------------
 

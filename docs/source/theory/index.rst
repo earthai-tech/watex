@@ -22,5 +22,6 @@ Scientific background
    ore_grade
    self_potential
    pumping
+   water_alerts
    validation
    methods

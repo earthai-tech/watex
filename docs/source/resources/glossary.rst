@@ -45,6 +45,12 @@ Glossary
    dewatering
       To pump the water out of a mine, or of a hole for a building, so that it stays dry. See :ref:`guide-pit-inflow`.
 
+   false alert
+      Alert without a real event. With too many of them, nobody goes to look any more. See :ref:`guide-water-alerts`.
+
+   fouling
+      Mud, algae or limestone that covers a probe and changes its value. See :ref:`guide-probe-correction`.
+
    leaching
       Water that goes through the soil under the roots and washes its salt. See :ref:`guide-water-shares`.
 

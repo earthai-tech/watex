@@ -8,7 +8,8 @@ Version 2.4.0
 *Not released yet*
 
 WATex 2.4 goes from the ground to the treatment plant: it reads the jar tests, checks the sensors, and advises a dose of coagulant with its range. It also studies
-a difficult water, such as the one that a mine pumps, from the pit to the price of a cubic metre.
+a difficult water, such as the one that a mine pumps, from the pit to the price of a cubic metre, and
+follows the probes of a small station in a river.
 
 Highlights
 ----------
@@ -36,14 +37,21 @@ Highlights
   salt and the metals of a field. See :ref:`guide-water-shares`.
 - |Feature| **The price of a cubic metre.** :class:`~watex.ServiceCost` finds the flow that covers the costs, and the chance of a loss when the flow and the prices change. See
   :ref:`guide-service-cost`.
+- |Feature| **An alert that people still believe.** :class:`~watex.WaterWatch` says when the water of a station is not usual. On five real series of three rivers, it gave 0.5 false alert in a
+  month and saw 95 % of the sudden pollutions that were added. The usual rule of three standard deviations gave 2.1 and saw 72 %. See :ref:`guide-water-alerts`.
+- |Feature| **Seen, missed, false.** :class:`~watex.AlertReview` compares the alerts with what really happened. See :ref:`guide-water-alerts`.
+- |Feature| **Dirty probes.** :class:`~watex.ProbeCorrection` uses the readings of each visit to correct the days before, with the classes of the USGS. See
+  :ref:`guide-probe-correction`.
+- |Feature| **Where it came in, and how long the battery lasts.** :class:`~watex.StationNetwork` joins the alerts of several stations, and :class:`~watex.StationPower` checks the battery and
+  the solar panel. See :ref:`guide-station-network` and :ref:`guide-station-power`.
 - |New| **Drink, irrigate, give to cattle or release.** ``WaterQuality.uses`` compares a sample with the limits of each use, and reads cyanide, beryllium, cobalt, lithium, molybdenum and
   vanadium. See :ref:`guide-water-uses`.
-- |New| **In a terminal.** Ten commands do the same without Python: :ref:`jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
-  :ref:`flood-forecast <cli-flood-forecast>` for a plant, and the :ref:`commands for the water of a mine <cli-mines>`. ``watex example plant`` and ``watex example mine-water`` write the files to try them.
+- |New| **In a terminal.** Fourteen commands do the same without Python: :ref:`jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
+  :ref:`flood-forecast <cli-flood-forecast>` for a plant, and the :ref:`commands for the water of a mine <cli-mines>`, and those for the :ref:`stations <cli-stations>`. ``watex example plant`` and ``watex example mine-water`` write the files to try them.
 - |New| **Test a model day after day.** :func:`~watex.validate_in_time` predicts each result with the earlier ones only, for any model. ``ConformalRegressor.update`` adds the errors of
   new results to an interval.
-- |Docs| **Two complete studies.** A flood comes tonight: which dose, and is there enough product? See :ref:`example-dose-flood`. A mine pumps water each day: can a town drink it,
-  and who pays? See :ref:`example-mine-water`.
+- |Docs| **Three complete studies.** A flood comes tonight: which dose, and is there enough product? See :ref:`example-dose-flood`. A mine pumps water each day: can a town drink it,
+  and who pays? See :ref:`example-mine-water`. An orange alert comes at night: pollution or not? See :ref:`example-water-station`.
 
 What changes for you
 --------------------
@@ -63,6 +71,9 @@ Known limits
   all of them yet.
 - :class:`~watex.PitInflow` supposes a round pit in a steady state, without a river or a large fault near it.
 - WATex has no limit for cyanide and none for a discharge: give those of your authority.
+- The alerts were tested on real rivers, but with pollutions that were added by calculation. No station with known real pollutions has tried them yet. :class:`~watex.WaterWatch` misses four
+  slow pollutions of ten, and those that come during a flood.
+- The probes do not see germs or metals. Green does not mean safe to drink.
 - An advice is for the operator, who decides. WATex does not control a pump.
 
 The complete list is in the :ref:`changelog <changelog-2-4-0>`.

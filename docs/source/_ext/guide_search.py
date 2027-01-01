@@ -99,6 +99,10 @@ CHAPTERS = {
         "Water",
         "pit arsenic cost irrigation fosse exhaure cout traitement",
     ),
+    "hydrogeology/water_stations": (
+        "Water River",
+        "IoT probe alert pollution sonde capteur alerte batterie SMS",
+    ),
     "rivers/possibilities": ("River", "riviere hydrologie"),
     "rivers/river_files": ("River", "riviere csv units"),
     "rivers/suspended_matter": ("River", "sediment MES turbidite"),

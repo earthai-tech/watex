@@ -218,6 +218,15 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
    * - Find the price of a cubic metre that covers the costs
      - Prices and costs, with their ranges
      - :doc:`hydrogeology/service_cost`
+   * - Get an alert when a pollution passes in a river
+     - Records of a station every hour or less
+     - :doc:`hydrogeology/water_alerts`
+   * - Correct a probe that got dirty
+     - Its records, and the readings of each visit
+     - :doc:`hydrogeology/probe_correction`
+   * - Build a solar station that does not stop
+     - Current of each part, sun of the worst month
+     - :doc:`hydrogeology/station_power`
 
 Hydrology: Rivers and suspended matter
 --------------------------------------

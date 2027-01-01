@@ -15,3 +15,4 @@ Hydrogeology and water quality
    inflow_depth
    jar_tests
    mine_water
+   water_stations

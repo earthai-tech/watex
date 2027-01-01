@@ -146,6 +146,20 @@ Rivers and suspended matter
    ContaminantFlux
    FluxBudget
 
+Stations that measure a water
+-----------------------------
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   WaterWatch
+   AlertReview
+   ProbeCorrection
+   StationNetwork
+   StationPower
+   simulate_station
+
 Water supply of villages
 ------------------------
 
@@ -240,6 +254,7 @@ Read files
    read_flow_tests
    read_water
    read_plant
+   read_station
    read_jar_tests
    read_boreholes
    read_river

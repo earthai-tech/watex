@@ -36,6 +36,7 @@ at this figure.
    parallel_lines
    dose_in_a_flood
    mine_water
+   water_station
 
 Complete studies
 ----------------
@@ -117,6 +118,9 @@ From the data to a decision. Each study joins several methods on one page.
 
    Water of a mine for a village <mine_water>
       A mine pumps water every day. Is there enough, can people drink it once treated, and who pays?
+
+   An alert in the night <water_station>
+      Three stations watch a river. One turns orange. Is it a pollution, where did it come in, and who must know?
 
 Step-by-step tutorials
 ----------------------

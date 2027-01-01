@@ -43,6 +43,16 @@ Added
 - |Feature| :class:`~watex.WaterShares` shares a flow between its uses, and :class:`~watex.IrrigationPlan` checks the area, the salt and the metals of a field. See
   :ref:`guide-water-shares`.
 - |Feature| :class:`~watex.ServiceCost` finds the price of a cubic metre, the flow that covers the costs and the chance of a loss. See :ref:`guide-service-cost`.
+- |Feature| :class:`~watex.WaterWatch` follows the probes of a station and gives a state to each measurement: green, orange, red or grey. It writes the texts of the alerts and the
+  rules for the board. See :ref:`guide-water-alerts`.
+- |Feature| :class:`~watex.AlertReview` counts the false alerts and the events that were missed, with their range. See :ref:`guide-water-alerts`.
+- |Feature| :class:`~watex.ProbeCorrection` corrects a dirty probe from the readings of each visit, and rates the record. See :ref:`guide-probe-correction`.
+- |Feature| :class:`~watex.StationNetwork` finds the time of the water between stations, and the part of the river where a pollution came in. See :ref:`guide-station-network`.
+- |Feature| :class:`~watex.StationPower` finds the battery and the solar panel that a station needs. See :ref:`guide-station-power`.
+- |New| :func:`~watex.io.read_station` reads the files and the messages of a station, in CSV, Excel or JSON. It removes the wrong dates and joins the repeated messages.
+- |New| :class:`~watex.SensorCheck` reads a station too, with ``site``, and :class:`~watex.ServiceCost` counts stations with ``unit="station"``.
+- |New| Commands for the :ref:`stations <cli-stations>`: ``water-watch``, ``probe-correction``, ``station-network`` and ``station-power``.
+- |New| :func:`~watex.simulate_station` invents a station, to learn the tools. ``watex example station`` writes its files.
 - |New| ``WaterQuality.uses`` compares a sample with the limits for drinking, irrigation, cattle and a discharge. See :ref:`guide-water-uses`.
 - |New| :func:`~watex.io.read_water` reads cyanide, beryllium, cobalt, lithium, molybdenum, vanadium, free chlorine and suspended solids. An empty cell written as
   ``None`` is accepted.
@@ -55,6 +65,8 @@ Added
 - |New| ``ConformalRegressor.update`` adds the errors of new results to the known ones.
 - |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.
 - |New| :func:`~watex.simulate_plant` invents a plant on a tropical river, to learn the tools. ``watex example plant`` writes its files.
+- |Docs| The equations of the alerts and of the probes, in :ref:`theory-water-alerts`.
+- |Docs| A complete study, :ref:`example-water-station`, and two scripts for your own station, ``study_water_station.py`` and ``test_water_alerts.py``.
 - |Docs| A complete study, :ref:`example-mine-water`, and a script for your own water, ``study_mine_water.py``.
 - |Docs| A complete study, :ref:`example-dose-flood`, and a script for your own plant, ``study_treatment.py``.
 - |Docs| :ref:`installation` explains conda better, and says that conda-forge still has version 0.3.

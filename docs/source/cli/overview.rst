@@ -190,6 +190,26 @@ These commands study a difficult water, such as the water that a mine pumps, bef
    * - :ref:`watex service-cost <cli-service-cost>`
      - The :ref:`price of a cubic metre <guide-service-cost>`, and the chance of a loss
 
+Commands for the stations that measure a water
+----------------------------------------------
+
+These commands read what a small station sends, and say when the water is not usual.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it finds
+   * - :ref:`watex water-watch <cli-water-watch>`
+     - The :ref:`alerts <guide-water-alerts>`, their texts, and how many are false
+   * - :ref:`watex probe-correction <cli-probe-correction>`
+     - The values of a :ref:`dirty probe <guide-probe-correction>`, corrected
+   * - :ref:`watex station-network <cli-station-network>`
+     - The :ref:`part of the river <guide-station-network>` where a pollution came in
+   * - :ref:`watex station-power <cli-station-power>`
+     - The :ref:`battery and the panel <guide-station-power>` that a station needs
+
 Tools of the command line
 -------------------------
 

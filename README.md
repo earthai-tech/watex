@@ -48,6 +48,7 @@ Version 2.0 is a complete rewrite. Scripts of version 0.3 need changes: see [Com
 - 💧 **Hydrogeology**: specific capacity, pumping and step tests, long-term yield, water quality against the WHO limits, and possible treatments.
 - 🚰 **Treatment plants**: the best dose of a jar test, sensors that lie, and a dose of coagulant with its range.
 - ⛏️ **Water of a mine**: how much enters the pit, which treatments in a row, which batches can leave, and the price of a cubic metre.
+- 📡 **Stations in a river**: alerts when the water is not usual, probes corrected after each visit, and the battery that a station needs.
 - ⛏️ **Quarries and ores**: volume, tonnes and grade as ranges, the next places to drill, and the charge and the zones of a blast near houses.
 - 🚨 **Monitoring**: a dam or a landfill measured often, with alarms on its zones and a report to sign.
 - 🏘️ **Water supply**: villages that will lack water, and which ones to help first.
@@ -146,6 +147,7 @@ study.plot(sites.head(10))
 | Interpret a pumping test | [Pumping tests](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/pumping.html) |
 | Check water and choose a treatment | [Water quality](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/water_quality.html) |
 | Use the water that a mine pumps | [Water of a mine](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/mine_water.html) |
+| Get an alert when a pollution passes | [Water stations](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/water_stations.html) |
 | Find a dose of coagulant | [Jar tests](https://watex.readthedocs.io/en/latest/user_guide/hydrogeology/jar_tests.html) |
 | Chain the steps, or add your own | [Pipelines](https://watex.readthedocs.io/en/latest/user_guide/automation/pipeline.html) and [plug-ins](https://watex.readthedocs.io/en/latest/user_guide/automation/plugins.html) |
 | Work without Python, in a terminal | [Command line](https://watex.readthedocs.io/en/latest/cli/index.html) |

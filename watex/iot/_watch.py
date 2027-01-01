@@ -171,15 +171,17 @@ class WaterWatch(BaseSurveyModel):
     For the turbidity and the conductivity, it is a ratio.
 
     The rule of three standard deviations looks at the level, not at
-    the change. On real rivers, it saw fewer pollutions and gave more
-    false alerts: see the guide.
+    the change. On real rivers, it saw fewer sudden pollutions, and
+    gave three times more false alerts: see the guide.
 
     An orange alert ends when the water is as it was before, or after
-    two days: the new water is then the usual one.
+    two days: the new water is then the usual one. If the water gets
+    worse during an alert, after ``quiet``, a new one begins.
 
     In a flood, every river changes fast. An unusual change is then
     not an alert, if the station measures the ``level``, the ``flow``
-    or the ``rain``. Your limits still work.
+    or the ``rain``. A slow change is not looked for during ``slow``
+    after the flood. Your limits still work.
 
     The first days teach what is usual, about a third of ``window``.
     Until then the state is grey, unless a limit is passed.
@@ -555,7 +557,7 @@ class WaterWatch(BaseSurveyModel):
         level = np.zeros(n, dtype=int)
         reasons = np.full(n, "", dtype=object)
         learning = np.zeros(n, dtype=bool)
-        changes = {}
+        changes, worse = {}, np.zeros(n, dtype=bool)
         for name in self._names:
             kind = KINDS.get(name, _OTHER)
             values = table[name].astype(float)
@@ -567,6 +569,7 @@ class WaterWatch(BaseSurveyModel):
                 name, good, kind, flood, table["date"]
             )
             changes[name] = moved
+            worse |= moved["worse"].to_numpy()
             least, most = self._limits.get(name, (-np.inf, np.inf))
             outside = ((good < least) | (good > most)).to_numpy()
             young = (good.notna() & moved["limit"].isna()).to_numpy()
@@ -607,6 +610,7 @@ class WaterWatch(BaseSurveyModel):
             }
         )
         states["learning"] = learning
+        self._worse = worse
         return states, changes
 
     def _find_changes(
@@ -636,6 +640,10 @@ class WaterWatch(BaseSurveyModel):
                 size = self._size(time)
                 recent = flood.rolling(size + 1, min_periods=1).max()
                 same &= recent.eq(0)
+            if kept is None:
+                # A new jump, if it goes farther from the usual water.
+                jump = same & ~same.shift(1, fill_value=False)
+                way = np.sign(moved["change"])
             found = self._follow(moved, same, self._size(time))
             if kept is None:
                 kept = moved
@@ -647,6 +655,9 @@ class WaterWatch(BaseSurveyModel):
                 columns = ["change", "limit", "before"]
                 kept.loc[new, columns] = moved.loc[new, columns]
             unusual |= found
+        kept["worse"] = (
+            jump & unusual & way.eq(np.sign(kept["change"]))
+        )
         if kind.relative:
             kept["before"] = np.exp(kept["before"])
         return unusual, kept
@@ -768,7 +779,7 @@ class WaterWatch(BaseSurveyModel):
         state = states["state"].to_numpy()
         rows = []
         water = np.flatnonzero(np.isin(state, ("orange", "red")))
-        for part in _split(water, quiet):
+        for part in self._split_worse(water, state, quiet):
             red = part[state[part] == "red"]
             shown = red if len(red) else part
             size = [self._surprise(i, table) for i in shown]
@@ -808,6 +819,24 @@ class WaterWatch(BaseSurveyModel):
         return out.sort_values("start", kind="stable").reset_index(
             drop=True
         )
+
+    def _split_worse(
+        self, water: NDArray, state: NDArray, quiet: int
+    ) -> list[NDArray]:
+        """Split the alerts, also where the water gets worse again.
+
+        A pollution that comes during an older alert must be told.
+        """
+        out = []
+        for part in _split(water, quiet):
+            red = state[part] == "red"
+            first = red & (np.cumsum(red) == 1)
+            cuts = [0]
+            for k in np.flatnonzero(self._worse[part] | first):
+                if part[k] - part[cuts[-1]] > quiet:
+                    cuts.append(int(k))
+            out += np.split(part, cuts[1:])
+        return out
 
     def _surprise(
         self, row: int, table: pd.DataFrame
