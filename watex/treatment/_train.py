@@ -11,7 +11,7 @@ from ..api.docs import SHARED_DOCS
 from ..api.registry import register
 from ..api.typing import NDArray, SurveyLike
 from ..base import BaseSurveyModel
-from ..compat.sklearn import FRACTION, SEED, whole_from
+from ..compat.sklearn import FRACTION, SEED, StrOptions, whole_from
 from ..decorators import with_docs
 from ..exceptions import ValidationError
 from ..utils.validation import check_option
@@ -170,6 +170,7 @@ class TreatmentTrain(BaseSurveyModel):
         "steps": ["array-like"],
         "removals": [Mapping, None],
         "recovery": [Mapping, None],
+        "use": [StrOptions(tuple(LIMITS))],
         "limits": [Mapping, None],
         "confidence": FRACTION,
         "draws": [whole_from(100)],
@@ -300,9 +301,9 @@ class TreatmentTrain(BaseSurveyModel):
             Largest installation to propose.
         most : int, default=4
             Most steps before the disinfection.
-        use : {"drinking", "irrigation", "livestock"}, \\
-default="drinking"
-            Limits to reach.
+        use : str, default="drinking"
+            Limits to reach: ``"drinking"``, ``"irrigation"`` or
+            ``"livestock"``.
         limits, removals : dict, optional
             As for the class.
         show : int, default=5
