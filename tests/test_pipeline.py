@@ -579,6 +579,8 @@ def test_every_method_has_a_name():
         wx.ZoneWatch,
         # It simulates a survey, before there is a file.
         wx.LineDesign,
+        # It reads the times of a wave, and not a resistivity.
+        wx.SRT,
         # They prepare the data of all the methods.
         wx.DataProcessor,
         wx.DataStatistics,

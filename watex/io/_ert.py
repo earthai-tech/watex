@@ -613,7 +613,7 @@ def _read_part(
     ]
     width = min((len(row) for row in rows), default=0)
     # The line can also be a sentence: "x z position of each one".
-    if width < len(words) or not {"x", "a"} & set(words):
+    if width < len(words) or not {"x", "a", "s"} & set(words):
         words = usual
     if len(rows) < count or width < len(words):
         raise ValueError("rows")

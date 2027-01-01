@@ -23,6 +23,7 @@ User guide
    processing/index
    resistivity/index
    polarization/index
+   seismic/index
    planning/index
    boreholes/index
    hydrogeology/index

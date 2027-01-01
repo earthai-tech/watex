@@ -33,6 +33,11 @@ Added
   with their samples, and the rocks drawn on a section. See :ref:`guide-read-mining`.
 - |Feature| :class:`~watex.LineDesign` compares the arrays and the spacings for a target before the field work: the time, the weakest signal and how often
   the section shows the target. See :ref:`guide-line-design`.
+- |Feature| :class:`~watex.SRT` finds the velocity of the ground from the first arrivals of a seismic refraction line, and
+  :func:`~watex.join_sections` reads it with the resistivity of the same line: the top of the rock with its range, and the kinds of ground. See
+  :ref:`guide-refraction`.
+- |New| :func:`~watex.read_refraction` reads the picked times from CSV, Excel or the ``.sgt`` files of pyGIMLi. :func:`~watex.make_refraction` and
+  :func:`~watex.simulate_arrivals` prepare and simulate a line.
 - |Feature| Water treatment plants: :class:`~watex.JarTest` finds the smallest dose of coagulant that makes a water clear, in one jar test or in
   hundreds. See :ref:`guide-jar-tests`.
 - |Feature| :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant. See :ref:`guide-plant-sensors`.

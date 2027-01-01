@@ -12,6 +12,7 @@ from ._grids import MapGrid, make_grid, read_grid
 from ._links import read_map_links
 from ._plant import read_jar_tests, read_plant
 from ._pumping import read_pumping
+from ._refraction import read_refraction
 from ._river import read_river
 from ._shapes import export_map, read_shapes
 from ._sip import read_sip
@@ -45,6 +46,7 @@ __all__ = [
     "read_gradient",
     "read_profiles",
     "read_pumping",
+    "read_refraction",
     "read_river",
     "read_sip",
     "read_sp",

@@ -68,6 +68,10 @@ CHAPTERS = {
     "polarization/self_potential": ("SP", "PS leak fuite spring"),
     "polarization/target": ("ERT IP", "lixiviat decharge pollution"),
     "polarization/water_content": ("ERT", "moisture Archie decharge"),
+    "seismic/refraction": (
+        "ERT",
+        "seismic sismique refraction velocity vitesse hammer",
+    ),
     "planning/survey_design": ("", "array electrode spacing Wenner"),
     "planning/petrophysics": ("ERT", "Archie porosity porosite clay"),
     "planning/surrogate": ("", "Gaussian process learning"),
