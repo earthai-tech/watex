@@ -31,6 +31,8 @@ Added
   (``.dxf``). See :ref:`guide-mining`.
 - |Feature| :func:`~watex.read_model` opens the files of Leapfrog (``.omf``) and of AutoCAD (``.dxf``): the ground under a line, the boreholes
   with their samples, and the rocks drawn on a section. See :ref:`guide-read-mining`.
+- |Feature| :class:`~watex.LineDesign` compares the arrays and the spacings for a target before the field work: the time, the weakest signal and how often
+  the section shows the target. See :ref:`guide-line-design`.
 - |Feature| Water treatment plants: :class:`~watex.JarTest` finds the smallest dose of coagulant that makes a water clear, in one jar test or in
   hundreds. See :ref:`guide-jar-tests`.
 - |Feature| :class:`~watex.SensorCheck` finds the stuck, saturated, jumping and drifting sensors of a plant. See :ref:`guide-plant-sensors`.

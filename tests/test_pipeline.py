@@ -577,6 +577,8 @@ def test_every_method_has_a_name():
         wx.TimeLapse3D,
         # It reads the changes of a TimeLapse.
         wx.ZoneWatch,
+        # It simulates a survey, before there is a file.
+        wx.LineDesign,
         # They prepare the data of all the methods.
         wx.DataProcessor,
         wx.DataStatistics,

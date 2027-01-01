@@ -50,6 +50,7 @@ Plan and simulate a survey
    :toctree: generated/
    :nosignatures:
 
+   LineDesign
    make_borehole_survey
    join_surveys
    make_survey

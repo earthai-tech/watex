@@ -105,6 +105,7 @@ _PUBLIC = {
     "WaterPoints": "supply",
     "WaterQuality": "water",
     "WaterTrend": "supply",
+    "LineDesign": "geophysics.ert",
     "ZoneWatch": "geophysics.ert",
     "cite": "api.registry",
     "collect_features": "learning",
