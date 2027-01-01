@@ -17,7 +17,7 @@ that has the same color on two lines has the same resistivity.
 1. Open the lines and invert them. **Invert all** (F6) does it for all of them.
 2. Press **Compare**. To take only some lines, select them first in the :ref:`project panel <app-project-panel>` with Ctrl.
 3. In the settings, choose the **Arrangement**, the lines to show and their order.
-4. ``File > Save the figure`` gives a picture, a PDF or an SVG for the report.
+4. ``File > Print or save the figure`` gives a picture, a PDF or an SVG for the report.
 
 The coordinates of the lines are not needed. **Double-click a section** to open its line.
 

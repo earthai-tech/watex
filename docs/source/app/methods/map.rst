@@ -22,6 +22,123 @@ Simulated map of eleven lines`` shows one.
 
 The colors between the lines are only drawn: nothing was measured there.
 
+What to show
+------------
+
+``Show``, in the settings, has five maps of the same measurements. Each one answers another question:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 40 32
+
+   * - Show
+     - What you see
+     - What it does not say
+   * - Colors
+     - Where the ground is conductive
+     - What is between two lines
+   * - Colors and isolines
+     - The same, with lines of equal value to read a number, as on an iso-resistivity map
+     - What is between two lines
+   * - Profiles at their places
+     - The measurements themselves. The blue parts are under the usual value
+     - Weak lows are hard to see
+   * - Shapes of the anomalies
+     - The letter of each anomaly, from ``V`` to ``M``, and what continues from line to line
+     - How conductive the zone is
+   * - Types of the anomalies
+     - The same with ``EC``, ``NC``, ``CP`` and ``CB2P``
+     - How conductive the zone is
+
+.. figure:: /images/app/map_of_lines_kinds.png
+   :alt: The same eight lines with isolines, as curves at their places, and with the types of the anomalies.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   One survey, with the isolines, the profiles and the types.
+
+For the profiles, ``Usual value of the profiles`` compares each line with the whole site, or with itself. The second choice shows the
+lows of a line that is resistive everywhere.
+
+.. _app-map-shapes:
+
+Shapes that continue
+--------------------
+
+One profile gives one letter, and the noise can change it. The same letter on eight lines is hard to doubt. ``File > Examples >
+Simulated profiles over a contact`` shows it:
+
+.. figure:: /images/app/map_of_shapes.png
+   :alt: A map with a row of C letters and a row of U letters over eight lines, and the tables under it.
+   :align: center
+   :width: 100%
+   :figclass: wx-window
+
+   A contact between two rocks, and a wide zone. The ``V`` is a pocket of clay: it is on one line only, so its letter is white.
+
+1. Choose *Shapes of the anomalies*. SBC reads every line and joins the letters that follow each other.
+2. Look for full letters over many lines. A white letter is alone, and a dashed line can come from chance only.
+3. Open the tab **Interpretation**: it has the shapes that continue, their lines, their width, the part that chance can explain, and what
+   each family can mean.
+4. Put the mouse on a station to read its shape and its type below the figure.
+5. Check the place with a :ref:`sounding <app-sounding>` or a :ref:`line of electrodes <app-ert>`.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 14 64
+
+   * - Family
+     - Shapes
+     - When it continues over many lines
+   * - Narrow low
+     - ``V``, ``W``
+     - A fracture zone, and its direction
+   * - Wide low
+     - ``U``, ``H``
+     - A thick weathering, a wide broken zone, or a valley with clay
+   * - Contact
+     - ``C``, ``K``
+     - The limit between two rocks. The colors do not show it well, because it has no low to follow
+   * - Broken high
+     - ``M``
+     - A resistive body, broken in its middle
+   * - End of line
+     - any
+     - Unknown, because the line stops too near: measure a longer one
+
+.. warning::
+
+   A shape says how the ground changes, and not what fills it. It is not a proof of water. On simulated sites, the shapes found the wide
+   zones and the contacts, but only 2 of 10 thin fractures under 15 m of weathered ground: for these, use a line of electrodes. The
+   :ref:`tests are in the guide of WATex <guide-profiling-several-lines>`.
+
+It needs three parallel lines or more, with five stations on each. If your lines turn by more than 30 degrees from each other, SBC says it,
+and the profiles at their places still work.
+
+.. _app-map-profiles:
+
+Profiles from several files
+---------------------------
+
+Each of your ERP lines is in its own file:
+
+1. Open them all together, with ``File > Open data``.
+2. To use only some of them, select these in the panel *Project* with ``Ctrl``.
+3. Press ``Section > Map of the profiles``. It is also ``ERP map`` in the tools of the :ref:`kind of work <app-works>` *VES, ERP*.
+4. If the profiles have coordinates, or are placed on the :ref:`map of the project <app-space>`, the new map opens at once. If not, SBC asks
+   how far each one is from the first:
+
+.. figure:: /images/app/profile_distances.png
+   :alt: A window with three profiles and the distance of each one, 0, 50 and 100 m.
+   :align: center
+   :width: 60%
+
+   Write one distance for all of them, or change them in the table.
+
+Without coordinates, the profiles must be parallel, with their station 0 on the same side. With coordinates, a line that was walked the other
+way is turned by itself. The map is a copy: a profile that you change later does not change it.
+
 Table of boreholes
 ------------------
 
@@ -50,4 +167,6 @@ What the file needs
      - Name, and longitude and latitude or easting and northing; flow, depths and levels if you have them
 
 If a file with several lines has no voltage and no chargeability, SBC opens each line as a profile. To
-see them as a map, use ``File > Open data as > Map of parallel lines``.
+see them as a map, use ``Section > Map of the profiles``, or ``File > Open data as > Map of parallel lines``.
+
+.. sbc-settings:: Maps

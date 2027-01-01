@@ -265,6 +265,18 @@
    "text": "The measurement that colors the map. A zone that conducts well and polarizes a little can be a fracture with water. One that conducts well and polarizes a lot is more often clay."
   },
   {
+   "title": "Show",
+   "text": "What the map draws. The isolines join the places of the same value. The profiles are the measurements themselves, each one along its line. The shapes and the types write the letter of each anomaly, and join those that continue on the next lines: they find the limit between two rocks, which the colors do not show well. They need three lines."
+  },
+  {
+   "title": "Usual value of the profiles",
+   "text": "The curve is colored where the ground is not usual. The value of the whole site compares the lines together. The value of each line shows the lows of a line that is resistive everywhere, but hides that it is."
+  },
+  {
+   "title": "Distance between the profiles",
+   "text": "How far each profile is from the first one, measured across the lines. Coordinates are better: give them in the table of each profile, or place the lines on the map."
+  },
+  {
    "title": "Longitudes west of Greenwich",
    "text": "Tick this box if the table gives the longitudes of a place in the west, such as Ivory Coast, without the letter W or a minus. Otherwise the map is reversed."
   }

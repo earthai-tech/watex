@@ -181,7 +181,7 @@ What SBC remembers
 ------------------
 
 The options of a figure are saved in the project, for each item. The space under the distances, the grid and the color of the axes are kept on your computer, for all
-the projects. ``File > Save the figure`` writes the figure with the options that you see.
+the projects. ``File > Print or save the figure`` writes the figure with the options that you see.
 
 .. warning::
 

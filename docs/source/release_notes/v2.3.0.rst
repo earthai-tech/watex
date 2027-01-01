@@ -48,7 +48,8 @@ Highlights
   On simulated sites, the shapes found the contacts between two rocks, which a map of lows misses. See :ref:`guide-profiling-several-lines`.
 - |Feature| **Season or leak?** :class:`~watex.TimeLapse` takes away the effect of the temperature, and follows the chargeability with the resistivity. See :ref:`guide-monitoring-landfill`.
 - |Feature| **SBC by kind of work.** The desktop application shows the tools of :ref:`your work <app-works>`, such as a landfill or a quarry. It has the new methods of
-  this version for lines, and the :ref:`self-potential <app-sp>`. See :ref:`what each version brought <app-versions>`.
+  this version for lines, the :ref:`self-potential <app-sp>`, the :ref:`boreholes <app-boreholes>`, and a :ref:`sheet to print
+  <app-print-sheet>`. See :ref:`what each version brought <app-versions>`.
 - |Docs| **Six more studies.** A line over hills, a bridge, a cavity, the leachate of a landfill, buried waste and boreholes, each one from the data to a decision. See the
   :ref:`examples <examples>`.
 
