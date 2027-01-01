@@ -24,8 +24,8 @@ Choose your way
      - Nothing
      - Nothing
    * - Size
-     - About 90 MB to download
-     - 110 to 150 MB to download
+     - About 120 MB to download
+     - 185 to 235 MB to download
    * - Good for
      - Field work, a class, a colleague
      - The same, on Linux
