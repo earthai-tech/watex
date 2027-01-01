@@ -83,7 +83,7 @@ The order of a report
      - The sheet *Method*
    * - 4. What the ground looks like
      - Two or three figures, and a table of the zones
-     - ``File > Save the figure`` and ``File > Export results``
+     - ``File > Print or save the figure`` and ``File > Export results``
    * - 5. What is sure, and what is not
      - The confidence in each point
      - Your comparisons
@@ -98,7 +98,7 @@ Take the figures
    than ``export_final2``.
 2. In ``Sections to show``, keep what the text uses: ``Resistivity of the ground``, and ``Polarization of the
    ground`` if you measured it. The measured and the calculated sections go in an annex.
-3. Choose ``File > Save the figure`` and **PNG**. It has 300 dots per inch, enough to print.
+3. Choose ``File > Print or save the figure`` and **PNG**. 300 dots per inch are enough to print.
 4. In Word, insert it with a width of 14 to 16 cm. If its letters are too small there, make the
    window of SBC narrower and save again: the letters keep their size, and the figure is smaller.
 

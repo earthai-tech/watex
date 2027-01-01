@@ -6,7 +6,7 @@ What is new in SBC
 ``Help > About SBC`` gives your version, and ``Help > What is new`` has this list without internet. From 0.25, SBC tells you
 when a new version is out: see :ref:`app-update`. Your projects stay.
 
-The versions from 0.31 to 0.45 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
+The versions from 0.31 to 0.46 were steps of the work, and they were not published alone. If you have 0.29, the next public version brings
 you all of them at once.
 
 .. note::
@@ -22,10 +22,17 @@ you all of them at once.
    * - Version
      - Date
      - What it brought
+   * - .. _app-0-47:
+
+       0.47
+     - 1 Jan 2027
+     - :ref:`Maps of ERP lines <app-map>` with isolines, the profiles at their places, and the :ref:`shapes that continue
+       <app-map-shapes>` from line to line, also from :ref:`several files <app-map-profiles>`. A Syscal file with several lines. A
+       sheet ready to print, with a scale and a title block, and measurements for :ref:`other programs <app-export-to>`
    * - .. _app-0-46:
 
        0.46
-     - Jan 2027
+     - 30 Dec 2026
      - A column of :ref:`kinds of work <app-works>`: soundings, ERT, IP, landfill, quarry, ore and monitoring, each with its own tools,
        settings and examples. The :ref:`self-potential <app-sp>`, with the places where water leaves or arrives. :ref:`Boreholes
        <app-boreholes>`, for water and for ore: logs, technical sheets, rich intervals and the control of the laboratory

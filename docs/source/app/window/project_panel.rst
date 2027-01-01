@@ -46,7 +46,7 @@ What you can do
   stays on the disk.
 
 .. figure:: /images/app/project_menu.png
-   :alt: The menu Invert, Section between soundings, Rename, Remove from the project.
+   :alt: The menu Invert, Section between soundings, Map of the profiles, Rename, Remove from the project.
    :align: center
    :width: 32%
    :figclass: wx-window

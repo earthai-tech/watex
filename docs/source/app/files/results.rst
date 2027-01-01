@@ -6,10 +6,35 @@ Figures and tables of results
 The work ends in a report. SBC gives the figure as you see it, and the numbers behind it.
 :ref:`app-report` says what to do with them, and ``File > Write the report`` makes :ref:`the whole document <app-report-write>`.
 
-Save the figure
----------------
+.. _app-print-sheet:
 
-``File > Save the figure`` writes the open figure:
+Print or save the figure
+------------------------
+
+``File > Print or save the figure`` (``Ctrl+P``), or the disk over the figure, puts the open figure on a sheet of paper that you can
+give to a client. You see the sheet while you change it.
+
+.. figure:: /images/app/print_window.png
+   :alt: The window that prepares a sheet: two sections over their title block, and at the right the paper, the texts and the file.
+   :align: center
+   :width: 100%
+
+   Two sections of a simulated line at 1:4 000. The heights have the same scale as the distances.
+
+**The title block** is at the bottom right. SBC writes what it knows: the line, the method, the scale, the coordinates and the date.
+You add the contractor, the client, the area, the names, a number and a logo. A text that is empty is not on the sheet, and one click
+takes the whole block away. The project keeps your texts, and SBC proposes the contractor and the logo again in the next project.
+
+**The scale** is a round one, such as 1:2 500, so that a ruler on the paper gives metres. SBC chooses it, or you write yours. If the drawing
+would be larger than the paper, SBC says which scale fits. *Larger heights* draws a thin section taller, and the block then
+says ``heights ×2``. The bar beside the block stays right when the sheet is copied smaller.
+
+**A long line** goes up the paper, along its tall side, so that it is drawn as large as possible. The title block stays upright. SBC does it alone
+for a profile of 40 stations, a line of 100 electrodes, or any line of 400 m or more: ERP, ERT, IP and SP. Choose *Across the paper* or *Up the paper* in
+*Line* to decide yourself. A map is never turned, so that its north stays at the top.
+
+**Smooth colors and topography** draws curves in place of corners. It changes the drawing, not the values: the ground still goes through
+each electrode, and no color appears that its neighbors do not have.
 
 .. list-table::
    :header-rows: 1
@@ -17,14 +42,24 @@ Save the figure
 
    * - Format
      - Use it for
-   * - PNG
-     - Word, PowerPoint and the web. SBC writes 300 dots per inch
    * - PDF
-     - A document to print
-   * - Web page (``.html``)
-     - Lines in 3D: a figure that turns in a browser. The block and the bodies are saved as pictures only
+     - A document to print. The lines and the texts are sharp at any size
    * - SVG
      - A drawing program such as Inkscape, to add geology or names
+   * - EPS
+     - Journals that ask for it. EPS has no transparent colors: a figure that has some is saved as a picture, and SBC says it
+   * - TIFF
+     - Journals that ask for pixels, often 300 or 600 dots per inch
+   * - PNG, JPEG
+     - Word, PowerPoint and the web
+   * - BMP
+     - Old programs. The files are very large
+   * - Web page (``.html``)
+     - Lines in 3D: a figure that turns in a browser. The block and the bodies are saved as pictures only
+
+If you zoomed in the figure, the sheet has the part that you see. For a figure in an article, choose *The figure alone* in *Size*: it has no frame
+and no block. ``Print...`` sends the sheet to a printer. A printer that leaves a margin can make the sheet a little smaller: choose
+the real size (100%) in its settings, and check the bar with a ruler.
 
 Prepare the figure first: choose the ``Sections to show``, press F11 for a wide figure, and rename the
 item with F2, because its name is in the title.
@@ -73,3 +108,46 @@ ready to draw.
 
 In the table of a line, ``x`` is the distance along the line. To put several lines on a map, add the
 coordinates of each line first. In Python, ``pandas.read_csv`` reads these tables.
+
+.. _app-export-to:
+
+Give a line to another program
+------------------------------
+
+``File > Export to`` writes the **measurements in use** of the open line, for a colleague who has another program or to compare two inversions. The
+measurements that you rejected are not in the file, and the topography that you gave to the line is.
+
+.. figure:: /images/app/export_menu.png
+   :alt: The File menu of SBC with Export to open, and its five kinds of files.
+   :align: center
+   :width: 90%
+
+   For one line, RES3DINV is gray: it needs several lines.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 14 58
+
+   * - Program
+     - File
+     - What to know
+   * - RES2DINV
+     - ``.dat``
+     - The most complete: also the polarization, the water, the known zones and the electrodes in boreholes
+   * - RES3DINV
+     - ``.dat``
+     - All the lines of a view of :ref:`Lines in 3D <app-fence>` in one file. Give their places first
+   * - pyGIMLi and BERT
+     - ``.ohm``
+     - The polarization too
+   * - SimPEG and UBC-GIF
+     - ``.obs``
+     - The resistivity only
+   * - Table of the measurements
+     - ``.csv``
+     - The electrodes and the values, without the topography of a line
+
+When a file can not hold something, SBC writes the rest and says what is missing. A SIP line gives one file for each frequency, such as
+``line_F1.dat`` and ``line_F2.dat``. Select them together to open them again.
+
+To give the **section** and not the measurements, use ``File > Export results``. In Python, :ref:`guide-exchange` sends both.

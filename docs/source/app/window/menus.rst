@@ -39,7 +39,7 @@ The logo at the left of ``File`` opens :ref:`About SBC <app-help>`.
      - Topography, :ref:`water over the electrodes <app-water>`, :ref:`blocks, known zones and limits <app-line-settings>`, :ref:`compare kinds of sections <app-compare-kinds>`, :ref:`errors of the measurements and RMS after
        each iteration <app-line-checks>`, :ref:`join the parts of a line <app-join-parts>`
    * - Section
-     - Section between soundings, :ref:`several lines on one page <app-compare>`, and lines in 3D
+     - Section between soundings, :ref:`map of several profiles <app-map-profiles>`, :ref:`several lines on one page <app-compare>`, and lines in 3D
    * - Boreholes
      - :ref:`Open the tables of boreholes <app-boreholes>`, choose the figure, and the colors of the rocks
    * - Window
@@ -89,12 +89,15 @@ File
    * - Examples
      -
      - Eleven sets of data to try
-   * - Save the figure
-     -
-     - PNG, PDF or SVG; a web page for lines in 3D
+   * - Print or save the figure
+     - Ctrl+P
+     - :ref:`A sheet with a scale and a title block <app-print-sheet>`, on a printer or in PDF, SVG, EPS, TIFF, PNG, JPEG or BMP
    * - Export results
      -
      - CSV or Excel; points or a grid for Surfer for a line
+   * - Export to
+     -
+     - The measurements for :ref:`another program <app-export-to>`: RES2DINV, RES3DINV, pyGIMLi, SimPEG
    * - Write the report
      -
      - A :ref:`complete report <app-report-write>` in Word or PDF, with the results that you choose

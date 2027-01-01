@@ -32,7 +32,7 @@ Buttons above the figure
    * - Lens
      - Zooms on the rectangle that you draw
    * - Disk
-     - Saves the figure as you see it. ``File > Save the figure`` does it at 300 dots per inch
+     - Opens :ref:`the sheet to print or save <app-print-sheet>`, as ``File > Print or save the figure``
 
 Press the cross or the lens again when you have finished. While one of them is active, the mouse
 does not move the layers of a sounding, and the right button opens no menu.

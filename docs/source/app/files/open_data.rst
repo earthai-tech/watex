@@ -35,7 +35,7 @@ Formats
      - CSV, text, Excel
      - Name and coordinates; flow, depths, water level
    * - ERT and IP lines
-     - Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` or ``.ohm``, or a table
+     - Res2dinv ``.dat``, ``.WDA``, pyGIMLi ``.data`` or ``.ohm``, UBC-GIF ``.obs``, or a table
      - A, B, M, N, and a resistance or a resistivity; chargeability or phase for IP
    * - SIP lines
      - One Res2dinv ``.dat`` for each frequency, or a table
@@ -116,6 +116,8 @@ Try the examples
      - Topography, and the coupling between the cables
    * - Simulated map of eleven lines
      - Resistivity and chargeability of a whole :ref:`zone <app-map>`
+   * - Simulated profiles over a contact
+     - The :ref:`shapes that continue <app-map-shapes>` over eight lines
    * - Simulated ERT lines that cross
      - Four lines over a buried channel, to see :ref:`in 3D <app-fence>`
    * - Simulated ERT lines in parallel

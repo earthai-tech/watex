@@ -75,6 +75,10 @@ of the work.
      - Puts soundings side by side
      - 2 soundings or more
    * -
+     - ERP map
+     - Puts several profiles :ref:`on one map <app-map-profiles>`. It is in the kind of work *VES, ERP*
+     - 2 profiles or more
+   * -
      - Compare
      - Puts the sections of several lines :ref:`on one page <app-compare>`, with the same colors
      - 1 line or more

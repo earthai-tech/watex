@@ -122,7 +122,7 @@ setting can replace them. A borehole can: write what it found as a :ref:`known z
 ------------------
 
 ``File > Save project`` writes a project (``.sbc``) with the data, the settings and the sections.
-``File > Save the figure`` gives a picture for a report, and ``File > Export results`` a table for
+``File > Print or save the figure`` gives a picture for a report, and ``File > Export results`` a table for
 Excel.
 
 Press **Figure alone** (F11) when you want to show the section to others: the panels fold, and
