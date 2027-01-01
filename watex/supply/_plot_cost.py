@@ -36,6 +36,15 @@ def plot_cost(model: ServiceCost, ax: Axes | None) -> Axes:
         [model._result(amounts, v) for v in load], [0.05, 0.95], axis=1
     )
     size, word = _scale(band)
+    name, many, each = (
+        ("Flow (m³/day)", "m³/day", "per m³")
+        if model.unit == "m3"
+        else (
+            "Number of stations",
+            "stations",
+            "per station and month",
+        )
+    )
     flow = load * model.capacity
     ax.fill_between(
         flow, *band / size, color=data_color(), alpha=0.18, lw=0
@@ -58,7 +67,7 @@ def plot_cost(model: ServiceCost, ax: Axes | None) -> Axes:
             color=_GOOD,
             linestyle="--",
             linewidth=1.5,
-            label=f"Costs covered: {model.break_even_:.0f} m³/day",
+            label=f"Costs covered: {model.break_even_:.0f} {many}",
         )
     if loads.min() < loads.max():
         ends = np.array([loads.min(), loads.max()]) * model.capacity
@@ -66,9 +75,9 @@ def plot_cost(model: ServiceCost, ax: Axes | None) -> Axes:
             *ends, color=_BAD, alpha=0.07, label="Expected flow"
         )
     ax.set_xlim(0, model.capacity)
-    ax.set_xlabel("Flow (m³/day)")
+    ax.set_xlabel(name)
     ax.set_ylabel(f"Result ({word})")
-    title = f"Cost: {model.cost_:.0f} per m³"
+    title = f"Cost: {model.cost_:.0f} {each}"
     if not np.isnan(model.loss_chance_):
         title += (
             f", chance of a loss: {100 * model.loss_chance_:.0f} %"

@@ -16,6 +16,7 @@ from ..compat.sklearn import (
     SEED,
     Interval,
     Real,
+    StrOptions,
     whole_from,
 )
 from ..decorators import with_docs
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
     from matplotlib.axes import Axes
 
 KINDS = ("income", "cost", "investment")
-BASES = ("m3", "year")
+UNITS = ("m3", "station")
 
 
 @register(
@@ -57,6 +58,10 @@ class ServiceCost(BaseSurveyModel):
         default, there is none.
     draws : int, default=10000
         Number of random years.
+    unit : {"m3", "station"}, default="m3"
+        What the service sells or runs. With ``"station"``,
+        ``capacity`` is the number of stations, and an amount with the
+        basis ``station`` is for one station and one month.
     random_state : int or None, default=0
         Fix it to get the same result at each run.
     %(verbose)s
@@ -71,7 +76,8 @@ class ServiceCost(BaseSurveyModel):
         Part of the draws that lose money. NaN if no line and no
         ``load`` has a range.
     cost_ : float
-        Cost of a cubic metre in a usual year.
+        Cost of a cubic metre in a usual year, or of a station for a
+        month.
     break_even_ : float
         Flow that covers the costs (m3/day). Infinite if each cubic
         metre loses money.
@@ -127,6 +133,7 @@ class ServiceCost(BaseSurveyModel):
         "load": ["array-like", Interval(Real, 0, 1, closed="right")],
         "rate": [*FRACTION, None],
         "draws": [whole_from(100)],
+        "unit": [StrOptions(UNITS)],
         "random_state": SEED,
     }
 
@@ -137,6 +144,7 @@ class ServiceCost(BaseSurveyModel):
         load: float | Sequence[float] = 1.0,
         rate: float | None = None,
         draws: int = 10_000,
+        unit: str = "m3",
         random_state: int | None = 0,
         verbose: int | bool | None = None,
     ) -> None:
@@ -144,6 +152,7 @@ class ServiceCost(BaseSurveyModel):
         self.load = load
         self.rate = rate
         self.draws = draws
+        self.unit = unit
         self.random_state = random_state
         self.verbose = verbose
 
@@ -165,7 +174,8 @@ class ServiceCost(BaseSurveyModel):
             - ``name``, such as ``chemicals``;
             - ``kind``: ``income``, ``cost`` or ``investment``;
             - ``basis``: ``m3`` if the amount is for a cubic metre,
-              ``year`` if it is for a year. An investment needs none;
+              ``station`` for a station and a month, ``year`` if it
+              is for a year. An investment needs none;
             - ``amount``, the usual value;
             - ``low`` and ``high``, its range, if you have one;
             - ``share``, the part of the water that the line is
@@ -192,12 +202,12 @@ class ServiceCost(BaseSurveyModel):
         # What one unit of each line adds to a year, for a cubic
         # metre and for a fixed amount.
         sign = np.where(table["kind"] == "income", 1.0, -1.0)
-        by_m3 = (table["basis"] == "m3").to_numpy()
+        by_m3 = (table["basis"] == self.unit).to_numpy()
         per_m3 = sign * table["share"] * by_m3
         fixed = sign * ~by_m3 * self._yearly(table)
         self._weights = (per_m3.to_numpy(), np.asarray(fixed))
         usual = table["amount"].to_numpy()
-        volume = 365 * self.capacity * load[1]
+        volume = self._times * self.capacity * load[1]
 
         self.result_ = float(self._result(usual, load[1]))
         table["yearly"] = usual * (
@@ -209,18 +219,25 @@ class ServiceCost(BaseSurveyModel):
         margin = float(usual @ self._weights[0])
         needed = -float(usual @ self._weights[1])
         self.break_even_ = (
-            max(needed, 0.0) / margin / 365 if margin > 0 else np.inf
+            max(needed, 0.0) / margin / self._times
+            if margin > 0
+            else np.inf
         )
         self._vary(table, load)
         if margin <= 0:
             log.append(
                 "Each cubic metre costs more than it brings, so no "
                 "flow covers the costs."
+                if self.unit == "m3"
+                else "Each station costs more than it brings, so no "
+                "number of them covers the costs."
             )
         elif self.break_even_ > self.capacity:
             log.append(
                 "The flow that covers the costs is above the "
                 "capacity of the plant."
+                if self.unit == "m3"
+                else "More stations are needed to cover the costs."
             )
         if np.isnan(self.loss_chance_):
             log.append(
@@ -228,6 +245,11 @@ class ServiceCost(BaseSurveyModel):
                 "not known. Add `low` and `high`, or a range of "
                 "`load`."
             )
+        if self.unit == "station":
+            self._results = self._results | {
+                "cost": "per station and month",
+                "break_even": "stations",
+            }
         return self._finish(log)
 
     def to_frame(self) -> pd.DataFrame:
@@ -287,7 +309,7 @@ class ServiceCost(BaseSurveyModel):
         amounts, loads = self._years
         others = amounts.copy()
         others[:, row] = 0.0
-        volume = 365 * self.capacity * loads
+        volume = self._times * self.capacity * loads
         weight = self._weights[0][row] * volume + self._weights[1][row]
         needed = -self._result(others, loads) / weight
         return float(max(np.quantile(needed, 1 - chance), 0.0))
@@ -326,9 +348,14 @@ class ServiceCost(BaseSurveyModel):
         self._check_fitted()
         return plot_effects(self, ax)
 
+    @property
+    def _times(self) -> int:
+        """Days or months of a year."""
+        return 365 if self.unit == "m3" else 12
+
     def _result(self, amounts: NDArray, load: Any) -> Any:
         per_m3, fixed = self._weights
-        volume = 365 * self.capacity * load
+        volume = self._times * self.capacity * load
         return (amounts @ per_m3) * volume + amounts @ fixed
 
     def _vary(self, table: pd.DataFrame, load: list[float]) -> None:
@@ -396,8 +423,7 @@ class ServiceCost(BaseSurveyModel):
             )
         return [float(v) for v in ends]
 
-    @staticmethod
-    def _read_lines(raw: pd.DataFrame) -> pd.DataFrame:
+    def _read_lines(self, raw: pd.DataFrame) -> pd.DataFrame:
         raw = raw.rename(columns=lambda c: str(c).strip().lower())
         absent = [
             n for n in ("name", "kind", "amount") if n not in raw
@@ -408,7 +434,10 @@ class ServiceCost(BaseSurveyModel):
                 "Name them with `columns`."
             )
         out = pd.DataFrame({"name": raw["name"].astype(str)})
-        for name, known in (("kind", KINDS), ("basis", BASES)):
+        for name, known in (
+            ("kind", KINDS),
+            ("basis", (self.unit, "year")),
+        ):
             words = raw.get(name, pd.Series("", index=raw.index))
             words = (
                 words.fillna("").astype(str).str.strip().str.lower()

@@ -248,6 +248,36 @@ def test_pit_has_no_file(capsys):
     assert run(f"{pit} --conductivity fast") == 2
 
 
+def test_station_that_measures_a_water(capsys):
+    assert run("example station st") == 0
+    watch = "water-watch st/records.csv --visits st/visits.csv"
+    code = run(
+        f"{watch} --limits turbidity=400 --limits ph=6,9 "
+        "--events st/events.csv --samples st/samples.csv "
+        "--rules rules.json --table alerts.csv --figure watch.png"
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "limit 400" in out
+    assert "false_alerts" in out
+    assert Path("rules.json").exists()
+    assert "orange" in set(pd.read_csv("alerts.csv")["state"])
+    assert run(f"{watch} --sms") == 0
+    assert "take a sample." in capsys.readouterr().out
+    assert run(f"{watch} --samples st/samples.csv") == 2
+    probe = "probe-correction st/records.csv"
+    assert run(probe) == 2
+    assert run(f"{probe} --visits st/visits.csv --table c.csv") == 0
+    assert "turbidity" in pd.read_csv("c.csv")
+    river = "station-network st/river.csv --visits st/river_visits.csv"
+    capsys.readouterr()
+    assert run(f"{river} --order S1 --order S2 --order S3") == 0
+    assert "S1 to S2" in capsys.readouterr().out
+    power = "station-power st/parts.csv --battery 22 --panel 6"
+    assert run(f"{power} --figure power.png") == 0
+    assert "panel_needed" in capsys.readouterr().out
+
+
 def test_river_from_the_turbidity_to_the_load(capsys):
     run("example mara river.csv")
     run("example mara-samples samples.csv")

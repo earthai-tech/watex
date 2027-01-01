@@ -231,11 +231,17 @@ def _shape(text: str) -> str | float:
 
 _TIMES = (
     "ahead",
+    "change",
+    "every",
     "hidden",
     "max_gap",
     "max_step",
     "max_travel",
+    "most",
+    "quiet",
+    "send",
     "step",
+    "window",
 )
 
 
@@ -327,14 +333,7 @@ def _how(name: str, annotation: str, kind: str) -> dict | None:
         return {"type": _range, "metavar": "NUMBER or LOW,HIGH"}
     if types == {"int", "str"}:
         return {"type": _number_or_name, "metavar": "N or NAME"}
-    if name in (
-        "step",
-        "max_gap",
-        "max_step",
-        "hidden",
-        "max_travel",
-        "ahead",
-    ):
+    if name in _TIMES:
         return {"metavar": "TIME"}
     if name in ("start", "end"):
         return {"metavar": "DATE"}

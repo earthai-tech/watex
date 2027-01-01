@@ -594,6 +594,12 @@ def test_every_method_has_a_name():
         wx.TreatmentTrain,
         wx.WaterShares,
         wx.WaterSource,
+        # They follow a station that measures a water.
+        wx.AlertReview,
+        wx.ProbeCorrection,
+        wx.StationNetwork,
+        wx.StationPower,
+        wx.WaterWatch,
         # They read a treatment plant, not a site.
         wx.AdviceReview,
         wx.DoseAdvisor,

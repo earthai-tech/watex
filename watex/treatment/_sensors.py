@@ -13,8 +13,9 @@ from ..api.typing import NDArray, SurveyLike
 from ..base import BaseSurveyModel
 from ..decorators import with_docs
 from ..exceptions import SurveyError, ValidationError
-from ..io import read_plant
+from ..io import read_plant, read_station
 from ..io._plant import RAW
+from ..io._station import PROBES, one_site
 from ..utils.validation import check_option, short
 
 if TYPE_CHECKING:
@@ -27,6 +28,8 @@ UNITS = {
     "conductivity": "µS/cm",
     "temperature": "°C",
     "alkalinity": "mg/L of CaCO3",
+    "dissolved_oxygen": "mg/L",
+    "chlorine": "mg/L",
 }
 # Outside, the value is impossible for the water of a plant.
 _POSSIBLE = {"ph": (0.0, 14.0), "temperature": (0.0, 50.0)}
@@ -69,7 +72,7 @@ class _Run(NamedTuple):
 )
 @with_docs(SHARED_DOCS)
 class SensorCheck(BaseSurveyModel):
-    """Find the values that the sensors of a plant got wrong.
+    """Find the values that the sensors got wrong.
 
     A sensor in raw water gets dirty, stays on one value, reaches the
     top of its range in a flood, or drifts. A dose that is calculated
@@ -167,25 +170,34 @@ class SensorCheck(BaseSurveyModel):
         samples: SurveyLike | None = None,
         columns: Mapping[str, str] | None = None,
         sheet: str | int | None = None,
+        site: str | None = None,
     ) -> SensorCheck:
         """Check the records.
 
         Parameters
         ----------
         %(data_survey)s
-            One row for each date.
+            One row for each date. The table of
+            :func:`~watex.io.read_station` is accepted too.
         samples : str, path-like or DataFrame, optional
             Raw water measured by hand, with ``date`` and the same
             columns as the sensors.
         %(columns)s
         %(sheet)s
+        site : str, optional
+            The station, if the table of ``read_station`` has several.
 
         Returns
         -------
         SensorCheck
             The fitted object.
         """
-        frame = read_plant(data, columns=columns, sheet=sheet)
+        self._plant = not _is_station(data)
+        if self._plant:
+            frame = read_plant(data, columns=columns, sheet=sheet)
+        else:
+            frame = read_station(data, site=site, columns=columns)
+            one_site(frame)
         log = list(frame.attrs["log"])
         names = self._choose(frame)
         limits = self._read_limits(names)
@@ -268,7 +280,8 @@ class SensorCheck(BaseSurveyModel):
 
     def _choose(self, frame: pd.DataFrame) -> list[str]:
         if self.sensors is None:
-            names = [n for n in SENSORS if n in frame]
+            known = SENSORS if self._plant else PROBES
+            names = [n for n in known if n in frame]
             if not names:
                 raise SurveyError(
                     "No sensor was found. Name its column with "
@@ -277,7 +290,8 @@ class SensorCheck(BaseSurveyModel):
             return names
         names = list(self.sensors)
         for name in names:
-            check_option(name, list(frame.columns[1:]), "sensors")
+            known = [c for c in frame if c not in ("date", "site")]
+            check_option(name, known, "sensors")
         return names
 
     def _read_limits(
@@ -361,12 +375,17 @@ class SensorCheck(BaseSurveyModel):
             slow = part["problem"].isin(["drift", "difference"])
             log += list(part.loc[slow, "detail"])
         top = table["problem"].eq("saturated")
-        if top.any():
+        if top.any() and self._plant:
             log.append(
                 "At the top of its range, a sensor hides the worst of "
                 "a flood. Do a jar test: do not calculate a dose from "
                 "it."
             )
+
+
+def _is_station(data: Any) -> bool:
+    """Say if a table comes from ``read_station``."""
+    return isinstance(data, pd.DataFrame) and "every" in data.attrs
 
 
 def _look(

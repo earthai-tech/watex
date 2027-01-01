@@ -16,6 +16,7 @@ from ..forward import (
     source_response,
 )
 from ..hydrogeology import simulate_flow_tests
+from ..iot import simulate_station
 from ..mesh import Mesh2D
 from ..survey import make_survey
 from ..treatment import simulate_plant
@@ -589,12 +590,36 @@ def make_mine_water() -> dict[str, pd.DataFrame]:
     }
 
 
+def make_station() -> dict[str, pd.DataFrame]:
+    """One station, a river with three, and the parts of a board."""
+    one, river = simulate_station(), simulate_station(sites=3)
+    parts = pd.DataFrame(
+        [
+            ("board asleep", 3.7, 0.5, None, "always"),
+            ("board awake", 3.7, 60, 40, "measure"),
+            ("probes", 5.0, 120, 30, "measure"),
+            ("network", 3.7, 250, 40, "message"),
+        ],
+        columns=["name", "volts", "current", "seconds", "per"],
+    )
+    return {
+        "records.csv": one.records,
+        "visits.csv": one.visits,
+        "events.csv": one.events,
+        "samples.csv": one.samples,
+        "river.csv": river.records,
+        "river_visits.csv": river.visits,
+        "parts.csv": parts,
+    }
+
+
 #: Examples of several files, that need a folder.
 FOLDERS: dict[str, Callable[[], dict[str, pd.DataFrame]]] = {
     "campaign": make_campaign,
     "basin": make_basin,
     "plant": make_plant,
     "mine-water": make_mine_water,
+    "station": make_station,
 }
 
 

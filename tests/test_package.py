@@ -46,6 +46,7 @@ LAYERS = {
     "boreholes": 8,
     "exchange": 8,
     "supply": 8,
+    "iot": 8,
     "pipeline": 8,
     "workflows": 9,
     "methods": 9,

@@ -317,6 +317,7 @@ def _find(
     optional: Sequence[str],
     columns: Mapping[str, str] | None,
     log: list[str],
+    spellings: Mapping[str, tuple[str, ...]] = _SPELLINGS,
 ) -> dict[str, Any]:
     """Find the columns, with the names that plants use."""
     given = dict(columns or {})
@@ -328,7 +329,7 @@ def _find(
         same = [
             c
             for c in free
-            if _plain(c) in _SPELLINGS.get(name, ()) and c not in given
+            if _plain(c) in spellings.get(name, ()) and c not in given
         ]
         if len(same) == 1:
             given[same[0]] = name
