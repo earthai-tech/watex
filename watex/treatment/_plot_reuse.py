@@ -76,7 +76,8 @@ def plot_train(
     ax.set_xticks(x, labels)
     ax.set_ylabel("Value divided by its limit")
     status = model.status_[list(model.site_).index(site)]
-    return tidy(ax, f"{site}: {status}", below=-0.3)
+    title = f"{str(site)[:1].upper()}{str(site)[1:]}: {status}"
+    return tidy(ax, title, below=-0.3)
 
 
 def plot_release(model: BatchRelease, ax: Axes | None) -> Axes:

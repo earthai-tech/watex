@@ -35,6 +35,7 @@ at this figure.
    boreholes_against_a_section
    parallel_lines
    dose_in_a_flood
+   mine_water
 
 Complete studies
 ----------------
@@ -113,6 +114,9 @@ From the data to a decision. Each study joins several methods on one page.
 
    Dose of coagulant for a flood tonight <dose_in_a_flood>
       The rain has fallen upstream. The dose of the night, the product to prepare, and the stock.
+
+   Water of a mine for a village <mine_water>
+      A mine pumps water every day. Is there enough, can people drink it once treated, and who pays?
 
 Step-by-step tutorials
 ----------------------

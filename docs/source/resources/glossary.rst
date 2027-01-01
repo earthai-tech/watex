@@ -39,6 +39,22 @@ Glossary
       Multifaceted anomaly detection framework: the mean score of three detectors that look
       for unusual points, from 0 to 1. See :ref:`guide-madf`.
 
+   break-even flow
+      Flow of a water service at which its income pays its costs. Below it, the service loses money. See :ref:`guide-service-cost`.
+
+   dewatering
+      To pump the water out of a mine, or of a hole for a building, so that it stays dry. See :ref:`guide-pit-inflow`.
+
+   leaching
+      Water that goes through the soil under the roots and washes its salt. See :ref:`guide-water-shares`.
+
+   tolerance limit
+      Value that covers a chosen part of all the days, such as 95 percent, with a chosen confidence, although only some days were measured. See
+      :ref:`guide-water-source`.
+
+   treatment train
+      Several treatments of a water, one after the other. See :ref:`guide-treatment-train`.
+
    jar test
       The same water in some jars, each with another dose of :term:`coagulant`, stirred and left to settle like a treatment plant. It gives the
       smallest dose that clears the water. See :ref:`guide-jar-tests`.

@@ -36,12 +36,26 @@ Added
   :class:`~watex.AdviceReview` compares an advice with the operator. See :ref:`guide-plant-operation`.
 - |Feature| :class:`~watex.TurbidityForecast` forecasts the turbidity some hours ahead, from the rain or a sensor upstream. See
   :ref:`guide-flood-forecast`.
+- |Feature| :class:`~watex.PitInflow` estimates the water that a mine must pump out of its pit, and how much the wells around it fall. See :ref:`guide-pit-inflow`.
+- |Feature| :class:`~watex.WaterSource` finds the value of each substance that a treatment must be built for, from some samples of two seasons. See :ref:`guide-water-source`.
+- |Feature| :class:`~watex.TreatmentTrain` calculates the water after several treatments in a row, with its waste, and proposes trains. See :ref:`guide-treatment-train`.
+- |Feature| :class:`~watex.BatchRelease` releases, holds or rejects each batch of treated water. See :ref:`guide-batch-release`.
+- |Feature| :class:`~watex.WaterShares` shares a flow between its uses, and :class:`~watex.IrrigationPlan` checks the area, the salt and the metals of a field. See
+  :ref:`guide-water-shares`.
+- |Feature| :class:`~watex.ServiceCost` finds the price of a cubic metre, the flow that covers the costs and the chance of a loss. See :ref:`guide-service-cost`.
+- |New| ``WaterQuality.uses`` compares a sample with the limits for drinking, irrigation, cattle and a discharge. See :ref:`guide-water-uses`.
+- |New| :func:`~watex.io.read_water` reads cyanide, beryllium, cobalt, lithium, molybdenum, vanadium, free chlorine and suspended solids. An empty cell written as
+  ``None`` is accepted.
+- |New| Commands for the :ref:`water of a mine <cli-mines>`: ``pit-inflow``, ``water-source``, ``treatment-train``, ``batches``, ``irrigation`` and ``service-cost``. ``watex water --uses``
+  gives the uses of each sample.
+- |New| :func:`~watex.simulate_mine_water` invents the water of a mine, to learn the tools. ``watex example mine-water`` writes its files.
 - |New| Commands :ref:`watex jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
   :ref:`flood-forecast <cli-flood-forecast>`.
 - |New| :func:`~watex.validate_in_time` tests any model day after day, with the past only.
 - |New| ``ConformalRegressor.update`` adds the errors of new results to the known ones.
 - |New| :func:`~watex.io.read_plant` and :func:`~watex.io.read_jar_tests` read these files, in French or in English.
 - |New| :func:`~watex.simulate_plant` invents a plant on a tropical river, to learn the tools. ``watex example plant`` writes its files.
+- |Docs| A complete study, :ref:`example-mine-water`, and a script for your own water, ``study_mine_water.py``.
 - |Docs| A complete study, :ref:`example-dose-flood`, and a script for your own plant, ``study_treatment.py``.
 - |Docs| :ref:`installation` explains conda better, and says that conda-forge still has version 0.3.
 

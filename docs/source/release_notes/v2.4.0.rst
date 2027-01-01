@@ -7,7 +7,8 @@ Version 2.4.0
 
 *Not released yet*
 
-WATex 2.4 goes from the ground to the treatment plant: it reads the jar tests, checks the sensors, and advises a dose of coagulant with its range.
+WATex 2.4 goes from the ground to the treatment plant: it reads the jar tests, checks the sensors, and advises a dose of coagulant with its range. It also studies
+a difficult water, such as the one that a mine pumps, from the pit to the price of a cubic metre.
 
 Highlights
 ----------
@@ -23,16 +24,32 @@ Highlights
 - |Feature| **Who was right?** :class:`~watex.AdviceReview` compares some weeks of advice with the operator and with new jar tests. See :ref:`guide-plant-operation`.
 - |Feature| **A flood some hours before.** :class:`~watex.TurbidityForecast` uses the rain or a sensor upstream. When it is no better than "the water stays as it is", it says so.
   See :ref:`guide-flood-forecast`.
-- |New| **In a terminal.** Four commands do the same without Python: :ref:`jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
-  :ref:`flood-forecast <cli-flood-forecast>`. ``watex example plant`` writes the files to try them.
+- |Feature| **How much water enters a pit.** :class:`~watex.PitInflow` gives the flow that a mine must pump, with its range, and how much the wells around it fall. The mine's own flow can
+  calibrate it. See :ref:`guide-pit-inflow`.
+- |Feature| **The value to plan for.** :class:`~watex.WaterSource` uses a few samples of two seasons to find the level that a water stays under 95 % of the time. On real waters of
+  old mines in Colorado, the highest of 4 samples reached this level in 23 % of the cases, and the value of WATex in 87 %. See :ref:`guide-water-source`.
+- |Feature| **Several treatments in a row.** :class:`~watex.TreatmentTrain` follows each substance through the steps, and ``propose`` compares the trains. It says "to test"
+  when nobody published a number. See :ref:`guide-treatment-train`.
+- |Feature| **No result, no water.** :class:`~watex.BatchRelease` releases, holds or rejects each batch of treated water. A missing analysis never means a good one. See
+  :ref:`guide-batch-release`.
+- |Feature| **Where the water goes.** :class:`~watex.WaterShares` shares a flow between its uses and says what returns to nature, and :class:`~watex.IrrigationPlan` checks the area, the
+  salt and the metals of a field. See :ref:`guide-water-shares`.
+- |Feature| **The price of a cubic metre.** :class:`~watex.ServiceCost` finds the flow that covers the costs, and the chance of a loss when the flow and the prices change. See
+  :ref:`guide-service-cost`.
+- |New| **Drink, irrigate, give to cattle or release.** ``WaterQuality.uses`` compares a sample with the limits of each use, and reads cyanide, beryllium, cobalt, lithium, molybdenum and
+  vanadium. See :ref:`guide-water-uses`.
+- |New| **In a terminal.** Ten commands do the same without Python: :ref:`jar-tests <cli-jar-tests>`, :ref:`plant-sensors <cli-plant-sensors>`, :ref:`dose <cli-dose>` and
+  :ref:`flood-forecast <cli-flood-forecast>` for a plant, and the :ref:`commands for the water of a mine <cli-mines>`. ``watex example plant`` and ``watex example mine-water`` write the files to try them.
 - |New| **Test a model day after day.** :func:`~watex.validate_in_time` predicts each result with the earlier ones only, for any model. ``ConformalRegressor.update`` adds the errors of
   new results to an interval.
-- |Docs| **A complete study.** A flood comes tonight: which dose, and is there enough product? See :ref:`example-dose-flood`.
+- |Docs| **Two complete studies.** A flood comes tonight: which dose, and is there enough product? See :ref:`example-dose-flood`. A mine pumps water each day: can a town drink it,
+  and who pays? See :ref:`example-mine-water`.
 
 What changes for you
 --------------------
 
-Nothing in your scripts of 2.3: this version only adds.
+Almost nothing in your scripts of 2.3: this version adds. A column with cyanide, beryllium, cobalt, lithium, molybdenum or vanadium was ignored by
+:class:`~watex.WaterQuality`, and is now read.
 
 Known limits
 ------------
@@ -42,6 +59,10 @@ Known limits
   in the floods of one plant.
 - The forecast of the turbidity works on simulated rivers. On the real Mara River, with a sensor upstream, it was no better than a simple guess.
 - :class:`~watex.DosePlan` calculates the alkalinity, not the pH.
+- The tools for the water of a mine were tried on simulated mines, and :class:`~watex.WaterSource` on real analyses too. No mine with its flow, its treatment and its costs has tried
+  all of them yet.
+- :class:`~watex.PitInflow` supposes a round pit in a steady state, without a river or a large fault near it.
+- WATex has no limit for cyanide and none for a discharge: give those of your authority.
 - An advice is for the operator, who decides. WATex does not control a pump.
 
 The complete list is in the :ref:`changelog <changelog-2-4-0>`.

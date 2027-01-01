@@ -16,6 +16,7 @@ import numpy as np
 from ..exceptions import SurveyError, WatexError, WatexWarning
 from ._options import (
     _two_numbers,
+    _whole_numbers,
     add_look,
     add_options,
     describe_views,
@@ -254,8 +255,7 @@ def _add_method(parser: argparse.ArgumentParser, name: str) -> None:
         reading,
         method.fit,
         # The samples of a river have their own words.
-        skip=_ASKED
-        | {"lines"}
+        skip=(_ASKED | {"lines"})
         - ({"samples"} if name in (WASTE, "plant-sensors") else set()),
     )
     if name == "timelapse":
@@ -370,6 +370,13 @@ def _add_train(group: argparse._ArgumentGroup) -> None:
         "[default: village]",
     )
     group.add_argument(
+        "--wet-months",
+        type=_whole_numbers,
+        metavar="N[,N...]",
+        help="Months of the rain, such as 5,6,7, as for watex "
+        "water-source.",
+    )
+    group.add_argument(
         "--each-sample",
         action="store_true",
         help="Treat each sample, and not the values to plan for.",
@@ -390,7 +397,8 @@ def _run_train(model: Any, values: argparse.Namespace) -> Any:
         if getattr(model, n) is not None
     }
     if len(water) > 1 and not values.each_sample:
-        water = WaterSource(**use).fit(water)
+        months = values.wet_months
+        water = WaterSource(wet_months=months, **use).fit(water)
         print(f"Values to plan for, from {len(water.data_)} samples.")
     if model.steps is None:
         return model.propose(water, scale=values.scale, **use)

@@ -206,6 +206,18 @@ Geophysics chooses the place. After the drilling, a test tells how much water th
    * - Know which values of the sensors of a plant are wrong
      - Their records, and samples measured by hand
      - :doc:`hydrogeology/plant_sensors`
+   * - Use the water that a mine pumps, for people or for a field
+     - Samples of two seasons, the pumped flow
+     - :doc:`hydrogeology/mine_water`
+   * - Know how much water enters a pit, and which wells fall
+     - Size of the pit, conductivity, recharge
+     - :doc:`hydrogeology/pit_inflow`
+   * - Choose several treatments in a row, and release each batch
+     - Analyses of the raw and of the treated water
+     - :doc:`hydrogeology/treatment_train`
+   * - Find the price of a cubic metre that covers the costs
+     - Prices and costs, with their ranges
+     - :doc:`hydrogeology/service_cost`
 
 Hydrology: Rivers and suspended matter
 --------------------------------------

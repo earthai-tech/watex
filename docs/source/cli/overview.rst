@@ -166,6 +166,30 @@ These commands read the book of a drinking water plant.
    * - :ref:`watex flood-forecast <cli-flood-forecast>`
      - The :ref:`turbidity some hours ahead <guide-flood-forecast>`
 
+Commands for the water of a mine
+--------------------------------
+
+These commands study a difficult water, such as the water that a mine pumps, before people or crops receive it.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Command
+     - What it finds
+   * - :ref:`watex pit-inflow <cli-pit-inflow>`
+     - The :ref:`water that enters a pit <guide-pit-inflow>`
+   * - :ref:`watex water-source <cli-water-source>`
+     - The :ref:`values to plan for <guide-water-source>`, from some samples
+   * - :ref:`watex treatment-train <cli-treatment-train>`
+     - The water after :ref:`several treatments <guide-treatment-train>`, or the ones to choose
+   * - :ref:`watex batches <cli-batches>`
+     - The :ref:`batches <guide-batch-release>` that can leave the plant
+   * - :ref:`watex irrigation <cli-irrigation>`
+     - The area, the salt and the metals of :ref:`an irrigation <guide-water-shares>`
+   * - :ref:`watex service-cost <cli-service-cost>`
+     - The :ref:`price of a cubic metre <guide-service-cost>`, and the chance of a loss
+
 Tools of the command line
 -------------------------
 
