@@ -84,6 +84,12 @@ Version 2.0 is a complete rewrite. Scripts of version 0.3 need changes: see [Com
 pip install watex
 ```
 
+or, with conda:
+
+```bash
+conda install -c conda-forge "watex>=2.3"
+```
+
 It needs **Python 3.11 or later**. With an older Python, `pip` installs version 0.3 without a warning. The [installation page](https://watex.readthedocs.io/en/latest/install/installation.html) explains conda, the optional packages and the common problems.
 
 ## ⚡ Quick start

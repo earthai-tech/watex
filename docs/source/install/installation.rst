@@ -3,7 +3,9 @@
 Installation
 ============
 
-WATex is on `PyPI <https://pypi.org/project/watex/>`__, so ``pip`` installs it.
+WATex is on `PyPI <https://pypi.org/project/watex/>`__ and on
+`conda-forge <https://anaconda.org/conda-forge/watex>`__, so ``pip`` and ``conda`` both install
+it.
 
 Requirements
 ------------
@@ -34,19 +36,24 @@ In Git Bash on Windows, the second line is ``source watex-env/Scripts/activate``
 Installation with conda
 -----------------------
 
-With Anaconda, Miniconda or Miniforge, conda makes the environment and ``pip`` installs WATex
-in it. This also works when your own Python is before 3.11, as in an old Anaconda:
+With Anaconda, Miniconda or Miniforge, one command makes an environment with WATex in it. This
+also works when your own Python is before 3.11, as in an old Anaconda:
 
 .. code-block:: bash
 
-   conda create -n watex python=3.12
+   conda create -n watex -c conda-forge python=3.12 "watex>=2.3"
    conda activate watex
-   pip install watex
 
-.. warning::
+In an environment that has Python 3.11 or later, this is enough:
 
-   Do not use ``conda install -c conda-forge watex`` for now. conda-forge still has version
-   0.3.3 of 2024, which does not install with a recent Python.
+.. code-block:: bash
+
+   conda install -c conda-forge "watex>=2.3"
+
+.. note::
+
+   Keep ``>=2.3``. Without it, conda can take version 0.3 of 2024 when your Python is too old. A
+   new version arrives on PyPI first, and on conda-forge some hours or days later.
 
 Check of the installation
 -------------------------
@@ -99,6 +106,9 @@ Update
 
    pip install --upgrade watex
 
+If conda installed it, use ``conda update -c conda-forge watex`` instead. Do not mix both in one
+environment.
+
 The next version is prepared on the branch ``v2``. This takes it before its release, and needs
 `Git <https://git-scm.com>`__:
 
@@ -125,7 +135,6 @@ Common problems
    * - ``module 'watex' has no attribute 'ERT'``
      - This is version 0.3. Use Python 3.11 or later, then ``pip install --upgrade watex``
    * - conda says that ``matplotlib-base 3.5.3`` does not exist, or cannot be installed
-     - conda takes version 0.3 from conda-forge. Use ``pip install watex`` in the environment,
-       as above
+     - conda takes version 0.3. Ask for ``"watex>=2.3"``, with Python 3.11 or later, as above
    * - ``No module named 'watex'``
      - The environment is not active in this terminal
