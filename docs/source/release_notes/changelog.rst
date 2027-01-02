@@ -80,7 +80,7 @@ Added
 - |Docs| A complete study, :ref:`example-water-station`, and two scripts for your own station, ``study_water_station.py`` and ``test_water_alerts.py``.
 - |Docs| A complete study, :ref:`example-mine-water`, and a script for your own water, ``study_mine_water.py``.
 - |Docs| A complete study, :ref:`example-dose-flood`, and a script for your own plant, ``study_treatment.py``.
-- |Docs| :ref:`installation` explains conda better, and says that conda-forge still has version 0.3.
+- |Docs| WATex 2 is on conda-forge. :ref:`installation` gives the command for conda.
 
 .. _changelog-2-3-0:
 

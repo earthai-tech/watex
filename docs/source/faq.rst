@@ -89,16 +89,14 @@ Installation and updates
    :for: watex
    :words: AttributeError old anaconda conda-forge python 3.9 3.10 pip install wrong ancienne
 
-   Your Python is too old, so ``pip`` took the last version that accepts it. Make an environment with a newer Python:
+   Your Python is too old, so ``pip`` or ``conda`` took the last version that accepts it. Make an environment with a newer Python:
 
    .. code-block:: bash
 
-      conda create -n watex python=3.12
+      conda create -n watex -c conda-forge python=3.12 "watex>=2.3"
       conda activate watex
-      pip install watex
 
-   ``python --version`` gives the version of your Python. ``conda install -c conda-forge watex`` also takes version 0.3, so use
-   ``pip`` in the environment. See :ref:`installation`.
+   ``python --version`` gives the version of your Python. See :ref:`installation`.
 
 .. question:: Python says "No module named 'watex'". What can I do?
    :name: faq-no-module
